@@ -843,9 +843,11 @@ class _PendingTaskLocationTaskWidgetState extends State<PendingTaskLocationTaskW
                                                                           onTap: () async {
                                                                             print("Tapped  shiftlocation ");
                                                                             print("dddddd+${activity.id}");
+                                                                            print("agfsgshgjshassigned to+${activity.assignedTo}");
                                                                             print("dddddd-----------+${activity.customerId}");
                                                                             value100.updateShiftLocation(activity);
                                                                             value100.isEditing = true;
+                                                                            value100.fetchShiftLocationJobRoles();
 
                                                                             showDialog(
                                                                               context: context,

@@ -2709,6 +2709,7 @@ finish(context);
     try {
       await Future.wait([
         db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData, SetOptions(merge: true)),
+        db.collection("CUSTOMER_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
 
       ]);
       print("Status updated to $newStatus for docId: $docId");

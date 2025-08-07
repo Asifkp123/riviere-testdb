@@ -192,6 +192,7 @@ class AddOtherProductDropDown extends StatelessWidget {
 
                 return InkWell(
                   onTap: () {
+                    print("jdhkjdfjk"+price.toString());
                     final adminProvider =
                         Provider.of<AdminProvider>(context, listen: false);
 
@@ -299,6 +300,7 @@ class AddOtherProductDropDown extends StatelessWidget {
 
                 return InkWell(
                   onTap: () {
+                    print("hksjkd");
                     final adminProvider =
                         Provider.of<AdminProvider>(context, listen: false);
 

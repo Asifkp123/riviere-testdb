@@ -1915,7 +1915,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         final priceData = selectedProduct.productPrices[region] ??
             ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
         final price =
-            priceData.offerPrice > 0 ? priceData.offerPrice : priceData.price;
+             priceData.price;
 
         final selected = SelectedProduct(
           productID: selectedProduct.productId,
@@ -7330,9 +7330,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
 
         String custMessage = "";
+
         if (map["CUSTOMER_MESSAGE"] != null) {
           custMessage = map["CUSTOMER_MESSAGE"].toString();
         }
+        print("kfhvkjskjvskd"+custMessage);
 
         // Product counting logic with error handling
         int miniDispenserCount = 0;
@@ -9107,7 +9109,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'VACATION_NEXT_DELIVERY_DATE':
             Timestamp.fromDate(vacationNextDeliveryDate!),
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
-        'CUSTOMER_MESSAGE': vacationRemarkController.text,
+        'CUSTOMER_MESSAGE': messageController.text,
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
         'VACATION_UPDATED_BY': forwardedById,
       });
@@ -9158,7 +9160,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'VACATION_NEXT_DELIVERY_DATE':
             Timestamp.fromDate(vacationNextDeliveryDate!),
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
-        'CUSTOMER_MESSAGE': vacationRemarkController.text,
+        'CUSTOMER_MESSAGE': messageController.text,
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
         'ADDED_ADMIN_TYPE': type,
       };
@@ -11772,6 +11774,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       TextEditingController();
   final TextEditingController bottlesNeededShiftCustomerController =
       TextEditingController();
+  String? shiftingDateError;
+
+  void setShiftingDateError(String? value) {
+    shiftingDateError = value;
+    notifyListeners();
+  }
+  String? jobRollValidationShiftLocations() {
+    bool isSelected = fetchShiftLocationJobRolesList.any((role) => role.isJobRollSelected);
+    if (!isSelected) {
+      return "Please select a job role";
+    }
+    return null;
+  }
+
 
   Future<TicketResult> addShiftLocation(
     String customerId,
@@ -11826,7 +11842,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       final ticketData = {
         'CUSTOMER_MESSAGE': messageController.text,
-
         'CUSTOMER_ID': pro.selectedCustomerID,
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
@@ -11942,8 +11957,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       //     .doc(pro.selectedCustomerID)
       //     .set(ticketData, SetOptions(merge: true));
 
-      print(designationID + selectedJobRoll.jobRollID);
+      print(designationID + selectedJobRoll.jobRollID+"jgdfjsgdjfsgdjfhhj");
       if (designationID == selectedJobRoll.jobRollID) {
+        print(designationID + selectedJobRoll.jobRollID+"8747w95hkfgskjdb");
+
         db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .doc(key)
@@ -12115,6 +12132,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // });
 
       /// Update in task or log based on designation
+      if (designationID != selectedJobRoll.jobRollID) {
+        final pendingDoc =
+        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).get();
+
+        final pendingData = pendingDoc.data() ?? {};
+
+        // Transfer full pendingData to CUSTOMER_CARE_LOGS
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(docId)
+            .set(pendingData, SetOptions(merge: true));
+
+        // Optionally, delete the document from CUSTOMER_CARE_PENDING_TASKS
+        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).delete();
+      }
 
       print(designationID + selectedJobRoll.jobRollID);
       if (designationID == selectedJobRoll.jobRollID) {
@@ -12347,15 +12379,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     String assignedRole = item.assignedTo;
 
 // Reset all selections
-    for (int i = 0; i < jobRollsList.length; i++) {
-      jobRollsList[i].isJobRollSelected = false;
+    for (int i = 0; i < fetchShiftLocationJobRolesList.length; i++) {
+      fetchShiftLocationJobRolesList[i].isJobRollSelected = false;
     }
 
 // Set the correct role as selected
     if (assignedRole != null && assignedRole.isNotEmpty) {
-      for (int i = 0; i < jobRollsList.length; i++) {
-        if (jobRollsList[i].jobRollName == assignedRole) {
-          jobRollsList[i].isJobRollSelected = true;
+      for (int i = 0; i < fetchShiftLocationJobRolesList.length; i++) {
+        if (fetchShiftLocationJobRolesList[i].jobRollName == assignedRole) {
+          fetchShiftLocationJobRolesList[i].isJobRollSelected = true;
           selectedRole = assignedRole;
           break;
         }
