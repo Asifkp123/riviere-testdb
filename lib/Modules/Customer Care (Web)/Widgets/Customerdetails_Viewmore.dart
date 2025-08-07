@@ -321,20 +321,25 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           Row(
                             children: [
                               SizedBox(
-                                width: width/10,
+                                // width: width/10,
                                 child: Text_Widget(
-                                  text: value.getCustomerValue("BUILDING_LOCATION", "-"),
+                                  text: value.getCustomerValue("BUILDING_LOCATION", "-")=="-"?
+                                  value.getCustomerValue("LOCATION", "-"):value.getCustomerValue("BUILDING_LOCATION", "-"),
                                   fontSize: font12,
                                   fontweight: wt400,
                                   color: blue8ED0,
                                 ),
                               ),
                               sizedBoxWT5,
-                              if(value.getCustomerValue("BUILDING_LOCATION", "-") != "-")
+                              (value.getCustomerValue("BUILDING_LOCATION", "-") != "-") ?
                                 buildCopyIcon(
                                   textToCopy: value.getCustomerValue("BUILDING_LOCATION", "-"),
                                   context: context, // required to show SnackBar
-                                ),
+                                )
+                                  :buildCopyIcon(
+                                textToCopy: value.getCustomerValue("LOCATION", "-"),
+                                context: context, // required to show SnackBar
+                              ),
                             ],
                           ),
                           sizedBoxHT20,
@@ -1157,20 +1162,25 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           Row(
                             children: [
                               SizedBox(
-                                width: width/15,
+                                // width: width/10,
                                 child: Text_Widget(
-                                  text: value.getCustomerValue("BUILDING_LOCATION", "-"),
+                                  text: value.getCustomerValue("BUILDING_LOCATION", "-")=="-"?
+                                  value.getCustomerValue("LOCATION", "-"):value.getCustomerValue("BUILDING_LOCATION", "-"),
                                   fontSize: font12,
                                   fontweight: wt400,
                                   color: blue8ED0,
                                 ),
                               ),
                               sizedBoxWT5,
-                              if(value.getCustomerValue("BUILDING_LOCATION", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("BUILDING_LOCATION", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
+                              (value.getCustomerValue("BUILDING_LOCATION", "-") != "-") ?
+                              buildCopyIcon(
+                                textToCopy: value.getCustomerValue("BUILDING_LOCATION", "-"),
+                                context: context, // required to show SnackBar
+                              )
+                                  :buildCopyIcon(
+                                textToCopy: value.getCustomerValue("LOCATION", "-"),
+                                context: context, // required to show SnackBar
+                              ),
                             ],
                           ),
                           sizedBoxHT20,
