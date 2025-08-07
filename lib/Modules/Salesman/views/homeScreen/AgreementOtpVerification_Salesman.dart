@@ -145,7 +145,7 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                           // salesmanPro.setSalesAndReturnCount(customerDetailsModel.dsrBottles);
                           String agreementText = getAgreementTextForCategory(category);
                           _showCustomBottomSheetAndNavigate(context, agreementText);
-                          salesmanPro.verifyAgreementOtp(context,pin,category,customerDetailsModel,fromWhere,phoneOrderId);
+                          salesmanPro.verifyAgreementOtp(context,pin,category,phoneNumber,customerDetailsModel,fromWhere,phoneOrderId);
                         }
                       }
                     },

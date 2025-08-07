@@ -123,7 +123,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                             text: 'Get OTP',
                             fontSize: font14,
                             onPressed: salesmanPro.isOtpLoading
-                          ? null :() async {
+                          ? null :()=>runOnce(() async {
                               SalesExecutiveProvider salesExPro = Provider.of<SalesExecutiveProvider>(context,listen: false);
                               switch(provider.serviceAgreementCategory){
                                 case "Extra":
@@ -187,7 +187,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                               // Provider.of<CreatephoneorderscreenProvider>(context, listen: false).showServiceAgreementUpdate();
                               // callNext(OtpVerificationSalesManScreen(category: salesmanPro.selectedCategory,), context,);
 
-                            },
+                            }),
                             child: salesmanPro.isOtpLoading
                                 ? const SizedBox(
                               height: 20,

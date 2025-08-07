@@ -1,7 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../Driver/Dialogs/model/modelClass.dart';
 import '../../Sales Executive/models/salesReportModelForSe.dart';
 import '../models/salesDetailsModel.dart';
 
@@ -227,11 +229,78 @@ for(var element in filterSalesByCardList){
       totalSalesCouponCount = results[9].count ?? 0;
       totalSalesCoupon = results[10].getSum('COUPON') ?? 0;
       totalReturnSalesAmount = results[11].getSum('TOTAL_PRICE') ?? 0;
+     await getShortageExcessAmounts();
       notifyListeners();
     } finally {
       isFetchingSalesReport = false;
     }
   }
+
+  /// shortage and excess calculation (total payable).......
+  List<ShortageExcessAmountModel> shortageAmountItems = [];
+  double totalShortageAmount = 0.0;
+  double totalExcessAmount = 0.0;
+  double adjustedPayableAmount = 0.0;
+  bool isLoadingAmounts = false;
+
+  Future<void> getShortageExcessAmounts() async {
+    try {
+      isLoadingAmounts = true;
+      notifyListeners();
+
+      shortageAmountItems.clear();
+      totalShortageAmount = 0.0;
+      totalExcessAmount = 0.0;
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(
+          const Duration(hours: 23, minutes: 59, seconds: 59));
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      List<String> routeIdList = prefs.getStringList('routeId') ?? [];
+      String? staffId = prefs.getString('staffId');
+      String routeId = routeIdList.first;
+      final db = FirebaseFirestore.instance;
+
+      QuerySnapshot querySnapshot = await db
+          .collection("SHORTAGE_OR_EXCESS")
+          .where("ADDED_BY_TYPE", isEqualTo: "Driver")
+          .where("ADDED_BY", isEqualTo: staffId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("ROUTE_ID", arrayContains: routeId)
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        String type = data['TYPE'] ?? "EXCESS";
+        List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+
+        for (var product in otherProducts) {
+          ShortageExcessAmountModel item = ShortageExcessAmountModel.fromMap(product, type);
+          shortageAmountItems.add(item);
+
+          if (type == "Shortage") {
+            totalShortageAmount += item.totalAmount;
+          } else if (type == "Excess") {
+            totalExcessAmount += item.totalAmount;
+          }
+        }
+      }
+
+      adjustedPayableAmount = totalSalesByCashAmount + totalShortageAmount - totalExcessAmount;
+
+      isLoadingAmounts = false;
+      notifyListeners();
+    } catch (error) {
+      print("Error fetching shortage/excess amounts: $error");
+      isLoadingAmounts = false;
+      notifyListeners();
+    }
+  }
+
+
 
   String amountFormat(double totalCollection) {
     return NumberFormat('#,##,###.##').format(totalCollection);
@@ -243,32 +312,37 @@ for(var element in filterSalesByCardList){
   List<SalesReportModelForSe>salesReportListForSalesman=[];
   List<SalesReportModelForSe>filterSalesReportListForSalesman=[];
   bool isLoadSalesReport=false;
-  fetchSalesReportForSalesman(String userId,DateTime startDate,DateTime endDate) {
+  fetchSalesReportForSalesman(String userId, DateTime startDate, DateTime endDate) {
     loadSalesReport(true);
+
     if (!isLoadSalesReport) {
       return;
     }
+
     filterSalesReportListForSalesman.clear();
     salesReportListForSalesman.clear();
+
     db.collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
         .where("STATUS", isEqualTo: 'COMPLETED')
-        .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-        .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate).orderBy('ADDED_BY_DATE',descending: true)
-        .get().then((value) {
+        .orderBy("ADDED_BY_DATE", descending: true)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .get()
+        .then((value) {
+      loadSalesReport(false);
+
       if (value.docs.isNotEmpty) {
-        filterSalesReportListForSalesman.clear();
-        salesReportListForSalesman.clear();
         for (var element in value.docs) {
-          Map<dynamic, dynamic> map = element.data();
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
           DateTime saleDate = DateTime.now();
-          if (map['ADDED_BY_DATE'] != null) {
-            Timestamp timestamp = map['ADDED_BY_DATE'];
-            saleDate = timestamp.toDate();
+          if (map['ADDED_BY_DATE'] != null && map['ADDED_BY_DATE'] is Timestamp) {
+            saleDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
           }
 
-
-          salesReportListForSalesman.add(SalesReportModelForSe(
+          salesReportListForSalesman.add(
+            SalesReportModelForSe(
               map["CUSTOMER_ID"] ?? "",
               map["CUSTOMER_NAME"] ?? "",
               map["CUSTOMER_CATEGORY"] ?? "",
@@ -278,27 +352,28 @@ for(var element in filterSalesByCardList){
               map["FLOOR"] ?? "",
               map["ROOM_NUMBER"] ?? "",
               map["DSR_BOTTLES"] ?? 0,
-              map["PAYMENT_TYPE"]?? [],
+              map["PAYMENT_TYPE"] ?? [],
               saleDate,
               (map["GRAND_TOTAL"] ?? 0).toDouble(),
               0,
-              false,[]
-          ));
+              false,
+              [],
+            ),
+          );
+
           print('DSR_BOTTLES count: ${map["DSR_BOTTLES"] ?? 0}');
-
-
         }
 
-        filterSalesReportListForSalesman=salesReportListForSalesman;
-
-        loadSalesReport(false);
+        filterSalesReportListForSalesman = [...salesReportListForSalesman];
         notifyListeners();
       }
-      else{
-        loadSalesReport(false);
-      }
+    }).catchError((error) {
+      loadSalesReport(false);
+      print("Error fetching sales report: $error");
     });
   }
+
+
   searchSaleReport(String query){
     filterSalesReportListForSalesman = salesReportListForSalesman.where((element) =>
     element.buildingName.toLowerCase().contains(query.toLowerCase()) ||

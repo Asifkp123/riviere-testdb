@@ -816,17 +816,17 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                             ),
                                           ),
                                         ),
-                                        SizedBox(
-                                          width: width / 9,
-                                          child: Text(
-                                            "Edit",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
-                                        ),
+                                        // SizedBox(
+                                        //   width: width / 9,
+                                        //   child: Text(
+                                        //     "Edit",
+                                        //     style: GoogleFonts.poppins(
+                                        //       color: Colors.black,
+                                        //       fontWeight: FontWeight.w500,
+                                        //       fontSize: width / 120,
+                                        //     ),
+                                        //   ),
+                                        // ),
                                         SizedBox(
                                           width: width / 9,
                                           child: Text(
@@ -959,53 +959,54 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                                     tableCellText(activity.assignedTo, width, height),
                                                     tableCellText(activity.customerMessage, width, height),
 
-                                                    TableCell(
-                                                      child: InkWell(
-                                                        onTap: () async {
-
-                                                          val.updateShiftLocation(activity);
-
-                                                          val.isEditing = true;
-                                                          // var customers = await value100.fetchCustomerDetails(activity.customerMainPhoneNumber);
-                                                          // if (customers != null && value100.customerDetails != null) {
-                                                          //   String? region = customers.first['REGION']; // Use first customer's region
-                                                          //   String? cusID = customers.first['CUSTOMER_ID'];
-                                                          showDialog(
-                                                            context: context,
-                                                            builder: (BuildContext context) {
-                                                              return ShiftCustomer_showDialogue(
-                                                                cusID: activity.customerId,
-                                                                docId: activity.id,
-                                                                isEditing: true,
-                                                                region: activity.customerRegion!, routeId: activity.assignedRoute,
-
-
-                                                              );
-                                                            },
-                                                          );
-
-                                                        },
-                                                        child: Container(
-                                                          alignment: Alignment.centerLeft,
-                                                          height: height / 15,
-                                                          child: Container(
-                                                            width: width / 18,
-                                                            height: height / 26,
-                                                            decoration: BoxDecoration(
-                                                              color: Colors.blueAccent,
-                                                              borderRadius: BorderRadius.circular(8),
-                                                            ),
-                                                            child: Center(
-                                                              child: Text_Widget(
-                                                                text: "Edit",
-                                                                fontSize: width / 135,
-                                                                color: Colors.white,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
+                                                    // TableCell(
+                                                    //   child: InkWell(
+                                                    //     onTap: () async {
+                                                    //
+                                                    //       val.updateShiftLocation(activity);
+                                                    //
+                                                    //       val.isEditing = true;
+                                                    //       val.fetchShiftLocationJobRoles();
+                                                    //       // var customers = await value100.fetchCustomerDetails(activity.customerMainPhoneNumber);
+                                                    //       // if (customers != null && value100.customerDetails != null) {
+                                                    //       //   String? region = customers.first['REGION']; // Use first customer's region
+                                                    //       //   String? cusID = customers.first['CUSTOMER_ID'];
+                                                    //       showDialog(
+                                                    //         context: context,
+                                                    //         builder: (BuildContext context) {
+                                                    //           return ShiftCustomer_showDialogue(
+                                                    //             cusID: activity.customerId,
+                                                    //             docId: activity.id,
+                                                    //             isEditing: true,
+                                                    //             region: activity.customerRegion!, routeId: activity.assignedRoute,
+                                                    //
+                                                    //
+                                                    //           );
+                                                    //         },
+                                                    //       );
+                                                    //
+                                                    //     },
+                                                    //     child: Container(
+                                                    //       alignment: Alignment.centerLeft,
+                                                    //       height: height / 15,
+                                                    //       child: Container(
+                                                    //         width: width / 18,
+                                                    //         height: height / 26,
+                                                    //         decoration: BoxDecoration(
+                                                    //           color: Colors.blueAccent,
+                                                    //           borderRadius: BorderRadius.circular(8),
+                                                    //         ),
+                                                    //         child: Center(
+                                                    //           child: Text_Widget(
+                                                    //             text: "Edit",
+                                                    //             fontSize: width / 135,
+                                                    //             color: Colors.white,
+                                                    //           ),
+                                                    //         ),
+                                                    //       ),
+                                                    //     ),
+                                                    //   ),
+                                                    // ),
                                                     TableCell(
                                                       child: Container(
                                                         alignment: Alignment.centerLeft,

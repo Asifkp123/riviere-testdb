@@ -99,3 +99,35 @@ class DamagedBottlesClass {
     this.addedDate,
   });
 }
+
+
+
+class ShortageExcessAmountModel {
+  final String productName;
+  final int quantity;
+  final double price;
+  final String type;
+  final double totalAmount;
+
+  ShortageExcessAmountModel({
+    required this.productName,
+    required this.quantity,
+    required this.price,
+    required this.type,
+    required this.totalAmount,
+  });
+
+  factory ShortageExcessAmountModel.fromMap(Map<String, dynamic> map, String type) {
+    double price = (map['PRICE'] ?? 0).toDouble();
+    int quantity = map['quantity'] ?? 0;
+    double totalAmount = price * quantity;
+
+    return ShortageExcessAmountModel(
+      productName: map['productName'] ?? '',
+      quantity: quantity,
+      price: price,
+      type: type,
+      totalAmount: totalAmount,
+    );
+  }
+}
