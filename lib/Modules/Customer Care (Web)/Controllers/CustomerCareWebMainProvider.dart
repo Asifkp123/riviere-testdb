@@ -3129,7 +3129,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         );
         await batch.commit();
 
+        print("here111a");
         if (designationID == selectedJobRoll.jobRollID) {
+
           print("Added to CUSTOMER_CARE_PENDING_TASKS");
           await db
               .collection("CUSTOMER_CARE_PENDING_TASKS")
@@ -3143,6 +3145,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               .set(map, SetOptions(merge: true));
         }
       }
+      print("askmndkjansdkndjkwjndsnass");
 
       map["CUSTOMER_ID"] = id;
       map["SECTION"] = sectionNo ?? "";
@@ -3441,6 +3444,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .set(map, SetOptions(merge: true));
       }
       print("jobroll");
+      print("selectedIndexselectedIndex");
+      print(selectedIndex);
       if (selectedIndex == 0) {
         if (designationID == selectedJobRoll.jobRollID) {
           print("Added to CUSTOMER_CARE_PENDING_TASKS");
@@ -6116,6 +6121,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print("======= RESET COMPLETE =======");
   }
 
+
+  void clearFilterTabChange(){
+    resetActivityFilters();
+    isActivityFilterActive = false;
+    notifyListeners();
+
+  }
 // You might want to add a function to re-fetch initial data after resetting
   void resetAndFetchActivities(String callType) {
     print(callType + "asdasdasdads");
@@ -9178,6 +9190,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String key = docId ?? DateTime.now().millisecondsSinceEpoch.toString();
 
       // Add ticket data to collections
+
+
+      print(key);
       batch.set(db.collection("MARK VACATION").doc(key), ticketData,
           SetOptions(merge: true));
       batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(key), ticketData,
@@ -9836,12 +9851,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .doc(key)
             .set(ticketData, SetOptions(merge: true));
 
-        db
-            .collection("CUSTOMER_LOGS")
-            .doc(key)
-            .set(ticketData, SetOptions(merge: true));
-        pro.fetchLastThreeActivityLogs(customerId);
+
       }
+      db
+          .collection("CUSTOMER_LOGS")
+          .doc(key)
+          .set(ticketData, SetOptions(merge: true));
+      pro.fetchLastThreeActivityLogs(customerId);
 
       return TicketResult(
           success: true, message: 'Other call added successfully');
@@ -11994,6 +12010,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       print(designationID + selectedJobRoll.jobRollID);
       if (designationID == selectedJobRoll.jobRollID) {
+
         db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .doc(key)
@@ -12688,7 +12705,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       petBottlesListNew.clear();
       fiveGallonListNew.clear();
       selectedProductsForCC.clear(); // Clear to avoid duplicates
-
+      allProductNames.clear();
       for (var doc in snapshot.docs) {
         NewProduct product = NewProduct.fromFirestore(
           doc.data() as Map<String, dynamic>,
@@ -15150,6 +15167,7 @@ print("inHandProductDatainHandProductData");
 
       // Update or create ticket data
       batch.set(db.collection("PRODUCT RETURN").doc(key), ticketData, SetOptions(merge: true));
+      batch.set(db.collection("CUSTOMER_LOGS").doc(key), ticketData, SetOptions(merge: true));
 print(designationID);
 print( selectedJobRoll.jobRollID);
 print( "selectedJobRoll.jobRollID");
