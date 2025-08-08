@@ -3693,13 +3693,14 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<TransferModel> loadedOnlyApprovedList = [];
   List<TransferModel> unloadedOnlyApprovedList = [];
   List<TransferModel> loadedAndUnloadedApprovedList = [];
-
+  bool isLoadingApproved = false;
   Future<void> getApprovedData() async {
+
+    isLoadingApproved = true;
+    notifyListeners();
     loadedOnlyApprovedList.clear();
     unloadedOnlyApprovedList.clear();
     loadedAndUnloadedApprovedList.clear();
-
-
     Map<String, TransferModel> loadedItems = {};
     Map<String, TransferModel> unloadedItems = {};
 
@@ -3747,6 +3748,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
     unloadedOnlyApprovedList.addAll(unloadedItems.values);
 
+    isLoadingApproved = false;
     notifyListeners();
   }
 
@@ -4876,7 +4878,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
     int lostAgreement = 0;
 
     // print('===== DEBUG VALUES =====');
-    // print('loaded = $loaded');
     // print('empty = $empty');
     // print('emptybottle = $emptybottle');
     // print('damaged = $damaged');
@@ -4944,6 +4945,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
         .where('REGION_ID', isEqualTo: operatorRegionId)
         .where('STATUS', isEqualTo: 'COMPLETED')
+        .where('ADDED_BY_DESIGNATION', whereIn: ["Driver","Salesman"])
         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
@@ -4957,35 +4959,19 @@ class DbProviderForStoreOperator with ChangeNotifier {
     final agreementSnapshot = await FirebaseFirestore.instance
         .collection('SERVICE_AGREEMENTS')
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+        .where('ADDED_ADMIN_TYPE', whereIn: ["DRIVER","SALESMAN"])
         .where('REGION_ID', isEqualTo: operatorRegionId)
         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
 
-    // for (var doc in agreementSnapshot.docs) {
-    //   final data = doc.data();
-    //   final bottleCount = int.tryParse(data['DSR_BOTTLES'].toString()) ?? 0;
-    //   final type = data['AGREEMENT_TYPE']?.toString().toUpperCase() ?? '';
-    //
-    //   if (type == 'EXTRA') {
-    //     final fiveGallonBottle = data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>?;
-    //     final totalCount = int.tryParse(fiveGallonBottle!['TOTAL_COUNT'].toString()) ?? 0;
-    //     extraAgreement += totalCount;
-    //   } else if (type == 'NEW') {
-    //     newAgreement += bottleCount;
-    //   } else if (type == 'RETURN') {
-    //     returnAgreement += bottleCount;
-    //   } else if (type == 'CANCEL') {
-    //     cancelAgreement += bottleCount;
-    //   } else if (type == 'LOST') {
-    //     lostAgreement += bottleCount;
-    //   }
-    // }
     for (var doc in agreementSnapshot.docs) {
       final data = doc.data();
       final type = data['AGREEMENT_TYPE']?.toString().toUpperCase() ?? '';
       final fiveGallonBottle = data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>?;
-      final totalCount = int.tryParse(fiveGallonBottle?['TOTAL_COUNT']?.toString() ?? '0') ?? 0;
+      final totalCount = (fiveGallonBottle?['TOTAL_COUNT'] is num)
+          ? (fiveGallonBottle!['TOTAL_COUNT'] as num).toInt()
+          : 0;
 
       if (type == 'EXTRA') {
         extraAgreement += totalCount;
@@ -5012,12 +4998,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
     lostAgreementCount=lostAgreement;
     totalEmptybottleCount=emptybottle;
 
-    print("Total Loaded: $totalLoadedCount");
-    print("Total Empty: $totalEmptyCount");
-    print("Total Damaged: $damagedCount");
-    print("Total shortage: $shortageCount");
-    print("Total add: $excessCount");
-    print("Total sales: $totalSalesCount");
 
     isLoadingDailyClosingRoute = false;
     notifyListeners();
@@ -5402,7 +5382,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
       if (executiveId != null) {
         query = query.where('ADDED_BY_ID', isEqualTo: executiveId);
       } else if (routeNumber != null) {
-        query = query.where('ROUTE_NUMBER', isEqualTo: routeNumber);
+        query = query
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('ADDED_BY_DESIGNATION', whereIn: ["Driver", "Salesman"]);
       }
 
       query = query

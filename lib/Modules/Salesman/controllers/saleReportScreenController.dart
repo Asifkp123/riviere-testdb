@@ -229,7 +229,7 @@ for(var element in filterSalesByCardList){
       totalSalesCouponCount = results[9].count ?? 0;
       totalSalesCoupon = results[10].getSum('COUPON') ?? 0;
       totalReturnSalesAmount = results[11].getSum('TOTAL_PRICE') ?? 0;
-     await getShortageExcessAmounts();
+     await getShortageExcessAmountsForCashPayable();
       notifyListeners();
     } finally {
       isFetchingSalesReport = false;
@@ -243,7 +243,7 @@ for(var element in filterSalesByCardList){
   double adjustedPayableAmount = 0.0;
   bool isLoadingAmounts = false;
 
-  Future<void> getShortageExcessAmounts() async {
+  Future<void> getShortageExcessAmountsForCashPayable() async {
     try {
       isLoadingAmounts = true;
       notifyListeners();
