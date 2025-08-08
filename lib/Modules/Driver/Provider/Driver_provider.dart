@@ -32,7 +32,7 @@ class DriverProvider with ChangeNotifier {
     getStockTransferApproved();
     getAllProductsNameForReport();
     reloadStockTransferDataLists();
-    getExcessShortageData();
+    // getExcessShortageData();
     getSpecialOrders();
     getDamageDataHome();
     startNotificationListener();
@@ -2549,20 +2549,6 @@ class DriverProvider with ChangeNotifier {
       String? userId = prefs.getString('userId');
       String routeString = '';
 
-      if (staffRoute != null && staffRoute.isNotEmpty) {
-        try {
-          var decoded = jsonDecode(staffRoute);
-          if (decoded is List && decoded.isNotEmpty) {
-            routeString = decoded[0].toString();
-          } else {
-            routeString = staffRoute;
-          }
-        } catch (e) {
-          print("Error decoding route array: $e");
-          routeString = staffRoute;
-        }
-      }
-
       if (staffName == null || staffName.isEmpty) {
         isProcessing = false;
         return;
@@ -4175,14 +4161,14 @@ class DriverProvider with ChangeNotifier {
       var querySnapshotString = await db
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_ID', isEqualTo: item.transferId)
-          .where('ROUTE_NUMBER', isEqualTo: item.routeNumber)
+          .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: item.transferToRouteNumber)
           .get();
 
       if (querySnapshotString.docs.isEmpty) {
         var querySnapshotArray = await db
             .collection("STOCK_TRANSFER")
             .where('TRANSFER_ID', isEqualTo: item.transferId)
-            .where('ROUTE_NUMBER', arrayContains: item.routeNumber)
+            .where('TRANSFER_TO_ROUTE_NUMBER', arrayContains: item.transferToRouteNumber)
             .get();
         querySnapshot = querySnapshotArray;
       } else {
@@ -4274,7 +4260,7 @@ class DriverProvider with ChangeNotifier {
       );
       // await loadSalesExecutives(staffRegion ?? '');
      await getStockTransferPending();
-     await getExcessShortageData();
+     await getExcessShortageDataForSalesReport();
 
 
       notifyListeners();
@@ -6965,7 +6951,7 @@ bool isShortageLoading = false;
         product.controller.clear();
       }
       // isShortageLoading = true;
-      await getExcessShortageData();
+      await getExcessShortageDataForSalesReport();
       notifyListeners();
 
     }
@@ -7008,13 +6994,87 @@ bool isShortageLoading = false;
           Map<String, dynamic> item = {
             'name': product['productName'],
             'count': product['quantity'],
-            'type': data['TYPE'] ?? "EXCESS"
+            'type': data['TYPE'] ?? "EXCESS",
+            'status': data['ORDER_STATUS'] ?? "PENDING"
           };
 
 
           shortageItems.add(item);
         }
       }
+
+      isLoadingExcessShortage = false;
+      notifyListeners();
+    } catch (error) {
+      print("Error fetching excess/shortage data: $error");
+      isLoadingExcessShortage = false;
+      notifyListeners();
+    }
+  }
+
+
+
+  /// for salesReport...
+  List<Map<String, dynamic>> shortageItemsForReport = [];
+  List<Map<String, dynamic>> excessItemsForReport = [];
+  String shortageStatus = 'not Approved yet';
+  Future<void> getExcessShortageDataForSalesReport() async {
+    try {
+      isLoadingExcessShortage = true;
+      notifyListeners();
+
+      shortageItemsForReport.clear();
+      excessItemsForReport.clear();
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(
+          const Duration(hours: 23, minutes: 59, seconds: 59));
+
+      if (currentStaffDetails == null || currentStaffDetails!.staffRoute.isEmpty) {
+        isLoadingExcessShortage = false;
+        notifyListeners();
+        return;
+      }
+
+      String routeToQuery = currentStaffDetails!.staffRoute.first;
+      final db = FirebaseFirestore.instance;
+
+      QuerySnapshot querySnapshot = await db
+          .collection("SHORTAGE_OR_EXCESS")
+          .where("ADDED_BY_TYPE", isEqualTo: "Driver")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("ROUTE_NUMBER", arrayContains: routeToQuery)
+          .get();
+      String? shortageApprovalStatus;
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+        String recordType = data['TYPE'] ?? 'EXCESS';
+        if (recordType.toLowerCase() == "shortage") {
+          shortageApprovalStatus = data['APPROVAL_STATUS'] ?? 'not Approved yet';
+          print("Shortage document found with status: $shortageApprovalStatus");
+        }
+
+        for (var product in otherProducts) {
+          Map<String, dynamic> item = {
+            'name': product['productName'],
+            'count': product['quantity'],
+            'price': product['PRICE'] ?? 0.0,
+            'type': data['TYPE'] ?? "EXCESS",
+    };
+
+          if (item['type'] == "Shortage") {
+            shortageItemsForReport.add(item);
+          } else if(item['type'] == "Excess") {
+            excessItemsForReport.add(item);
+          }
+        }
+      }
+      shortageStatus = shortageApprovalStatus ?? 'not Approved yet';
+      print("Final shortageStatus: $shortageStatus");
 
       isLoadingExcessShortage = false;
       notifyListeners();

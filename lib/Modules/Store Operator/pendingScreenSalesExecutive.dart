@@ -528,16 +528,12 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                 height: height / 16,
                                 onPressed: ()async {
                                   final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-                                  // First reset all selections and wait for completion
                                   await provider.resetSelections();
-
-                                  // Add small delay to ensure state is cleared
+                                  provider.clearAllControllers();
                                   await Future.delayed(Duration(milliseconds: 50));
 
-                                  // Reload data
                                   provider.reloadStockTransferDataLists();
 
-                                  // Set staff type
                                   provider.selectStaffType("Sales Executive");
 
                                   print("select executive stock transfer details.........${executiveName}");
@@ -562,8 +558,8 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                               width: width / 1.1,
                               height: height / 16,
                               onPressed: () async {
-                                final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
 
+                                final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
                                 provider.fetchAllStockTransferData(executiveId: exeId,);
                                 provider.fetchDailyFinalClosingCountsExecutive(executiveId: exeId);
 
