@@ -880,10 +880,15 @@ print("hrer reachedddddd calltype= $type");
         isPendingTskFilterActive = true;
       }
 
-      if (selectedPendingTaskRoute.value != null &&
-          selectedPendingTaskRoute.value != "Select Route") {
+      if (selectedPendingTaskRoute.value != null && selectedPendingTaskRoute.value != "Select Route") {
         print("route filter callled");
-        baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedPendingTaskRoute.value);
+        if(callType =="SHIFT_LOCATION") {
+          baseQuery = baseQuery.where(
+              "SHIFTED_ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+        }else{
+          baseQuery = baseQuery.where(
+              "ROUTE_NUMBER", isEqualTo: selectedPendingTaskRoute.value);
+        }
         isPendingTskFilterActive = true;
       }
       if(pro.selectedComplaintType.value != null && pro.selectedComplaintType.value?.name != "Complaint"){

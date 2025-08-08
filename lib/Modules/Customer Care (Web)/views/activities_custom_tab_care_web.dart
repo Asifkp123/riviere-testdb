@@ -124,38 +124,13 @@ class _ActivitiesCustomTabCareWebState
                           color: black1111,
                         ),
                         const SizedBox(width: 10),
-                        // Dropdown for selecting the tab (Activity Type)
-                        // Container(
-                        //   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                        //   decoration: BoxDecoration(
-                        //     color: Colors.white,
-                        //     borderRadius: BorderRadius.circular(30),
-                        //     border: Border.all(color: Colors.grey.shade400),
-                        //   ),
-                        //   child: Column(
-                        //     crossAxisAlignment: CrossAxisAlignment.start,
-                        //     children: [
-                        //       Padding(
-                        //         padding: const EdgeInsets.symmetric(vertical: 4.0),
-                        //         child: Text(
-                        //           'Tickets Raised',
-                        //           style: GoogleFonts.poppins(
-                        //             fontSize: 14,
-                        //             color: Colors.black,
-                        //             fontWeight: FontWeight.bold,
-                        //           ),
-                        //         ),
-                        //       ),
-                        //     ],
-                        //   ),
-                        // ),
                         SizedBox(
                           width: width/1.11,
                           child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: Row(
                               children: [
-                                IconDropDown(),
+                                IconDropDown(searchController: searchController,),
                                 SizedBox(width: 10),
                                 // Search Customer Name/ID
                                 SizedBox(
@@ -637,7 +612,8 @@ print("tabNametabName");
 
 
 class IconDropDown extends StatefulWidget {
-  IconDropDown({super.key});
+  TextEditingController searchController;
+  IconDropDown({super.key, required this.searchController});
 
   @override
   State<IconDropDown> createState() => _IconDropDownState();
@@ -722,6 +698,9 @@ class _IconDropDownState extends State<IconDropDown> {
             if (newIndex != null && newIndex != -1) {
               setState(() {
                 pro.selectedTabIndex = newIndex;
+                widget.searchController.clear();
+
+                pro.clearFilterTabChange();
                 // Execute action if needed:
                 pro.tabOptions[newIndex]['action'](pro);
               });
