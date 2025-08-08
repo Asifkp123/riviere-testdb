@@ -69,6 +69,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                           }
                           callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY',), context);
                         }else{
+                          provider.weeklyAverageConsumption(customerDetailsModel.customerId);
                           callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
                           provider.downloadLoaderOff();
                         }

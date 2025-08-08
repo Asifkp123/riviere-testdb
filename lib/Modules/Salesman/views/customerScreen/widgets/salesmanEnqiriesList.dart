@@ -221,6 +221,7 @@ class SalesmanEnquiriesList extends StatelessWidget {
                       }else{
                         salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
+                            salesExPro.weeklyAverageConsumption(customerDetailsModel.customerId);
                             callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
                             salesExPro.downloadLoaderOff();
                           }else{
