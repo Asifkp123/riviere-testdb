@@ -1766,7 +1766,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                         PrimaryButton_Widget(
                             text: 'Get OTP',
                             width: width / 1.1,
-                            onPressed: () async {
+                            onPressed: ()=>runOnce(() async {
                               bool hasValidationErrors = false;
                               if (provider.petBottleList.any((element) => element.isSelected && element.plans.isEmpty)) {
                                 provider.showSnackbar(context, "Please select pet bottle sale type");
@@ -1809,7 +1809,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                 salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,fromWhere,userId,userName,userPhone,region,regionId,route);
                               }
                             }
-                        ),
+                        ),),
                       ):const SizedBox.shrink();
                     }
                 ),

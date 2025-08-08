@@ -24,6 +24,7 @@ import '../../../Constants/myColors.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../../updateScreen.dart';
 import '../../Admin(web)/controllers/pagination_provider.dart';
+import '../../Salesman/controllers/authProviderForSalesMan.dart';
 import '../../Salesman/controllers/salesmanHomeScreenController.dart';
 import '../../Salesman/controllers/serviceAgreementController.dart';
 import '../loginScreen.dart';
@@ -488,7 +489,7 @@ userAuthorizedForSE(phoneNumber, context);
     debugPrint("ddddddddddd "+phoneNumber!);
     SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
     SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
-
+     AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
     final QuerySnapshot staffSnapshot = await db
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
@@ -572,6 +573,7 @@ userAuthorizedForSE(phoneNumber, context);
                      salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
                     await salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
                      salesExecutiveProvider.fetchDeliveryDays();
+                       authProviderForSalesMan.fixedOtpChecking();
                      callNextReplacement(BottomNavigation(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId,), context);
                  //     break;
                  //   default:

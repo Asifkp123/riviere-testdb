@@ -506,7 +506,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                               // color: Colors.red,
                                               padding: const EdgeInsets.only(top: 8),
                                               child: InkWell(
-                                                onTap: () async {
+                                                onTap: ()=>runOnce(() async {
                                                   salesManPro.buildingSearchClear();
                                                   await salesManPro.fetchPhoneOrdersForSalesMan(regionId,salesExecutiveProvider.homeSelectedRoute, "PENDING");
                                                   salesHomePro.selectCategoryPhoneOrder('Pending');
@@ -517,7 +517,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                                     userRouteNumber: salesExecutiveProvider.homeSelectedRoute, fromWhere: 'SALES_EXECUTIVE', userDesignation: 'Sales Executive',
                                                   ), context);
                                                   await salesManPro.markOrdersAsViewed(userId);
-                                                },
+                                                  }),
                                                 child: Container(
                                                   padding: const EdgeInsets.symmetric(vertical: 9,horizontal: 9),
                                                   margin: const EdgeInsets.symmetric(horizontal: 6),
@@ -641,7 +641,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
             return FloatingActionButton(
               shape: const CircleBorder(),
               backgroundColor: blue3F9D,
-              onPressed: () {
+              onPressed: () =>runOnce((){
                 provider.clearCalenderController();
                 provider.setHomeRouteForEnquiryRoute();
                 provider.clearAddEnquiryControllers();
@@ -654,7 +654,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
 
                callNext(EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
                  regionId: regionId, fromWhere: 'NEW', enquiryId: ''), context);
-              },
+              }),
               child: const Icon(
                 Icons.add,
                 color: whiteFFFF,

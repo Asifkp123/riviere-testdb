@@ -56,7 +56,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
             itemBuilder: (context49, index) {
               var item=provider.filterEnquiriesList[index];
               return InkWell(
-                  onTap: () {
+                  onTap: ()=>runOnce(() {
                     provider.clearPickUpControllers();
                     mainPro.toggleDismiss();
                     provider.setFollowupNotRequired(false);
@@ -79,7 +79,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                       }
                     });
 
-                  },
+                  }),
                   child: EnquiryHomeContainer_Widget(
                     items: item,
                   ));
