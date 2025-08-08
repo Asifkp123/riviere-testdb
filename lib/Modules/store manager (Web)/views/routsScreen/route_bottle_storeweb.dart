@@ -552,14 +552,14 @@ class RouteDetailsPageSM extends StatelessWidget {
                                 child: PrimaryButton_Widget(
                                     text: 'Daily Closing',
                                     height: height / 16,
-                                    onPressed: () {
+                                    onPressed: () async{
                                       final storeOpe = Provider.of<DbProviderForStoreOperator>(context, listen: false);
                                       print("cliked................");
                                      // provider. showDailyClosingPage(executive: executive,regionId: regionId,route: routeNumber, executiveName: executiveName,);
 
                                       if (executive) {
-                                        provider.fetchDailyFinalClosingCountsExecutive(executive: executiveId??'',routeNumber: routeNumber??'');
-                                        provider.fetchDailyFinalProductsDetailsExecutive(executive: executiveId??'');
+                                      await  provider.fetchDailyFinalClosingCountsExecutive(executive: executiveId??'');
+                                      await provider.fetchAllStockTransferDataExe(executiveId: executiveId??'',);
                                         provider. showDailyClosingPage(executive: executive,regionId: regionId,route: routeNumber, executiveName: executiveName,executiveId: executiveId);
                                       } else {
                                         provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: routeNumber??'');

@@ -1877,6 +1877,9 @@ mergedPdf.addPage(
     final backImageBytes = await rootBundle.load('assets/invoice_backside.png');
     final backImage = backImageBytes.buffer.asUint8List();
 
+    final font       = await PdfGoogleFonts.interRegular();
+    final fontBold   = await PdfGoogleFonts.interBold();
+    final fontMedium = await PdfGoogleFonts.interMedium();
 
     mergedPdf.addPage(
       pw.Page(
@@ -2070,19 +2073,7 @@ mergedPdf.addPage(
                   pw.SizedBox(height: 10),
 
                   // Items Table
-                  pw.Container(
-                    padding: const pw.EdgeInsets.all(1),
-                    decoration: pw.BoxDecoration(
-                      borderRadius: const pw.BorderRadius.all(pw.Radius.circular(5)),
-                      border: pw.Border.all(color: PdfColors.grey300),
-                    ),
-                    child: pw.Column(
-                      children: [
-                        lostShareAgreementTable( salesmanPro,customerData,"Cancel" ),
-                        pw.SizedBox(height: 10),
-                      ],
-                    ),
-                  ),
+                  lostShareAgreementTable( salesmanPro,customerData,"Cancel",font,fontBold,fontMedium ),
 
                   pw.SizedBox(height: 10),
 
@@ -2400,19 +2391,7 @@ mergedPdf.addPage(
                     pw.SizedBox(height: 10),
 
                     // Items Table
-                    pw.Container(
-                      padding: const pw.EdgeInsets.all(1),
-                      decoration: pw.BoxDecoration(
-                        borderRadius: const pw.BorderRadius.all(pw.Radius.circular(5)),
-                        border: pw.Border.all(color: PdfColors.grey300),
-                      ),
-                      child: pw.Column(
-                        children: [
-                          lostShareAgreementTable( salesmanPro,customerData,"Lost" ),
-                          pw.SizedBox(height: 10),
-                        ],
-                      ),
-                    ),
+                    lostShareAgreementTable( salesmanPro,customerData,"Lost",font,fontBold,fontMedium ),
 
                     pw.SizedBox(height: 10),
 
@@ -2569,12 +2548,15 @@ mergedPdf.addPage(
   }
 
 
-  static pw.Widget lostShareAgreementTable(SalesManProvider salesmanPro, CustomerDetailsModel customerData,String agreementType) {
+  static pw.Widget lostShareAgreementTable(SalesManProvider salesmanPro, CustomerDetailsModel customerData,String agreementType,
+      pw.Font font,
+      pw.Font fontBold,
+      pw.Font fontMedium,
+      ) {
 
     List<List<String>> tableData = [];
 
-    // Add table headers
-    tableData.add(["ITEM","SALE TYPE","PRICE","QTY","TOTAL"]);
+
     if(agreementType=="Cancel"){
       // Add sales items
       if (salesmanPro.lostDepositFiveGallon != 0) {
@@ -2583,7 +2565,7 @@ mergedPdf.addPage(
           'Deposit',
           customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
           salesmanPro.lostDepositFiveGallon.toString(),
-          '0.00'
+          (customerData.fiveGallonBottle.depositPrice* salesmanPro.lostDepositFiveGallon).toStringAsFixed(2)
         ]);
       }
       // Add facility items
@@ -2591,9 +2573,9 @@ mergedPdf.addPage(
         tableData.add([
           'Five Gallon',
           'Facility',
-          customerData.fiveGallonBottle.facilityPrice.toStringAsFixed(2),
+          '0',
           salesmanPro.lostFacilityFiveGallon.toString(),
-          (customerData.fiveGallonBottle.facilityPrice* salesmanPro.lostFacilityFiveGallon).toStringAsFixed(2),
+         '0.0',
         ]);
       }
       for (var item in salesmanPro.lostAccessoriesList) {
@@ -2613,9 +2595,9 @@ mergedPdf.addPage(
         tableData.add([
           'Five Gallon',
           'Deposit',
-          customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
+         '0',
           salesmanPro.cancelledDepositFiveGallon.toString(),
-          (customerData.fiveGallonBottle.depositPrice* salesmanPro.cancelledDepositFiveGallon).toStringAsFixed(2),
+         '0.0',
         ]);
       }
       // Add facility items
@@ -2623,9 +2605,9 @@ mergedPdf.addPage(
         tableData.add([
           'Five Gallon',
           'Facility',
-          '0',
+          customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
           salesmanPro.cancelledFacilityFiveGallon.toString(),
-          '0.0',
+          (customerData.fiveGallonBottle.depositPrice* salesmanPro.cancelledFacilityFiveGallon).toStringAsFixed(2)
         ]);
       }
 
@@ -2642,31 +2624,121 @@ mergedPdf.addPage(
 
     }
 
-    // Create the table
-    return pw.Table.fromTextArray(
-      border: const pw.TableBorder(horizontalInside: pw.BorderSide(color: PdfColors.grey300)),
-      headerDecoration: const pw.BoxDecoration(
-        color: PdfColors.white,
+    double totalAmountCalc = tableData.fold(0.0, (sum, row) {
+      double val = double.tryParse(row[4]) ?? 0.0;
+      return sum + val;
+    });
+    if (tableData.isEmpty) {
+      return pw.SizedBox.shrink();
+    }
+    // Build PDF Table
+    return pw.Table(
+      border: const pw.TableBorder(
+        top: pw.BorderSide(color: PdfColors.grey, width: 1),
+        bottom: pw.BorderSide(color: PdfColors.grey, width: 1),
+        left: pw.BorderSide(color: PdfColors.grey, width: 1),
+        right: pw.BorderSide(color: PdfColors.grey, width: 1),
+        horizontalInside: pw.BorderSide(color: PdfColors.grey, width: 1),
       ),
-      headerHeight: 20,
-      cellHeight: 18,
-      cellAlignments: {
-        0: pw.Alignment.centerLeft,
-        1: pw.Alignment.center,
-        2: pw.Alignment.center,
-        3: pw.Alignment.center,
-      },
-      headerStyle: pw.TextStyle(
-        color: PdfColors.black,
-        fontSize: 8,
-        fontWeight: pw.FontWeight.bold,
-      ),
-      cellStyle: const pw.TextStyle(
-        color: PdfColors.black,
-        fontSize: 7,
-      ),
-      data: tableData,
+      children: [
+        // Header Row
+        pw.TableRow(
+          decoration: const pw.BoxDecoration(color: PdfColors.white),
+          children: [
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('ITEM', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('SALE TYPE', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+            ),  pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('RATE', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('QTY', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('AMOUNT', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+            ),
+          ],
+        ),
+        // Data Rows
+        ...tableData.map((itemRow) => pw.TableRow(
+          children: [
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[0], style: pw.TextStyle(font: font, fontSize: 7)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[1], style: pw.TextStyle(font: font, fontSize: 7)),
+            ), pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[2], style: pw.TextStyle(font: font, fontSize: 7)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[3], style: pw.TextStyle(font: font, fontSize: 7)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('${itemRow[4]} AED', style: pw.TextStyle(font: fontBold, fontSize: 7)),
+            ),
+          ],
+        )),
+
+
+        // Total Row
+        pw.TableRow(
+          decoration: const pw.BoxDecoration(color: PdfColors.white),
+          children: [
+            pw.SizedBox(),
+            pw.SizedBox(),
+            pw.SizedBox(),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(
+                  agreementType == "Lost"
+                      ? 'Total Amount:' : 'Return Amount:',
+                  style: pw.TextStyle(font: fontBold, fontSize: 8)),),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('${totalAmountCalc.toStringAsFixed(2)} AED', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+            ),
+          ],
+        ),
+      ],
     );
+
+    // Create the table
+    // return pw.Table.fromTextArray(
+    //   border: const pw.TableBorder(horizontalInside: pw.BorderSide(color: PdfColors.grey300)),
+    //   headerDecoration: const pw.BoxDecoration(
+    //     color: PdfColors.white,
+    //   ),
+    //   headerHeight: 20,
+    //   cellHeight: 18,
+    //   cellAlignments: {
+    //     0: pw.Alignment.centerLeft,
+    //     1: pw.Alignment.center,
+    //     2: pw.Alignment.center,
+    //     3: pw.Alignment.center,
+    //   },
+    //   headerStyle: pw.TextStyle(
+    //     color: PdfColors.black,
+    //     fontSize: 8,
+    //     fontWeight: pw.FontWeight.bold,
+    //   ),
+    //   cellStyle: const pw.TextStyle(
+    //     color: PdfColors.black,
+    //     fontSize: 7,
+    //   ),
+    //   data: tableData,
+    // );
   }
 }
 
@@ -3052,18 +3124,21 @@ class ServiceAgreementsPdfExportInDb {
       tableData.add([
         'Five Gallon',
         'Deposit',
-        agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
+        agreementType != "Lost"?agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2):'0',
         agreementData.fiveGallonBottle.deposit.toString(),
-        (agreementData.fiveGallonBottle.deposit*agreementData.fiveGallonBottle.depositPrice).toStringAsFixed(2),
+        agreementType != "Lost"?(agreementData.fiveGallonBottle.deposit*
+            agreementData.fiveGallonBottle.depositPrice).toStringAsFixed(2):'0.00',
+
       ]);
     }
     if (agreementData.fiveGallonBottle.facility != 0) {
       tableData.add([
         'Five Gallon',
         'Facility',
-        '0',
+        agreementType == "Lost"?agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2):'0',
         agreementData.fiveGallonBottle.facility.toString(),
-     '0.00',
+        agreementType == "Lost"?(agreementData.fiveGallonBottle.facility*agreementData.fiveGallonBottle.depositPrice).toStringAsFixed(2):'0.00',
+
       ]);
     }
     for (var item in agreementData.products.values) {
@@ -3071,9 +3146,9 @@ class ServiceAgreementsPdfExportInDb {
         tableData.add([
           item.productName,
           item.plans,
-          item.price.toStringAsFixed(2),
+          agreementType == "Lost"?item.price.toStringAsFixed(2):'0',
           item.quantity.toString(),
-          (item.price* item.quantity).toStringAsFixed(2),
+          agreementType == "Lost"? (item.price* item.quantity).toStringAsFixed(2):'0.0',
         ]);
       }
     }

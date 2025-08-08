@@ -94,6 +94,8 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                                 DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
                                 salesReportPro.setDashboardDate(day);
                                 salesReportPro.fetchDashboardReportForSalesman(userId,firstDate,endDate);
+                                driverPro.getExcessShortageDataForSalesReport();
+
                                callNext(ReportScreenForDriver(userId: userId,), context);
                               },
                               child: Container(

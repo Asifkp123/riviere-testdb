@@ -345,8 +345,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                     children: [
                                                       SizedBox(
                                                         width: double.infinity,
-                                                        child: Consumer<
-                                                                SalesExecutiveProvider>(
+                                                        child: Consumer<SalesExecutiveProvider>(
                                                             builder: (context55,
                                                                 salesManPro,
                                                                 child) {

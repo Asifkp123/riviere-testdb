@@ -777,7 +777,8 @@ clearExtraAgreements(){
               price: _toDouble(map["PRICE"]),
               symbol: map["SYMBOL"] ?? "",
               offerPrice: _toDouble(map["OFFER_PRICE"]),
-            offer: map["OFFER"] ?? "",
+              offer: _toDouble(map["OFFER"]),
+            // offer: map["OFFER"] ?? "",
             region: map["REGION"] ?? "",
             offerPercentage: map["OFFER_PERCENTAGE"] ?? "",
             isSelected: false
@@ -2592,7 +2593,6 @@ if(fromWhere == "NEW"){
             .collection('STOCK_TRANSFER')
             .where(transferField, isEqualTo: transferValue)
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: route)
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
@@ -2606,7 +2606,6 @@ if(fromWhere == "NEW"){
             .collection('STOCK_TRANSFER')
             .where(transferField, isEqualTo: transferValue)
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: loginUserId)
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
@@ -2645,7 +2644,6 @@ if(fromWhere == "NEW"){
             .collection('STOCK_TRANSFER')
             .where(transferField, isEqualTo: transferValue)
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: route)
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
@@ -2658,7 +2656,6 @@ if(fromWhere == "NEW"){
             .collection('STOCK_TRANSFER')
             .where(transferField, isEqualTo: transferValue)
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: loginUserId)
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
@@ -2692,9 +2689,6 @@ if(fromWhere == "NEW"){
 
       int actualFilledGallonStock = totalFilledGallonStock - totalUnloadedFilledGallonStock;
 
-      print("LOADED Filled Gallon Stock: $totalFilledGallonStock");
-      print("UNLOADED Filled Gallon Stock: $totalUnloadedFilledGallonStock");
-      print("ACTUAL Filled Gallon Stock: $actualFilledGallonStock");
 
       var fiveGallonQuery = await db
           .collection('BILLS')
@@ -2711,6 +2705,8 @@ if(fromWhere == "NEW"){
       print("updatedStock Filled Gallon Stock: $updatedStock");
       print("fiveGallonBottleCountGallon Stock: $fiveGallonBottleCount");
       print("actualFilledGallonStock Stock: $actualFilledGallonStock");
+
+
       await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(filledFiveGallonId).set({
         "STOCK": updatedStock,
       }, SetOptions(merge: true));
@@ -2718,15 +2714,50 @@ if(fromWhere == "NEW"){
       await db.collection("STOCKS").doc(docId).set({
         "FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedStock,
       }, SetOptions(merge: true));
-      for (String productId in productStockMap.keys) {
-        int loadedStock = productStockMap[productId] ?? 0;
-        int unloadedStock = unloadedProductStockMap[productId] ?? 0;
-        int actualTransferredStock = loadedStock - unloadedStock;
 
-        print("Product $productId - LOADED: $loadedStock, UNLOADED: $unloadedStock, ACTUAL: $actualTransferredStock");
+      if(productStockMap.isNotEmpty){
 
-        int totalSoldQuantity = 0;
+        for (String productId in productStockMap.keys) {
+          int loadedStock = productStockMap[productId] ?? 0;
+          int unloadedStock = unloadedProductStockMap[productId] ?? 0;
+          int actualTransferredStock = loadedStock - unloadedStock;
 
+          print("Product $productId - LOADED: $loadedStock, UNLOADED: $unloadedStock, ACTUAL: $actualTransferredStock");
+
+          int totalSoldQuantity = 0;
+
+          final querySnapshot = await db
+              .collection('BILLS')
+              .where('REGION_ID', isEqualTo: regionId)
+              .where(billField, isEqualTo: billValue)
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .get();
+
+          for (var doc in querySnapshot.docs) {
+            final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
+
+            if (productsMap != null) {
+              for (var entry in productsMap.entries) {
+                final productData = entry.value as Map<String, dynamic>;
+                if (productData['PRODUCT_ID'] == productId) {
+                  final quantity = productData['QUANTITY'];
+                  if (quantity is int) totalSoldQuantity += quantity;
+                }
+              }
+            }
+          }
+
+          print('Total sold quantity for $productId: $totalSoldQuantity');
+
+          int updatedProductStock = actualTransferredStock - totalSoldQuantity;
+
+          await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(productId).set({
+            "STOCK": updatedProductStock,
+          }, SetOptions(merge: true));
+        }
+      }else{
+        print("else....");
         final querySnapshot = await db
             .collection('BILLS')
             .where('REGION_ID', isEqualTo: regionId)
@@ -2734,29 +2765,31 @@ if(fromWhere == "NEW"){
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
             .get();
+        Map<String, int> productStockMapForBills = {};
 
         for (var doc in querySnapshot.docs) {
-          final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
+          final otherProducts = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
+          for (var productData in otherProducts!.entries) {
+            if (productData.value is Map<String, dynamic>) {
+              final productMap = productData.value as Map<String, dynamic>;
+              String productId = productMap['PRODUCT_ID'];
+              int quantity = productMap['QUANTITY'] ?? 0;
 
-          if (productsMap != null) {
-            for (var entry in productsMap.entries) {
-              final productData = entry.value as Map<String, dynamic>;
-              if (productData['PRODUCT_ID'] == productId) {
-                final quantity = productData['QUANTITY'];
-                if (quantity is int) totalSoldQuantity += quantity;
-              }
+              productStockMapForBills[productId] = (productStockMapForBills[productId] ?? 0) + quantity;
+              // loadedStockForBills = productStockMapForBills[productId]?? 0;
             }
           }
+
+        }
+        for(var productId in productStockMapForBills.keys){
+
+          await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(productId).set({
+            "STOCK": -productStockMapForBills[productId]!,
+          }, SetOptions(merge: true));
         }
 
-        print('Total sold quantity for $productId: $totalSoldQuantity');
-
-        int updatedProductStock = actualTransferredStock - totalSoldQuantity;
-
-        await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(productId).set({
-          "STOCK": updatedProductStock,
-        }, SetOptions(merge: true));
       }
+
 
     } catch (e) {
       print("Error while updating five gallon stock: $e");
@@ -3683,6 +3716,7 @@ homeListLoaderOn(){
     final countAgg = await db
         .collection('BILLS')
         .where('CUSTOMER_ID', isEqualTo: customerId)
+        .where('DSR_BOTTLES', isGreaterThan: 0)
         .aggregate(count())
         .get();
     final deliveryCount = countAgg.count ?? 0;

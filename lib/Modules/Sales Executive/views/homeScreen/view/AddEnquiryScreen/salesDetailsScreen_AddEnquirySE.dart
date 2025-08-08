@@ -1766,23 +1766,25 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                         PrimaryButton_Widget(
                             text: 'Get OTP',
                             width: width / 1.1,
-                            onPressed: () async {
+                            onPressed: ()=>runOnce(() async {
                               bool hasValidationErrors = false;
                               if (provider.petBottleList.any((element) => element.isSelected && element.plans.isEmpty)) {
                                 provider.showSnackbar(context, "Please select pet bottle sale type");
                                 hasValidationErrors = true;
                               }
-                              if (provider.checkGrandAmountEqual) {
-                                provider.showSnackbar(context, "The entered amount does not match the total amount");
-                                return;
-                              }
+
                               if (provider.accessoriesList.any((element) => element.isSelected && element.plans.isEmpty)) {
                                 provider.showSnackbar(context, "Please select accessories sale type");
                                 hasValidationErrors = true;
                               }
+
                               if (provider.salesPaymentType.isEmpty&&provider.isCreditCustomer==false) {
                                 provider.showSnackbar(context, "Please select payment type");
                                 hasValidationErrors = true;
+                              }
+                              if (provider.checkGrandAmountEqual) {
+                                provider.showSnackbar(context, "The entered amount does not match the total amount");
+                                return;
                               }
                             //   bool isStockSufficient = await provider.checkStockAndShowAlert(context);
                             // if (!hasValidationErrors) {
@@ -1807,7 +1809,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                 salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,fromWhere,userId,userName,userPhone,region,regionId,route);
                               }
                             }
-                        ),
+                        ),),
                       ):const SizedBox.shrink();
                     }
                 ),

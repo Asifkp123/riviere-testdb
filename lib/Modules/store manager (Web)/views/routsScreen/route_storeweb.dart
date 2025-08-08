@@ -1159,8 +1159,8 @@ class ExecutiveListManager extends StatelessWidget {
                                 print("Selected Executive Name: $executiveName");
                                 print("Selected Executive Id: $executiveId");
                                 if (status == "Closed") {
-                                  provider.fetchDailyFinalClosingCountsExecutive(executive: item.transferToExecutiveId ?? "",routeNumber: '');
-                                  provider.fetchDailyFinalProductsDetailsExecutive(executive: item.transferToExecutiveId ?? "",);
+                                  provider.fetchDailyFinalClosingCountsExecutive(executive: item.transferToExecutiveId ?? "",);
+
                                   value2.showDailyClosingPageSecond(executiveName:executiveName ,regionId: regionId,executive: true,);
                                 } else {
                                   store.getExcessShortageDataExe(item.transferToExecutiveId ?? "");

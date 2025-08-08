@@ -259,6 +259,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                               width: width / 1,
                               height: height / 18,
                               onPressed: () {
+                                print("Approveddddddddddddddddddddddddd");
                                 showDeactivationDialog(context,item);
                               },
                             ):SizedBox.shrink(),
@@ -771,12 +772,15 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                   child: PrimaryButton_Widget(
                     text: "Ok",
                     onPressed: () async {
-                      await driverProv.approveTransfer(item);
+                      print("cliked.................");
                       if (item.addedByType == "Driver") {
+                        await driverProv.approveTransfer(item);
                         await driverProv.updateDriverApproval(item.transferId ?? '');
                       } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                        await driverProv.approveTransfer(item);
                         await storeManagerProv.updateDriverApproval(item.transferId ?? '',context);
                       } else if (item.addedByType == "Sales Executive") {
+                        await driverProv.approveTransfer(item);
                         await driverProv.updateDriverApproval(item.transferId ?? '');
                       }
                       Navigator.pop(context);
