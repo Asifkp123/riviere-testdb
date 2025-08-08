@@ -2758,7 +2758,6 @@ if(fromWhere == "NEW"){
         }
       }else{
         print("else....");
-        int loadedStockForBills =0;
         final querySnapshot = await db
             .collection('BILLS')
             .where('REGION_ID', isEqualTo: regionId)
@@ -2777,7 +2776,7 @@ if(fromWhere == "NEW"){
               int quantity = productMap['QUANTITY'] ?? 0;
 
               productStockMapForBills[productId] = (productStockMapForBills[productId] ?? 0) + quantity;
-              loadedStockForBills = productStockMapForBills[productId]?? 0;
+              // loadedStockForBills = productStockMapForBills[productId]?? 0;
             }
           }
 
@@ -2785,7 +2784,7 @@ if(fromWhere == "NEW"){
         for(var productId in productStockMapForBills.keys){
 
           await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(productId).set({
-            "STOCK": -loadedStockForBills,
+            "STOCK": -productStockMapForBills[productId]!,
           }, SetOptions(merge: true));
         }
 
@@ -3717,6 +3716,7 @@ homeListLoaderOn(){
     final countAgg = await db
         .collection('BILLS')
         .where('CUSTOMER_ID', isEqualTo: customerId)
+        .where('DSR_BOTTLES', isGreaterThan: 0)
         .aggregate(count())
         .get();
     final deliveryCount = countAgg.count ?? 0;
