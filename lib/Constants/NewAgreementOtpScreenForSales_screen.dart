@@ -121,7 +121,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                 ),
               ),
               Consumer5<
-                      SalesExecutiveProvider,
+                  SalesExecutiveProvider,
                       SalesManProvider,
                       AuthProviderForSalesMan,
                       MainProvider,
@@ -154,6 +154,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                   showCursor: true,
                   onChanged: (String pin) async {
                     if (pin.length == 6) {
+
                       mainPro.updateTabHome('Enquiries');
                       showCustomBottomSheetAndNavigate(context);
                       // salesmanPro.verifyNewAgreement(context);
@@ -344,6 +345,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           );
                         }
                       });
+                      salesmanPro.isResendOtpLoader(false);
                     }
                   },
                 );
