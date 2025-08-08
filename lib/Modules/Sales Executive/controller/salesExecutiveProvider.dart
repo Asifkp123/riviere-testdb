@@ -777,7 +777,8 @@ clearExtraAgreements(){
               price: _toDouble(map["PRICE"]),
               symbol: map["SYMBOL"] ?? "",
               offerPrice: _toDouble(map["OFFER_PRICE"]),
-            offer: map["OFFER"] ?? "",
+              offer: _toDouble(map["OFFER"]),
+            // offer: map["OFFER"] ?? "",
             region: map["REGION"] ?? "",
             offerPercentage: map["OFFER_PERCENTAGE"] ?? "",
             isSelected: false
@@ -2606,7 +2607,7 @@ if(fromWhere == "NEW"){
             .collection('STOCK_TRANSFER')
             .where(transferField, isEqualTo: transferValue)
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: loginUserId)
+            // .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: loginUserId)
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
@@ -2658,7 +2659,7 @@ if(fromWhere == "NEW"){
             .collection('STOCK_TRANSFER')
             .where(transferField, isEqualTo: transferValue)
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: loginUserId)
+            // .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: loginUserId)
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
@@ -2718,6 +2719,7 @@ if(fromWhere == "NEW"){
       await db.collection("STOCKS").doc(docId).set({
         "FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedStock,
       }, SetOptions(merge: true));
+
       for (String productId in productStockMap.keys) {
         int loadedStock = productStockMap[productId] ?? 0;
         int unloadedStock = unloadedProductStockMap[productId] ?? 0;

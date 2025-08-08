@@ -1319,7 +1319,7 @@ bool customerDetailsLoading=false;
      }
    }
 
-   Future<List<SummaryDetailsModel>> fetchBillsForCustomer({
+   Future<List<SummaryDetailsModel>> fetchBillsForCustomerOld({
      required String customerId,
      required DateTime startDate,
      required DateTime endDate,
@@ -1369,6 +1369,41 @@ bool customerDetailsLoading=false;
 
          bills.add(SummaryDetailsModel.fromMap(billData, billId));
        }
+
+       bills.sort((b, a) => a.addedDate.compareTo(b.addedDate));
+       return bills;
+     } catch (e) {
+       print("Error: $e");
+       return [];
+     }
+   }
+
+   Future<List<SummaryDetailsModel>> fetchBillsForCustomer({
+     required String customerId,
+     required DateTime startDate,
+     required DateTime endDate,
+   }) async {
+     try {
+       final snapshot = await db
+           .collection("BILLS")
+           .where('CUSTOMER_ID', isEqualTo: customerId)
+           .where('STATUS', isEqualTo: "COMPLETED")
+           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+           .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+           .get();
+
+       print("snapshot.docs ${snapshot.docs.length}  startDate $startDate $endDate");
+
+       if (snapshot.docs.isEmpty) {
+         print("No bills found for customer $customerId between $startDate and $endDate");
+         return [];
+       }
+
+       List<SummaryDetailsModel> bills = snapshot.docs.map((doc) {
+         final billData = doc.data();
+         final billId = doc.id;
+         return SummaryDetailsModel.fromMap(billData, billId);
+       }).toList();
 
        bills.sort((b, a) => a.addedDate.compareTo(b.addedDate));
        return bills;
@@ -2126,8 +2161,7 @@ notifyAgreementPdf(bool value){
      }else{
 
        checkGrandAmountEqual=false;
-       if(selectedPaymentTypes.length>1){
-         print("dhvbudvyuvhhdddddddddddd ");
+       if(selectedPaymentTypes.isEmpty){
          selectedPaymentTypes.clear();
        }
      }

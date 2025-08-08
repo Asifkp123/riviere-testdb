@@ -1801,10 +1801,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                   //   return;
                                   // }
                                 }
-                                if (salesManProvider.checkGrandAmountEqual) {
-                                  salesExPro.showSnackbar(context, "The entered amount does not match the total amount");
-                                  return;
-                                }
+
                                 if(salesManProvider.salesDetailsGrandTotal-salesManProvider.returnAgreementGrandTotal == 0){
                                   salesExPro.showSnackbar(context, "Please select a product");
                                   return;
@@ -1813,7 +1810,12 @@ class SalesDetailsScreen extends StatelessWidget {
                                   salesExPro.showSnackbar(context, "The customer is on vacation");
                                   return;
                                 }
+
            if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.isCreditCustomer=="YES"){
+             if (salesManProvider.checkGrandAmountEqual) {
+               salesExPro.showSnackbar(context, "The entered amount does not match the total amount");
+               return;
+             }
     // if(salesManProvider.selectedSalePaymentType.isNotEmpty||salesManProvider.isCancelAgreement=="YES"){
     //      bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
          agreementPro.isGeneratePdf=false;

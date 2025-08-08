@@ -53,7 +53,7 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                 itemBuilder: (context56, index) {
                   var item=provider.filterEnquiriesList[index];
                   return InkWell(
-                      onTap: () {
+                      onTap: ()=>runOnce(() {
                         provider.clearPickUpControllers();
                         mainPro.toggleDismiss();
                         provider.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
@@ -72,7 +72,7 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                             );
                           }
                         });
-                      },
+                      }),
                       child: FollowUpHomeContainer_Widget(
                         data: item,
                       ),
