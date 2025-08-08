@@ -542,7 +542,6 @@ class RouteDetailsPageSM extends StatelessWidget {
                                       executive == true?
                                       providerrr.setSelectedRouteee(StockTransferClass(id: routeNumber)):
                                       providerrr.setSelectedRouteee(StockTransferClass(id: executiveName));
-                                      //callNext(TransferStoreWeb(routeVisible: true,), context);
                                        provider.showTransferStatusScreenForRoute(executive: true);
                                     }
                                     ),
@@ -552,14 +551,14 @@ class RouteDetailsPageSM extends StatelessWidget {
                                 child: PrimaryButton_Widget(
                                     text: 'Daily Closing',
                                     height: height / 16,
-                                    onPressed: () async{
+                                    onPressed: () {
                                       final storeOpe = Provider.of<DbProviderForStoreOperator>(context, listen: false);
                                       print("cliked................");
                                      // provider. showDailyClosingPage(executive: executive,regionId: regionId,route: routeNumber, executiveName: executiveName,);
 
                                       if (executive) {
-                                      await  provider.fetchDailyFinalClosingCountsExecutive(executive: executiveId??'');
-                                      await provider.fetchAllStockTransferDataExe(executiveId: executiveId??'',);
+                                        provider.fetchDailyFinalClosingCountsExecutive(executive: executiveId??'');
+                                        provider.fetchAllStockTransferDataExe(executiveId: executiveId??'',);
                                         provider. showDailyClosingPage(executive: executive,regionId: regionId,route: routeNumber, executiveName: executiveName,executiveId: executiveId);
                                       } else {
                                         provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: routeNumber??'');

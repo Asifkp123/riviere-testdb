@@ -527,43 +527,6 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     print('balance = $balance');
     print('=========================');
 
-
-    /// for storeOperator manager add time ......
-    final directLoadedSnapshot = await FirebaseFirestore.instance
-        .collection('STOCK_TRANSFER')
-        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-        .where('REGION_ID', isEqualTo: StoreManagerRegionId)
-        .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-        .where('TRANSFER_STATUS', isEqualTo: "Approved")
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
-        .get();
-
-    for (var doc in directLoadedSnapshot.docs) {
-      final data = doc.data();
-      final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      loaded += filled;
-    }
-
-    /// for driver to driver and executive ....
-
-    final transferToLoadedSnapshot = await FirebaseFirestore.instance
-        .collection('STOCK_TRANSFER')
-        .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
-        .where('REGION_ID', isEqualTo: StoreManagerRegionId)
-        .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-        .where('TRANSFER_STATUS', isEqualTo: "Approved")
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
-        .get();
-
-    for (var doc in transferToLoadedSnapshot.docs) {
-      final data = doc.data();
-      final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      loaded += filled;
-    }
-
-
     final damageSnapshot = await FirebaseFirestore.instance
         .collection('MARK_DAMAGE')
         .where('ROUTE_NUMBER', arrayContains: routeNumber)
@@ -638,6 +601,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
         .where('REGION_ID', isEqualTo: StoreManagerRegionId)
         .where('STATUS', isEqualTo: 'COMPLETED')
+        .where('ADDED_BY_DESIGNATION', whereIn: ["Driver","Salesman"])
         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
@@ -652,6 +616,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         .collection('SERVICE_AGREEMENTS')
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
         .where('REGION_ID', isEqualTo: StoreManagerRegionId)
+        .where('ADDED_ADMIN_TYPE', whereIn: ["DRIVER","SALESMAN"])
         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();

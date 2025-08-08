@@ -11550,6 +11550,264 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
+  void onCurrentStockButtonPressedForManager(BuildContext context) async {
+    if (staffType.isEmpty) {
+      print("Please select staff type first");
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Please select staff type first"),
+            backgroundColor: Colors.red,
+            duration: Duration(seconds: 2),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          )
+      );
+      return;
+    }
+
+
+    if ((staffType == 'Route' && selectedRouteForCurrentReport!.isEmpty) ||
+        (staffType == 'Sales Executive' && selectedExecutive.isEmpty)) {
+      print("Please select ${staffType.toLowerCase()} first");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Please select ${staffType.toLowerCase()} first"),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),),
+      );
+      return;
+    }
+
+    isLoadingStock = true;
+    notifyListeners();
+
+    bool success = await fetchCurrentStocks(context);
+
+    isLoadingStock = false;
+    notifyListeners();
+
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Current stocks loaded successfully"),
+          backgroundColor: Colors.green,
+          duration: Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      );
+
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Failed to load current stocks"),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),),
+      );
+
+    }
+  }
+
+
+  Future<bool> fetchCurrentStocks(BuildContext context) async {
+    if (staffType.isEmpty) {
+      print("Error: Staff type not selected");
+      return false;
+    }
+
+    String typeId = '';
+    String typeName = '';
+
+    if (staffType == 'Route') {
+
+      String routeToUse = selectedRouteForCurrentReport?.isNotEmpty == true
+          ? selectedRouteForCurrentReport!
+          : selectedRoute;
+
+      if (routeToUse.isEmpty) {
+        print("Error: Route not selected");
+        return false;
+      }
+
+
+      typeId = selectedRouteId.isNotEmpty ? selectedRouteId : routeToUse;
+      typeName = routeToUse;
+
+    } else if (staffType == 'Sales Executive') {
+      if (selectedExecutiveId.isEmpty || selectedExecutive.isEmpty) {
+        print("Error: Executive not selected");
+        return false;
+      }
+      typeId = selectedExecutiveId;
+      typeName = selectedExecutive;
+    }
+
+    petBottleStockList.clear();
+    accessoryStockList.clear();
+    otherStockList.clear();
+    totalFilledCount = 0;
+    totalEmptyCountt = 0;
+
+    print("Fetching current stocks for $staffType...");
+    print("TypeId: $typeId, TypeName: $typeName");
+
+    try {
+      QuerySnapshot stockSnapshot = await db
+          .collection("STOCKS")
+          .where('TYPE', isEqualTo: staffType)
+          .where('TYPE_ID', isEqualTo: typeId)
+          .where('TYPE_NAME', isEqualTo: typeName)
+          .get();
+
+      if (stockSnapshot.docs.isEmpty) {
+        print("No stocks found for $staffType: $typeName");
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("No stocks found for $staffType: $typeName"),
+            backgroundColor: Colors.red,
+            duration: Duration(seconds: 2),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+        return false;
+      }
+
+      DocumentSnapshot correctStockDoc = stockSnapshot.docs.first;
+
+      QuerySnapshot productsSnapshot = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .doc(correctStockDoc.id)
+          .collection("PRODUCTS")
+          .get();
+
+      if (productsSnapshot.docs.isEmpty) {
+        print("No products found in stock document");
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("No products found in stock"),
+            backgroundColor: Colors.orange,
+            duration: Duration(seconds: 2),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+        return false;
+      }
+
+      bool hasNonZeroStock = false;
+      int totalProductsProcessed = 0;
+
+      for (var productDoc in productsSnapshot.docs) {
+        try {
+          Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
+
+          String categoryName = productData['PRODUCT_CATEGORY_NAME'] ?? '';
+          String subCategoryName = productData['PRODUCT_SUB_CATEGORY_NAME'] ?? '';
+          String productName = productData['NAME'] ?? '';
+          int stock = productData['STOCK'] ?? 0;
+
+          totalProductsProcessed++;
+          if (stock > 0) {
+            hasNonZeroStock = true;
+          }
+
+          ProductStock product = ProductStock.fromMap(productData);
+
+          switch (categoryName) {
+            case "Pet Bottles":
+              petBottleStockList.add(product);
+              break;
+
+            case "Accessories":
+              accessoryStockList.add(product);
+              break;
+
+            case "Others":
+              otherStockList.add(product);
+              break;
+
+            case "Five Gallon Bottle":
+              if (productName.contains("Filled")) {
+                totalFilledCount += stock;
+                unloadedFiveGallonBottleController.text = stock.toString();
+              } else if (productName.contains("Empty")) {
+                totalEmptyCountt += stock;
+                unloadedEmptyFiveGallonBottleController.text = stock.toString();
+              }
+              break;
+
+            case "Five Gallon Filled Damage Bottle":
+              otherStockList.add(product);
+              break;
+
+            default:
+              otherStockList.add(product);
+              print("Unknown category '$categoryName' - Added to Others: $productName (Stock: $stock)");
+              break;
+          }
+
+          _populateUnloadedFields(product, categoryName, subCategoryName);
+
+        } catch (e) {
+          print("Product processing error: $e");
+          continue;
+        }
+      }
+
+      notifyListeners();
+
+      if (!hasNonZeroStock && totalProductsProcessed > 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("All stocks are zero for $staffType: $typeName"),
+            backgroundColor: Colors.orange,
+            duration: Duration(seconds: 3),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+        return false;
+      }
+
+      return true;
+
+    } catch (e, stackTrace) {
+      print("Fetch current stocks error: $e");
+      print("StackTrace: $stackTrace");
+      return false;
+    }
+  }
+
+
+  void _populateUnloadedFields(ProductStock product, String categoryName, String subCategoryName) {
+    for (var unloadedItem in unloadedList) {
+      if (unloadedItem.productId == product.productId) {
+        unloadedItem.controller.text = product.stock.toString();
+        unloadedItem.quantity = product.stock;
+        break;
+      }
+    }
+  }
+
 
 
 
