@@ -5040,6 +5040,18 @@ class DbProviderForStoreOperator with ChangeNotifier {
     // print('lostAgreement = $lostAgreement');
     // print('balance = $balance');
     // print('=========================');
+    final damageSnapshot = await FirebaseFirestore.instance
+        .collection('MARK_DAMAGE')
+        .where('ADDED_BY', isEqualTo: executiveId)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .get();
+
+    for (var doc in damageSnapshot.docs) {
+      final data = doc.data();
+      final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+      damaged += filled;
+    }
 
     final shortageOrExcessSnapshot = await FirebaseFirestore.instance
         .collection('SHORTAGE_OR_EXCESS')
@@ -5097,30 +5109,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
 
-    // for (var doc in agreementSnapshot.docs) {
-    //   final data = doc.data();
-    //   final bottleCount = int.tryParse(data['DSR_BOTTLES'].toString()) ?? 0;
-    //   final type = data['AGREEMENT_TYPE']?.toString().toUpperCase() ?? '';
-    //
-    //   if (type == 'EXTRA') {
-    //     final fiveGallonBottle = data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>?;
-    //     final totalCount = int.tryParse(fiveGallonBottle!['TOTAL_COUNT'].toString()) ?? 0;
-    //     extraAgreement += totalCount;
-    //   } else if (type == 'NEW') {
-    //     newAgreement += bottleCount;
-    //   } else if (type == 'RETURN') {
-    //     returnAgreement += bottleCount;
-    //   } else if (type == 'CANCEL') {
-    //     cancelAgreement += bottleCount;
-    //   } else if (type == 'LOST') {
-    //     lostAgreement += bottleCount;
-    //   }
-    // }
     for (var doc in agreementSnapshot.docs) {
       final data = doc.data();
       final type = data['AGREEMENT_TYPE']?.toString().toUpperCase() ?? '';
       final fiveGallonBottle = data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>?;
-      final totalCount = int.tryParse(fiveGallonBottle?['TOTAL_COUNT']?.toString() ?? '0') ?? 0;
+      final totalCount = (fiveGallonBottle?['TOTAL_COUNT'] is num)
+          ? (fiveGallonBottle!['TOTAL_COUNT'] as num).toInt()
+          : 0;
 
       if (type == 'EXTRA') {
         extraAgreement += totalCount;
