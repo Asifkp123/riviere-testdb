@@ -24,7 +24,6 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     return Consumer2<SalesExecutiveProvider,MainProvider>(
       builder: (context58,provider,mainPro,child) {
-        print("Widget rebuilt: ${provider.filterEnquiriesList.length}");
         return provider.isHomeListLoading?
         Image.asset('assets/loading.gif', scale: 4.5,):
         provider.filterEnquiriesList.isEmpty?SizedBox(

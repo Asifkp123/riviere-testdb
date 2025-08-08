@@ -312,32 +312,37 @@ for(var element in filterSalesByCardList){
   List<SalesReportModelForSe>salesReportListForSalesman=[];
   List<SalesReportModelForSe>filterSalesReportListForSalesman=[];
   bool isLoadSalesReport=false;
-  fetchSalesReportForSalesman(String userId,DateTime startDate,DateTime endDate) {
+  fetchSalesReportForSalesman(String userId, DateTime startDate, DateTime endDate) {
     loadSalesReport(true);
+
     if (!isLoadSalesReport) {
       return;
     }
+
     filterSalesReportListForSalesman.clear();
     salesReportListForSalesman.clear();
+
     db.collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
         .where("STATUS", isEqualTo: 'COMPLETED')
-        .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-        .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate).orderBy('ADDED_BY_DATE',descending: true)
-        .get().then((value) {
+        .orderBy("ADDED_BY_DATE", descending: true)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .get()
+        .then((value) {
+      loadSalesReport(false);
+
       if (value.docs.isNotEmpty) {
-        filterSalesReportListForSalesman.clear();
-        salesReportListForSalesman.clear();
         for (var element in value.docs) {
-          Map<dynamic, dynamic> map = element.data();
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
           DateTime saleDate = DateTime.now();
-          if (map['ADDED_BY_DATE'] != null) {
-            Timestamp timestamp = map['ADDED_BY_DATE'];
-            saleDate = timestamp.toDate();
+          if (map['ADDED_BY_DATE'] != null && map['ADDED_BY_DATE'] is Timestamp) {
+            saleDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
           }
 
-
-          salesReportListForSalesman.add(SalesReportModelForSe(
+          salesReportListForSalesman.add(
+            SalesReportModelForSe(
               map["CUSTOMER_ID"] ?? "",
               map["CUSTOMER_NAME"] ?? "",
               map["CUSTOMER_CATEGORY"] ?? "",
@@ -347,27 +352,28 @@ for(var element in filterSalesByCardList){
               map["FLOOR"] ?? "",
               map["ROOM_NUMBER"] ?? "",
               map["DSR_BOTTLES"] ?? 0,
-              map["PAYMENT_TYPE"]?? [],
+              map["PAYMENT_TYPE"] ?? [],
               saleDate,
               (map["GRAND_TOTAL"] ?? 0).toDouble(),
               0,
-              false,[]
-          ));
+              false,
+              [],
+            ),
+          );
+
           print('DSR_BOTTLES count: ${map["DSR_BOTTLES"] ?? 0}');
-
-
         }
 
-        filterSalesReportListForSalesman=salesReportListForSalesman;
-
-        loadSalesReport(false);
+        filterSalesReportListForSalesman = [...salesReportListForSalesman];
         notifyListeners();
       }
-      else{
-        loadSalesReport(false);
-      }
+    }).catchError((error) {
+      loadSalesReport(false);
+      print("Error fetching sales report: $error");
     });
   }
+
+
   searchSaleReport(String query){
     filterSalesReportListForSalesman = salesReportListForSalesman.where((element) =>
     element.buildingName.toLowerCase().contains(query.toLowerCase()) ||

@@ -418,7 +418,33 @@ notifyListeners();
     debugPrint("buildingCustomersCount : $buildingCustomersCount");
 
   }
-  
+
+
+   bool isDeliveryToday(String selectedDate) {
+     try {
+       // Input format: "Thu,07 Aug"
+       // We'll parse only the "07 Aug" part
+       String datePart = selectedDate.split(',')[1].trim();
+
+       // Add current year to make a full date string
+       int currentYear = DateTime.now().year;
+       String fullDateStr = "$datePart $currentYear"; // "07 Aug 2025"
+
+       // Parse the selected date
+       DateTime selected = DateFormat("dd MMM yyyy").parse(fullDateStr);
+
+       // Get today's date without time
+       DateTime today = DateTime.now();
+       DateTime todayOnlyDate = DateTime(today.year, today.month, today.day);
+
+       // Compare only the date (ignore time)
+       return selected == todayOnlyDate;
+     } catch (e) {
+       print("Invalid selectedDate format: $e");
+       return false;
+     }
+   }
+
    Future<BuildingsData> fetchPendingSaleCustomers(var startDate, var endDate,String routeNumber,String regionId,String section) async {
      isBuildingLoad = true;
      notifyListeners();
@@ -1547,7 +1573,9 @@ bool isLoadingInvoice=false;
 
    clearAgreementLoadingStates() {
      agreementLoadingStates.clear();
+     view_InvoiceLoadingStates.clear();
      view_AgreementLoadingStates.clear();
+     invoiceLoadingStates.clear();
      notifyListeners();
    }
    void agreementLoaderAt(int index, bool loading) {
@@ -2096,7 +2124,12 @@ notifyAgreementPdf(bool value){
        checkGrandAmountEqual=true;
 
      }else{
+
        checkGrandAmountEqual=false;
+       if(selectedPaymentTypes.length>1){
+         print("dhvbudvyuvhhdddddddddddd ");
+         selectedPaymentTypes.clear();
+       }
      }
 
      notifyListeners();
@@ -2513,6 +2546,7 @@ notifyAgreementPdf(bool value){
          "BUILDING_NUMBER": customerData.buildingNumber,
          "BUILDING_ID": customerData.buildingId,
          "LANDMARK": customerData.landMark,
+         "REGION_ID": customerData.regionId,
          "REGION": customerData.region,
          "ROUTE_NUMBER": customerData.route,
          "AGREEMENT_ID": "Cl$key",
@@ -2520,7 +2554,7 @@ notifyAgreementPdf(bool value){
          "ADDED_BY_NAME": userData["userName"] ?? "",
          "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
          "ADDED_BY_DATE": FieldValue.serverTimestamp(),
-         "ADDED_ADMIN_TYPE": "SALESMAN",
+         "ADDED_ADMIN_TYPE": userData["job_role"]?.toUpperCase() ?? "",
          "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
          "TOTAL_PRICE": cancelAgreementGrandTotal,
          "CANCELLED_REMARKS": cancelRemarkController.text,
@@ -2679,7 +2713,7 @@ notifyAgreementPdf(bool value){
        "ADDED_BY_NAME": userData["userName"] ?? "",
        "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
        "ADDED_BY_DATE": FieldValue.serverTimestamp(),
-       "ADDED_ADMIN_TYPE": "SALESMAN",
+       "ADDED_ADMIN_TYPE": userData["job_role"]?.toUpperCase() ?? "",
        "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
        'SEARCHABLE_FIELD': [
          customerData.customerName.toLowerCase() ?? '',
@@ -3264,7 +3298,7 @@ int lostFacilityFiveGallon=0;
      notifyListeners();
    }
 
-   verifyAgreementOtp(BuildContext context,String enteredOtp,String agreementType,CustomerDetailsModel customerData,String fromWhere,String phoneOrderId, ){
+   verifyAgreementOtp(BuildContext context,String enteredOtp,String agreementType,String phone,CustomerDetailsModel customerData,String fromWhere,String phoneOrderId, ){
     if(otpNumber==enteredOtp){
       String key = DateTime.now().microsecondsSinceEpoch.toString();
       notifyAgreementPdf(true);
@@ -3299,11 +3333,11 @@ int lostFacilityFiveGallon=0;
         back(context);
         back(context);
         if(agreementType=="Cancel"){
-          back(context);
-          // updateAgreementSelection(1);
-          // callNextReplacement(CancelAndLostInvoiceScreen(customerData: customerData,
-          //   billId: key, userPhone:userPhone, totalAmount: salesDetailsGrandTotal,
-          //   fromWhere:fromWhere, userDesignation: '',), context);
+          // back(context);
+          updateAgreementSelection(1);
+          callNextReplacement(CancelAndLostInvoiceScreen(customerData: customerData,
+            billId: key, userPhone:phone, totalAmount: salesDetailsGrandTotal,
+            fromWhere:fromWhere, userDesignation: '',), context);
         }
 
       });

@@ -704,7 +704,7 @@ class ActivityLogs_Widget extends StatelessWidget {
         child: Center(
           child: Text_Widget(
             text: title=="Shift - Location"?log.shiftedStatus:title=="Mark Vacation"?log.vacationStatus:
-            title=="Call Back"?log.calledStatus: title=="Ticket Raised"?log.complaintStatus:title=="Product Return"?
+            title=="Call Back"?log.calledStatus: title=="Ticket Raised"?log.calledStatus:title=="Product Return"?
             log.returnStatus:log.customerStatus == "Resolved" ? "Resolved" : log.customerStatus,
             fontSize: font10,
             color: greenC759,
