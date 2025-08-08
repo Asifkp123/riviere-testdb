@@ -1674,7 +1674,7 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
   @override
   Widget build(BuildContext context) {
     final dbprovider =
-    Provider.of<DbProviderForStoreOperator>(context, listen: false);
+    Provider.of<DashboardScreenProviderForStoreManager>(context, listen: false);
     bool hasLoadData = _hasLoadData(dbprovider);
     bool hasUnloadData = _hasUnloadData(dbprovider);
 
@@ -1938,7 +1938,7 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
     );
   }
 
-  Widget _buildLoadSection(DbProviderForStoreOperator dbprovider) {
+  Widget _buildLoadSection(DashboardScreenProviderForStoreManager dbprovider) {
     List<int> visibleProductIndices = _getVisibleLoadProductIndices(dbprovider);
     int visibleProductCount = visibleProductIndices.length;
 
@@ -2152,7 +2152,7 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
     );
   }
 
-  Widget _buildUnloadSection(DbProviderForStoreOperator dbprovider) {
+  Widget _buildUnloadSection(DashboardScreenProviderForStoreManager dbprovider) {
     List<int> visibleProductIndices =
     _getVisibleUnloadProductIndices(dbprovider);
     int visibleProductCount = visibleProductIndices.length;
@@ -2367,18 +2367,18 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
     );
   }
 
-  bool _hasLoadData(DbProviderForStoreOperator dbprovider) {
+  bool _hasLoadData(DashboardScreenProviderForStoreManager dbprovider) {
     return dbprovider.loadedTransfers.isNotEmpty &&
         _getVisibleLoadProductIndices(dbprovider).isNotEmpty;
   }
 
-  bool _hasUnloadData(DbProviderForStoreOperator dbprovider) {
+  bool _hasUnloadData(DashboardScreenProviderForStoreManager dbprovider) {
     return dbprovider.unloadedTransfers.isNotEmpty &&
         _getVisibleUnloadProductIndices(dbprovider).isNotEmpty;
   }
 
   List<int> _getVisibleLoadProductIndices(
-      DbProviderForStoreOperator dbprovider) {
+      DashboardScreenProviderForStoreManager dbprovider) {
     List<int> visibleIndices = [];
     int totalProductCount = _getLoadProductCount(dbprovider);
 
@@ -2393,7 +2393,7 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
   }
 
   List<int> _getVisibleUnloadProductIndices(
-      DbProviderForStoreOperator dbprovider) {
+      DashboardScreenProviderForStoreManager dbprovider) {
     List<int> visibleIndices = [];
     int totalProductCount = _getUnloadProductCount(dbprovider);
 
@@ -2407,14 +2407,14 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
     return visibleIndices;
   }
 
-  int _getLoadProductCount(DbProviderForStoreOperator dbprovider) {
+  int _getLoadProductCount(DashboardScreenProviderForStoreManager dbprovider) {
     return 2 +
         dbprovider.dailyProductSummaryList
             .length;
   }
 
 
-  String _getLoadProductName(int index, DbProviderForStoreOperator dbprovider) {
+  String _getLoadProductName(int index, DashboardScreenProviderForStoreManager dbprovider) {
     if (index == 0) {
       return "Filled Five Gallon Bottle";
     } else if (index == 1) {
@@ -2428,7 +2428,7 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
     return "";
   }
 
-  int _getUnloadProductCount(DbProviderForStoreOperator dbprovider) {
+  int _getUnloadProductCount(DashboardScreenProviderForStoreManager dbprovider) {
     return 2 +
         dbprovider.dailyProductSummaryList
             .length;
@@ -2436,7 +2436,7 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
 
 
   String _getUnloadProductName(
-      int index, DbProviderForStoreOperator dbprovider) {
+      int index, DashboardScreenProviderForStoreManager dbprovider) {
     if (index == 0) {
       return "Filled Five Gallon Bottle";
     } else if (index == 1) {
@@ -2464,7 +2464,7 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
   }
 
   int _getLoadColumnValue(int productIndex, int columnIndex,
-      DbProviderForStoreOperator dbprovider) {
+      DashboardScreenProviderForStoreManager dbprovider) {
     if (productIndex == 0) {
       return dbprovider.getLoadedProductCount(
           "Filled Five Gallon Bottle", columnIndex);
@@ -2482,7 +2482,7 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
   }
 
   int _getLoadTotalValue(
-      int productIndex, DbProviderForStoreOperator dbprovider) {
+      int productIndex, DashboardScreenProviderForStoreManager dbprovider) {
     if (productIndex == 0) {
       return dbprovider.getTotalProductCount(
           "Filled Five Gallon Bottle", "LOADED");
@@ -2499,7 +2499,7 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
   }
 
   int _getUnloadColumnValue(int productIndex, int columnIndex,
-      DbProviderForStoreOperator dbprovider) {
+      DashboardScreenProviderForStoreManager dbprovider) {
     if (productIndex == 0) {
       return dbprovider.getUnloadedProductCount(
           "Filled Five Gallon Bottle", columnIndex);
@@ -2517,7 +2517,7 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
   }
 
   int _getUnloadTotalValue(
-      int productIndex, DbProviderForStoreOperator dbprovider) {
+      int productIndex, DashboardScreenProviderForStoreManager dbprovider) {
     if (productIndex == 0) {
       return dbprovider.getTotalProductCount(
           "Filled Five Gallon Bottle", "UNLOADED");
