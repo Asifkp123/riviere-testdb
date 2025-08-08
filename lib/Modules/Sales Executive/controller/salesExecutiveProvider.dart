@@ -2758,7 +2758,6 @@ if(fromWhere == "NEW"){
         }
       }else{
         print("else....");
-        int loadedStockForBills =0;
         final querySnapshot = await db
             .collection('BILLS')
             .where('REGION_ID', isEqualTo: regionId)
@@ -2777,7 +2776,7 @@ if(fromWhere == "NEW"){
               int quantity = productMap['QUANTITY'] ?? 0;
 
               productStockMapForBills[productId] = (productStockMapForBills[productId] ?? 0) + quantity;
-              loadedStockForBills = productStockMapForBills[productId]?? 0;
+              // loadedStockForBills = productStockMapForBills[productId]?? 0;
             }
           }
 
@@ -2785,7 +2784,7 @@ if(fromWhere == "NEW"){
         for(var productId in productStockMapForBills.keys){
 
           await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(productId).set({
-            "STOCK": -loadedStockForBills,
+            "STOCK": -productStockMapForBills[productId]!,
           }, SetOptions(merge: true));
         }
 
@@ -3701,30 +3700,38 @@ homeListLoaderOn(){
     return null;
   }
   double customerAverageConsumption = 0.0;
-  Future<double> weeklyAverageConsumption(
-      String customerId,
-      ) async {
-    // 1. Aggregate total bottles
+
+  Future<double> weeklyAverageConsumption(String customerId) async {
+    // Reset
     customerAverageConsumption = 0.0;
+
+    // 1. Get total bottles sum
     final aggSnap = await db
         .collection('BILLS')
         .where('CUSTOMER_ID', isEqualTo: customerId)
         .aggregate(sum('DSR_BOTTLES'))
         .get();
-    final totalBottles = (aggSnap.getSum('DSR_BOTTLES'))?.toDouble();
-    if (totalBottles == 0) return 0.0;
 
+    final totalBottles = aggSnap.getSum('DSR_BOTTLES')?.toDouble() ?? 0.0;
+    if (totalBottles == 0.0) return 0.0;
+
+    // 2. Get delivery count (only when DSR_BOTTLES > 0)
     final countAgg = await db
         .collection('BILLS')
         .where('CUSTOMER_ID', isEqualTo: customerId)
+        .where('DSR_BOTTLES', isGreaterThan: 0)
         .aggregate(count())
         .get();
+
     final deliveryCount = countAgg.count ?? 0;
     if (deliveryCount == 0) return 0.0;
-    customerAverageConsumption= totalBottles! / deliveryCount;
+
+    // 3. Calculate average
+    customerAverageConsumption = totalBottles / deliveryCount;
     notifyListeners();
-    return totalBottles! / deliveryCount;
+    return customerAverageConsumption;
   }
+
 
   /// fetch foc request status
   String focRequestStatus = "";

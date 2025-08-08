@@ -3086,63 +3086,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           : JobRolls(
               isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
 
-      if (fromWhere == "New Connection") {
-        if (connectionAddedBy == null || connectionAddedBy.isEmpty) {
-          throw Exception("connectionAddedBy is null or empty");
-        }
-        print('customers');
-        DocumentSnapshot customerDoc =
-            await db.collection("CUSTOMERS").doc(connectionAddedBy).get();
-        if (!customerDoc.exists || customerDoc.data() == null) {
-          throw Exception(
-              "Customer document for $connectionAddedBy does not exist");
-        }
-
-        Map<String, dynamic> customerData =
-            customerDoc.data() as Map<String, dynamic>;
-
-        map["NEW_CONNECTION_ADDED_TO"] = id;
-        map["NEW_CONNECTION_ADDED_BY"] = connectionAddedBy;
-        map["ADDED_BY_REGION"] = customerData["REGION"] ?? "";
-        map["ADDED_BY_ROUTE_NUMBER"] = customerData["ROUTE_NUMBER"] ?? "";
-        map["ADDED_BY_CUSTOMER_CATEGORY"] =
-            customerData["CUSTOMER_CATEGORY"] ?? "";
-        map["ADDED_BY_CUSTOMER_NAME"] = customerData["CUSTOMER_NAME"] ?? "";
-        map["ADDED_BY_BUILDING_NAME"] = customerData["BUILDING_NAME"] ?? "";
-        map['CALL_TYPE_STATUS'] = 'PENDING';
-        map['DOC_ID'] = id;
-
-        WriteBatch batch = db.batch();
-        batch.set(
-          db.collection("CUSTOMERS").doc(connectionAddedBy),
-          {
-            "CONNECTION_IDS": FieldValue.arrayUnion([id])
-          },
-          SetOptions(merge: true),
-        );
-        batch.set(
-          db.collection("CUSTOMERS").doc(id),
-          {
-            "CONNECTION_IDS": FieldValue.arrayUnion([connectionAddedBy])
-          },
-          SetOptions(merge: true),
-        );
-        await batch.commit();
-
-        if (designationID == selectedJobRoll.jobRollID) {
-          print("Added to CUSTOMER_CARE_PENDING_TASKS");
-          await db
-              .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .doc(id)
-              .set(map, SetOptions(merge: true));
-        } else {
-          print("Added to CUSTOMER_CARE_LOGS");
-          await db
-              .collection("CUSTOMER_CARE_LOGS")
-              .doc(id)
-              .set(map, SetOptions(merge: true));
-        }
-      }
+      print("askmndkjansdkndjkwjndsnass");
 
       map["CUSTOMER_ID"] = id;
       map["SECTION"] = sectionNo ?? "";
@@ -3251,6 +3195,70 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       );
       print("products");
       Map<String, Map<String, dynamic>> productsMap = {};
+      if (fromWhere == "New Connection") {
+        if (connectionAddedBy == null || connectionAddedBy.isEmpty) {
+          throw Exception("connectionAddedBy is null or empty");
+        }
+        print('customers');
+        DocumentSnapshot customerDoc =
+        await db.collection("CUSTOMERS").doc(connectionAddedBy).get();
+        if (!customerDoc.exists || customerDoc.data() == null) {
+          throw Exception(
+              "Customer document for $connectionAddedBy does not exist");
+        }
+
+        Map<String, dynamic> customerData =
+        customerDoc.data() as Map<String, dynamic>;
+        map["CALL_TYPE"] = "NEW_CONNECTION";
+
+        map["NEW_CONNECTION_ADDED_TO"] = id;
+        map["NEW_CONNECTION_ADDED_BY"] = connectionAddedBy;
+        map["ADDED_BY_REGION"] = customerData["REGION"] ?? "";
+        map["ADDED_BY_ROUTE_NUMBER"] = customerData["ROUTE_NUMBER"] ?? "";
+        map["ADDED_BY_CUSTOMER_CATEGORY"] =
+            customerData["CUSTOMER_CATEGORY"] ?? "";
+        map["ADDED_BY_CUSTOMER_NAME"] = customerData["CUSTOMER_NAME"] ?? "";
+        map["ADDED_BY_BUILDING_NAME"] = customerData["BUILDING_NAME"] ?? "";
+        map['CALL_TYPE_STATUS'] = 'PENDING';
+        map['DOC_ID'] = id;
+
+        WriteBatch batch = db.batch();
+        batch.set(
+          db.collection("CUSTOMERS").doc(connectionAddedBy),
+          {
+            "CONNECTION_IDS": FieldValue.arrayUnion([id])
+          },
+          SetOptions(merge: true),
+        );
+        batch.set(
+          db.collection("CUSTOMERS").doc(id),
+          {
+            "CONNECTION_IDS": FieldValue.arrayUnion([connectionAddedBy])
+          },
+          SetOptions(merge: true),
+        );
+        await batch.commit();
+
+        print("here111a");
+        print(designationID);
+        print(selectedJobRoll.jobRollID);
+        if (designationID == selectedJobRoll.jobRollID) {
+
+          print("Added to CUSTOMER_CARE_PENDING_TASKS");
+          print(id);
+          await db
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(id)
+              .set(map, SetOptions(merge: true));
+        } else {
+          print("Added to CUSTOMER_CARE_LOGS");
+          await db
+              .collection("CUSTOMER_CARE_LOGS")
+              .doc(id)
+              .set(map, SetOptions(merge: true));
+        }
+      }
+
       if (selectedIndex == 0) {
         map["CALL_TYPE"] = "NEW CUSTOMER";
         map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
@@ -3441,6 +3449,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .set(map, SetOptions(merge: true));
       }
       print("jobroll");
+      print("selectedIndexselectedIndex");
+      print(selectedIndex);
       if (selectedIndex == 0) {
         if (designationID == selectedJobRoll.jobRollID) {
           print("Added to CUSTOMER_CARE_PENDING_TASKS");
@@ -3473,6 +3483,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .doc(id)
             .set(map, SetOptions(merge: true));
       }
+
+
+
+
+
+
+
+
+
+
       db.collection("CUSTOMER_LOGS").doc(id).set(map, SetOptions(merge: true));
       pro.fetchLastThreeActivityLogs(connectionAddedBy!);
       debugPrint("Added customer with ID: $id");
@@ -6004,7 +6024,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (selectedActivityRoute.value != null &&
           selectedActivityRoute.value!.isNotEmpty &&
           selectedActivityRoute.value != "Select Route") {
-        baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedActivityRoute.value);
+
+        if(callType =="SHIFT_LOCATION"){
+          baseQuery = baseQuery.where("SHIFTED_ROUTE", isEqualTo: selectedActivityRoute.value);
+
+        }else{
+          baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedActivityRoute.value);
+
+        }
         isActivityFilterActive = true;
       }
       if (callType == "TICKET" || callType == "SERVICE_REQUEST") {
@@ -6116,6 +6143,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print("======= RESET COMPLETE =======");
   }
 
+
+  void clearFilterTabChange(){
+    resetActivityFilters();
+    isActivityFilterActive = false;
+    notifyListeners();
+
+  }
 // You might want to add a function to re-fetch initial data after resetting
   void resetAndFetchActivities(String callType) {
     print(callType + "asdasdasdads");
@@ -9180,6 +9214,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String key = docId ?? DateTime.now().millisecondsSinceEpoch.toString();
 
       // Add ticket data to collections
+
+
+      print(key);
       batch.set(db.collection("MARK VACATION").doc(key), ticketData,
           SetOptions(merge: true));
       batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(key), ticketData,
@@ -9838,12 +9875,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .doc(key)
             .set(ticketData, SetOptions(merge: true));
 
-        db
-            .collection("CUSTOMER_LOGS")
-            .doc(key)
-            .set(ticketData, SetOptions(merge: true));
-        pro.fetchLastThreeActivityLogs(customerId);
+
       }
+      db
+          .collection("CUSTOMER_LOGS")
+          .doc(key)
+          .set(ticketData, SetOptions(merge: true));
+      pro.fetchLastThreeActivityLogs(customerId);
 
       return TicketResult(
           success: true, message: 'Other call added successfully');
@@ -12009,8 +12047,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       print(designationID + selectedJobRoll.jobRollID+"jgdfjsgdjfsgdjfhhj");
       if (designationID == selectedJobRoll.jobRollID) {
-        print(designationID + selectedJobRoll.jobRollID+"8747w95hkfgskjdb");
-
         db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .doc(key)
@@ -12720,7 +12756,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       petBottlesListNew.clear();
       fiveGallonListNew.clear();
       selectedProductsForCC.clear(); // Clear to avoid duplicates
-
+      allProductNames.clear();
       for (var doc in snapshot.docs) {
         NewProduct product = NewProduct.fromFirestore(
           doc.data() as Map<String, dynamic>,
@@ -15182,6 +15218,7 @@ print("inHandProductDatainHandProductData");
 
       // Update or create ticket data
       batch.set(db.collection("PRODUCT RETURN").doc(key), ticketData, SetOptions(merge: true));
+      batch.set(db.collection("CUSTOMER_LOGS").doc(key), ticketData, SetOptions(merge: true));
 print(designationID);
 print( selectedJobRoll.jobRollID);
 print( "selectedJobRoll.jobRollID");

@@ -1920,7 +1920,7 @@ class SalesDetailsScreen extends StatelessWidget {
     //   });
     //   // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
     // }
-
+             salesmanPro.isResendOtpLoader(false);
                                 }else{
                                   salesExPro.showSnackbar(context, "Please select payment type");
                                 }

@@ -346,7 +346,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                   ),
                 ),
                 sizedBoxHT15,
-                Padding(
+                log.phoneOrderDeliveryStatus != "COMPLETED"?   Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -433,7 +433,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                       ),
                     ],
                   ),
-                ),
+                ): const SizedBox(),
               ],
             ):const SizedBox()
 
