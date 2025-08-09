@@ -443,6 +443,46 @@ class SalesDetailsScreen extends StatelessWidget {
                             ),
                           ],
                         ),
+
+                        // Padding(
+                        //   padding: const EdgeInsets.only(top: 15),
+                        //   child: Row(
+                        //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //     children: [
+                        //       SizedBox(
+                        //         width: width / 3.7,
+                        //         child: Row(
+                        //           children: [
+                        //             const Icon(
+                        //               CupertinoIcons.tag,
+                        //               size: 24,
+                        //               color: black0000,
+                        //             ),
+                        //             sizedBoxWT20,
+                        //             Text_Widget(
+                        //               text: 'Foc',
+                        //               fontSize: font16,
+                        //               fontweight: wt600,
+                        //             ),
+                        //           ],
+                        //         ),
+                        //       ),
+                        //       Row(
+                        //         children: [
+                        //           Container(
+                        //             width: width*.29,
+                        //             alignment: Alignment.center,
+                        //             child: Text_Widget(
+                        //               text:customerData.approvedFocBottles.toString(),
+                        //               fontSize: font20,
+                        //               fontweight: wt500,
+                        //             ),
+                        //           ),
+                        //         ],
+                        //       ),
+                        //     ],
+                        //   ),
+                        // ),
                         sizedBoxHT20,
 
                         Row(

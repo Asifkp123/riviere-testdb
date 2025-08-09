@@ -921,7 +921,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                         ),
                                         Text_Widget(
                                           text: summary.agreementType == "LOST"
-                                              ? summary.fiveGallonBottle.depositPrice.toString()
+                                              ? (summary.fiveGallonBottle.depositPrice*summary.fiveGallonBottle.facility).toString()
                                               : "0 AED",
                                           fontSize: font13,
                                         )
@@ -972,8 +972,6 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                       })
                                       : const SizedBox.shrink(),
 
-
-
                                   const Divider(
                                     color: grey9B9B,
                                     thickness: 1,
@@ -990,7 +988,8 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                         fontweight: wt600,
                                       ),
                                       Text_Widget(
-                                        text: '${summary.grandTotal+summary.totalLostAmount} AED',
+                                        // text: '${summary.grandTotal+summary.totalLostAmount} AED',
+                                        text: '${summary.totalBillAmount} AED',
                                         fontSize: font14,
                                         fontweight: wt600,
                                       ),

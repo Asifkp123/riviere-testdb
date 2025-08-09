@@ -2370,13 +2370,20 @@ notifyAgreementPdf(bool value){
            // await processCancelWithLostAgreement(db, salesMap, lostAgreementMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
            String duelKey=DateTime.now().microsecondsSinceEpoch.toString();
            await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
-           await processLostAgreement(salesMap, lostAgreementMap, customerData, duelKey, userData,fromWhere,phoneOrderId,"CANCEL");
+           await processLostAgreement(salesMap, lostAgreementMap, customerData, duelKey, userData,fromWhere,phoneOrderId,"LOST");
+           salesMap["AGREEMENTS"]=["CANCELLED","LOST"];
+           salesMap["AGREEMENTS_ID"]=["Cl$key","Lt$duelKey"];
 
          } else {
+           salesMap["AGREEMENTS"]=["CANCELLED",];
+           salesMap["AGREEMENTS_ID"]=["Cl$key",];
            await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
+
          }
        }
        else {
+         salesMap["AGREEMENTS"]=["LOST"];
+         salesMap["AGREEMENTS_ID"]=["Lt$key"];
          await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData,fromWhere,phoneOrderId,"LOST");
        }
 
@@ -2416,9 +2423,7 @@ notifyAgreementPdf(bool value){
 
    Future<void> populateBaseSalesData(Map<String, dynamic> salesMap, Map<String, dynamic> userData,
        CustomerDetailsModel customerData, String key) async {
-     print("salesDetailsGrandTotal: $salesDetailsGrandTotal");
-     print("lostAgreementGrandTotal: $lostAgreementGrandTotal");
-     print("returnAgreementGrandTotal: $returnAgreementGrandTotal");
+
 
      double grandTotalAmount = salesDetailsGrandTotal - (lostAgreementGrandTotal + returnAgreementGrandTotal);
      if(dsrSaleCount>0){
@@ -2486,7 +2491,8 @@ notifyAgreementPdf(bool value){
        String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
      Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
      Map<String, dynamic> extraProductsMap = {};
-
+     salesMap["AGREEMENTS"]=["EXTRA"];
+     salesMap["AGREEMENTS_ID"]=["Ex$key"];
 
      for (var accessory in getSelectedExtraAgreementItems().where((item) => item.isSelected)) {
        extraProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
@@ -2510,7 +2516,8 @@ notifyAgreementPdf(bool value){
        String key, Map<String,dynamic> userData,String fromWhere,String phoneOrderId) async {
      Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
      Map<String, dynamic> returnProductsMap = {};
-
+     salesMap["AGREEMENTS"]=["RETURN"];
+     salesMap["AGREEMENTS_ID"]=["Rt$key"];
      for (var accessory in getSelectedReturnAgreementItems().where((item) => item.salesCount > 0)) {
        returnProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key, isReturn: true);
      }
@@ -2622,6 +2629,7 @@ notifyAgreementPdf(bool value){
          "FIVE_GALLON_BOTTLE": fiveGallonData,
          "BILL_ID": "${customerData.route}_$key",
          "TOTAL_PRICE": cancelAgreementGrandTotal,
+         "TOTAL_BILL_AMOUNT": cancelAgreementGrandTotal,
          "AGREEMENT_TYPE": "CANCEL",
          // "DSR_BOTTLES": customerData.dsrBottles,
          "DSR_BOTTLES": 0,
@@ -2633,6 +2641,7 @@ notifyAgreementPdf(bool value){
        cancelAgreementMap.addAll({
          "PRODUCTS": activeProductsMap,
          "FIVE_GALLON_BOTTLE": fiveGallonData,
+         "BILL_ID": "${customerData.route}_$key",
          "AGREEMENT_TYPE": "CANCEL",
          "DSR_BOTTLES": customerData.dsrBottles,
          "REQUIRED_BOTTLES": customerData.dsrBottles,

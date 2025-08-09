@@ -493,11 +493,11 @@ class CancelAgreement extends StatelessWidget {
                             SalesTableItem(
                               itemName: item.productName,
                               saleType: item.plans,
-                              price: item.plans == "Sale" ? item.price : 0,
+                              price: item.plans == "Sale" ? 0:item.price,
                               quantity:  item.salesCount,
-                              amount: item.plans == "Sale"
-                                  ? ((item.price * item.salesCount).toDouble())
-                                  : 0.0,
+                              amount: item.plans == "Sale"?0.0:
+                              ((item.price * item.salesCount).toDouble())
+
 
                             ),
                           );
