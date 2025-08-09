@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../modalClass/Focrequest.dart';
+
 class RouteProvider with ChangeNotifier {
   //Add Salesmen
   int _selectedIndex = -1;
@@ -16,7 +18,12 @@ class RouteProvider with ChangeNotifier {
     _selectedIndex = index;
     notifyListeners();
   }
-
+  void removeValueAtIndex(int index) {
+    if (index >= 0 && index < valuesMissingCountFoc.length) {
+      valuesMissingCountFoc.removeAt(index);
+      notifyListeners();
+    }
+  }
   void setSelectedCustomerIndex(int index) {
     _selectedCustomerIndex = index;
     selectedCustomer = true;
@@ -226,7 +233,14 @@ class RouteProvider with ChangeNotifier {
     valuesMissingCountFoc[index]++;
     notifyListeners();
   }
-
+  void initializeMissingCountFromFOC(List<FOCCombinedModel> focList) {
+    valuesMissingCountFoc.clear();
+    for (int i = 0; i < focList.length; i++) {
+      int initialValue = focList[i].numberOfBottles ?? 0;
+      valuesMissingCountFoc.add(initialValue);
+    }
+    notifyListeners();
+  }
 
   void decrementMissingFoc(int index) {
     if (valuesMissingCountFoc[index] > 0) {

@@ -255,27 +255,28 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                     builder: (context,provider,child) {
                                       return Row(
                                         children: [
-
-                                          mProvider.selectedCategoryNotifier.value == "Cancelled Orders"?
-                                          Consumer<CustomerCareWebMainProvider>(
-                                            builder: (context, value100, child) {
-                                              return buildDropdownField(
-                                                  'Type',
-                                                  value100.availableCancelledStatuses,
-                                                  value100.selectedCancelledStatusName,
-                                                      (value) {
-                                                    value100.  setStatusFilter(value);
-                                                    // value100.selectedCancelledStatusName.value = value;
-                                                    // value100.fetchRoutesByRegion(value!);
-                                                    // print("Selected status: $value");
-                                                  },
-                                                  160,
-                                                  40,
-                                                  baseFontSize,
-                                                  20//baseIconSize,
-                                              );
-                                            },
-                                          ):SizedBox(),
+                                          mProvider.selectedCategoryNotifier.value == "Cancelled & Rescheduled\n Phone Orders"
+                                              ?
+                                          buildButtons(context):SizedBox(),
+                                          // Consumer<CustomerCareWebMainProvider>(
+                                          //   builder: (context, value100, child) {
+                                          //     return buildDropdownField(
+                                          //         'Type',
+                                          //         value100.availableCancelledStatuses,
+                                          //         value100.selectedCancelledStatusName,
+                                          //             (value) {
+                                          //           value100.  setStatusFilter(value);
+                                          //           // value100.selectedCancelledStatusName.value = value;
+                                          //           // value100.fetchRoutesByRegion(value!);
+                                          //           // print("Selected status: $value");
+                                          //         },
+                                          //         160,
+                                          //         40,
+                                          //         baseFontSize,
+                                          //         20//baseIconSize,
+                                          //     );
+                                          //   },
+                                          // ):SizedBox(),
                                           SizedBox(width: 10,),
                                           Container(
                                             // width: width / 6.99,
@@ -956,7 +957,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
       case "Assigned to Call Center":
         // return const Expanded(child: CustomTabsForAssignedToCallCenter());
         return Expanded(child: TicketsraisedForAssignedtabs());
-      case "Cancelled & Rescheduled Phone Orders":
+      case "Cancelled & Rescheduled\n Phone Orders":
         return const PendingCancelledOrderforcustomercare();
       default:
         return const Center(child: Text("No Orders Available"));
@@ -1329,8 +1330,8 @@ class _CallBackIconAlertState extends State<CallBackIconAlert> {
     final pro = Provider.of<PendingTasksProvider>(context, listen: false);
 
     return Container(
-      height: 40,
-      width: 340,
+      height: 50,
+      width: 250,
       padding: const EdgeInsets.all(5),
 
       decoration: BoxDecoration(
@@ -1433,4 +1434,54 @@ class _CallBackIconAlertState extends State<CallBackIconAlert> {
     );
   }
 
+}
+Widget buildButtons(BuildContext context) {
+  final mProvider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+  print(mProvider.selectedCategoryNotifier.value);
+  print("mProvider.selectedCategoryNotifier.value1111");
+
+  return Consumer<CustomerCareWebMainProvider>(
+    builder: (context, value1, child) {
+      // Determine if each button is selected
+      bool isCancelledSelected = value1.phoneOrderStatusSelectionForTable == "Cancelled";
+      bool isRescheduledSelected = value1.phoneOrderStatusSelectionForTable == "Rescheduled";
+
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          OutlinedButton(
+            onPressed: () => value1.setStatusFilterForPhoneOrder("Cancelled"),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: isCancelledSelected ? Colors.white : Colors.black87,
+              side: const BorderSide(color: Color(0xFFCCCCCC), width: 1.2),
+              backgroundColor: isCancelledSelected ? Colors.blue : Colors.white,
+              shape: const StadiumBorder(),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+              textStyle: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            child: const Text('Cancelled'),
+          ),
+          const SizedBox(width: 12),
+          ElevatedButton(
+            onPressed: () => value1.setStatusFilterForPhoneOrder("Rescheduled"),
+            style: ElevatedButton.styleFrom(
+              foregroundColor: isRescheduledSelected ? Colors.white : Colors.black87,
+              backgroundColor: isRescheduledSelected ? Colors.blue : Colors.white,
+              elevation: 0,
+              shape: const StadiumBorder(),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+              textStyle: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            child: const Text('Rescheduled'),
+          ),
+        ],
+      );
+    },
+  );
 }
