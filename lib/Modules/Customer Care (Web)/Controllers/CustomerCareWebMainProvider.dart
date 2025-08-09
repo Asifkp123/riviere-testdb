@@ -15275,4 +15275,20 @@ print( "selectedJobRoll.jobRollID");
       return false;
     }
   }
+
+
+
+String? _phoneOrderStatusSelectionForTable; // Renamed from _selectedStatus
+
+String? get phoneOrderStatusSelectionForTable => _phoneOrderStatusSelectionForTable;
+
+void setStatusFilterForPhoneOrder(String status) {
+  _phoneOrderStatusSelectionForTable = status;
+  notifyListeners(); // Notify listeners to rebuild Consumer
+}
+
+// Assuming selectedCategoryNotifier is a separate ValueNotifier
+ValueNotifier<String> selectedCategoryNotifier = ValueNotifier(""); // Initialize as needed
+
+
 }
