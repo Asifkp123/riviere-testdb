@@ -115,6 +115,7 @@ class FocRequestsScreen extends StatelessWidget {
         category.toUpperCase(),
         firstDate,
         endDate,
+        context
       );
     } catch (e) {
       salesManagerPro.errorMessage = 'Failed to load data: $e';
@@ -143,7 +144,10 @@ class FocRequestsScreen extends StatelessWidget {
           regionId: addedRegionId, fromWhere: 'Requested',
         );
       case "Approved":
-        return ApprovedFocRequestsScreen(addedRegion: addedRegion,regionId: addedRegionId,fromWhere: 'Approved');
+        return ApprovedFocRequestsScreen(
+            addedRegion: addedRegion,
+            regionId: addedRegionId,
+            fromWhere: 'Approved');
       default:
         return const Center(child: Text("No Data Available"));
     }

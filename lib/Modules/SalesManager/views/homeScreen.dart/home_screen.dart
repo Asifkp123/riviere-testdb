@@ -1056,7 +1056,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                             // salesManagerPro.fetchSalesManagerRoutes(regionId);
                             // salesManagerPro.getRouteNumbersForChange(regionId);
-                             salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',firstDate,endDate);
+                             salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',firstDate,endDate,context);
 
 
                             // callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion: addedRegion,addedRegionId: regionId,), context);

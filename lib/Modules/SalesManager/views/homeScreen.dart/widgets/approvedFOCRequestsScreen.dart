@@ -49,18 +49,6 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
     // Access the SalesManagerMainProvider and set the default route to "All"
     final salesManagerPro = Provider.of<SalesManagerMainProvider>(context, listen: false);
     salesManagerPro.selectRouteNumber("All");
-
-    // Fetch all approved FOC requests for the region with a default date range
-    // DateTime defaultStartDate = DateTime.utc(2025, 1, 1);
-    // DateTime defaultEndDate = DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
-    // // salesManagerPro.setSalesReportFromDate(defaultStartDate);
-    // // salesManagerPro.setSalesReportToDate(defaultEndDate);
-    // salesManagerPro.fetchFOCStatusWiseData(
-    //   widget.addedRegion,
-    //   'APPROVED',
-    //   defaultStartDate,
-    //   defaultEndDate,
-    // );
   }
 
   @override
@@ -265,7 +253,7 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                   onSelected: (RoutesForSalesManagerModel suggestion) {
                     print("kkkkkkkkkkkk : ${suggestion.routeName}");
                     salesManagerPro.selectRouteNumber(suggestion.routeName);
-                    salesManagerPro.reloadFOCData(widget.addedRegion,suggestion.routeName,widget.fromWhere.toUpperCase());
+                    salesManagerPro.reloadFOCData(widget.addedRegion,suggestion.routeName,widget.fromWhere.toUpperCase(),context);
                     FocusScope.of(context).unfocus();
                   },
                 ),
@@ -295,7 +283,7 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                                 DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
                                 salesManagerPro.setSalesReportFromDate(selectedDate);
                                 if (salesManagerPro.selectedRoute == "All") {
-                                  salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'APPROVED', firstDate, endDate);
+                                  salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'APPROVED', firstDate, endDate,context);
                                 } else {
                                   salesManagerPro.fetchFOCStatusRouteWiseData(widget.addedRegion, 'APPROVED', firstDate, endDate, salesManagerPro.selectedRoute);
                                 }
@@ -355,6 +343,7 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                                       'APPROVED',
                                       salesManagerPro.salesReportFromDateTime!,
                                       endDate,
+                                        context
                                     );
                                   } else {
                                     salesManagerPro.fetchFOCStatusRouteWiseData(
@@ -409,7 +398,7 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
               if (val.isLoading) {
                 return  Center(child: Image.asset('assets/loading.gif', scale: 4.5));
               }
-              List<FOCCombinedModel> customerType = val.combinedList;
+              List<FOCCombinedModel> customerType = val.originalList;
               if (customerType.isNotEmpty) {
                 return ListView.separated(
                   physics: const NeverScrollableScrollPhysics(),
