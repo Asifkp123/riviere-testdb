@@ -3573,4 +3573,20 @@ finish(context);
   }
 
 
+
+
+
+  String? _phoneOrderStatusSelectionForTable; // Renamed from _selectedStatus
+
+  String? get phoneOrderStatusSelectionForTable => _phoneOrderStatusSelectionForTable;
+
+  ValueNotifier<String> selectedPhoneOrderCancelledScheduledNotifier = ValueNotifier(""); // Initialize as needed
+
+  void setStatusFilterForPhoneOrder(String status) {
+    _phoneOrderStatusSelectionForTable = status;
+    selectedPhoneOrderCancelledScheduledNotifier.value = status;
+    print(selectedPhoneOrderCancelledScheduledNotifier.value);
+    // notifyListeners();
+  }
+
 }

@@ -59,6 +59,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
     tabWidth = tabWidth.clamp(150.0, 288.0);
 
     final mProvider = Provider.of<MainProvider>(context);
+    final pprovider = Provider.of<PendingTasksProvider>(context);
     final selectedCategory = mProvider.selectedPTCategory;
     double baseFontSize = (screenWidth / 1920) * 14;
     double baseIconSize = (screenWidth / 1920) * 20;
@@ -427,8 +428,6 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                                               return
                                                                 mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" &&
                                                                     mProvider.selectedSecondNotifier.value == "Phone Orders" ?
-
-
                                                                 Row(
                                                                   children: [
                                                                     const SizedBox(width: 10),
@@ -594,25 +593,48 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
 
 
 
-                  mProvider.selectedCategoryNotifier.value != "Assigned to Call Center" ?
-                  ValueListenableBuilder<String?>(
-                    valueListenable: mProvider.selectedCategoryNotifier,
-                    builder: (context, category, child) {
-                      return _getContentForSelectedCategory(category ?? "Call Back", mProvider);
-                    },
-                  ):const SizedBox(),
-
+            //       mProvider.selectedCategoryNotifier.value != "Assigned to Call Center" ?
+            //       ValueListenableBuilder<String?>(
+            //         valueListenable: mProvider.selectedCategoryNotifier,
+            //         builder: (context, category, child) {
+            //           return _getContentForSelectedCategory(category ?? "Call Back", mProvider);
+            //         },
+            //       ):const SizedBox(),
             //
+            // //
+            //
+            //       mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" ?
+            //      ValueListenableBuilder<String?>(
+            //   valueListenable: mProvider.selectedSecondNotifier,
+            //   builder: (context, category, child) {
+            //     print(category);
+            //     return getContentForTab(mProvider.selectedSecondNotifier.value, context); // Pass the label to the content function
+            //
+            //   },
+            // ): const SizedBox(),
 
-                  mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" ?
-                 ValueListenableBuilder<String?>(
-              valueListenable: mProvider.selectedSecondNotifier,
-              builder: (context, category, child) {
-                print(category);
-                return getContentForTab(mProvider.selectedSecondNotifier.value, context); // Pass the label to the content function
 
-              },
-            ): const SizedBox(),
+                  mProvider.selectedCategoryNotifier.value == "Cancelled & Rescheduled\n Phone Orders" &&
+
+                      pprovider.selectedPhoneOrderCancelledScheduledNotifier.value == "Rescheduled" ?
+
+                  // .selectedPhoneOrderCancelledScheduledNotifier.value == "Phone Orders" ?
+
+                  Consumer2<PendingTasksProvider,CustomerCareWebMainProvider>(
+                      builder: (context,care2,val4,child) {
+                        print( mProvider.selectedCategoryNotifier.value);
+                        print(" mProvider.selectedCategoryNotifier.value");
+                        return PhoneordersForAssignedtabs();
+                    }
+                  ):SizedBox(),
+                  mProvider.selectedCategoryNotifier.value == "Cancelled & Rescheduled\n Phone Orders" &&
+
+                      pprovider.selectedPhoneOrderCancelledScheduledNotifier.value == "Cancelled" ?
+                  PendingTaskCallBackForCC():
+                  const SizedBox(),
+
+
+
 
 
 
@@ -963,6 +985,8 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
         return const Center(child: Text("No Orders Available"));
     }
   }
+
+
 
   Widget buildSearchField(
       double height, double borderRadius, double iconSize, double fontSize) {
@@ -1436,11 +1460,7 @@ class _CallBackIconAlertState extends State<CallBackIconAlert> {
 
 }
 Widget buildButtons(BuildContext context) {
-  final mProvider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-  print(mProvider.selectedCategoryNotifier.value);
-  print("mProvider.selectedCategoryNotifier.value1111");
-
-  return Consumer<CustomerCareWebMainProvider>(
+  return Consumer<PendingTasksProvider>(
     builder: (context, value1, child) {
       // Determine if each button is selected
       bool isCancelledSelected = value1.phoneOrderStatusSelectionForTable == "Cancelled";
