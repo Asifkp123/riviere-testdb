@@ -1986,8 +1986,33 @@ class SalesDetailsScreen extends StatelessWidget {
                 'Successfully Delivered ',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  fontSize: 15,
+                  fontSize: 16,
                 ),
+              ),
+              const SizedBox(height: 8),
+
+              Consumer<SalesManProvider>(
+                  builder: (context23,salesmanPro,child) {
+                  return  Text_Widget(
+                    text: 'Sale Bottle Count: ${salesmanPro.dsrSaleCount} ',
+                    fontSize: 13,
+                    fontweight: FontWeight.w600,
+                    color: black1111,
+                    textAlign: TextAlign.center,
+                  );
+                }
+              ),
+              const SizedBox(height: 5),
+              Consumer<SalesManProvider>(
+                  builder: (context23,salesmanPro,child) {
+                  return  Text_Widget(
+                    text: 'Return Bottle Count: ${salesmanPro.returnDsrCt.text} ',
+                    fontSize: 13,
+                    fontweight: FontWeight.w600,
+                    color: black1111,
+                    textAlign: TextAlign.center,
+                  );
+                }
               ),
               const SizedBox(height: 10),
               const Text_Widget(
