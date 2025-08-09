@@ -470,6 +470,24 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
             enquiryId:customerType.id ,
 
           ),
+          customerType.status == "REJECTED"?
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text_Widget(
+                text: 'Rejected Bottles',
+                fontSize: font12,
+                fontweight: wt500,
+                color: Colors.red,
+              ),
+              Text_Widget(
+                text: customerType.numberOfBottles.toString(),
+                fontSize: font13,
+                fontweight: wt600,
+                color: Colors.red,
+              ),
+            ],
+          ):SizedBox.shrink(),
           sizedBoxHT8,
           if(fromWhere=="Pending")
           Row(
@@ -566,8 +584,8 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                                   addedByName,
                                   addedByPhone,
                                 );
-                                await salesManagerPro.removeApprovedItem(id,);
-                                routeProvider.resetIncrementValue(index);
+                                await salesManagerPro.removeApprovedItem(id, index, context);
+                                // routeProvider.resetIncrementValue(index);
                                 focProvider.clearApprovalStatus(id);
 
                                 // back(context);
@@ -657,8 +675,8 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                               addedRegion,
                               updatedBottleCount,
                             );
-                            await salesManagerPro.removeApprovedItem(id,);
-                            routeProvider.resetIncrementValue(index);
+                            await salesManagerPro.removeApprovedItem(id, index, context);
+                            // routeProvider.resetIncrementValue(index);
                             focProvider.clearApprovalStatus(id);
 
                             // back(context);

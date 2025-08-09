@@ -168,10 +168,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     return approvalStatus[documentId] ?? false;
   }
 
-  void clearApprovalStatus(String documentId) {
-    approvalStatus.remove(documentId);
-    notifyListeners();
-  }
+    void clearApprovalStatus(String documentId) {
+      approvalStatus.remove(documentId);
+      notifyListeners();
+    }
   // whatsApp Navigation Function
 
   Future<void> launchWhatsApp() async {

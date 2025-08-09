@@ -109,6 +109,8 @@ class FocRequestsScreen extends StatelessWidget {
       salesManagerPro.selectedRoute = '';
       salesManagerPro.salesReportFromDate = '';
       salesManagerPro.salesReportToDate = '';
+      salesManagerPro.salesReportFromDateTime = null;
+      salesManagerPro.salesReportToDateTime = null;
 
       await salesManagerPro.fetchFOCStatusWiseData(
         addedRegion,

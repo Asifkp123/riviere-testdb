@@ -19,6 +19,7 @@ import '../../../Salesman/models/SalesManPhoneOrderModel.dart';
 import '../../../Salesman/models/buildingDataModel.dart';
 import '../../../Salesman/models/salesDetailsModel.dart';
 import '../../../Salesman/models/serviceAgreement_model.dart';
+import '../../../Store Operator/Provider/DbProviderForStoreOperator.dart';
 import '../../../Store Operator/modals/class.dart';
 import '../../modalClass/Focrequest.dart';
 import '../../modalClass/MissingAndExcessModel.dart';
@@ -5826,20 +5827,20 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     try {
       combinedList.clear();
       originalList.clear();
-      print("dddddddddddddd $status");
+      String dateField = status == 'PENDING'
+          ? 'ADDED_DATE'
+          : (status == 'APPROVED' ? 'APPROVED_TIME' : 'REJECTED_TIME');
+      Timestamp startTimestamp = Timestamp.fromDate(startDate);
+      Timestamp endTimestamp = Timestamp.fromDate(endDate);
+
       final QuerySnapshot focSnapshot = await db
-          .collection('FOC_REQUESTS')
-          .where('REGION', isEqualTo: addedRegion)
-          .where('STATUS', isEqualTo: status)
-          .where(
-          status == 'PENDING' ? 'ADDED_DATE' : (status == 'APPROVED' ? 'APPROVED_TIME' : 'REJECTED_TIME')
-      )
-          .where(
-          status == 'PENDING' ? 'ADDED_DATE' : (status == 'APPROVED' ? 'APPROVED_TIME' : 'REJECTED_TIME')
-      )
-          .orderBy(
-          status == 'PENDING' ? 'ADDED_DATE' : (status == 'APPROVED' ? 'APPROVED_TIME' : 'REJECTED_TIME')
-      ).get();
+    .collection('FOC_REQUESTS')
+        .where('REGION', isEqualTo: addedRegion)
+        .where('STATUS', isEqualTo: status)
+        .where(dateField, isGreaterThanOrEqualTo: startTimestamp)
+        .where(dateField, isLessThanOrEqualTo: endTimestamp)
+        .orderBy(dateField, descending: true)
+        .get();
       if(focSnapshot.docs.isNotEmpty){
 
         combinedList.addAll(
@@ -5854,8 +5855,10 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
         originalList = List.from(combinedList);
         countFOC = getFOCCount().toString();
-        final routeProvider = Provider.of<RouteProvider>(context, listen: false);
-        routeProvider.initializeMissingCountFromFOC(combinedList);
+        if (context.mounted) {
+          final routeProvider = Provider.of<RouteProvider>(context, listen: false);
+          routeProvider.initializeMissingCountFromFOC(combinedList);
+        }
       }
 
 
@@ -5871,11 +5874,24 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       DateTime startDate, DateTime endDate, String routeNumber) async {
     try {
       combinedList.clear();
+      String dateField;
+      if (status == 'PENDING') {
+        dateField = 'ADDED_DATE';
+      } else if (status == 'APPROVED') {
+        dateField = 'APPROVED_TIME';
+      } else if (status == 'REJECTED') {
+        dateField = 'REJECTED_TIME';
+      } else {
+        dateField = 'ADDED_DATE';
+      }
+      Timestamp startTimestamp = Timestamp.fromDate(startDate);
+      Timestamp endTimestamp = Timestamp.fromDate(endDate);
+
       Query query = db
           .collection('FOC_REQUESTS')
           .where('REGION', isEqualTo: addedRegion)
-          .where("REQUEST_DATE", isGreaterThanOrEqualTo: startDate)  // Add date filter
-          .where("REQUEST_DATE", isLessThanOrEqualTo: endDate)      // Add date filter
+          .where(dateField, isGreaterThanOrEqualTo: startTimestamp)
+          .where(dateField, isLessThanOrEqualTo: endTimestamp)
           .where('STATUS', isEqualTo: status);
 
       if (routeNumber.trim().toLowerCase() != 'all') {
@@ -5906,15 +5922,19 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       print("Stack trace: $stack");
       combinedList.clear();
     } finally {
-      // Ensure that the loading state is reset even if an error occurs
       _isLoadingForFoc = false;
       notifyListeners();
     }
   }
 
-  Future<void> removeApprovedItem(String itemId) async {
+  Future<void> removeApprovedItem(String itemId,int index,BuildContext context) async {
+    final provider = Provider.of<RouteProvider>(context, listen: false);
     combinedList.removeWhere((item) => item.id == itemId);
     originalList.removeWhere((item) => item.id == itemId);
+    if (index >= 0 && index < provider.valuesMissingCountFoc.length) {
+      provider.valuesMissingCountFoc.removeAt(index);
+    }
+
     countFOC = getFOCCount().toString();
     notifyListeners();
   }
