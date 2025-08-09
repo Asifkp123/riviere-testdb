@@ -674,6 +674,8 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                               context,
                               addedRegion,
                               updatedBottleCount,
+                              customerType.customerId??"",
+
                             );
                             await salesManagerPro.removeApprovedItem(id, index, context);
                             // routeProvider.resetIncrementValue(index);

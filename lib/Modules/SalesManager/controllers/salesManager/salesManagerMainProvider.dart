@@ -5950,6 +5950,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       BuildContext context,
       String addedregion,
       int finalBottleCount,
+      String customerId,
       ) async {
 
     db.collection("FOC_REQUESTS").doc(id).set({
@@ -5961,10 +5962,18 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       'NUMBER_OF_BOTTLES': finalBottleCount,
     },SetOptions(merge: true));
 
-    db.collection("ENQUIRIES").doc(enquiryId).set({
-      'APPROVED_FOC_BOTTLES': finalBottleCount,
-      'FOC_STATUS':'APPROVED',
-    },SetOptions(merge: true));
+    var customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+    if (customerDoc.exists) {
+      db.collection("CUSTOMERS").doc(customerId).set({
+        'APPROVED_FOC_BOTTLES': finalBottleCount,
+        'FOC_STATUS': 'APPROVED',
+      }, SetOptions(merge: true));
+    } else {
+      db.collection("ENQUIRIES").doc(enquiryId).set({
+        'APPROVED_FOC_BOTTLES': finalBottleCount,
+        'FOC_STATUS': 'APPROVED',
+      }, SetOptions(merge: true));
+    }
 
     notifyListeners();
 
