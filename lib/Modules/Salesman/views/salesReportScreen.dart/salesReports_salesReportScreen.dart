@@ -417,6 +417,7 @@ class SalesReportForSalesMan extends StatelessWidget {
                                     item.products.values
                                         .where((e) => e.productCategory == "Pet Bottles")
                                         .toList()
+                                        .isNotEmpty|| item.couponDataList.values.toList()
                                         .isNotEmpty
                                         ? Padding(
                                       padding: const EdgeInsets.only(top: 5),
@@ -441,7 +442,6 @@ class SalesReportForSalesMan extends StatelessWidget {
                                     item.products.values
                                         .where((e) => e.productCategory == "Pet Bottles")
                                         .toList()
-                                        .isNotEmpty|| item.couponDataList.values.toList()
                                         .isNotEmpty
                                         ? Padding(
                                       padding: const EdgeInsets.only(top: 3),
@@ -515,6 +515,36 @@ class SalesReportForSalesMan extends StatelessWidget {
                                               fontSize: font10,
                                               color: blue3F9D,
                                             ),
+                                          ),
+                                        ],
+                                      ),
+                                    ) : const SizedBox.shrink(),
+
+
+                                    item.fiveGallonBottle.deposit != 0
+                                        ? Padding(
+                                      padding: const EdgeInsets.only(top: 5),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text_Widget(
+                                            text: 'Five Gallon - Deposit (${item.fiveGallonBottle.deposit})',
+                                            fontSize: font11,
+                                          ),
+                                        ],
+                                      ),
+                                    ) : const SizedBox.shrink(),
+
+                                    // Five Gallon Facility
+                                    item.fiveGallonBottle.facility != 0
+                                        ? Padding(
+                                      padding: const EdgeInsets.only(top: 5),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text_Widget(
+                                            text: 'Five Gallon - Facility (${item.fiveGallonBottle.facility})',
+                                            fontSize: font11,
                                           ),
                                         ],
                                       ),

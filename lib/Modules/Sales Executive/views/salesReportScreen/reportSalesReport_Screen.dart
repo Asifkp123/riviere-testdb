@@ -465,6 +465,35 @@ class ReportSalesReport_Screen extends StatelessWidget {
                               )
                                   : const SizedBox.shrink(),
 
+                              item.fiveGallonBottle.deposit != 0
+                                  ? Padding(
+                                padding: const EdgeInsets.only(top: 5),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Five Gallon - Deposit (${item.fiveGallonBottle.deposit})',
+                                      fontSize: font11,
+                                    ),
+                                  ],
+                                ),
+                              ) : const SizedBox.shrink(),
+
+                              // Five Gallon Facility
+                              item.fiveGallonBottle.facility != 0
+                                  ? Padding(
+                                padding: const EdgeInsets.only(top: 5),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Five Gallon - Facility (${item.fiveGallonBottle.facility})',
+                                      fontSize: font11,
+                                    ),
+                                  ],
+                                ),
+                              )
+                                  : const SizedBox.shrink(),
                               item.products.values
                                   .where((e) => e.productCategory == "Accessories")
                                   .toList()
