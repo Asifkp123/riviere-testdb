@@ -30,6 +30,7 @@ import '../../modalClass/modalClass.dart';
 import '../../modalClass/staffModel.dart';
 import '../../modelsScreen/percentage_Model.dart';
 import '../../views/homeScreen.dart/salesManager_Alert_Screen.dart';
+import '../Route_Controllers.dart';
 import '../salesExecutiveScreenController.dart';
 import '../salesmanager_Home_Screen_Controller.dart';
 
@@ -3979,7 +3980,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   }
 
 // inside SalesManagerMainProvider
-  Future<void> reloadFOCData(String region,String route,String status) async {
+  Future<void> reloadFOCData(String region,String route,String status,BuildContext context) async {
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
@@ -3987,7 +3988,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     final end = salesReportToDateTime ??endDate;
     if (route == 'All') {
       // combinedList=originalList;
-      await fetchFOCStatusWiseData(region, status, start, end);
+      await fetchFOCStatusWiseData(region, status, start, end,context);
     } else {
       await fetchFOCStatusRouteWiseData(region, status, start, end, route);
     }
@@ -5814,6 +5815,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       String status,
       DateTime startDate,
       DateTime endDate,
+      BuildContext context
       ) async {
     _isLoadingForFoc = true;
     notifyListeners();
@@ -5826,15 +5828,15 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
           .where('REGION', isEqualTo: addedRegion)
           .where('STATUS', isEqualTo: status)
           .where(
-        status == 'PENDING' ? 'ADDED_DATE' : 'REQUESTED_TIME',
+        status == 'PENDING' ? 'ADDED_DATE' : 'APPROVED_TIME',
         isGreaterThanOrEqualTo: startDate,
       )
           .where(
-        status == 'PENDING' ? 'ADDED_DATE' : 'REQUESTED_TIME',
+        status == 'PENDING' ? 'ADDED_DATE' : 'APPROVED_TIME',
         isLessThanOrEqualTo: endDate,
       )
           .orderBy(
-        status == 'PENDING' ? 'ADDED_DATE' : 'REQUESTED_TIME',
+        status == 'PENDING' ? 'ADDED_DATE' : 'APPROVED_TIME',
         descending: true,
       ).get();
       if(focSnapshot.docs.isNotEmpty){
@@ -5851,6 +5853,8 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
         originalList = List.from(combinedList);
         countFOC = getFOCCount().toString();
+        final routeProvider = Provider.of<RouteProvider>(context, listen: false);
+        routeProvider.initializeMissingCountFromFOC(combinedList);
       }
 
 
@@ -5861,67 +5865,6 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       notifyListeners();
     }
   }
-
-
-  // Future<void> fetchFOCStatusRouteWiseData(String addedRegion,String status,DateTime startDate, DateTime endDate,String routeNumber) async {
-  //   print('fvfvfvfv');
-  //   try {
-  //     combinedList.clear();
-  //
-  //     // Fetch all FOC requests with status = PENDING for the given region
-  //     QuerySnapshot focSnapshot = await db
-  //         .collection('FOC_REQUESTS')
-  //         .where('REGION', isEqualTo: addedRegion)
-  //         .where('STATUS', isEqualTo: status)
-  //         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-  //       .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
-  //       .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
-  //
-  //         .get();
-  //
-  //     if (focSnapshot.docs.isNotEmpty) {
-  //       for (var focDoc in focSnapshot.docs) {
-  //         final focData = focDoc.data() as Map<String, dynamic>;
-  //         final customerId = focData['CUSTOMER_ID'] as String?;
-  //
-  //         Map<String, dynamic>? enquiryData;
-  //
-  //         // If customer ID is available, try to fetch their ENQUIRIES data
-  //         if (customerId != null) {
-  //           final enquirySnapshot = await db
-  //               .collection('CUSTOMERS')
-  //               .where('CUSTOMER_ID', isEqualTo: customerId)
-  //               .where('REGION', isEqualTo: addedRegion)
-  //               .limit(1)
-  //               .get();
-  //
-  //           if (enquirySnapshot.docs.isNotEmpty) {
-  //             enquiryData = enquirySnapshot.docs.first.data() as Map<String, dynamic>;
-  //           }
-  //         }
-  //
-  //         // Combine both FOC and ENQUIRY data into the model
-  //         final combined = FOCCombinedModel.fromData(
-  //           focData: focData,
-  //           enquiryData: enquiryData, id: focDoc.id,
-  //         );
-  //         print("clmelvmev" +focDoc.id);
-  //
-  //         combinedList.add(combined);
-  //       }
-  //     } else {
-  //       print("No FOC requests found for region: $addedRegion");
-  //     }
-  //
-  //     originalList = List.from(combinedList); // store a copy
-  //     notifyListeners();
-  //
-  //     countFOC = getFOCCount().toString();
-  //     print("Total FOC: $countFOC");
-  //   } catch (e, stack) {
-  //     print("Error fetching FOC data: $e\n$stack");
-  //   }
-  // }
 
   Future<void> fetchFOCStatusRouteWiseData(String addedRegion, String status,
       DateTime startDate, DateTime endDate, String routeNumber) async {
@@ -5985,11 +5928,9 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       String addedByPhone,
       BuildContext context,
       String addedregion,
-      int incrementValue,
-      int currentRequiredBottles
+      int finalBottleCount,
       ) async {
 
-    int finalBottleCount = currentRequiredBottles + incrementValue;
     db.collection("FOC_REQUESTS").doc(id).set({
       'STATUS':'APPROVED',
       'APPROVED_BY_ID':addedbyId,
@@ -6013,8 +5954,13 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
   List<FOCCombinedModel> _filteredList = [];
 
-  List<FOCCombinedModel> get originalList =>
-      _selectedRoute == null ? combinedList : _filteredList;
+  List<FOCCombinedModel> get originalList {
+    if (_selectedRoute == null && fromDate == null && toDate == null) {
+      return combinedList;
+    }
+    return _filteredList;
+  }
+
 
   set originalList(List<FOCCombinedModel> value) {
     combinedList = value;
@@ -6037,77 +5983,108 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
   List<FOCCombinedModel> filteredData = [];
   DateTime? fromDate;
   DateTime? toDate;
-
   void filterData() {
     print("🚨 filterData() called");
 
-    // Ensure proper handling of null fromDate/toDate
     List<FOCCombinedModel> tempFilteredData = combinedList.where((item) {
-      if (item.addedDate == null) {
-        print("❌ Request date is null for item: $item");
-        return false;
-      }
-
-      // Log the requestDate before parsing
-      print("Item requestDate: ${item.addedDate}");
+      if (item.addedDate == null) return false;
 
       DateTime? itemRequestDate;
       try {
-        // Try parsing the request date to DateTime
         itemRequestDate = DateFormat('dd/MM/yyyy').parse(item.addedDate!);
-        print("Successfully parsed item requestDate: $itemRequestDate");
       } catch (e) {
-        print("❌ Failed to parse date: ${item.addedDate}");
         return false;
       }
 
-      // Create a DateTime object that only considers year, month, and day (ignores time part)
       DateTime itemDate = DateTime(itemRequestDate.year, itemRequestDate.month, itemRequestDate.day);
 
-      // Print out item date
-      print('Item Date: $itemDate');
-
-      // Print out fromDate and toDate before comparison
-      print('From Date: $fromDate');
-      print('To Date: $toDate');
-
-      // Compare with fromDate if it's not null
       if (fromDate != null) {
-        DateTime from = DateTime(fromDate!.year, fromDate!.month, fromDate!.day); // Ignore time
-        if (itemDate.isBefore(from)) {
-          print("❌ Item date $itemDate is before fromDate $from");
-          return false; // Only allow items that are on or after the fromDate
-        }
+        DateTime from = DateTime(fromDate!.year, fromDate!.month, fromDate!.day);
+        if (itemDate.isBefore(from)) return false;
       }
 
-      // Compare with toDate if it's not null
       if (toDate != null) {
-        DateTime to = DateTime(toDate!.year, toDate!.month, toDate!.day); // Ignore time
-        if (itemDate.isAfter(to)) {
-          print("❌ Item date $itemDate is after toDate $to");
-          return false; // Only allow items that are on or before the toDate
-        }
-        // If item date is exactly the toDate, include it
-        if (itemDate.isAtSameMomentAs(to)) {
-          print("✅ Item date $itemDate is equal to toDate $to");
-          return true; // Item date matches the toDate
-        }
+        DateTime to = DateTime(toDate!.year, toDate!.month, toDate!.day);
+        if (itemDate.isAfter(to)) return false;
       }
 
       return true;
     }).toList();
 
-    filteredData = tempFilteredData;
-
-    // // Update originalList to reflect filtered data
-    _filteredList = filteredData; // Update originalList to trigger UI update
-
-    // Notify listeners that data has been filtered
+    _filteredList = tempFilteredData;
     notifyListeners();
-
-    // Print out the filtered list length
-    print("✅ Filtered items count: ${filteredData.length}");
   }
+
+  // void filterData() {
+  //   print("🚨 filterData() called");
+  //
+  //   // Ensure proper handling of null fromDate/toDate
+  //   List<FOCCombinedModel> tempFilteredData = combinedList.where((item) {
+  //     if (item.addedDate == null) {
+  //       print("❌ Request date is null for item: $item");
+  //       return false;
+  //     }
+  //
+  //     // Log the requestDate before parsing
+  //     print("Item requestDate: ${item.addedDate}");
+  //
+  //     DateTime? itemRequestDate;
+  //     try {
+  //       // Try parsing the request date to DateTime
+  //       itemRequestDate = DateFormat('dd/MM/yyyy').parse(item.addedDate!);
+  //       print("Successfully parsed item requestDate: $itemRequestDate");
+  //     } catch (e) {
+  //       print("❌ Failed to parse date: ${item.addedDate}");
+  //       return false;
+  //     }
+  //
+  //     // Create a DateTime object that only considers year, month, and day (ignores time part)
+  //     DateTime itemDate = DateTime(itemRequestDate.year, itemRequestDate.month, itemRequestDate.day);
+  //
+  //     // Print out item date
+  //     print('Item Date: $itemDate');
+  //
+  //     // Print out fromDate and toDate before comparison
+  //     print('From Date: $fromDate');
+  //     print('To Date: $toDate');
+  //
+  //     // Compare with fromDate if it's not null
+  //     if (fromDate != null) {
+  //       DateTime from = DateTime(fromDate!.year, fromDate!.month, fromDate!.day); // Ignore time
+  //       if (itemDate.isBefore(from)) {
+  //         print("❌ Item date $itemDate is before fromDate $from");
+  //         return false; // Only allow items that are on or after the fromDate
+  //       }
+  //     }
+  //
+  //     // Compare with toDate if it's not null
+  //     if (toDate != null) {
+  //       DateTime to = DateTime(toDate!.year, toDate!.month, toDate!.day); // Ignore time
+  //       if (itemDate.isAfter(to)) {
+  //         print("❌ Item date $itemDate is after toDate $to");
+  //         return false; // Only allow items that are on or before the toDate
+  //       }
+  //       // If item date is exactly the toDate, include it
+  //       if (itemDate.isAtSameMomentAs(to)) {
+  //         print("✅ Item date $itemDate is equal to toDate $to");
+  //         return true; // Item date matches the toDate
+  //       }
+  //     }
+  //
+  //     return true;
+  //   }).toList();
+  //
+  //   filteredData = tempFilteredData;
+  //
+  //   // // Update originalList to reflect filtered data
+  //   _filteredList = filteredData; // Update originalList to trigger UI update
+  //
+  //   // Notify listeners that data has been filtered
+  //   notifyListeners();
+  //
+  //   // Print out the filtered list length
+  //   print("✅ Filtered items count: ${filteredData.length}");
+  // }
 
   List<EnquiryModel> filteredEnquirySM = [];
   List<EnquiryModel> enquirySM = [];
