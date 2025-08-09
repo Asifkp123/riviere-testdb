@@ -2042,7 +2042,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-  Future<void> getApprovedTransfer() async {
+  Future<void>  getApprovedTransfer() async {
     if (isLoadingForApproved) return;
     setApprovedLoading(true);
     try {
