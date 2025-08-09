@@ -107,18 +107,6 @@ class ProductClass {
   }
 }
 
-class RegionPrice {
-  final double price;
-  final double offerPrice;
-  final double offPrice;
-
-  RegionPrice({
-    required this.price,
-    required this.offerPrice,
-    required this.offPrice,
-  });
-}
-
 
 class StaffModelForStock {
   final String staffName;
@@ -280,4 +268,15 @@ class ShortageExcessAmountModel {
       totalAmount: totalAmount,
     );
   }
+}
+class RegionPrice {
+  final double price;
+  final double offerPrice;
+  final double offPrice;
+
+  RegionPrice({
+    required this.price,
+    required this.offerPrice,
+    required this.offPrice,
+  });
 }

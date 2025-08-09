@@ -6934,7 +6934,7 @@ clearDistributionControllers(){
         for (var doc in productData.docs) {
           Map<String, dynamic> productMap = doc.data();
 
-          Map<String, RegionPrice> regionalPrices = _extractRegionalPrices(productMap);
+          Map<String, RegionPrice>? regionalPrices = _extractRegionalPrices(productMap);
 
           LoadedClass loadedProduct = LoadedClass(
             productId: productMap['PRODUCT_ID'] ?? '',
@@ -6943,7 +6943,7 @@ clearDistributionControllers(){
             subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
             productImage: productMap['PRODUCT_IMAGE'] ?? '',
             quantity: 0,
-            // regionalPrices: regionalPrices as Map<String, RegionPrice>?,
+            // regionalPrices: regionalPrices,
           );
 
           UnloadedClass unloadedProduct = UnloadedClass(
@@ -6953,7 +6953,7 @@ clearDistributionControllers(){
             subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
             productImage: productMap['PRODUCT_IMAGE'] ?? '',
             quantity: 0,
-              // regionalPrices: regionalPrices as Map<String, RegionPrice>?,
+            // regionalPrices: regionalPrices,
           );
 
 
@@ -9964,7 +9964,6 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     final String? staffJob = prefs.getString('job_role');
     final String? staffRegion = prefs.getString('region');
     final String? staffRegionId = prefs.getString('regionId');
-
     String id = DateTime.now().millisecondsSinceEpoch.toString();
     String transferId = DateTime.now().millisecondsSinceEpoch.toString();
 
@@ -9990,42 +9989,102 @@ List<AllProductDetailsModel>allProductDetailsList=[];
         .toList();
 
     List<Map<String, dynamic>> loadedProducts = [];
-    Map<String, dynamic> getRegionPrice(LoadedClass product) {
-      if (product.regionalPrices != null && product.regionalPrices!.containsKey(staffRegion)) {
-        RegionPrice regionPrice = product.regionalPrices![staffRegion]! as RegionPrice;
-        return {
-          'PRICE': regionPrice.price,
-          'OFFER_PRICE': regionPrice.offerPrice,
-          'OFF_PRICE': regionPrice.offPrice,
-        };
+    double extractDouble(Map<dynamic, dynamic> data, String key) {
+      var value = data[key];
+      print("Extracting $key: $value (Type: ${value.runtimeType})");
+
+      if (value is double) {
+        return value;
+      } else if (value is int) {
+        return value.toDouble();
+      } else if (value is num) {
+        return value.toDouble();
+      } else if (value is String) {
+        double? parsed = double.tryParse(value);
+        return parsed ?? 0.0;
       }
+      return 0.0;
+    }
+    Future<Map<String, dynamic>> extractPriceFromDoc(DocumentSnapshot doc, String productName) async {
+      try {
+        Map<String, dynamic> productData = doc.data() as Map<String, dynamic>;
+        Map<String, dynamic> regionsPriceMap = productData["PRODUCT_PRICE"] ?? {};
+        if (regionsPriceMap.containsKey(staffRegion)) {
+          var regionData = regionsPriceMap[staffRegion];
+          print("Region data: $regionData");
+
+          if (regionData is Map) {
+            var priceResult = {
+              'PRICE': extractDouble(regionData, 'PRICE'),
+              'OFFER_PRICE': extractDouble(regionData, 'OFFER_PRICE'),
+              'OFF_PRICE': extractDouble(regionData, 'OFF_PRICE'),
+            };
+            return priceResult;
+          }
+        } else {
+          // print("Available regions: ${regionsPriceMap.keys.join(', ')}");
+        }
+      } catch (e) {
+        print("Error extracting price from document: $e");
+      }
+
       return {
         'PRICE': 0.0,
         'OFFER_PRICE': 0.0,
         'OFF_PRICE': 0.0,
       };
     }
+    Future<Map<String, dynamic>> getCurrentRegionPrice(String productId, String productName) async {
+      try {
+        DocumentSnapshot productDoc = await db.collection("PRODUCTS").doc(productId).get();
+        if (productDoc.exists) {
+          return await extractPriceFromDoc(productDoc, productName);
+        }
+        QuerySnapshot nameSearch = await db.collection("PRODUCTS")
+            .where("PRODUCT_NAME", isEqualTo: productName.trim())
+            .limit(1)
+            .get();
 
-    Map<String, dynamic> getRegionPriceFromProductClass(ProductClass product) {
-      RegionPrice? regionPrice = product.getPriceForRegion(staffRegion!);
-      if (regionPrice != null) {
-        return {
-          'PRICE': regionPrice.price,
-          'OFFER_PRICE': regionPrice.offerPrice,
-          'OFF_PRICE': regionPrice.offPrice,
-        };
+        if (nameSearch.docs.isNotEmpty) {
+          DocumentSnapshot foundDoc = nameSearch.docs.first;
+          return await extractPriceFromDoc(foundDoc, productName);
+        }
+
+        QuerySnapshot allProducts = await db.collection("PRODUCTS").get();
+
+        for (DocumentSnapshot doc in allProducts.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          String dbProductName = data['PRODUCT_NAME'] ?? '';
+          if (dbProductName.toLowerCase().trim() == productName.toLowerCase().trim()) {
+            return await extractPriceFromDoc(doc, productName);
+          }
+        }
+        for (DocumentSnapshot doc in allProducts.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          String dbProductName = data['PRODUCT_NAME'] ?? '';
+          if (dbProductName.toLowerCase().contains(productName.toLowerCase()) ||
+              productName.toLowerCase().contains(dbProductName.toLowerCase())) {
+            return await extractPriceFromDoc(doc, productName);
+          }
+        }
+
+      } catch (e) {
+        print("Error fetching price for $productName: $e");
       }
+
       return {
         'PRICE': 0.0,
         'OFFER_PRICE': 0.0,
         'OFF_PRICE': 0.0,
       };
     }
-
-
     for (var product in petBottlesWithQuantity) {
       int quantityToTransfer = int.parse(product.controller.text);
-      Map<String, dynamic> priceData = getRegionPrice(product);
+      Map<String, dynamic> priceData = await getCurrentRegionPrice(
+          product.productId,
+          product.productName
+      );
+
       loadedProducts.add({
         'productName': product.productName,
         'productCategory': product.productCategory,
@@ -10038,10 +10097,13 @@ List<AllProductDetailsModel>allProductDetailsList=[];
       });
     }
 
-    // Add accessories
     for (var product in accessoriesWithQuantity) {
       int quantityToTransfer = int.parse(product.controller.text);
-      Map<String, dynamic> priceData = getRegionPrice(product);
+      Map<String, dynamic> priceData = await getCurrentRegionPrice(
+          product.productId,
+          product.productName
+      );
+
       loadedProducts.add({
         'productName': product.productName,
         'productCategory': product.productCategory,
@@ -10056,7 +10118,11 @@ List<AllProductDetailsModel>allProductDetailsList=[];
 
     for (var product in othersWithQuantity) {
       int quantityToTransfer = int.parse(product.controller.text);
-      Map<String, dynamic> priceData = getRegionPrice(product);
+      Map<String, dynamic> priceData = await getCurrentRegionPrice(
+          product.productId,
+          product.productName
+      );
+
       loadedProducts.add({
         'productName': product.productName,
         'productCategory': product.productCategory,
@@ -10066,16 +10132,16 @@ List<AllProductDetailsModel>allProductDetailsList=[];
         'PRICE': priceData['PRICE'],
         'OFFER_PRICE': priceData['OFFER_PRICE'],
         'OFF_PRICE': priceData['OFF_PRICE'],
-
       });
     }
+
     int filledBottleQuantity = int.tryParse(loadingFiveGallonBottleController.text) ?? 0;
     if (filledBottleQuantity > 0) {
       Map<String, dynamic> filledBottlePrice = {'PRICE': 0.0, 'OFFER_PRICE': 0.0, 'OFF_PRICE': 0.0};
 
       if (fiveGallonList.isNotEmpty) {
-        ProductClass filledBottle = fiveGallonList.first;
-        filledBottlePrice = getRegionPriceFromProductClass(filledBottle);
+        String filledBottleId = fiveGallonList.first.productId;
+        filledBottlePrice = await getCurrentRegionPrice(filledBottleId, fiveGallonList.first.productName);
       }
 
       loadedProducts.add({
@@ -10095,8 +10161,8 @@ List<AllProductDetailsModel>allProductDetailsList=[];
       Map<String, dynamic> emptyBottlePrice = {'PRICE': 0.0, 'OFFER_PRICE': 0.0, 'OFF_PRICE': 0.0};
 
       if (emptyFiveGallonList.isNotEmpty) {
-        ProductClass emptyBottle = emptyFiveGallonList.first;
-        emptyBottlePrice = getRegionPriceFromProductClass(emptyBottle);
+        String emptyBottleId = emptyFiveGallonList.first.productId;
+        emptyBottlePrice = await getCurrentRegionPrice(emptyBottleId,emptyFiveGallonList.first.productName);
       }
 
       loadedProducts.add({
@@ -10346,33 +10412,48 @@ List<AllProductDetailsModel>allProductDetailsList=[];
       if (routeStock.docs.isNotEmpty) {
         String stockDocId = routeStock.docs.first.id;
 
-        int totalDamageCount = filledCount + emptyCount;
-
         List<Future<void>> batchOperations = [];
-        if (totalDamageCount > 0) {
+
+        if (filledCount > 0) {
           batchOperations.add(
               FirebaseFirestore.instance
                   .collection("STOCKS")
                   .doc(stockDocId)
                   .update({
-                "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-totalDamageCount),
+                "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-filledCount),
                 "LAST_UPDATED": Timestamp.now()
               })
           );
-        }
-
-        if (totalDamageCount > 0) {
           batchOperations.add(decrementProductStock(
               stockDocId,
               ProductConstants.FILLED_FIVE_GALLON_NAME,
               ProductConstants.FIVE_GALLON_CATEGORY,
-              totalDamageCount,
+              filledCount,
               "Filled bottles"
           ));
         }
-        await Future.wait(batchOperations);
 
-        print("Damage stock decremented successfully - Total Damage Count: $totalDamageCount from FILLED bottles");
+        if (emptyCount > 0) {
+          batchOperations.add(
+              FirebaseFirestore.instance
+                  .collection("STOCKS")
+                  .doc(stockDocId)
+                  .update({
+                "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-emptyCount),
+                "LAST_UPDATED": Timestamp.now()
+              })
+          );
+
+          batchOperations.add(decrementProductStock(
+              stockDocId,
+              ProductConstants.EMPTY_FIVE_GALLON_NAME,
+              ProductConstants.FIVE_GALLON_CATEGORY,
+              emptyCount,
+              "Empty bottles"
+          ));
+        }
+
+        await Future.wait(batchOperations);
 
       } else {
         // print("Route stock document not found for route $routeNumber");

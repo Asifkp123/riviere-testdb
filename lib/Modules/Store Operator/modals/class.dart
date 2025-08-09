@@ -35,9 +35,6 @@ class LoadedClass {
 }
 
 
-
-
-
 class UnloadedClass {
   String productId;
   TextEditingController? additionalController;
