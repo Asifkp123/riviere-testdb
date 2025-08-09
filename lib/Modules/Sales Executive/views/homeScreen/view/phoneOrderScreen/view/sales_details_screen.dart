@@ -1843,7 +1843,7 @@ class SalesDetailsScreen extends StatelessWidget {
          showConfirmationDialog(context);
          final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
          categoryProvider.selectCategory("Pending");
-         Future.delayed(const Duration(seconds:3), () {
+         Future.delayed(const Duration(seconds:4), () {
            back(context);
            double invoiceTotal= salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal+salesManProvider.extraAgreementGrandTotal);
            callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key,

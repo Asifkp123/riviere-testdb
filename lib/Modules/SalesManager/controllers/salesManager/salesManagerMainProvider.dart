@@ -1466,13 +1466,17 @@ print("dfbuybrgrebyue : $filterDate");
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
         DateTime enquiryDate = DateTime.now();
         DateTime followUpDate = DateTime.now();
-
+        DateTime followedUpDate=DateTime.now();
         if (map['ENQUIRY_DATE'] != null) {
           enquiryDate = (map['ENQUIRY_DATE'] as Timestamp).toDate();
         }
 
         if (map['FOLLOW_UP_DATE'] != null) {
           followUpDate = (map['FOLLOW_UP_DATE'] as Timestamp).toDate();
+        }
+        if (map['FOLLOWUP_STATUS_DATE'] != null) {
+          Timestamp timestamp = map['FOLLOWUP_STATUS_DATE'];
+          followedUpDate= timestamp.toDate();
         }
         salesExecutiveEnquiryList.add(
           EnquiryModel(
@@ -1498,7 +1502,7 @@ print("dfbuybrgrebyue : $filterDate");
             map["DSR_BOTTLES"] ?? 0,
             (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
             enquiryDate,
-            followUpDate,
+            followUpDate,followedUpDate,
             (map["WHATSAPP_NUMBER"] ?? "").toString(),
             (map["DELIVERY_DAY"] ?? "").toString(),
             (map["EMAIL_ID"] ?? "").toString(),
@@ -6166,6 +6170,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
           (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
           (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
           (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+          (map["FOLLOWUP_STATUS_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
           map["WHATSAPP_NUMBER"] ?? "",
           map["DELIVERY_DAY"] ?? "",
           map["EMAIL_ID"] ?? "",
@@ -6410,7 +6415,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
           DateTime enquiryDate = DateTime.now();
           DateTime followUpDate = DateTime.now();
-
+          DateTime followedUpDate=DateTime.now();
           if (map['ENQUIRY_DATE'] != null) {
             Timestamp timestamp = map['ENQUIRY_DATE'];
             enquiryDate = timestamp.toDate();
@@ -6420,7 +6425,10 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
             Timestamp timestamp = map['FOLLOW_UP_DATE'];
             followUpDate = timestamp.toDate();
           }
-
+          if (map['FOLLOWUP_STATUS_DATE'] != null) {
+            Timestamp timestamp = map['FOLLOWUP_STATUS_DATE'];
+            followedUpDate= timestamp.toDate();
+          }
           bool includeRecord = true;
           if (isDateFilterActive) {
             if (status == "FOLLOW_UP") {
@@ -6464,7 +6472,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
               map["DSR_BOTTLES"] ?? 0,
               (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
               enquiryDate,
-              followUpDate,
+              followUpDate,followedUpDate,
               map["WHATSAPP_NUMBER"] ?? "",
               map["DELIVERY_DAY"] ?? "",
               map["EMAIL_ID"] ?? "",
