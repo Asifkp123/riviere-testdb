@@ -50,7 +50,7 @@ class FocRequestsScreen extends StatelessWidget {
                   return
                        CustomToggleSwitchForRoute(
                     // categories: const ['Pending', 'Requested','Approved'],
-                    categories: const ['Pending','Approved'],
+                    categories: const ['Pending','Approved','Rejected'],
                     selectedCategory: selectedCategory,
                     onCategorySelected: (category) {
 
@@ -135,13 +135,13 @@ class FocRequestsScreen extends StatelessWidget {
           addedRegion: addedRegion,
           regionId: addedRegionId, fromWhere: 'Pending',
         );
-      case "Requested":
+      case "Rejected":
         return PendingFocRequestsScreen(
           addedById: addedById,
           addedByName: addedByName,
           addedByPhone: addedByPhone,
           addedRegion: addedRegion,
-          regionId: addedRegionId, fromWhere: 'Requested',
+          regionId: addedRegionId, fromWhere: 'Rejected',
         );
       case "Approved":
         return ApprovedFocRequestsScreen(

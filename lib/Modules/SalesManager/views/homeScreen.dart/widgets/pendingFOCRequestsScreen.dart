@@ -168,68 +168,6 @@ class PendingFocRequestsScreen extends StatelessWidget {
             );
           },
         ),
-        // Consumer<SalesManagerMainProvider>(
-        //   builder: (context58, salesManagerPro, _) {
-        //     return GestureDetector(
-        //       onTap: () => SearchableBottomSheet.show<RoutesForSalesManagerModel>(
-        //         context: context,
-        //         items: salesManagerPro.salesManagerRoutes,
-        //         displayString: (r) => r.routeName,
-        //         height: height*.65,
-        //         onSelected: (r) {
-        //           print("kkkkkkkkkkkk : ${r.routeName}");
-        //           salesManagerPro.selectRouteNumber(r.routeName);
-        //           salesManagerPro.reloadFOCData(addedRegion,r.routeName,fromWhere.toUpperCase());   // <- single call
-        //         },
-        //       ),
-        //       child: Container(
-        //         width: width,
-        //         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-        //         decoration: BoxDecoration(
-        //           color: Colors.white,
-        //           border: Border.all(color: Colors.white),
-        //           borderRadius: BorderRadius.circular(14),
-        //         ),
-        //         child: Row(
-        //           mainAxisSize: MainAxisSize.min,
-        //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        //           children: [
-        //             Text(
-        //               salesManagerPro.selectedRoute.isNotEmpty &&
-        //                   salesManagerPro.selectedRoute != 'All'
-        //                   ? salesManagerPro.selectedRoute
-        //                   : 'All',
-        //               style: const TextStyle(
-        //                 fontSize: 14,
-        //                 fontFamily: "Poppins",
-        //                 color: Colors.black,
-        //               ),
-        //             ),
-        //             salesManagerPro.selectedRoute != 'All' &&
-        //                 salesManagerPro.selectedRoute.isNotEmpty
-        //                 ? GestureDetector(
-        //               onTap: () {
-        //                 salesManagerPro.selectRouteNumber('All');
-        //                 salesManagerPro.reloadFOCData(addedRegion,'All',fromWhere.toUpperCase());
-        //               },
-        //               child: Container(
-        //                 width: 35,
-        //                 height: 35,
-        //                 decoration: const BoxDecoration(
-        //                   color: Colors.white,
-        //                   shape: BoxShape.circle,
-        //                 ),
-        //                 child: const Icon(Icons.clear,
-        //                     size: 22, color: Colors.black),
-        //               ),
-        //             )
-        //                 : const Icon(Icons.keyboard_arrow_down),
-        //           ],
-        //         ),
-        //       ),
-        //     );
-        //   },
-        // ),
         sizedBoxHT10,
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -581,6 +519,91 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                   );
                 }),
               ),
+              Consumer<RouteProvider>(
+                  builder: (context58, routeProvider, child) {
+
+                    return Consumer<SalesManagerMainProvider>(
+                        builder: (context32,salesManagerPro,child) {
+                          return Expanded(
+                            child: InkWell(
+                              onTap: () async {
+                                final bool? shouldProceed = await showDialog<bool>(
+                                  context: context,
+                                  builder: (_) => AlertDialog(
+                                    backgroundColor: Colors.white,
+                                    content:  Text("Are you certain you want to reject this request?",style: GoogleFonts.poppins(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500
+                                    ),),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(context, false),
+                                        child:  Text('Cancel',style: GoogleFonts.poppins(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w500
+                                        )),
+                                      ),
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(context, true),
+                                        child:  Text('Confirm',style: GoogleFonts.poppins(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w500
+                                        )),
+                                      ),
+                                    ],
+                                  ),
+                                );
+
+                                if (shouldProceed != true) return;
+                                DateTime day = DateTime.now();
+                                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                DateTime endDate =
+                                firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                                await salesManagerPro.changeStatusOfFocReject(
+                                  customerType.enquiryId??"",
+                                  id,
+                                  addedId,
+                                  addedByName,
+                                  addedByPhone,
+                                );
+                                await salesManagerPro.removeApprovedItem(id,);
+                                routeProvider.resetIncrementValue(index);
+                                focProvider.clearApprovalStatus(id);
+
+                                // back(context);
+                              },
+                              child: Consumer<SalesManagerHomeScreenProvider>(
+                                builder: (context55, focProvider, child) {
+
+                                  bool isApproved = focProvider.getApprovalStatus(id);
+                                  final isPending= status=='PENDING';
+
+                                  return Ink(
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(vertical: 10),
+                                      decoration: BoxDecoration(
+                                        color: Colors.red,
+                                        borderRadius: BorderRadius.circular(23),
+                                      ),
+                                      child: Center(
+                                        child: Text_Widget(
+                                          text
+                                              :"Reject",
+                                          fontSize: 16,
+                                          fontweight: wt500,
+                                          color:  Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          );
+                        }
+                    );
+                  }
+              ),
               sizedBoxWT8,
               Consumer<RouteProvider>(
                   builder: (context58, routeProvider, child) {
@@ -590,7 +613,6 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                       return Expanded(
                         child: InkWell(
                           onTap: () async {
-                            // 1. Ask for confirmation
                             final bool? shouldProceed = await showDialog<bool>(
                               context: context,
                               builder: (_) => AlertDialog(
@@ -659,10 +681,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                                   child: Center(
                                     child: Text_Widget(
                                       text
-                                          : isApproved
-                                          ? "Requested"
-                                          // : "Send Request",
-                                          : "Approve",
+                                        :"Approve",
                                       fontSize: 16,
                                       fontweight: wt500,
                                       color: isApproved
