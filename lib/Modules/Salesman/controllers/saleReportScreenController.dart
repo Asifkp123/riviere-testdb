@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Driver/Dialogs/model/modelClass.dart';
+import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../Sales Executive/models/salesReportModelForSe.dart';
 import '../models/salesDetailsModel.dart';
 
@@ -335,33 +336,7 @@ for(var element in filterSalesByCardList){
       if (value.docs.isNotEmpty) {
         for (var element in value.docs) {
           Map<String, dynamic> map = element.data() as Map<String, dynamic>;
-
-          DateTime saleDate = DateTime.now();
-          if (map['ADDED_BY_DATE'] != null && map['ADDED_BY_DATE'] is Timestamp) {
-            saleDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
-          }
-
-          salesReportListForSalesman.add(
-            SalesReportModelForSe(
-              map["CUSTOMER_ID"] ?? "",
-              map["CUSTOMER_NAME"] ?? "",
-              map["CUSTOMER_CATEGORY"] ?? "",
-              map["BUILDING_NAME"] ?? "",
-              map["INVOICE_NUMBER"] ?? "",
-              map["CUSTOMER_PHONE"] ?? "",
-              map["FLOOR"] ?? "",
-              map["ROOM_NUMBER"] ?? "",
-              map["DSR_BOTTLES"] ?? 0,
-              map["PAYMENT_TYPE"] ?? [],
-              saleDate,
-              (map["GRAND_TOTAL"] ?? 0).toDouble(),
-              0,
-              false,
-              [],
-            ),
-          );
-
-          print('DSR_BOTTLES count: ${map["DSR_BOTTLES"] ?? 0}');
+          salesReportListForSalesman.add(SalesReportModelForSe.fromMap(map));
         }
 
         filterSalesReportListForSalesman = [...salesReportListForSalesman];
@@ -422,32 +397,9 @@ for(var element in filterSalesByCardList){
       if (value.docs.isNotEmpty) {
         salesCreditReportListForSalesman.clear();
         filterSalesCreditReportListForSalesman.clear();
-
         for (var element in value.docs) {
           Map<String, dynamic> map = element.data() as Map<String, dynamic>;
-
-          DateTime saleDate = DateTime.now();
-          if (map['ADDED_BY_DATE'] != null) {
-            saleDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
-          }
-
-          salesCreditReportListForSalesman.add(SalesReportModelForSe(
-              map["CUSTOMER_ID"] ?? "",
-              map["CUSTOMER_NAME"] ?? "",
-              map["CUSTOMER_CATEGORY"] ?? "",
-              map["BUILDING_NAME"] ?? "",
-              map["INVOICE_NUMBER"] ?? "",
-              map["CUSTOMER_PHONE"] ?? "",
-              map["FLOOR"] ?? "",
-              map["ROOM_NUMBER"] ?? "",
-              map["DSR_BOTTLES"] ?? 0,
-              map["PAYMENT_TYPE"] ?? "",
-              saleDate,
-              (map["TOTAL_AMOUNT"] ?? 0).toDouble(),
-              0,
-              false,
-              []
-          ));
+          salesCreditReportListForSalesman.add(SalesReportModelForSe.fromMap(map));
         }
         filterSalesCreditReportListForSalesman = List.from(salesCreditReportListForSalesman);
       }
@@ -729,31 +681,9 @@ for(var element in filterSalesByCardList){
 
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
-          Map<String, dynamic> map = element.data();
 
-          DateTime saleDate = DateTime.now();
-          if (map['ADDED_BY_DATE'] != null) {
-            Timestamp timestamp = map['ADDED_BY_DATE'];
-            saleDate = timestamp.toDate();
-          }
-
-          salesByCashList.add(SalesReportModelForSe(
-              map["CUSTOMER_ID"] ?? "",
-              map["CUSTOMER_NAME"] ?? "",
-              map["CUSTOMER_CATEGORY"] ?? "",
-              map["BUILDING_NAME"] ?? "",
-              map["BILL_ID"] ?? "",
-              map["CUSTOMER_PHONE"] ?? "",
-              map["FLOOR"] ?? "",
-              map["ROOM_NUMBER"] ?? "",
-              map["DSR_BOTTLES"] ?? 0,
-              map['PAYMENT_TYPE'] ?? [],
-              saleDate,
-              (map["CASH"] ?? 0).toDouble(),
-              0,
-              false,
-              []
-          ));
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          salesByCashList.add(SalesReportModelForSe.fromMap(map));
         }
 
         filterSalesByCashList = List.from(salesByCashList);
@@ -834,30 +764,7 @@ int totalCardPaymentsCount=0;
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
           Map<String, dynamic> map = element.data() as Map<String, dynamic>;
-
-          DateTime saleDate = DateTime.now();
-          if (map['ADDED_BY_DATE'] != null) {
-            Timestamp timestamp = map['ADDED_BY_DATE'];
-            saleDate = timestamp.toDate();
-          }
-
-          salesByCardList.add(SalesReportModelForSe(
-              map["CUSTOMER_ID"] ?? "",
-              map["CUSTOMER_NAME"] ?? "",
-              map["CUSTOMER_CATEGORY"] ?? "",
-              map["BUILDING_NAME"] ?? "",
-              map["BILL_ID"] ?? "",
-              map["CUSTOMER_PHONE"] ?? "",
-              map["FLOOR"] ?? "",
-              map["ROOM_NUMBER"] ?? "",
-              map["DSR_BOTTLES"] ?? 0,
-              map['PAYMENT_TYPE'] ?? [],
-              saleDate,
-              (map["CARD"] ?? 0).toDouble(),
-              0,
-              false,
-              []
-          ));
+          salesByCardList.add(SalesReportModelForSe.fromMap(map));
         }
 
         filterSalesByCardList = List.from(salesByCardList);
@@ -954,31 +861,8 @@ int totalCardPaymentsCount=0;
 
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
-          Map<String, dynamic> map = element.data();
-
-          DateTime saleDate = DateTime.now();
-          if (map['ADDED_BY_DATE'] != null) {
-            Timestamp timestamp = map['ADDED_BY_DATE'];
-            saleDate = timestamp.toDate();
-          }
-
-          penaltyReportList.add(SalesReportModelForSe(
-              map["CUSTOMER_ID"] ?? "",
-              map["CUSTOMER_NAME"] ?? "",
-              map["CUSTOMER_CATEGORY"] ?? "",
-              map["BUILDING_NAME"] ?? "",
-              map["BILL_ID"] ?? "",
-              map["CUSTOMER_PHONE"] ?? "",
-              map["FLOOR"] ?? "",
-              map["ROOM_NUMBER"] ?? "",
-              map["DSR_BOTTLES"] ?? 0,
-              map['PAYMENT_TYPE'] ?? [],
-              saleDate,
-              (map["TOTAL_PRICE"] ?? 0).toDouble(),
-              0,
-              false,
-              []
-          ));
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          penaltyReportList.add(SalesReportModelForSe.fromMap(map));
         }
 
         filterPenaltyReportList = List.from(penaltyReportList);
@@ -1077,31 +961,8 @@ for(var item in filterCorporateReportList){
 
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
-          Map<String, dynamic> map = element.data();
-
-          DateTime saleDate = DateTime.now();
-          if (map['ADDED_BY_DATE'] != null) {
-            Timestamp timestamp = map['ADDED_BY_DATE'];
-            saleDate = timestamp.toDate();
-          }
-
-          corporateReportList.add(SalesReportModelForSe(
-              map["CUSTOMER_ID"] ?? "",
-              map["CUSTOMER_NAME"] ?? "",
-              map["CUSTOMER_CATEGORY"] ?? "",
-              map["BUILDING_NAME"] ?? "",
-              map["BILL_ID"] ?? "",
-              map["CUSTOMER_PHONE"] ?? "",
-              map["FLOOR"] ?? "",
-              map["ROOM_NUMBER"] ?? "",
-              map["DSR_BOTTLES"] ?? 0,
-              map['PAYMENT_TYPE'] ?? [],
-              saleDate,
-              (map["CREDIT"] ?? 0).toDouble(),
-              0,
-              false,
-              []
-          ));
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          corporateReportList.add(SalesReportModelForSe.fromMap(map));
         }
 
         filterCorporateReportList = List.from(corporateReportList);
@@ -1189,27 +1050,8 @@ for(var item in filterCorporateReportList){
 
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
-          Map<String, dynamic> map = element.data();
-
-          final model = SalesReportModelForSe(
-            map['CUSTOMER_ID'] ?? '',
-            map['CUSTOMER_NAME'] ?? '',
-            map['CUSTOMER_CATEGORY'] ?? '',
-            map['BUILDING_NAME'] ?? '',
-            map['BILL_ID'] ?? '',
-            map['CUSTOMER_PHONE'] ?? '',
-            map['FLOOR'] ?? '',
-            map['ROOM_NUMBER'] ?? '',
-            map['DSR_BOTTLES'] ?? 0,
-            List<dynamic>.from(map['PAYMENT_TYPE'] ?? []),
-            (map['ADDED_BY_DATE'] as Timestamp).toDate(),
-            (map['COUPON'] ?? 0).toDouble(),
-            (map['COUPON'] ?? 0).toDouble(),
-            false, // default value for isExpandedList
-            List<String>.from(map['COUPONS'] ?? []),
-          );
-
-          couponReportList.add(model);
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          couponReportList.add(SalesReportModelForSe.fromMap(map));
         }
 
         // By default copy full list to filtered list
@@ -1286,47 +1128,8 @@ for(var item in filterCorporateReportList){
         creditCustomerList.clear();
 
         for (var doc in snapshot.docs) {
-          Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
-
-          DateTime saleDate = DateTime.now();
-          if (map['ADDED_BY_DATE'] != null && map['ADDED_BY_DATE'] is Timestamp) {
-            saleDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
-          }
-
-          List<String> couponNames = [];
-          if (map['COUPONS'] != null) {
-            if (map['COUPONS'] is List) {
-              List<dynamic> coupons = map['COUPONS'];
-              couponNames = coupons
-                  .map<String>((coupon) => coupon["NAME"].toString())
-                  .toList();
-            } else if (map['COUPONS'] is Map) {
-              Map<String, dynamic> couponMap = Map<String, dynamic>.from(map['COUPONS']);
-              couponNames = couponMap.values
-                  .map<String>((coupon) => coupon["NAME"].toString())
-                  .toList();
-            } else {
-              debugPrint("Unexpected type for COUPONS: ${map['COUPONS'].runtimeType}");
-            }
-          }
-
-          creditCustomerList.add(SalesReportModelForSe(
-            map["CUSTOMER_ID"] ?? "",
-            map["CUSTOMER_NAME"] ?? "",
-            map["CUSTOMER_CATEGORY"] ?? "",
-            map["BUILDING_NAME"] ?? "",
-            map["INVOICE_NUMBER"] ?? "",
-            map["CUSTOMER_PHONE"] ?? "",
-            map["FLOOR"] ?? "",
-            map["ROOM_NUMBER"] ?? "",
-            map["DSR_BOTTLES"] ?? 0,
-            map["PAYMENT_TYPE"] ?? "",
-            saleDate,
-            (map["GRAND_TOTAL"] ?? 0).toDouble(),
-            (map["COUPON_AMOUNT"] ?? 0).toDouble(),
-            false,
-            couponNames,
-          ));
+          Map<String, dynamic> map = doc.data();
+          creditCustomerList.add(SalesReportModelForSe.fromMap(map));
         }
 
         filterCreditCustomerList = List.from(creditCustomerList);

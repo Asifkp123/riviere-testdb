@@ -870,6 +870,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
           Map<String, dynamic> map = element.data() as Map<String, dynamic>;
           DateTime enquiryDate=DateTime.now();
           DateTime followUpDate=DateTime.now();
+          DateTime followedUpDate=DateTime.now();
           if (map['ENQUIRY_DATE'] != null) {
             Timestamp timestamp = map['ENQUIRY_DATE'];
             enquiryDate= timestamp.toDate();
@@ -877,6 +878,10 @@ updateHomeDate(String formattedDate,DateTime dateTime){
           if (map['FOLLOW_UP_DATE'] != null) {
             Timestamp timestamp = map['FOLLOW_UP_DATE'];
             followUpDate= timestamp.toDate();
+          }
+          if (map['FOLLOWUP_STATUS_DATE'] != null) {
+            Timestamp timestamp = map['FOLLOWUP_STATUS_DATE'];
+            followedUpDate= timestamp.toDate();
           }
           advancedSearchList.add(EnquiryModel(
               map["ENQUIRY_ID"] ?? "",
@@ -900,7 +905,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
               map["REQUIRED_BOTTLES"] ?? 0,
               map["DSR_BOTTLES"] ?? 0,
               map["CUSTOMER_PRICE"] ?? 0,
-            enquiryDate,followUpDate,
+            enquiryDate,followUpDate,followedUpDate,
             map["WHATSAPP_NUMBER"]??"",
             map["DELIVERY_DAY"]??"",
             map["EMAIL_ID"]??"",

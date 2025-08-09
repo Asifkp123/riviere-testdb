@@ -32,6 +32,7 @@ class EnquiryModel {
   double customerPrice;
   DateTime enquiryDate;
   DateTime followUpDate;
+  DateTime followedUpDate;
   String whatsappNumber;
   String serviceDay;
   String email;
@@ -79,6 +80,7 @@ class EnquiryModel {
       this.customerPrice,
       this.enquiryDate,
       this.followUpDate,
+      this.followedUpDate,
       this.whatsappNumber,
       this.serviceDay,
       this.email,
@@ -124,6 +126,7 @@ class EnquiryModel {
       5,
       10.0,
       DateTime.now(),
+      DateTime.now().add(const Duration(days: 7)),
       DateTime.now().add(const Duration(days: 7)),
       "+4444444443"
      "MONDAY",
@@ -174,6 +177,7 @@ class EnquiryModel {
       order.customerPrice,                          // customerPrice (default, adjust if needed)
       order.orderByDate,            // enquiryDate
       order.orderByDate.add(const Duration(days: 7)),
+      order.orderByDate.add(const Duration(days: 7)),
         order.whatsappNumber,
       order.serviceDay,
       order.email,
@@ -216,6 +220,7 @@ class EnquiryModel {
         order.customerPrice,
         order.addedDate,
         DateTime.now().add(const Duration(days: 7)),
+        DateTime.now().add(const Duration(days: 7)),
         order.whatsappNumber,
         order.serviceDay,
         order.email,
@@ -254,7 +259,9 @@ class EnquiryModel {
      order.dsrBottle.toInt(),       // requiredBottles
       order.customerPrice,                          // customerPrice (default, adjust if needed)
       order.addedDate,            // enquiryDate
-    DateTime.now().add(const Duration(days: 7)), order.whatsappNumber,
+    DateTime.now().add(const Duration(days: 7)),
+    DateTime.now().add(const Duration(days: 7)),
+        order.whatsappNumber,
         order.serviceDay,
         order.email,
         order.location,
@@ -291,6 +298,7 @@ class EnquiryModel {
       0,                             // requiredBottles (default, adjust if needed)
       0.0,                           // customerPrice (default, adjust if needed)
       DateTime.now(),                 // enquiryDate (default to current date)
+      DateTime.now().add(const Duration(days: 7)),
       DateTime.now().add(const Duration(days: 7)),
         order.customerWhatsappNumber??"",
         order.customerDeliveryDate??"",
@@ -329,6 +337,7 @@ class EnquiryModel {
       0.0,                           // customerPrice (default, adjust if needed)
       DateTime.now(),                 // enquiryDate (default to current date)
       DateTime.now().add(const Duration(days: 7)),
+      DateTime.now().add(const Duration(days: 7)),
       order.customerwhatsapp??"",
       order.deliveryTime??"",
       order.customerEmail??"",
@@ -366,6 +375,7 @@ class EnquiryModel {
       customer.dsrBottles,
   customer.customerPrice,
        customer.enquiryDate.toDate(),
+     customer.followUpDate.toDate(),
      customer.followUpDate.toDate(),
        customer.whatsappNumber,
      customer.deliveryDay,
@@ -414,6 +424,7 @@ class EnquiryModel {
         _parseDouble(map["CUSTOMER_PRICE"]),
         (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
         (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        (map["FOLLOWUP_STATUS_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
         _parseString(map["WHATSAPP_NUMBER"]),
         _parseString(map["DELIVERY_DAY"]),
         _parseString(map["EMAIL_ID"]),
@@ -438,7 +449,7 @@ class EnquiryModel {
       debugPrint('EnquiryModel.fromMap error: $e\n$st');
       return EnquiryModel(
         "", "", "", "", 0,"", "", "", "", "", "","", "", "", "", "", "", "",
-        0, 0, 0.0, DateTime.now(), DateTime.now(),
+        0, 0, 0.0, DateTime.now(), DateTime.now(),DateTime.now(),
         "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','','','','',''
       );
     }
@@ -540,6 +551,7 @@ class EnquiryModel {
       "CUSTOMER_PRICE": customerPrice,
       "ENQUIRY_DATE": enquiryDate,
       "FOLLOW_UP_DATE": followUpDate,
+      "FOLLOWUP_STATUS_DATE": followedUpDate,
       "CREDIT_LIMIT": creditLimit,
       "PAYMENT_MODE": paymentMode,
       "PAYMENT_TERM": paymentTerm,
