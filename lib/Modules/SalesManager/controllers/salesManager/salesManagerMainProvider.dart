@@ -5828,16 +5828,13 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
           .where('REGION', isEqualTo: addedRegion)
           .where('STATUS', isEqualTo: status)
           .where(
-        status == 'PENDING' ? 'ADDED_DATE' : 'APPROVED_TIME',
-        isGreaterThanOrEqualTo: startDate,
+          status == 'PENDING' ? 'ADDED_DATE' : (status == 'APPROVED' ? 'APPROVED_TIME' : 'REJECTED_TIME')
       )
           .where(
-        status == 'PENDING' ? 'ADDED_DATE' : 'APPROVED_TIME',
-        isLessThanOrEqualTo: endDate,
+          status == 'PENDING' ? 'ADDED_DATE' : (status == 'APPROVED' ? 'APPROVED_TIME' : 'REJECTED_TIME')
       )
           .orderBy(
-        status == 'PENDING' ? 'ADDED_DATE' : 'APPROVED_TIME',
-        descending: true,
+          status == 'PENDING' ? 'ADDED_DATE' : (status == 'APPROVED' ? 'APPROVED_TIME' : 'REJECTED_TIME')
       ).get();
       if(focSnapshot.docs.isNotEmpty){
 
@@ -5943,6 +5940,29 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     db.collection("ENQUIRIES").doc(enquiryId).set({
       'APPROVED_FOC_BOTTLES': finalBottleCount,
       'FOC_STATUS':'APPROVED',
+    },SetOptions(merge: true));
+
+    notifyListeners();
+
+  }
+  Future<void> changeStatusOfFocReject(
+      String enquiryId,
+      String id,
+      String addedbyId,
+      String addedByName,
+      String addedByPhone,
+      ) async {
+
+    db.collection("FOC_REQUESTS").doc(id).set({
+      'STATUS':'REJECTED',
+      'REJECTED_BY_ID':addedbyId,
+      'REJECTED_BY_NAME':addedByName,
+      'REJECTED_BY_PHONE':addedByPhone,
+      'REJECTED_TIME':DateTime.now(),
+    },SetOptions(merge: true));
+
+    db.collection("ENQUIRIES").doc(enquiryId).set({
+      'FOC_STATUS':'REJECTED',
     },SetOptions(merge: true));
 
     notifyListeners();
