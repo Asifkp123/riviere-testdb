@@ -492,7 +492,7 @@ class ReportDashboard_Screen extends StatelessWidget {
                 builder: (context58, salesExPro, child) {
               return Text_Widget(
                 text:
-                    'Total Cash Payable ${salesExPro.totalSalesByCashAmount} AED ',
+                    'Total Cash Payable ${salesExPro.adjustedPayableAmount} AED ',
                 fontSize: font14,
                 fontweight: wt700,
                 color: blue3F9D,

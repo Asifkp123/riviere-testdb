@@ -269,7 +269,6 @@ class HomeScreen_Driver extends StatelessWidget {
                                 ],
                               ),
                             ),
-
                             const SizedBox(height: 16),
                             driver.excessItemsForReport.isEmpty?
                             SizedBox.shrink():
@@ -436,6 +435,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                 ],
                               ),
                             ),
+
                           ],
                         ),
                       ),

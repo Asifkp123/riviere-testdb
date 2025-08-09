@@ -309,6 +309,7 @@ class BottomNavigation extends StatelessWidget {
                             saleExPro.fetchDailyClosingStatus(regionID: regionId, id: userId, startOfDay: firstDate, endOfDay: endDate,);
                             salesExHomePro.datePickerDashBoardController.text=DateFormat('dd-MM-yyyy').format(day);
                             saleExPro.fetchSalesReportForSalesExecutive(userId,firstDate,endDate);
+                            saleExPro. getExcessShortageDataForSalesReport();
                           break;
                           case 2:
                             mainPro.currentCustomersScreenTabItem = 'Customers';
@@ -320,7 +321,7 @@ class BottomNavigation extends StatelessWidget {
                           break;
                           case 4:
                           saleExPro.getDamageExe();
-                          saleExPro. getExcessShortageData();
+                          saleExPro. getExcessShortageDataForSalesReport();
                           DateTime day=DateTime.now();
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));

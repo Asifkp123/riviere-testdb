@@ -58,7 +58,7 @@ class ProductClass {
       );
 
   factory ProductClass.fromFirestore(Map<String, dynamic> data) {
-    Map<String, dynamic> regionsMap = data["PRODUCTS"] ?? {};
+    Map<String, dynamic> regionsMap = data["PRODUCT_PRICE"] ?? {}; // <-- FIXED
     Map<String, RegionPrice> regionalPrices = {};
 
     for (String regionName in regionsMap.keys) {
@@ -77,7 +77,7 @@ class ProductClass {
       data["PRODUCT_NAME"] ?? "",
       data["PRODUCT_CATEGORY_NAME"] ?? "",
       data["PRODUCT_CATEGORY_ID"] ?? "",
-      data["PRODUCT_IMAGE"] ?? "",
+      data["PRODUCT_IMAGE_BASE64"] ?? "",
       data["PRODUCT_DESCRIPTION"] ?? "",
       data["ADDED_BY"] ?? "",
       data["ADDED_BY_NAME"] ?? "",
@@ -89,7 +89,9 @@ class ProductClass {
   }
 
   RegionPrice? getPriceForRegion(String regionName) {
+    print("Available regions: ${regionalPrices.keys}");
     return regionalPrices[regionName];
+
   }
 
   static double _extractDouble(Map<dynamic, dynamic> data, String key) {
@@ -246,4 +248,36 @@ class DamagedBottlesClass {
     this.addedByType,
     this.addedDate,
   });
+}
+
+
+
+class ShortageExcessAmountModel {
+  final String productName;
+  final int quantity;
+  final double price;
+  final String type;
+  final double totalAmount;
+
+  ShortageExcessAmountModel({
+    required this.productName,
+    required this.quantity,
+    required this.price,
+    required this.type,
+    required this.totalAmount,
+  });
+
+  factory ShortageExcessAmountModel.fromMap(Map<String, dynamic> map, String type) {
+    double price = (map['PRICE'] ?? 0).toDouble();
+    int quantity = map['quantity'] ?? 0;
+    double totalAmount = price * quantity;
+
+    return ShortageExcessAmountModel(
+      productName: map['productName'] ?? '',
+      quantity: quantity,
+      price: price,
+      type: type,
+      totalAmount: totalAmount,
+    );
+  }
 }

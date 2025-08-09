@@ -4360,7 +4360,7 @@ int totalCountByCard=0;
 
       // totalCouponBookSaleAmount = results[5].getSum('COUPON_AMOUNT') ?? 0;
       // totalCouponBookSaleCount = (results[6].getSum('COUPON_COUNT') ?? 0).toInt();
-
+     await getShortageExcessAmountsForCashPayable();
       notifyListeners();
     } finally {
       isFetchingSalesReport = false;
@@ -6934,7 +6934,7 @@ clearDistributionControllers(){
         for (var doc in productData.docs) {
           Map<String, dynamic> productMap = doc.data();
 
-          Map<String, RegionPrice>? regionalPrices = _extractRegionalPrices(productMap);
+          Map<String, RegionPrice> regionalPrices = _extractRegionalPrices(productMap);
 
           LoadedClass loadedProduct = LoadedClass(
             productId: productMap['PRODUCT_ID'] ?? '',
@@ -6943,7 +6943,7 @@ clearDistributionControllers(){
             subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
             productImage: productMap['PRODUCT_IMAGE'] ?? '',
             quantity: 0,
-            // regionalPrices: regionalPrices,
+            // regionalPrices: regionalPrices as Map<String, RegionPrice>?,
           );
 
           UnloadedClass unloadedProduct = UnloadedClass(
@@ -6953,7 +6953,7 @@ clearDistributionControllers(){
             subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
             productImage: productMap['PRODUCT_IMAGE'] ?? '',
             quantity: 0,
-            // regionalPrices: regionalPrices,
+              // regionalPrices: regionalPrices as Map<String, RegionPrice>?,
           );
 
 
@@ -9956,15 +9956,12 @@ List<AllProductDetailsModel>allProductDetailsList=[];
   }
   bool isShortageLoading = false;
   Future<void> addExcessOrShortageExe() async {
-    //
-    // isShortageLoading = true;
-    // notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     final List<String> routeNumbers = prefs.getStringList('routeString') ?? [];
     final List<String> routeIds = prefs.getStringList('routeId') ?? [];
-    final String? staffId     = prefs.getString('userId');
-    final String? staffName   = prefs.getString('userName');
-    final String? staffJob    = prefs.getString('job_role');
+    final String? staffId = prefs.getString('userId');
+    final String? staffName = prefs.getString('userName');
+    final String? staffJob = prefs.getString('job_role');
     final String? staffRegion = prefs.getString('region');
     final String? staffRegionId = prefs.getString('regionId');
 
@@ -9993,83 +9990,172 @@ List<AllProductDetailsModel>allProductDetailsList=[];
         .toList();
 
     List<Map<String, dynamic>> loadedProducts = [];
+    Map<String, dynamic> getRegionPrice(LoadedClass product) {
+      if (product.regionalPrices != null && product.regionalPrices!.containsKey(staffRegion)) {
+        RegionPrice regionPrice = product.regionalPrices![staffRegion]! as RegionPrice;
+        return {
+          'PRICE': regionPrice.price,
+          'OFFER_PRICE': regionPrice.offerPrice,
+          'OFF_PRICE': regionPrice.offPrice,
+        };
+      }
+      return {
+        'PRICE': 0.0,
+        'OFFER_PRICE': 0.0,
+        'OFF_PRICE': 0.0,
+      };
+    }
+
+    Map<String, dynamic> getRegionPriceFromProductClass(ProductClass product) {
+      RegionPrice? regionPrice = product.getPriceForRegion(staffRegion!);
+      if (regionPrice != null) {
+        return {
+          'PRICE': regionPrice.price,
+          'OFFER_PRICE': regionPrice.offerPrice,
+          'OFF_PRICE': regionPrice.offPrice,
+        };
+      }
+      return {
+        'PRICE': 0.0,
+        'OFFER_PRICE': 0.0,
+        'OFF_PRICE': 0.0,
+      };
+    }
+
 
     for (var product in petBottlesWithQuantity) {
       int quantityToTransfer = int.parse(product.controller.text);
+      Map<String, dynamic> priceData = getRegionPrice(product);
       loadedProducts.add({
         'productName': product.productName,
         'productCategory': product.productCategory,
         'productId': product.productId,
         'quantity': quantityToTransfer,
         'transferId': transferId,
+        'PRICE': priceData['PRICE'],
+        'OFFER_PRICE': priceData['OFFER_PRICE'],
+        'OFF_PRICE': priceData['OFF_PRICE'],
       });
     }
 
     // Add accessories
     for (var product in accessoriesWithQuantity) {
       int quantityToTransfer = int.parse(product.controller.text);
+      Map<String, dynamic> priceData = getRegionPrice(product);
       loadedProducts.add({
         'productName': product.productName,
         'productCategory': product.productCategory,
         'productId': product.productId,
         'quantity': quantityToTransfer,
         'transferId': transferId,
+        'PRICE': priceData['PRICE'],
+        'OFFER_PRICE': priceData['OFFER_PRICE'],
+        'OFF_PRICE': priceData['OFF_PRICE'],
       });
     }
 
     for (var product in othersWithQuantity) {
       int quantityToTransfer = int.parse(product.controller.text);
+      Map<String, dynamic> priceData = getRegionPrice(product);
       loadedProducts.add({
         'productName': product.productName,
         'productCategory': product.productCategory,
         'productId': product.productId,
         'quantity': quantityToTransfer,
         'transferId': transferId,
+        'PRICE': priceData['PRICE'],
+        'OFFER_PRICE': priceData['OFFER_PRICE'],
+        'OFF_PRICE': priceData['OFF_PRICE'],
+
+      });
+    }
+    int filledBottleQuantity = int.tryParse(loadingFiveGallonBottleController.text) ?? 0;
+    if (filledBottleQuantity > 0) {
+      Map<String, dynamic> filledBottlePrice = {'PRICE': 0.0, 'OFFER_PRICE': 0.0, 'OFF_PRICE': 0.0};
+
+      if (fiveGallonList.isNotEmpty) {
+        ProductClass filledBottle = fiveGallonList.first;
+        filledBottlePrice = getRegionPriceFromProductClass(filledBottle);
+      }
+
+      loadedProducts.add({
+        'productName': fiveGallonList.isNotEmpty ? fiveGallonList.first.productName : 'Filled Five Gallon Bottle',
+        'productCategory': 'Five Gallon Bottle',
+        'productId': fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+        'quantity': filledBottleQuantity,
+        'transferId': transferId,
+        'PRICE': filledBottlePrice['PRICE'],
+        'OFFER_PRICE': filledBottlePrice['OFFER_PRICE'],
+        'OFF_PRICE': filledBottlePrice['OFF_PRICE'],
       });
     }
 
-    if (loadedProducts.isNotEmpty || int.tryParse(loadingFiveGallonBottleController.text)! > 0) {
+    int emptyBottleQuantity = int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0;
+    if (emptyBottleQuantity > 0) {
+      Map<String, dynamic> emptyBottlePrice = {'PRICE': 0.0, 'OFFER_PRICE': 0.0, 'OFF_PRICE': 0.0};
+
+      if (emptyFiveGallonList.isNotEmpty) {
+        ProductClass emptyBottle = emptyFiveGallonList.first;
+        emptyBottlePrice = getRegionPriceFromProductClass(emptyBottle);
+      }
+
+      loadedProducts.add({
+        'productName': emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productName : 'Empty Five Gallon Bottle',
+        'productCategory': 'Five Gallon Bottle',
+        'productId': emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+        'quantity': emptyBottleQuantity,
+        'transferId': transferId,
+        'PRICE': emptyBottlePrice['PRICE'],
+        'OFFER_PRICE': emptyBottlePrice['OFFER_PRICE'],
+        'OFF_PRICE': emptyBottlePrice['OFF_PRICE'],
+      });
+    }
+
+    if (loadedProducts.isNotEmpty || filledBottleQuantity > 0) {
       DateTime now = DateTime.now();
-      DateTime forOperator = DateTime(now.year, now.month, now.day + 1);
-      Map<String, dynamic> orderDate = {
+      Map<String, dynamic> orderData = {
         "ID": id,
-        "ROUTE_NUMBER":routeNumbers,
-        "ROUTE_ID":routeIds,
+        "ROUTE_NUMBER": routeNumbers,
+        "ROUTE_ID": routeIds,
         "REGION_NAME": staffRegion,
-        "REGION_ID":staffRegionId,
+        "REGION_ID": staffRegionId,
         "OTHER_PRODUCTS": loadedProducts,
         "ADDED_BY": staffId,
         "ADDED_BY_NAME": staffName,
-        "ADDED_BY_TYPE":staffJob,
+        "ADDED_BY_TYPE": staffJob,
         "ADDED_DATE": now,
         "ORDER_STATUS": 'PENDING',
+        "APPROVAL_STATUS": 'PENDING',
         "TYPE": _selectedExcessShortageTab,
-        "FILLED_FIVE_GALLON_BOTTLE":
-        int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
-        "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
+        "FILLED_FIVE_GALLON_BOTTLE": filledBottleQuantity,
+        "EMPTY_FIVE_GALLON_BOTTLE": emptyBottleQuantity,
       };
 
-
-      await db.collection("SHORTAGE_OR_EXCESS").doc(id).set(orderDate);
+      await db.collection("SHORTAGE_OR_EXCESS").doc(id).set(orderData);
       this.shortageItems = [];
 
-      int fiveGallonQuantity = int.tryParse(loadingFiveGallonBottleController.text) ?? 0;
-      if (fiveGallonQuantity > 0) {
+      if (filledBottleQuantity > 0) {
         this.shortageItems.add({
           'label': 'Filled Five Gallon Bottle',
-          'count': fiveGallonQuantity
+          'count': filledBottleQuantity
         });
       }
 
+      if (emptyBottleQuantity > 0) {
+        this.shortageItems.add({
+          'label': 'Empty Five Gallon Bottle',
+          'count': emptyBottleQuantity
+        });
+      }
 
       for (var product in loadedProducts) {
-        this.shortageItems.add({
-          'label': product['productName'],
-          'count': product['quantity']
-        });
+        if (product['productCategory'] != 'Five Gallon Bottle') {
+          this.shortageItems.add({
+            'label': product['productName'],
+            'count': product['quantity']
+          });
+        }
       }
-
-
 
       loadingFiveGallonBottleController.clear();
       loadedEmptyFiveGallonBottleController.clear();
@@ -10081,9 +10167,9 @@ List<AllProductDetailsModel>allProductDetailsList=[];
       for (var product in productList) {
         product.controller.clear();
       }
-      await getExcessShortageData();
-      notifyListeners();
 
+      await getExcessShortageDataForSalesReport();
+      notifyListeners();
     }
   }
 
@@ -10326,6 +10412,131 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     loadingFiveGallonBottleController.clear();
     loadedEmptyFiveGallonBottleController.clear();
   }
+
+
+  /// for salesReport...
+  List<Map<String, dynamic>> shortageItemsForReport = [];
+  List<Map<String, dynamic>> excessItemsForReport = [];
+  String shortageStatus = 'not Approved yet';
+  Future<void> getExcessShortageDataForSalesReport() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+     print("Fetching excess/shortage data for sales report...");
+      String? loginUserId = prefs.getString('userId');
+      print("Login User ID: $loginUserId");
+      isLoadingExcessShortage = true;
+      notifyListeners();
+
+      shortageItemsForReport.clear();
+      excessItemsForReport.clear();
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(
+          const Duration(hours: 23, minutes: 59, seconds: 59));
+      QuerySnapshot querySnapshot = await db
+          .collection("SHORTAGE_OR_EXCESS")
+          .where("ADDED_BY", isEqualTo: loginUserId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+      String? shortageApprovalStatus;
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+        String recordType = data['TYPE'] ?? 'EXCESS';
+        if (recordType.toLowerCase() == "shortage") {
+          shortageApprovalStatus = data['APPROVAL_STATUS'] ?? 'not Approved yet';
+          print("Shortage document found with status: $shortageApprovalStatus");
+        }
+
+        for (var product in otherProducts) {
+          Map<String, dynamic> item = {
+            'name': product['productName'],
+            'count': product['quantity'],
+            'price': product['PRICE'] ?? 0.0,
+            'type': data['TYPE'] ?? "EXCESS",
+          };
+
+          if (item['type'] == "Shortage") {
+            shortageItemsForReport.add(item);
+          } else if(item['type'] == "Excess") {
+            excessItemsForReport.add(item);
+          }
+        }
+      }
+      print("Shortage items for UI: ${shortageItemsForReport.length}");
+      print("Excess items for UI: ${excessItemsForReport.length}");
+      shortageStatus = shortageApprovalStatus ?? 'not Approved yet';
+      print("Final shortageStatus: $shortageStatus");
+
+      isLoadingExcessShortage = false;
+      notifyListeners();
+    } catch (error) {
+      print("Error fetching excess/shortage data: $error");
+      isLoadingExcessShortage = false;
+      notifyListeners();
+    }
+  }
+
+  /// shortage and excess calculation (total payable).......
+  List<ShortageExcessAmountModel> shortageAmountItems = [];
+  double totalShortageAmount = 0.0;
+  double totalExcessAmount = 0.0;
+  double adjustedPayableAmount = 0.0;
+  bool isLoadingAmounts = false;
+
+  Future<void> getShortageExcessAmountsForCashPayable() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String? loginUserId = prefs.getString('userId');
+      isLoadingAmounts = true;
+      notifyListeners();
+
+      shortageAmountItems.clear();
+      totalShortageAmount = 0.0;
+      totalExcessAmount = 0.0;
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, minutes: 59, seconds: 59));
+      QuerySnapshot querySnapshot = await db
+          .collection("SHORTAGE_OR_EXCESS")
+          .where("ADDED_BY", isEqualTo: loginUserId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        String type = data['TYPE'] ?? "EXCESS";
+        List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+
+        for (var product in otherProducts) {
+          ShortageExcessAmountModel item = ShortageExcessAmountModel.fromMap(product, type);
+          shortageAmountItems.add(item);
+
+          if (type == "Shortage") {
+            totalShortageAmount += item.totalAmount;
+          } else if (type == "Excess") {
+            totalExcessAmount += item.totalAmount;
+          }
+        }
+      }
+
+      adjustedPayableAmount = totalSalesByCashAmount + totalShortageAmount - totalExcessAmount;
+
+      isLoadingAmounts = false;
+      notifyListeners();
+    } catch (error) {
+      print("Error fetching shortage/excess amounts: $error");
+      isLoadingAmounts = false;
+      notifyListeners();
+    }
+  }
+
+
 
 
 }
