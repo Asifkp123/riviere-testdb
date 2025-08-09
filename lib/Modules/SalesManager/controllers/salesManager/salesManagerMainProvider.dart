@@ -6513,9 +6513,11 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
         // Update count
         if (status == "SAVED") {
           enquiriesCount = isDateFilterActive ? filteredCount : enquiriesCount;
-        } else if (status == "SALE") {
+        }
+        else if (status == "SALE") {
           salesCount = isDateFilterActive ? filteredCount : salesCount;
-        } else if (status == "FOLLOW_UP") {
+        }
+        else if (status == "FOLLOW_UP") {
           followUpCount = isDateFilterActive ? filteredCount : followUpCount;
         }
 
