@@ -447,6 +447,31 @@ Widget pending(BuildContext context, String addedById,
                       ),
                     ),
 
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        children: [
+                          Image.asset(
+                            "assets/icons/routeIcon.png",
+                            width: 20,
+                            height: 20,
+                            color:Colors.black,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              task.routeNumber,
+                              style: GoogleFonts.inter(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w400,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
                     const SizedBox(height: 16),
                     task.callTypeStatus=="REQUESTED"?
                     SizedBox():

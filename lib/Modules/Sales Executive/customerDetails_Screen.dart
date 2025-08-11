@@ -312,7 +312,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                               ),
                               SizedBox(
                                 child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
                                     sizedBoxHT10,
                                     Text_Widget(
@@ -321,7 +321,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: data!.customerPhone,
+                                        text: data!.customerId??"Nil",
                                         fontSize: font14),
                                   ],
                                 ),
@@ -349,7 +349,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                               ),
                               SizedBox(
                                 child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
                                     sizedBoxHT10,
                                     Text_Widget(
