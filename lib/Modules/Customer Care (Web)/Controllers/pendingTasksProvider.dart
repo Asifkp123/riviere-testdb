@@ -848,14 +848,32 @@ print("hrer reachedddddd calltype= $type");
       final prefs = await SharedPreferences.getInstance();
       String userID = prefs.getString('id') ?? 'Unknown';
       print("User ID: $userID");
-
+      var baseQuery;
       // Base query: fetch all documents where CALL_TYPE matches
-      var baseQuery = db
-          .collection("CUSTOMER_CARE_PENDING_TASKS")
-          .where("CALL_TYPE", isEqualTo: callType);
+      if( callType == "Cancelled") {
+        print("Cancelled call type selected");
+        baseQuery = db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "PHONEORDER");
+        // where("PHONE_ORDER_STATUS",isEqualTo: "Cancelled");
+
+      }
+      else if(callType == "Rescheduled") {
+        baseQuery = db
+            .collection("CUSTOMER_CARE_LOGS");
+            // .where("CALL_TYPE", isEqualTo: "PHONEORDER").
+        // where("PHONE_ORDER_STATUS",isEqualTo: "Rescheduled").where("RESCHEDULED_BY_DESIGNATION",isNotEqualTo: "Customer Care");
+      }else{
+         baseQuery = db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .where("CALL_TYPE", isEqualTo: callType);
+
+
+      }
 
       // Additional filters
       if (pendingSearchController.text.isNotEmpty) {
+        print("jajsmdmasdkaksd");
         baseQuery = baseQuery.where(
           "SEARCHABLE_FIELD",
           arrayContainsAny: [pendingSearchController.text],
@@ -1644,7 +1662,7 @@ print("pro.selectedComplaintType");
         }
       }
       // Handle SCHEDULED DATE
-      String scheduledDate = "-";
+      String scheduledDate = "";
       if (map["PHONE_ORDER_RESCHEDULED_DATE"] != null && map["PHONE_ORDER_RESCHEDULED_DATE"] != null) {
         if (map["PHONE_ORDER_RESCHEDULED_DATE"] is Timestamp) {
           scheduledDate = DateFormat('dd-MM-yyyy')
@@ -1969,7 +1987,7 @@ print("pro.selectedComplaintType");
         String? userId = prefs.getString('id');
 
         final docRef = FirebaseFirestore.instance
-            .collection('CUSTOMER_CARE_PENDING_TASKS')
+            .collection('CUSTOMER_CARE_LOGS')
             .doc(id);
 
         if (newStatus == "ATTENDING") {
@@ -3349,7 +3367,7 @@ finish(context);
         selectedCallTypeNotifier.value = "TICKET";
         break;
       case "Cancelled & Rescheduled\n Phone Orders":
-        selectedCallTypeNotifier.value = "CANCELLED_ORDER";
+        selectedCallTypeNotifier.value = "Cancelled";
         break;
 
         case "Tickets Raised":
@@ -3576,7 +3594,7 @@ finish(context);
 
 
 
-  String? _phoneOrderStatusSelectionForTable; // Renamed from _selectedStatus
+  String? _phoneOrderStatusSelectionForTable="Cancelled"; // Renamed from _selectedStatus
 
   String? get phoneOrderStatusSelectionForTable => _phoneOrderStatusSelectionForTable;
 
@@ -3586,7 +3604,7 @@ finish(context);
     _phoneOrderStatusSelectionForTable = status;
     selectedPhoneOrderCancelledScheduledNotifier.value = status;
     print(selectedPhoneOrderCancelledScheduledNotifier.value);
-    // notifyListeners();
+    notifyListeners();
   }
 
 }

@@ -491,7 +491,7 @@ class ActivityModel {
       }
     }
     // Handle SCHEDULED DATE
-    String scheduledDate = "-";
+    String scheduledDate = "";
     if (map["PHONE_ORDER_RESCHEDULED_DATE"] != null && map["PHONE_ORDER_RESCHEDULED_DATE"] != null) {
       if (map["PHONE_ORDER_RESCHEDULED_DATE"] is Timestamp) {
         scheduledDate = DateFormat('dd-MM-yyyy')
