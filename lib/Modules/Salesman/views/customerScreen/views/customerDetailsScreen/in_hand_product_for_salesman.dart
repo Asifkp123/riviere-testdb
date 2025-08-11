@@ -59,7 +59,6 @@ class InHandProductForSalesman extends StatelessWidget {
                      ...customerPro.inHandProductData['products'].entries.map((entry) {
                        final productId = entry.key;
                        final product = entry.value;
-
                        return ProductDisplayWidget(
                          productName: product['name'],
                          // imageAsset: getProductImage(product['name']),
@@ -153,14 +152,14 @@ class FiveGallonDisplayWidget extends StatelessWidget {
       ),
     );
   }
-  Widget buildHeadRow(String label,) {
+  Widget buildHeadRow(String label,BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(left: 5, top: 10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-           SizedBox(
-            width:fromWhere != 'Five Gallon Bottle'?0: 35,
+          SizedBox(
+            width: context.width * 0.06,
           ),
           ...['issued', 'return', 'net'].map(
                 (key) => Padding(
@@ -231,7 +230,8 @@ class FiveGallonDisplayWidget extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          buildHeadRow('',),
+                          sizedBoxHT6,
+                          buildHeadRow('',context),
                           sizedBoxHT3,
                           buildDataRow(secondRowLabel, secondRowData),
                           sizedBoxHT3,
@@ -282,17 +282,17 @@ class FiveGallonDisplayWidget extends StatelessWidget {
         Positioned(
           left: 23,
           child: Container(
-            height: 38,
-            width: 150,
+            height: 40,
+            width: context.width * 0.4,
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(15),
             ),
             child: Center(
               child: Container(
-                // height: 25
-                width: 140,
-                padding: EdgeInsets.all(4),
+                height: 35,
+                width: context.width * 0.38,
+                padding: const EdgeInsets.all(3.5),
                 decoration: BoxDecoration(
                   color: blueF3FF,
                   borderRadius: BorderRadius.circular(12),
@@ -393,7 +393,7 @@ class ProductDisplayWidget extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
            SizedBox(
-               width: context.width * 0.11,
+               width: context.width * 0.106,
           ),
           ...['issued', 'return', 'net'].map(
                 (key) => Padding(

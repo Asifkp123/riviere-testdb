@@ -312,6 +312,7 @@ class BottomNavigation extends StatelessWidget {
                             saleExPro. getExcessShortageDataForSalesReport();
                           break;
                           case 2:
+                            saleExPro.selectRouteHome(0);
                             mainPro.currentCustomersScreenTabItem = 'Customers';
                             saleExPro.searchAllCustomersList.clear();
                             // saleExPro.fetchCustomers("Referral",userId,saleExPro.selectedRoute);
