@@ -66,6 +66,7 @@ class CustomerDetailsModel {
   final Map<String, dynamic> coupons;
   double totalAmount;
   int dsrBottles;
+  int approvedFocBottles;
   final DateTime? lastServiceDate;
   final DateTime? inActiveDate;
   final String? section;
@@ -135,6 +136,7 @@ class CustomerDetailsModel {
     this.coupons = const {},
     this.totalAmount = 0,
     this.dsrBottles = 0,
+    this.approvedFocBottles = 0,
     this.lastServiceDate,
     this.inActiveDate,
      this.section,
@@ -269,6 +271,7 @@ class CustomerDetailsModel {
       },
       totalAmount: 124.0,
       dsrBottles: 1,
+        approvedFocBottles: 0,
       regionId: 'R1739871714485000',
       lastServiceDate: DateTime.now(),
       inActiveDate:DateTime.now(),
@@ -340,6 +343,7 @@ class CustomerDetailsModel {
     Map<String, dynamic>? coupons,
     double? totalAmount,
     int? dsrBottles,
+    int? approvedFocBottles,
     DateTime? lastServiceDate,
     DateTime? inActiveDate,
     final String? section,
@@ -409,6 +413,7 @@ class CustomerDetailsModel {
       coupons: coupons != null ? Map.from(coupons) : Map.from(this.coupons),
       totalAmount: totalAmount ?? this.totalAmount,
       dsrBottles: dsrBottles ?? this.dsrBottles,
+        approvedFocBottles: approvedFocBottles ?? this.approvedFocBottles,
       lastServiceDate: lastServiceDate ?? this.lastServiceDate,
       inActiveDate:lastServiceDate ?? this.lastServiceDate,
       section: section?? this.section,
@@ -543,6 +548,7 @@ class CustomerDetailsModel {
       coupons: clonedCoupons,
       totalAmount: totalAmount,
       dsrBottles: dsrBottles,
+      approvedFocBottles: approvedFocBottles,
       lastServiceDate: lastServiceDate != null
           ? DateTime.fromMillisecondsSinceEpoch(lastServiceDate!.millisecondsSinceEpoch)
           : null,
@@ -685,6 +691,7 @@ class CustomerDetailsModel {
       coupons: coupons,
       totalAmount:(map["TOTAL_AMOUNT"]??0).toDouble(),
       dsrBottles:(map["DSR_BOTTLES"]??0).toInt(),
+      approvedFocBottles:(map["APPROVED_FOC_BOTTLES"]??0).toInt(),
       regionId:  map['REGION_ID'] ?? '',
       lastServiceDate:  map['LAST_SERVICE_DATE'] != null ? (map['LAST_SERVICE_DATE'] as Timestamp).toDate():null,
       inActiveDate:  map['INACTIVE_DATE'] != null ? (map['INACTIVE_DATE'] as Timestamp).toDate():null,
@@ -766,6 +773,7 @@ class CustomerDetailsModel {
       'COUPONS': coupons,
       'TOTAL_AMOUNT': totalAmount,
       'DSR_BOTTLES': dsrBottles,
+      'APPROVED_FOC_BOTTLES': approvedFocBottles,
       'INACTIVE_DATE':  inActiveDate != null
     ? Timestamp.fromDate(inActiveDate!)
         : FieldValue.serverTimestamp(),

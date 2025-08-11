@@ -781,6 +781,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                   summary.products.values
                                       .where((e) => e.productCategory == "Pet Bottles")
                                       .toList()
+                                      .isNotEmpty||summary.couponDataList.values.toList()
                                       .isNotEmpty
                                       ? Padding(
                                     padding: const EdgeInsets.only(top: 5),
@@ -834,6 +835,32 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                           );
                                         }),
                                   )
+                                      : const SizedBox.shrink(),
+                                  summary.couponDataList.values.toList()
+                                      .isNotEmpty
+                                      ? ListView.builder(
+                                      itemCount: summary.couponDataList.values.length,
+                                      physics: const NeverScrollableScrollPhysics(),
+                                      shrinkWrap: true,
+                                      itemBuilder: (BuildContext context5, int index) {
+                                        var item = summary.couponDataList.values.toList()[index];
+                                        return Padding(
+                                          padding: const EdgeInsets.only(top: 5),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text_Widget(
+                                                text: '${item.name}',
+                                                fontSize: font13,
+                                              ),
+                                              Text_Widget(
+                                                text: '${item.price} AED',
+                                                fontSize: font13,
+                                              )
+                                            ],
+                                          ),
+                                        );
+                                      })
                                       : const SizedBox.shrink(),
 
                                   // Agreement Type Section
@@ -894,7 +921,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                         ),
                                         Text_Widget(
                                           text: summary.agreementType == "LOST"
-                                              ? summary.fiveGallonBottle.depositPrice.toString()
+                                              ? (summary.fiveGallonBottle.depositPrice*summary.fiveGallonBottle.facility).toString()
                                               : "0 AED",
                                           fontSize: font13,
                                         )
@@ -945,33 +972,6 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                       })
                                       : const SizedBox.shrink(),
 
-                                  summary.couponDataList.values.toList()
-                                      .isNotEmpty
-                                      ? ListView.builder(
-                                      itemCount: summary.couponDataList.values.length,
-                                      physics: const NeverScrollableScrollPhysics(),
-                                      shrinkWrap: true,
-                                      itemBuilder: (BuildContext context5, int index) {
-                                        var item = summary.couponDataList.values.toList()[index];
-                                        return Padding(
-                                          padding: const EdgeInsets.only(top: 5),
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Text_Widget(
-                                                text: '${item.name}',
-                                                fontSize: font13,
-                                              ),
-                                              Text_Widget(
-                                                text: '${item.price} AED',
-                                                fontSize: font13,
-                                              )
-                                            ],
-                                          ),
-                                        );
-                                      })
-                                      : const SizedBox.shrink(),
-
                                   const Divider(
                                     color: grey9B9B,
                                     thickness: 1,
@@ -988,7 +988,8 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                         fontweight: wt600,
                                       ),
                                       Text_Widget(
-                                        text: '${summary.grandTotal+summary.totalLostAmount} AED',
+                                        // text: '${summary.grandTotal+summary.totalLostAmount} AED',
+                                        text: '${summary.totalBillAmount} AED',
                                         fontSize: font14,
                                         fontweight: wt600,
                                       ),

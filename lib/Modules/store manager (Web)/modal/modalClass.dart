@@ -209,3 +209,16 @@ class ProductSummaryForSM {
 
   ProductSummaryForSM({required this.name, required this.loaded, required this.unloaded});
 }
+
+
+class RegionPriceExe {
+  final double price;
+  final double offerPrice;
+  final double offPrice;
+
+  RegionPriceExe({
+    required this.price,
+    required this.offerPrice,
+    required this.offPrice,
+  });
+}

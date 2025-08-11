@@ -443,6 +443,46 @@ class SalesDetailsScreen extends StatelessWidget {
                             ),
                           ],
                         ),
+
+                        // Padding(
+                        //   padding: const EdgeInsets.only(top: 15),
+                        //   child: Row(
+                        //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //     children: [
+                        //       SizedBox(
+                        //         width: width / 3.7,
+                        //         child: Row(
+                        //           children: [
+                        //             const Icon(
+                        //               CupertinoIcons.tag,
+                        //               size: 24,
+                        //               color: black0000,
+                        //             ),
+                        //             sizedBoxWT20,
+                        //             Text_Widget(
+                        //               text: 'Foc',
+                        //               fontSize: font16,
+                        //               fontweight: wt600,
+                        //             ),
+                        //           ],
+                        //         ),
+                        //       ),
+                        //       Row(
+                        //         children: [
+                        //           Container(
+                        //             width: width*.29,
+                        //             alignment: Alignment.center,
+                        //             child: Text_Widget(
+                        //               text:customerData.approvedFocBottles.toString(),
+                        //               fontSize: font20,
+                        //               fontweight: wt500,
+                        //             ),
+                        //           ),
+                        //         ],
+                        //       ),
+                        //     ],
+                        //   ),
+                        // ),
                         sizedBoxHT20,
 
                         Row(
@@ -498,7 +538,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                           final int count = int.tryParse(value) ?? 0;
                                           if(customerData.dsrBottles>=count){
                                             // salesManPro.setReturnCount(customerData.dsrBottles,salesManPro.selectedSaleAgreements);
-                                            salesManPro.setReturnCount(customerData.dsrBottles);
+                                            salesManPro.setReturnCount(customerData.dsrBottles,salesManPro.selectedSaleAgreements);
                                             salesManPro.salesDetailsGrandTotalSum(customerData);
                                           }else{
                                             salesManPro.returnDsrCt.clear();
@@ -1843,7 +1883,7 @@ class SalesDetailsScreen extends StatelessWidget {
          showConfirmationDialog(context);
          final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
          categoryProvider.selectCategory("Pending");
-         Future.delayed(const Duration(seconds:3), () {
+         Future.delayed(const Duration(seconds:4), () {
            back(context);
            double invoiceTotal= salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal+salesManProvider.extraAgreementGrandTotal);
            callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key,
@@ -1986,8 +2026,33 @@ class SalesDetailsScreen extends StatelessWidget {
                 'Successfully Delivered ',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  fontSize: 15,
+                  fontSize: 16,
                 ),
+              ),
+              const SizedBox(height: 8),
+
+              Consumer<SalesManProvider>(
+                  builder: (context23,salesmanPro,child) {
+                  return  Text_Widget(
+                    text: 'Sale Bottle Count: ${salesmanPro.dsrSaleCount} ',
+                    fontSize: 13,
+                    fontweight: FontWeight.w600,
+                    color: black1111,
+                    textAlign: TextAlign.center,
+                  );
+                }
+              ),
+              const SizedBox(height: 5),
+              Consumer<SalesManProvider>(
+                  builder: (context23,salesmanPro,child) {
+                  return  Text_Widget(
+                    text: 'Return Bottle Count: ${salesmanPro.returnDsrCt.text} ',
+                    fontSize: 13,
+                    fontweight: FontWeight.w600,
+                    color: black1111,
+                    textAlign: TextAlign.center,
+                  );
+                }
               ),
               const SizedBox(height: 10),
               const Text_Widget(

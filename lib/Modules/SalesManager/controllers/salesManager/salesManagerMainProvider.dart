@@ -19,6 +19,7 @@ import '../../../Salesman/models/SalesManPhoneOrderModel.dart';
 import '../../../Salesman/models/buildingDataModel.dart';
 import '../../../Salesman/models/salesDetailsModel.dart';
 import '../../../Salesman/models/serviceAgreement_model.dart';
+import '../../../Store Operator/Provider/DbProviderForStoreOperator.dart';
 import '../../../Store Operator/modals/class.dart';
 import '../../modalClass/Focrequest.dart';
 import '../../modalClass/MissingAndExcessModel.dart';
@@ -1467,13 +1468,17 @@ print("dfbuybrgrebyue : $filterDate");
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
         DateTime enquiryDate = DateTime.now();
         DateTime followUpDate = DateTime.now();
-
+        DateTime followedUpDate=DateTime.now();
         if (map['ENQUIRY_DATE'] != null) {
           enquiryDate = (map['ENQUIRY_DATE'] as Timestamp).toDate();
         }
 
         if (map['FOLLOW_UP_DATE'] != null) {
           followUpDate = (map['FOLLOW_UP_DATE'] as Timestamp).toDate();
+        }
+        if (map['FOLLOWUP_STATUS_DATE'] != null) {
+          Timestamp timestamp = map['FOLLOWUP_STATUS_DATE'];
+          followedUpDate= timestamp.toDate();
         }
         salesExecutiveEnquiryList.add(
           EnquiryModel(
@@ -1499,7 +1504,7 @@ print("dfbuybrgrebyue : $filterDate");
             map["DSR_BOTTLES"] ?? 0,
             (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
             enquiryDate,
-            followUpDate,
+            followUpDate,followedUpDate,
             (map["WHATSAPP_NUMBER"] ?? "").toString(),
             (map["DELIVERY_DAY"] ?? "").toString(),
             (map["EMAIL_ID"] ?? "").toString(),
@@ -5822,23 +5827,20 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     try {
       combinedList.clear();
       originalList.clear();
-      print("dddddddddddddd $status");
+      String dateField = status == 'PENDING'
+          ? 'ADDED_DATE'
+          : (status == 'APPROVED' ? 'APPROVED_TIME' : 'REJECTED_TIME');
+      Timestamp startTimestamp = Timestamp.fromDate(startDate);
+      Timestamp endTimestamp = Timestamp.fromDate(endDate);
+
       final QuerySnapshot focSnapshot = await db
-          .collection('FOC_REQUESTS')
-          .where('REGION', isEqualTo: addedRegion)
-          .where('STATUS', isEqualTo: status)
-          .where(
-        status == 'PENDING' ? 'ADDED_DATE' : 'APPROVED_TIME',
-        isGreaterThanOrEqualTo: startDate,
-      )
-          .where(
-        status == 'PENDING' ? 'ADDED_DATE' : 'APPROVED_TIME',
-        isLessThanOrEqualTo: endDate,
-      )
-          .orderBy(
-        status == 'PENDING' ? 'ADDED_DATE' : 'APPROVED_TIME',
-        descending: true,
-      ).get();
+    .collection('FOC_REQUESTS')
+        .where('REGION', isEqualTo: addedRegion)
+        .where('STATUS', isEqualTo: status)
+        .where(dateField, isGreaterThanOrEqualTo: startTimestamp)
+        .where(dateField, isLessThanOrEqualTo: endTimestamp)
+        .orderBy(dateField, descending: true)
+        .get();
       if(focSnapshot.docs.isNotEmpty){
 
         combinedList.addAll(
@@ -5853,8 +5855,10 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
         originalList = List.from(combinedList);
         countFOC = getFOCCount().toString();
-        final routeProvider = Provider.of<RouteProvider>(context, listen: false);
-        routeProvider.initializeMissingCountFromFOC(combinedList);
+        if (context.mounted) {
+          final routeProvider = Provider.of<RouteProvider>(context, listen: false);
+          routeProvider.initializeMissingCountFromFOC(combinedList);
+        }
       }
 
 
@@ -5870,11 +5874,24 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       DateTime startDate, DateTime endDate, String routeNumber) async {
     try {
       combinedList.clear();
+      String dateField;
+      if (status == 'PENDING') {
+        dateField = 'ADDED_DATE';
+      } else if (status == 'APPROVED') {
+        dateField = 'APPROVED_TIME';
+      } else if (status == 'REJECTED') {
+        dateField = 'REJECTED_TIME';
+      } else {
+        dateField = 'ADDED_DATE';
+      }
+      Timestamp startTimestamp = Timestamp.fromDate(startDate);
+      Timestamp endTimestamp = Timestamp.fromDate(endDate);
+
       Query query = db
           .collection('FOC_REQUESTS')
           .where('REGION', isEqualTo: addedRegion)
-          .where("REQUEST_DATE", isGreaterThanOrEqualTo: startDate)  // Add date filter
-          .where("REQUEST_DATE", isLessThanOrEqualTo: endDate)      // Add date filter
+          .where(dateField, isGreaterThanOrEqualTo: startTimestamp)
+          .where(dateField, isLessThanOrEqualTo: endTimestamp)
           .where('STATUS', isEqualTo: status);
 
       if (routeNumber.trim().toLowerCase() != 'all') {
@@ -5905,15 +5922,19 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       print("Stack trace: $stack");
       combinedList.clear();
     } finally {
-      // Ensure that the loading state is reset even if an error occurs
       _isLoadingForFoc = false;
       notifyListeners();
     }
   }
 
-  Future<void> removeApprovedItem(String itemId) async {
+  Future<void> removeApprovedItem(String itemId,int index,BuildContext context) async {
+    final provider = Provider.of<RouteProvider>(context, listen: false);
     combinedList.removeWhere((item) => item.id == itemId);
     originalList.removeWhere((item) => item.id == itemId);
+    if (index >= 0 && index < provider.valuesMissingCountFoc.length) {
+      provider.valuesMissingCountFoc.removeAt(index);
+    }
+
     countFOC = getFOCCount().toString();
     notifyListeners();
   }
@@ -5929,6 +5950,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       BuildContext context,
       String addedregion,
       int finalBottleCount,
+      String customerId,
       ) async {
 
     db.collection("FOC_REQUESTS").doc(id).set({
@@ -5940,9 +5962,40 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       'NUMBER_OF_BOTTLES': finalBottleCount,
     },SetOptions(merge: true));
 
+    var customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+    if (customerDoc.exists) {
+      db.collection("CUSTOMERS").doc(customerId).set({
+        'APPROVED_FOC_BOTTLES': finalBottleCount,
+        'FOC_STATUS': 'APPROVED',
+      }, SetOptions(merge: true));
+    } else {
+      db.collection("ENQUIRIES").doc(enquiryId).set({
+        'APPROVED_FOC_BOTTLES': finalBottleCount,
+        'FOC_STATUS': 'APPROVED',
+      }, SetOptions(merge: true));
+    }
+
+    notifyListeners();
+
+  }
+  Future<void> changeStatusOfFocReject(
+      String enquiryId,
+      String id,
+      String addedbyId,
+      String addedByName,
+      String addedByPhone,
+      ) async {
+
+    db.collection("FOC_REQUESTS").doc(id).set({
+      'STATUS':'REJECTED',
+      'REJECTED_BY_ID':addedbyId,
+      'REJECTED_BY_NAME':addedByName,
+      'REJECTED_BY_PHONE':addedByPhone,
+      'REJECTED_TIME':DateTime.now(),
+    },SetOptions(merge: true));
+
     db.collection("ENQUIRIES").doc(enquiryId).set({
-      'APPROVED_FOC_BOTTLES': finalBottleCount,
-      'FOC_STATUS':'APPROVED',
+      'FOC_STATUS':'REJECTED',
     },SetOptions(merge: true));
 
     notifyListeners();
@@ -6143,6 +6196,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
           (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
           (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
           (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+          (map["FOLLOWUP_STATUS_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
           map["WHATSAPP_NUMBER"] ?? "",
           map["DELIVERY_DAY"] ?? "",
           map["EMAIL_ID"] ?? "",
@@ -6387,7 +6441,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
           DateTime enquiryDate = DateTime.now();
           DateTime followUpDate = DateTime.now();
-
+          DateTime followedUpDate=DateTime.now();
           if (map['ENQUIRY_DATE'] != null) {
             Timestamp timestamp = map['ENQUIRY_DATE'];
             enquiryDate = timestamp.toDate();
@@ -6397,7 +6451,10 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
             Timestamp timestamp = map['FOLLOW_UP_DATE'];
             followUpDate = timestamp.toDate();
           }
-
+          if (map['FOLLOWUP_STATUS_DATE'] != null) {
+            Timestamp timestamp = map['FOLLOWUP_STATUS_DATE'];
+            followedUpDate= timestamp.toDate();
+          }
           bool includeRecord = true;
           if (isDateFilterActive) {
             if (status == "FOLLOW_UP") {
@@ -6441,7 +6498,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
               map["DSR_BOTTLES"] ?? 0,
               (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
               enquiryDate,
-              followUpDate,
+              followUpDate,followedUpDate,
               map["WHATSAPP_NUMBER"] ?? "",
               map["DELIVERY_DAY"] ?? "",
               map["EMAIL_ID"] ?? "",
@@ -6465,9 +6522,11 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
         // Update count
         if (status == "SAVED") {
           enquiriesCount = isDateFilterActive ? filteredCount : enquiriesCount;
-        } else if (status == "SALE") {
+        }
+        else if (status == "SALE") {
           salesCount = isDateFilterActive ? filteredCount : salesCount;
-        } else if (status == "FOLLOW_UP") {
+        }
+        else if (status == "FOLLOW_UP") {
           followUpCount = isDateFilterActive ? filteredCount : followUpCount;
         }
 

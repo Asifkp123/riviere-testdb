@@ -1,4 +1,10 @@
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:riviere/Modules/Sales%20Executive/models/customerDetailsModel.dart';
+
+import '../../SalesManager/modalClass/coupenModel.dart';
+
 class SalesReportModelForSe {
   String customerId;
   String customerName;
@@ -11,25 +17,126 @@ class SalesReportModelForSe {
   int bottleCount;
   List<dynamic> paymentType;
   DateTime saleDate;
-  bool  isExpandedList;
+  bool isExpandedList;
   double totalAmount;
   double couponAmount;
-  List<String>coupons;
-  SalesReportModelForSe(
-      this.customerId,
-      this.customerName,
-      this.customerType,
-      this.buildingName,
-      this.invoiceId,
-      this.phone,
-      this.floorNumber,
-      this.roomNumber,
-      this.bottleCount,
-      this.paymentType,
-      this.saleDate,
-      this.totalAmount,
-      this.couponAmount,
-      this.isExpandedList,
-      this.coupons,
-      );
+  List<String> coupons;
+  int waterQuantity;
+  Map<String, dynamic> products;
+  final Map<String, dynamic> couponDataList;
+  String agreementType;
+  FiveGallonBottleModel fiveGallonBottle;
+
+  SalesReportModelForSe({
+    required this.customerId,
+    required this.customerName,
+    required this.customerType,
+    required this.buildingName,
+    required this.invoiceId,
+    required this.phone,
+    required this.floorNumber,
+    required this.roomNumber,
+    required this.bottleCount,
+    required this.paymentType,
+    required this.saleDate,
+    required this.totalAmount,
+    required this.couponAmount,
+    required this.isExpandedList,
+    required this.coupons,
+    required this.waterQuantity,
+    required this.products,
+    required this.couponDataList,
+    required this.agreementType,
+    FiveGallonBottleModel? fiveGallonBottle,
+  }) : fiveGallonBottle = fiveGallonBottle ?? FiveGallonBottleModel(
+    deposit: 0,
+    facility: 0,
+    totalPrice: 0,
+    totalCount: 0,
+    depositPrice: 0,
+    facilityPrice: 0,
+  );
+
+  factory SalesReportModelForSe.fromMap(Map<String, dynamic> map) {
+    // Handle saleDate
+    DateTime saleDate = DateTime.now();
+    if (map['ADDED_BY_DATE'] != null && map['ADDED_BY_DATE'] is Timestamp) {
+      saleDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+    }
+
+    // Handle coupons list (extract names)
+    List<String> couponNames = [];
+    if (map['COUPONS'] != null) {
+      if (map['COUPONS'] is List) {
+        List<dynamic> coupons = map['COUPONS'];
+        couponNames = coupons.map<String>((coupon) => coupon["NAME"].toString()).toList();
+      } else if (map['COUPONS'] is Map) {
+        Map<String, dynamic> couponMap = map['COUPONS'];
+        couponNames = couponMap.values.map<String>((coupon) => coupon["NAME"].toString()).toList();
+      } else {
+        debugPrint("Unexpected type for COUPONS: ${map['COUPONS'].runtimeType}");
+      }
+    }
+
+    // Handle products
+    FiveGallonBottleModel fiveGallonBottle=FiveGallonBottleModel(
+      deposit: 0,
+      facility: 0,
+      totalPrice: 0,
+      totalCount: 0,
+      depositPrice: 0,
+      facilityPrice: 0,
+    );
+    if (map['FIVE_GALLON_BOTTLE'] != null) {
+      try {
+        fiveGallonBottle = FiveGallonBottleModel.fromMap(
+            map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
+      } catch (e) {
+        print('Error parsing FIVE_GALLON_BOTTLE: $e');
+      }
+    }
+    Map<String, ProductsModel> products = {};
+    if (map['PRODUCTS'] != null) {
+      final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+      productsMap.forEach((key, value) {
+        products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
+      });
+    }
+
+    Map<String, CouponModel> couponsList = {};
+    if (map['COUPON_DATA'] != null) {
+      try {
+        final couponMap = map['COUPON_DATA'] as Map<String, dynamic>;
+        couponMap.forEach((key, value) {
+          couponsList[key] = CouponModel.fromMap(value as Map<String, dynamic>);
+        });
+      } catch (e) {
+        print('Error parsing PRODUCTS: $e');
+      }
+    }
+    return SalesReportModelForSe(
+      customerId: map["CUSTOMER_ID"] ?? "",
+      customerName: map["CUSTOMER_NAME"] ?? "",
+      customerType: map["CUSTOMER_CATEGORY"] ?? "",
+      buildingName: map["BUILDING_NAME"] ?? "",
+      invoiceId: map["INVOICE_NUMBER"] ?? "",
+      phone: map["CUSTOMER_PHONE"] ?? "",
+      floorNumber: map["FLOOR"] ?? "",
+      roomNumber: map["ROOM_NUMBER"] ?? "",
+      bottleCount: map["DSR_BOTTLES"] ?? 0,
+      paymentType: map["PAYMENT_TYPE"] is List ? map["PAYMENT_TYPE"] : [map["PAYMENT_TYPE"]],
+      saleDate: saleDate,
+      totalAmount: (map["GRAND_TOTAL"] ?? 0).toDouble(),
+      couponAmount: (map["COUPON_AMOUNT"] ?? 0).toDouble(),
+      isExpandedList: false,
+      coupons: couponNames,
+      waterQuantity: map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
+      products: products,
+      couponDataList: couponsList,
+      agreementType: map["AGREEMENT_TYPE"] ?? '',
+      fiveGallonBottle: fiveGallonBottle,
+    );
+  }
+
+
 }

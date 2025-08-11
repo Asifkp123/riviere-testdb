@@ -100,7 +100,6 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   ? whiteFFFF
                                   : black0000,
                               onPressed: () {
-                                print("saleExProvider.homeSelectedRoute ${saleExProvider.homeSelectedRoute}");
                                 if(saleExProvider.isHomeListLoading == true){
                                   return;
                                 }

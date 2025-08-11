@@ -681,7 +681,7 @@ class DriverProvider with ChangeNotifier {
           LoadedClass loadedProduct = LoadedClass(
             productId: productMap['PRODUCT_ID'] ?? '',
             productName: productMap['PRODUCT_NAME'] ?? '',
-            productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+            productCategory: productMap['PRODUCT_CATEGORY_NAfME'] ?? '',
             subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
             productImage: productMap['PRODUCT_IMAGE'] ?? '',
             quantity: 0,

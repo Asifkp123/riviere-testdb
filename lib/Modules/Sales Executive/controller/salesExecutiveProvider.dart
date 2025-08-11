@@ -1335,7 +1335,7 @@ if(addedType=="Continue"){
         enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text),
         waterPrice, // BOTTLE_PRIZE from your map
         now,
-        enquiryFollowUpDate,
+        enquiryFollowUpDate,DateTime.now().add(const Duration(days: 7)),
       enquiryCustomerWhatsappCt.text,
       enquiryCustomerDeliveryDayCt.text,
       enquiryCustomerEmailCt.text,
@@ -1836,7 +1836,7 @@ if(fromWhere == "NEW"){
         int.parse(enquiryCustomerRequiredBottleCt.text),
         waterPrice, // BOTTLE_PRIZE from your map
         now,
-        enquiryFollowUpDate,
+        enquiryFollowUpDate,DateTime.now().add(const Duration(days: 7)),
       enquiryCustomerWhatsappCt.text,
       enquiryCustomerDeliveryDayCt.text,
       enquiryCustomerEmailCt.text,
@@ -3406,48 +3406,71 @@ homeListLoaderOn(){
     homeListLoaderOn();
     isHomeListLoading=true;
     searchController.clear();
+    followedUpEnquiriesList.clear();
     filterEnquiriesList.clear();
     enquiriesList.clear();
     enquiryStatusCount=0;
     notifyListeners();
-    QuerySnapshot querySnapshot;
-    switch(enquiryStatus){
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> querySnapshot = [];
+
+    switch (enquiryStatus) {
       case "FOLLOW_UP":
-        querySnapshot = await db.collection("ENQUIRIES")
+        final followUpSnapShot = await db.collection("ENQUIRIES")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: route)
-            .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOW_UP'])
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
             .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
             .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
             .orderBy("FOLLOW_UP_DATE", descending: true)
             .get();
-        break;
-      case "SAVED":
-        querySnapshot = await db.collection("ENQUIRIES")
+
+        final followedUpSnapShot = await db.collection("ENQUIRIES")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: route)
-            .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOW_UP'])
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+            .where("FOLLOWUP_STATUS_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("FOLLOWUP_STATUS_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("FOLLOWUP_STATUS_DATE", descending: true)
+            .get();
+
+        querySnapshot = [
+          ...followUpSnapShot.docs,
+          ...followedUpSnapShot.docs,
+        ];
+        break;
+
+      case "SAVED":
+        final snap = await db.collection("ENQUIRIES")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: route)
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
             .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
             .orderBy("ENQUIRY_DATE", descending: true)
             .get();
+
+        querySnapshot = snap.docs;
         break;
+
       case "CUSTOMERS":
-        querySnapshot = await db.collection("CUSTOMERS")
+        final snap = await db.collection("CUSTOMERS")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: route)
             .where("ENQUIRY_STATUS", isEqualTo: 'SALE')
-            // .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOW_UP'])
             .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
             .orderBy("ENQUIRY_DATE", descending: true)
             .get();
+
+        querySnapshot = snap.docs;
         break;
+
       default:
-        querySnapshot = await db.collection("ENQUIRIES")
+        final snap = await db.collection("ENQUIRIES")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: route)
@@ -3456,22 +3479,25 @@ homeListLoaderOn(){
             .where("SALE_DATE", isLessThanOrEqualTo: endDate)
             .orderBy("SALE_DATE", descending: true)
             .get();
-        break;
 
+        querySnapshot = snap.docs;
+        break;
     }
 
 
-    if (querySnapshot.docs.isNotEmpty) {
+    if (querySnapshot.isNotEmpty) {
       searchController.clear();
       filterEnquiriesList.clear();
       enquiriesList.clear();
       enquiryStatusCount=0;
-      print(querySnapshot.docs.length);
-      print("querySnapshot.docs.length");
-      for (var element in querySnapshot.docs) {
-        Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
+      print("querySnapshot.docs.length $startDate $endDate");
+      for (var element in querySnapshot) {
+print("dskcmkdsmckmsdcm ");
+        Map<String, dynamic> map = element.data();
         DateTime enquiryDate=DateTime.now();
         DateTime followUpDate=DateTime.now();
+        DateTime followedUpDate=DateTime.now();
         if (map['ENQUIRY_DATE'] != null) {
           Timestamp timestamp = map['ENQUIRY_DATE'];
           enquiryDate= timestamp.toDate();
@@ -3479,6 +3505,9 @@ homeListLoaderOn(){
         if (map['FOLLOW_UP_DATE'] != null) {
           Timestamp timestamp = map['FOLLOW_UP_DATE'];
           followUpDate= timestamp.toDate();
+        }if (map['FOLLOWUP_STATUS_DATE'] != null) {
+          Timestamp timestamp = map['FOLLOWUP_STATUS_DATE'];
+          followedUpDate= timestamp.toDate();
         }
         int bottleCount=0;
         if(enquiryStatus=="CUSTOMERS"||enquiryStatus=="SALE"){
@@ -3511,7 +3540,7 @@ homeListLoaderOn(){
           map["DSR_BOTTLES"] ?? 0,
          (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
             enquiryDate,
-            followUpDate,
+            followUpDate,followedUpDate,
           map["WHATSAPP_NUMBER"]??"",
           map["DELIVERY_DAY"]??"",
           map["EMAIL_ID"]??"",
@@ -3532,7 +3561,26 @@ homeListLoaderOn(){
 
       if(enquiryStatus=="FOLLOW_UP"){
         filterEnquiriesList=enquiriesList.where((element)=>element.followUpStatus=="NOT_VIEWED").toSet().toList();
-        followedUpEnquiriesList=enquiriesList.where((element)=>element.followUpStatus=="VIEWED").toSet().toList();
+        if (enquiriesList.any((element) =>
+        element.followUpStatus == "VIEWED" &&
+            element.followedUpDate.compareTo(startDate) >= 0 &&
+            element.followedUpDate.compareTo(endDate) <= 0)) {
+          // Case 1: VIEWED within date range
+          followedUpEnquiriesList = enquiriesList.where((element) =>
+          element.followUpStatus == "VIEWED" &&
+              element.followedUpDate.compareTo(startDate) >= 0 &&
+              element.followedUpDate.compareTo(endDate) <= 0).toList();
+
+        } else if (enquiriesList.any((element) => element.followUpStatus == "VIEWED")) {
+          // Case 2: VIEWED but not within date range
+          filterEnquiriesList = enquiriesList.where((element) =>
+          element.followUpStatus == "VIEWED" &&
+              (element.followedUpDate.isBefore(startDate) || element.followedUpDate.isAfter(endDate))
+          ).toSet().toList(); // Use toSet() to remove any duplicates (optional)
+        }
+
+
+
       }else{
         filterEnquiriesList = List<EnquiryModel>.from(enquiriesList);
       }
@@ -3842,6 +3890,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
         DateTime enquiryDate=DateTime.now();
         DateTime followUpDate=DateTime.now();
+        DateTime followedUpDate=DateTime.now();
         if (map['ENQUIRY_DATE'] != null) {
           Timestamp timestamp = map['ENQUIRY_DATE'];
           enquiryDate= timestamp.toDate();
@@ -3849,6 +3898,10 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
         if (map['FOLLOW_UP_DATE'] != null) {
           Timestamp timestamp = map['FOLLOW_UP_DATE'];
           followUpDate= timestamp.toDate();
+        }
+        if (map['FOLLOWUP_STATUS_DATE'] != null) {
+          Timestamp timestamp = map['FOLLOWUP_STATUS_DATE'];
+          followedUpDate= timestamp.toDate();
         }
         customersList.add(EnquiryModel(
             map["ENQUIRY_ID"] ?? "",
@@ -3872,7 +3925,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
             map["DSR_BOTTLES"] ?? 0,
             map["DSR_BOTTLES"] ?? 0,
           (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
-          enquiryDate,followUpDate,
+          enquiryDate,followUpDate,followedUpDate,
           map["WHATSAPP_NUMBER"]??"",
           map["DELIVERY_DAY"]??"",
           map["EMAIL_ID"]??"",
@@ -3943,7 +3996,9 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
     loadingCustomersOn();
     customersList.clear();
     searchAllCustomersList.clear();
-
+if(query.isEmpty) {
+  return;
+}
     List<QueryDocumentSnapshot<Map<String, dynamic>>> combinedResults = [];
 
     switch (fromWhere) {
@@ -3999,21 +4054,26 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
     // Process results
     customersList.clear();
     searchAllCustomersList.clear();
+    if(combinedResults.isNotEmpty){
+      for (var element in combinedResults) {
+        Map<String, dynamic> map = element.data();
+        DateTime enquiryDate = DateTime.now();
+        DateTime followUpDate = DateTime.now();
+        DateTime followedUpDate=DateTime.now();
 
-    for (var element in combinedResults) {
-      Map<String, dynamic> map = element.data();
-      DateTime enquiryDate = DateTime.now();
-      DateTime followUpDate = DateTime.now();
-
-      if (map['ENQUIRY_DATE'] != null) {
-        Timestamp timestamp = map['ENQUIRY_DATE'];
-        enquiryDate = timestamp.toDate();
-      }
-      if (map['FOLLOW_UP_DATE'] != null) {
-        Timestamp timestamp = map['FOLLOW_UP_DATE'];
-        followUpDate = timestamp.toDate();
-      }
-      searchAllCustomersList.add(EnquiryModel(
+        if (map['ENQUIRY_DATE'] != null) {
+          Timestamp timestamp = map['ENQUIRY_DATE'];
+          enquiryDate = timestamp.toDate();
+        }
+        if (map['FOLLOW_UP_DATE'] != null) {
+          Timestamp timestamp = map['FOLLOW_UP_DATE'];
+          followUpDate = timestamp.toDate();
+        }
+        if (map['FOLLOWUP_STATUS_DATE'] != null) {
+          Timestamp timestamp = map['FOLLOWUP_STATUS_DATE'];
+          followedUpDate= timestamp.toDate();
+        }
+        searchAllCustomersList.add(EnquiryModel(
           map["ENQUIRY_ID"] ?? "",
           map["CUSTOMER_CATEGORY"] ?? "",
           map["BUILDING_NAME"] ?? "",
@@ -4034,25 +4094,29 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
           map["FLOOR"] ?? '',
           map["DSR_BOTTLES"] ?? 0,
           map["DSR_BOTTLES"] ?? 0,
-        (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+          (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
           enquiryDate,
-          followUpDate,
-        map["WHATSAPP_NUMBER"]??"",
-        map["DELIVERY_DAY"]??"",
-        map["EMAIL_ID"]??"",
-        map["LOCATION"]??"",
-        map["STREET_NAME"]??"",
-        map["MAIN_ROAD"]??"",
-        map["ADDED_BY_NAME"]??"",
-        "", map["LATITUDE"]??0,
-        map["LONGITUDE"]??0, map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
-        map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
-        map["CREDIT_LIMIT"]??"",
-        map["PAYMENT_MODE"]??"",
-        map["PAYMENT_TERM"]??"",
-      ));
-    }
+          followUpDate,followedUpDate,
+          map["WHATSAPP_NUMBER"]??"",
+          map["DELIVERY_DAY"]??"",
+          map["EMAIL_ID"]??"",
+          map["LOCATION"]??"",
+          map["STREET_NAME"]??"",
+          map["MAIN_ROAD"]??"",
+          map["ADDED_BY_NAME"]??"",
+          "", map["LATITUDE"]??0,
+          map["LONGITUDE"]??0, map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
+          map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
+          map["CREDIT_LIMIT"]??"",
+          map["PAYMENT_MODE"]??"",
+          map["PAYMENT_TERM"]??"",
+        ));
+      }
 
+    }else{
+      customersList.clear();
+      searchAllCustomersList.clear();
+    }
     loadingCustomersOff();
     notifyListeners();
   }
@@ -4296,7 +4360,7 @@ int totalCountByCard=0;
 
       // totalCouponBookSaleAmount = results[5].getSum('COUPON_AMOUNT') ?? 0;
       // totalCouponBookSaleCount = (results[6].getSum('COUPON_COUNT') ?? 0).toInt();
-
+     await getShortageExcessAmountsForCashPayable();
       notifyListeners();
     } finally {
       isFetchingSalesReport = false;
@@ -4345,41 +4409,8 @@ loadSalesReport(bool value){
         filterSalesReportListForSe.clear();
         salesReportListForSe.clear();
         for (var element in value.docs) {
-          Map<dynamic, dynamic> map = element.data();
-          DateTime saleDate = DateTime.now();
-          if (map['ADDED_BY_DATE'] != null) {
-            Timestamp timestamp = map['ADDED_BY_DATE'];
-            saleDate = timestamp.toDate();
-          }
-          List<String> couponNames=[];
-          if (map['COUPONS'] != null) {
-            if (map['COUPONS'] is List) {
-              List<dynamic> coupons = map['COUPONS'];
-              couponNames = coupons.map<String>((coupon) => coupon["NAME"].toString()).toList();
-            } else if (map['COUPONS'] is Map) {
-              Map<String, dynamic> couponMap = map['COUPONS'];
-              couponNames = couponMap.values.map<String>((coupon) => coupon["NAME"].toString()).toList();
-            } else {
-              debugPrint("Unexpected type for COUPONS: ${map['COUPONS'].runtimeType}");
-            }
-          }
-
-          salesReportListForSe.add(SalesReportModelForSe(
-            map["CUSTOMER_ID"] ?? "",
-            map["CUSTOMER_NAME"] ?? "",
-            map["CUSTOMER_CATEGORY"] ?? "",
-            map["BUILDING_NAME"] ?? "",
-            map["INVOICE_NUMBER"] ?? "",
-            map["CUSTOMER_PHONE"] ?? "",
-            map["FLOOR"] ?? "",
-            map["ROOM_NUMBER"] ?? "",
-            map["DSR_BOTTLES"] ?? 0,
-            map["PAYMENT_TYPE"] ?? "",
-            saleDate,
-            (map["GRAND_TOTAL"] ?? 0).toDouble(),
-            (map["COUPON_AMOUNT"] ?? 0).toDouble(),
-            false,couponNames
-          ));
+          final billData = element.data();
+          salesReportListForSe.add(SalesReportModelForSe.fromMap(billData));
         }
         filterSalesReportListForSe=salesReportListForSe;
         loadSalesReport(false);
@@ -4468,47 +4499,8 @@ loadSalesReport(bool value){
         creditCustomerList.clear();
 
         for (var doc in snapshot.docs) {
-          Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
-
-          DateTime saleDate = DateTime.now();
-          if (map['ADDED_BY_DATE'] != null && map['ADDED_BY_DATE'] is Timestamp) {
-            saleDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
-          }
-
-          List<String> couponNames = [];
-          if (map['COUPONS'] != null) {
-            if (map['COUPONS'] is List) {
-              List<dynamic> coupons = map['COUPONS'];
-              couponNames = coupons
-                  .map<String>((coupon) => coupon["NAME"].toString())
-                  .toList();
-            } else if (map['COUPONS'] is Map) {
-              Map<String, dynamic> couponMap = Map<String, dynamic>.from(map['COUPONS']);
-              couponNames = couponMap.values
-                  .map<String>((coupon) => coupon["NAME"].toString())
-                  .toList();
-            } else {
-              debugPrint("Unexpected type for COUPONS: ${map['COUPONS'].runtimeType}");
-            }
-          }
-
-          creditCustomerList.add(SalesReportModelForSe(
-            map["CUSTOMER_ID"] ?? "",
-            map["CUSTOMER_NAME"] ?? "",
-            map["CUSTOMER_CATEGORY"] ?? "",
-            map["BUILDING_NAME"] ?? "",
-            map["INVOICE_NUMBER"] ?? "",
-            map["CUSTOMER_PHONE"] ?? "",
-            map["FLOOR"] ?? "",
-            map["ROOM_NUMBER"] ?? "",
-            map["DSR_BOTTLES"] ?? 0,
-            map["PAYMENT_TYPE"] ?? "",
-            saleDate,
-            (map["GRAND_TOTAL"] ?? 0).toDouble(),
-            (map["COUPON_AMOUNT"] ?? 0).toDouble(),
-            false,
-            couponNames,
-          ));
+          final billData = doc.data();
+          creditCustomerList.add(SalesReportModelForSe.fromMap(billData));
         }
 
         filterCreditCustomerList = List.from(creditCustomerList);
@@ -4577,39 +4569,9 @@ loadSalesReport(bool value){
       filterSalesReportListForSe.clear();
       for (var element in snapshot.docs) {
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
-        DateTime saleDate = DateTime.now();
-        if (map['ADDED_BY_DATE'] != null) {
-          Timestamp timestamp = map['ADDED_BY_DATE'];
-          saleDate = timestamp.toDate();
-        }
-        List<String> couponNames=[];
-        if (map['COUPONS'] != null) {
-          if (map['COUPONS'] is List) {
-            List<dynamic> coupons = map['COUPONS'];
-            couponNames = coupons.map<String>((coupon) => coupon["NAME"].toString()).toList();
-          } else if (map['COUPONS'] is Map) {
-            Map<String, dynamic> couponMap = map['COUPONS'];
-            couponNames = couponMap.values.map<String>((coupon) => coupon["NAME"].toString()).toList();
-          } else {
-            debugPrint("Unexpected type for COUPONS: ${map['COUPONS'].runtimeType}");
-          }
-        }
-        salesReportListForSe.add(SalesReportModelForSe(
-            map["CUSTOMER_ID"] ?? "",
-            map["CUSTOMER_NAME"] ?? "",
-            map["CUSTOMER_CATEGORY"] ?? "",
-            map["BUILDING_NAME"] ?? "",
-            map["INVOICE_NUMBER"] ?? "",
-            map["CUSTOMER_PHONE"] ?? "",
-            map["FLOOR"] ?? "",
-            map["ROOM_NUMBER"] ?? "",
-            map["DSR_BOTTLES"] ?? 0,
-            map["PAYMENT_TYPE"] ?? "",
-            saleDate,
-            (map[fromWhere] ?? 0).toDouble(),
-            (map["COUPON_AMOUNT"] ?? 0).toDouble(),
-            false,couponNames
-        ));
+        salesReportListForSe.add(SalesReportModelForSe.fromMap(map));
+
+
       }
       filterSalesReportListForSe = salesReportListForSe;
       loadSalesReport(false);
@@ -4667,39 +4629,7 @@ loadSalesReport(bool value){
        filterSalesReportListForSe.clear();
        for (var element in snapshot.docs) {
          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
-         DateTime saleDate = DateTime.now();
-         if (map['SALE_DATE'] != null) {
-           Timestamp timestamp = map['SALE_DATE'];
-           saleDate = timestamp.toDate();
-         }
-         List<String> couponNames=[];
-         if (map['COUPONS'] != null) {
-           if (map['COUPONS'] is List) {
-             List<dynamic> coupons = map['COUPONS'];
-             couponNames = coupons.map<String>((coupon) => coupon["NAME"].toString()).toList();
-           } else if (map['COUPONS'] is Map) {
-             Map<String, dynamic> couponMap = map['COUPONS'];
-             couponNames = couponMap.values.map<String>((coupon) => coupon["NAME"].toString()).toList();
-           } else {
-             debugPrint("Unexpected type for COUPONS: ${map['COUPONS'].runtimeType}");
-           }
-         }
-         salesReportListForSe.add(SalesReportModelForSe(
-             map["CUSTOMER_ID"] ?? "",
-             map["CUSTOMER_NAME"] ?? "",
-             map["CUSTOMER_CATEGORY"] ?? "",
-             map["BUILDING_NAME"] ?? "",
-             map["INVOICE_NUMBER"] ?? "",
-             map["CUSTOMER_PHONE"] ?? "",
-             map["FLOOR"] ?? "",
-             map["ROOM_NUMBER"] ?? "",
-             map["DSR_BOTTLES"] ?? 0,
-             map["PAYMENT_TYPE"] ?? "",
-             saleDate,
-             (map["TOTAL_AMOUNT"] ?? 0).toDouble(),
-             (map["COUPON_AMOUNT"] ?? 0).toDouble(),
-             false,couponNames
-         ));
+         salesReportListForSe.add(SalesReportModelForSe.fromMap(map));
        }
        filterSalesReportListForSe = salesReportListForSe;
        loadSalesReport(false);
@@ -4768,41 +4698,8 @@ loadSalesReport(bool value){
       salesCouponReportListForSe.clear();
       filterSalesCouponReportListForSe.clear();
       for (var element in snapshot.docs) {
-        print("dddddddddddddd  "+element.id);
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
-        DateTime saleDate = DateTime.now();
-        if (map['ADDED_BY_DATE'] != null) {
-          Timestamp timestamp = map['ADDED_BY_DATE'];
-          saleDate = timestamp.toDate();
-        }
-        List<String> couponNames=[];
-        if (map['COUPONS'] != null) {
-          if (map['COUPONS'] is List) {
-            List<dynamic> coupons = map['COUPONS'];
-            couponNames = coupons.map<String>((coupon) => coupon["NAME"].toString()).toList();
-          } else if (map['COUPONS'] is Map) {
-            Map<String, dynamic> couponMap = map['COUPONS'];
-            couponNames = couponMap.values.map<String>((coupon) => coupon["NAME"].toString()).toList();
-          } else {
-            debugPrint("Unexpected type for COUPONS: ${map['COUPONS'].runtimeType}");
-          }
-        }
-        salesCouponReportListForSe.add(SalesReportModelForSe(
-            map["CUSTOMER_ID"] ?? "",
-            map["CUSTOMER_NAME"] ?? "",
-            map["CUSTOMER_CATEGORY"] ?? "",
-            map["BUILDING_NAME"] ?? "",
-            map["INVOICE_NUMBER"] ?? "",
-            map["CUSTOMER_PHONE"] ?? "",
-            map["FLOOR"] ?? "",
-            map["ROOM_NUMBER"] ?? "",
-            map["DSR_BOTTLES"] ?? 0,
-            map["PAYMENT_TYPE"] ?? "",
-            saleDate,
-            (map["COUPON"] ?? 0).toDouble(),
-            (map["COUPON_AMOUNT"] ?? 0).toDouble(),
-            false,couponNames
-        ));
+        salesCouponReportListForSe.add(SalesReportModelForSe.fromMap(map));
       }
       filterSalesCouponReportListForSe = salesCouponReportListForSe;
       loadSalesReport(false);
@@ -10059,18 +9956,14 @@ List<AllProductDetailsModel>allProductDetailsList=[];
   }
   bool isShortageLoading = false;
   Future<void> addExcessOrShortageExe() async {
-    //
-    // isShortageLoading = true;
-    // notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     final List<String> routeNumbers = prefs.getStringList('routeString') ?? [];
     final List<String> routeIds = prefs.getStringList('routeId') ?? [];
-    final String? staffId     = prefs.getString('userId');
-    final String? staffName   = prefs.getString('userName');
-    final String? staffJob    = prefs.getString('job_role');
+    final String? staffId = prefs.getString('userId');
+    final String? staffName = prefs.getString('userName');
+    final String? staffJob = prefs.getString('job_role');
     final String? staffRegion = prefs.getString('region');
     final String? staffRegionId = prefs.getString('regionId');
-
     String id = DateTime.now().millisecondsSinceEpoch.toString();
     String transferId = DateTime.now().millisecondsSinceEpoch.toString();
 
@@ -10096,83 +9989,239 @@ List<AllProductDetailsModel>allProductDetailsList=[];
         .toList();
 
     List<Map<String, dynamic>> loadedProducts = [];
+    double extractDouble(Map<dynamic, dynamic> data, String key) {
+      var value = data[key];
+      print("Extracting $key: $value (Type: ${value.runtimeType})");
 
+      if (value is double) {
+        return value;
+      } else if (value is int) {
+        return value.toDouble();
+      } else if (value is num) {
+        return value.toDouble();
+      } else if (value is String) {
+        double? parsed = double.tryParse(value);
+        return parsed ?? 0.0;
+      }
+      return 0.0;
+    }
+    Future<Map<String, dynamic>> extractPriceFromDoc(DocumentSnapshot doc, String productName) async {
+      try {
+        Map<String, dynamic> productData = doc.data() as Map<String, dynamic>;
+        Map<String, dynamic> regionsPriceMap = productData["PRODUCT_PRICE"] ?? {};
+        if (regionsPriceMap.containsKey(staffRegion)) {
+          var regionData = regionsPriceMap[staffRegion];
+          print("Region data: $regionData");
+
+          if (regionData is Map) {
+            var priceResult = {
+              'PRICE': extractDouble(regionData, 'PRICE'),
+              'OFFER_PRICE': extractDouble(regionData, 'OFFER_PRICE'),
+              'OFF_PRICE': extractDouble(regionData, 'OFF_PRICE'),
+            };
+            return priceResult;
+          }
+        } else {
+          // print("Available regions: ${regionsPriceMap.keys.join(', ')}");
+        }
+      } catch (e) {
+        print("Error extracting price from document: $e");
+      }
+
+      return {
+        'PRICE': 0.0,
+        'OFFER_PRICE': 0.0,
+        'OFF_PRICE': 0.0,
+      };
+    }
+    Future<Map<String, dynamic>> getCurrentRegionPrice(String productId, String productName) async {
+      try {
+        DocumentSnapshot productDoc = await db.collection("PRODUCTS").doc(productId).get();
+        if (productDoc.exists) {
+          return await extractPriceFromDoc(productDoc, productName);
+        }
+        QuerySnapshot nameSearch = await db.collection("PRODUCTS")
+            .where("PRODUCT_NAME", isEqualTo: productName.trim())
+            .limit(1)
+            .get();
+
+        if (nameSearch.docs.isNotEmpty) {
+          DocumentSnapshot foundDoc = nameSearch.docs.first;
+          return await extractPriceFromDoc(foundDoc, productName);
+        }
+
+        QuerySnapshot allProducts = await db.collection("PRODUCTS").get();
+
+        for (DocumentSnapshot doc in allProducts.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          String dbProductName = data['PRODUCT_NAME'] ?? '';
+          if (dbProductName.toLowerCase().trim() == productName.toLowerCase().trim()) {
+            return await extractPriceFromDoc(doc, productName);
+          }
+        }
+        for (DocumentSnapshot doc in allProducts.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          String dbProductName = data['PRODUCT_NAME'] ?? '';
+          if (dbProductName.toLowerCase().contains(productName.toLowerCase()) ||
+              productName.toLowerCase().contains(dbProductName.toLowerCase())) {
+            return await extractPriceFromDoc(doc, productName);
+          }
+        }
+
+      } catch (e) {
+        print("Error fetching price for $productName: $e");
+      }
+
+      return {
+        'PRICE': 0.0,
+        'OFFER_PRICE': 0.0,
+        'OFF_PRICE': 0.0,
+      };
+    }
     for (var product in petBottlesWithQuantity) {
       int quantityToTransfer = int.parse(product.controller.text);
+      Map<String, dynamic> priceData = await getCurrentRegionPrice(
+          product.productId,
+          product.productName
+      );
+
       loadedProducts.add({
         'productName': product.productName,
         'productCategory': product.productCategory,
         'productId': product.productId,
         'quantity': quantityToTransfer,
         'transferId': transferId,
+        'PRICE': priceData['PRICE'],
+        'OFFER_PRICE': priceData['OFFER_PRICE'],
+        'OFF_PRICE': priceData['OFF_PRICE'],
       });
     }
 
-    // Add accessories
     for (var product in accessoriesWithQuantity) {
       int quantityToTransfer = int.parse(product.controller.text);
+      Map<String, dynamic> priceData = await getCurrentRegionPrice(
+          product.productId,
+          product.productName
+      );
+
       loadedProducts.add({
         'productName': product.productName,
         'productCategory': product.productCategory,
         'productId': product.productId,
         'quantity': quantityToTransfer,
         'transferId': transferId,
+        'PRICE': priceData['PRICE'],
+        'OFFER_PRICE': priceData['OFFER_PRICE'],
+        'OFF_PRICE': priceData['OFF_PRICE'],
       });
     }
 
     for (var product in othersWithQuantity) {
       int quantityToTransfer = int.parse(product.controller.text);
+      Map<String, dynamic> priceData = await getCurrentRegionPrice(
+          product.productId,
+          product.productName
+      );
+
       loadedProducts.add({
         'productName': product.productName,
         'productCategory': product.productCategory,
         'productId': product.productId,
         'quantity': quantityToTransfer,
         'transferId': transferId,
+        'PRICE': priceData['PRICE'],
+        'OFFER_PRICE': priceData['OFFER_PRICE'],
+        'OFF_PRICE': priceData['OFF_PRICE'],
       });
     }
 
-    if (loadedProducts.isNotEmpty || int.tryParse(loadingFiveGallonBottleController.text)! > 0) {
+    int filledBottleQuantity = int.tryParse(loadingFiveGallonBottleController.text) ?? 0;
+    if (filledBottleQuantity > 0) {
+      Map<String, dynamic> filledBottlePrice = {'PRICE': 0.0, 'OFFER_PRICE': 0.0, 'OFF_PRICE': 0.0};
+
+      if (fiveGallonList.isNotEmpty) {
+        String filledBottleId = fiveGallonList.first.productId;
+        filledBottlePrice = await getCurrentRegionPrice(filledBottleId, fiveGallonList.first.productName);
+      }
+
+      loadedProducts.add({
+        'productName': fiveGallonList.isNotEmpty ? fiveGallonList.first.productName : 'Filled Five Gallon Bottle',
+        'productCategory': 'Five Gallon Bottle',
+        'productId': fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+        'quantity': filledBottleQuantity,
+        'transferId': transferId,
+        'PRICE': filledBottlePrice['PRICE'],
+        'OFFER_PRICE': filledBottlePrice['OFFER_PRICE'],
+        'OFF_PRICE': filledBottlePrice['OFF_PRICE'],
+      });
+    }
+
+    int emptyBottleQuantity = int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0;
+    if (emptyBottleQuantity > 0) {
+      Map<String, dynamic> emptyBottlePrice = {'PRICE': 0.0, 'OFFER_PRICE': 0.0, 'OFF_PRICE': 0.0};
+
+      if (emptyFiveGallonList.isNotEmpty) {
+        String emptyBottleId = emptyFiveGallonList.first.productId;
+        emptyBottlePrice = await getCurrentRegionPrice(emptyBottleId,emptyFiveGallonList.first.productName);
+      }
+
+      loadedProducts.add({
+        'productName': emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productName : 'Empty Five Gallon Bottle',
+        'productCategory': 'Five Gallon Bottle',
+        'productId': emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+        'quantity': emptyBottleQuantity,
+        'transferId': transferId,
+        'PRICE': emptyBottlePrice['PRICE'],
+        'OFFER_PRICE': emptyBottlePrice['OFFER_PRICE'],
+        'OFF_PRICE': emptyBottlePrice['OFF_PRICE'],
+      });
+    }
+
+    if (loadedProducts.isNotEmpty || filledBottleQuantity > 0) {
       DateTime now = DateTime.now();
-      DateTime forOperator = DateTime(now.year, now.month, now.day + 1);
-      Map<String, dynamic> orderDate = {
+      Map<String, dynamic> orderData = {
         "ID": id,
-        "ROUTE_NUMBER":routeNumbers,
-        "ROUTE_ID":routeIds,
+        "ROUTE_NUMBER": routeNumbers,
+        "ROUTE_ID": routeIds,
         "REGION_NAME": staffRegion,
-        "REGION_ID":staffRegionId,
+        "REGION_ID": staffRegionId,
         "OTHER_PRODUCTS": loadedProducts,
         "ADDED_BY": staffId,
         "ADDED_BY_NAME": staffName,
-        "ADDED_BY_TYPE":staffJob,
+        "ADDED_BY_TYPE": staffJob,
         "ADDED_DATE": now,
         "ORDER_STATUS": 'PENDING',
+        "APPROVAL_STATUS": 'PENDING',
         "TYPE": _selectedExcessShortageTab,
-        "FILLED_FIVE_GALLON_BOTTLE":
-        int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
-        "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
+        "FILLED_FIVE_GALLON_BOTTLE": filledBottleQuantity,
+        "EMPTY_FIVE_GALLON_BOTTLE": emptyBottleQuantity,
       };
 
-
-      await db.collection("SHORTAGE_OR_EXCESS").doc(id).set(orderDate);
+      await db.collection("SHORTAGE_OR_EXCESS").doc(id).set(orderData);
       this.shortageItems = [];
 
-      int fiveGallonQuantity = int.tryParse(loadingFiveGallonBottleController.text) ?? 0;
-      if (fiveGallonQuantity > 0) {
+      if (filledBottleQuantity > 0) {
         this.shortageItems.add({
           'label': 'Filled Five Gallon Bottle',
-          'count': fiveGallonQuantity
+          'count': filledBottleQuantity
         });
       }
 
+      if (emptyBottleQuantity > 0) {
+        this.shortageItems.add({
+          'label': 'Empty Five Gallon Bottle',
+          'count': emptyBottleQuantity
+        });
+      }
 
       for (var product in loadedProducts) {
-        this.shortageItems.add({
-          'label': product['productName'],
-          'count': product['quantity']
-        });
+        if (product['productCategory'] != 'Five Gallon Bottle') {
+          this.shortageItems.add({
+            'label': product['productName'],
+            'count': product['quantity']
+          });
+        }
       }
-
-
 
       loadingFiveGallonBottleController.clear();
       loadedEmptyFiveGallonBottleController.clear();
@@ -10184,9 +10233,9 @@ List<AllProductDetailsModel>allProductDetailsList=[];
       for (var product in productList) {
         product.controller.clear();
       }
-      await getExcessShortageData();
-      notifyListeners();
 
+      await getExcessShortageDataForSalesReport();
+      notifyListeners();
     }
   }
 
@@ -10363,33 +10412,48 @@ List<AllProductDetailsModel>allProductDetailsList=[];
       if (routeStock.docs.isNotEmpty) {
         String stockDocId = routeStock.docs.first.id;
 
-        int totalDamageCount = filledCount + emptyCount;
-
         List<Future<void>> batchOperations = [];
-        if (totalDamageCount > 0) {
+
+        if (filledCount > 0) {
           batchOperations.add(
               FirebaseFirestore.instance
                   .collection("STOCKS")
                   .doc(stockDocId)
                   .update({
-                "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-totalDamageCount),
+                "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-filledCount),
                 "LAST_UPDATED": Timestamp.now()
               })
           );
-        }
-
-        if (totalDamageCount > 0) {
           batchOperations.add(decrementProductStock(
               stockDocId,
               ProductConstants.FILLED_FIVE_GALLON_NAME,
               ProductConstants.FIVE_GALLON_CATEGORY,
-              totalDamageCount,
+              filledCount,
               "Filled bottles"
           ));
         }
-        await Future.wait(batchOperations);
 
-        print("Damage stock decremented successfully - Total Damage Count: $totalDamageCount from FILLED bottles");
+        if (emptyCount > 0) {
+          batchOperations.add(
+              FirebaseFirestore.instance
+                  .collection("STOCKS")
+                  .doc(stockDocId)
+                  .update({
+                "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-emptyCount),
+                "LAST_UPDATED": Timestamp.now()
+              })
+          );
+
+          batchOperations.add(decrementProductStock(
+              stockDocId,
+              ProductConstants.EMPTY_FIVE_GALLON_NAME,
+              ProductConstants.FIVE_GALLON_CATEGORY,
+              emptyCount,
+              "Empty bottles"
+          ));
+        }
+
+        await Future.wait(batchOperations);
 
       } else {
         // print("Route stock document not found for route $routeNumber");
@@ -10429,6 +10493,131 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     loadingFiveGallonBottleController.clear();
     loadedEmptyFiveGallonBottleController.clear();
   }
+
+
+  /// for salesReport...
+  List<Map<String, dynamic>> shortageItemsForReport = [];
+  List<Map<String, dynamic>> excessItemsForReport = [];
+  String shortageStatus = 'not Approved yet';
+  Future<void> getExcessShortageDataForSalesReport() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+     print("Fetching excess/shortage data for sales report...");
+      String? loginUserId = prefs.getString('userId');
+      print("Login User ID: $loginUserId");
+      isLoadingExcessShortage = true;
+      notifyListeners();
+
+      shortageItemsForReport.clear();
+      excessItemsForReport.clear();
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(
+          const Duration(hours: 23, minutes: 59, seconds: 59));
+      QuerySnapshot querySnapshot = await db
+          .collection("SHORTAGE_OR_EXCESS")
+          .where("ADDED_BY", isEqualTo: loginUserId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+      String? shortageApprovalStatus;
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+        String recordType = data['TYPE'] ?? 'EXCESS';
+        if (recordType.toLowerCase() == "shortage") {
+          shortageApprovalStatus = data['APPROVAL_STATUS'] ?? 'not Approved yet';
+          print("Shortage document found with status: $shortageApprovalStatus");
+        }
+
+        for (var product in otherProducts) {
+          Map<String, dynamic> item = {
+            'name': product['productName'],
+            'count': product['quantity'],
+            'price': product['PRICE'] ?? 0.0,
+            'type': data['TYPE'] ?? "EXCESS",
+          };
+
+          if (item['type'] == "Shortage") {
+            shortageItemsForReport.add(item);
+          } else if(item['type'] == "Excess") {
+            excessItemsForReport.add(item);
+          }
+        }
+      }
+      print("Shortage items for UI: ${shortageItemsForReport.length}");
+      print("Excess items for UI: ${excessItemsForReport.length}");
+      shortageStatus = shortageApprovalStatus ?? 'not Approved yet';
+      print("Final shortageStatus: $shortageStatus");
+
+      isLoadingExcessShortage = false;
+      notifyListeners();
+    } catch (error) {
+      print("Error fetching excess/shortage data: $error");
+      isLoadingExcessShortage = false;
+      notifyListeners();
+    }
+  }
+
+  /// shortage and excess calculation (total payable).......
+  List<ShortageExcessAmountModel> shortageAmountItems = [];
+  double totalShortageAmount = 0.0;
+  double totalExcessAmount = 0.0;
+  double adjustedPayableAmount = 0.0;
+  bool isLoadingAmounts = false;
+
+  Future<void> getShortageExcessAmountsForCashPayable() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String? loginUserId = prefs.getString('userId');
+      isLoadingAmounts = true;
+      notifyListeners();
+
+      shortageAmountItems.clear();
+      totalShortageAmount = 0.0;
+      totalExcessAmount = 0.0;
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, minutes: 59, seconds: 59));
+      QuerySnapshot querySnapshot = await db
+          .collection("SHORTAGE_OR_EXCESS")
+          .where("ADDED_BY", isEqualTo: loginUserId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        String type = data['TYPE'] ?? "EXCESS";
+        List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+
+        for (var product in otherProducts) {
+          ShortageExcessAmountModel item = ShortageExcessAmountModel.fromMap(product, type);
+          shortageAmountItems.add(item);
+
+          if (type == "Shortage") {
+            totalShortageAmount += item.totalAmount;
+          } else if (type == "Excess") {
+            totalExcessAmount += item.totalAmount;
+          }
+        }
+      }
+
+      adjustedPayableAmount = totalSalesByCashAmount + totalShortageAmount - totalExcessAmount;
+
+      isLoadingAmounts = false;
+      notifyListeners();
+    } catch (error) {
+      print("Error fetching shortage/excess amounts: $error");
+      isLoadingAmounts = false;
+      notifyListeners();
+    }
+  }
+
+
 
 
 }
