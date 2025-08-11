@@ -1665,28 +1665,37 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   Future<void> fetchServiceAgreementsForSalesMan(
       DateTime selectedDate, String route,
       {String? agreementType, String? staffId}) async {
+    print("Fetching service agreements for date: $selectedDate, route: $route, agreementType: $agreementType, staffId: $staffId");
     serviceAgreementsBySalesMan.clear();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String regionId = prefs.getString('regionId') ?? '';
+
     serviceAgreementsCount = 0;
-    DateTime startOfDay = DateTime(
-        selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
-    DateTime endOfDay = DateTime(
-        selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59);
+    DateTime startOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
+    DateTime endOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59);
 
     Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
     Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
 
     QuerySnapshot billQuerySnapshot;
-    billQuerySnapshot = await db
+
+    // Query builder - base query
+    Query query = db
         .collection("SERVICE_AGREEMENTS")
         .where("ADDED_ADMIN_TYPE", whereIn: ["SALES EXECUTIVE", "SALESMAN"])
         .where("AGREEMENT_TYPE", isEqualTo: agreementType)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startTimestamp)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endTimestamp)
         .where('ROUTE_NUMBER', isEqualTo: route)
-        .where('REGION_ID', isEqualTo: regionId)
-        .orderBy('ADDED_DATE', descending: true)
+        .where('REGION_ID', isEqualTo: regionId);
+
+
+    if (staffId != null && staffId.isNotEmpty) {
+      query = query.where('ADDED_BY_ID', isEqualTo: staffId);
+    }
+
+    billQuerySnapshot = await query
+        .orderBy('ADDED_BY_DATE', descending: true)
         .get();
 
     if (billQuerySnapshot.docs.isNotEmpty) {
@@ -1751,6 +1760,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         ));
       }
       serviceAgreementsCount = serviceAgreementsBySalesMan.length;
+      print("Service Agreements Count: $serviceAgreementsCount");
       notifyListeners();
     } else {
       serviceAgreementsBySalesMan.clear();
