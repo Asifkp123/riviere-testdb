@@ -71,6 +71,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
 
       try {
         var customers = await carePro.fetchCustomerDetailsNewStructure(searchText, context);
+        print("ddddddddddddddddddd ${carePro.recentSearches.length}");
         print(customers);
         // print("Customers fetched: $customers");
         if (customers != null && customers.isNotEmpty) {

@@ -4626,7 +4626,126 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     notifyListeners();
   }
   List<ChartData> buildingOverViewFromRoute = [];
-  fetchTodayOverView(String regionId,String route,DateTime startDate, DateTime endDate) async {
+//   fetchTodayOverView(String regionId,String route,DateTime startDate, DateTime endDate) async {
+//     buildingOverViewFromRoute = [];
+//     totalCancelledBottles=0;
+//     totalBuildings = 0;
+//     totalCancelledBuildings = 0;
+//     totalPendingBuilding = 0;
+//     totalDeliveredBuilding = 0;
+//
+//     String today = DateFormat('EEEE').format(DateTime.now());
+//     final results = await Future.wait([
+//       db.collection('CUSTOMERS')
+//           .where("REGION_ID", isEqualTo: regionId)
+//           .where("ROUTE_NUMBER", isEqualTo: route)
+//           .where("DELIVERY_DAY", isEqualTo: today)
+//           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+//           .get(),
+//       db.collection("BILLS")
+//           .where("REGION_ID", isEqualTo: regionId)
+//           .where("ROUTE_NUMBER", isEqualTo: route)
+//           .where("STATUS", isEqualTo: "COMPLETED")
+//           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+//           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+//           .get(),
+//
+//       db.collection("BILLS")
+//           .where("REGION_ID", isEqualTo: regionId)
+//           .where("ROUTE_NUMBER", isEqualTo: route)
+//           .where("STATUS", isEqualTo: "CANCELLED")
+//           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+//           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+//
+//           .get(),
+//
+//     ]);
+//
+//     final customersQuery = results[0];
+//     final completedBillsQuery = results[1];
+//     final cancelledBillsQuery = results[2];
+//
+//     final Set<String> uniqueBuildings = {};
+//
+//
+//     for (final doc in customersQuery.docs) {
+//       final bid = doc.data()['BUILDING_ID'] as String?;
+//       if (bid != null && bid.isNotEmpty) {
+//         // Only count each building ID once
+//         if (!uniqueBuildings.contains(bid)) {
+//           uniqueBuildings.add(bid);
+//           totalBuildings++;
+//         }
+//       }
+//     }
+//
+//     final Set<String> uniqueCompletedBuildings = {};
+//
+//
+//     for (final doc in completedBillsQuery.docs) {
+//       final bid = doc.data()['BUILDING_ID'] as String?;
+//       if (bid != null && bid.isNotEmpty) {
+//         if (!uniqueCompletedBuildings.contains(bid)) {
+//           uniqueCompletedBuildings.add(bid);
+//           totalDeliveredBuilding++;
+//         }
+//       }
+//     }
+//     final Set<String> uniqueCancelledBuildings = {};
+//
+//
+//     for (final doc in cancelledBillsQuery.docs) {
+//       final bid = doc.data()['BUILDING_ID'] as String?;
+//       if (bid != null && bid.isNotEmpty) {
+//         if (!uniqueCancelledBuildings.contains(bid)) {
+//           uniqueCancelledBuildings.add(bid);
+//           totalCancelledBuildings++;
+//         }
+//       }
+//     }
+//
+//     totalPendingBuilding=totalBuildings-totalDeliveredBuilding;
+//     buildingOverViewFromRoute =[
+//       ChartData(
+//         delivered: totalDeliveredBuilding, pending: totalPendingBuilding, cancelled: totalCancelledBuildings,
+//       ),
+//     ];
+// print(totalCustomersCount);
+// print(totalBottlesCount.toInt());
+// print(totalPhoneOrders);
+// print(totalPetBottles);
+// print("totalPetBottles");
+//     totalProgressItems=[
+//       totalCustomersCount,
+//       totalBottlesCount.toInt(),
+//       totalPhoneOrders,
+//       totalPetBottles
+//     ];
+//
+//     cancelledProgressItems=[
+//       cancelledCustomersCount,
+//       totalCancelledBottlesCount.toInt(),
+//       cancelledPhoneOrders,
+//       0
+//     ];
+//     deliveredProgressItems=[
+//       completedCustomersCount,
+//       totalCompletedBottlesCount.toInt(),
+//       completedPhoneOrders,0
+//     ];
+//     pendingProgressItems=[
+//       totalCustomersCount-(completedCustomersCount+cancelledCustomersCount),
+//       (totalBottlesCount-(totalCompletedBottlesCount+totalCancelledBottlesCount)).toInt(),
+//       totalPhoneOrders-(completedPhoneOrders+cancelledPhoneOrders),0
+//
+//     ];
+//     print(pendingProgressItems.length);
+//     print(cancelledProgressItems.length);
+//     print(deliveredProgressItems.length);
+//     print("qwertyui");
+//     notifyListeners();
+//   }
+  fetchTodayOverView(String regionId, String route, DateTime startDate, DateTime endDate, {String? form, String? userId}) async {
     buildingOverViewFromRoute = [];
     totalCancelledBottles=0;
     totalBuildings = 0;
@@ -4635,30 +4754,43 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     totalDeliveredBuilding = 0;
 
     String today = DateFormat('EEEE').format(DateTime.now());
+
+    Query customersOverviewQuery = db.collection('CUSTOMERS')
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ROUTE_NUMBER", isEqualTo: route)
+        .where("DELIVERY_DAY", isEqualTo: today)
+        .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE");
+
+    if (form == "salesMen" && userId != null) {
+      customersOverviewQuery = customersOverviewQuery.where("ADDED_BY_ID", isEqualTo: userId);
+    }
+
+    Query billsCompletedOverviewQuery = db.collection("BILLS")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ROUTE_NUMBER", isEqualTo: route)
+        .where("STATUS", isEqualTo: "COMPLETED")
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate);
+
+    if (form == "salesMen" && userId != null) {
+      billsCompletedOverviewQuery = billsCompletedOverviewQuery.where("ADDED_BY_ID", isEqualTo: userId);
+    }
+
+    Query billsCancelledOverviewQuery = db.collection("BILLS")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ROUTE_NUMBER", isEqualTo: route)
+        .where("STATUS", isEqualTo: "CANCELLED")
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate);
+
+    if (form == "salesMen" && userId != null) {
+      billsCancelledOverviewQuery = billsCancelledOverviewQuery.where("ADDED_BY_ID", isEqualTo: userId);
+    }
+
     final results = await Future.wait([
-      db.collection('CUSTOMERS')
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", isEqualTo: route)
-          .where("DELIVERY_DAY", isEqualTo: today)
-          .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-          .get(),
-      db.collection("BILLS")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", isEqualTo: route)
-          .where("STATUS", isEqualTo: "COMPLETED")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-          .get(),
-
-      db.collection("BILLS")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", isEqualTo: route)
-          .where("STATUS", isEqualTo: "CANCELLED")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-
-          .get(),
-
+      customersOverviewQuery.get(),
+      billsCompletedOverviewQuery.get(),
+      billsCancelledOverviewQuery.get(),
     ]);
 
     final customersQuery = results[0];
@@ -4667,11 +4799,10 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
     final Set<String> uniqueBuildings = {};
 
-
     for (final doc in customersQuery.docs) {
-      final bid = doc.data()['BUILDING_ID'] as String?;
+      final data = doc.data() as Map<String, dynamic>?;
+      final bid = data?['BUILDING_ID'] as String?;
       if (bid != null && bid.isNotEmpty) {
-        // Only count each building ID once
         if (!uniqueBuildings.contains(bid)) {
           uniqueBuildings.add(bid);
           totalBuildings++;
@@ -4679,12 +4810,11 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       }
     }
 
-// Track unique completed building IDs
     final Set<String> uniqueCompletedBuildings = {};
 
-
     for (final doc in completedBillsQuery.docs) {
-      final bid = doc.data()['BUILDING_ID'] as String?;
+      final data = doc.data() as Map<String, dynamic>?;
+      final bid = data?['BUILDING_ID'] as String?;
       if (bid != null && bid.isNotEmpty) {
         if (!uniqueCompletedBuildings.contains(bid)) {
           uniqueCompletedBuildings.add(bid);
@@ -4692,11 +4822,12 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
         }
       }
     }
+
     final Set<String> uniqueCancelledBuildings = {};
 
-
     for (final doc in cancelledBillsQuery.docs) {
-      final bid = doc.data()['BUILDING_ID'] as String?;
+      final data = doc.data() as Map<String, dynamic>?;
+      final bid = data?['BUILDING_ID'] as String?;
       if (bid != null && bid.isNotEmpty) {
         if (!uniqueCancelledBuildings.contains(bid)) {
           uniqueCancelledBuildings.add(bid);
@@ -4708,14 +4839,18 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     totalPendingBuilding=totalBuildings-totalDeliveredBuilding;
     buildingOverViewFromRoute =[
       ChartData(
-        delivered: totalDeliveredBuilding, pending: totalPendingBuilding, cancelled: totalCancelledBuildings,
+        delivered: totalDeliveredBuilding,
+        pending: totalPendingBuilding,
+        cancelled: totalCancelledBuildings,
       ),
     ];
-print(totalCustomersCount);
-print(totalBottlesCount.toInt());
-print(totalPhoneOrders);
-print(totalPetBottles);
-print("totalPetBottles");
+
+    print(totalCustomersCount);
+    print(totalBottlesCount.toInt());
+    print(totalPhoneOrders);
+    print(totalPetBottles);
+    print("totalPetBottles");
+
     totalProgressItems=[
       totalCustomersCount,
       totalBottlesCount.toInt(),
@@ -4729,38 +4864,74 @@ print("totalPetBottles");
       cancelledPhoneOrders,
       0
     ];
+
     deliveredProgressItems=[
       completedCustomersCount,
       totalCompletedBottlesCount.toInt(),
-      completedPhoneOrders,0
+      completedPhoneOrders,
+      0
     ];
+
     pendingProgressItems=[
       totalCustomersCount-(completedCustomersCount+cancelledCustomersCount),
       (totalBottlesCount-(totalCompletedBottlesCount+totalCancelledBottlesCount)).toInt(),
-      totalPhoneOrders-(completedPhoneOrders+cancelledPhoneOrders),0
-
+      totalPhoneOrders-(completedPhoneOrders+cancelledPhoneOrders),
+      0
     ];
+
     print(pendingProgressItems.length);
     print(cancelledProgressItems.length);
     print(deliveredProgressItems.length);
     print("qwertyui");
     notifyListeners();
   }
-
   int totalPetBottles = 0;
-  fetchPetBottlesOverview(String regionId,String route) async {
+  // fetchPetBottlesOverview(String regionId,String route) async {
+  //   totalPetBottles = 0;
+  //   final String today = DateFormat('EEEE').format(DateTime.now());
+  //   final querySnap = await db
+  //       .collection('CUSTOMERS')
+  //       .where("REGION_ID", isEqualTo: regionId)
+  //       .where('ROUTE_NUMBER', isEqualTo: route)
+  //       .where('DELIVERY_DAY', isEqualTo: today)
+  //       .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+  //       .get();
+  //   if (querySnap.docs.isEmpty) return 0;
+  //   for (final doc in querySnap.docs) {
+  //     final productsRaw = doc.data()['PRODUCTS'];
+  //     if (productsRaw is! Map) continue;
+  //     final products = Map<String, dynamic>.from(productsRaw);
+  //     totalPetBottles += products.values
+  //         .where((p) =>
+  //     (p['CATEGORY'] as String).trim() == 'Pet Bottles' &&
+  //         (p['PLAN'] as String).trim() == 'Weekly')
+  //         .map((p) => p['QUANTITY'] as num? ?? 0)
+  //         .fold<int>(0, (total, q) => total + q.toInt());
+  //   }
+  //
+  //   notifyListeners();
+  // }
+  fetchPetBottlesOverview(String regionId,String route, {String? form, String? userId}) async {
     totalPetBottles = 0;
     final String today = DateFormat('EEEE').format(DateTime.now());
-    final querySnap = await db
-        .collection('CUSTOMERS')
+
+    Query petBottlesQuery = db.collection('CUSTOMERS')
         .where("REGION_ID", isEqualTo: regionId)
         .where('ROUTE_NUMBER', isEqualTo: route)
         .where('DELIVERY_DAY', isEqualTo: today)
-        .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
-        .get();
+        .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE');
+
+    if (form == "salesMen" && userId != null) {
+      petBottlesQuery = petBottlesQuery.where("ADDED_BY_ID", isEqualTo: userId);
+    }
+
+    final querySnap = await petBottlesQuery.get();
+
     if (querySnap.docs.isEmpty) return 0;
+
     for (final doc in querySnap.docs) {
-      final productsRaw = doc.data()['PRODUCTS'];
+      final data = doc.data() as Map<String, dynamic>?;
+      final productsRaw = data?['PRODUCTS'];
       if (productsRaw is! Map) continue;
       final products = Map<String, dynamic>.from(productsRaw);
       totalPetBottles += products.values
@@ -4774,11 +4945,173 @@ print("totalPetBottles");
     notifyListeners();
   }
 bool isDeliveryLoading = false;
-  Future<void> fetchTodayDeliveriesCount(String regionId,String rote, DateTime startDate, DateTime endDate) async {
+  // Future<void> fetchTodayDeliveriesCount(String regionId,String rote, DateTime startDate, DateTime endDate) async {
+  //   isDeliveryLoading = true;
+  //   notifyListeners();
+  //   print("DEBUG: Route=$rote, StartDate=$startDate, EndDate=$endDate");
+  //   print("DEBUG: regionId  =$regionId");
+  //
+  //   totalCustomersCount=0;
+  //   completedCustomersCount=0;
+  //   cancelledCustomersCount=0;
+  //   totalBottlesCount=0;
+  //   totalCompletedBottlesCount=0;
+  //   totalCancelledBottlesCount=0;
+  //   totalPhoneOrders=0;
+  //   completedPhoneOrders=0;
+  //   cancelledPhoneOrders=0;
+  //   notifyListeners();
+  //
+  //   String today = DateFormat('EEEE').format(DateTime.now());
+  //
+  //   final results = await Future.wait([
+  //     db.collection('CUSTOMERS')
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where("ROUTE_NUMBER", isEqualTo: rote)
+  //         .where("DELIVERY_DAY", isEqualTo: today)
+  //         .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+  //         .count()
+  //         .get(),
+  //     db.collection('CUSTOMERS')
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where("ROUTE_NUMBER", isEqualTo: rote)
+  //         .where("DELIVERY_DAY", isEqualTo: today)
+  //         .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+  //         .aggregate(sum('DSR_BOTTLES'))
+  //         .get(),
+  //
+  //     // Query 3: Get customers for today
+  //     db.collection('CUSTOMERS')
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where("ROUTE_NUMBER", isEqualTo: rote)
+  //         .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+  //         .where("DELIVERY_DAY", isEqualTo: today)
+  //         .get(),
+  //
+  //     // Query 4: Get bills for date range
+  //     db.collection("BILLS")
+  //         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where("STATUS", isEqualTo: "COMPLETED")
+  //         .where("ROUTE_NUMBER", isEqualTo: rote)
+  //         .get(),
+  //
+  //     // Query 5: Get completed bottles count
+  //     db.collection("BILLS")
+  //         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+  //         .where("STATUS", isEqualTo: "COMPLETED")
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where("ROUTE_NUMBER", isEqualTo: rote)
+  //         .aggregate(sum('DSR_BOTTLES'))
+  //         .get(),
+  //
+  //     db.collection("BILLS")
+  //         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+  //         .where("STATUS", isEqualTo: "CANCELLED")
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where("ROUTE_NUMBER", isEqualTo: rote)
+  //         .get(),
+  //
+  //     // Query 7: Get cancelled bottles count
+  //     db.collection("BILLS")
+  //         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+  //         .where("STATUS", isEqualTo: "CANCELLED")
+  //         .where("ROUTE_NUMBER", isEqualTo: rote)
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .aggregate(sum('DSR_BOTTLES'))
+  //         .get(),
+  //     db.collection("PHONE_ORDERS")
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .where("ROUTE_NUMBER", isEqualTo: rote)
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .count()
+  //         .get(),
+  //     db.collection("PHONE_ORDERS")
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .where("ROUTE_NUMBER", isEqualTo: rote)
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where("PHONE_ORDER_STATUS", isEqualTo: "COMPLETED")
+  //         .count()
+  //         .get(),
+  //     db.collection("PHONE_ORDERS")
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .where("ROUTE_NUMBER", isEqualTo: rote)
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where("PHONE_ORDER_STATUS", isEqualTo: "CANCELLED")
+  //         .count()
+  //         .get(),
+  //
+  //   ]);
+  //
+  //   // Extract results with proper casting
+  //   final customersCount = results[0] as AggregateQuerySnapshot;
+  //   final totalBottleQuery = results[1] as AggregateQuerySnapshot;
+  //   final querySnapshot = results[2] as QuerySnapshot;
+  //   final billQuerySnapshot = results[3] as QuerySnapshot;
+  //   final billCompletedBottleQuery = results[4] as AggregateQuerySnapshot;
+  //   final cancelBillQuerySnapshot = results[5] as QuerySnapshot;
+  //   final cancelBillCancelledBottleQuery = results[6] as AggregateQuerySnapshot;
+  //   final totalPhoneOrderCount = results[7] as AggregateQuerySnapshot;
+  //   final completedPhoneOrderCount = results[8] as AggregateQuerySnapshot;
+  //   final cancelledPhoneOrderCount = results[9] as AggregateQuerySnapshot;
+  //   totalPhoneOrders=totalPhoneOrderCount.count??0;
+  //   completedPhoneOrders=completedPhoneOrderCount.count??0;
+  //   cancelledPhoneOrders=cancelledPhoneOrderCount.count??0;
+  //   // Process results
+  //   totalCustomersCount = customersCount.count ?? 0;
+  //   totalBottlesCount = totalBottleQuery.getSum('DSR_BOTTLES') ?? 0;
+  //
+  //   List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
+  //     Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //     data['id'] = doc.id;
+  //     return data;
+  //   }).toList();
+  //
+  //   List<String> billCustomerIds = billQuerySnapshot.docs.map((doc) {
+  //     Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //     return (data["CUSTOMER_ID"] ?? "").toString();
+  //   }).where((id) => id.isNotEmpty).toList();
+  //
+  //   List<Map<String, dynamic>> filteredCustomers = rawData
+  //       .where((customerData) => billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
+  //       .toList();
+  //   /// cancelled
+  //   List<Map<String, dynamic>> cancelRawData = querySnapshot.docs.map((doc) {
+  //     Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //     data['id'] = doc.id;
+  //     return data;
+  //   }).toList();
+  //   List<String> cancelBillCustomerIds = cancelBillQuerySnapshot.docs.map((doc) {
+  //     Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //     return (data["CUSTOMER_ID"] ?? "").toString();
+  //   }).where((id) => id.isNotEmpty).toList();
+  //   List<Map<String, dynamic>> cancelFilteredCustomers = cancelRawData
+  //       .where((customerData) => cancelBillCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
+  //       .toList();
+  //   completedCustomersCount = filteredCustomers.length;
+  //   totalCompletedBottlesCount = billCompletedBottleQuery.getSum('DSR_BOTTLES') ?? 0;
+  //   cancelledCustomersCount = cancelFilteredCustomers.length;
+  //   totalCancelledBottlesCount = cancelBillCancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0;
+  //   updatePercentage();
+  //   await fetchTodayOverView(regionId,rote, startDate, endDate);
+  //
+  //   await fetchPetBottlesOverview(regionId,rote);
+  //   isDeliveryLoading = true;
+  //   notifyListeners();
+  // }
+  Future<void> fetchTodayDeliveriesCount(String regionId, String rote, DateTime startDate, DateTime endDate, {String? form, String? userId}) async {
     isDeliveryLoading = true;
     notifyListeners();
     print("DEBUG: Route=$rote, StartDate=$startDate, EndDate=$endDate");
     print("DEBUG: regionId  =$regionId");
+    print("DEBUG: form=$form, userId=$userId");
 
     totalCustomersCount=0;
     completedCustomersCount=0;
@@ -4793,93 +5126,125 @@ bool isDeliveryLoading = false;
 
     String today = DateFormat('EEEE').format(DateTime.now());
 
+    Query customersQuery = db.collection('CUSTOMERS')
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ROUTE_NUMBER", isEqualTo: rote)
+        .where("DELIVERY_DAY", isEqualTo: today)
+        .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE");
+
+    if (form == "salesMen" && userId != null) {
+      customersQuery = customersQuery.where("ADDED_BY_ID", isEqualTo: userId);
+    }
+
+    Query customersQueryForBottles = db.collection('CUSTOMERS')
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ROUTE_NUMBER", isEqualTo: rote)
+        .where("DELIVERY_DAY", isEqualTo: today)
+        .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE");
+
+    if (form == "salesMen" && userId != null) {
+      customersQueryForBottles = customersQueryForBottles.where("ADDED_BY_ID", isEqualTo: userId);
+    }
+
+    Query customersQueryForGet = db.collection('CUSTOMERS')
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ROUTE_NUMBER", isEqualTo:  rote)
+        .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+        .where("DELIVERY_DAY", isEqualTo: today);
+
+    if (form == "salesMen" && userId != null) {
+      customersQueryForGet = customersQueryForGet.where("ADDED_BY_ID", isEqualTo: userId);
+    }
+
+    Query billsCompletedQuery = db.collection("BILLS")
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("STATUS", isEqualTo: "COMPLETED")
+        .where("ROUTE_NUMBER", isEqualTo: rote);
+
+    if (form == "salesMen" && userId != null) {
+      billsCompletedQuery = billsCompletedQuery.where("ADDED_BY_ID", isEqualTo: userId);
+    }
+
+    Query billsCompletedBottlesQuery = db.collection("BILLS")
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where("STATUS", isEqualTo: "COMPLETED")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ROUTE_NUMBER", isEqualTo: rote);
+
+    if (form == "salesMen" && userId != null) {
+      billsCompletedBottlesQuery = billsCompletedBottlesQuery.where("ADDED_BY_ID", isEqualTo: userId);
+    }
+
+    Query billsCancelledQuery = db.collection("BILLS")
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where("STATUS", isEqualTo: "CANCELLED")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ROUTE_NUMBER", isEqualTo: rote);
+
+    if (form == "salesMen" && userId != null) {
+      billsCancelledQuery = billsCancelledQuery.where("ADDED_BY_ID", isEqualTo: userId);
+    }
+
+    Query billsCancelledBottlesQuery = db.collection("BILLS")
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where("STATUS", isEqualTo: "CANCELLED")
+        .where("ROUTE_NUMBER", isEqualTo: rote)
+        .where("REGION_ID", isEqualTo: regionId);
+
+    if (form == "salesMen" && userId != null) {
+      billsCancelledBottlesQuery = billsCancelledBottlesQuery.where("ADDED_BY_ID", isEqualTo: userId);
+    }
+
+    Query phoneOrdersTotalQuery = db.collection("PHONE_ORDERS")
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .where("ROUTE_NUMBER", isEqualTo: rote)
+        .where("REGION_ID", isEqualTo: regionId);
+
+    if (form == "salesMen" && userId != null) {
+      phoneOrdersTotalQuery = phoneOrdersTotalQuery.where("ADDED_BY_ID", isEqualTo: userId);
+    }
+
+    Query phoneOrdersCompletedQuery = db.collection("PHONE_ORDERS")
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .where("ROUTE_NUMBER", isEqualTo: rote)
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("PHONE_ORDER_STATUS", isEqualTo: "COMPLETED");
+
+    if (form == "salesMen" && userId != null) {
+      phoneOrdersCompletedQuery = phoneOrdersCompletedQuery.where("ADDED_BY_ID", isEqualTo: userId);
+    }
+
+    Query phoneOrdersCancelledQuery = db.collection("PHONE_ORDERS")
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .where("ROUTE_NUMBER", isEqualTo: rote)
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("PHONE_ORDER_STATUS", isEqualTo: "CANCELLED");
+
+    if (form == "salesMen" && userId != null) {
+      phoneOrdersCancelledQuery = phoneOrdersCancelledQuery.where("ADDED_BY_ID", isEqualTo: userId);
+    }
+
     final results = await Future.wait([
-      db.collection('CUSTOMERS')
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", isEqualTo: rote)
-          .where("DELIVERY_DAY", isEqualTo: today)
-          .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-          .count()
-          .get(),
-      db.collection('CUSTOMERS')
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", isEqualTo: rote)
-          .where("DELIVERY_DAY", isEqualTo: today)
-          .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-          .aggregate(sum('DSR_BOTTLES'))
-          .get(),
-
-      // Query 3: Get customers for today
-      db.collection('CUSTOMERS')
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", isEqualTo: rote)
-          .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-          .where("DELIVERY_DAY", isEqualTo: today)
-          .get(),
-
-      // Query 4: Get bills for date range
-      db.collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("STATUS", isEqualTo: "COMPLETED")
-          .where("ROUTE_NUMBER", isEqualTo: rote)
-          .get(),
-
-      // Query 5: Get completed bottles count
-      db.collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-          .where("STATUS", isEqualTo: "COMPLETED")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", isEqualTo: rote)
-          .aggregate(sum('DSR_BOTTLES'))
-          .get(),
-
-      db.collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-          .where("STATUS", isEqualTo: "CANCELLED")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", isEqualTo: rote)
-          .get(),
-
-      // Query 7: Get cancelled bottles count
-      db.collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-          .where("STATUS", isEqualTo: "CANCELLED")
-          .where("ROUTE_NUMBER", isEqualTo: rote)
-          .where("REGION_ID", isEqualTo: regionId)
-          .aggregate(sum('DSR_BOTTLES'))
-          .get(),
-      db.collection("PHONE_ORDERS")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .where("ROUTE_NUMBER", isEqualTo: rote)
-          .where("REGION_ID", isEqualTo: regionId)
-          .count()
-          .get(),
-      db.collection("PHONE_ORDERS")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .where("ROUTE_NUMBER", isEqualTo: rote)
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("PHONE_ORDER_STATUS", isEqualTo: "COMPLETED")
-          .count()
-          .get(),
-      db.collection("PHONE_ORDERS")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .where("ROUTE_NUMBER", isEqualTo: rote)
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("PHONE_ORDER_STATUS", isEqualTo: "CANCELLED")
-          .count()
-          .get(),
-
+      customersQuery.count().get(),
+      customersQueryForBottles.aggregate(sum('DSR_BOTTLES')).get(),
+      customersQueryForGet.get(),
+      billsCompletedQuery.get(),
+      billsCompletedBottlesQuery.aggregate(sum('DSR_BOTTLES')).get(),
+      billsCancelledQuery.get(),
+      billsCancelledBottlesQuery.aggregate(sum('DSR_BOTTLES')).get(),
+      phoneOrdersTotalQuery.count().get(),
+      phoneOrdersCompletedQuery.count().get(),
+      phoneOrdersCancelledQuery.count().get(),
     ]);
 
-    // Extract results with proper casting
     final customersCount = results[0] as AggregateQuerySnapshot;
     final totalBottleQuery = results[1] as AggregateQuerySnapshot;
     final querySnapshot = results[2] as QuerySnapshot;
@@ -4890,10 +5255,10 @@ bool isDeliveryLoading = false;
     final totalPhoneOrderCount = results[7] as AggregateQuerySnapshot;
     final completedPhoneOrderCount = results[8] as AggregateQuerySnapshot;
     final cancelledPhoneOrderCount = results[9] as AggregateQuerySnapshot;
+
     totalPhoneOrders=totalPhoneOrderCount.count??0;
     completedPhoneOrders=completedPhoneOrderCount.count??0;
     cancelledPhoneOrders=cancelledPhoneOrderCount.count??0;
-    // Process results
     totalCustomersCount = customersCount.count ?? 0;
     totalBottlesCount = totalBottleQuery.getSum('DSR_BOTTLES') ?? 0;
 
@@ -4911,31 +5276,35 @@ bool isDeliveryLoading = false;
     List<Map<String, dynamic>> filteredCustomers = rawData
         .where((customerData) => billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
         .toList();
+
     /// cancelled
     List<Map<String, dynamic>> cancelRawData = querySnapshot.docs.map((doc) {
       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
       data['id'] = doc.id;
       return data;
     }).toList();
+
     List<String> cancelBillCustomerIds = cancelBillQuerySnapshot.docs.map((doc) {
       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
       return (data["CUSTOMER_ID"] ?? "").toString();
     }).where((id) => id.isNotEmpty).toList();
+
     List<Map<String, dynamic>> cancelFilteredCustomers = cancelRawData
         .where((customerData) => cancelBillCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
         .toList();
+
     completedCustomersCount = filteredCustomers.length;
     totalCompletedBottlesCount = billCompletedBottleQuery.getSum('DSR_BOTTLES') ?? 0;
     cancelledCustomersCount = cancelFilteredCustomers.length;
     totalCancelledBottlesCount = cancelBillCancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0;
-    updatePercentage();
-    await fetchTodayOverView(regionId,rote, startDate, endDate);
 
-    await fetchPetBottlesOverview(regionId,rote);
-    isDeliveryLoading = true;
+    updatePercentage();
+    await fetchTodayOverView(regionId,rote, startDate, endDate, form: form, userId: userId);
+    await fetchPetBottlesOverview(regionId,rote, form: form, userId: userId);
+
+    isDeliveryLoading = false;
     notifyListeners();
   }
-
 
 ///////////////
 

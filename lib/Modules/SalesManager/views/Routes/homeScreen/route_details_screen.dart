@@ -668,7 +668,7 @@ class RouteDetailsScreen extends StatelessWidget {
                   DateTime date=DateTime.now();
                   final first = DateTime(date.year, date.month, date.day);
                   final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                  await managerProvider.fetchTodayDeliveriesCount(regionId,routeNumber, first, last);
+                  await managerProvider.fetchTodayDeliveriesCount(regionId,routeNumber, first, last,form: "salesMen",userId: executive.staffId);
                   print("222222222222222");
 
 
