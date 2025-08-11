@@ -268,7 +268,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                     enabled: !provider.isSameAsMobile, // Disable when checkbox is checked
                     inputFormatters: [
                       FilteringTextInputFormatter.digitsOnly,
-                  
+
                     ],
                     validator: (value) {
                       if (value == null || value.isEmpty) {
