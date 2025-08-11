@@ -446,7 +446,7 @@ class RouteDetailsScreen extends StatelessWidget {
 
                     print("Data count: ${managerProviderServive.serviceAgreementsBySalesMan.length}");
                     callNext(ServiceAgreementScreenForSalesManager(route:routeNumber,
-                      userId: addedById,userName: addedByName,userPhone: addedByPhone,staffId: '',), context);
+                      userId: addedById,userName: addedByName,userPhone: addedByPhone,staffId: '',from: "route",), context);
                   },
                   child: Container(
                     width: double.infinity,
@@ -687,7 +687,7 @@ class RouteDetailsScreen extends StatelessWidget {
                     addedByPhone: addedByPhone,
                     addedByName: addedByName,
                     addedById: addedById,addedRegion: addedRegion,
-                    routeId: routeId, staffRegionId: executive.staffRegionId,staffSection: executive.section,
+                    routeId: routeId, staffRegionId: executive.staffRegionId,staffSection: executive.section,from: "route",
                   ), context);
                 },
 

@@ -58,6 +58,7 @@ class SalesmanDetailsWithThreeTab extends StatefulWidget {
   final String staffLongitude;
   final String staffSection;
    String? routeId;
+   String? from;
    SalesmanDetailsWithThreeTab({super.key,
      required this.staffName,
      required this.staffEMPID,
@@ -75,7 +76,8 @@ class SalesmanDetailsWithThreeTab extends StatefulWidget {
      required this.staffSection,
      required this.addedRegion,
      required this.staffRegionId,
-     this.routeId
+     this.routeId,
+     this.from
    });
 
   @override
@@ -889,13 +891,26 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                 InkWell(
                   onTap: () async{
                     final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-                    await managerProviderServive.fetchServiceAgreementsForSalesMan(
+                    if(widget.from == "salesMen"){
+                      await managerProviderServive.fetchServiceAgreementsForSalesMan(
                         DateTime.now(),
-                      widget.staffRoutes,
+                          widget.staffRoutes,
                         agreementType: "NEW",
-                    );
-                    callNext(ServiceAgreementScreenForSalesManager(route:"routeNumber",
-                      userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,staffId: widget.staffId,), context);
+                        staffId: widget.staffId,
+                      );
+                      callNext(ServiceAgreementScreenForSalesManager(route:widget.staffRoutes,
+                        userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,staffId: widget.staffId,from: "salesMen",), context);
+                    }else if(widget.from == "route"){
+                      await managerProviderServive.fetchServiceAgreementsForSalesMan(
+                        DateTime.now(),
+                        widget.staffRoutes,
+                        agreementType: "NEW",
+                        // staffId: widget.staffId,
+                      );
+                      callNext(ServiceAgreementScreenForSalesManager(route:widget.staffRoutes,
+                        userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,from: "route", staffId: '',), context);
+                    }
+
                   },
                   child: Container(
                     width: double.infinity,

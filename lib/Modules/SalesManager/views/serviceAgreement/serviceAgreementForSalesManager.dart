@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 
@@ -22,48 +23,76 @@ import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 
   class ServiceAgreementScreenForSalesManager extends StatelessWidget {
     String userName,route,userId,userPhone,staffId;
-    ServiceAgreementScreenForSalesManager({super.key,required this.userName,required this.route,required this.userId,required this.userPhone,required this.staffId});
+    String? from;
+    ServiceAgreementScreenForSalesManager({super.key,required this.userName,required this.route,required this.userId,required this.userPhone,required this.staffId,this.from});
 
     @override
     Widget build(BuildContext context) {
 
 
-    return Scaffold(
-      backgroundColor: whiteF4F4,
-      appBar: const Appbar_Widget(
-        title: 'Service Agreements',
-        fontSize: 16,
-        fontWeight: FontWeight.w600,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(12.0),
-        child: Consumer<SalesManagerHomeScreenProvider>(
-          builder: (context58, categoryProvider,child) {
-            return Column(
-              children: [
-                ServiceScreenTabbar(
-                  onCategorySelected: (category) {
+    return Consumer<SalesManagerHomeScreenProvider>(
+      builder: (context2,managerProviderServive,child) {
+        return Scaffold(
+          backgroundColor: whiteF4F4,
+          appBar:  Appbar_WidgetSalesMen(
+            title: 'Service Agreements',
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            onBackPressed: () {
+              back(context);
+              if(from == "salesMen") {
+                managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), route, agreementType: "NEW",staffId: staffId);
+              } else if(from == "route") {
+                managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), route);
+              }
+            },
+          ),
+          body: WillPopScope(
+            onWillPop: () async {
+              if(from == "salesMen") {
+                managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), route, agreementType: "NEW",staffId: staffId);
+              } else if(from == "route") {
+                managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), route);
+              }
+              return true;
+            },
+            child: Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: Consumer<SalesManagerHomeScreenProvider>(
+                builder: (context58, categoryProvider,child) {
+                  return Column(
+                    children: [
+                      ServiceScreenTabbar(
+                        onCategorySelected: (category) {
 
-                    DateTime day = categoryProvider.selectedDate;
-                    categoryProvider.setSelectedCategory(category);
-                    categoryProvider.updateSelectDateExtra(day,route);
-                    categoryProvider.fetchServiceAgreementsForSalesMan(day, route, agreementType: category.toUpperCase());
-                  },
-                  ServiceNew: categoryProvider.serviceAgreementsBySalesMan.length,
-                  SerivceExtra: categoryProvider.serviceAgreementsBySalesMan.length,
-                  ServiceReturn: categoryProvider.serviceAgreementsBySalesMan.length,
-                  ServiceLost: categoryProvider.serviceAgreementsBySalesMan.length,
-                  ServiceCancel: categoryProvider.serviceAgreementsBySalesMan.length,
-                ),
-                sizedBoxHT10,
-                Expanded(
-                  child: ServiceAgreementForSalesManager(userId: userId, userName: userName, userPhone: userPhone,route: route,),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
+                          DateTime day = categoryProvider.selectedDate;
+                          categoryProvider.setSelectedCategory(category);
+                          categoryProvider.updateSelectDateExtra(day,route);
+                          if(from == "salesMen") {
+                            categoryProvider.fetchServiceAgreementsForSalesMan(DateTime.now(), route, agreementType: category.toUpperCase(),staffId: staffId);
+                          } else if(from == "route") {
+                            categoryProvider.fetchServiceAgreementsForSalesMan(day, route, agreementType: category.toUpperCase());
+                          }
+                          // categoryProvider.fetchServiceAgreementsForSalesMan(day, route, agreementType: category.toUpperCase());
+                        },
+                        ServiceNew: categoryProvider.serviceAgreementsBySalesMan.length,
+                        SerivceExtra: categoryProvider.serviceAgreementsBySalesMan.length,
+                        ServiceReturn: categoryProvider.serviceAgreementsBySalesMan.length,
+                        ServiceLost: categoryProvider.serviceAgreementsBySalesMan.length,
+                        ServiceCancel: categoryProvider.serviceAgreementsBySalesMan.length,
+                      ),
+                      sizedBoxHT10,
+                      Expanded(
+                        child: ServiceAgreementForSalesManager(userId: userId, userName: userName, userPhone: userPhone,route: route,),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+      }
     );
   }
 
@@ -87,6 +116,7 @@ class ServiceAgreementForSalesManager extends StatelessWidget {
               builder: (context23,salesManPro,serviceProvider,child) {
                 return InkWell(
                   onTap: () {
+
                     salesManPro.selectDateDialogue(
                       context: context,
                       lastDate: DateTime.now(),
