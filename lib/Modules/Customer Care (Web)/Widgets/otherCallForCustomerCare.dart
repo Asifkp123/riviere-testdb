@@ -258,6 +258,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
 
                             if (result.success) {
                               value19.clearCallOtherFormData();
+                              value19.clearCustomerMessage();
                             }
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(

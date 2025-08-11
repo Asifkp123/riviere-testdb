@@ -656,6 +656,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           activityLogsPro.selectedCustomerID);
 
       clearPhoneOrder();
+      clearCustomerMessage();
       notifyListeners();
       back(context);
 
@@ -3554,6 +3555,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       debugPrint("Added customer with ID: $id");
       showGreenSnackbar(context, "Successfully added customer.");
       _resetFormValues();
+      clearCustomerMessage();
       back(context);
       notifyListeners();
     } catch (e) {
@@ -4691,7 +4693,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         customerName: data['CUSTOMER_NAME'] ?? '-',
         bachelorStatus: data['BACHELOR'] ?? '-',
         customerPhone: data['CUSTOMER_PHONE_NUMBERS'] ?? [],
-        customerWhatsapp: data['WHATSAPP_NUMBER'] ?? "",
+        customerWhatsapp: data['WHATSAPP_NUMBER']?.toString() ?? "",
         customerEmail: data['EMAIL'] ?? '-',
         customerLatitude: data['LATITUDE'] ?? 0,
         customerLongitude: data['LONGITUDE'] ?? 0,
@@ -4709,8 +4711,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         // Convert to String
         customerRoomNo: data['ROOM_NUMBER']?.toString() ?? '-',
         customerCurrentSupplier: data['CURRENT_SUPPLIER'] ?? '-',
-        customerCurrentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ??
-            0,
+        customerCurrentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? "0",
         customerRequiredBottleCount: data['REQUIRED_BOTTLES'] ?? 0,
         customerBottlePrice: data['BOTTLE_PRICE'] ?? 0,
         customerTypeOfDispenser: data['NUMBER_OF_DISPENSER']?.toString() ?? '-',
@@ -4718,15 +4719,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         customerFollowupDate:
         (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
         customerId: data['CUSTOMER_ID'],
-        customerStatus: data['CUSTOMER_STATUS'] ?? '-',
-        addedById: data['ADDED_BY_ID'] ?? '-',
-        addedByName: data['ADDED_BY_NAME'] ?? '-',
-        addedByPhone: data['ADDED_BY_PHONE'] ?? '-',
+        customerStatus: data['CUSTOMER_STATUS']?.toString() ?? '-',
+        addedById: data['ADDED_BY_ID']?.toString() ?? '-',
+        addedByName: data['ADDED_BY_NAME']?.toString() ?? '-',
+        addedByPhone: data['ADDED_BY_PHONE']?.toString() ?? '-',
         addedByDate:
         (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
-        addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '-',
+        addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '-',
         addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] ?? 0,
-        customerMainNumber: data['CUSTOMER_PHONE'] ?? "",
+        customerMainNumber: data['CUSTOMER_PHONE']?.toString() ?? "",
       );
 
       print(
@@ -4756,7 +4757,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Add to start of the list (most recent first)
       recentSearches.insert(0, search);
 
-      print(recentSearches.length.toString() + "asdasdasdasaaaaaassd");
+      print(recentSearches.length.toString() + "asdasdasdasaaaaaassdiuokjbuftydyd");
 
       // Remove duplicates by CUSTOMER_ID (optional)
       final seen = <String>{};
@@ -5077,12 +5078,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       if (customerDataForNewStructireHome.isNotEmpty) {
+        print("opopopopopopoopopo");
         setSelectedIndexNewStructure(0);
         pro.selectedCustomerID =
             customerDataForNewStructireHome[0]['CUSTOMER_ID'] ?? '';
         pro.selectedCustomerRegion =
             customerDataForNewStructireHome[0]['REGION'] ?? '';
-        fetchCustomerDetailsForExistingCus(pro.selectedCustomerID);
+        await fetchCustomerDetailsForExistingCus(pro.selectedCustomerID);
       } else {
         pro.selectedCustomerID = '';
         setSelectedIndexNewStructure(-1);
@@ -5438,6 +5440,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   TextEditingController messageController = TextEditingController();
+
+  clearCustomerMessage(){
+    messageController.clear();
+    tempCustomerMessageController.clear();
+    customerMsgController.clear();
+    notifyListeners();
+  }
 
   Future<void> addCustomerMessage(BuildContext context) async {
     print("Add message started");
@@ -9335,6 +9344,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       batch.set(db.collection("CUSTOMER_LOGS").doc(key), ticketData,
           SetOptions(merge: true));
 
+      customerDetailsForExistingCustomer!["CUSTOMER_STATUS"] = "VACATION";
       // Commit the batch
       await batch.commit();
       print("here1111111");
@@ -9351,7 +9361,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       markLoadingFun(false);
       print("here44444444444");
-
+      clearCustomerMessage();
       clearVacationData();
       print("here5555555555");
 
@@ -9423,6 +9433,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       pro.fetchLastThreeActivityLogs(customerId);
       clearVacationData();
+      clearCustomerMessage();
       markLoadingFun(false);
       print("hwew333333");
 
@@ -9849,6 +9860,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .set(ticketData, SetOptions(merge: true));
         pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
       }
+      clearCustomerMessage();
       return TicketResult(success: true, message: 'Ticket raised successfully');
     } catch (e) {
       return TicketResult(
@@ -10236,7 +10248,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Clear fields after submission
       clearServiceRequest();
-
+      clearCustomerMessage();
       notifyListeners();
 
       // finish(context);
@@ -10346,6 +10358,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       await pendingTasksProvider.fetchInitalPendingTasks(
           "SERVICE_REQUEST", context);
 
+      clearCustomerMessage();
       notifyListeners();
       return TicketResult(
           success: true, message: 'Service request updated successfully');
@@ -12207,6 +12220,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
       pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
+      clearCustomerMessage();
       return TicketResult(success: true, message: 'Added successfully');
     } catch (e) {
       return TicketResult(
@@ -12398,6 +12412,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       fetchInitalActivities(callType);
       pendingTaskPro.fetchInitalPendingTasks(callType, context);
       resetAndFetchActivities(callType);
+      clearCustomerMessage();
       return TicketResult(
           success: true, message: 'Shift details updated successfully');
     } catch (e) {
@@ -15484,6 +15499,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       markLoadingFun(false);
+      clearCustomerMessage();
       clearReturnControllers();
       debugPrint('Product return ${docId != null
           ? 'updated'
