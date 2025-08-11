@@ -98,6 +98,7 @@ class MarkVacation_showDialog extends StatelessWidget {
                         TextFormField(
                           controller: value2.messageController,
                           keyboardType: TextInputType.text,
+                          readOnly: true,
                           decoration: InputDecoration(
                             labelStyle: GoogleFonts.poppins(
                               textStyle: TextStyle(

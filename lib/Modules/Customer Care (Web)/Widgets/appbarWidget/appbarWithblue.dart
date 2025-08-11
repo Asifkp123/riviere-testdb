@@ -70,8 +70,9 @@ class appbarWithblue extends StatelessWidget {
                           child: Container(
                             width: width / 5,
                             height: height / 15,
-                            decoration: const BoxDecoration(
-                                color: blue8ED0,
+                            decoration:  BoxDecoration(
+                                // color: blue8ED0,
+                                color: index == 0 ? Color(0xffDBF3FF):clFFFFFF,
                                 borderRadius: BorderRadius.only(
                                     bottomRight: Radius.circular(15),
                                     topLeft: Radius.circular(15)
@@ -189,13 +190,13 @@ class appbarWithblue extends StatelessWidget {
                                                     text: customer.customerPhone,
                                                     fontSize: font12,
                                                     fontweight: wt500,
-                                                    color: whiteFFFF,
+                                                    color: cl000000,
                                                   ),
                                                   Text_Widget(
                                                     text: customer.customerName,
                                                     fontSize: font8,
                                                     fontweight: wt400,
-                                                    color: whiteFFFF,
+                                                    color: cl000000,
                                                     textOverflow: TextOverflow.ellipsis,
                                                   ),
                                                 ],
