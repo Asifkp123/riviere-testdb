@@ -4,7 +4,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTasksProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Models/newProductModel.dart';
@@ -1490,6 +1492,39 @@ notifyListeners();
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
         ThreeitemfilteractivityLogsList[index].deliveryDate= newDate ;
+      finish(context);
+      print("Rescheduled log $logId to $newDate with message $message");
+    } catch (e) {
+      print("Error rescheduling order: $e");
+    }
+    notifyListeners();
+  }
+
+  Future<void> rescheduleOrderForTableRechedule(String logId, String newDate, String message,BuildContext context,int index) async {
+    try {
+      final pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
+
+      print(logId);
+      print("logId");
+      Map<String,dynamic>map={};
+      final prefs = await SharedPreferences.getInstance();
+
+      String agentID = prefs.getString('id') ?? 'Unknown';
+      String agentName = prefs.getString('user_name') ?? 'Unknown';
+      String? agentDesignation = prefs.getString('Designation');
+
+      print(agentDesignation);
+      print("agentDesignation");
+      map["PHONE_ORDER_RESCHEDULED_DATE"] = newDate;
+      map["CUSTOMER_MESSAGE"] = message;
+      map["PHONE_ORDER_STATUS"] = "RESCHEDULED";
+        map["RESCHEDULED_BY"] = agentID;
+        map["RESCHEDULED_BY_NAME"] = agentName;
+        map["RESCHEDULED_BY_DESIGNATION"] = agentDesignation;
+      map["UPDATED_AT"] = FieldValue.serverTimestamp();
+      db.collection('CUSTOMER_LOGS').doc(logId).set(map, SetOptions(merge: true));
+      db.collection('CUSTOMER_CARE_LOGS').doc(logId).set(map, SetOptions(merge: true));
+      pendingTasksProvider.pendingTaskList[index].rescheduledDate= newDate ;
       finish(context);
       print("Rescheduled log $logId to $newDate with message $message");
     } catch (e) {

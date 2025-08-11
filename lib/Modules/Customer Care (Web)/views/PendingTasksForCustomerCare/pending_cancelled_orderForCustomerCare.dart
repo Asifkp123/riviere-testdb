@@ -56,10 +56,7 @@ class _PendingCancelledOrderforcustomercareState extends State<PendingCancelledO
 
     final height = MediaQuery.of(context).size.height;
     double screenWidth = MediaQuery.of(context).size.width;
-    double screenHeight = MediaQuery.of(context).size.height;
-    double baseFontSize = (screenWidth / 1920) * 14;
-    double baseIconSize = (screenWidth / 1920) * 20;
-    double basePadding = (screenWidth / 1920) * 10;
+
 
     return Expanded(
       child: Padding(

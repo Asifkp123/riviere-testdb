@@ -5,6 +5,7 @@ import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:provider/provider.dart';
 
 import '../Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import '../Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import '../Modules/Sales Executive/models/customerDetailsModel.dart';
 import '../Modules/SalesManager/modalClass/serviceAgreementModelForSalesManager.dart';
 import '../Modules/SalesManager/modelsScreen/percentage_Model.dart';
@@ -2884,8 +2885,17 @@ class MainProvider with ChangeNotifier {
   int selectedTabIndex = 0;
 
 
-  setFirstFilter(String category){
+  setFirstFilter(String category, BuildContext context){
+    final pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
     selectedCategoryNotifier.value = category;
+    print(category);
+    print("categorycategory");
+    if(category == "Cancelled & Rescheduled\n Phone Orders"){
+      print("eksdmkamksdklasssaqwasasqwqwsadasdasdas");
+      pendingTasksProvider. phoneOrderStatusSelectionForTable == "Cancelled";
+      pendingTasksProvider.selectedPhoneOrderCancelledScheduledNotifier.value = "Cancelled";
+      pendingTasksProvider.selectedCallTypeNotifier.value = "Cancelled";
+    }
     notifyListeners();
 
   }
@@ -2900,5 +2910,6 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
 
   }
+
 
 }
