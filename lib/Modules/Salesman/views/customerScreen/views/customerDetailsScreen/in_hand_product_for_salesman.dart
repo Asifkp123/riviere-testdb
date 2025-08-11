@@ -6,6 +6,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
@@ -41,7 +42,7 @@ class InHandProductForSalesman extends StatelessWidget {
                  customerPro.inHandProductData.isNotEmpty? Column(
                  children: [
                    if (customerPro.inHandProductData.containsKey('fiveGallonBottle'))
-                     ProductDisplayWidget(
+                     FiveGallonDisplayWidget(
                        productName: "Five Gallon Bottle",
                        imageAsset: "assets/Bottle.png",
                        facilityData: customerPro.inHandProductData['fiveGallonBottle']['facility'],
@@ -83,7 +84,7 @@ class InHandProductForSalesman extends StatelessWidget {
   }
 }
 
-class ProductDisplayWidget extends StatelessWidget {
+class FiveGallonDisplayWidget extends StatelessWidget {
   final String productName;
   final String imageAsset;
   final Map<String, dynamic> facilityData;
@@ -92,7 +93,7 @@ class ProductDisplayWidget extends StatelessWidget {
   final double total;
   final String fromWhere;
 
-  const ProductDisplayWidget({
+  const FiveGallonDisplayWidget({
     Key? key,
     required this.productName,
     required this.imageAsset,
@@ -298,6 +299,241 @@ class ProductDisplayWidget extends StatelessWidget {
                 ),
                 child: Center(
                   child: Text_Widget(
+                    text: productName,
+                    fontSize: font11,
+                    fontweight: wt600,
+                    color: black1111,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class ProductDisplayWidget extends StatelessWidget {
+  final String productName;
+  final String imageAsset;
+  final Map<String, dynamic> facilityData;
+  final Map<String, dynamic> secondRowData;
+  final String secondRowLabel;
+  final double total;
+  final String fromWhere;
+
+  const ProductDisplayWidget({
+    super.key,
+    required this.productName,
+    required this.imageAsset,
+    required this.facilityData,
+    required this.secondRowData,
+    required this.secondRowLabel,
+    required this.total,
+    required this.fromWhere,
+  });
+
+  Widget buildDataRow(String label, Map<String, dynamic> data,BuildContext context) {
+
+    return Padding(
+      padding: const EdgeInsets.only(left: 10, top: 5),
+      child: Row(
+        children: [
+          // SizedBox(
+          SizedBox(
+            // width: 50,
+            width: context.width * 0.19, // Adjust width based on screen size
+            child: Text_Widget(
+              text: label,
+              fontSize: 12,
+              color: black5454,
+              fontweight: wt400,
+            ),
+          ),
+          ...['issued', 'return', 'net'].map(
+                (key) => Padding(
+              padding: const EdgeInsets.only(left: 13),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                height: 22,
+                constraints: const BoxConstraints(
+                  minWidth: 25,
+                  maxWidth: 42,
+                  minHeight: 17,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(5),
+                  border: Border.all(
+                    color: CupertinoColors.inactiveGray.withOpacity(0.56),
+                    width: 0.45,
+                  ),
+                ),
+                child: Center(
+                  child: Text_Widget(
+                    // text: "${data[key]}",
+                    text: ((data[key]) as num).toInt().toString(),
+                    fontSize: 12,
+                    color: Colors.black,
+                    fontweight: wt400,
+                  ),
+                ),
+              ),
+            ),
+          )
+        ],
+      ),
+    );
+  }
+  Widget buildProductHeadRow(String label,BuildContext context){
+    return Padding(
+      padding: const EdgeInsets.only(left: 5, top: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+           SizedBox(
+               width: context.width * 0.11,
+          ),
+          ...['issued', 'return', 'net'].map(
+                (key) => Padding(
+                  padding:  EdgeInsets.symmetric(horizontal:key=="return"? 19:0),
+                  child: Text_Widget(
+                    text:key,
+                    fontSize: 12,
+                    color: Colors.black,
+                    fontweight: wt400,
+                  ),
+                ),
+          )
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+
+    return Stack(
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            sizedBoxHT10,
+            Padding(
+              padding: const EdgeInsets.all(6.0),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xffFAFAFA),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Avatar
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+
+                          border: Border.all(
+                            color: Colors.grey.withOpacity(0.23),
+                            width: 1,
+                          ),
+                        ),
+                        child: CircleAvatar(
+                          backgroundColor: whiteFFFF,
+                          radius: 20,
+                          child: fromWhere=="Product"?
+                          Image.network(imageAsset,width: 22,height: 22,):
+                              Image.asset(
+                            imageAsset,
+                            scale: 7,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    sizedBoxHT3,                    // Main Info Column
+
+                    Expanded(
+                      flex:4,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          sizedBoxHT6,
+                          buildProductHeadRow('',context),
+                          sizedBoxHT3,
+                          buildDataRow(secondRowLabel, secondRowData,context),
+                          sizedBoxHT3,
+                          buildDataRow("Facility", facilityData,context),
+                        ],
+                      ),
+                    ),
+
+
+                    // Total Column
+                    if(fromWhere == 'Five Gallon Bottle') // Only show if total is greater than 0
+                    Expanded(
+                      flex: 1,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text_Widget(
+                            text: "Deposit",
+                            fontSize: 11,
+                            color: black5454,
+                            fontweight: wt500,
+                          ),
+                          sizedBoxHT8,
+                          Text_Widget(
+                            text: "$total",
+                            fontSize: font14,
+                            color: blue3F9D,
+                            fontweight: wt600,
+                          ),
+                          Text_Widget(
+                            text: "AED",
+                            fontSize: 10,
+                            color: blue3F9D,
+                            fontweight: wt600,
+                          ),
+                          sizedBoxHT10,
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+
+        // Positioned Product Name
+        Positioned(
+          left: 20,
+          child: Container(
+            height: 45,
+            width: context.width * 0.4, // Adjust width based on screen size
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: Center(
+              child: Container(
+                height: 37,
+                // width: 145,
+                width: context.width * 0.38,
+                padding: const EdgeInsets.all(3.5),
+                decoration: BoxDecoration(
+                  color: blueF3FF,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Center(
+                  child: Text_Widget(
+                    maxLine: 2,
                     text: productName,
                     fontSize: font11,
                     fontweight: wt600,
