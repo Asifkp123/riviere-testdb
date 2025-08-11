@@ -2557,15 +2557,15 @@ mergedPdf.addPage(
     List<List<String>> tableData = [];
 
 
-    if(agreementType=="Cancel"){
+    if(agreementType=="Lost"){
       // Add sales items
       if (salesmanPro.lostDepositFiveGallon != 0) {
         tableData.add([
           'Five Gallon',
           'Deposit',
-          customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
+          '0',
           salesmanPro.lostDepositFiveGallon.toString(),
-          (customerData.fiveGallonBottle.depositPrice* salesmanPro.lostDepositFiveGallon).toStringAsFixed(2)
+       '0.0'
         ]);
       }
       // Add facility items
@@ -2573,9 +2573,9 @@ mergedPdf.addPage(
         tableData.add([
           'Five Gallon',
           'Facility',
-          '0',
+          customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
           salesmanPro.lostFacilityFiveGallon.toString(),
-         '0.0',
+    (customerData.fiveGallonBottle.depositPrice*salesmanPro.lostFacilityFiveGallon).toStringAsFixed(2)
         ]);
       }
       for (var item in salesmanPro.lostAccessoriesList) {
@@ -2591,29 +2591,29 @@ mergedPdf.addPage(
 
       }
     }else{
-      if (salesmanPro.cancelledDepositFiveGallon != 0) {
+      if (salesmanPro.cancelledFacilityFiveGallon != 0) {
         tableData.add([
           'Five Gallon',
           'Deposit',
          '0',
-          salesmanPro.cancelledDepositFiveGallon.toString(),
+          salesmanPro.cancelledFacilityFiveGallon.toString(),
          '0.0',
         ]);
       }
       // Add facility items
-      if (salesmanPro.cancelledFacilityFiveGallon != 0) {
+      if (salesmanPro.cancelledDepositFiveGallon != 0) {
         tableData.add([
           'Five Gallon',
           'Facility',
           customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
-          salesmanPro.cancelledFacilityFiveGallon.toString(),
-          (customerData.fiveGallonBottle.depositPrice* salesmanPro.cancelledFacilityFiveGallon).toStringAsFixed(2)
+          salesmanPro.cancelledDepositFiveGallon.toString(),
+          (customerData.fiveGallonBottle.depositPrice* salesmanPro.cancelledDepositFiveGallon).toStringAsFixed(2)
         ]);
       }
 
       for (var item in salesmanPro.cancelledAccessoriesList) {
 
-        if(item.quantity>0){
+        if(item.quantity>0&&item.plans=="Facility"){
           tableData.add([
             item.productName,
             item.plans,
