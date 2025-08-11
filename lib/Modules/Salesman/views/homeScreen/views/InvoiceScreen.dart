@@ -36,7 +36,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
+    SalesManProvider salesmanPro=Provider.of<SalesManProvider>(context,listen: false);
     var width = MediaQuery.of(context).size.width;
     final provider = Provider.of<ServiceAgreementProviderForSE>(context);
     return PopScope(
@@ -44,7 +44,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
       child: Scaffold(
         backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
-          title: provider.selectedIndexforinvoice==1?"Tax Invoice":'Service Agreement',
+          title: provider.selectedIndexforinvoice==1&&salesmanPro.shouldShowInvoice()?"Tax Invoice":'Service Agreement',
           fontSize: 16,
           fontWeight: wt500,
           onBackPressed: () {
@@ -56,11 +56,12 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
           child: SingleChildScrollView(
             child: Consumer2<ServiceAgreementProviderForSE,SalesManProvider>(
               builder: (context56,provider,salesmanPro,child) {
+                print("cjndscjnudbue ${provider.selectedIndexforinvoice}");
                 return Column(
                   children: [
                     salesmanPro.isAgreementGenerated?Column(
                 children: [
-                  provider.selectedIndexforinvoice == 1
+                  provider.selectedIndexforinvoice == 1&&salesmanPro.shouldShowInvoice()
                       ? AspectRatio(
                     aspectRatio: 1 / 1.41,
                     child: Container(
@@ -249,28 +250,6 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                       ),
                                     );
                                   }
-                                  // if (salesManPro.extraFiveGallonDepositQty != 0) {
-                                  //   tableItems.add(
-                                  //     SalesTableItem(
-                                  //       itemName: 'Five Gallon',
-                                  //       saleType: 'Deposit',
-                                  //       price: (salesManPro.extraFiveGallonTotalPrice / salesManPro.extraFiveGallonDepositQty),
-                                  //       quantity: salesManPro.extraFiveGallonDepositQty,
-                                  //       amount: salesManPro.extraFiveGallonTotalPrice,
-                                  //     ),
-                                  //   );
-                                  // }
-                                  // if (salesManPro.extraFiveGallonFacilityQty != 0) {
-                                  //   tableItems.add(
-                                  //     SalesTableItem(
-                                  //       itemName: 'Five Gallon',
-                                  //       saleType: 'Facility',
-                                  //       price: 0,
-                                  //       quantity: salesManPro.extraFiveGallonFacilityQty,
-                                  //       amount: 0,
-                                  //     ),
-                                  //   );
-                                  // }
                                   for (var item in salesManPro.getSelectedProductsItems()) {
                                     tableItems.add(
                                       SalesTableItem(
@@ -294,7 +273,6 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                       ),
                                     );
                                   }
-
                                   for (var item in salesManPro.getSelectedExtraAgreementItems()) {
                                     if(item.plans=="Sale"){
                                       tableItems.add(
@@ -623,7 +601,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                   )
                       : ServiceAgreementContainer(customerData: customerData, totalAmount: totalAmount, userPhone: userPhone,),
                 ],
-              ):AspectRatio(
+              ):salesmanPro.shouldShowInvoice()?AspectRatio(
                       aspectRatio: 1 / 1.41,
                       child: Container(
                         width: double.infinity,
@@ -1181,9 +1159,9 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                           ],
                         ),
                       ),
-                    ),
+                    ):const SizedBox.shrink(),
 
-                    salesmanPro.isAgreementGenerated?
+                    salesmanPro.isAgreementGenerated &&salesmanPro.shouldShowInvoice()?
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 15.0),
                       child: Row(

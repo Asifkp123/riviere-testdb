@@ -953,7 +953,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                          padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 7),
                          margin: const EdgeInsets.only(right: 5,bottom: 5),
                          child:   Text_Widget(text: saleExPro.focRequestStatus,
-                             color: saleExPro.focRequestStatus=="APPROVED"?greenFFE0:
+                             color: saleExPro.focRequestStatus=="APPROVED"?Colors.black87:
                              saleExPro.focRequestStatus=="PENDING"?Colors.white:redEE2E0,
                              fontSize: font13),
                        )
@@ -961,6 +961,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                       );
                     }
                   ),
+                  if(customerData.isCreditCustomer=="YES")
                   Consumer<SalesExecutiveProvider>(
                     builder: (context25,saleExPro,child) {
                       return Row(

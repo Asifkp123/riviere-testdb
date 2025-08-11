@@ -3794,6 +3794,7 @@ print("dskcmkdsmckmsdcm ");
         final Map<String, dynamic> map = querySnapshot.docs.first.data();
         approvedFocBottles = map["NUMBER_OF_BOTTLES"] ?? 0;
         focRequestStatus = map["STATUS"] ?? "";
+        print("dcnjsuycyusbvuy $focRequestStatus");
         notifyListeners();
       }
       else {

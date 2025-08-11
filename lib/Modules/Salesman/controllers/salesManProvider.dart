@@ -4855,6 +4855,21 @@ void selectCoupon(String couponId) {
 
 
 
+   bool shouldShowInvoice() {
+     return dsrSaleCount > 0 ||
+         getSelectedProductsItems().isNotEmpty ||
+         couponsDataList.any((item) => item.isSelected) ||
+         getSelectedExtraAgreementItems().any((item) => item.plans == "Sale");
+   }
+
+   bool shouldShowInvoiceForSaleCompleted(List<SummaryDetailsModel> summaryList) {
+     return summaryList.any((summary) =>
+     summary.filledfivegallonbottle > 0 ||
+         summary.products.values.any((item) =>
+         (item.productCategory == "Accessories" && item.plans == "Sale") ||
+             item.productCategory == "Pet Bottles") ||
+         summary.couponDataList.values.isNotEmpty);
+   }
 
 
 
