@@ -7648,7 +7648,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           bottleRack.toString(),
           hotcoolDispenser.toString(),
           deliveryDate,
-          map["COMPLAINT_STATUS"] ?? "-",
+          // map["COMPLAINT_STATUS"] ?? "-",
+          map["COMPLAINT_STATUS"] ?? map["CUSTOMER_STATUS"]?.toString() ?? "PENDING",
           formattedNextDeliveryDate,
           imageBytes,
           map["PAYMENT_TYPE"] ?? "-",
@@ -7693,6 +7694,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["ASSIGNED_ROUTE"] ?? "",
           map["RETURN_STATUS"] ?? "PENDING",
           productReturnData,
+            map['CALL_TYPE_STATUS'] ?? "PENDING"
         ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");

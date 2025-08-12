@@ -1015,7 +1015,7 @@ class ActivitiesOnvacationTabScreenForCare extends StatelessWidget {
                 builder: (context, setState) {
                   return Container(
                     padding: EdgeInsets.all(20),
-                    width: 500,
+                    width: 550,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(20),
                       color: Colors.white,
@@ -1107,6 +1107,9 @@ class ActivitiesOnvacationTabScreenForCare extends StatelessWidget {
                                       if (picked != null) {
                                         setState(() {
                                           selectedToDate = picked;
+                                          if(selectedToDate!.isAfter(selectedNextDeliveryDate!)){
+                                            selectedNextDeliveryDate = null;
+                                          }
                                         });
                                       }
                                     },
@@ -1149,8 +1152,10 @@ class ActivitiesOnvacationTabScreenForCare extends StatelessWidget {
                                     onTap: () async {
                                       DateTime? picked = await showDatePicker(
                                         context: context,
-                                        initialDate: selectedNextDeliveryDate ?? DateTime.now(),
-                                        firstDate: DateTime(2000),
+                                        // initialDate: selectedNextDeliveryDate ?? DateTime.now(),
+                                        // firstDate: DateTime(2000),
+                                        initialDate: selectedNextDeliveryDate ?? selectedToDate!.add(const Duration(days: 1)) ?? DateTime.now(),
+                                        firstDate: selectedToDate!.add(const Duration(days: 1))  ?? DateTime.now(),
                                         lastDate: DateTime(2100),
                                       );
                                       if (picked != null) {

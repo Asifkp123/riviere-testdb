@@ -1390,7 +1390,8 @@ int selectedCustomerDsrBottles=0;
 
           data["ASSIGNED_ROUTE"]?.toString() ?? "",
           data["RETURN_STATUS"]?.toString() ?? "PENDING",
-            productReturnData
+            productReturnData,
+          data['CALL_TYPE_STATUS'] ?? "PENDING"
         ));
 
         print("Processed document: ${data["CUSTOMER_ID"] ?? "Unknown"}");

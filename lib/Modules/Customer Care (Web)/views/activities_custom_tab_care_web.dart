@@ -21,6 +21,7 @@ import 'activities_onvacation_tab_screen_for_care.dart';
 import 'activities_other_tab_screen_for_care.dart';
 import 'activities_pending_tab_screen_for_care.dart';
 import 'activities_phoneorders_tab_screen_for_care.dart';
+import 'activities_return_profuct_tab_screen_for_care.dart';
 import 'activities_splitaccount_tab_screen_for_care.dart';
 import 'activity_newConnection_tab_screen_for_care.dart';
 import 'activity_serviceRequest_tab_screen_for-care.dart';
@@ -554,6 +555,7 @@ class _ActivitiesCustomTabCareWebState
                         TabContent(tabName: "Phone Orders"),
                         TabContent(tabName: "Location Shifted"),
                         TabContent(tabName: "On vacation"),
+                        TabContent(tabName: "Return Product"),
                         TabContent(tabName: "Other"),
                         TabContent(tabName: "New Connection"),
                         TabContent(tabName: "Service Request"),
@@ -604,7 +606,7 @@ print("tabNametabName");
         : tabName == "Existing Customer"
         ? ActivitiesExistingTabScreenForCare()
         : tabName == "Return Product"
-        ? ActivitiesPhoneordersTabScreenForCare()
+        ? ActivitiesReturnProductTabScreenForCare()
         : ActivitesTicketraisedTabScreenForCare();
   }
 }
@@ -703,6 +705,7 @@ class _IconDropDownState extends State<IconDropDown> {
                 pro.clearFilterTabChange();
                 // Execute action if needed:
                 pro.tabOptions[newIndex]['action'](pro);
+                print(pro.tabOptions[newIndex]['label']);
               });
             }
           },

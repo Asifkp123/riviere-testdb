@@ -241,7 +241,7 @@ class ActivityModel {
   String assignedRoute;
   String returnStatus;
   final Map<String, dynamic>? productReturnData; // {fiveGallonBottle: {quantity: X}, products: {productId: {quantity: Y}}}
-
+  String otherCallStatus;
 
   ActivityModel(
       this.sl,
@@ -333,11 +333,7 @@ class ActivityModel {
       this.assignedRoute,
       this.returnStatus,
       this.productReturnData,
-
-
-
-
-
+      this.otherCallStatus,
       );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map, {int sl = 1}) {
@@ -694,7 +690,7 @@ class ActivityModel {
       map["ASSIGNED_ROUTE"]?.toString() ??"-",
       map["RETURN_STATUS"]?.toString() ??"PENDING",
         productReturnData,
-
+      map['CALL_TYPE_STATUS'] ?? "PENDING"
 
     );
   }
