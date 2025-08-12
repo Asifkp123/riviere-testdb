@@ -465,16 +465,14 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: customerData.followUpDate != null
-                                            ? DateFormat('dd MMM yyyy').format(customerData.lastServiceDate!)
+                                        text: customerData.lastServiceDate != null
+                                            ? DateFormat('dd MMM yyyy').format(customerData.lastServiceDate!.add(const Duration(days: 7)))
                                             : '', fontSize: font14),
                                   ],
                                 ),
                               )
                             ],
                           ),
-
-
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Email ID",
