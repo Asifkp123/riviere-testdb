@@ -1989,6 +1989,7 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
      petBottlesWithTissueList.clear();
      petBottlesWithTissueList= salesExecutiveProvider.productsList
          .where((item) => item.productCategory == "Pet Bottles" ||
+         item.productCategory == "Pet Bottles"||
          // item.productName == "Fresh Riviere Tissue")
          item.productName == "Fresh RiviereTissue")
          .toList();
