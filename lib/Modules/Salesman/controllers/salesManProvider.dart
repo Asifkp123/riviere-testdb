@@ -4831,26 +4831,23 @@ void selectCoupon(String couponId) {
      totalCreditAmount = 0.0;
 
      try {
-       final creditSnapshot = await db
+       final query = db
            .collection('CASHIER_SETTLEMENT')
            .where('REGION_ID', isEqualTo: regionId)
-           .where('ROUTE_NUMBER', arrayContains: routeNumber) .where('STAFF_ID', isEqualTo: staffId)
-           .get();
+           .where('ROUTE_NUMBER', arrayContains: routeNumber)
+           .where('STAFF_ID', isEqualTo: staffId);
 
-       for (var doc in creditSnapshot.docs) {
-         final data = doc.data();
-         final pendingAmount = double.tryParse(data['PENDING_AMOUNT'].toString()) ?? 0.0;
-         totalCreditAmount += pendingAmount;
-       }
+       final aggregateSnapshot = await query.aggregate(sum('PENDING_AMOUNT')).get();
+
+       totalCreditAmount = aggregateSnapshot.getSum('PENDING_AMOUNT') ?? 0.0;
 
        print("Total Credit Amount: $totalCreditAmount");
-
      } catch (e) {
        print("Error fetching credit amount: $e");
+     } finally {
+       isLoadingCreditAmount = false;
+       notifyListeners();
      }
-
-     isLoadingCreditAmount = false;
-     notifyListeners();
    }
 
 
