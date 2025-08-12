@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -145,6 +146,7 @@ class SearchBar_Widget extends StatelessWidget {
           onTap: onTap,
           controller: controller,
           onChanged: onChanged,
+          keyboardType: TextInputType.number,
           decoration: InputDecoration(
             contentPadding: const EdgeInsets.only(bottom: 11),
             filled: true,

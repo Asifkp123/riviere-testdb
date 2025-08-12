@@ -437,6 +437,15 @@ bool isGeneratePdf=false;
     isGeneratePdf=value;
     notifyListeners();
   }
+
+  bool isGeneratePdfView=false;
+  isLoadingPdfVew(bool value){
+    isGeneratePdfView=value;
+    notifyListeners();
+  }
+
+
+
   bool _isDNDEnabled = false;
 
   bool get isDNDEnabled => _isDNDEnabled;

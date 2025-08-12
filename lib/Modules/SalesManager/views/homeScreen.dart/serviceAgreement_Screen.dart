@@ -82,22 +82,34 @@ class ServiceAgreementScreen extends StatelessWidget {
           padding: const EdgeInsets.all(16.0),
           child: Column(
             children: [
-              SalesManagerServiceAgreementScreenTabBar(
-                onCategorySelected: (category) {
-                  DateTime day =DateTime.now();
-                  DateTime firstDate = DateTime(day.year, day.month, day.day);
-                  DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                  final smPro =Provider.of<SalesManagerMainProvider>(context, listen: false);
-                  categoryProvider.setSalesManagerCategory(category);
-                  smPro.selectedRoute="All";
-                  categoryProvider.fetchServiceAgreementsForSalesManager(userRegionId,category.toUpperCase(),firstDate,endDate);
+              Stack(
+                children: [
+                  SalesManagerServiceAgreementScreenTabBar(
+                    onCategorySelected: (category) {
+                      DateTime day =DateTime.now();
+                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                      final smPro =Provider.of<SalesManagerMainProvider>(context, listen: false);
+                      categoryProvider.setSalesManagerCategory(category);
+                      smPro.selectedRoute="All";
+                      categoryProvider.fetchServiceAgreementsForSalesManager(userRegionId,category.toUpperCase(),firstDate,endDate);
 
-                },
-                ServiceNew: categoryProvider.serviceAgreementsBySalesManager.length,
-                SerivceExtra: categoryProvider.serviceAgreementsBySalesManager.length,
-                ServiceReturn: categoryProvider.serviceAgreementsBySalesManager.length,
-                ServiceLost: categoryProvider.serviceAgreementsBySalesManager.length,
-                ServiceCancel: categoryProvider.serviceAgreementsBySalesManager.length,
+                    },
+                    ServiceNew: categoryProvider.serviceAgreementsBySalesManager.length,
+                    SerivceExtra: categoryProvider.serviceAgreementsBySalesManager.length,
+                    ServiceReturn: categoryProvider.serviceAgreementsBySalesManager.length,
+                    ServiceLost: categoryProvider.serviceAgreementsBySalesManager.length,
+                    ServiceCancel: categoryProvider.serviceAgreementsBySalesManager.length,
+                  ),
+                  if (categoryProvider.isLoadingService)
+                    Positioned.fill(
+                      child: Container(
+                        color: Colors.white.withOpacity(0.8),
+                        child: Center(child: CircularProgressIndicator()),
+                      ),
+                    ),
+                ],
+
               ),
               const SizedBox(
                 height: 16,
@@ -745,15 +757,16 @@ Widget SalesMAnagerNewServiceAgreement(BuildContext context) {
                                           child: CircularProgressIndicator(color: blue2C3F,)):
                                       InkWell(
                                         onTap: () async {
-                                          // serviceProvider.isLoadingPdf(true);
-                                          // await ServiceAgreementsPdfExportInDb.shareServiceAgreementPdf(
-                                          //     agreementType:item.agreementType.isNotEmpty? item.agreementType[0] + item.agreementType.substring(1).toLowerCase():"",
-                                          //     customerData: item,
-                                          //     serviceProvider: serviceProvider,
-                                          //     totalAmount: item.totalPrice,
-                                          //     userPhone: userPhone,
-                                          //     context: context
-                                          // );
+                                          print("Agreement Type: ${item.agreementType}");
+                                          serviceProvider.isLoadingPdf(true);
+                                          await ServiceAgreementsPdfExportInDb.shareServiceAgreementPdfHome(
+                                              agreementType:item.agreementType.isNotEmpty? item.agreementType[0] + item.agreementType.substring(1).toLowerCase():"",
+                                              customerData: item,
+                                              serviceProvider: serviceProvider,
+                                              totalAmount: item.totalPrice,
+                                              userPhone: '',
+                                              context: context
+                                          );
                                         },
                                         child: Container(
                                           height: height / 19,

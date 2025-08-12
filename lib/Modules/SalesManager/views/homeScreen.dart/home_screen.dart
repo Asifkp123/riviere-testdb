@@ -880,7 +880,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 // Optionally, fetch data before navigation
                                  mainpro.fetchServiceAgreementsForSalesManager(
                                   regionId,
-                                  mainpro.selectedCategory.toUpperCase(),
+                                  "NEW",
                                   firstDate,
                                   endDate,
                                 );
