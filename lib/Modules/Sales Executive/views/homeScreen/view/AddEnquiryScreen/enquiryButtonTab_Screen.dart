@@ -73,7 +73,6 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                       color: grey5454,
                     ),
                     const SizedBox(height: 7),
-
                     Container(
                       height: 32,
                       color: whiteF7F7,
