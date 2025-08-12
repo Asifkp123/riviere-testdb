@@ -269,11 +269,13 @@ class ExistingCustomer_Details extends StatelessWidget {
                                           SizedBox(width: 5,),
 
                                           Consumer<CustomerCareWebMainProvider>(
-                                            builder: (context24,ccMainPro,child) {
+                                            builder: (context244,ccMainPro,child) {
                                               return   value.tempCustomerMessageController.text.isNotEmpty?
                                                 InkWell(
-                                                onTap: () {
-                                                  ccMainPro.addCustomerMessage(context);
+                                                onTap: () async {
+                                                  print("button pressedd iuhkknjn");
+                                                  await ccMainPro.addCustomerMessage(context);
+
                                                 },
                                                 child: Container(
                                                   // width: width / 17,
@@ -282,7 +284,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                   decoration: BoxDecoration(
 
                                                     borderRadius: BorderRadius.circular(20),
-                                                    color: blue3F9D,
+                                                    color: ccMainPro.messageSavedBool?Colors.grey:blue3F9D,
                                                     // color: Colors.greenAccent,
 
                                                   ),

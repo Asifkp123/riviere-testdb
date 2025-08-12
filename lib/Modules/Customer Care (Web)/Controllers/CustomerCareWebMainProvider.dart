@@ -484,10 +484,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       final adminType = prefs.getString('Designation') ?? 'Unknown';
 
-      final phoneOrderId = isEdit ? docID : DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      print("777777777777777777 $isEdit  docID= $docID");
+      String now_milli =DateTime.now().millisecondsSinceEpoch.toString();
+
+      final phoneOrderId = isEdit ? docID : "CCE_PHORD$now_milli";
       final now = DateTime.now();
 
       final formattedDate = selectedDate != null ? DateFormat('dd/MM/yy')
@@ -590,12 +590,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ADDED_DATE': now,
         'FORWARDED_BY_ID': forwardedById,
         'CREATED_AT': FieldValue.serverTimestamp(),
-        'ID': "CCE_PHORD$phoneOrderId",
-        'PHONE_ORDER_ID': "CCE_PHORD$phoneOrderId",
+        'ID': phoneOrderId,
+        'PHONE_ORDER_ID': phoneOrderId,
         'CUSTOMER_STATUS': 'PENDING',
         'PHONE_ORDER_STATUS': 'PENDING',
-        'CUSTOMER_CARE_ID': "CCE_PHORD$phoneOrderId",
-        'CUSTOMER_LOGS_ID': "CCE_PHORD$phoneOrderId",
+        'CUSTOMER_CARE_ID': phoneOrderId,
+        'CUSTOMER_LOGS_ID': phoneOrderId,
         'FROM_WHERE': "CUSTOMER_CARE",
         'DSR_BOTTLES': cusDsrBottles,
         'VIEWED_BY': null,
@@ -611,27 +611,33 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       WriteBatch batch = db.batch();
 
       // Always write to PHONE_ORDERS and CUSTOMER_LOGS
-      batch.set(db.collection('CUSTOMER_LOGS').doc("CCE_PHORD$phoneOrderId"),
+      batch.set(db.collection('CUSTOMER_LOGS').doc(phoneOrderId),
           phoneOrderData, SetOptions(merge: true));
-      batch.set(db.collection('PHONE_ORDERS').doc("CCE_PHORD$phoneOrderId"),
+      batch.set(db.collection('PHONE_ORDERS').doc(phoneOrderId),
           phoneOrderData, SetOptions(merge: true));
 
       // Additional logic for CUSTOMER_CARE_PENDING_TASKS/CUSTOMER_CARE_LOGS
       Future<void> handleCareCollections() async {
         final carePendingDoc = db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(
-            "CCE_PHORD$phoneOrderId");
+            phoneOrderId);
         final careLogsDoc = db.collection("CUSTOMER_CARE_LOGS").doc(
-            "CCE_PHORD$phoneOrderId");
+            phoneOrderId);
 
         if (isEdit) {
+          print("designationID $designationID");
+          print("selectedJobRoll.jobRollID ${selectedJobRoll.jobRollID}");
           if (designationID != selectedJobRoll.jobRollID) {
             /// Fetch, move, reset.
             final pendingDoc = await carePendingDoc.get();
             final pendingData = pendingDoc.data() ?? {};
-            await careLogsDoc.set(pendingData, SetOptions(merge: true));
+            // await careLogsDoc.set(pendingData, SetOptions(merge: true));
+            await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
             await carePendingDoc.delete();
           } else {
+            final logsDoc = await careLogsDoc.get();
+            final logsData = logsDoc.data() ?? {};
             await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
+            await careLogsDoc.delete();
           }
         } else {
           if (designationID == selectedJobRoll.jobRollID) {
@@ -649,8 +655,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Provider and log updates (optional - can be made async to speed up)
       if (isEdit) {
+        print("iiiiiiiiiiiiiiiiiiiiiiiiii  $phoneOrderId");
         await pendingTasksProvider.fetchInitalPendingTasks(
             'PHONEORDER', context);
+        await fetchInitalActivities("PHONEORDER");
       }
       activityLogsPro.fetchLastThreeActivityLogs(
           activityLogsPro.selectedCustomerID);
@@ -4298,6 +4306,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Map<String, dynamic>? customerDetails;
   Map<String, dynamic>? customerDetailsForExistingCustomer;
 
+  bool messageSavedBool = false;
+
   List<Map<String, dynamic>> get customerData => _customerData;
 
   // Future<Map<String, String?>?> fetchCustomerDetails(String id) async {
@@ -5445,6 +5455,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     messageController.clear();
     tempCustomerMessageController.clear();
     customerMsgController.clear();
+    messageSavedBool = false;
     notifyListeners();
   }
 
@@ -5465,6 +5476,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print(tempCustomerMessageController.text);
       print(messageController.text);
       print("messageController.text");
+      print("searchController.text.text");
+      print(searchController.text);
       if (message.isEmpty) {
         errorMessage = "Please enter a message.";
         notifyListeners();
@@ -5476,6 +5489,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .collection("CUSTOMERS")
           .where("PHONE", isEqualTo: searchController.text)
           .get();
+
+      print("sdfpoouuuiyu  ${querySnapshot.docs.length}");
+      messageSavedBool = true;
+      print("xczxczx $messageSavedBool");
+      notifyListeners();
+      errorMessage = "Message saved successfully.";
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorMessage),
+          backgroundColor: Colors.green,
+        ),
+      );
+
 
       if (querySnapshot.docs.isNotEmpty) {
         String docId = querySnapshot.docs.first.id;
@@ -5499,14 +5525,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         // Optional: Show success message
         errorMessage = "Message saved successfully.";
+        ScaffoldMessenger.of(context).showSnackBar(
+           SnackBar(
+            content: Text(errorMessage),
+            backgroundColor: Colors.green,
+          ),
+        );
+        messageSavedBool = true;
         notifyListeners();
+        print("sdsdfasdfasdf555 $errorMessage  $messageSavedBool");
       } else {
+        // messageSavedBool = false;
         errorMessage = "Customer not found.";
         notifyListeners();
       }
     } catch (e) {
       errorMessage = "Failed to save message: ${e.toString()}";
       print("Error saving customer message: $e");
+      // messageSavedBool = false;
       notifyListeners();
     }
   }
@@ -5994,7 +6030,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  void fetchInitalActivities(String callType) async {
+  Future<void> fetchInitalActivities(String callType) async {
     print("Activity fetch started for call type: $callType");
     activityPages.clear();
     activityList.clear();
@@ -13053,7 +13089,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   void updateActivityPhoneOrder(ActivityModel item) {
-    print("to view the previous fields");
+    print("to view the previous fields ${item.phoneOrderDeliveryDate}");
 
     // _selectedDate =  DateTime.parse(item.phoneOrderDeliveryDate);
     if (item.phoneOrderDeliveryDate != null &&
