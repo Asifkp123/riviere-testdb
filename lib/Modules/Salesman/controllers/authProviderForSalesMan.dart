@@ -272,7 +272,6 @@ class AuthProviderForSalesMan with ChangeNotifier {
         if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
           position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
 
-          // 🔁 Update Firestore with lat/lng
           await db.collection("STAFF_DETAILS").doc(staffId).update({
             "STAFF_LATITUDE": position.latitude,
             "STAFF_LONGITUDE": position.longitude,
