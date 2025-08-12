@@ -652,9 +652,9 @@ clearExtraAgreements(){
             .where((item) => item.productCategory == "Pet Bottles")
             .toList();
         accessoriesList = productsList
-            .where((item) => item.productCategory == "Accessories")
+            .where((item) => item.productCategory == "Accessories"||item.productCategory == "Others")
             .toList();
-        extraAgreementAccessoriesList=accessoriesList.where((e) => e.productName != "Fresh RiviereTissue").toSet().toList();
+        extraAgreementAccessoriesList=accessoriesList.where((e) => e.productName != "Tissue (5pcs)").toSet().toList();
         existingAccessoriesList = extraAgreementAccessoriesList.map((e) {
           return ExistingProductModel(
             e.productId,

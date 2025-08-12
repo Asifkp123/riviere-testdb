@@ -1989,9 +1989,7 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
      petBottlesWithTissueList.clear();
      petBottlesWithTissueList= salesExecutiveProvider.productsList
          .where((item) => item.productCategory == "Pet Bottles" ||
-         item.productCategory == "Pet Bottles"||
-         // item.productName == "Fresh Riviere Tissue")
-         item.productName == "Fresh RiviereTissue")
+         item.productName == "Tissue (5pcs)")
          .toList();
 
      petBottlesWithTissueList.sort((a, b) =>
@@ -3003,7 +3001,7 @@ notifyAgreementPdf(bool value){
 
    List<ProductsModel> getSelectedLostAgreementItems() {
      return lostAccessoriesList
-         .where((e) => e.productName != "Fresh RiviereTissue" && e.salesCount != 0)
+         .where((e) => e.productName != "Tissue (5pcs)" && e.salesCount != 0)
          .toList();
    }
 
