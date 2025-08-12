@@ -18,6 +18,7 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../Widgets/AlertBoxes/alertBox_Approved.dart';
@@ -156,9 +157,13 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                       provider.clearAddEnquiryControllers();
                                       await provider.fetchLocation(provider.selectedRoute,region);
                                       await provider.fetchSuppliers();
-                                      provider.getCustomerDetailsFromEnquiries(customerData.enquiryId).then((customerDetailsModel) {
+                                      final prefs = await SharedPreferences.getInstance();
+                                      String jobRole= prefs.getString('job_role') ?? '';
+                                      provider.getCustomerDetailsFromEnquiries(customerData.enquiryId).then((customerDetailsModel)  {
                                         if (customerDetailsModel != null) {
+
                                           provider.initializeControllers(customerDetailsModel);
+
                                           callNext(
                                             EnquiryButtonTabScreen(
                                               userId: userId,
@@ -167,7 +172,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                               region: region,
                                               regionId: regionId,
                                               fromWhere: 'EDIT',
-                                              enquiryId: customerData.enquiryId
+                                              enquiryId: customerData.enquiryId, userJobRole:jobRole,
                                             ),
                                             context,
                                           );
