@@ -491,11 +491,16 @@ notifyListeners();
      return BuildingsData.fromEnquiries(filteredCustomers,buildingIds);
    }
 
+
    Future<void> fetchCompletedSaleBuildings (var startDate,var endDate,String routeNumber,String regionId,String section) async {
      buildingCustomersCount=0;
      filterSalesBuildingsData = null;
      salesBuildingsData = null;
-     filterSalesBuildingsData = await fetchCompletedSaleCustomers(startDate,endDate,routeNumber,regionId,section);
+     // filterSalesBuildingsData = await fetchCompletedSaleCustomers(startDate,endDate,routeNumber,regionId,section);
+     salesBuildingsData = await fetchCompletedSaleCustomers(
+       startDate, endDate, routeNumber, regionId, section,
+     );
+     filterSalesBuildingsData = salesBuildingsData;
      buildingCustomersCount=filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
        return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
          return floorTotal + floor.enquiries.length;});})?? 0;
@@ -531,8 +536,8 @@ notifyListeners();
          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
          .where("REGION_ID", isEqualTo: regionId)
-         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-     .where("STATUS", isEqualTo: "COMPLETED")
+         .where("ROUTE_NUMBER", isEqualTo: routeNumber).where("ADDED_TYPE", isEqualTo: "DSR")
+       .where("STATUS", isEqualTo: "COMPLETED")
          .orderBy('ADDED_BY_DATE', descending: true)
          .get();
 
@@ -579,7 +584,9 @@ notifyListeners();
      buildingCustomersCount=0;
      filterSalesBuildingsData = null;
      salesBuildingsData = null;
-     filterSalesBuildingsData = await fetchCancelledSaleCustomers(startDate,endDate,routeNumber,regionId,section);
+     // filterSalesBuildingsData = await fetchCancelledSaleCustomers(startDate,endDate,routeNumber,regionId,section);
+     salesBuildingsData = await fetchCancelledSaleCustomers(startDate,endDate,routeNumber,regionId,section);
+     filterSalesBuildingsData = salesBuildingsData;
      buildingCustomersCount=filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
        return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
          return floorTotal + floor.enquiries.length;});})?? 0;

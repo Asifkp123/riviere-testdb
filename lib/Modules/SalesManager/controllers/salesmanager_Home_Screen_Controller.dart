@@ -10,6 +10,7 @@ import '../../Salesman/models/serviceAgreement_model.dart';
 import '../modalClass/cancelledDSRModelForSalemanager.dart';
 import '../modalClass/deliveryOrdelModel.dart';
 import '../modalClass/modalClass.dart';
+import '../modalClass/serviceAgreementModelForSalesManager.dart';
 import '../modelsScreen/percentage_Model.dart';
 import '../views/homeScreen.dart/salesManager_Alert_Screen.dart';
 
@@ -1506,7 +1507,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
   // For salesmanager agreements...........
   bool isFirstLoad = true;
-  List<ServiceAgreementModelForSalesman> serviceAgreementsBySalesMan = [];
+  List<ServiceAgreementModelForSalesmanager> serviceAgreementsBySalesMan = [];
 
   int serviceAgreementsCount = 0;
 
@@ -1736,7 +1737,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           }
         }
 
-        serviceAgreementsBySalesMan.add(ServiceAgreementModelForSalesman(
+        serviceAgreementsBySalesMan.add(ServiceAgreementModelForSalesmanager(
           billId: map["BILL_ID"] ?? '',
           customerId: map["CUSTOMER_ID"] ?? '',
           customerName: map["CUSTOMER_NAME"] ?? '',
@@ -1756,7 +1757,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           isExpanded: false,
           totalPrice: map["TOTAL_PRICE"] ?? 0,
           serviceDay: map["DELIVERY_DAY"] ?? '',
-          email: map["EMAIL_ID"] ?? '',
+          email: map["EMAIL_ID"] ?? '', addedByName: '', addedBy: '',
         ));
       }
       serviceAgreementsCount = serviceAgreementsBySalesMan.length;
