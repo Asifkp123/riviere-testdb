@@ -2210,14 +2210,11 @@ notifyAgreementPdf(bool value){
 
    void togglePaymentSelection(String value) {
      if (selectedPaymentTypes.contains(value)) {
-       print("dhvbudvyuvhh $value");
        selectedPaymentTypes.remove(value);
        paymentControllers.remove(value);
      } else {
        paymentControllers[value] = TextEditingController();
        selectedPaymentTypes.add(value);
-
-       print("qqqqqqqqqqqqqq ${ paymentControllers[value]}");
      }
      if(selectedPaymentTypes.length>1){
        checkGrandAmountEqual=true;
@@ -2387,8 +2384,12 @@ notifyAgreementPdf(bool value){
          }
        }
        else {
-         salesMap["AGREEMENTS"]=["LOST"];
-         salesMap["AGREEMENTS_ID"]=["Lt$key"];
+
+         if(selectedSaleAgreements.contains(AgreementType.lost)){
+           salesMap["AGREEMENTS"]=["LOST"];
+           salesMap["AGREEMENTS_ID"]=["Lt$key"];
+         }
+
          await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData,fromWhere,phoneOrderId,"LOST");
        }
 
@@ -4448,11 +4449,6 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
              }
            }
          }
-
-         print('LOADED quantity for $productId: $totalLoadedQuantity');
-         print('UNLOADED quantity for $productId: $totalUnloadedQuantity');
-         print('ACTUAL transfer quantity for $productId: $actualTransferQuantity');
-         print('Total sold quantity for $productId: $totalSoldQuantity');
 
          int remainingStock = actualTransferQuantity - totalSoldQuantity;
 
