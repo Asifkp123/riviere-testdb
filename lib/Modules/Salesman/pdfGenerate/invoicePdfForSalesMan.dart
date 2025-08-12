@@ -4846,64 +4846,245 @@ class ServiceAgreementsPdfExportInDb {
       double totalAmount,
       String agreementType) {
     List<List<String>> tableData = [];
-    // Add table headers
-    tableData.add(["ITEM", "SERIAL NUMBER", "SALE TYPE", "QTY"]);
+
+    // if (agreementData.fiveGallonBottle.deposit != 0) {
+    //   tableData.add([
+    //     'Five Gallon',
+    //     'Deposit',
+    //     agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2), // Rate
+    //     agreementData.fiveGallonBottle.deposit.toString(),
+    //     (agreementData.fiveGallonBottle.deposit * agreementData.fiveGallonBottle.depositPrice).toStringAsFixed(2),
+    //   ]);
+    // }
+    // if (agreementData.fiveGallonBottle.facility != 0) {
+    //   tableData.add([
+    //     'Five Gallon',
+    //     'Facility',
+    //     '5.00', // Rate
+    //     agreementData.fiveGallonBottle.facility.toString(),
+    //     (agreementData.fiveGallonBottle.facility * 5.0).toStringAsFixed(2),
+    //   ]);
+    // }
+    //
+    // for (var item in agreementData.products.values) {
+    //   if (item.productCategory == "Accessories") {
+    //     tableData.add([
+    //       item.productName,
+    //       item.plans,
+    //       (item.price ?? 0).toStringAsFixed(2), // Rate
+    //       item.quantity.toString(),
+    //       (item.quantity * (item.price ?? 0)).toStringAsFixed(2),
+    //     ]);
+    //   }
+    // }
+
+
+
     if (agreementData.fiveGallonBottle.deposit != 0) {
       tableData.add([
         'Five Gallon',
-        '--',
         'Deposit',
+        agreementType != "Lost"
+            ? agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2)
+            : '0',
         agreementData.fiveGallonBottle.deposit.toString(),
+        agreementType != "Lost"
+            ? (agreementData.fiveGallonBottle.deposit *
+            agreementData.fiveGallonBottle.depositPrice)
+            .toStringAsFixed(2)
+            : '0.00',
       ]);
     }
     if (agreementData.fiveGallonBottle.facility != 0) {
       tableData.add([
         'Five Gallon',
-        '--',
         'Facility',
+        agreementType == "Lost"
+            ? agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2)
+            : '0',
         agreementData.fiveGallonBottle.facility.toString(),
+        agreementType == "Lost"
+            ? (agreementData.fiveGallonBottle.facility *
+            agreementData.fiveGallonBottle.depositPrice)
+            .toStringAsFixed(2)
+            : '0.00',
       ]);
     }
-
     for (var item in agreementData.products.values) {
-      if (item.productCategory == "Accessories") {
+      if (item.productCategory == "Accessories" && item.plans == "Facility") {
         tableData.add([
           item.productName,
-          // item.plans,
-          "--",
-          // "Sale",
           item.plans,
+          agreementType == "Lost" ? item.price.toStringAsFixed(2) : '0',
           item.quantity.toString(),
+          agreementType == "Lost"
+              ? (item.price * item.quantity).toStringAsFixed(2)
+              : '0.0',
         ]);
       }
     }
 
-    return pw.Table.fromTextArray(
+    double totalAmountCalc = tableData.fold(0.0, (sum, row) {
+      double val = double.tryParse(row[4]) ?? 0.0;
+      return sum + val;
+    });
+
+    // Build PDF Table
+    return pw.Table(
       border: const pw.TableBorder(
-          horizontalInside: pw.BorderSide(color: PdfColors.grey300)),
-      headerDecoration: const pw.BoxDecoration(
-        color: PdfColors.white,
+        top: pw.BorderSide(color: PdfColors.grey, width: 0.5),
+        bottom: pw.BorderSide(color: PdfColors.grey, width: 0.5),
+        left: pw.BorderSide(color: PdfColors.grey, width: 0.5),
+        right: pw.BorderSide(color: PdfColors.grey, width: 0.5),
+        horizontalInside: pw.BorderSide(color: PdfColors.grey, width: 0.5),
       ),
-      headerHeight: 20,
-      cellHeight: 18,
-      cellAlignments: {
-        0: pw.Alignment.centerLeft,
-        1: pw.Alignment.center,
-        2: pw.Alignment.center,
-        3: pw.Alignment.center,
-      },
-      headerStyle: pw.TextStyle(
-        color: PdfColors.black,
-        fontSize: 8,
-        fontWeight: pw.FontWeight.bold,
-      ),
-      cellStyle: const pw.TextStyle(
-        color: PdfColors.black,
-        fontSize: 7,
-      ),
-      data: tableData,
+      children: [
+        // Header Row
+        pw.TableRow(
+          decoration: const pw.BoxDecoration(color: PdfColors.white),
+          children: [
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('ITEM',
+                  style: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('SALE TYPE',
+                  style: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('RATE',
+                  style: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('QTY',
+                  style: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('AMOUNT',
+                  style: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold)),
+            ),
+          ],
+        ),
+        // Data Rows
+        ...tableData.map((itemRow) => pw.TableRow(
+          children: [
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[0],
+                  style: const pw.TextStyle(fontSize: 7)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[1],
+                  style: const pw.TextStyle(fontSize: 7)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[2],
+                  style: const pw.TextStyle(fontSize: 7)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[3],
+                  style: const pw.TextStyle(fontSize: 7)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('${itemRow[4]} AED',
+                  style: pw.TextStyle(fontSize: 7, fontWeight: pw.FontWeight.bold)),
+            ),
+          ],
+        )),
+        // Total Row
+        pw.TableRow(
+          decoration: const pw.BoxDecoration(color: PdfColors.white),
+          children: [
+            pw.SizedBox(),
+            pw.SizedBox(),
+            pw.SizedBox(),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('Total Amount:',
+                  style: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('${totalAmountCalc.toStringAsFixed(2)} AED',
+                  style: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold)),
+            ),
+          ],
+        ),
+      ],
     );
   }
+  // static pw.Widget _buildItemsTable(
+  //     ServiceAgreementModelForSalesman agreementData,
+  //     double totalAmount,
+  //     String agreementType) {
+  //   List<List<String>> tableData = [];
+  //   // Add table headers
+  //   tableData.add(["ITEM", "SERIAL NUMBER", "SALE TYPE", "QTY"]);
+  //   if (agreementData.fiveGallonBottle.deposit != 0) {
+  //     tableData.add([
+  //       'Five Gallon',
+  //       '--',
+  //       'Deposit',
+  //       agreementData.fiveGallonBottle.deposit.toString(),
+  //     ]);
+  //   }
+  //   if (agreementData.fiveGallonBottle.facility != 0) {
+  //     tableData.add([
+  //       'Five Gallon',
+  //       '--',
+  //       'Facility',
+  //       agreementData.fiveGallonBottle.facility.toString(),
+  //     ]);
+  //   }
+  //
+  //   for (var item in agreementData.products.values) {
+  //     if (item.productCategory == "Accessories") {
+  //       tableData.add([
+  //         item.productName,
+  //         // item.plans,
+  //         "--",
+  //         // "Sale",
+  //         item.plans,
+  //         item.quantity.toString(),
+  //       ]);
+  //     }
+  //   }
+  //
+  //   return pw.Table.fromTextArray(
+  //     border: const pw.TableBorder(
+  //         horizontalInside: pw.BorderSide(color: PdfColors.grey300)),
+  //     headerDecoration: const pw.BoxDecoration(
+  //       color: PdfColors.white,
+  //     ),
+  //     headerHeight: 20,
+  //     cellHeight: 18,
+  //     cellAlignments: {
+  //       0: pw.Alignment.centerLeft,
+  //       1: pw.Alignment.center,
+  //       2: pw.Alignment.center,
+  //       3: pw.Alignment.center,
+  //     },
+  //     headerStyle: pw.TextStyle(
+  //       color: PdfColors.black,
+  //       fontSize: 8,
+  //       fontWeight: pw.FontWeight.bold,
+  //     ),
+  //     cellStyle: const pw.TextStyle(
+  //       color: PdfColors.black,
+  //       fontSize: 7,
+  //     ),
+  //     data: tableData,
+  //   );
+  // }
 
   static pw.Widget _buildItemsTableHome(
       ServiceAgreementModelForSalesmanager agreementData,

@@ -42,20 +42,15 @@ class ServiceAgreementScreenForSalesMan extends StatelessWidget {
                   // ServiceLost: categoryProvider.serviceAgreementsBySalesMan.length,
                   // ServiceCancel: categoryProvider.serviceAgreementsBySalesMan.length,
                   ServiceNew: categoryProvider.serviceAgreementsBySalesMan
-                      .where((item) => item.agreementType == "NEW" && item.products.values.any((e) => e.productCategory == "Accessories" && e.plans == "Facility"))
-                      .length,
+                      .where((item) => item.agreementType == "NEW").length,
                   SerivceExtra: categoryProvider.serviceAgreementsBySalesMan
-                      .where((item) => item.agreementType == "EXTRA" && item.products.values.any((e) => e.productCategory == "Accessories" && e.plans == "Facility"))
-                      .length,
+                      .where((item) => item.agreementType == "EXTRA").length,
                   ServiceReturn: categoryProvider.serviceAgreementsBySalesMan
-                      .where((item) => item.agreementType == "RETURN" && item.products.values.any((e) => e.productCategory == "Accessories" && e.plans == "Facility"))
-                      .length,
+                      .where((item) => item.agreementType == "RETURN").length,
                   ServiceLost: categoryProvider.serviceAgreementsBySalesMan
-                      .where((item) => item.agreementType == "LOST" && item.products.values.any((e) => e.productCategory == "Accessories" && e.plans == "Facility"))
-                      .length,
+                      .where((item) => item.agreementType == "LOST").length,
                   ServiceCancel: categoryProvider.serviceAgreementsBySalesMan
-                      .where((item) => item.agreementType == "CANCEL" && item.products.values.any((e) => e.productCategory == "Accessories" && e.plans == "Facility"))
-                      .length,
+                      .where((item) => item.agreementType == "CANCEL").length,
                 ),
                 sizedBoxHT10,
                 Expanded(
