@@ -542,6 +542,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                     ),
                                   );
 
+                                  print("jxhvgadasdsdmmmmmmmmmmmmmmmmmmmm ${value.radioVal}");
                                   if (!selectedJobRoll.isJobRollSelected) {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
@@ -570,7 +571,17 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                         backgroundColor: Colors.red,
                                       ),
                                     );
-                                  } else {
+                                  }
+                                  else if(value.radioVal == "Bank Transfer" && value.selectedPhoneOrderImage==null ){
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text("Please upload bank transfer document"),
+                                        backgroundColor: Colors.red,
+                                      ),
+                                    );
+                                  }
+                                  else {
+                                    print("isEdit    $isEdit");
                                     value.addCustomerPhoneOrder(isEdit, docID, cusID, context, routeId, cusDsrBottles);
                                   }
                                 },
