@@ -69,6 +69,9 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                           }
                           callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY',), context);
                         }else{
+                          if(item.customerCategory=="Watchman"){
+                            provider.fetchFocRequestStatus(customerDetailsModel.customerId);
+                          }
                           provider.weeklyAverageConsumption(customerDetailsModel.customerId);
                           callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
                           provider.downloadLoaderOff();

@@ -172,6 +172,7 @@ class SalesmanSalesList extends StatelessWidget {
             ),
           ],
         ),
+        sizedBoxHT8,
         Consumer2<SalesExecutiveProvider,MainProvider>(
             builder: (context23,salesExPro,mainPro,child) {
               return salesExPro.isHomeListLoading?
@@ -223,6 +224,9 @@ class SalesmanSalesList extends StatelessWidget {
                       }else{
                         salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
+                            if(item.customerCategory=="Watchman"){
+                              salesExPro.fetchFocRequestStatus(customerDetailsModel.customerId);
+                            }
                             salesExPro.weeklyAverageConsumption(customerDetailsModel.customerId);
                             callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
                             salesExPro.downloadLoaderOff();

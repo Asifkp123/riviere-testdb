@@ -600,140 +600,143 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                             //   ),
                             // ),
                             // Invoice Section
-                            Container(
-                              margin: const EdgeInsets.only(top: 15),
-                              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 18),
-                              decoration: BoxDecoration(
-                                  color: whiteFFFF, borderRadius: BorderRadius.circular(24)),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text_Widget(
-                                    text: "Tax Invoice",
-                                    fontSize: 15,
-                                    color: blue3F9D,
-                                    fontweight: wt500,
-                                  ),
-                                  sizedBoxHT10,
-                                  Consumer2<SalesManProvider, ServiceAgreementProviderForSalesMan>(
-                                      builder: (context23, salesManPro, serviceProvider, child) {
-                                        return Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            InkWell(
-                                              onTap: (salesManPro.invoiceLoadingStates [index]??false)
-                                                  ? null
-                                                  : () async {
-                                                salesManPro.invoiceLoaderAt(index,true);
-                                                await ServiceAgreementsPdfExportInDb.downloadInvoiceForCompleteSale(
-                                                  agreementType: summary.agreementType.isNotEmpty
-                                                      ? summary.agreementType[0] +
-                                                      summary.agreementType
-                                                          .substring(1)
-                                                          .toLowerCase()
-                                                      : '',
-                                                  customerData: customerData,
-                                                  totalAmount: summary.grandTotal,
-                                                  context: context,
-                                                  billId: summary.billId,
-                                                  summaryData: summary,
-                                                );
-                                                salesManPro.invoiceLoaderAt(index,false);
-                                              },
-                                              child: Container(
-                                                height: height / 19,
-                                                width: width/2.4,
-                                                alignment: Alignment.center,
-                                                decoration: BoxDecoration(
-                                                  color: Colors.white,
-                                                  borderRadius: BorderRadius.circular(10),
-                                                  border: Border.all(color: Colors.black, width: 0.5),
-                                                ),
-                                                child:(salesManPro.invoiceLoadingStates [index]??false)
-                                                // salesManPro.isLoadingInvoice
-                                                    ? const SizedBox(
-                                                    height: 18,
-                                                    width: 18,
-                                                    child: CircularProgressIndicator(color: blue2C3F))
-                                                    : Row(
-                                                  mainAxisAlignment: MainAxisAlignment.center,
-                                                  children: [
-                                                    Image.asset(
-                                                      "assets/images/export.png",
-                                                      scale: 3,
-                                                    ),
-                                                    const SizedBox(width: 7),
-                                                    Text_Widget(
-                                                      text: "Share Invoice",
-                                                      fontSize: 13,
-                                                      fontweight: wt500,
-                                                    )
-                                                  ],
-                                                ),
+                            // shouldShowInvoiceForSaleCompleted(summaryData)
+                            Consumer2<SalesManProvider, ServiceAgreementProviderForSalesMan>(
+                                builder: (context23, salesManPro, serviceProvider, child) {
+                                return salesManPro.shouldShowInvoiceForSaleCompleted(summaryData)?
+                                  Container(
+                                  margin: const EdgeInsets.only(top: 15,bottom: 10),
+                                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 18),
+                                  decoration: BoxDecoration(
+                                      color: whiteFFFF, borderRadius: BorderRadius.circular(24)),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                        text: "Tax Invoice",
+                                        fontSize: 15,
+                                        color: blue3F9D,
+                                        fontweight: wt500,
+                                      ),
+                                      sizedBoxHT10,
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          InkWell(
+                                            onTap: (salesManPro.invoiceLoadingStates [index]??false)
+                                                ? null
+                                                : () async {
+                                              salesManPro.invoiceLoaderAt(index,true);
+                                              await ServiceAgreementsPdfExportInDb.downloadInvoiceForCompleteSale(
+                                                agreementType: summary.agreementType.isNotEmpty
+                                                    ? summary.agreementType[0] +
+                                                    summary.agreementType
+                                                        .substring(1)
+                                                        .toLowerCase()
+                                                    : '',
+                                                customerData: customerData,
+                                                totalAmount: summary.grandTotal,
+                                                context: context,
+                                                billId: summary.billId,
+                                                summaryData: summary,
+                                              );
+                                              salesManPro.invoiceLoaderAt(index,false);
+                                            },
+                                            child: Container(
+                                              height: height / 19,
+                                              width: width/2.4,
+                                              alignment: Alignment.center,
+                                              decoration: BoxDecoration(
+                                                color: Colors.white,
+                                                borderRadius: BorderRadius.circular(10),
+                                                border: Border.all(color: Colors.black, width: 0.5),
+                                              ),
+                                              child:(salesManPro.invoiceLoadingStates [index]??false)
+                                              // salesManPro.isLoadingInvoice
+                                                  ? const SizedBox(
+                                                  height: 18,
+                                                  width: 18,
+                                                  child: CircularProgressIndicator(color: blue2C3F))
+                                                  : Row(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Image.asset(
+                                                    "assets/images/export.png",
+                                                    scale: 3,
+                                                  ),
+                                                  const SizedBox(width: 7),
+                                                  Text_Widget(
+                                                    text: "Share Invoice",
+                                                    fontSize: 13,
+                                                    fontweight: wt500,
+                                                  )
+                                                ],
                                               ),
                                             ),
-                                            InkWell(
-                                              onTap: (salesManPro.view_InvoiceLoadingStates [index]??false)
-                                                  ? null
-                                                  : () async {
-                                                salesManPro.viewInvoiceLoaderAt(index,true);
-                                                final pdfBytes = await ServiceAgreementsPdfExportInDb.generateInvoicePdfBytes(
-                                                  agreementType: summary.agreementType.isNotEmpty
-                                                      ? summary.agreementType[0] +
-                                                      summary.agreementType
-                                                          .substring(1)
-                                                          .toLowerCase()
-                                                      : '',
-                                                  customerData: customerData,
-                                                  totalAmount: summary.grandTotal,
-                                                  context: context,
-                                                  billId: summary.billId,
-                                                  summaryData: summary,
-                                                );
+                                          ),
+                                          InkWell(
+                                            onTap: (salesManPro.view_InvoiceLoadingStates [index]??false)
+                                                ? null
+                                                : () async {
+                                              salesManPro.viewInvoiceLoaderAt(index,true);
+                                              final pdfBytes = await ServiceAgreementsPdfExportInDb.generateInvoicePdfBytes(
+                                                agreementType: summary.agreementType.isNotEmpty
+                                                    ? summary.agreementType[0] +
+                                                    summary.agreementType
+                                                        .substring(1)
+                                                        .toLowerCase()
+                                                    : '',
+                                                customerData: customerData,
+                                                totalAmount: summary.grandTotal,
+                                                context: context,
+                                                billId: summary.billId,
+                                                summaryData: summary,
+                                              );
 
-                                                Navigator.push(
-                                                  context,
-                                                  MaterialPageRoute(builder: (_) => InvoicePreviewScreen(pdfBytes: pdfBytes, fromWhere: 'Invoice',)),
-                                                );
-                                                salesManPro.viewInvoiceLoaderAt(index,false);
-                                              },
-                                              child: Container(
-                                                height: height / 19,
-                                                width: width/2.4,
-                                                alignment: Alignment.center,
-                                                decoration: BoxDecoration(
-                                                  color: Colors.white,
-                                                  borderRadius: BorderRadius.circular(10),
-                                                  border: Border.all(color: Colors.black, width: 0.5),
-                                                ),
-                                                child:(salesManPro.view_InvoiceLoadingStates [index]??false)
-                                                // salesManPro.isLoadingInvoice
-                                                    ? const SizedBox(
-                                                    height: 18,
-                                                    width: 18,
-                                                    child: CircularProgressIndicator(color: blue2C3F))
-                                                    : Row(
-                                                  mainAxisAlignment: MainAxisAlignment.center,
-                                                  children: [
-                                                    Icon(Icons.remove_red_eye,color: blue3F9D,),
-                                                    const SizedBox(width: 7),
-                                                    Text_Widget(
-                                                      text: "View Invoice",
-                                                      fontSize: 13,
-                                                      fontweight: wt500,
-                                                    )
-                                                  ],
-                                                ),
+                                              Navigator.push(
+                                                context,
+                                                MaterialPageRoute(builder: (_) => InvoicePreviewScreen(pdfBytes: pdfBytes, fromWhere: 'Invoice',)),
+                                              );
+                                              salesManPro.viewInvoiceLoaderAt(index,false);
+                                            },
+                                            child: Container(
+                                              height: height / 19,
+                                              width: width/2.4,
+                                              alignment: Alignment.center,
+                                              decoration: BoxDecoration(
+                                                color: Colors.white,
+                                                borderRadius: BorderRadius.circular(10),
+                                                border: Border.all(color: Colors.black, width: 0.5),
+                                              ),
+                                              child:(salesManPro.view_InvoiceLoadingStates [index]??false)
+                                              // salesManPro.isLoadingInvoice
+                                                  ? const SizedBox(
+                                                  height: 18,
+                                                  width: 18,
+                                                  child: CircularProgressIndicator(color: blue2C3F))
+                                                  : Row(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Icon(Icons.remove_red_eye,color: blue3F9D,),
+                                                  const SizedBox(width: 7),
+                                                  Text_Widget(
+                                                    text: "View Invoice",
+                                                    fontSize: 13,
+                                                    fontweight: wt500,
+                                                  )
+                                                ],
                                               ),
                                             ),
-                                          ],
-                                        );
-                                      })
-                                ],
-                              ),
+                                          ),
+                                        ],
+                                      )
+                                    ],
+                                  ),
+                                ):const SizedBox.shrink();
+                              }
                             ),
 
-                            sizedBoxHT10,
+
 
                             // Order Summary Section
                             Container(

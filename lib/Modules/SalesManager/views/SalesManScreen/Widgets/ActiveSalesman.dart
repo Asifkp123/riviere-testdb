@@ -51,7 +51,7 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                       await Future.wait([
                         // salesmanBySmPro.fetchTodayDeliveriesCount(item.staffRegionId, item.staffRoute.first, start, end,),
                          managerProvider.fetchTodayDeliveriesCount(item.staffRegionId, item.staffRoute.first, start, end,form: "salesMen",userId: item.staffId),
-                        managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), item.staffRoute.first,),
+                        managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), item.staffRoute.first,staffId: item.staffId),
                       ]);
 
                       Navigator.of(context).pop();
@@ -79,6 +79,7 @@ print("wer4t56y7u8i90");
                           staffRegionId: item.staffRegionId,
                           routeId: item.staffRouteId.first,
                           staffSection: item.section,
+                          from: "salesMen",
                         ),
                         context,
                       );

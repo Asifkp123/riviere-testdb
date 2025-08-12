@@ -3411,7 +3411,7 @@ homeListLoaderOn(){
     enquiriesList.clear();
     enquiryStatusCount=0;
     notifyListeners();
-    List<QueryDocumentSnapshot<Map<String, dynamic>>> querySnapshot = [];
+    List<QueryDocumentSnapshot<Map<String, dynamic>>>? querySnapshot = [];
 
     switch (enquiryStatus) {
       case "FOLLOW_UP":
@@ -3435,10 +3435,17 @@ homeListLoaderOn(){
             .orderBy("FOLLOWUP_STATUS_DATE", descending: true)
             .get();
 
-        querySnapshot = [
+        final allDocs = [
           ...followUpSnapShot.docs,
           ...followedUpSnapShot.docs,
         ];
+
+        final uniqueDocs = allDocs.fold<Map<String, QueryDocumentSnapshot<Map<String, dynamic>>>>({}, (map, doc) {
+          map[doc.id] = doc;
+          return map;
+        }).values.toList();
+
+        querySnapshot = uniqueDocs;
         break;
 
       case "SAVED":
@@ -3446,7 +3453,8 @@ homeListLoaderOn(){
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: route)
-            .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+            // .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+            .where("ENQUIRY_STATUS", isEqualTo: 'SAVED',)
             .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
             .orderBy("ENQUIRY_DATE", descending: true)
@@ -3490,10 +3498,7 @@ homeListLoaderOn(){
       filterEnquiriesList.clear();
       enquiriesList.clear();
       enquiryStatusCount=0;
-
-      print("querySnapshot.docs.length $startDate $endDate");
       for (var element in querySnapshot) {
-print("dskcmkdsmckmsdcm ");
         Map<String, dynamic> map = element.data();
         DateTime enquiryDate=DateTime.now();
         DateTime followUpDate=DateTime.now();
@@ -3794,6 +3799,7 @@ print("dskcmkdsmckmsdcm ");
         final Map<String, dynamic> map = querySnapshot.docs.first.data();
         approvedFocBottles = map["NUMBER_OF_BOTTLES"] ?? 0;
         focRequestStatus = map["STATUS"] ?? "";
+        print("dcnjsuycyusbvuy $focRequestStatus");
         notifyListeners();
       }
       else {
@@ -4208,6 +4214,7 @@ if(query.isEmpty) {
   }
 
   clearCalenderVariables(){
+    smHomeFromDateTime=DateTime.now();
     customerToDateCt.text=outputDateFormat.format(DateTime.now());
     customerFromDateCt.text=outputDateFormat.format(DateTime.now());
     notifyListeners();
@@ -10619,6 +10626,17 @@ List<AllProductDetailsModel>allProductDetailsList=[];
 
 
 
+  DateTime? smHomeFromDateTime=DateTime.now();
+  setSmHomeFromDate(DateTime date){
+    smHomeFromDateTime=date;
+    customerFromDateCt.text=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  String smHomeToDate="";
+  setSmHomeToDate(DateTime date){
+    customerToDateCt.text=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
 
 }
 

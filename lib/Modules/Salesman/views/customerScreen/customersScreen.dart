@@ -134,7 +134,7 @@ class CustomersScreen extends StatelessWidget {
       case "Sales":
         return SalesmanSalesList(userId:userId, userName:userName, userPhone:userPhone, region:region, regionId:regionId,);
       case "Follow-Up":
-        return SalesmanFollowupList(userId:userId, userName:userName, userPhone:userPhone, region:region, regionId:regionId,);
+        return SalesmanFollowupList(userId:userId, userName:userName, userPhone:userPhone, region:region, regionId:regionId, route: route,);
       default:
         return SalesmanCustomersList(userId:userId, userName:userName, userPhone:userPhone, region:region, regionId:regionId,route:route,);
     }
