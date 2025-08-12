@@ -7,6 +7,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/EditCustomerProfileScreen/editCustomerDetails.dart';
+import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/salesScreen_ForSalesman.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -22,6 +23,7 @@ import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Sales Executive/Dialogs/showShiftLocationDialog.dart';
 import '../../../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../../../../SalesManager/views/Customers/views/Customer HomeScreen/Customer Details/CustomerDetails_Activity.dart';
 import '../../../../Dialogs/deactiveCustomer_ForSM.dart';
 import '../../../../Dialogs/markVacation.dart';
 import '../../../../Dialogs/shiftCustomerLocation.dart';
@@ -465,16 +467,14 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: customerData.followUpDate != null
-                                            ? DateFormat('dd MMM yyyy').format(customerData.lastServiceDate!)
+                                        text: customerData.lastServiceDate != null
+                                            ? DateFormat('dd MMM yyyy').format(customerData.lastServiceDate!.add(const Duration(days: 7)))
                                             : '', fontSize: font14),
                                   ],
                                 ),
                               )
                             ],
                           ),
-
-
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Email ID",
@@ -607,6 +607,89 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
               );
             }),
 
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15),
+              child: Row(
+                children: [
+                  Expanded(
+                      child: Consumer<CustomerDetailsProvider>(
+                          builder: (context25,customerPro,child) {
+                            return InkWell(
+                              onTap: () {
+                                print("testttt");
+                                customerPro.fetchCustomerActivities(customerData!.customerId);
+                                callNext( CustomerDetailsActivity(), context);
+
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 10),
+                                decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(14)),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Activity',
+                                      fontSize: 14,
+                                      fontweight: wt400,
+                                    ),
+                                    const Icon(
+                                      Icons.arrow_forward_ios_sharp,
+                                      size: 18,
+                                      color: black454F,
+                                    )
+                                  ],
+                                ),
+                              ),
+                            );
+                          }
+                      )),
+                  sizedBoxWT10,
+                  Expanded(
+                      child: Consumer<CustomerDetailsProvider>(
+                          builder: (context25,customerPro,child) {
+                            return InkWell(
+                              onTap: () {
+                                DateTime day = DateTime.now();
+                                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                                // CT1745991290047
+                                customerPro.defaultSalesDate(day);
+                                customerPro.fetchSalesForCustomer(customerData!.customerId,firstDate,endDate);
+                                callNext(SalesScreenForSalesman(customerId: customerData!.customerId,), context);
+                              },
+                              // callNext(const CustomerDetailsSales(), context);
+
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 10),
+                                decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(14)),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Sales',
+                                      fontSize: 14,
+                                      fontweight: wt400,
+                                    ),
+                                    const Icon(
+                                      Icons.arrow_forward_ios_sharp,
+                                      size: 18,
+                                      color: black454F,
+                                    )
+                                  ],
+                                ),
+                              ),
+                            );
+                          }
+                      ))
+                ],
+              ),
+            ),
             Consumer3<ServiceAgreementProviderForSalesMan,SalesManProvider,SalesmenHomescreenProvider>(
                 builder: (context55,serviceProvider,salesManPro,homeProvider, child) {
                   return Container(

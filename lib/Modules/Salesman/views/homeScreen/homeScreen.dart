@@ -36,7 +36,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
             return Column(
               children: [
                 StreamBuilder<int>(
-                    stream: salesManPro.getNotViewedPendingOrdersStream(route,regionId),
+                    stream: salesManPro.getNotViewedPendingOrdersStreamSalesMen(route,regionId,userId),
                     initialData: 0,
                     builder: (context, snapshot) {
                       int notViewedCount = snapshot.data ?? 0;
