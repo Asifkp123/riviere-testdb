@@ -161,10 +161,10 @@ class stockTransferScreenForDriver extends StatelessWidget {
                     //     :
                     Expanded(
                       child: Consumer<DriverProvider>(
-                        builder: (context, provider, _) {
+                        builder: (context5, provider, _) {
                           return IndexedStack(
                             index: provider.currentTabIndex,
-                            children: [
+                            children: const [
                               StockTransferPendingScreenForDriver(),
                               StockTransferApprovedScreenForDriver(),
                             ],
