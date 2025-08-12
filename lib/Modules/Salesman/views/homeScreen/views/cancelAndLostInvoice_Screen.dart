@@ -52,6 +52,7 @@ class CancelAndLostInvoiceScreen extends StatelessWidget {
           child: Consumer<SalesManProvider>(
               builder: (context56,salesmanPro,child) {
 
+
                 return Column(
                   children: [
                     Column(
@@ -421,6 +422,7 @@ class CancelAgreement extends StatelessWidget {
               width: double.infinity,
               child:Consumer<SalesManProvider>(
                   builder: (context11, salesManPro, child) {
+
                     List<SalesTableItem> tableItems = [];
                     if(agreementType=="Cancel"){
                       if (salesManPro.cancelledDepositFiveGallon != 0) {
@@ -445,7 +447,7 @@ class CancelAgreement extends StatelessWidget {
                           ),
                         );
                       }
-                      for (var item in agreementList) {
+                      for (var item in salesManPro.cancelledAccessoriesList) {
                         // if(item.quantity>0||item.salesCount>0){
                         if(item.quantity>0||item.salesCount>0){
                           tableItems.add(
@@ -486,7 +488,7 @@ class CancelAgreement extends StatelessWidget {
                           ),
                         );
                       }
-                      for (var item in agreementList) {
+                      for (var item in salesManPro.lostAccessoriesList) {
                         // if(item.quantity>0||item.salesCount>0){
                         if(item.salesCount>0){
                           tableItems.add(

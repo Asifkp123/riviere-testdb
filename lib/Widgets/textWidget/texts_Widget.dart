@@ -10,6 +10,7 @@ class Text_Widget extends StatelessWidget {
   final Color? color;
   final FontWeight? fontweight;
   final double fontSize;
+  final int? maxLine;
   final TextAlign? textAlign;
   final TextOverflow? textOverflow;
 
@@ -18,6 +19,7 @@ class Text_Widget extends StatelessWidget {
     this.color,
     this.fontweight,
     required this.fontSize,
+   this.maxLine,
     this.textAlign,
     this.textOverflow
   }
@@ -26,6 +28,7 @@ class Text_Widget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
+      maxLines: (maxLine == null || maxLine == 0) ? null : maxLine,
       text,style: GoogleFonts.poppins(
         textStyle: TextStyle(
             fontFamily: 'Poppins',

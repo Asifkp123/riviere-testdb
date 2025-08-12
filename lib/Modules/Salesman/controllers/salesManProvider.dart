@@ -1989,6 +1989,7 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
      petBottlesWithTissueList.clear();
      petBottlesWithTissueList= salesExecutiveProvider.productsList
          .where((item) => item.productCategory == "Pet Bottles" ||
+         item.productCategory == "Pet Bottles"||
          // item.productName == "Fresh Riviere Tissue")
          item.productName == "Fresh RiviereTissue")
          .toList();
@@ -2347,6 +2348,12 @@ notifyAgreementPdf(bool value){
 
        }
        salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
+       if(fromWhere=="SALES"||fromWhere=="DRIVER"){
+         salesMap["ADDED_TYPE"] = 'DSR';
+       }else{
+         salesMap["ADDED_TYPE"] = 'NIL';
+       }
+
        extraAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
        returnAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
        lostAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
@@ -4831,30 +4838,42 @@ void selectCoupon(String couponId) {
      totalCreditAmount = 0.0;
 
      try {
-       final creditSnapshot = await db
+       final query = db
            .collection('CASHIER_SETTLEMENT')
            .where('REGION_ID', isEqualTo: regionId)
-           .where('ROUTE_NUMBER', arrayContains: routeNumber) .where('STAFF_ID', isEqualTo: staffId)
-           .get();
+           .where('ROUTE_NUMBER', arrayContains: routeNumber)
+           .where('STAFF_ID', isEqualTo: staffId);
 
-       for (var doc in creditSnapshot.docs) {
-         final data = doc.data();
-         final pendingAmount = double.tryParse(data['PENDING_AMOUNT'].toString()) ?? 0.0;
-         totalCreditAmount += pendingAmount;
-       }
+       final aggregateSnapshot = await query.aggregate(sum('PENDING_AMOUNT')).get();
+
+       totalCreditAmount = aggregateSnapshot.getSum('PENDING_AMOUNT') ?? 0.0;
 
        print("Total Credit Amount: $totalCreditAmount");
-
      } catch (e) {
        print("Error fetching credit amount: $e");
+     } finally {
+       isLoadingCreditAmount = false;
+       notifyListeners();
      }
-
-     isLoadingCreditAmount = false;
-     notifyListeners();
    }
 
 
 
+   bool shouldShowInvoice() {
+     return dsrSaleCount > 0 ||
+         getSelectedProductsItems().isNotEmpty ||
+         couponsDataList.any((item) => item.isSelected) ||
+         getSelectedExtraAgreementItems().any((item) => item.plans == "Sale");
+   }
+
+   bool shouldShowInvoiceForSaleCompleted(List<SummaryDetailsModel> summaryList) {
+     return summaryList.any((summary) =>
+     summary.filledfivegallonbottle > 0 ||
+         summary.products.values.any((item) =>
+         (item.productCategory == "Accessories" && item.plans == "Sale") ||
+             item.productCategory == "Pet Bottles") ||
+         summary.couponDataList.values.isNotEmpty);
+   }
 
 
 

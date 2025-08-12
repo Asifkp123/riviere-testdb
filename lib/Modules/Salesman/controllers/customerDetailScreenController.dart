@@ -676,27 +676,34 @@ class CustomerDetailsProvider with ChangeNotifier {
       'productsCount': 0.0
     };
 
-    if (billQuerySnapshot.docs.isNotEmpty) {
-      double depositIssuedCount = 0.0;
-      double depositReturnCount = 0.0;
-      double facilityIssuedCount = 0.0;
-      double facilityReturnCount = 0.0;
-      double depositPricePerUnit = 0.0;
-      String productImage = "";
-      for (var doc in billQuerySnapshot.docs) {
-        final map = Map<String, dynamic>.from(doc.data());
-        final isNewOrExtra = map["AGREEMENT_TYPE"] == "NEW" ||
-            map["AGREEMENT_TYPE"] == "EXTRA";
-        // ---- Handle Five Gallon Bottle ----
-        if (map["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
-          final bottleData =
-          Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]);
+    if (billQuerySnapshot.docs.isEmpty) return results;
 
-          final deposit = (bottleData["DEPOSIT"] ?? 0).toDouble();
-          final facility = (bottleData["FACILITY"] ?? 0).toDouble();
-          productImage = (bottleData["PRODUCT_IMAGE"] ?? "").toString();
-          depositPricePerUnit = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
+    double depositIssuedCount = 0.0;
+    double depositReturnCount = 0.0;
+    double facilityIssuedCount = 0.0;
+    double facilityReturnCount = 0.0;
+    double depositPricePerUnit = 0.0;
+    String productImage = "";
 
+    for (var doc in billQuerySnapshot.docs) {
+      final map = Map<String, dynamic>.from(doc.data());
+      final agreementType = (map["AGREEMENT_TYPE"] ?? "").toString();
+      final existingCustomer = (map["EXISTING_CUSTOMER"] ?? "").toString();
+      final isNewOrExtra = agreementType == "NEW" || agreementType == "EXTRA";
+
+      // ---- Handle Five Gallon Bottle ----
+      if (map["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
+        final bottleData = Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]);
+
+        final deposit = (bottleData["DEPOSIT"] ?? 0).toDouble();
+        final facility = (bottleData["FACILITY"] ?? 0).toDouble();
+        productImage = (bottleData["PRODUCT_IMAGE"] ?? "").toString();
+        depositPricePerUnit = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
+
+        if (existingCustomer == "YES" && agreementType.isEmpty) {
+          depositIssuedCount += deposit;
+          facilityIssuedCount += facility;
+        } else {
           if (isNewOrExtra) {
             depositIssuedCount += deposit;
             facilityIssuedCount += facility;
@@ -705,38 +712,44 @@ class CustomerDetailsProvider with ChangeNotifier {
             facilityReturnCount += facility;
           }
         }
+      }
 
-        // ---- Handle Products ----
-        if (map['PRODUCTS'] is Map<String, dynamic>) {
-          try {
-            final productsMap = Map<String, dynamic>.from(map['PRODUCTS']);
+      // ---- Handle Products ----
+      if (map['PRODUCTS'] is Map<String, dynamic>) {
+        try {
+          final productsMap = Map<String, dynamic>.from(map['PRODUCTS']);
 
-            for (var entry in productsMap.entries) {
-              final productId = entry.key;
-              final productData = Map<String, dynamic>.from(entry.value);
+          for (var entry in productsMap.entries) {
+            final productId = entry.key;
+            final productData = Map<String, dynamic>.from(entry.value);
 
-              final planType = (productData["PLAN"] ?? '').toString();
-              final category = (productData["CATEGORY"] ?? '').toString();
-              final productName = (productData["NAME"] ?? '').toString();
-              final imageUrl = (productData["IMAGE_URL"] ?? '').toString();
-              final quantity = (productData["QUANTITY"] ?? 0).toDouble();
-              final price = (productData["PRICE"] ?? 0).toDouble();
+            final planType = (productData["PLAN"] ?? '').toString();
+            final category = (productData["CATEGORY"] ?? '').toString();
+            final productName = (productData["NAME"] ?? '').toString();
+            final imageUrl = (productData["IMAGE_URL"] ?? '').toString();
+            final quantity = (productData["QUANTITY"] ?? 0).toDouble();
+            final price = (productData["PRICE"] ?? 0).toDouble();
 
-              if (category == "Accessories" &&
-                  productName != "Fresh RiviereTissue") {
-                results['products'].putIfAbsent(productId, () {
-                  return {
-                    'name': productName,
-                    'image': imageUrl,
-                    'price': price,
-                    'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
-                    'sale': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
-                    'total': 0.0
-                  };
-                });
+            if (category == "Accessories" && productName != "Fresh RiviereTissue") {
+              results['products'].putIfAbsent(productId, () => {
+                'name': productName,
+                'image': imageUrl,
+                'price': price,
+                'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
+                'sale': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
+                'total': 0.0,
+                'totalCount': 0.0
+              });
 
-                final product = results['products'][productId];
+              final product = results['products'][productId];
 
+              if (existingCustomer == "YES" && agreementType.isEmpty) {
+                if (planType == "Facility") {
+                  product['facility']['issued'] += quantity;
+                } else if (planType == "Sale") {
+                  product['sale']['issued'] += quantity;
+                }
+              } else {
                 if (planType == "Facility") {
                   isNewOrExtra
                       ? product['facility']['issued'] += quantity
@@ -748,63 +761,63 @@ class CustomerDetailsProvider with ChangeNotifier {
                 }
               }
             }
-          } catch (e, stackTrace) {
-            debugPrint('Error parsing PRODUCTS: $e');
-            debugPrintStack(stackTrace: stackTrace);
           }
+        } catch (e, stackTrace) {
+          debugPrint('Error parsing PRODUCTS: $e');
+          debugPrintStack(stackTrace: stackTrace);
         }
       }
-
-      final depositNet = depositIssuedCount - depositReturnCount;
-      final facilityNet = facilityIssuedCount - facilityReturnCount;
-
-      results['fiveGallonBottle']['deposit'] = {
-        'issued': depositIssuedCount,
-        'return': depositReturnCount,
-        'net': depositNet,
-        'image': productImage,
-        'total': depositNet * depositPricePerUnit,
-        'totalFiveGallon': depositNet + facilityNet,
-
-      };
-
-      results['fiveGallonBottle']['facility'] = {
-        'issued': facilityIssuedCount,
-        'return': facilityReturnCount,
-        'net': facilityNet,
-        'total': 0.0,
-        'image': productImage,
-        'totalFiveGallon': depositNet + facilityNet,
-      };
-
-      results['fiveGallonBottle']['total'] =
-      results['fiveGallonBottle']['deposit']['total'];
-
-      // ---- Compute Product Totals ----
-      double totalProductsAmount = 0.0;
-
-      results['products'].forEach((_, productData) {
-        // print("product image : "+productData['image']);
-        productData['facility']['net'] =
-            (productData['facility']['issued'] ?? 0.0) -
-                (productData['facility']['return'] ?? 0.0);
-        productData['sale']['net'] = (productData['sale']['issued'] ?? 0.0) -
-            (productData['sale']['return'] ?? 0.0);
-        productData['image'] = productData['image'];
-        productData['total'] =
-            productData['sale']['net'] * (productData['price'] ?? 0.0);
-        productData['totalCount'] =
-            productData['sale']['net'] + productData['facility']['net'];
-
-        totalProductsAmount += productData['total'];
-      });
-
-      results['productsTotal'] = totalProductsAmount;
-      results['productsCount'] = totalProductsAmount;
     }
+
+    // ---- Final calculations ----
+    final depositNet = depositIssuedCount - depositReturnCount;
+    final facilityNet = facilityIssuedCount - facilityReturnCount;
+    final totalFiveGallon = depositNet + facilityNet;
+
+    results['fiveGallonBottle']['deposit'] = {
+      'issued': depositIssuedCount,
+      'return': depositReturnCount,
+      'net': depositNet,
+      'total': depositNet * depositPricePerUnit,
+      'image': productImage,
+    };
+
+    results['fiveGallonBottle']['facility'] = {
+      'issued': facilityIssuedCount,
+      'return': facilityReturnCount,
+      'net': facilityNet,
+      'total': 0.0,
+      'image': productImage,
+    };
+
+    results['fiveGallonBottle']['total'] =
+    results['fiveGallonBottle']['deposit']['total'];
+    results['fiveGallonBottle']['totalFiveGallon'] = totalFiveGallon;
+
+    double totalProductsAmount = 0.0;
+    double totalProductsCount = 0.0;
+
+    results['products'].forEach((_, product) {
+      product['facility']['net'] =
+          (product['facility']['issued'] ?? 0.0) - (product['facility']['return'] ?? 0.0);
+      product['sale']['net'] =
+          (product['sale']['issued'] ?? 0.0) - (product['sale']['return'] ?? 0.0);
+
+      product['total'] =
+          product['sale']['net'] * (product['price'] ?? 0.0);
+      product['totalCount'] =
+          product['sale']['net'] + product['facility']['net'];
+
+      totalProductsAmount += product['total'];
+      totalProductsCount += product['totalCount'];
+    });
+
+    results['productsTotal'] = totalProductsAmount;
+    results['productsCount'] = totalProductsCount;
 
     return results;
   }
+
 
   bool inHandProductIsLoading = true;
   Map<String, dynamic> inHandProductData = {};

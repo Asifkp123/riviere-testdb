@@ -121,8 +121,18 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
           
               Consumer<DriverProvider>(
                   builder: (context1,value1,child) {
-                  return  value1.loadedOnlyList.isEmpty && value1.unloadedOnlyList.isEmpty && value1.loadedAndUnloadedList.isEmpty
-                      ? Center(child: Text("Pending list empty"))
+                    print("dncjdvndvduvn ${value1.isProcessing}");
+                  return value1.isProcessing?
+                  Center(
+                      child: Image.asset(
+                        'assets/loading.gif',
+                        scale: 10,
+                      )):
+                    value1.loadedOnlyList.isEmpty && value1.unloadedOnlyList.isEmpty && value1.loadedAndUnloadedList.isEmpty
+                      ? const Center(child: Padding(
+                        padding: EdgeInsets.only(top: 80),
+                        child: Text("Pending list empty"),
+                      ))
                       :
                     ListView.separated(
                     physics: NeverScrollableScrollPhysics(),

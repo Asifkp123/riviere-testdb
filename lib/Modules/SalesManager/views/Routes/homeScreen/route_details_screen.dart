@@ -446,7 +446,7 @@ class RouteDetailsScreen extends StatelessWidget {
 
                     print("Data count: ${managerProviderServive.serviceAgreementsBySalesMan.length}");
                     callNext(ServiceAgreementScreenForSalesManager(route:routeNumber,
-                      userId: addedById,userName: addedByName,userPhone: addedByPhone,staffId: '',), context);
+                      userId: addedById,userName: addedByName,userPhone: addedByPhone,staffId: '',from: "route",), context);
                   },
                   child: Container(
                     width: double.infinity,
@@ -668,7 +668,7 @@ class RouteDetailsScreen extends StatelessWidget {
                   DateTime date=DateTime.now();
                   final first = DateTime(date.year, date.month, date.day);
                   final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                  await managerProvider.fetchTodayDeliveriesCount(regionId,routeNumber, first, last);
+                  await managerProvider.fetchTodayDeliveriesCount(regionId,routeNumber, first, last,form: "salesMen",userId: executive.staffId);
                   print("222222222222222");
 
 
@@ -687,7 +687,7 @@ class RouteDetailsScreen extends StatelessWidget {
                     addedByPhone: addedByPhone,
                     addedByName: addedByName,
                     addedById: addedById,addedRegion: addedRegion,
-                    routeId: routeId, staffRegionId: executive.staffRegionId,staffSection: executive.section,
+                    routeId: routeId, staffRegionId: executive.staffRegionId,staffSection: executive.section,from: "route",
                   ), context);
                 },
 

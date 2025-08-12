@@ -35,6 +35,7 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                 padding: const EdgeInsets.only(bottom: 12),
                 child: InkWell(
                   onTap: () async {
+                    final managerProvider = Provider.of<SalesManagerMainProvider>(context,listen: false);
                     DateTime now = DateTime.now();
                     DateTime start = DateTime(now.year, now.month, now.day);
                     DateTime end = start.add(const Duration(hours: 23, minutes: 59, seconds: 59));
@@ -48,8 +49,9 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
 
                     try {
                       await Future.wait([
-                        salesmanBySmPro.fetchTodayDeliveriesCount(item.staffRegionId, item.staffRoute.first, start, end),
-                        managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), item.staffRoute.first,),
+                        // salesmanBySmPro.fetchTodayDeliveriesCount(item.staffRegionId, item.staffRoute.first, start, end,),
+                         managerProvider.fetchTodayDeliveriesCount(item.staffRegionId, item.staffRoute.first, start, end,form: "salesMen",userId: item.staffId),
+                        managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), item.staffRoute.first,staffId: item.staffId),
                       ]);
 
                       Navigator.of(context).pop();
@@ -77,6 +79,7 @@ print("wer4t56y7u8i90");
                           staffRegionId: item.staffRegionId,
                           routeId: item.staffRouteId.first,
                           staffSection: item.section,
+                          from: "salesMen",
                         ),
                         context,
                       );
