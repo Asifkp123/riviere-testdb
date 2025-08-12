@@ -1940,7 +1940,46 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
        return snapshot.size;
      });
    }
+   Stream<int> getNotViewedPendingOrdersStreamSalesMen(String routeNumber, String regionId, String currentUserId) {
+  print("userId: $currentUserId");
+     DateTime now = DateTime.now();
+     DateTime firstDate = DateTime(now.year, now.month, now.day);
+     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
+     return db
+         .collection("PHONE_ORDERS")
+         .where("REGION_ID", isEqualTo: regionId)
+         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+         .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
+         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+         .snapshots()
+         .map((snapshot) {
+
+       int notViewedCount = 0;
+
+       for (int i = 0; i < snapshot.docs.length; i++) {
+         var doc = snapshot.docs[i];
+         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+         List<dynamic> viewedBy = data['VIEWED_BY'] ?? [];
+
+         bool foundCurrentUser = false;
+
+         for (int j = 0; j < viewedBy.length; j++) {
+           if (viewedBy[j].toString() == currentUserId) {
+             foundCurrentUser = true;
+             break;
+           }
+         }
+
+         if (!foundCurrentUser) {
+           notViewedCount++;
+         }
+       }
+
+       return notViewedCount;
+     });
+   }
 
    Future<void> markOrdersAsViewed(String userId) async {
 
