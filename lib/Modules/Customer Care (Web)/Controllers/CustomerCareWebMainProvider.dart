@@ -228,15 +228,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  void updateQuantity(int index, double newValue) {
-    if (index >= 0 && index < selectedProductsForCC.length) {
-      selectedProductsForCC[index].quantity =
-          newValue.clamp(1.0, double.infinity);
-      selectedProductsForCC[index].proQuantity.text =
-          newValue.toStringAsFixed(1);
-      notifyListeners();
-    }
+  void updateQuantity(int index, double newQuantity) {
+    // store the numeric value somewhere if needed
+    selectedProducts[index].quantity = newQuantity; // <-- Keep numeric storage separate
+    notifyListeners();
   }
+
+
 
   void setQuantityToOne(int index) {
     if (index >= 0 && index < selectedProductsForCC.length) {
@@ -10509,9 +10507,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             }
           }
         }
-        jobRollsList.forEach((e) {
-          print(e.jobRollName);
-        });
+        // jobRollsList.forEach((e) {
+        //   print(e.jobRollName);
+        // });
         print('Fetched ${jobRollsList} job roles');
       } else {
         print('No job roles found in Firestore');
@@ -10556,7 +10554,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           if (data['JOBROLL_TITLE'] != null) {
             String jobRollTitle = data['JOBROLL_TITLE'].toString();
             // Filter for only "Customer Care"
-            if (jobRollTitle == "Customer Care") {
+            if (jobRollTitle == "Customer Care"  ||jobRollTitle == "Sales Executive" ) {
               JobRolls jobRoll = JobRolls(
                 isJobRollSelected: false,
                 jobRollID: data['JOBROLL_ID'].toString(),
@@ -10611,7 +10609,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           if (data['JOBROLL_TITLE'] != null) {
             String jobRollTitle = data['JOBROLL_TITLE'].toString();
             // Filter for only "Customer Care"
-            if (jobRollTitle == "Customer Care") {
+            if (jobRollTitle == "Customer Care" ||
+                jobRollTitle == "Sales Manager" ) {
               JobRolls jobRoll = JobRolls(
                 isJobRollSelected: false,
                 jobRollID: data['JOBROLL_ID'].toString(),
@@ -12012,6 +12011,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<TicketResult> addShiftLocation(String customerId,
       BuildContext context,
       String routeId,) async {
+    print(routeId);
+    print("routeId");
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     final mapPro = Provider.of<MapProvider>(context, listen: false);
 
@@ -13142,11 +13143,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   bool isLoadingAgents = false;
+  bool isLoadingExecutive = false;
   List<Callbackmodel> agentsList = [];
   List<Callbackmodel> salesAgentList = [];
+  List<Callbackmodel> salesExecutiveList = [];
   bool selectedAll = false;
+  bool selectSalesExecutiveAll = false;
   Callbackmodel? selectedAgent;
+  Callbackmodel? selectedSalesExecutive;
   List<Callbackmodel> selectedAgentsList = [];
+  List<Callbackmodel> selectedExecutiveList = [];
 
 // Fetch agents using the new function
 
@@ -13155,9 +13161,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void setSelectedExecutive(Callbackmodel? agent) {
+    selectedSalesExecutive = agent;
+    notifyListeners();
+  }
+
   void setSelectedAllAgents() {
     selectedAll = true;
     selectedAgent = null;
+    notifyListeners();
+  }
+  void setSelectedAllExecutives() {
+    selectSalesExecutiveAll = true;
+    selectedSalesExecutive = null;
     notifyListeners();
   }
 
@@ -13165,6 +13181,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     selectedAll = false;
     selectedAgent = agent;
     selectedAgentsList.add(agent!);
+    notifyListeners();
+  }
+  void selectExecutive(Callbackmodel? agent) {
+    selectSalesExecutiveAll = false;
+    selectedSalesExecutive = agent;
+    selectedExecutiveList.add(agent!);
     notifyListeners();
   }
 
@@ -13178,14 +13200,31 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     selectedAll = false;
     notifyListeners();
   }
+  void toggleSelectedExecutive(Callbackmodel agent) {
+    ///for call back function
+    if (selectedExecutiveList.contains(agent)) {
+      selectedExecutiveList.remove(agent);
+    } else {
+      selectedExecutiveList.add(agent);
+    }
+    selectSalesExecutiveAll = false;
+    notifyListeners();
+  }
 
   bool isSelectedAgents(Callbackmodel agent) {
     return selectedAgentsList.any((a) => a.agentID == agent.agentID);
+  }
+  bool isSelectedExecutive(Callbackmodel agent) {
+    return selectedExecutiveList.any((a) => a.agentID == agent.agentID);
   }
 
   void clearSelectedAgentsList() {
     selectedAgent = null;
     selectedAgentsList = [];
+  }
+  void clearSelectedExecutiveList() {
+    selectedSalesExecutive = null;
+    selectedExecutiveList = [];
   }
 
   String getSelectedAgentsDisplayText(List<Callbackmodel>? agents) {
@@ -13211,6 +13250,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     selectedAll = false;
     notifyListeners();
   }
+  List<Callbackmodel> selectedExecutive = [];
+
+  void toggleSalesExecutiveSelection(Callbackmodel agent) {
+    if (selectedExecutive.contains(agent)) {
+      selectedExecutive.remove(agent);
+    } else {
+      selectedExecutive.add(agent);
+    }
+    selectSalesExecutiveAll = false;
+    notifyListeners();
+  }
 
   // void selectAllAgents() {
   //   selectedAll = true;
@@ -13228,8 +13278,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+  void selectAllExecutive() {
+    selectSalesExecutiveAll = true;
+    selectedAgents.clear();
+    for (var agent in salesAgentList) {
+      if (!selectedAgents.any((a) => a.agentID == agent.agentID)) {
+        selectedAgents.add(agent);
+      }
+    }
+    notifyListeners();
+  }
 
   bool isAgentSelected(Callbackmodel agent) {
+    return selectedAgents.any((a) => a.agentID == agent.agentID);
+  }
+  bool isSalesExecutiveSelectedFun(Callbackmodel agent) {
     return selectedAgents.any((a) => a.agentID == agent.agentID);
   }
 
@@ -13345,6 +13408,44 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       );
     } finally {
       isLoadingAgents = false;
+    }
+    notifyListeners();
+  }
+
+  Future<void> fetchSalesExecitiveData(String query, BuildContext context,
+      String routeId) async {
+    print("Fetching Sales Manager for Route ID: $routeId");
+
+    try {
+      isLoadingExecutive = true;
+      salesAgentList.clear();
+
+      QuerySnapshot querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+      // .where('STAFF_ROUTE_ID', arrayContains: routeId)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        print("hehasjdassadasdasdasd");
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          salesExecutiveList.add(
+            Callbackmodel(
+              agentName: data['STAFF_NAME'] ?? '',
+              agentID: doc.id,
+              agentPhone: data['STAFF_PHONE'] ?? '',
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      print("Error fetching Sales Managers: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error fetching agents: $e')),
+      );
+    } finally {
+      isLoadingExecutive = false;
     }
     notifyListeners();
   }

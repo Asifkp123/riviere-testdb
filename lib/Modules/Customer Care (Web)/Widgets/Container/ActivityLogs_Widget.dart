@@ -492,65 +492,6 @@ class ActivityLogs_Widget extends StatelessWidget {
               ],
             ),
             sizedBoxHT5,
-            // Row(
-            //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            //   children: [
-            //     Expanded(
-            //       child: ListView.builder(
-            //         shrinkWrap: true,
-            //         physics: const NeverScrollableScrollPhysics(),
-            //         itemCount: log.productReturnData.,
-            //         itemBuilder: (context, i) {
-            //           final product = log.productModel[i];
-            //           return Row(
-            //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            //             children: [
-            //               Row(
-            //                 children: [
-            //                   Text_Widget(
-            //                     text: product.productName,
-            //                     fontSize: font12,
-            //                     fontweight: wt400,
-            //                     color: black1111,
-            //                   ),
-            //                   sizedBoxWT10,
-            //                   Text_Widget(
-            //                     text: "${product.quantity} - ${product.productPrice} AED",
-            //                     fontSize: font12,
-            //                     fontweight: wt500,
-            //                     color: black1111,
-            //                   ),
-            //                 ],
-            //               ),
-            //             ],
-            //           );
-            //         },
-            //       ),
-            //     ),
-            //     Column(
-            //       crossAxisAlignment: CrossAxisAlignment.end,
-            //       children: [
-            //         Row(
-            //           children: [
-            //             Text_Widget(
-            //               text: "Delivery Date :",
-            //               fontSize: font11,
-            //               fontweight: wt400,
-            //               color: grey5454,
-            //             ),
-            //             sizedBoxWT10,
-            //             Text_Widget(
-            //               text: log.deliveryDate,
-            //               fontSize: font12,
-            //               fontweight: wt500,
-            //               color: black1111,
-            //             ),
-            //           ],
-            //         ),
-            //       ],
-            //     ),
-            //   ],
-            // ),
             if (log.productReturnData != null) ...[
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -704,7 +645,10 @@ class ActivityLogs_Widget extends StatelessWidget {
         child: Center(
           child: Text_Widget(
             text: title=="Shift - Location"?log.shiftedStatus:title=="Mark Vacation"?log.vacationStatus:
-            title=="Call Back"?log.calledStatus: title=="Ticket Raised"?log.calledStatus:title=="Product Return"?
+            title=="Call Back"?log.calledStatus:
+            title=="Ticket Raised"?log.calledStatus=="-"? "Pending" :log.calledStatus:
+
+            title=="Product Return"?
             log.returnStatus:log.customerStatus == "Resolved" ? "Resolved" : log.customerStatus,
             fontSize: font10,
             color: greenC759,
@@ -720,8 +664,10 @@ class ActivityLogs_Widget extends StatelessWidget {
     children: [
     Text_Widget(
     text: title=="Shift - Location"?
-    log.shiftingLocation:title=="Mark Vacation"?
-    log.customerMessage:title=="Ticket Raised"?log.customerMessage:
+    log.shiftingLocation:
+    title=="Mark Vacation"?
+    log.customerMessage:
+    title=="Ticket Raised"?log.customerMessage:
     title=="Call Back"?log.customerMessage:
     title=="New Connection"?log.customerName
         :log.complaintBrief,

@@ -603,7 +603,7 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                   tableCellText(activity.urgentOrder ? "Yes" : "No", width, height),
                                                   tableCellText(activity.date, width, height),
                                                   tableCellText(activity.time, width, height),
-                                                  tableCellText(activity.customerMessage, width, height),
+                                                tableCellTextToolTip(activity.customerMessage, width, height),
                                                   tableCellText(activity.assignedTo, width, height),
                                                   tableCellText(
                                                         () {
@@ -726,6 +726,27 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
             color: Colors.black,
             fontWeight: FontWeight.w500,
             fontSize: width / 135,
+          ),
+        ),
+      ),
+    );
+  }
+  Widget tableCellTextToolTip(String text, double width, double height, {double? customHeight}) {
+    return TableCell(
+      child: Container(
+        alignment: Alignment.centerLeft,
+        height: customHeight ?? height / 15,
+        child: Tooltip(
+        message: text.isEmpty ? "" : text,
+        preferBelow: false,
+        verticalOffset: -32,
+          child: Text(
+            text,
+            style: GoogleFonts.poppins(
+              color: Colors.black,
+              fontWeight: FontWeight.w500,
+              fontSize: width / 135,
+            ),
           ),
         ),
       ),

@@ -291,6 +291,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                               ),
                                               child: TextField(
                                                 controller: value.selectedProducts[index].proQuantity,
+                                                // controller: value.selectedProducts[index].proQuantity,
                                                 keyboardType: TextInputType.number,
                                                 textAlign: TextAlign.center,
                                                 style: TextStyle(
@@ -304,34 +305,27 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                                 ),
                                                 inputFormatters: [
                                                   FilteringTextInputFormatter.digitsOnly,
-                                                  LengthLimitingTextInputFormatter(4), // Allow up to 9999
+                                                  // LengthLimitingTextInputFormatter(4), // Allow up to 9999
                                                 ],
-                                                onChanged: (newValue) {
-                                                  int enteredValue = int.tryParse(newValue) ?? 1;
+                                                  onChanged: (newValue) {
+                                                    int enteredValue = int.tryParse(newValue) ?? 1;
 
-                                                  final selectedProduct = value.selectedProducts[index];
+                                                    final selectedProduct = value.selectedProducts[index];
 
-                                                  if (selectedProduct.productName == "Filled Five Gallon Bottle") {
-                                                    int maxAllowed = cusDsrBottles == 0 ? 1 : cusDsrBottles;
+                                                    if (selectedProduct.productName == "Filled Five Gallon Bottle") {
+                                                      int maxAllowed = cusDsrBottles == 0 ? 1 : cusDsrBottles;
 
-                                                    if (enteredValue < 1) {
-                                                      enteredValue = 1;
-                                                    } else if (enteredValue > maxAllowed) {
-                                                      enteredValue = maxAllowed;
+                                                      if (enteredValue < 1) {
+                                                        enteredValue = 1;
+                                                        value.selectedProducts[index].proQuantity.text = enteredValue.toString();
+                                                      } else if (enteredValue > maxAllowed) {
+                                                        enteredValue = maxAllowed;
+                                                        value.selectedProducts[index].proQuantity.text = enteredValue.toString();
+                                                      }
                                                     }
 
-                                                    // Update controller to reflect the corrected value
-                                                    value.selectedProducts[index].proQuantity.text =
-                                                        enteredValue.toString();
-                                                    value.selectedProducts[index].proQuantity.selection =
-                                                        TextSelection.fromPosition(
-                                                          TextPosition(
-                                                              offset: value.selectedProducts[index].proQuantity.text.length),
-                                                        );
+                                                    value.updateQuantity(index, enteredValue.toDouble());
                                                   }
-
-                                                  value.updateQuantity(index, enteredValue.toDouble());
-                                                },
                                               ),
                                             ),
                                           ],
@@ -656,9 +650,19 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
             value: provider.fetchPhoneOrderJobRolesList[index].isJobRollSelected,
             activeColor: blue8ED0,
             onChanged: (bool? newValue) async {
-              if (newValue == true) {
-                provider.selectSingleRolePhoneOrder(index);
+
+              provider.selectSingleRolePhoneOrder(index);
+
+               if(provider.jobRollsList[index].jobRollName=='Sales Executive'){
+                print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
+                await provider.fetchSalesExecitiveData('',context,"");
+                print("im seletceddddddd1111111111 ");
+
+                selectStaffListPhoneOrderSalesExecutive(context,'');
               }
+               // else{
+
+               // }
             },
           ),
         ),
