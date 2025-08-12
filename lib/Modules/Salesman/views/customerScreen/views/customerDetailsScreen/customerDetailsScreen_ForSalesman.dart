@@ -474,6 +474,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                             ],
                           ),
 
+
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Email ID",
