@@ -404,18 +404,18 @@ notifyListeners();
      notifyListeners();
    }
    bool isBuildingLoad = false;
-  int buildingCustomersCount=0;
-  Future<void> fetchPendingSaleBuildings (var startDate,var endDate,String routeNumber,String regionId,String section) async {
-    buildingCustomersCount=0;
-    filterSalesBuildingsData = null;
-    salesBuildingsData = null;
+   int pendingBuildingCustomersCount = 0;
+   int completedBuildingCustomersCount = 0;
+   int cancelledBuildingCustomersCount = 0;
+
+  fetchPendingSaleBuildings (var startDate,var endDate,String routeNumber,String regionId,String section) async {
+    clearHomeCts();
     salesBuildingsData = await fetchPendingSaleCustomers(startDate,endDate,routeNumber,regionId,section);
     filterSalesBuildingsData=salesBuildingsData;
-     buildingCustomersCount=salesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
+    pendingBuildingCustomersCount=salesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
         return floorTotal + floor.enquiries.length;});})?? 0;
      notifyListeners();
-    debugPrint("buildingCustomersCount : $buildingCustomersCount");
 
   }
 
@@ -447,6 +447,8 @@ notifyListeners();
 
    Future<BuildingsData> fetchPendingSaleCustomers(var startDate, var endDate,String routeNumber,String regionId,String section) async {
      isBuildingLoad = true;
+     filterSalesBuildingsData = null;
+     salesBuildingsData = null;
      notifyListeners();
      String today = DateFormat('EEEE').format(startDate);
      final querySnapshot = await db.collection('CUSTOMERS')
@@ -492,25 +494,25 @@ notifyListeners();
    }
 
 
-   Future<void> fetchCompletedSaleBuildings (var startDate,var endDate,String routeNumber,String regionId,String section) async {
-     buildingCustomersCount=0;
-     filterSalesBuildingsData = null;
-     salesBuildingsData = null;
+   fetchCompletedSaleBuildings (var startDate,var endDate,String routeNumber,String regionId,String section) async {
+     clearHomeCts();
      // filterSalesBuildingsData = await fetchCompletedSaleCustomers(startDate,endDate,routeNumber,regionId,section);
      salesBuildingsData = await fetchCompletedSaleCustomers(
        startDate, endDate, routeNumber, regionId, section,
      );
      filterSalesBuildingsData = salesBuildingsData;
-     buildingCustomersCount=filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
+     completedBuildingCustomersCount=filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
        return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
          return floorTotal + floor.enquiries.length;});})?? 0;
      notifyListeners();
-     debugPrint("buildingCustomersCount : $buildingCustomersCount");
+
    }
 
    Future<BuildingsData> fetchCompletedSaleCustomers(
        var startDate, var endDate, String routeNumber,String regionId, String section) async {
      isBuildingLoad = true;
+     filterSalesBuildingsData = null;
+     salesBuildingsData = null;
      notifyListeners();
 
      String today = DateFormat('EEEE').format(startDate);
@@ -580,14 +582,20 @@ notifyListeners();
      return BuildingsData.fromEnquiries(filteredCustomers, buildingIds);
    }
 
-   Future<void> fetchCancelledSaleBuilding (var startDate,var endDate,String routeNumber,String regionId,String section) async {
-     buildingCustomersCount=0;
+   clearHomeCts(){
+     cancelledBuildingCustomersCount=0;
      filterSalesBuildingsData = null;
      salesBuildingsData = null;
+     completedBuildingCustomersCount=0;
+     pendingBuildingCustomersCount=0;
+     notifyListeners();
+   }
+   fetchCancelledSaleBuilding (var startDate,var endDate,String routeNumber,String regionId,String section) async {
+     clearHomeCts();
      // filterSalesBuildingsData = await fetchCancelledSaleCustomers(startDate,endDate,routeNumber,regionId,section);
      salesBuildingsData = await fetchCancelledSaleCustomers(startDate,endDate,routeNumber,regionId,section);
      filterSalesBuildingsData = salesBuildingsData;
-     buildingCustomersCount=filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
+     cancelledBuildingCustomersCount=filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
        return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
          return floorTotal + floor.enquiries.length;});})?? 0;
      notifyListeners();
@@ -650,6 +658,8 @@ notifyListeners();
        String section,
        ) async {
      isBuildingLoad = true;
+     filterSalesBuildingsData = null;
+     salesBuildingsData = null;
      notifyListeners();
 
      // Step 1: Fetch CANCELLED bills

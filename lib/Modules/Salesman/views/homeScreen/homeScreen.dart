@@ -199,7 +199,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
                 ),
                 sizedBoxHT10,
                 CustomTabBar(onCategorySelected: salesHomePro.selectCategory,
-                  listLength:salesManPro.buildingCustomersCount.toString(),),
+                  listLength:'',),
                 Expanded(
                   child: ListView(
                     shrinkWrap: true,

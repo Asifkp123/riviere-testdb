@@ -22,7 +22,7 @@ class BuildingWithFloorsCardList extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   BuildingWithFloorsCardList({Key? key,required this.addedById,required this.addedByName,required this.addedByPhone}) : super(key: key,);
+   BuildingWithFloorsCardList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -30,10 +30,10 @@ class BuildingWithFloorsCardList extends StatelessWidget {
 
     return Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
       builder: (context56, provider,salesHomePro, child) {
+        final buildingsData = provider.filterSalesBuildingsData;
         if (provider.isBuildingLoad) {
          return Image.asset('assets/loading.gif', scale: 4.5,);
         }
-        final buildingsData = provider.filterSalesBuildingsData;
         if (buildingsData == null || buildingsData.buildings.isEmpty) {
           return SizedBox(
             height: height/2,
