@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
@@ -464,7 +465,9 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: "  -", fontSize: font14),
+                                        text: customerData.followUpDate != null
+                                            ? DateFormat('dd MMM yyyy').format(customerData.lastServiceDate!)
+                                            : '', fontSize: font14),
                                   ],
                                 ),
                               )

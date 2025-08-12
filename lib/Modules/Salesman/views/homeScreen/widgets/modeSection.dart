@@ -21,8 +21,6 @@ class Modesection extends StatelessWidget {
               InkWell(
               onTap: () {
                 if(salesManPro.salesBuildingsData!.buildings.isNotEmpty){
-                  print(salesHomePro.selectedMode.toString()+"khkjkjkjkjmk");
-
                   if(salesHomePro.selectedMode == "Expand"){
                     salesManPro.collapseAllBuildings();
                     salesHomePro.toggleModeBuildingList();
