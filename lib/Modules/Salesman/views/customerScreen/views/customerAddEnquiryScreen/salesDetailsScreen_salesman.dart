@@ -39,7 +39,7 @@ class SalesDetailsScreen_salesman extends StatelessWidget {
         backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
           backgroundColor: whiteFFFF,
-          title: 'Sales Detaiasasls',
+          title: 'Sales Details',
           onBackPressed: () {
             Navigator.pop(context);
           },
