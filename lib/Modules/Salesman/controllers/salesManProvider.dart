@@ -1989,8 +1989,7 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
      petBottlesWithTissueList.clear();
      petBottlesWithTissueList= salesExecutiveProvider.productsList
          .where((item) => item.productCategory == "Pet Bottles" ||
-         // item.productName == "Fresh Riviere Tissue")
-         item.productName == "Fresh RiviereTissue")
+         item.productName == "Tissue (5pcs)")
          .toList();
 
      petBottlesWithTissueList.sort((a, b) =>
@@ -2347,6 +2346,12 @@ notifyAgreementPdf(bool value){
 
        }
        salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
+       if(fromWhere=="SALES"||fromWhere=="DRIVER"){
+         salesMap["ADDED_TYPE"] = 'DSR';
+       }else{
+         salesMap["ADDED_TYPE"] = 'NIL';
+       }
+
        extraAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
        returnAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
        lostAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
@@ -2996,7 +3001,7 @@ notifyAgreementPdf(bool value){
 
    List<ProductsModel> getSelectedLostAgreementItems() {
      return lostAccessoriesList
-         .where((e) => e.productName != "Fresh RiviereTissue" && e.salesCount != 0)
+         .where((e) => e.productName != "Tissue (5pcs)" && e.salesCount != 0)
          .toList();
    }
 
@@ -4831,26 +4836,23 @@ void selectCoupon(String couponId) {
      totalCreditAmount = 0.0;
 
      try {
-       final creditSnapshot = await db
+       final query = db
            .collection('CASHIER_SETTLEMENT')
            .where('REGION_ID', isEqualTo: regionId)
-           .where('ROUTE_NUMBER', arrayContains: routeNumber) .where('STAFF_ID', isEqualTo: staffId)
-           .get();
+           .where('ROUTE_NUMBER', arrayContains: routeNumber)
+           .where('STAFF_ID', isEqualTo: staffId);
 
-       for (var doc in creditSnapshot.docs) {
-         final data = doc.data();
-         final pendingAmount = double.tryParse(data['PENDING_AMOUNT'].toString()) ?? 0.0;
-         totalCreditAmount += pendingAmount;
-       }
+       final aggregateSnapshot = await query.aggregate(sum('PENDING_AMOUNT')).get();
+
+       totalCreditAmount = aggregateSnapshot.getSum('PENDING_AMOUNT') ?? 0.0;
 
        print("Total Credit Amount: $totalCreditAmount");
-
      } catch (e) {
        print("Error fetching credit amount: $e");
+     } finally {
+       isLoadingCreditAmount = false;
+       notifyListeners();
      }
-
-     isLoadingCreditAmount = false;
-     notifyListeners();
    }
 
 

@@ -228,15 +228,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  void updateQuantity(int index, double newValue) {
-    if (index >= 0 && index < selectedProductsForCC.length) {
-      selectedProductsForCC[index].quantity =
-          newValue.clamp(1.0, double.infinity);
-      selectedProductsForCC[index].proQuantity.text =
-          newValue.toStringAsFixed(1);
-      notifyListeners();
-    }
+  void updateQuantity(int index, double newQuantity) {
+    // store the numeric value somewhere if needed
+    selectedProducts[index].quantity = newQuantity; // <-- Keep numeric storage separate
+    notifyListeners();
   }
+
+
 
   void setQuantityToOne(int index) {
     if (index >= 0 && index < selectedProductsForCC.length) {
@@ -484,10 +482,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       final adminType = prefs.getString('Designation') ?? 'Unknown';
 
-      final phoneOrderId = isEdit ? docID : DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      print("777777777777777777 $isEdit  docID= $docID");
+      String now_milli =DateTime.now().millisecondsSinceEpoch.toString();
+
+      final phoneOrderId = isEdit ? docID : "CCE_PHORD$now_milli";
       final now = DateTime.now();
 
       final formattedDate = selectedDate != null ? DateFormat('dd/MM/yy')
@@ -590,12 +588,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ADDED_DATE': now,
         'FORWARDED_BY_ID': forwardedById,
         'CREATED_AT': FieldValue.serverTimestamp(),
-        'ID': "CCE_PHORD$phoneOrderId",
-        'PHONE_ORDER_ID': "CCE_PHORD$phoneOrderId",
+        'ID': phoneOrderId,
+        'PHONE_ORDER_ID': phoneOrderId,
         'CUSTOMER_STATUS': 'PENDING',
         'PHONE_ORDER_STATUS': 'PENDING',
-        'CUSTOMER_CARE_ID': "CCE_PHORD$phoneOrderId",
-        'CUSTOMER_LOGS_ID': "CCE_PHORD$phoneOrderId",
+        'CUSTOMER_CARE_ID': phoneOrderId,
+        'CUSTOMER_LOGS_ID': phoneOrderId,
         'FROM_WHERE': "CUSTOMER_CARE",
         'DSR_BOTTLES': cusDsrBottles,
         'VIEWED_BY': null,
@@ -611,27 +609,33 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       WriteBatch batch = db.batch();
 
       // Always write to PHONE_ORDERS and CUSTOMER_LOGS
-      batch.set(db.collection('CUSTOMER_LOGS').doc("CCE_PHORD$phoneOrderId"),
+      batch.set(db.collection('CUSTOMER_LOGS').doc(phoneOrderId),
           phoneOrderData, SetOptions(merge: true));
-      batch.set(db.collection('PHONE_ORDERS').doc("CCE_PHORD$phoneOrderId"),
+      batch.set(db.collection('PHONE_ORDERS').doc(phoneOrderId),
           phoneOrderData, SetOptions(merge: true));
 
       // Additional logic for CUSTOMER_CARE_PENDING_TASKS/CUSTOMER_CARE_LOGS
       Future<void> handleCareCollections() async {
         final carePendingDoc = db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(
-            "CCE_PHORD$phoneOrderId");
+            phoneOrderId);
         final careLogsDoc = db.collection("CUSTOMER_CARE_LOGS").doc(
-            "CCE_PHORD$phoneOrderId");
+            phoneOrderId);
 
         if (isEdit) {
+          print("designationID $designationID");
+          print("selectedJobRoll.jobRollID ${selectedJobRoll.jobRollID}");
           if (designationID != selectedJobRoll.jobRollID) {
             /// Fetch, move, reset.
             final pendingDoc = await carePendingDoc.get();
             final pendingData = pendingDoc.data() ?? {};
-            await careLogsDoc.set(pendingData, SetOptions(merge: true));
+            // await careLogsDoc.set(pendingData, SetOptions(merge: true));
+            await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
             await carePendingDoc.delete();
           } else {
+            final logsDoc = await careLogsDoc.get();
+            final logsData = logsDoc.data() ?? {};
             await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
+            await careLogsDoc.delete();
           }
         } else {
           if (designationID == selectedJobRoll.jobRollID) {
@@ -649,8 +653,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Provider and log updates (optional - can be made async to speed up)
       if (isEdit) {
+        print("iiiiiiiiiiiiiiiiiiiiiiiiii  $phoneOrderId");
         await pendingTasksProvider.fetchInitalPendingTasks(
             'PHONEORDER', context);
+        await fetchInitalActivities("PHONEORDER");
       }
       activityLogsPro.fetchLastThreeActivityLogs(
           activityLogsPro.selectedCustomerID);
@@ -4298,6 +4304,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Map<String, dynamic>? customerDetails;
   Map<String, dynamic>? customerDetailsForExistingCustomer;
 
+  bool messageSavedBool = false;
+
   List<Map<String, dynamic>> get customerData => _customerData;
 
   // Future<Map<String, String?>?> fetchCustomerDetails(String id) async {
@@ -5445,6 +5453,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     messageController.clear();
     tempCustomerMessageController.clear();
     customerMsgController.clear();
+    messageSavedBool = false;
     notifyListeners();
   }
 
@@ -5465,6 +5474,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print(tempCustomerMessageController.text);
       print(messageController.text);
       print("messageController.text");
+      print("searchController.text.text");
+      print(searchController.text);
       if (message.isEmpty) {
         errorMessage = "Please enter a message.";
         notifyListeners();
@@ -5476,6 +5487,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .collection("CUSTOMERS")
           .where("PHONE", isEqualTo: searchController.text)
           .get();
+
+      print("sdfpoouuuiyu  ${querySnapshot.docs.length}");
+      messageSavedBool = true;
+      print("xczxczx $messageSavedBool");
+      notifyListeners();
+      errorMessage = "Message saved successfully.";
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorMessage),
+          backgroundColor: Colors.green,
+        ),
+      );
+
 
       if (querySnapshot.docs.isNotEmpty) {
         String docId = querySnapshot.docs.first.id;
@@ -5499,14 +5523,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         // Optional: Show success message
         errorMessage = "Message saved successfully.";
+        ScaffoldMessenger.of(context).showSnackBar(
+           SnackBar(
+            content: Text(errorMessage),
+            backgroundColor: Colors.green,
+          ),
+        );
+        messageSavedBool = true;
         notifyListeners();
+        print("sdsdfasdfasdf555 $errorMessage  $messageSavedBool");
       } else {
+        // messageSavedBool = false;
         errorMessage = "Customer not found.";
         notifyListeners();
       }
     } catch (e) {
       errorMessage = "Failed to save message: ${e.toString()}";
       print("Error saving customer message: $e");
+      // messageSavedBool = false;
       notifyListeners();
     }
   }
@@ -5994,7 +6028,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  void fetchInitalActivities(String callType) async {
+  Future<void> fetchInitalActivities(String callType) async {
     print("Activity fetch started for call type: $callType");
     activityPages.clear();
     activityList.clear();
@@ -10522,9 +10556,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             }
           }
         }
-        jobRollsList.forEach((e) {
-          print(e.jobRollName);
-        });
+        // jobRollsList.forEach((e) {
+        //   print(e.jobRollName);
+        // });
         print('Fetched ${jobRollsList} job roles');
       } else {
         print('No job roles found in Firestore');
@@ -10569,7 +10603,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           if (data['JOBROLL_TITLE'] != null) {
             String jobRollTitle = data['JOBROLL_TITLE'].toString();
             // Filter for only "Customer Care"
-            if (jobRollTitle == "Customer Care") {
+            if (jobRollTitle == "Customer Care"  ||jobRollTitle == "Sales Executive" ) {
               JobRolls jobRoll = JobRolls(
                 isJobRollSelected: false,
                 jobRollID: data['JOBROLL_ID'].toString(),
@@ -10624,7 +10658,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           if (data['JOBROLL_TITLE'] != null) {
             String jobRollTitle = data['JOBROLL_TITLE'].toString();
             // Filter for only "Customer Care"
-            if (jobRollTitle == "Customer Care") {
+            if (jobRollTitle == "Customer Care" ||
+                jobRollTitle == "Sales Manager" ) {
               JobRolls jobRoll = JobRolls(
                 isJobRollSelected: false,
                 jobRollID: data['JOBROLL_ID'].toString(),
@@ -12025,6 +12060,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<TicketResult> addShiftLocation(String customerId,
       BuildContext context,
       String routeId,) async {
+    print(routeId);
+    print("routeId");
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     final mapPro = Provider.of<MapProvider>(context, listen: false);
 
@@ -13053,7 +13090,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   void updateActivityPhoneOrder(ActivityModel item) {
-    print("to view the previous fields");
+    print("to view the previous fields ${item.phoneOrderDeliveryDate}");
 
     // _selectedDate =  DateTime.parse(item.phoneOrderDeliveryDate);
     if (item.phoneOrderDeliveryDate != null &&
@@ -13157,11 +13194,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   bool isLoadingAgents = false;
+  bool isLoadingExecutive = false;
   List<Callbackmodel> agentsList = [];
   List<Callbackmodel> salesAgentList = [];
+  List<Callbackmodel> salesExecutiveList = [];
   bool selectedAll = false;
+  bool selectSalesExecutiveAll = false;
   Callbackmodel? selectedAgent;
+  Callbackmodel? selectedSalesExecutive;
   List<Callbackmodel> selectedAgentsList = [];
+  List<Callbackmodel> selectedExecutiveList = [];
 
 // Fetch agents using the new function
 
@@ -13170,9 +13212,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void setSelectedExecutive(Callbackmodel? agent) {
+    selectedSalesExecutive = agent;
+    notifyListeners();
+  }
+
   void setSelectedAllAgents() {
     selectedAll = true;
     selectedAgent = null;
+    notifyListeners();
+  }
+  void setSelectedAllExecutives() {
+    selectSalesExecutiveAll = true;
+    selectedSalesExecutive = null;
     notifyListeners();
   }
 
@@ -13180,6 +13232,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     selectedAll = false;
     selectedAgent = agent;
     selectedAgentsList.add(agent!);
+    notifyListeners();
+  }
+  void selectExecutive(Callbackmodel? agent) {
+    selectSalesExecutiveAll = false;
+    selectedSalesExecutive = agent;
+    selectedExecutiveList.add(agent!);
     notifyListeners();
   }
 
@@ -13193,14 +13251,31 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     selectedAll = false;
     notifyListeners();
   }
+  void toggleSelectedExecutive(Callbackmodel agent) {
+    ///for call back function
+    if (selectedExecutiveList.contains(agent)) {
+      selectedExecutiveList.remove(agent);
+    } else {
+      selectedExecutiveList.add(agent);
+    }
+    selectSalesExecutiveAll = false;
+    notifyListeners();
+  }
 
   bool isSelectedAgents(Callbackmodel agent) {
     return selectedAgentsList.any((a) => a.agentID == agent.agentID);
+  }
+  bool isSelectedExecutive(Callbackmodel agent) {
+    return selectedExecutiveList.any((a) => a.agentID == agent.agentID);
   }
 
   void clearSelectedAgentsList() {
     selectedAgent = null;
     selectedAgentsList = [];
+  }
+  void clearSelectedExecutiveList() {
+    selectedSalesExecutive = null;
+    selectedExecutiveList = [];
   }
 
   String getSelectedAgentsDisplayText(List<Callbackmodel>? agents) {
@@ -13226,6 +13301,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     selectedAll = false;
     notifyListeners();
   }
+  List<Callbackmodel> selectedExecutive = [];
+
+  void toggleSalesExecutiveSelection(Callbackmodel agent) {
+    if (selectedExecutive.contains(agent)) {
+      selectedExecutive.remove(agent);
+    } else {
+      selectedExecutive.add(agent);
+    }
+    selectSalesExecutiveAll = false;
+    notifyListeners();
+  }
 
   // void selectAllAgents() {
   //   selectedAll = true;
@@ -13243,8 +13329,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+  void selectAllExecutive() {
+    selectSalesExecutiveAll = true;
+    selectedAgents.clear();
+    for (var agent in salesAgentList) {
+      if (!selectedAgents.any((a) => a.agentID == agent.agentID)) {
+        selectedAgents.add(agent);
+      }
+    }
+    notifyListeners();
+  }
 
   bool isAgentSelected(Callbackmodel agent) {
+    return selectedAgents.any((a) => a.agentID == agent.agentID);
+  }
+  bool isSalesExecutiveSelectedFun(Callbackmodel agent) {
     return selectedAgents.any((a) => a.agentID == agent.agentID);
   }
 
@@ -13360,6 +13459,44 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       );
     } finally {
       isLoadingAgents = false;
+    }
+    notifyListeners();
+  }
+
+  Future<void> fetchSalesExecitiveData(String query, BuildContext context,
+      String routeId) async {
+    print("Fetching Sales Manager for Route ID: $routeId");
+
+    try {
+      isLoadingExecutive = true;
+      salesAgentList.clear();
+
+      QuerySnapshot querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+      // .where('STAFF_ROUTE_ID', arrayContains: routeId)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        print("hehasjdassadasdasdasd");
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          salesExecutiveList.add(
+            Callbackmodel(
+              agentName: data['STAFF_NAME'] ?? '',
+              agentID: doc.id,
+              agentPhone: data['STAFF_PHONE'] ?? '',
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      print("Error fetching Sales Managers: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error fetching agents: $e')),
+      );
+    } finally {
+      isLoadingExecutive = false;
     }
     notifyListeners();
   }

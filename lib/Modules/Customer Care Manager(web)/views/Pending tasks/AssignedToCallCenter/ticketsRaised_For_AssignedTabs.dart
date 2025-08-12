@@ -327,14 +327,14 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                                       _buildDataCell(activity.customerRoomNo, width / 8, width, height),
                                                                       _buildDataCell(activity.date, width / 9, width, height),
                                                                       _buildDataCell(activity.time, width / 7, width, height),
-                                                                      _buildDataCell(activity.customerMessage, width / 9, width, height),
+                                                                      _buildDataCellToolTip(activity.customerMessage, width / 9, width, height),
                                                                       _buildDataCell(activity.mainIssue, width / 9, width, height),
                                                                       _buildDataCell(activity.subIssue, width / 9, width, height),
                                                                       _buildDataCell(
                                                                           activity.subDetailIssue.isNotEmpty ? activity.subDetailIssue : "-----------",
                                                                           width / 9, width, height
                                                                       ),
-                                                                      _buildDataCell(activity.complaintBrief, width / 9, width, height),
+                                                                      _buildDataCellToolTip(activity.complaintBrief, width / 9, width, height),
                                                                       _buildDataCell(activity.attentingBy, width /9.5, width, height),
                                                                       _buildDataCell(activity.calledBy, width / 9, width, height),
                                                                       _buildDataCell(activity.assignedTo, width / 10, width, height),
@@ -501,6 +501,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
       ),
     );
   }
+
 }
 Widget _buildHeaderCell(String text, double width, double screenWidth) {
   return SizedBox(
@@ -540,6 +541,32 @@ Widget _buildDataCell(String text, double width, double screenWidth, double scre
       ),
     ),
   );
+}
+Widget _buildDataCellToolTip(String text, double width, double screenWidth, double screenHeight) {
+  return
+    Tooltip(
+      message: text.isEmpty ? "" : text,
+      preferBelow: false,
+      verticalOffset: -32,
+      child:SizedBox(
+    width: width,
+    height: screenHeight / 15,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          text,
+          style: GoogleFonts.poppins(
+            color: Colors.black87,
+            fontWeight: FontWeight.w400,
+            fontSize: screenWidth / 125,
+          ),
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    ),
+  ));
 }
 
 // Helper method for edit cell

@@ -730,7 +730,7 @@ class CustomerDetailsProvider with ChangeNotifier {
             final quantity = (productData["QUANTITY"] ?? 0).toDouble();
             final price = (productData["PRICE"] ?? 0).toDouble();
 
-            if (category == "Accessories" && productName != "Fresh RiviereTissue") {
+            if (category == "Accessories" && productName != "Tissue (5pcs)") {
               results['products'].putIfAbsent(productId, () => {
                 'name': productName,
                 'image': imageUrl,
