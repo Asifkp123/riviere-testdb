@@ -231,11 +231,11 @@ class SubserviceAgreementLost extends StatelessWidget {
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: salesmanPro.lostAccessoriesList
-                      .where((e) => e.productName != "Fresh RiviereTissue")
+                      .where((e) => e.productName != "Tissue (5pcs)")
                       .length,
                   itemBuilder: (BuildContext context23,int index){
                     var item = salesmanPro.lostAccessoriesList
-                        .where((e) => e.productName != "Fresh RiviereTissue")
+                        .where((e) => e.productName != "Tissue (5pcs)")
                         .toList()[index];
                     return Container(
                       margin:  const EdgeInsets.symmetric(vertical: 7),

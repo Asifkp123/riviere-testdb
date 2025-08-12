@@ -1426,7 +1426,7 @@ clearCancelCt(){
     phoneOrderMap["CANCELLED_BY_NAME"]=agentName;
     phoneOrderMap["CANCELLED_BY_DESIGNATION"]=agentDesignation!;
     phoneOrderMap["PHONE_ORDER_STATUS"]="CANCELLED";
-    phoneOrderMap["CALL_TYPE"]="CANCELLED_ORDER";
+    // phoneOrderMap["CALL_TYPE"]="CANCELLED_ORDER";
     phoneOrderMap["CANCELLATION_REASON"]=cancellationReasonCt.text;
     phoneOrderMap["CUSTOMER_MESSAGE"]=customerMessageCt.text;
     phoneOrderMap["CANCELLED_DATE"]=FieldValue.serverTimestamp();
@@ -1436,6 +1436,7 @@ print("docIDdocIDdocID");
     ThreeitemfilteractivityLogsList[index].phoneOrderDeliveryStatus= "CANCELLED" ;
       db.collection("CUSTOMER_LOGS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
     db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
+    db.collection("CUSTOMER_CARE_LOGS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
 
     finish(context);
 notifyListeners();

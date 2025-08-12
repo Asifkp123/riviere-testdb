@@ -3679,7 +3679,7 @@ resetFocDate(){
 
                 if (quantity > 0) {
                   final regionPrice = productPricesMap[productId] ?? 0.0;
-                  final isSale = plan == 'Sale' || (category == 'Pet Bottles')|| (category == 'Accessories' && productName == 'Fresh RiviereTissue');
+                  final isSale = plan == 'Sale' || (category == 'Pet Bottles')|| (category == 'Accessories' && productName == 'Tissue (5pcs)');
                   // final isSale = plan == 'Sale';
                   final additionalTotal = isSale ? quantity * regionPrice : 0.0;
 
@@ -3812,7 +3812,7 @@ resetFocDate(){
               final regionPrice = productPricesMap[productId] ?? 0.0;
               final isSale = plan == 'Sale' ||
                   (category == 'Pet Bottles') ||
-                  (category == 'Accessories' && productName == 'Fresh RiviereTissue');
+                  (category == 'Accessories' && productName == 'Tissue (5pcs)');
 
               if (quantity > 0 && isSale) {
                 totalSales += quantity * regionPrice;

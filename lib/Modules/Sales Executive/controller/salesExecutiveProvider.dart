@@ -652,9 +652,9 @@ clearExtraAgreements(){
             .where((item) => item.productCategory == "Pet Bottles")
             .toList();
         accessoriesList = productsList
-            .where((item) => item.productCategory == "Accessories")
+            .where((item) => item.productCategory == "Accessories"||item.productCategory == "Others")
             .toList();
-        extraAgreementAccessoriesList=accessoriesList.where((e) => e.productName != "Fresh RiviereTissue").toSet().toList();
+        extraAgreementAccessoriesList=accessoriesList.where((e) => e.productName != "Tissue (5pcs)").toSet().toList();
         existingAccessoriesList = extraAgreementAccessoriesList.map((e) {
           return ExistingProductModel(
             e.productId,
@@ -2414,6 +2414,7 @@ if(fromWhere == "NEW"){
     salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
     // Final sales map entries
     salesMap.addAll({
+      "ADDED_TYPE": "NIL",
       "ADDED_BY_ID": loginUserId!,
       "ADDED_BY_NAME": loginUserName!,
       "ADDED_BY_PHONE": loginPhoneNumber,

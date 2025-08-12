@@ -2578,6 +2578,7 @@ class MainProvider with ChangeNotifier {
     print('Filtered List Length: ${filterserviceAgreementsBySalesManager.length}'); // Debug
     notifyListeners();
   }
+  bool isLoadingService = false;
   Future<void> fetchServiceAgreementsForSalesManager(
       String addedByRegionId,
       String agreementType,
@@ -2586,6 +2587,8 @@ class MainProvider with ChangeNotifier {
       ) async {
     try {
       // Clear previous data
+      isLoadingService = true;
+      notifyListeners();
       serviceAgreementsBySalesManager.clear();
       filterserviceAgreementsBySalesManager.clear();
 
@@ -2669,7 +2672,7 @@ class MainProvider with ChangeNotifier {
       regionRoutes = ['Error Fetching Routes'];
       selectedRoute = null;
     } finally {
-      // Always notify listeners
+      isLoadingService = false;
       notifyListeners();
     }
   }
