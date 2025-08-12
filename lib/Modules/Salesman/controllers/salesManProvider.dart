@@ -2347,6 +2347,12 @@ notifyAgreementPdf(bool value){
 
        }
        salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
+       if(fromWhere=="SALES"||fromWhere=="DRIVER"){
+         salesMap["ADDED_TYPE"] = 'DSR';
+       }else{
+         salesMap["ADDED_TYPE"] = 'NIL';
+       }
+
        extraAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
        returnAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
        lostAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
