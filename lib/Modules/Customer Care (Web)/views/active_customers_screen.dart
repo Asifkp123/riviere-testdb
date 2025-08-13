@@ -383,7 +383,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                                        'Selected Status',
                                        'ACTIVE',
                                        'ON VACATION',
-                                       'NOT ACTIVE',
+                                       'INACTIVE',
                                      ].map((status) {
                                        return DropdownMenuItem<String>(
                                          value: status,
@@ -395,7 +395,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                                          'Selected Status',
                                          'ACTIVE',
                                          'ON VACATION',
-                                         'NOT ACTIVE',
+                                         'INACTIVE',
                                        ].map((item) {
                                          return Container(
                                            alignment: Alignment.centerLeft,
@@ -925,7 +925,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               Text_Widget(
-                                text: "Not Active",
+                                text: "Inactive",
                                 fontSize: width / 138,
                                 fontweight: FontWeight.w500,
                               ),
@@ -934,7 +934,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                               Text_Widget(
                                 // text: categoryProvider.notActiveCustomers.toString(),
                                 text: categoryProvider.counts != null
-                                    ? (categoryProvider.counts['NOT ACTIVE']?.toString() ?? '0')
+                                    ? (categoryProvider.counts['INACTIVE']?.toString() ?? '0')
                                     : '0',
                                 fontSize: width / 98,
                                 fontweight: FontWeight.w700,

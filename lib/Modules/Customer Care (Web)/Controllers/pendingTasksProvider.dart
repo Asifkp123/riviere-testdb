@@ -1909,7 +1909,7 @@ print("pro.selectedComplaintType");
           map["ASSIGNED_ROUTE"]?.toString() ??"",
           map["RETURN_STATUS"]?.toString() ??"PENDING",
           productReturnData,
-
+          map['CALL_TYPE_STATUS'] ?? "PENDING"
 
       ));
     }

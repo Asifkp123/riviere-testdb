@@ -15,6 +15,8 @@ import '../modalClass/activityModel.dart';
 import '../modalClass/modals.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:universal_html/html.dart' as html;
+
+import 'CustomerCareWebMainProvider.dart';
 // import 'dart:html' as html;
 
 class ActivityLogsProvider with ChangeNotifier {
@@ -1390,7 +1392,8 @@ int selectedCustomerDsrBottles=0;
 
           data["ASSIGNED_ROUTE"]?.toString() ?? "",
           data["RETURN_STATUS"]?.toString() ?? "PENDING",
-            productReturnData
+            productReturnData,
+          data['CALL_TYPE_STATUS'] ?? "PENDING"
         ));
 
         print("Processed document: ${data["CUSTOMER_ID"] ?? "Unknown"}");
@@ -1407,10 +1410,12 @@ int selectedCustomerDsrBottles=0;
 
 clearCancelCt(){
   cancellationReasonCt.clear();
+  vacationCancellationReasonCt.clear();
   customerMessageCt.clear();
   notifyListeners();
 }
   TextEditingController cancellationReasonCt = TextEditingController();
+  TextEditingController vacationCancellationReasonCt = TextEditingController();
   TextEditingController customerMessageCt = TextEditingController();
 
   Future<void> cancelPhoneOrderByCustomerCare(String docID,int index,BuildContext context) async {
@@ -1442,6 +1447,39 @@ print("docIDdocIDdocID");
 notifyListeners();
 
   }
+
+  Future<void> cancelVacationByCustomerCare(String docID,int index,BuildContext context, String customerId) async {
+    HashMap<String, Object> phoneOrderMap = HashMap();
+
+    final pro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final prefs = await SharedPreferences.getInstance();
+    String agentID = prefs.getString('id') ?? 'Unknown';
+    String agentName = prefs.getString('user_name') ?? 'Unknown';
+    String? agentDesignation = prefs.getString('Designation');
+
+    phoneOrderMap["CANCELLED_BY_ID"]=agentID;
+    phoneOrderMap["CANCELLED_BY_NAME"]=agentName;
+    phoneOrderMap["CANCELLED_BY_DESIGNATION"]=agentDesignation!;
+    phoneOrderMap["VACATION_STATUS"]="CANCELLED";
+    phoneOrderMap["CUSTOMER_STATUS"]="ACTIVE";
+    // phoneOrderMap["CALL_TYPE"]="CANCELLED_ORDER";
+    phoneOrderMap["CANCELLATION_REASON"]=cancellationReasonCt.text;
+    // phoneOrderMap["CUSTOMER_MESSAGE"]=customerMessageCt.text;
+    phoneOrderMap["CANCELLED_DATE"]=FieldValue.serverTimestamp();
+    phoneOrderMap["CANCELLED_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
+print(docID);
+print("docIDdocIDdocID");
+    ThreeitemfilteractivityLogsList[index].vacationStatus= "CANCELLED" ;
+      db.collection("CUSTOMER_LOGS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
+    db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
+    db.collection("CUSTOMER_CARE_LOGS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
+    db.collection("CUSTOMERS").doc(customerId).set({"CUSTOMER_STATUS" : "ACTIVE",'VACATION_STATUS': 'NO',},SetOptions(merge: true));
+    pro.customerDetailsForExistingCustomer!["CUSTOMER_STATUS"] = "ACTIVE";
+    finish(context);
+notifyListeners();
+
+  }
+
   void resetActivityLogsFilters() {
     print("======= RESETTING FILTERS =======");
 
@@ -2256,7 +2294,7 @@ notifyListeners();
       print("ttttttttttttttttttt ${querySnapshot.docs.length}");
       // Convert documents to ActivityModel objects and update the list
       ThreeitemfilteractivityLogsList = querySnapshot.docs
-          .map((doc) => ActivityModel.fromMap(doc.data() as Map<String, dynamic>))
+          .map((doc) => ActivityModel.fromMap(doc.data() as Map<String, dynamic>,docId: doc.id,))
           .toList();
 
       print("yyyyyyyyyyyyyyyyyyyyyyyyy ${ThreeitemfilteractivityLogsList.length}");
