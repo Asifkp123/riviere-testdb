@@ -2553,20 +2553,19 @@ if(fromWhere == "NEW"){
     String billField = 'ADDED_BY_ID';
     String billValue = loginUserId;
     String transferField = 'TRANSFER_TO_EXECUTIVE_ID';
-    String transferValue = loginUserId;
+    String? transferValue = loginUserId;
 
     if (loginJobRole != "Salesman") {
-
       docId = loginUserId;
     } else {
-
       if (staffRouteId == null || staffRouteId.isEmpty) {
         print("No route ID available for this staff.");
         return;
       }
       docId = staffRouteId.first;
-      billField = 'ROUTE_NUMBER';
-      billValue = route!;
+
+      billField = 'ADDED_BY_ID';
+      billValue = loginUserId;
       transferField = 'TRANSFER_TO_ROUTE_NUMBER';
       transferValue = route;
 
@@ -3430,19 +3429,26 @@ homeListLoaderOn(){
             .orderBy("FOLLOW_UP_DATE", descending: true)
             .get();
 
-        final followedUpSnapShot = await db.collection("ENQUIRIES")
-            .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: route)
-            .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
-            .where("FOLLOWUP_STATUS_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("FOLLOWUP_STATUS_DATE", isLessThanOrEqualTo: endDate)
-            .orderBy("FOLLOWUP_STATUS_DATE", descending: true)
-            .get();
+        QuerySnapshot<Map<String, dynamic>>? followedUpSnapShot;
+
+        try {
+          followedUpSnapShot = await db.collection("ENQUIRIES")
+              .where("ADDED_BY_ID", isEqualTo: userId)
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ROUTE_NUMBER", isEqualTo: route)
+              .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+              .where("FOLLOWUP_STATUS_DATE", isGreaterThanOrEqualTo: startDate)
+              .where("FOLLOWUP_STATUS_DATE", isLessThanOrEqualTo: endDate)
+              .orderBy("FOLLOWUP_STATUS_DATE", descending: true)
+              .get();
+        } catch (e) {
+          print("FOLLOWUP_STATUS_DATE query failed: $e");
+          followedUpSnapShot = null;
+        }
 
         final allDocs = [
           ...followUpSnapShot.docs,
-          ...followedUpSnapShot.docs,
+          ...(followedUpSnapShot?.docs ?? []),
         ];
 
         final uniqueDocs = allDocs.fold<Map<String, QueryDocumentSnapshot<Map<String, dynamic>>>>({}, (map, doc) {
