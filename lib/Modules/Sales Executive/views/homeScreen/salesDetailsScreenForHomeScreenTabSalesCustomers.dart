@@ -686,7 +686,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                           onTap: () => _handleShareAgreement(context, provider, customerData),
                                           child: Container(
                                             height: height / 19,
-                                            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                             decoration: BoxDecoration(
                                                 border: Border.all(color: blue3F9D, width: 0.5),
                                                 borderRadius: BorderRadius.circular(11)),
@@ -700,7 +700,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                                 sizedBoxWT3,
                                                 Text_Widget(
                                                   text: "Share Agreement",
-                                                  fontSize: 13,
+                                                  fontSize: 12,
                                                   fontweight: wt500,
                                                 ),
                                               ],
@@ -738,7 +738,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                               const SizedBox(width: 6),
                                               Text_Widget(
                                                 text: "View Agreement",
-                                                fontSize: 13,
+                                                fontSize: 12,
                                                 fontweight: wt500,
                                               )
                                             ],
@@ -898,7 +898,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                                 sizedBoxWT3,
                                                 Text_Widget(
                                                   text: "Share Invoice",
-                                                  fontSize: 13,
+                                                  fontSize: 12,
                                                   fontweight: wt500,
                                                 ),
                                               ],
@@ -1039,7 +1039,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                               const SizedBox(width: 6),
                                               Text_Widget(
                                                 text: "View Invoice",
-                                                fontSize: 13,
+                                                fontSize: 12,
                                                 fontweight: wt500,
                                               )
                                             ],
