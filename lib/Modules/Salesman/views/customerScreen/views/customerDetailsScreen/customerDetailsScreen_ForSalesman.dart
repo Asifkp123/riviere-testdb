@@ -777,7 +777,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                             switch(homeProvider.selectedStatusCategory){
                               case "Pending":
 
-                                await salesManPro.fetchPendingSaleBuildings(firstDate, endDate,route!,regionId!,section!);
+                                await salesManPro.fetchSaleBuildings('pending',firstDate, endDate,route!,regionId!,section!);
                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                   if (homeProvider.selectedMode != "Expand"){
                                     salesManPro.collapseAllBuildings();
@@ -790,13 +790,13 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                 }
                                 break;
                               case "Completed":
-                                await salesManPro.fetchCompletedSaleBuildings(firstDate, endDate,route!,regionId!,section!);
+                                await salesManPro.fetchSaleBuildings('completed',firstDate, endDate,route!,regionId!,section!);
                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                   salesManPro.collapseAllBuildings();
                                 }
                                 break;
                               default:
-                                await salesManPro.fetchCancelledSaleBuilding(firstDate, endDate,route!,regionId!,section!);
+                                await salesManPro.fetchSaleBuildings('cancelled',firstDate, endDate,route!,regionId!,section!);
                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                   salesManPro.collapseAllBuildings();
                                 }
