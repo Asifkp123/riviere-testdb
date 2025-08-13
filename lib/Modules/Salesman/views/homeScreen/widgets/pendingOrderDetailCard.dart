@@ -69,7 +69,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                   if (customerDetailsModel != null) {
                     bool isDeliveryToday = salesmanPro.isDeliveryToday(salesmanPro.dateController.text);
                     if (isDeliveryToday) {
-                      salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
+                      // salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
                       salesExecutivePro.clearQrControllers();
                       salesmanPro.showOtherProducts(customerDetailsModel);
                       salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
@@ -271,7 +271,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                   salesmanPro.notifyAgreementPdf(false);
                   var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                   if (customerDetailsModel != null) {
-                    salesmanPro.checkStockAvailable(customerDetailsModel!.route);
+                    // salesmanPro.checkStockAvailable(customerDetailsModel!.route);
                     salesExecutivePro.clearQrControllers();
                     salesmanPro.showOtherProducts(customerDetailsModel);
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
@@ -467,7 +467,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             if (customerDetailsModel != null) {
               final prefs = await SharedPreferences.getInstance();
               List<String>? staffRouteId = prefs.getStringList('routeId');
-              salesmanPro.checkStockAvailable(staffRouteId!.first);
+              // salesmanPro.checkStockAvailable(staffRouteId!.first);
               salesExecutivePro.clearQrControllers();
               salesmanPro.showOtherProducts(customerDetailsModel);
               salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
@@ -946,9 +946,7 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
                     salesmanPro.notifyAgreementPdf(false);
                     var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                     if (customerDetailsModel != null) {
-
-
-                      salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
+                      // salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
                       salesExecutivePro.clearQrControllers();
                       salesmanPro.showOtherProducts(customerDetailsModel);
                       salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);

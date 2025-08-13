@@ -56,7 +56,6 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
           child: SingleChildScrollView(
             child: Consumer2<ServiceAgreementProviderForSE,SalesManProvider>(
               builder: (context56,provider,salesmanPro,child) {
-                print("cjndscjnudbue ${provider.selectedIndexforinvoice}");
                 return Column(
                   children: [
                     salesmanPro.isAgreementGenerated?Column(

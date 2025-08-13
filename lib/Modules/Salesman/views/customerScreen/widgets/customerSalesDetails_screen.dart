@@ -1215,101 +1215,104 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                   sizedBoxHT16,
                   Consumer2<SalesManProvider,SalesExecutiveProvider>(
                       builder: (context84,salesManPro,salesExPro,child) {
-                        return GridView.builder(
-                          physics: const NeverScrollableScrollPhysics(),
-                          shrinkWrap: true,
-                          itemCount: salesManPro.couponsDataList.length,
-                          gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              mainAxisSpacing: 0,
-                              crossAxisSpacing: 0,
-                              childAspectRatio:1.1
-                          ),
-                          itemBuilder: (context, index) {
-                            var item= salesManPro.couponsDataList[index];
-                            return GestureDetector(
-                              onTap: () {
-                                salesExPro.salesPaymentType.clear();
-                                salesManPro.selectCoupon(item.couponId);
-                                salesExPro.calculateOrderTotal(context);
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: GridView.builder(
+                            physics: const NeverScrollableScrollPhysics(),
+                            shrinkWrap: true,
+                            itemCount: salesManPro.couponsDataList.length,
+                            gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                mainAxisSpacing: 0,
+                                crossAxisSpacing: 0,
+                                childAspectRatio:1.1
+                            ),
+                            itemBuilder: (context, index) {
+                              var item= salesManPro.couponsDataList[index];
+                              return GestureDetector(
+                                onTap: () {
+                                  salesExPro.salesPaymentType.clear();
+                                  salesManPro.selectCoupon(item.couponId);
+                                  salesExPro.calculateOrderTotal(context);
 
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(26),
-                                ),
+                                },
                                 child: Container(
-                                  padding: const EdgeInsets.all(8),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 8),
                                   decoration: BoxDecoration(
-                                    color: item.isSelected ? blueF3FF : whiteFFFF,
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                        color: item.isSelected
-                                            ? blue8ED0
-                                            : Colors.transparent),
-                                    boxShadow: const [
-                                      BoxShadow(
-                                        color: grey0D0D,
-                                        blurRadius: 1,
-                                        spreadRadius: 1,
-                                      ),
-                                    ],
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(26),
                                   ),
-                                  child: Column(
-                                    children: [
-                                      Container(
-                                        height: height / 13,
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(15),
-                                          image:  DecorationImage(
-                                            image: NetworkImage(item.couponImage),
-                                            fit: BoxFit.cover,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: item.isSelected ? blueF3FF : whiteFFFF,
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                          color: item.isSelected
+                                              ? blue8ED0
+                                              : Colors.transparent),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: grey0D0D,
+                                          blurRadius: 1,
+                                          spreadRadius: 1,
+                                        ),
+                                      ],
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        Container(
+                                          height: height / 13,
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(15),
+                                            image:  DecorationImage(
+                                              image: NetworkImage(item.couponImage),
+                                              fit: BoxFit.cover,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      sizedBoxHT3,
-                                      Row(
-                                        children: [
-                                          Text_Widget(
-                                              text: item.couponName,
-                                              fontSize: font12),
-                                        ],
-                                      ),
-                                      sizedBoxHT3,
-                                      Row(
-                                        children: [
-                                          Text_Widget(
-                                            text: "${item.couponPrice} ${item.symbol}",
-                                            fontSize: font12,
-                                            fontweight: wt500,
-                                          ),
-                                          sizedBoxWT5,
-                                          if(item.couponOfferPrice>0)
-                                            TextLine_Widget(
-                                                text: "${item.couponOfferPrice} ${item.symbol}",
-                                                fontSize: font11)
-                                        ],
-                                      ),
-                                      // sizedBoxHT3,
-                                      // Row(
-                                      //   children: [
-                                      //     Text_Widget(
-                                      //       text: '10 Gallon Free',
-                                      //       fontSize: font10,
-                                      //       color: greenC759,
-                                      //     ),
-                                      //   ],
-                                      // ),
-                                    ],
+                                        sizedBoxHT3,
+                                        Row(
+                                          children: [
+                                            Text_Widget(
+                                                text: item.couponName,
+                                                fontSize: font12),
+                                          ],
+                                        ),
+                                        sizedBoxHT3,
+                                        Row(
+                                          children: [
+                                            Text_Widget(
+                                              text: "${item.couponPrice} ${item.symbol}",
+                                              fontSize: font12,
+                                              fontweight: wt500,
+                                            ),
+                                            sizedBoxWT5,
+                                            if(item.couponOfferPrice>0)
+                                              TextLine_Widget(
+                                                  text: "${item.couponOfferPrice} ${item.symbol}",
+                                                  fontSize: font11)
+                                          ],
+                                        ),
+                                        // sizedBoxHT3,
+                                        // Row(
+                                        //   children: [
+                                        //     Text_Widget(
+                                        //       text: '10 Gallon Free',
+                                        //       fontSize: font10,
+                                        //       color: greenC759,
+                                        //     ),
+                                        //   ],
+                                        // ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                            );
-                          },
+                              );
+                            },
+                          ),
                         );
                       }
                   ),

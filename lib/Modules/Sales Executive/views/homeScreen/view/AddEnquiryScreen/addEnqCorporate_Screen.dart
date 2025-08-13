@@ -1238,157 +1238,157 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                           height: 28,
                           width: 28,
                           child: CircularProgressIndicator(color:blue0DED,)):
-                      // SizedBox(
-                      //   width: width,
-                      //   child: SecondaryButton_Widget(
-                      //       text: 'Save',
-                      //       onPressed: () {
-                      //         if (formKey.currentState!.validate()) {
-                      //           String key;
-                      //           String customerId;
-                      //           if(fromWhere=="NEW"){
-                      //             key="EN${DateTime.now().millisecondsSinceEpoch}";
-                      //             customerId="CT${DateTime.now().millisecondsSinceEpoch}";
-                      //
-                      //           }else{
-                      //             key=enquiryId;
-                      //             String newCode=enquiryId.replaceFirst("EN", "");
-                      //             customerId= "CT$newCode";
-                      //           }
-                      //           if (loginUserType == "SALESMAN") {
-                      //             if (value3.selectedCustomerCategory.isNotEmpty) {
-                      //
-                      //               value3.isEnquiryLoaderOn();
-                      //               if (value3.isEnquiryLoading) {
-                      //                 if(value3.isCreditCustomer){
-                      //                   value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
-                      //                 }else{
-                      //                   value3.addEnquiryForExistingCustomer(
-                      //                     context,
-                      //                     value3.selectedRoute,
-                      //                     region,
-                      //                     regionId,
-                      //                     userName,
-                      //                     userId,
-                      //                     userPhone,
-                      //                     key,
-                      //                     'Continue',
-                      //                     fromWhere,
-                      //                   );
-                      //                   value3.addExistingCustomerProducts(key,customerId,context);
-                      //                 }
-                      //
-                      //               }
-                      //             } else {
-                      //               value3.showSnackbar(context, "Please select customer category");
-                      //             }
-                      //           }
-                      //           else {
-                      //             if (value3.selectedRoute.isNotEmpty) {
-                      //               if (value3.selectedCustomerCategory.isNotEmpty) {
-                      //                 mainPro.updateTabHome('Enquiries');
-                      //                 value3.isEnquiryLoaderOn();
-                      //                 if (value3.isEnquiryLoading) {
-                      //                   if(value3.isCreditCustomer){
-                      //                     value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
-                      //                   }else{
-                      //                     value3.addEnquiryForExistingCustomer(
-                      //                       context,
-                      //                       value3.selectedRoute,
-                      //                       region,
-                      //                       regionId,
-                      //                       userName,
-                      //                       userId,
-                      //                       userPhone,
-                      //                       key,
-                      //                       'Continue',
-                      //                       fromWhere,
-                      //                     );
-                      //                     value3.addExistingCustomerProducts(key,customerId,context);
-                      //
-                      //                   }
-                      //                 }
-                      //               } else {
-                      //                 value3.showSnackbar(context, "Please select customer category");
-                      //               }
-                      //             } else {
-                      //               value3.showSnackbar(context, "Please select route");
-                      //             }
-                      //           }
-                      //
-                      //         }
-                      //         else {
-                      //           // Show snackbar if any field is invalid
-                      //           ScaffoldMessenger.of(context).showSnackBar(
-                      //             const SnackBar(
-                      //               content: Text('Please fill all required fields'),
-                      //               behavior: SnackBarBehavior.floating,
-                      //               backgroundColor: Colors.red,
-                      //             ),
-                      //           );
-                      //         }
-                      //       }
-                      //   ),
-                      // );
+
                       SizedBox(
                         width: width,
                         child: SecondaryButton_Widget(
-                          text: 'Save',
-                          onPressed: () {
-                            if (formKey.currentState!.validate()) {
-                              if (fromWhere == "NEW") {
-                                showDialog(
-                                  context: context,
-                                  builder: (context56) => AlertDialog(
-                                    backgroundColor: Colors.white,
-                                    content:  Text(
-                                      "Are you sure you want to add this as an existing customer?",
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () {
-                                          Navigator.pop(context); // Use Navigator.pop instead of back(context)
-                                        },
-                                        child: Text_Widget(
-                                          text: 'Cancel',
-                                          fontSize: font14,
-                                          color: Colors.blue,
-                                          fontweight: wt500,
+                            text: 'Save',
+                            onPressed: () {
+                              if(value.isExistingCustomer){
+                                if (formKey.currentState!.validate()) {
+                                  if (fromWhere == "NEW") {
+                                    showDialog(
+                                      context: context,
+                                      builder: (context56) => AlertDialog(
+                                        backgroundColor: Colors.white,
+                                        content:  Text(
+                                          "Are you sure you want to add this as an existing customer?",
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 16,
+                                          ),
                                         ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () {
+                                              Navigator.pop(context); // Use Navigator.pop instead of back(context)
+                                            },
+                                            child: Text_Widget(
+                                              text: 'Cancel',
+                                              fontSize: font14,
+                                              color: Colors.blue,
+                                              fontweight: wt500,
+                                            ),
+                                          ),
+                                          TextButton(
+                                            onPressed: () {
+                                              Navigator.pop(context); // Close dialog
+                                              processSave(fromWhere,loginUserType,enquiryId,value3,mainPro,region,regionId,userName,userId,userPhone,context); // Continue save
+                                            },
+                                            child:  Text("Yes",style:GoogleFonts.poppins(
+                                                textStyle: TextStyle(
+                                                    fontSize: font15,
+                                                    fontWeight: wt500,
+                                                    color: Colors.red))),
+                                          ),
+                                        ],
                                       ),
-                                      TextButton(
-                                        onPressed: () {
-                                          Navigator.pop(context); // Close dialog
-                                          processSave(fromWhere,loginUserType,enquiryId,value3,mainPro,region,regionId,userName,userId,userPhone,context); // Continue save
-                                        },
-                                        child:  Text("Yes",style:GoogleFonts.poppins(
-                                            textStyle: TextStyle(
-                                                fontSize: font15,
-                                                fontWeight: wt500,
-                                                color: Colors.red))),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              } else {
-                                processSave(fromWhere,loginUserType,enquiryId,value3,mainPro,region,regionId,userName,userId,userPhone,context);
+                                    );
+                                  } else {
+                                    processSave(fromWhere,loginUserType,enquiryId,value3,mainPro,region,regionId,userName,userId,userPhone,context);
+                                  }
+                                } else {
+                                  // Invalid form — show snackbar
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Please fill all required fields'),
+                                      behavior: SnackBarBehavior.floating,
+                                      backgroundColor: Colors.red,
+                                    ),
+                                  );
+                                }
+
+
                               }
-                            } else {
-                              // Invalid form — show snackbar
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Please fill all required fields'),
-                                  behavior: SnackBarBehavior.floating,
-                                  backgroundColor: Colors.red,
-                                ),
-                              );
+                              else{
+                                if (formKey.currentState!.validate()) {
+                                  String key;
+                                  String customerId;
+                                  if(fromWhere=="NEW"){
+                                    key="EN${DateTime.now().millisecondsSinceEpoch}";
+                                    customerId="CT${DateTime.now().millisecondsSinceEpoch}";
+
+                                  }else{
+                                    key=enquiryId;
+                                    String newCode=enquiryId.replaceFirst("EN", "");
+                                    customerId= "CT$newCode";
+                                  }
+                                  if (loginUserType == "SALESMAN") {
+                                    if (value3.selectedCustomerCategory.isNotEmpty) {
+
+                                      value3.isEnquiryLoaderOn();
+                                      if (value3.isEnquiryLoading) {
+                                        if(value3.isCreditCustomer){
+                                          value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
+                                        }else{
+                                          value3.addEnquiryForExistingCustomer(
+                                            context,
+                                            value3.selectedRoute,
+                                            region,
+                                            regionId,
+                                            userName,
+                                            userId,
+                                            userPhone,
+                                            key,
+                                            'Continue',
+                                            fromWhere,
+                                          );
+                                          value3.addExistingCustomerProducts(key,customerId,context);
+                                        }
+
+                                      }
+                                    } else {
+                                      value3.showSnackbar(context, "Please select customer category");
+                                    }
+                                  }
+                                  else {
+                                    if (value3.selectedRoute.isNotEmpty) {
+                                      if (value3.selectedCustomerCategory.isNotEmpty) {
+                                        mainPro.updateTabHome('Enquiries');
+                                        value3.isEnquiryLoaderOn();
+                                        if (value3.isEnquiryLoading) {
+                                          if(value3.isCreditCustomer){
+                                            value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
+                                          }else{
+                                            value3.addEnquiryForExistingCustomer(
+                                              context,
+                                              value3.selectedRoute,
+                                              region,
+                                              regionId,
+                                              userName,
+                                              userId,
+                                              userPhone,
+                                              key,
+                                              'Continue',
+                                              fromWhere,
+                                            );
+                                            value3.addExistingCustomerProducts(key,customerId,context);
+
+                                          }
+                                        }
+                                      } else {
+                                        value3.showSnackbar(context, "Please select customer category");
+                                      }
+                                    } else {
+                                      value3.showSnackbar(context, "Please select route");
+                                    }
+                                  }
+
+                                }
+                                else {
+                                  // Show snackbar if any field is invalid
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Please fill all required fields'),
+                                      behavior: SnackBarBehavior.floating,
+                                      backgroundColor: Colors.red,
+                                    ),
+                                  );
+                                }
+                              }
                             }
-                          },
                         ),
                       );
+
                     }
                 ):
                Consumer3<SalesExecutiveProvider,MainProvider,SalesManProvider>(
