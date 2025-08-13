@@ -207,6 +207,17 @@ class AuthProviderForSalesMan with ChangeNotifier {
   List<String> staffRouteId = [];
   String staffEmployeeId="";
   String staffDesignation="";
+  Future<void> refreshUserDataInBackground(String phoneNumber, BuildContext context) async {
+    try {
+      print("Background refresh started for phone: $phoneNumber");
+
+      await userAuthorizedForSalesMan(phoneNumber, context);
+
+      print("Background refresh completed successfully");
+    } catch (e) {
+      print('Background refresh failed: $e');
+    }
+  }
   Future<void> userAuthorizedForSalesMan(String? phoneNumber, BuildContext context) async {
     print("salesman phone ${phoneNumber!}");
      staffId="";

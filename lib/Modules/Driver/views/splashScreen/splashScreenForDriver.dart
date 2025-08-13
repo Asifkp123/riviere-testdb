@@ -256,7 +256,6 @@ class _SplashScreenForDriverState extends State<SplashScreenForDriver> {
     Provider.of<AuthProviderForDriver>(context, listen: false);
 
     if (phone != null && phone.isNotEmpty && isLoggedIn) {
-      // Navigate to home screen
       authProvider.userAuthorizedForDriver(phone, 'DRIVER', context);
     } else {
       // Navigate to login screen

@@ -477,6 +477,17 @@ userAuthorizedForSE(phoneNumber, context);
   List<dynamic> salesExecutiveRouteList=[];
   List<String> salesExecutiveAllRouteList=[];
 
+  Future<void> refreshUserDataInBackground(String phoneNumber, BuildContext context) async {
+    try {
+      print("Background refresh started for phone: $phoneNumber");
+
+      await userAuthorizedForSE(phoneNumber, context);
+
+      print("Background refresh completed successfully");
+    } catch (e) {
+      print('Background refresh failed: $e');
+    }
+  }
   Future<void> userAuthorizedForSE(String? phoneNumber, BuildContext context) async {
      staffEmployeeId="";
      staffId= "";
