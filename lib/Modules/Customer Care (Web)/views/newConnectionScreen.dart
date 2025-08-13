@@ -4806,7 +4806,7 @@ class MobileNumberForm extends StatelessWidget {
               ),
             ),
             if (label != 'WhatsApp Number') const SizedBox(width: 10),
-            if (label != 'WhatsApp Number')
+            if (label != 'WhatsApp Number' && label != "Fourth mobile number")
               Container(
                 height: 48,
                 width: 48,
