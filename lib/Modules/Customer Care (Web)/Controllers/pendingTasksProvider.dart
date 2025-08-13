@@ -565,11 +565,13 @@ print("hrer reachedddddd calltype= $type");
       ];
 
       final futures = callTypes
-          .where((type) => type != 'CALL_BACK') // Skip CALL_BACK for now
+          .where((type) => type != 'CALL_BACK')
           .map((type) {
         return FirebaseFirestore.instance
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .where("CALL_TYPE", isEqualTo: type)
+
+
             .count()
             .get();
       }).toList();
@@ -582,7 +584,7 @@ print("hrer reachedddddd calltype= $type");
           // ✅ Custom logic for CALL_BACK
           final snapshot = await FirebaseFirestore.instance
               .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
+              .where("CALL_TYPE", isEqualTo: 'CALL_BACK').where("CALLED_STATUS",isNotEqualTo: "Completed")
               .get();
 
           final filteredDocs = snapshot.docs.where((doc) {
