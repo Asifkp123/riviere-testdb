@@ -393,10 +393,14 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
                       ),
                       GestureDetector(
                         onTap: () {
-                          if (provider.fetchShiftLocationJobRolesList.isNotEmpty) {
-                            provider.fetchShiftLocationJobRolesList[0].isJobRollSelected = false;
+                          // if (provider.fetchShiftLocationJobRolesList.isNotEmpty) {
+                          //   provider.fetchShiftLocationJobRolesList[0].isJobRollSelected = false;
+                            if (provider.jobRollsList.isNotEmpty) {
+                              provider.jobRollsList[2].isJobRollSelected = false;
                             provider.selectedAgents.clear();
                             provider.selectedAll = false;
+                            provider.selectSalesExecutiveAll = false;
+                            provider.selectedExecutive.clear();
                             provider.notifyListeners();
                           }
                           Navigator.pop(context);
@@ -419,7 +423,7 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
                         itemBuilder: (context, index) {
                           if (index == 0) {
                             // All Option
-                            final isSelected = provider.selectedAll;
+                            final isSelected = provider.selectSalesExecutiveAll;
                             return GestureDetector(
                               onTap: () {
                                 provider.selectAllExecutive();

@@ -51,7 +51,9 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final dbProvider = Provider.of<PendingTasksProvider>(context, listen: false);
+      // final careProvider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
       dbProvider.getPendingTasksHeaderCount();
+
 
       // Start listening for assigned tasks
       final alertProvider = Provider.of<CallbackAlertProvider>(context, listen: false);
@@ -386,14 +388,19 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                         builder: (context1, val,child) {
                                           return InkWell(
                                             onTap: () {
+                                              val.getCustomerStatusCounts();
                                               val.resetFilters();
                                               val.clearDateFilters();
                                               val.resetActiveCusFilter();
                                               val.refreshCustomers();
+
                                               val.isActiveCustomerFilterBool= false;
                                               // val.fetchInitialCustomers();
+
                                               callNext(
                                                   ActiveCustomersScreen(), context);
+
+
                                             },
                                             child: Container(
                                               width: width / 5.8,
