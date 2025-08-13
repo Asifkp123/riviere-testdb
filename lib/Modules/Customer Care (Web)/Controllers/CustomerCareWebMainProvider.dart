@@ -13509,7 +13509,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     try {
       isLoadingExecutive = true;
-      salesAgentList.clear();
+      salesExecutiveList.clear();
 
       QuerySnapshot querySnapshot = await db
           .collection('STAFF_DETAILS')
