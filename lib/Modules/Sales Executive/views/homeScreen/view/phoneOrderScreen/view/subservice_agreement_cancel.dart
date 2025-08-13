@@ -588,7 +588,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                     children: [
                       Text_Widget(
                         // text: 'Total Return Amount ',
-                        text: 'Total Payable Amount ',
+                        text: 'Total Amount ',
                         fontSize: font14,
                         fontweight: wt600,
                       ),

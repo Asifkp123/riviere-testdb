@@ -36,7 +36,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
             return Column(
               children: [
                 StreamBuilder<int>(
-                    stream: salesManPro.getNotViewedPendingOrdersStream(route,regionId),
+                    stream: salesManPro.getNotViewedPendingOrdersStreamSalesMen(route,regionId,userId),
                     initialData: 0,
                     builder: (context, snapshot) {
                       int notViewedCount = snapshot.data ?? 0;
@@ -199,7 +199,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
                 ),
                 sizedBoxHT10,
                 CustomTabBar(onCategorySelected: salesHomePro.selectCategory,
-                  listLength:salesManPro.buildingCustomersCount.toString(),),
+                  listLength:'',),
                 Expanded(
                   child: ListView(
                     shrinkWrap: true,

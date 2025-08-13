@@ -652,7 +652,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                 provider.setSelectedCategory('Residence Customer');
 
                callNext(EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
-                 regionId: regionId, fromWhere: 'NEW', enquiryId: ''), context);
+                 regionId: regionId, fromWhere: 'NEW', enquiryId: '', userJobRole: 'Sales Executive',), context);
               }),
               child: const Icon(
                 Icons.add,

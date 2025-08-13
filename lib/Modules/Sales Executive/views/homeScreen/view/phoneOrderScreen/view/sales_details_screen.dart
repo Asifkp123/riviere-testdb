@@ -1089,10 +1089,9 @@ class SalesDetailsScreen extends StatelessWidget {
 
                   Consumer<SalesManProvider>(
                     builder: (context56, salesmanPro, child) {
-
                       return
-                        // customerData.classification!="Corporate Customer"?
-                        customerData.isCreditCustomer!="YES"?
+                        // customerData.isCreditCustomer!="YES"?
+                        customerData.approvedCreditCustomer!="YES"?
                         Container(
                         margin: const EdgeInsets.only(top: 16),
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
@@ -1851,7 +1850,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                   return;
                                 }
 
-           if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.isCreditCustomer=="YES"){
+           // if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.isCreditCustomer=="YES"){
+           if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.approvedCreditCustomer=="YES"){
              if (salesManProvider.checkGrandAmountEqual) {
                salesExPro.showSnackbar(context, "The entered amount does not match the total amount");
                return;
