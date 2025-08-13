@@ -3848,6 +3848,17 @@ bool isDownloading=false;
     isDownloading=false;
     notifyListeners();
   }
+
+  bool viewAgreement=false;
+  isViewAgreement(bool value){
+    viewAgreement=value;
+    notifyListeners();
+  }
+  bool viewInvoice=false;
+  isViewInvoice(bool value){
+    viewInvoice=value;
+    notifyListeners();
+  }
   bool isDownloadinginvoice=false;
 
   downloadInvoiceLoaderOn(){
