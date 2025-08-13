@@ -14,6 +14,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../Controllers/activityLogsProvider.dart';
 import '../../modalClass/activityModel.dart';
 import '../../utils/rescgeduleAlert.dart';
+import '../showDialogs/cancel_vacation_show_dialog.dart';
 
 // Date format for output
 
@@ -103,6 +104,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                       itemBuilder: (context, index) {
                         final log = value.ThreeitemfilteractivityLogsList[index];
                         print(log.callType+"calltype manager");
+                        print(log.id+" log id");
                         switch (log.callType) {
                           case "PHONEORDER":
                             return _buildPhoneOrderCard(context, log, index, height, width);
@@ -111,7 +113,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                           case "SHIFT_LOCATION":
                             return _buildLogCard(context, log, "Shift - Location", height, width);
                           case "MARK VACATION":
-                            return _buildLogCard(context, log, "Mark Vacation", height, width);
+                            return _buildVacationCard(context, log, "Mark Vacation", height, width,index);
                           case "OTHERCALL":
                             return _buildLogCard(context, log, "Other Call", height, width);
 
@@ -597,6 +599,154 @@ class ActivityLogs_Widget extends StatelessWidget {
 
 
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVacationCard(BuildContext context, ActivityModel log, String title, double height, double width, int index,) {
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 33),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+        // height: height / 6.6,
+        width: width / 2.6,
+        decoration: BoxDecoration(
+          color: whiteFFFF,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: greyE9E9),
+          boxShadow: [
+            BoxShadow(
+              color: black0000.withOpacity(0.1),
+              spreadRadius: -5,
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Column(
+            children: [
+            Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+            Text_Widget(
+            text: title,
+            fontSize: font12,
+            fontweight :wt600,
+        color: black1111,
+      ),
+      Container(
+        height: height / 35,
+        width: width / 15,
+        decoration: BoxDecoration(
+          color: greenC759.withAlpha(15),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Center(
+          child: Text_Widget(
+            text: title=="Shift - Location"?log.shiftedStatus:title=="Mark Vacation"?log.vacationStatus:
+            title=="Call Back"?log.calledStatus:
+            title=="Ticket Raised"?log.calledStatus=="-"? "Pending" :log.calledStatus:
+
+            title=="Product Return"?
+            log.returnStatus:log.customerStatus == "Resolved" ? "Resolved" : log.customerStatus,
+            fontSize: font10,
+            color: greenC759,
+            fontweight: wt600,
+          ),
+        ),
+      ),
+      ],
+    ),
+              sizedBoxHT5,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text_Widget(
+                    text: title=="Shift - Location"?
+                    log.shiftingLocation:
+                    title=="Mark Vacation"?
+                    log.customerMessage:
+                    title=="Ticket Raised"?log.customerMessage:
+                    title=="Call Back"?log.customerMessage:
+                    title=="New Connection"?log.customerName
+                        :log.complaintBrief,
+                    fontSize: font12,
+                    fontweight: wt400,
+                    color: black1111,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 30),
+                    child: Text_Widget(
+                      text: "By ${log.agentName}",
+                      fontSize: font12,
+                      fontweight: wt500,
+                      color: grey5454,
+                    ),
+                  ),
+                ],
+              ),
+              sizedBoxHT5,
+              Row(
+                children: [
+                  Text_Widget(
+                    text: outputDateTimeFormat.format(log.createdDateTime),
+                    fontSize: font10,
+                    fontweight: wt400,
+                    color: grey5454,
+                  ),
+                ],
+              ),
+              sizedBoxHT15,
+              log.vacationStatus == 'ON_VACATION'?
+              Consumer<ActivityLogsProvider>(
+                  builder: (context1,value10,child) {
+                    return Align(
+                      alignment: Alignment.centerRight,
+                      child: InkWell(
+                        onTap: () {
+                          print("sdfsdfmmnmmm ${log.id}");
+                          value10. clearCancelCt();
+                          showDialog(
+                            context: context,
+                            builder: (context) {
+                              return CancelVacationShowDialog(id: log.id, index: index, customerId: log.customerId,);
+                            },
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                          width: width / 10,
+                          height: height / 25,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: red3B30),
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.cancel,
+                                color: red3B30,
+                                size: 21,
+                              ),
+                              sizedBoxWT5,
+                              Text_Widget(
+                                text: "Cancel Order",
+                                fontSize: font12,
+                                fontweight: wt500,
+                                color: red3B30,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+              )
+              :SizedBox(),
+            ],
         ),
       ),
     );

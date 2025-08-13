@@ -664,47 +664,93 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                               fontweight: wt500,
                             ),
                             const SizedBox(height: 10,),
-                            Consumer<SalesExecutiveProvider>(
-                                builder: (context32,provider,child) {
-                                  return provider.isDownloading? Container(
-                                    height: 50,
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: const SizedBox(
-                                      height: 24,
-                                      width: 24,
-                                      child: CircularProgressIndicator(strokeWidth: 2),
-                                    ),
-                                  ):
-                                  InkWell(
-                                    onTap: () => _handleShareAgreement(context, provider, customerData),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                                      decoration: BoxDecoration(
-                                          border: Border.all(color: blue3F9D, width: 0.5),
-                                          borderRadius: BorderRadius.circular(11)),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Image.asset(
-                                            "assets/images/pdf_Img.png",
-                                            scale: 2.3,
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Consumer<SalesExecutiveProvider>(
+                                      builder: (context32,provider,child) {
+                                        return provider.isDownloading? Container(
+                                          height: 50,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                  
+                                            borderRadius: BorderRadius.circular(10),
                                           ),
-                                          sizedBoxWT3,
-                                          Text_Widget(
-                                            text: "Share Agreement",
-                                            fontSize: 13,
-                                            fontweight: wt500,
+                                          child: const SizedBox(
+                                            height: 24,
+                                            width: 24,
+                                            child: CircularProgressIndicator(strokeWidth: 2),
                                           ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                }
+                                        ):
+                                        InkWell(
+                                          onTap: () => _handleShareAgreement(context, provider, customerData),
+                                          child: Container(
+                                            height: height / 19,
+                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                            decoration: BoxDecoration(
+                                                border: Border.all(color: blue3F9D, width: 0.5),
+                                                borderRadius: BorderRadius.circular(11)),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                Image.asset(
+                                                  "assets/images/pdf_Img.png",
+                                                  scale: 2.3,
+                                                ),
+                                                sizedBoxWT3,
+                                                Text_Widget(
+                                                  text: "Share Agreement",
+                                                  fontSize: 12,
+                                                  fontweight: wt500,
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                  ),
+                                ),
+                                const SizedBox(width: 10,),
+                                Expanded(
+                                  child:  Consumer<SalesExecutiveProvider>(
+                                      builder: (context32,provider,child) {
+                                      return InkWell(
+                                        onTap: () => _handleViewAgreement(context, provider, customerData),
+                                        child: Container(
+                                          height: height / 19,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(10),
+                                            border: Border.all(color: Colors.black, width: 0.5),
+                                          ),
+                                          child:
+                                          provider.viewAgreement
+                                              ? const SizedBox(
+                                            height: 18,
+                                            width: 18,
+                                            child: CircularProgressIndicator(color: blue2C3F),
+                                          ) :
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              const Icon(Icons.remove_red_eye, color: blue3F9D),
+                                              const SizedBox(width: 6),
+                                              Text_Widget(
+                                                text: "View Agreement",
+                                                fontSize: 12,
+                                                fontweight: wt500,
+                                              )
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  ),
+                                ),
+                              ],
                             )
+
                           ],
                         ),
                         sizedBoxHT10,
@@ -731,131 +777,280 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                               fontweight: wt500,
                             ),
                             const SizedBox(height: 10,),
-                            Consumer<SalesExecutiveProvider>(
-                                builder: (context32,provider,child) {
-                                  return provider.isDownloadinginvoice?  Container(
-                                    height: 50,
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
+                            Row(
+                              children: [
+                                Consumer<SalesExecutiveProvider>(
+                                    builder: (context32,provider,child) {
+                                      return provider.isDownloadinginvoice?  Container(
+                                        height: 50,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
 
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: const SizedBox(
-                                      height: 24,
-                                      width: 24,
-                                      child: CircularProgressIndicator(strokeWidth: 2),
-                                    ),
-                                  ):
-                                  InkWell(
-                                    onTap: () async {
-                                      if (provider.isDownloadinginvoice) {
-                                        showCustomSnackBar(context);
-                                        return; // Exit if already processing
-                                      }
-                                      provider.downloadInvoiceLoaderOn();
-                                      List<Map<String, dynamic>> items = [];
-
-                                      final bottle = customerData.fiveGallonBottle;
-                                      final totalCount = bottle.deposit + bottle.facility;
-                                      final totalWaterPrice =  provider.waterPrice*totalCount;
-                                      items.add({
-                                        'name': 'Water',
-                                        'type': 'Sale',
-                                        'quantity': totalCount,
-                                        'rate': '6.5',
-                                        'amount': totalWaterPrice.toString(),
-                                      });
-                                      
-
-                                      if(customerData.products.isNotEmpty){
-                                        customerData.products.forEach((key, value) {
-                                          final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
-                                          final amount = value.plans == 'Facility'?'0.0':value.price * value.quantity;
-                                          final rate =value.plans == 'Facility'?'0.0' : value.price?.toString() ;
-
-                                          if (value.productCategory == "Accessories") {
-                                            if(value.plans == 'Sale'){
-                                              items.add({
-                                                'name': value.productName,
-                                                'type': planType,
-                                                'quantity': value.quantity,
-                                                'rate': rate,
-                                                'amount': amount.toString(),
+                                          borderRadius: BorderRadius.circular(10),
+                                        ),
+                                        child: const SizedBox(
+                                          height: 24,
+                                          width: 24,
+                                          child: CircularProgressIndicator(strokeWidth: 2),
+                                        ),
+                                      ):
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: () async {
+                                            if (provider.isDownloadinginvoice) {
+                                              showCustomSnackBar(context);
+                                              return; // Exit if already processing
+                                            }
+                                            provider.downloadInvoiceLoaderOn();
+                                            List<Map<String, dynamic>> items = [];
+                                        
+                                            final bottle = customerData.fiveGallonBottle;
+                                            final totalCount = bottle.deposit + bottle.facility;
+                                            final totalWaterPrice =  provider.waterPrice*totalCount;
+                                            items.add({
+                                              'name': 'Water',
+                                              'type': 'Sale',
+                                              'quantity': totalCount,
+                                              'rate': '6.5',
+                                              'amount': totalWaterPrice.toString(),
+                                            });
+                                        
+                                        
+                                            if(customerData.products.isNotEmpty){
+                                              customerData.products.forEach((key, value) {
+                                                final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
+                                                final amount = value.plans == 'Facility'?'0.0':value.price * value.quantity;
+                                                final rate =value.plans == 'Facility'?'0.0' : value.price?.toString() ;
+                                        
+                                                if (value.productCategory == "Accessories") {
+                                                  if(value.plans == 'Sale'){
+                                                    items.add({
+                                                      'name': value.productName,
+                                                      'type': planType,
+                                                      'quantity': value.quantity,
+                                                      'rate': rate,
+                                                      'amount': amount.toString(),
+                                                    });
+                                                  }
+                                                }else{
+                                                  items.add({
+                                                    'name': value.productName,
+                                                    'type': planType,
+                                                    'quantity': value.quantity,
+                                                    'rate': rate,
+                                                    'amount': amount.toString(),
+                                                  });
+                                                }
                                               });
                                             }
-                                          }else{
-                                            items.add({
-                                              'name': value.productName,
-                                              'type': planType,
-                                              'quantity': value.quantity,
-                                              'rate': rate,
-                                              'amount': amount.toString(),
-                                            });
-                                          }
-                                        });
-                                      }
-                                      if (customerData.coupons.isNotEmpty) {
-                                        customerData.coupons.forEach((key, value) {
-                                          items.add({
-                                            'name': value.name,
-                                            'type': 'Sale',
-                                            'quantity':1,
-                                            'rate': value.price?.toString() ?? '0.00',
-                                            'amount': value.price.toString(),
-                                          });
-                                        });
-                                      }
-
-                                      double totalAmount = items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
-                                      final pdfBytes = await InvoicePDFGenerator.generateInvoicePDF(
-                                          customerName: customerData.customerName,
-                                          address:
-                                          '${customerData.region},Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},',
-                                          buildingName: ' ${customerData.buildingName}',
-                                          buildingNumber: ' ${customerData.buildingNumber}',
-                                          floorNumber: ' ${customerData.floor}',
-                                          roomNumber: ' ${customerData.roomNumber}',
-                                          phone: customerData.customerPhone,
-                                          email: customerData.email,
-                                          refNo:customerData.customerId,
-                                          date: provider.outputDateFormat.format(customerData.createdAt!),
-                                          serviceDay:customerData.serviceDay,
-                                          salesExecutive:customerData.serviceDay ,
-                                          paymentType:customerData.paymentType.join(','),
-                                          items: items,
-                                          totalAmount:totalAmount,
-                                          route: customerData.route,billid:customerData.customerId.substring(2),region: customerData.region, context: context
+                                            if (customerData.coupons.isNotEmpty) {
+                                              customerData.coupons.forEach((key, value) {
+                                                items.add({
+                                                  'name': value.name,
+                                                  'type': 'Sale',
+                                                  'quantity':1,
+                                                  'rate': value.price?.toString() ?? '0.00',
+                                                  'amount': value.price.toString(),
+                                                });
+                                              });
+                                            }
+                                        
+                                            double totalAmount = items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
+                                            final pdfBytes = await InvoicePDFGenerator.generateInvoicePDF(
+                                                customerName: customerData.customerName,
+                                                address:
+                                                '${customerData.region},Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},',
+                                                buildingName: ' ${customerData.buildingName}',
+                                                buildingNumber: ' ${customerData.buildingNumber}',
+                                                floorNumber: ' ${customerData.floor}',
+                                                roomNumber: ' ${customerData.roomNumber}',
+                                                phone: customerData.customerPhone,
+                                                email: customerData.email,
+                                                refNo:customerData.customerId,
+                                                date: provider.outputDateFormat.format(customerData.createdAt!),
+                                                serviceDay:customerData.serviceDay,
+                                                salesExecutive:customerData.serviceDay ,
+                                                paymentType:customerData.paymentType.join(','),
+                                                items: items,
+                                                totalAmount:totalAmount,
+                                                route: customerData.route,billid:customerData.customerId.substring(2),region: customerData.region, context: context
+                                            );
+                                        
+                                            // await Printing.layoutPdf(onLayout: (_) => pdfBytes);
+                                        
+                                            var random = Random();
+                                            int randomNumber = random.nextInt(99);
+                                            await Printing.sharePdf(bytes: pdfBytes, filename: 'Invoice$randomNumber.pdf');
+                                          },
+                                          child: Container(
+                                            height: height / 19,
+                                            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                                            decoration: BoxDecoration(
+                                                border: Border.all(color: blue3F9D, width: 0.5),
+                                                borderRadius: BorderRadius.circular(11)),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                Image.asset(
+                                                  "assets/images/pdf_Img.png",
+                                                  scale: 2.3,
+                                                ),
+                                                sizedBoxWT3,
+                                                Text_Widget(
+                                                  text: "Share Invoice",
+                                                  fontSize: 12,
+                                                  fontweight: wt500,
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
                                       );
+                                    }
+                                ),
+                                const SizedBox(width: 10,),
+                                Expanded(
+                                  child: Consumer<SalesExecutiveProvider>(
+                                      builder: (context32,provider,child) {
+                                      return InkWell(
+                                        onTap: () async {
+                                          if (provider.viewInvoice) {
+                                            showCustomSnackBar(context);
+                                            return; // Exit if already processing
+                                          }
+                                          provider.isViewInvoice(true);
 
-                                      // await Printing.layoutPdf(onLayout: (_) => pdfBytes);
+                                          try {
+                                            List<Map<String, dynamic>> items = [];
 
-                                      var random = Random();
-                                      int randomNumber = random.nextInt(99);
-                                      await Printing.sharePdf(bytes: pdfBytes, filename: 'Invoice$randomNumber.pdf');
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                                      decoration: BoxDecoration(
-                                          border: Border.all(color: blue3F9D, width: 0.5),
-                                          borderRadius: BorderRadius.circular(11)),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Image.asset(
-                                            "assets/images/pdf_Img.png",
-                                            scale: 2.3,
+                                            final bottle = customerData.fiveGallonBottle;
+                                            final totalCount = bottle.deposit + bottle.facility;
+                                            final totalWaterPrice = provider.waterPrice * totalCount;
+                                            items.add({
+                                              'name': 'Water',
+                                              'type': 'Sale',
+                                              'quantity': totalCount,
+                                              'rate': '6.5',
+                                              'amount': totalWaterPrice.toString(),
+                                            });
+
+                                            if (customerData.products.isNotEmpty) {
+                                              customerData.products.forEach((key, value) {
+                                                final planType = (value.plans == 'Sale' || value.plans == 'Facility')
+                                                    ? value.plans ?? ''
+                                                    : 'Sale';
+                                                final amount = value.plans == 'Facility'
+                                                    ? '0.0'
+                                                    : (value.price * value.quantity).toString();
+                                                final rate =
+                                                value.plans == 'Facility' ? '0.0' : value.price?.toString();
+
+                                                if (value.productCategory == "Accessories") {
+                                                  if (value.plans == 'Sale') {
+                                                    items.add({
+                                                      'name': value.productName,
+                                                      'type': planType,
+                                                      'quantity': value.quantity,
+                                                      'rate': rate,
+                                                      'amount': amount,
+                                                    });
+                                                  }
+                                                } else {
+                                                  items.add({
+                                                    'name': value.productName,
+                                                    'type': planType,
+                                                    'quantity': value.quantity,
+                                                    'rate': rate,
+                                                    'amount': amount,
+                                                  });
+                                                }
+                                              });
+                                            }
+
+                                            if (customerData.coupons.isNotEmpty) {
+                                              customerData.coupons.forEach((key, value) {
+                                                items.add({
+                                                  'name': value.name,
+                                                  'type': 'Sale',
+                                                  'quantity': 1,
+                                                  'rate': value.price?.toString() ?? '0.00',
+                                                  'amount': value.price.toString(),
+                                                });
+                                              });
+                                            }
+
+                                            double totalAmount = items.fold(
+                                              0.0,
+                                                  (price, element) => price + double.parse(element['amount']),
+                                            );
+
+                                            final pdfBytes = await InvoicePDFGenerator.generateInvoicePDF(
+                                              customerName: customerData.customerName,
+                                              address:
+                                              '${customerData.region},Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},',
+                                              buildingName: ' ${customerData.buildingName}',
+                                              buildingNumber: ' ${customerData.buildingNumber}',
+                                              floorNumber: ' ${customerData.floor}',
+                                              roomNumber: ' ${customerData.roomNumber}',
+                                              phone: customerData.customerPhone,
+                                              email: customerData.email,
+                                              refNo: customerData.customerId,
+                                              date: provider.outputDateFormat.format(customerData.createdAt!),
+                                              serviceDay: customerData.serviceDay,
+                                              salesExecutive: customerData.serviceDay,
+                                              paymentType: customerData.paymentType.join(','),
+                                              items: items,
+                                              totalAmount: totalAmount,
+                                              route: customerData.route,
+                                              billid: customerData.customerId.substring(2),
+                                              region: customerData.region,
+                                              context: context,
+                                            );
+                                            // View PDF only (no download/share)
+                                            await Printing.layoutPdf(onLayout: (_) async => pdfBytes);
+                                          } catch (e) {
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              SnackBar(content: Text('Failed to generate PDF: ${e.toString()}')),
+                                            );
+                                          } finally {
+
+                                            provider.isViewInvoice(false);
+                                          }
+                                        },
+                                        child: Container(
+                                          height: height / 19,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(10),
+                                            border: Border.all(color: Colors.black, width: 0.5),
                                           ),
-                                          sizedBoxWT3,
-                                          Text_Widget(
-                                            text: "Share Invoice",
-                                            fontSize: 13,
-                                            fontweight: wt500,
+                                          child:
+                                          provider.viewInvoice
+                                              ? const SizedBox(
+                                            height: 18,
+                                            width: 18,
+                                            child: CircularProgressIndicator(color: blue2C3F),
+                                          ) :
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              const Icon(Icons.remove_red_eye, color: blue3F9D),
+                                              const SizedBox(width: 6),
+                                              Text_Widget(
+                                                text: "View Invoice",
+                                                fontSize: 12,
+                                                fontweight: wt500,
+                                              )
+                                            ],
                                           ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                }
+                                        ),
+                                      );
+                                    }
+                                  ),
+                                ),
+
+                              ],
                             )
                           ],
                         ),
@@ -1154,6 +1349,103 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
       provider.downloadLoaderOff();
     }
   }
+  Future<void> _handleViewAgreement(
+      BuildContext context,
+      SalesExecutiveProvider provider,
+      CustomerDetailsModel customerData,
+      ) async {
+    if (provider.viewAgreement) {
+      showCustomSnackBar(context);
+      return;
+    }
+
+    provider.isViewAgreement(true);
+
+    try {
+      // Build items list
+      List<Map<String, dynamic>> items = [];
+      final bottle = customerData.fiveGallonBottle;
+
+      // Five Gallon Bottle Deposit
+      if (bottle.deposit != 0) {
+        final depositAmount = bottle.deposit * provider.fiveGallonBottlePrice;
+        items.add({
+          'name': 'Five Gallon Bottle',
+          'type': 'Deposit',
+          'quantity': bottle.deposit,
+          'rate': (provider.fiveGallonBottlePrice).toString(),
+          'amount': depositAmount.toString(),
+        });
+      }
+
+      // Five Gallon Bottle Facility
+      if (bottle.facility != 0) {
+        items.add({
+          'name': 'Five Gallon Bottle',
+          'type': 'Facility',
+          'quantity': bottle.facility,
+          'rate': '0.0',
+          'amount': '0.0',
+        });
+      }
+
+      // Accessories
+      customerData.products.forEach((key, value) {
+        if (value.productCategory == "Accessories" && value.plans != 'Sale') {
+          final planType = value.plans ?? 'Sale';
+          final amount = planType == 'Facility' ? 0.0 : value.price * value.quantity;
+          final rate = planType == 'Facility' ? '0.0' : value.price.toString();
+
+          items.add({
+            'name': value.productName,
+            'type': planType,
+            'quantity': value.quantity,
+            'rate': rate,
+            'amount': amount.toString(),
+          });
+        }
+      });
+
+      // Calculate total amount
+      double totalAmount = items.fold(0.0, (sum, item) => sum + double.parse(item['amount']));
+
+      // Generate PDF bytes
+      final pdfBytes = await AgreementPDFGenerator.generateAgreementPDF(
+        customerName: customerData.customerName,
+        address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName}, ${customerData.buildingNumber},',
+        buildingName: customerData.buildingName,
+        buildingNumber: customerData.buildingNumber,
+        floorNumber: customerData.floor,
+        roomNumber: customerData.roomNumber,
+        phone: customerData.customerPhone,
+        email: customerData.email,
+        refNo: customerData.customerId,
+        date: provider.outputDateFormat.format(customerData.createdAt!),
+        serviceDay: customerData.serviceDay,
+        salesExecutive: customerData.serviceDay,
+        paymentType: customerData.paymentType.join(','),
+        items: items,
+        totalAmount: totalAmount,
+        route: customerData.route,
+        billid: customerData.customerId.substring(2),
+        region: customerData.region,
+        context: context,
+      );
+
+      // View the PDF (no missing pages)
+      await Printing.layoutPdf(
+        onLayout: (format) async => pdfBytes,
+      );
+
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to generate PDF: ${e.toString()}')),
+      );
+    } finally {
+      provider.isViewAgreement(false);
+    }
+  }
+
 
 }
 

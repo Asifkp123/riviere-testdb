@@ -7646,7 +7646,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           bottleRack.toString(),
           hotcoolDispenser.toString(),
           deliveryDate,
-          map["COMPLAINT_STATUS"] ?? "-",
+          // map["COMPLAINT_STATUS"] ?? "-",
+          map["COMPLAINT_STATUS"] ?? map["CUSTOMER_STATUS"]?.toString() ?? "PENDING",
           formattedNextDeliveryDate,
           imageBytes,
           map["PAYMENT_TYPE"] ?? "-",
@@ -7691,6 +7692,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["ASSIGNED_ROUTE"] ?? "",
           map["RETURN_STATUS"] ?? "PENDING",
           productReturnData,
+            map['CALL_TYPE_STATUS'] ?? "PENDING"
         ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");
@@ -11196,9 +11198,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Map<String, int> counts = {};
 
-  Future<void> getCustomerStatusCounts() async {
+  Future<void> getCustomerStatusCountsOld() async {
     try {
-      final statuses = ['ACTIVE', 'VACATION', 'NOT ACTIVE', 'DEACTIVATED'];
+      final statuses = ['ACTIVE', 'VACATION', 'INACTIVE', 'DEACTIVATED','PENDING'];
       final futures = statuses.map((status) =>
           FirebaseFirestore.instance
               .collection('CUSTOMERS')
@@ -11211,13 +11213,51 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .map((index, snapshot) => MapEntry(statuses[index], snapshot.size));
       print('Active Customers: ${counts['ACTIVE']}');
       print('On Vacation Customers: ${counts['VACATION']}');
-      print('Not Active Customers: ${counts['NOT ACTIVE']}');
+      print('Not Active Customers: ${counts['INACTIVE']}');
       print('Deactivated Customers: ${counts['DEACTIVATED']}');
     } catch (e) {
       print('Error fetching counts: $e');
     }
     notifyListeners();
   }
+
+  Future<void> getCustomerStatusCounts() async {
+    final activeQuery = await FirebaseFirestore.instance
+        .collection('CUSTOMERS')
+        .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+        .count()
+        .get();
+
+    final inactiveQuery = await FirebaseFirestore.instance
+        .collection('CUSTOMERS')
+        .where('CUSTOMER_STATUS', isEqualTo: 'INACTIVE')
+        .count()
+        .get();
+
+    final vacationQuery = await FirebaseFirestore.instance
+        .collection('CUSTOMERS')
+        .where('CUSTOMER_STATUS', isEqualTo: 'VACATION')
+        .count()
+        .get();
+
+    final deactivatedQuery = await FirebaseFirestore.instance
+        .collection('CUSTOMERS')
+        .where('CUSTOMER_STATUS', isEqualTo: 'DEACTIVATED')
+        .count()
+        .get();
+
+    counts = {
+      'ACTIVE': activeQuery.count ?? 0,
+      'INACTIVE': inactiveQuery.count ?? 0,
+      'VACATION': vacationQuery.count ?? 0,
+      'DEACTIVATED': deactivatedQuery.count ?? 0,
+    };
+    notifyListeners();
+  }
+
+
+
+
 
   Future<void> _processCustomers(List<DocumentSnapshot> docs,
       int pageIndex) async {
@@ -13331,10 +13371,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
   void selectAllExecutive() {
     selectSalesExecutiveAll = true;
-    selectedAgents.clear();
-    for (var agent in salesAgentList) {
-      if (!selectedAgents.any((a) => a.agentID == agent.agentID)) {
-        selectedAgents.add(agent);
+    selectedExecutive.clear();
+    for (var agent in salesExecutiveList) {
+      if (!selectedExecutive.any((a) => a.agentID == agent.agentID)) {
+        selectedExecutive.add(agent);
       }
     }
     notifyListeners();
@@ -13344,7 +13384,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     return selectedAgents.any((a) => a.agentID == agent.agentID);
   }
   bool isSalesExecutiveSelectedFun(Callbackmodel agent) {
-    return selectedAgents.any((a) => a.agentID == agent.agentID);
+    return selectedExecutive.any((a) => a.agentID == agent.agentID);
   }
 
   Future<void> fetchAgentsData(String query, BuildContext context) async {
@@ -13469,7 +13509,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     try {
       isLoadingExecutive = true;
-      salesAgentList.clear();
+      salesExecutiveList.clear();
 
       QuerySnapshot querySnapshot = await db
           .collection('STAFF_DETAILS')

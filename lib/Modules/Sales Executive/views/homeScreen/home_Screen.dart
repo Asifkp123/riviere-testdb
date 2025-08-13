@@ -633,34 +633,39 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.miniEndFloat,
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 10.0, right: 10),
-        child: Consumer<SalesExecutiveProvider>(
-          builder: (context2,provider,child) {
-            return FloatingActionButton(
-              shape: const CircleBorder(),
-              backgroundColor: blue3F9D,
-              onPressed: () =>runOnce((){
-                provider.clearCalenderController();
-                provider.setHomeRouteForEnquiryRoute();
-                provider.clearAddEnquiryControllers();
-                provider.fetchCouponRegionWise(region);
-                // provider.fetchPetBottlesAndAccessories(region);
-                provider.fetchPetBottlesAndAccessories(region);
-                provider.fetchLocation(provider.homeSelectedRoute,region);
-                provider.updateIndex('Residence Customer');
-                provider.setSelectedCategory('Residence Customer');
+      floatingActionButton: Consumer<MainProvider>(builder:
+          (context56, value, child) {
+          return  value.currentTabHome != 'Enquiries'?const SizedBox.shrink():
+            Padding(
+            padding: const EdgeInsets.only(bottom: 10.0, right: 10),
+            child: Consumer<SalesExecutiveProvider>(
+              builder: (context2,provider,child) {
+                return FloatingActionButton(
+                  shape: const CircleBorder(),
+                  backgroundColor: blue3F9D,
+                  onPressed: () =>runOnce((){
+                    provider.clearCalenderController();
+                    provider.setHomeRouteForEnquiryRoute();
+                    provider.clearAddEnquiryControllers();
+                    provider.fetchCouponRegionWise(region);
+                    // provider.fetchPetBottlesAndAccessories(region);
+                    provider.fetchPetBottlesAndAccessories(region);
+                    provider.fetchLocation(provider.homeSelectedRoute,region);
+                    provider.updateIndex('Residence Customer');
+                    provider.setSelectedCategory('Residence Customer');
 
-               callNext(EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
-                 regionId: regionId, fromWhere: 'NEW', enquiryId: '', userJobRole: 'Sales Executive',), context);
-              }),
-              child: const Icon(
-                Icons.add,
-                color: whiteFFFF,
-              ),
-            );
-          }
-        ),
+                   callNext(EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
+                     regionId: regionId, fromWhere: 'NEW', enquiryId: '', userJobRole: 'Sales Executive',), context);
+                  }),
+                  child: const Icon(
+                    Icons.add,
+                    color: whiteFFFF,
+                  ),
+                );
+              }
+            ),
+          );
+        }
       ),
     );
   }

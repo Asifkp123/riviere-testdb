@@ -1351,8 +1351,12 @@ if(fromWhere == "NEW"){
     filterEnquiriesList.insert(0, newEnquiry);
   }
 }else{
+
   int index = filterEnquiriesList.indexWhere((enquiry) => enquiry.enquiryId == enquiryId);
-  filterEnquiriesList[index] = newEnquiry;
+  if(index!=-1){
+    filterEnquiriesList[index] = newEnquiry;
+  }
+
 }
 
     if (addedType == "Save") {
@@ -3460,8 +3464,8 @@ homeListLoaderOn(){
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: route)
-            // .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
-            .where("ENQUIRY_STATUS", isEqualTo: 'SAVED',)
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+            // .where("ENQUIRY_STATUS", isEqualTo: 'SAVED',)
             .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
             .orderBy("ENQUIRY_DATE", descending: true)
@@ -3852,6 +3856,17 @@ bool isDownloading=false;
   }
   downloadLoaderOff(){
     isDownloading=false;
+    notifyListeners();
+  }
+
+  bool viewAgreement=false;
+  isViewAgreement(bool value){
+    viewAgreement=value;
+    notifyListeners();
+  }
+  bool viewInvoice=false;
+  isViewInvoice(bool value){
+    viewInvoice=value;
     notifyListeners();
   }
   bool isDownloadinginvoice=false;

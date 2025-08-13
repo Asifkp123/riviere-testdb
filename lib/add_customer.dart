@@ -126,6 +126,7 @@ class MobileNumberProvider extends ChangeNotifier {
      mobilenumer3 = false;
      mobilenumer4 = false;
     _mobileNumbers.clear();
+     mobileController.clear();
     _selectedWhatsAppIndexes.clear();
     _manualWhatsappNumber = null;
     _lastSelectedWhatsappNumber = null;

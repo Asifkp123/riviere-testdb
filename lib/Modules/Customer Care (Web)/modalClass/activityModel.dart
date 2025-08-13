@@ -241,7 +241,7 @@ class ActivityModel {
   String assignedRoute;
   String returnStatus;
   final Map<String, dynamic>? productReturnData; // {fiveGallonBottle: {quantity: X}, products: {productId: {quantity: Y}}}
-
+  String otherCallStatus;
 
   ActivityModel(
       this.sl,
@@ -333,14 +333,10 @@ class ActivityModel {
       this.assignedRoute,
       this.returnStatus,
       this.productReturnData,
-
-
-
-
-
+      this.otherCallStatus,
       );
 
-  factory ActivityModel.fromMap(Map<String, dynamic> map, {int sl = 1}) {
+  factory ActivityModel.fromMap(Map<String, dynamic> map, {int sl = 1, String? docId}) {
     // Debug logging for all fields
     print("Firestore document data: $map");
     print("ID: ${map["ID"]}");
@@ -393,6 +389,9 @@ class ActivityModel {
     print("VACATION_STATUS: ${map["VACATION_STATUS"]}");
     print("CALLED_STATUS: ${map["CALLED_STATUS"]}");
     print("COMPLAINT_STATUS: ${map["COMPLAINT_STATUS"]}");
+
+    //doc id
+    String idValue = map["ID"]?.toString() ?? docId ?? "-";
 
     // Handle CREATED_AT
     String createdAt = "-";
@@ -604,7 +603,7 @@ class ActivityModel {
 
     return ActivityModel(
       sl,
-      map["ID"]?.toString() ?? "-",
+        idValue,
       map["CALL_TYPE"]?.toString() ?? "-",
       map["COMPLAINT_BRIEF"]?.toString() ?? "-",
       createdAt,
@@ -694,7 +693,7 @@ class ActivityModel {
       map["ASSIGNED_ROUTE"]?.toString() ??"-",
       map["RETURN_STATUS"]?.toString() ??"PENDING",
         productReturnData,
-
+      map['CALL_TYPE_STATUS'] ?? "PENDING"
 
     );
   }
