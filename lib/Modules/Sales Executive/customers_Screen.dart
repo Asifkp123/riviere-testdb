@@ -84,7 +84,7 @@ class CustomersScreen extends StatelessWidget {
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                             salesExPro.clearCalenderVariables();
-                            salesExPro.fetchCustomers(firstDate,endDate,"Referral",userId,salesExPro.homeSelectedRoute);
+                            salesExPro.fetchCustomers(firstDate,endDate,"Referral",userId,salesExPro.homeSelectedRoute,regionId);
                           },
                           image: 'assets/refferal.png',
                           scale: 3.3,
@@ -116,8 +116,7 @@ class CustomersScreen extends StatelessWidget {
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                             salesExPro.clearCalenderVariables();
-                            print("dddddddddddddddd "+salesExPro.homeSelectedRoute);
-                            salesExPro.fetchCustomers(firstDate,endDate,"INACTIVE",userId,salesExPro.homeSelectedRoute);
+                            salesExPro.fetchCustomers(firstDate,endDate,"INACTIVE",userId,salesExPro.homeSelectedRoute,regionId);
                           },
                           image: 'assets/icons/inactive.png',
                           fontSize: 12,

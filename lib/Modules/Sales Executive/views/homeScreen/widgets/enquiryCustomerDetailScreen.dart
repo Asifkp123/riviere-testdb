@@ -1124,9 +1124,8 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                     for(var element in salesManPro.couponsDataList){
                       element.isSelected=false;
                     }
-
+                    provider.fetchPetBottlesAndAccessories(region);
                     // callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',), context);
-
                     ///ASIF COMMENTED FOR WEB
                     callNext(CustomerSalesDetailsScreen(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',
                       customerCategory: customerData.classification, customerData: customerData,), context);

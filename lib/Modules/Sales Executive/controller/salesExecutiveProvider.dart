@@ -3633,43 +3633,42 @@ homeListLoaderOn(){
       }
 
       if (enquiryStatus == "FOLLOW_UP") {
-        print("ldowkowkoifkwoief");
+        print("Processing FOLLOW_UP enquiries...");
 
-        // 1️⃣ NOT_VIEWED follow-ups
-        filterEnquiriesList = enquiriesList
-            .where((element) => element.followUpStatus == "NOT_VIEWED")
-            .toList();
+        // 1️⃣ NOT_VIEWED follow-ups and VIEWED outside date range
+        filterEnquiriesList = enquiriesList.where((element) {
+          if (element.followUpStatus == "NOT_VIEWED") return true;
+          if (element.followUpStatus == "VIEWED" && element.followedUpDate != null) {
+            return element.followedUpDate.isBefore(startDate) ||
+                element.followedUpDate.isAfter(endDate);
+          }
+          return false;
+        }).toList();
 
         // 2️⃣ VIEWED within date range
-        final viewedWithinRange = enquiriesList.where((element) =>
-        element.followUpStatus == "VIEWED" &&
-            element.followedUpDate.compareTo(startDate) >= 0 &&
-            element.followedUpDate.compareTo(endDate) <= 0).toList();
+        followedUpEnquiriesList = enquiriesList.where((element) {
+          if (element.followUpStatus == "VIEWED" && element.followedUpDate != null) {
+            return element.followedUpDate.compareTo(startDate) >= 0 &&
+                element.followedUpDate.compareTo(endDate) <= 0;
+          }
+          return false;
+        }).toList();
 
-        // 3️⃣ VIEWED outside date range
-        final viewedOutsideRange = enquiriesList.where((element) =>
-        element.followUpStatus == "VIEWED" &&
-            (element.followedUpDate.isBefore(startDate) ||
-                element.followedUpDate.isAfter(endDate))).toList();
+        // 3️⃣ Log for debugging
+        print("NOT_VIEWED or VIEWED outside range: ${filterEnquiriesList.length}");
+        print("VIEWED within range: ${followedUpEnquiriesList.length}");
 
-        // If we have VIEWED within range → save separately
-        if (viewedWithinRange.isNotEmpty) {
-          print("cmmcoiiocmei");
-          followedUpEnquiriesList = viewedWithinRange;
-        }
-        // Else if only VIEWED outside range → add them to filter list
-        else if (viewedOutsideRange.isNotEmpty) {
-          print("jnfnufbuybeyubuebuy");
-          filterEnquiriesList.addAll(viewedOutsideRange);
-        }
-
-        // 4️⃣ Remove duplicates by ID
-        final seenIds = <String>{};
+        // 4️⃣ Remove duplicates across both lists
+        final seenIds = <String>{...followedUpEnquiriesList.map((e) => e.enquiryId)};
         filterEnquiriesList = filterEnquiriesList.where((item) {
           if (seenIds.contains(item.enquiryId)) return false;
           seenIds.add(item.enquiryId);
           return true;
         }).toList();
+
+        if (filterEnquiriesList.isEmpty && followedUpEnquiriesList.isEmpty) {
+          print("No follow-up enquiries found for the given criteria.");
+        }
       }
       else {
         print("dsjfueifieifefiuefu");
@@ -3969,22 +3968,24 @@ loadingCustomersOn(){
     notifyListeners();
   }
 
-fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String route,) async {
+fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String route,String regionId,) async {
   loadingCustomersOn();
   customersList.clear();
   filterCustomersList.clear();
   searchAllCustomersList.clear();
-  debugPrint("iiiiiiiiiiii "+userId);
-  debugPrint("iiiiiiiiiiii  route "+route);
+
   QuerySnapshot querySnapshot;
   switch(fromWhere){
     case "Referral":
         querySnapshot= await db.collection("CUSTOMERS").where("ADDED_BY_ID",isEqualTo: userId).where("ROUTE_NUMBER",isEqualTo: route)
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate).where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate).
-        orderBy('ADDED_BY_DATE',descending: true).get();
+            .where("SALE_DATE",isGreaterThanOrEqualTo:startDate).where("SALE_DATE",isLessThanOrEqualTo:endDate).
+        orderBy('SALE_DATE',descending: true).get();
         break;
     default:
-      querySnapshot= await db.collection("CUSTOMERS").where("CUSTOMER_STATUS",isEqualTo: "INACTIVE").where("ROUTE_NUMBER",isEqualTo: route).get();
+      querySnapshot= await db.collection("CUSTOMERS").where("CUSTOMER_STATUS",isEqualTo: "INACTIVE").
+      where("REGION_ID",isEqualTo: regionId).
+      where("ROUTE_NUMBER",isEqualTo: route)
+          .get();
       break;
   }
 
@@ -4285,7 +4286,7 @@ if(query.isEmpty) {
         fetchEnquiries(userId, customerType, regionId, route, customerCalenderFromDate, customerCalenderToDate);
       }
       else {
-        fetchCustomers(customerCalenderFromDate, customerCalenderToDate, customerType, userId, route);
+        fetchCustomers(customerCalenderFromDate, customerCalenderToDate, customerType, userId, route,regionId);
       }
 
       notifyListeners();
