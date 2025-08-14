@@ -34,7 +34,45 @@ class ContainerWithBackButton extends StatelessWidget {
           children: [
             InkWell(onTap:(){Navigator.pop(context, false);},child: Icon(Icons.arrow_back_ios,size: 20,)),
             sizedBoxWT15,
-            Text_Widget(text: " Advanced Search ", fontSize: font16,fontweight: wt600,color: black1111,)
+            Text_Widget(text: " Advanced Search ", fontSize: font16,fontweight: wt600,color: black1111,),
+            sizedBoxWT15,
+            Spacer(),
+            Container(
+              width: width / 8.18,
+              height: 40,
+              decoration: BoxDecoration(
+                color: blue3F9D,
+                boxShadow: const [
+                  BoxShadow(
+                    color: Colors.black12,
+                    blurStyle: BlurStyle.outer,
+                    blurRadius: 5,
+                  ),
+                ],
+                borderRadius:
+                BorderRadius.circular(20),
+              ),
+              child: Row(
+                mainAxisAlignment:
+                MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.add,
+                    size: 15,
+                    color: Colors.white,
+                  ),
+                  const SizedBox(width: 8),
+                  Text_Widget(
+                    text: " Add Customer",
+                    fontSize: font18,
+                    fontweight: wt600,
+                    color: whiteFFFF,
+                  ),
+                ],
+              ),
+            ),
+            sizedBoxWT15,
+
           ],
         ),
       ),
