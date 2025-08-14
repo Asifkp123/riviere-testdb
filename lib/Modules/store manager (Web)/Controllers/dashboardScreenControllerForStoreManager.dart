@@ -601,7 +601,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
         .where('REGION_ID', isEqualTo: StoreManagerRegionId)
         .where('STATUS', isEqualTo: 'COMPLETED')
-        .where('ADDED_BY_DESIGNATION', whereIn: ["Driver","Salesman"])
+        .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
