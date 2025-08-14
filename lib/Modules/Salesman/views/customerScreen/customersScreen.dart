@@ -92,10 +92,15 @@ class CustomersScreen extends StatelessWidget {
                        break;
                        case 'Follow-Up':
                          salesExPro.clearCalenderVariables();
-                         DateTime now = DateTime.now();
-                         final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
-                         final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59);
-                         salesExPro.fetchEnquiries(userId,"FOLLOW_UP",regionId,route,todayStart,tomorrowEnd);
+
+                         // final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
+                         // final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59);
+
+
+                         DateTime day = DateTime.now();
+                         DateTime firstDate = DateTime(day.year, day.month, day.day);
+                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                         salesExPro.fetchEnquiries(userId,"FOLLOW_UP",regionId,route,firstDate,endDate);
                        break;
                        default:
                          salesExPro.clearCalenderVariables();

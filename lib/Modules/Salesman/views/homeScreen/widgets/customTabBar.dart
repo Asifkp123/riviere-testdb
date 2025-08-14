@@ -58,10 +58,11 @@ class CustomTabBar extends StatelessWidget {
                     String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                     if (homeProvider.selectedMode != "Expand") {
                       homeProvider.toggleModeBuildingList();
-                       salesmanPro.fetchPendingSaleBuildings(firstDate, endDate, route!,regionId!, section!);
+                      salesmanPro.fetchSaleBuildings("pending",firstDate, endDate, route!,regionId!, section!);
+
                       // salesmanPro.expandAllBuildings();
                     } else {
-                       salesmanPro.fetchPendingSaleBuildings(firstDate, endDate, route!,regionId!, section!);
+                      salesmanPro.fetchSaleBuildings("pending",firstDate, endDate, route!,regionId!, section!);
                       salesmanPro.expandAllBuildings();
                     }
                     // homeProvider.toggleModeBuildingList();
@@ -101,10 +102,10 @@ class CustomTabBar extends StatelessWidget {
                     String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                     if (homeProvider.selectedMode != "Expand") {
                       homeProvider.toggleModeBuildingList();
-                       salesmanPro.fetchCompletedSaleBuildings(firstDate, endDate, route!,regionId!, section!);
+                      salesmanPro.fetchSaleBuildings("completed",firstDate, endDate, route!,regionId!, section!);
                       // salesmanPro.expandAllBuildings();
                     } else {
-                       salesmanPro.fetchCompletedSaleBuildings(firstDate, endDate, route!,regionId!, section!);
+                      salesmanPro.fetchSaleBuildings("completed",firstDate, endDate, route!,regionId!, section!);
                       salesmanPro.expandAllBuildings();
                     }
                     salesmanPro.updateHomeDate(formattedDate,day);
@@ -142,10 +143,10 @@ class CustomTabBar extends StatelessWidget {
                     String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                     if (homeProvider.selectedMode != "Expand") {
                       homeProvider.toggleModeBuildingList();
-                       salesmanPro.fetchCancelledSaleBuilding(firstDate, endDate, route!,regionId!,section!);
+                      salesmanPro.fetchSaleBuildings("cancelled",firstDate, endDate, route!,regionId!, section!);
                       // salesmanPro.expandAllBuildings();
                     } else {
-                       salesmanPro.fetchCancelledSaleBuilding(firstDate, endDate, route!,regionId!, section!);
+                      salesmanPro.fetchSaleBuildings("cancelled",firstDate, endDate, route!,regionId!, section!);
                       salesmanPro.expandAllBuildings();
                     }
                     salesmanPro.updateHomeDate(formattedDate,day);

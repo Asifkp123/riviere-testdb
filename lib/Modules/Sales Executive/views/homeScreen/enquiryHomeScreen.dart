@@ -73,6 +73,8 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                             provider.fetchFocRequestStatus(customerDetailsModel.customerId);
                           }
                           provider.weeklyAverageConsumption(customerDetailsModel.customerId);
+                          provider.isViewAgreement(false);
+                          provider.isViewInvoice(false);
                           callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
                           provider.downloadLoaderOff();
                         }

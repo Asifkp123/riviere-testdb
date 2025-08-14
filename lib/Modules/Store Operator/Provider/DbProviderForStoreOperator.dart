@@ -30,7 +30,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     reloadStockTransferDataLists();
     getTransferReport();
     loadProductNames();
-    getNotification();
+    // getNotification();
     getPendingData();
     // getStockTranfer();
   }

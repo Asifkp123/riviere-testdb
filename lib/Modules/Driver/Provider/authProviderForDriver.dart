@@ -491,7 +491,7 @@ class AuthProviderForDriver with ChangeNotifier {
     }
   }
 
-  // Authorize driver and load their data
+
     Future<void> userAuthorizedForDriver(String? phoneNumber,String fromWhere, BuildContext context) async {
       driverId = "";
       driverName = "";

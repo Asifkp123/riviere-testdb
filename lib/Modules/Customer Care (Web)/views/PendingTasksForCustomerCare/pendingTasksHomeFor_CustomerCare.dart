@@ -170,45 +170,6 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                             child: Row(
                               children: [
                                 const CallBackIconAlert(),
-                                // Consumer<MainProvider>(
-                                //   builder: (context, mProvider, child) {
-                                //     return Container(
-                                //       height: 40,
-                                //       padding: const EdgeInsets.symmetric(horizontal: 10),
-                                //       decoration: BoxDecoration(
-                                //         color: Colors.white,
-                                //         borderRadius: BorderRadius.circular(30),
-                                //         border: Border.all(color: Colors.grey.shade400),
-                                //       ),
-                                //       child: DropdownButton<int>(
-                                //         value: mProvider.selectedFirstTabIndex,
-                                //         underline: const SizedBox(),
-                                //         icon: const Icon(Icons.keyboard_arrow_down, color: myColors.cl000000),
-                                //         items: mProvider.firstDropDownList.asMap().entries.map((entry) {
-                                //           int index = entry.key;
-                                //           String label = entry.value;
-                                //           return DropdownMenuItem<int>(
-                                //             value: index,
-                                //             child: Text(
-                                //               label,
-                                //               style: GoogleFonts.poppins(
-                                //                 fontSize: 14,
-                                //                 color: Colors.black,
-                                //               ),
-                                //             ),
-                                //           );
-                                //         }).toList(),
-                                //         onChanged: (int? newIndex) {
-                                //           if (newIndex != null) {
-                                //             mProvider.selectedFirstTabIndex = newIndex;
-                                //             mProvider.setFirstFilter(mProvider.firstDropDownList[newIndex]);
-                                //             carePro.callTypeSelection(mProvider.firstDropDownList[newIndex]);
-                                //           }
-                                //         },
-                                //       ),
-                                //     );
-                                //   },
-                                // ),
                                 const SizedBox(width: 5,),
                                 mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" ?
                                 // Container(
@@ -260,6 +221,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                         children: [
                                           mProvider.selectedCategoryNotifier.value == "Cancelled & Rescheduled\n Phone Orders"
                                               ?
+
                                           buildButtons(context):SizedBox(),
                                           // Consumer<CustomerCareWebMainProvider>(
                                           //   builder: (context, value100, child) {
@@ -1170,7 +1132,7 @@ class _IconDropDownState extends State<IconDropDown> {
     {
       'label': 'Return Product',
       'Image': 'assets/icons/newCusBlkColor.jpg',
-      'tab': 'RETURN PRODUCT',
+      'tab': 'PRODUCT RETURN',
       'action': (CustomerCareWebMainProvider carePro) {
         // carePro.fetchActivityRegions();
         // carePro.fetchInitalActivities("NEW CUSTOMER");
@@ -1215,7 +1177,7 @@ class _IconDropDownState extends State<IconDropDown> {
 
 
     return Container(
-      height: 40,
+      height: 43,
       width: 180,
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
@@ -1350,7 +1312,7 @@ class _CallBackIconAlertState extends State<CallBackIconAlert> {
     final pro = Provider.of<PendingTasksProvider>(context, listen: false);
 
     return Container(
-      height: 50,
+      height: 43,
       width: 250,
       padding: const EdgeInsets.all(5),
 
