@@ -46,7 +46,7 @@ class CustomerDetailsModel {
   final String previousSupplierId;
   final double currentPrice;
   final int weeklyConsumption;
-  final String dndStatus;
+   String dndStatus;
   final String remarks;
   final String authorityName;
   final String designation;

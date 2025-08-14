@@ -462,6 +462,10 @@ bool isGeneratePdf=false;
     // final provider = Provider.of<CustomerProvider>(context, listen: false);
     // final updatedCustomer = provider.customer.copyWith(enableDndStatus: value);
     // provider.updateCustomer(updatedCustomer);
+    customerModel.enableDndStatus = value;
+    customerModel.dndStatus=value ? 'YES' : 'NO';
+    // now allowed
+    notifyListeners();
     final dndStatus = value ? 'YES' : 'NO';
     print('Toggling DND for $customerId to: $dndStatus');
 
@@ -469,7 +473,7 @@ bool isGeneratePdf=false;
         .collection('CUSTOMERS')
         .doc(customerId)
         .update({'DND_STATUS': dndStatus});
-    notifyListeners();
+
     // Optionally re-fetch to ensure consistency
     // await fetchDNDStatus(customerId);
     // finish(context);
