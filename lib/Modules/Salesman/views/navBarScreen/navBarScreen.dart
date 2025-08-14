@@ -58,9 +58,9 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
   }
   @override
   Widget build(BuildContext context) {
+    final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
+    DriverProvider driverProvider = Provider.of<DriverProvider>(context);
 
-    SalesmenHomescreenProvider homeProvider = Provider.of<SalesmenHomescreenProvider>(context,listen: false);
-    DriverProvider driverProvider = Provider.of<DriverProvider>(context,listen: false);
     final List<Widget> pages = [
       HomeScreenForSalesMan(
         userName: widget.userName,
@@ -426,6 +426,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                       salesManPro.fetchCreditAmount(widget.userId);
                       break;
                     case 2:
+                      print("nvdhvuidnvuindivndi "+widget.routeId);
                       salesManPro.fetchDailyClosingStatus(widget.regionId,widget.route);
                       driverProvider.getDamageDataHome();
                       driverProvider.fetchDriverStatus(widget.routeId);
