@@ -192,7 +192,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                         String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                         salesmanPro.updateHomeDate(formattedDate,day);
-                        salesmanPro.fetchPendingSaleBuildings(firstDate,endDate,route!,regionId!,section!);
+                        salesmanPro.fetchSaleBuildings('pending',firstDate,endDate,route!,regionId!,section!);
                         break;
                         case "Completed":
 
@@ -205,7 +205,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                           String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                           salesmanPro.updateHomeDate(formattedDate,day);
-                          salesmanPro.fetchCompletedSaleBuildings(firstDate,endDate,route!,regionId!,section!);
+                          salesmanPro.fetchSaleBuildings('completed',firstDate,endDate,route!,regionId!,section!);
                         break;
                         case "Cancelled":
                           salesmanPro.buildingSearchClear();
@@ -217,7 +217,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                           String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                           salesmanPro.updateHomeDate(formattedDate,day);
-                          await salesmanPro.fetchCancelledSaleBuilding(firstDate, endDate,route!,regionId!,section!);
+                          await salesmanPro.fetchSaleBuildings('cancelled',firstDate, endDate,route!,regionId!,section!);
                         break;
 
                     }
@@ -410,7 +410,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                           const Duration(hours: 23, seconds: 59, minutes: 59));
                       salesManPro.updateHomeDate(
                           DateFormat('E,dd MMM').format(day), day);
-                      salesManPro.fetchPendingSaleBuildings(firstDate, endDate,widget.route,widget.regionId,section!);
+                      salesManPro.fetchSaleBuildings('pending',firstDate, endDate,widget.route,widget.regionId,section!);
                       break;
                     case 1:
                       DateTime day = DateTime.now();

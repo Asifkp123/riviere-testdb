@@ -119,7 +119,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                   child: Row(mainAxisAlignment: MainAxisAlignment.start,
                                     crossAxisAlignment: CrossAxisAlignment.center,
                                     children: [
-                                      Text_Widget(text: "Resolved", fontSize: width/138,fontweight: FontWeight.w500,),
+                                      Text_Widget(text: "Completed", fontSize: width/138,fontweight: FontWeight.w500,),
                                       sizedBoxWT30,
                                       // Text_Widget(text: verifiedCustomerCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                                       Text_Widget(text: val.ticketRaised_ResolvedCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
@@ -573,7 +573,7 @@ Widget _buildDataCellToolTip(String text, double width, double screenWidth, doub
 Widget _buildEditCell(dynamic activity, double width, double height, BuildContext context) {
   return SizedBox(
     width: width / 10,
-    height: height / 15,
+    height: 80,
     child: Consumer<CustomerCareWebMainProvider>(
         builder: (context, provider1, child) {
           return InkWell(
@@ -606,7 +606,7 @@ Widget _buildEditCell(dynamic activity, double width, double height, BuildContex
             child: Center(
               child: Container(
                 width: width / 18,
-                height: height / 26,
+                height: height /16,
                 decoration: BoxDecoration(
                   color: Colors.blueAccent,
                   borderRadius: BorderRadius.circular(8),

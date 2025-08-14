@@ -360,7 +360,7 @@ class SalesManProvider extends ChangeNotifier{
       String? route = prefs.getString('route');
       String? section = prefs.getString('section');
       String? regionId = prefs.getString('regionId');
-      fetchPendingSaleBuildings(firstDate,endDate,route!,regionId!,section!);
+      fetchSaleBuildings('pending',firstDate,endDate,route!,regionId!,section!);
     }
 
 
@@ -408,17 +408,51 @@ notifyListeners();
    int completedBuildingCustomersCount = 0;
    int cancelledBuildingCustomersCount = 0;
 
-  fetchPendingSaleBuildings (var startDate,var endDate,String routeNumber,String regionId,String section) async {
-    clearHomeCts();
-    salesBuildingsData = await fetchPendingSaleCustomers(startDate,endDate,routeNumber,regionId,section);
-    filterSalesBuildingsData=salesBuildingsData;
-    pendingBuildingCustomersCount=salesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
-      return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
-        return floorTotal + floor.enquiries.length;});})?? 0;
+
+   int _currentRequestId = 0;
+
+   Future<void> fetchSaleBuildings(
+       String type, // "cancelled", "completed", "pending"
+       var startDate,
+       var endDate,
+       String routeNumber,
+       String regionId,
+       String section,
+       ) async {
+     // Increment request ID each time a new request starts
+     final int requestId = ++_currentRequestId;
+
+     clearHomeCts();
+
+     if (type == "cancelled") {
+       salesBuildingsData = await fetchCancelledSaleCustomers(startDate, endDate, routeNumber, regionId, section);
+     } else if (type == "completed") {
+       salesBuildingsData = await fetchCompletedSaleCustomers(startDate, endDate, routeNumber, regionId, section);
+     } else if (type == "pending") {
+       salesBuildingsData = await fetchPendingSaleCustomers(startDate, endDate, routeNumber, regionId, section);
+     }
+
+     // If another request started after this one, ignore the result
+     if (requestId != _currentRequestId) return;
+
+     filterSalesBuildingsData = salesBuildingsData;
+
+     int count = filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
+       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
+         return floorTotal + floor.enquiries.length;
+       });
+     }) ?? 0;
+
+     if (type == "cancelled") {
+       cancelledBuildingCustomersCount = count;
+     } else if (type == "completed") {
+       completedBuildingCustomersCount = count;
+     } else if (type == "pending") {
+       pendingBuildingCustomersCount = count;
+     }
+
      notifyListeners();
-
-  }
-
+   }
 
    bool isDeliveryToday(String selectedDate) {
      try {
@@ -493,20 +527,6 @@ notifyListeners();
      return BuildingsData.fromEnquiries(filteredCustomers,buildingIds);
    }
 
-
-   fetchCompletedSaleBuildings (var startDate,var endDate,String routeNumber,String regionId,String section) async {
-     clearHomeCts();
-     // filterSalesBuildingsData = await fetchCompletedSaleCustomers(startDate,endDate,routeNumber,regionId,section);
-     salesBuildingsData = await fetchCompletedSaleCustomers(
-       startDate, endDate, routeNumber, regionId, section,
-     );
-     filterSalesBuildingsData = salesBuildingsData;
-     completedBuildingCustomersCount=filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
-       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
-         return floorTotal + floor.enquiries.length;});})?? 0;
-     notifyListeners();
-
-   }
 
    Future<BuildingsData> fetchCompletedSaleCustomers(
        var startDate, var endDate, String routeNumber,String regionId, String section) async {
@@ -590,16 +610,7 @@ notifyListeners();
      pendingBuildingCustomersCount=0;
      notifyListeners();
    }
-   fetchCancelledSaleBuilding (var startDate,var endDate,String routeNumber,String regionId,String section) async {
-     clearHomeCts();
-     // filterSalesBuildingsData = await fetchCancelledSaleCustomers(startDate,endDate,routeNumber,regionId,section);
-     salesBuildingsData = await fetchCancelledSaleCustomers(startDate,endDate,routeNumber,regionId,section);
-     filterSalesBuildingsData = salesBuildingsData;
-     cancelledBuildingCustomersCount=filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
-       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
-         return floorTotal + floor.enquiries.length;});})?? 0;
-     notifyListeners();
-   }
+
 
    // Future<BuildingsData> fetchCancelledSaleCustomers(
    //     DateTime startDate,
@@ -2467,7 +2478,7 @@ notifyAgreementPdf(bool value){
         print("route id   : $routeIdString");
        // await processStockOperations("${customerData.route}_$key", routeIdString, userData["regionId"] ?? "", customerData.route);
        await decrementInStocks(routeIdString, userData["regionId"] ?? "", customerData.route);
-       fetchPendingSaleBuildings(firstDate,endDate,userData["route"] ?? "",userData["regionId"] ?? "",userData["section"] ?? "",);
+       fetchSaleBuildings("pending",firstDate,endDate,userData["route"] ?? "",userData["regionId"] ?? "",userData["section"] ?? "",);
        // fetchCancelledForBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
        // fetchRequiredBottlesForCompleteBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "");
        debugPrint("Sales added successfully for customer: ${customerData.customerId}");
