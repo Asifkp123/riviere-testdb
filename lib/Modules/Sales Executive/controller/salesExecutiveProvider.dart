@@ -4314,7 +4314,9 @@ if(query.isEmpty) {
   }
 
   clearCalenderVariables(){
-    smHomeFromDateTime=DateTime.now();
+    DateTime selectedDate=DateTime.now();
+    DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+    smHomeFromDateTime=endDate;
     customerToDateCt.text=outputDateFormat.format(DateTime.now());
     customerFromDateCt.text=outputDateFormat.format(DateTime.now());
     notifyListeners();
