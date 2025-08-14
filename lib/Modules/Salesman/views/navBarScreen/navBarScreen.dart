@@ -178,9 +178,9 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                   onSelected: (value) async {
                     salesmanPro.setSalesmanSection(value);
                     final prefs = await SharedPreferences.getInstance();
-                    String? route =  prefs.getString('route');
-                    String? regionId =  prefs.getString('regionId');
-                    String? section = prefs.getString('section');
+                    String route =  prefs.getString('route')??"";
+                    String regionId =  prefs.getString('regionId')??"";
+                    String section = prefs.getString('section')??"";
                     switch(homeProvider.selectedStatusCategory){
                       case "Pending":
                         salesmanPro.buildingSearchClear();
@@ -192,7 +192,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                         String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                         salesmanPro.updateHomeDate(formattedDate,day);
-                        salesmanPro.fetchSaleBuildings('pending',firstDate,endDate,route!,regionId!,section!);
+                        salesmanPro.fetchSaleBuildings('pending',firstDate,endDate,route,regionId,section);
                         break;
                         case "Completed":
 
@@ -205,7 +205,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                           String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                           salesmanPro.updateHomeDate(formattedDate,day);
-                          salesmanPro.fetchSaleBuildings('completed',firstDate,endDate,route!,regionId!,section!);
+                          salesmanPro.fetchSaleBuildings('completed',firstDate,endDate,route,regionId,section);
                         break;
                         case "Cancelled":
                           salesmanPro.buildingSearchClear();
@@ -217,7 +217,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                           String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                           salesmanPro.updateHomeDate(formattedDate,day);
-                          await salesmanPro.fetchSaleBuildings('cancelled',firstDate, endDate,route!,regionId!,section!);
+                          await salesmanPro.fetchSaleBuildings('cancelled',firstDate, endDate,route,regionId,section);
                         break;
 
                     }
@@ -394,7 +394,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                 currentIndex: homeProvider.selectedIndex,
                 onTap: (index) async {
                   final prefs = await SharedPreferences.getInstance();
-                  String? section = prefs.getString('section');
+                  String section = prefs.getString('section')??"";
                   homeProvider.onItemTapped(index);
                   switch (index) {
                     case 0:
@@ -410,7 +410,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                           const Duration(hours: 23, seconds: 59, minutes: 59));
                       salesManPro.updateHomeDate(
                           DateFormat('E,dd MMM').format(day), day);
-                      salesManPro.fetchSaleBuildings('pending',firstDate, endDate,widget.route,widget.regionId,section!);
+                      salesManPro.fetchSaleBuildings('pending',firstDate, endDate,widget.route,widget.regionId,section);
                       break;
                     case 1:
                       DateTime day = DateTime.now();

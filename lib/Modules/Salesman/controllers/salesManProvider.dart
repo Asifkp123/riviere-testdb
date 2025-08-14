@@ -2446,6 +2446,7 @@ notifyAgreementPdf(bool value){
          } else {
            salesMap["AGREEMENTS"]=["CANCELLED",];
            salesMap["AGREEMENTS_ID"]=["Cl$key",];
+
            await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
 
          }
@@ -2456,7 +2457,11 @@ notifyAgreementPdf(bool value){
            salesMap["AGREEMENTS"]=["LOST"];
            salesMap["AGREEMENTS_ID"]=["Lt$key"];
          }
-
+         Map<String, dynamic> lostProductsMap = {};
+         for (var accessory in getSelectedLostAgreementItems().where((item) => item.salesCount > 0)) {
+           lostProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
+         }
+         salesMap[ "PRODUCTS"]= lostProductsMap;
          await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData,fromWhere,phoneOrderId,"LOST");
        }
 
