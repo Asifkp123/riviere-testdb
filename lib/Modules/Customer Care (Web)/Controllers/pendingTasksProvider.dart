@@ -409,6 +409,7 @@ print("hrer reachedddddd calltype= $type");
   int existingCustomerCount=0;
   int serviceRequestCount=0;
   int otherCallCount=0;
+  int productReturnCount=0;
   int totalallCount=0;
 
   Future<void> getPendingTasksHeaderCountOld() async {
@@ -484,7 +485,7 @@ print("hrer reachedddddd calltype= $type");
       print(totalCallBackCount);
       print(totalCancelledOrdersCount);
       totalAssignToCallCenterCount = results.take(assignTypes.length).map((r) => r.count ?? 0).reduce((a, b) => a + b);
-      totalallCount=onVacationCount+ticketRaisedCount+otherCallCount+locationShiftedCount+
+      totalallCount=onVacationCount+ticketRaisedCount+otherCallCount+locationShiftedCount+productReturnCount+
           phoneOrdersCount+existingCustomerCount+serviceRequestCount+totalCallBackCount+totalCancelledOrdersCount+totalAssignToCallCenterCount;
 
       print(totalallCount.toString()+"fdddddddddddddwwwee");
@@ -545,6 +546,75 @@ print("hrer reachedddddd calltype= $type");
   //   }
   // }
 
+  // Future<void> getPendingTasksHeaderCount() async {
+  //   try {
+  //     final prefs = await SharedPreferences.getInstance();
+  //     String userID = prefs.getString('id') ?? 'Unknown';
+  //
+  //     final callTypes = [
+  //       'MARK VACATION',
+  //       'TICKET',
+  //       'OTHERCALL',
+  //       'SHIFT_LOCATION',
+  //       'PHONEORDER',
+  //       'EXISTING CUSTOMER',
+  //       'SERVICE_REQUEST',
+  //       'CALL_BACK',
+  //       'CANCELLED_ORDER',
+  //       'NEW CUSTOMER',
+  //       'NEW_CONNECTION',
+  //     ];
+  //
+  //     final futures = callTypes
+  //         .where((type) => type != 'CALL_BACK')
+  //         .map((type) {
+  //       return FirebaseFirestore.instance
+  //           .collection("CUSTOMER_CARE_PENDING_TASKS")
+  //           .where("CALL_TYPE", isEqualTo: type)
+  //
+  //
+  //           .count()
+  //           .get();
+  //     }).toList();
+  //
+  //     final results = await Future.wait(futures);
+  //
+  //     int resultIndex = 0;
+  //     for (String type in callTypes) {
+  //       if (type == 'CALL_BACK') {
+  //         // ✅ Custom logic for CALL_BACK
+  //         final snapshot = await FirebaseFirestore.instance
+  //             .collection("CUSTOMER_CARE_PENDING_TASKS")
+  //             .where("CALL_TYPE", isEqualTo: 'CALL_BACK').where("CALLED_STATUS",isNotEqualTo: "Completed")
+  //             .get();
+  //
+  //         final filteredDocs = snapshot.docs.where((doc) {
+  //           final data = doc.data();
+  //           if (!data.containsKey("SPECIFIED_ASSIGNED_ID")) return true;
+  //           final ids = data["SPECIFIED_ASSIGNED_ID"];
+  //           return ids is List && ids.contains(userID);
+  //         }).toList();
+  //
+  //         callTypeCounts['CALL_BACK'] = filteredDocs.length;
+  //       } else {
+  //         callTypeCounts[type] = results[resultIndex].count ?? 0;
+  //         resultIndex++;
+  //       }
+  //     }
+  //
+  //     // Calculate totals
+  //     totalAssignToCallCenterCount = callTypeCounts.entries
+  //         .where((e) => e.key != 'CALL_BACK' && e.key != 'CANCELLED_ORDER')
+  //         .map((e) => e.value)
+  //         .fold(0, (a, b) => a + b);
+  //
+  //     totalallCount = callTypeCounts.values.fold(0, (a, b) => a + b);
+  //
+  //     notifyListeners();
+  //   } catch (e) {
+  //     debugPrint("Error in getPendingTasksHeaderCount: $e");
+  //   }
+  // }
   Future<void> getPendingTasksHeaderCount() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -562,43 +632,37 @@ print("hrer reachedddddd calltype= $type");
         'CANCELLED_ORDER',
         'NEW CUSTOMER',
         'NEW_CONNECTION',
+        'PRODUCT RETURN'
       ];
 
-      final futures = callTypes
-          .where((type) => type != 'CALL_BACK')
-          .map((type) {
+      final futures = callTypes.map((type) {
         return FirebaseFirestore.instance
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .where("CALL_TYPE", isEqualTo: type)
-
-
-            .count()
-            .get();
+            .get(); // Use .get() instead of .count() to fetch documents
       }).toList();
 
       final results = await Future.wait(futures);
 
       int resultIndex = 0;
       for (String type in callTypes) {
-        if (type == 'CALL_BACK') {
-          // ✅ Custom logic for CALL_BACK
-          final snapshot = await FirebaseFirestore.instance
-              .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .where("CALL_TYPE", isEqualTo: 'CALL_BACK').where("CALLED_STATUS",isNotEqualTo: "Completed")
-              .get();
+        final snapshot = results[resultIndex];
+        final filteredDocs = snapshot.docs.where((doc) {
+          final data = doc.data();
+          final calledStatus = data['CALLED_STATUS'];
+          if (calledStatus == 'Completed') return false; // Skip if exactly "Completed"
 
-          final filteredDocs = snapshot.docs.where((doc) {
-            final data = doc.data();
+          // For CALL_BACK, apply additional SPECIFIED_ASSIGNED_ID filter
+          if (type == 'CALL_BACK') {
             if (!data.containsKey("SPECIFIED_ASSIGNED_ID")) return true;
             final ids = data["SPECIFIED_ASSIGNED_ID"];
             return ids is List && ids.contains(userID);
-          }).toList();
+          }
+          return true; // Include non-CALL_BACK documents if CALLED_STATUS is not "Completed"
+        }).toList();
 
-          callTypeCounts['CALL_BACK'] = filteredDocs.length;
-        } else {
-          callTypeCounts[type] = results[resultIndex].count ?? 0;
-          resultIndex++;
-        }
+        callTypeCounts[type] = filteredDocs.length;
+        resultIndex++;
       }
 
       // Calculate totals
@@ -614,7 +678,6 @@ print("hrer reachedddddd calltype= $type");
       debugPrint("Error in getPendingTasksHeaderCount: $e");
     }
   }
-
   int getCountForCallType(String type) => callTypeCounts[type] ?? 0;
 
 
@@ -2780,6 +2843,8 @@ finish(context);
         db.collection("CUSTOMER_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
 
       ]);
+        fetchAllPendingTaskTicketRaisedCount();
+      getPendingTasksHeaderCount();
       print("Status updated to $newStatus for docId: $docId");
     } catch (error) {
       print("Failed to update Firestore: $error");
@@ -3462,30 +3527,37 @@ finish(context);
   ];
 
   Future<void> fetchAllPendingTaskTicketRaisedCount() async {
-     ticketRaised_ResolvedCount = 0;
-     ticketRaised_PendingCount = 0;
+    ticketRaised_ResolvedCount = 0;
+    ticketRaised_PendingCount = 0;
+    ticketRaisedCount = 0; // Add a new variable for the total (initialize it here or in your class)
 
     final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
     final completedCountFuture = collection
         .where("CALL_TYPE", isEqualTo: 'TICKET')
-        .where("COMPLAINT_STATUS", isEqualTo: 'COMPLETED')
+        .where("CALLED_STATUS", isEqualTo: 'Completed')
         .count()
         .get();
 
     final pendingCountFuture = collection
         .where("CALL_TYPE", isEqualTo: 'TICKET')
-        .where("COMPLAINT_STATUS", isEqualTo: 'PENDING')
+        .where("CALLED_STATUS", isEqualTo: 'Pending')
         .count()
         .get();
 
-    final results = await Future.wait([completedCountFuture, pendingCountFuture]);
+    final totalCountFuture = collection
+        .where("CALL_TYPE", isEqualTo: 'TICKET')
+        .count()
+        .get();
 
-    ticketRaised_ResolvedCount = results[0].count??0;
-    ticketRaised_PendingCount = results[1].count??0;
+    final results = await Future.wait([completedCountFuture, pendingCountFuture, totalCountFuture]);
+
+    ticketRaised_ResolvedCount = results[0].count ?? 0;
+    ticketRaised_PendingCount = results[1].count ?? 0;
+    ticketRaisedCount = results[2].count ?? 0; // Assign the total count
+print(pendingTaskDocCount.toString()+"asdfkaksdasdkasdk");
     notifyListeners();
   }
-
   Future<void> fetchAllPendingTaskPhoneOrderCount() async {
      phoneOrders_DeliveredCount = 0;
      phoneOrders_PendingCount = 0;
