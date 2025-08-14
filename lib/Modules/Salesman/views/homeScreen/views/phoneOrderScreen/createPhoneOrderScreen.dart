@@ -66,7 +66,7 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                               child: TextFormField(
                                 keyboardType: TextInputType.number,
                                 inputFormatters: [
-                                  LengthLimitingTextInputFormatter(10),
+                                  // LengthLimitingTextInputFormatter(10),
                                   FilteringTextInputFormatter.digitsOnly
                                 ],
                                 controller: salesManPro.searchController,
