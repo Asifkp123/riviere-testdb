@@ -690,8 +690,8 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 ],
               ),
             ),
-            Consumer3<ServiceAgreementProviderForSalesMan,SalesManProvider,SalesmenHomescreenProvider>(
-                builder: (context55,serviceProvider,salesManPro,homeProvider, child) {
+            Consumer2<ServiceAgreementProviderForSalesMan,SalesmenHomescreenProvider>(
+                builder: (context55,serviceProvider,homeProvider, child) {
                   return Container(
                     margin:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -726,9 +726,9 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           // value: customerData.enableDndStatus!,
                           onChanged: (val) async {
                             final prefs = await SharedPreferences.getInstance();
-                            String? route =  prefs.getString('route');
-                            String? regionId =  prefs.getString('regionId');
-                            String? section = prefs.getString('section');
+                            String route =  prefs.getString('route')??"";
+                            String regionId =  prefs.getString('regionId')??"";
+                            String section = prefs.getString('section')??"";
                             // If the switch is about to turn ON the DND flag
                             if (val) {
                               final confirmed = await showDialog<bool>(
@@ -769,15 +769,16 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               if (confirmed != true) return;
                             }
 
+                            SalesManProvider salesManPro= Provider.of<SalesManProvider>(context,listen: false);
                             await serviceProvider.toggleDND(val, customerData.customerId,customerData,context);
-                            finish(context);
-                            finish(context);
+
+                            // finish(context);
+                            // finish(context);
                             DateTime firstDate = DateTime(salesManPro.salesManHomeDateTime.year, salesManPro.salesManHomeDateTime.month,salesManPro.salesManHomeDateTime.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                             switch(homeProvider.selectedStatusCategory){
                               case "Pending":
-
-                                await salesManPro.fetchSaleBuildings('pending',firstDate, endDate,route!,regionId!,section!);
+                                await salesManPro.fetchSaleBuildings('pending',firstDate, endDate,route,regionId,section);
                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                   if (homeProvider.selectedMode != "Expand"){
                                     salesManPro.collapseAllBuildings();
@@ -790,13 +791,13 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                 }
                                 break;
                               case "Completed":
-                                await salesManPro.fetchSaleBuildings('completed',firstDate, endDate,route!,regionId!,section!);
+                                await salesManPro.fetchSaleBuildings('completed',firstDate, endDate,route,regionId,section);
                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                   salesManPro.collapseAllBuildings();
                                 }
                                 break;
                               default:
-                                await salesManPro.fetchSaleBuildings('cancelled',firstDate, endDate,route!,regionId!,section!);
+                                await salesManPro.fetchSaleBuildings('cancelled',firstDate, endDate,route,regionId,section);
                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                   salesManPro.collapseAllBuildings();
                                 }
@@ -804,7 +805,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
 
                             }
 
-                            print("popopopoppooop dndStatus ${customerData.dndStatus}   val=$val");
                           },
                           activeColor: Colors.red,
                         ),

@@ -457,10 +457,11 @@ bool isGeneratePdf=false;
   // Toggle method with DND_STATUS update
   Future<void> toggleDND(bool value, String customerId,CustomerDetailsModel customerModel,BuildContext context) async {
     _isDNDEnabled = value;
-    customerModel.enableDndStatus!=value;
-
-    notifyListeners();
-
+    // customerModel.enableDndStatus!=value;
+    // customerModel.enableDndStatus! = value;
+    // final provider = Provider.of<CustomerProvider>(context, listen: false);
+    // final updatedCustomer = provider.customer.copyWith(enableDndStatus: value);
+    // provider.updateCustomer(updatedCustomer);
     final dndStatus = value ? 'YES' : 'NO';
     print('Toggling DND for $customerId to: $dndStatus');
 
@@ -468,7 +469,7 @@ bool isGeneratePdf=false;
         .collection('CUSTOMERS')
         .doc(customerId)
         .update({'DND_STATUS': dndStatus});
-
+    notifyListeners();
     // Optionally re-fetch to ensure consistency
     // await fetchDNDStatus(customerId);
     // finish(context);

@@ -72,7 +72,7 @@ class CustomerDetailsModel {
   final DateTime? inActiveDate;
   final String? section;
   final int? focBottlesCount;
-  final bool? enableDndStatus;
+   bool? enableDndStatus;
 
   CustomerDetailsModel({
     required this.addedByName,
@@ -352,7 +352,7 @@ class CustomerDetailsModel {
     DateTime? inActiveDate,
     final String? section,
     final int? focBottlesCount,
-    final bool? enableDndStatus,
+     bool? enableDndStatus,
   }) {
     return CustomerDetailsModel(
       addedByName: addedByName ?? this.addedByName,

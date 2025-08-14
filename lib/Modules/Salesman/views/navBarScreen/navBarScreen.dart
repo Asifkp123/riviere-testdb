@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
@@ -58,8 +59,8 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
   @override
   Widget build(BuildContext context) {
 
-    final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
-    DriverProvider driverProvider = Provider.of<DriverProvider>(context);
+    SalesmenHomescreenProvider homeProvider = Provider.of<SalesmenHomescreenProvider>(context,listen: false);
+    DriverProvider driverProvider = Provider.of<DriverProvider>(context,listen: false);
     final List<Widget> pages = [
       HomeScreenForSalesMan(
         userName: widget.userName,
