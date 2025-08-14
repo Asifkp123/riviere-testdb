@@ -902,6 +902,7 @@ fetchCustomerCategory(){
   TextEditingController enquiryCustomerBuildingSectionCt = TextEditingController();
   TextEditingController enquiryCustomerBuildingNumberCt = TextEditingController();
   TextEditingController enquiryCustomerCurrentSupplierCt = TextEditingController();
+  TextEditingController enquiryCustomerCurrentSupplierIdCt = TextEditingController();
   TextEditingController enquiryCustomerDeliveryDayCt = TextEditingController();
   TextEditingController existingDepositCt = TextEditingController();
   TextEditingController existingFacilityCt = TextEditingController();
@@ -1074,6 +1075,11 @@ if(addedType=="Continue"){
     if(!containsBuildingName){
       addNewBuildingName(route,region,regionId,userId,userName,userPhone);
     }
+    /// add new suppliers
+    bool containsCurrentSuppliers = filteredCurrentSupplierList.any((location) => location.supplierId == enquiryCustomerCurrentSupplierIdCt.text,);
+    if(!containsCurrentSuppliers){
+      addNewBuildingName(route,region,regionId,userId,userName,userPhone);
+    }
 
     enquiryMap["CUSTOMER_NAME"]=enquiryCustomerNameCt.text;
     enquiryMap["NAME_SEARCH"]=enquiryCustomerNameCt.text.toLowerCase();
@@ -1126,6 +1132,7 @@ if(addedType=="Continue"){
     enquiryMap["LONGITUDE"]=enquiryBuildingLocationLongitude;
     enquiryMap["BUILDING_LOCATION"]=enquiryCustomerBuildingLocationCt.text;
     enquiryMap["CURRENT_SUPPLIER"]=enquiryCustomerCurrentSupplierCt.text;
+    enquiryMap["CURRENT_SUPPLIER_ID"]=enquiryCustomerCurrentSupplierIdCt.text;
     enquiryMap["FOLLOW_UP_DATE"]=enquiryFollowUpDate;
     enquiryMap["FOLLOW_UP_DATE_MILLIS"]=enquiryFollowUpDate.millisecondsSinceEpoch;
     enquiryMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
@@ -1247,6 +1254,7 @@ if(addedType=="Continue"){
       customerMap["LONGITUDE"] = enquiryBuildingLocationLongitude;
       customerMap["BUILDING_LOCATION"] = enquiryCustomerBuildingLocationCt.text;
       customerMap["CURRENT_SUPPLIER"] = enquiryCustomerCurrentSupplierCt.text;
+      customerMap["CURRENT_SUPPLIER_ID"] = enquiryCustomerCurrentSupplierIdCt.text;
       customerMap["FOLLOW_UP_DATE"] = enquiryFollowUpDate;
       customerMap["FOLLOW_UP_DATE_MILLIS"] = enquiryFollowUpDate.millisecondsSinceEpoch;
       customerMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
@@ -1475,6 +1483,7 @@ if(fromWhere == "NEW"){
       customerMap["LONGITUDE"] = enquiryBuildingLocationLongitude;
       customerMap["BUILDING_LOCATION"] = enquiryCustomerBuildingLocationCt.text;
       customerMap["CURRENT_SUPPLIER"] = enquiryCustomerCurrentSupplierCt.text;
+      customerMap["CURRENT_SUPPLIER_ID"] = enquiryCustomerCurrentSupplierIdCt.text;
       customerMap["FOLLOW_UP_DATE"] = enquiryFollowUpDate;
       customerMap["FOLLOW_UP_DATE_MILLIS"] = enquiryFollowUpDate.millisecondsSinceEpoch;
       customerMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
@@ -1638,6 +1647,7 @@ if(fromWhere == "NEW"){
     enquiryMap["LONGITUDE"]=enquiryBuildingLocationLongitude;
     enquiryMap["BUILDING_LOCATION"]=enquiryCustomerBuildingLocationCt.text;
     enquiryMap["CURRENT_SUPPLIER"]=enquiryCustomerCurrentSupplierCt.text;
+    enquiryMap["CURRENT_SUPPLIER_ID"]=enquiryCustomerCurrentSupplierIdCt.text;
     enquiryMap["FOLLOW_UP_DATE"]=enquiryFollowUpDate;
     enquiryMap["FOLLOW_UP_DATE_MILLIS"]=enquiryFollowUpDate.millisecondsSinceEpoch;
     enquiryMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
@@ -1757,6 +1767,7 @@ if(fromWhere == "NEW"){
       customerMap["LONGITUDE"] = enquiryBuildingLocationLongitude;
       customerMap["BUILDING_LOCATION"] = enquiryCustomerBuildingLocationCt.text;
       customerMap["CURRENT_SUPPLIER"] = enquiryCustomerCurrentSupplierCt.text;
+      customerMap["CURRENT_SUPPLIER_ID"] = enquiryCustomerCurrentSupplierIdCt.text;
       customerMap["FOLLOW_UP_DATE"] = enquiryFollowUpDate;
       customerMap["FOLLOW_UP_DATE_MILLIS"] = enquiryFollowUpDate.millisecondsSinceEpoch;
       customerMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
@@ -1927,6 +1938,7 @@ if(fromWhere == "NEW"){
     enquiryCustomerCurrentWeeklyConsumptionCt.text = customerDetails.weeklyConsumption.toString();
     enquiryCustomerCurrentPrizeCt.text = customerDetails.currentPrice.toString();
     enquiryCustomerCurrentSupplierCt.text = customerDetails.previousSupplier;
+    enquiryCustomerCurrentSupplierIdCt.text = customerDetails.previousSupplier;
     enquiryCustomerRemarkCt.text = customerDetails.remarks;
     enquiryDndStatus = customerDetails.dndStatus=="YES";
     enquiryCustomerAuthorityNameCt.text = customerDetails.authorityName;
@@ -2026,6 +2038,7 @@ if(fromWhere == "NEW"){
     enquiryCustomerBuildingNumberCt.clear();
     enquiryCustomerBuildingIdCt.clear();
     enquiryCustomerCurrentSupplierCt.clear();
+    enquiryCustomerCurrentSupplierIdCt.clear();
     enquiryCustomerDeliveryDayCt.clear();
     existingFacilityCt.text="0";
     existingDepositCt.text="0";
@@ -3195,6 +3208,30 @@ addNewBuildingName(String route,String region,String regionId,String userId,Stri
   await db.collection("BUILDINGS").doc(key).set(addMap);
 
 }
+/// add new supplier
+  addNewCurrentSupplierName(String route,String region,String regionId,String userId,String userName,String userPhone) async {
+    HashMap<String, Object> addMap = HashMap();
+    String key = DateTime.now().millisecondsSinceEpoch.toString();
+    enquiryCustomerCurrentSupplierIdCt.text=key;
+    currentSupplierList.add(SupplierModel(key,enquiryCustomerCurrentSupplierCt.text));
+    filteredCurrentSupplierList = List.from(currentSupplierList);
+    final userData = await getUserData();
+    addMap["BUILDING_ID"] ="CS$key";
+    addMap["ADDED_BY"] =userName;
+    addMap["ADDED_BY_NAME"] =userName;
+    addMap["ADDED_BY_PHONE"] =userPhone;
+    addMap["ADDED_BY_ID"] =userData["userId"] ?? "";
+    addMap["ADDED_BY_TYPE"] =userData["job_role"] ?? "";
+    addMap["ADDED_DATE"] =DateTime.now();
+    addMap["ADDED_DATE_MILLI"] =DateTime.now().microsecondsSinceEpoch;
+    addMap["SUPPLIER_NAME"] =enquiryCustomerCurrentSupplierCt.text;
+    addMap["SUPPLIER_ID"] =enquiryCustomerCurrentSupplierIdCt.text;
+    addMap["REGION"] =region;
+    addMap["REGION_ID"] =regionId;
+    await db.collection("SUPPLIERS").doc(key).set(addMap);
+
+  }
+
 
 /// set location
   addNewLocationToList(String location,String route,String region){
@@ -3218,8 +3255,9 @@ setLocation(String location){
     notifyListeners();
   }
   /// set supplier name
-  setCurrentSupplier(String value){
+  setCurrentSupplier(String value,String supplierId){
     enquiryCustomerCurrentSupplierCt.text=value;
+    enquiryCustomerCurrentSupplierIdCt.text=supplierId;
     notifyListeners();
   }
 
