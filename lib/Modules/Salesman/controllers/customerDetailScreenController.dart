@@ -1000,6 +1000,13 @@ class CustomerDetailsProvider with ChangeNotifier {
     }
 
     pro.selectedReturnProductImage = null;
+    pro.returnProductDateNew = null;
+    if (pro.fetchPhoneOrderJobRolesList.isNotEmpty) {
+      pro.fetchPhoneOrderJobRolesList[2].isJobRollSelected = false;
+      pro.selectedExecutive.clear();
+      pro.selectSalesExecutiveAll = false;
+      pro.notifyListeners();
+    }
 
     notifyListeners();
   }

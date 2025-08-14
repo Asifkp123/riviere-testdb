@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 
 class MobileNumberProvider extends ChangeNotifier {
   final TextEditingController mobileController = TextEditingController();
+  final TextEditingController mobile1Controller = TextEditingController();
+  final TextEditingController mobile2Controller = TextEditingController();
+  final TextEditingController mobile3Controller = TextEditingController();
   final List<String> _mobileNumbers = [];
   final Set<int> _selectedWhatsAppIndexes = {};
   String? _manualWhatsappNumber;
@@ -27,12 +30,15 @@ class MobileNumberProvider extends ChangeNotifier {
       switch (_mobileNumbers.length) {
         case 1:
           mobilenumer1 = true;
+          mobile1Controller.text = number;
           break;
         case 2:
           mobilenumer2 = true;
+          mobile2Controller.text = number;
           break;
         case 3:
           mobilenumer3 = true;
+          mobile3Controller.text = number;
           break;
         case 4:
           mobilenumer4 = true;
@@ -127,10 +133,25 @@ class MobileNumberProvider extends ChangeNotifier {
      mobilenumer4 = false;
     _mobileNumbers.clear();
      mobileController.clear();
+     mobile1Controller.clear();
+     mobile2Controller.clear();
+     mobile3Controller.clear();
     _selectedWhatsAppIndexes.clear();
     _manualWhatsappNumber = null;
     _lastSelectedWhatsappNumber = null;
      _selectedIndex = null;
+    notifyListeners();
+  }
+
+  void changeMobileNumber(String index, String number){
+    switch(index){
+      case '0' : mobileNumbers[0] == number;
+      break;
+      case '1' : mobileNumbers[1] == number;
+      break;
+      case '2' : mobileNumbers[2] == number;
+      break;
+    }
     notifyListeners();
   }
 }

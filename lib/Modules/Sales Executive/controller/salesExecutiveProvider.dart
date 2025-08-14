@@ -2555,6 +2555,7 @@ if(fromWhere == "NEW"){
     String billValue = loginUserId;
     String transferField = 'TRANSFER_TO_EXECUTIVE_ID';
     String? transferValue = loginUserId;
+    bool isSalesman = false;
 
     if (loginJobRole != "Salesman") {
       docId = loginUserId;
@@ -2564,12 +2565,11 @@ if(fromWhere == "NEW"){
         return;
       }
       docId = staffRouteId.first;
-
-      billField = 'ADDED_BY_ID';
-      billValue = loginUserId;
+      billField = 'ROUTE_NUMBER';
+      billValue = route!;
       transferField = 'TRANSFER_TO_ROUTE_NUMBER';
       transferValue = route;
-
+      isSalesman = true;
 
     }
 
@@ -2695,16 +2695,18 @@ if(fromWhere == "NEW"){
       int actualFilledGallonStock = totalFilledGallonStock - totalUnloadedFilledGallonStock;
 
 
-      var fiveGallonQuery = await db
+      var fiveGallonQuery =  db
           .collection('BILLS')
           .where('REGION_ID', isEqualTo: regionId)
           .where(billField, isEqualTo: billValue)
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
-          .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
-          .get();
+          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
+      if (isSalesman) {
+        fiveGallonQuery = fiveGallonQuery.where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER']);
+      }
 
-      int fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+      final fiveGallonResult = await fiveGallonQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get();
+      int fiveGallonBottleCount = fiveGallonResult.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
 
       int updatedStock = actualFilledGallonStock - fiveGallonBottleCount;
       print("updatedStock Filled Gallon Stock: $updatedStock");
@@ -2731,15 +2733,20 @@ if(fromWhere == "NEW"){
 
           int totalSoldQuantity = 0;
 
-          final querySnapshot = await db
+          var querySnapshot =  db
               .collection('BILLS')
               .where('REGION_ID', isEqualTo: regionId)
               .where(billField, isEqualTo: billValue)
               .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
-              .get();
+              .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
 
-          for (var doc in querySnapshot.docs) {
+          if (isSalesman) {
+            querySnapshot = querySnapshot.where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER']);
+          }
+
+          final billDocs = await querySnapshot.get();
+
+          for (var doc in billDocs.docs) {
             final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
 
             if (productsMap != null) {
@@ -2763,16 +2770,20 @@ if(fromWhere == "NEW"){
         }
       }else{
         print("else....");
-        final querySnapshot = await db
+        var querySnapshot =  db
             .collection('BILLS')
             .where('REGION_ID', isEqualTo: regionId)
             .where(billField, isEqualTo: billValue)
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
-            .get();
+            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
+        if (isSalesman) {
+          querySnapshot = querySnapshot.where('ADDED_BY_DESIGNATION', whereIn:['SALESMAN', 'DRIVER']);
+        }
+
+        final billDocs = await querySnapshot.get();
         Map<String, int> productStockMapForBills = {};
 
-        for (var doc in querySnapshot.docs) {
+        for (var doc in billDocs.docs) {
           final otherProducts = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
           for (var productData in otherProducts!.entries) {
             if (productData.value is Map<String, dynamic>) {

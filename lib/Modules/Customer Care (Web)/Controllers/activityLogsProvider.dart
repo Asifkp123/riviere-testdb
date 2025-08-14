@@ -1299,6 +1299,16 @@ int selectedCustomerDsrBottles=0;
           }
         }
 
+        Uint8List? transactionImage;
+        if (data["TRANSACTION_IMAGE"] != null) {
+          try {
+            if (data["TRANSACTION_IMAGE"] is Blob) {
+              transactionImage = (data["TRANSACTION_IMAGE"] as Blob).bytes;
+            }
+          } catch (e) {
+            print("Error handling image data: $e");
+          }
+        }
 
         // Add to activityLogsList
         activityLogsList.add(ActivityModel(
@@ -1393,7 +1403,8 @@ int selectedCustomerDsrBottles=0;
           data["ASSIGNED_ROUTE"]?.toString() ?? "",
           data["RETURN_STATUS"]?.toString() ?? "PENDING",
             productReturnData,
-          data['CALL_TYPE_STATUS'] ?? "PENDING"
+          data['CALL_TYPE_STATUS'] ?? "PENDING",
+            transactionImage
         ));
 
         print("Processed document: ${data["CUSTOMER_ID"] ?? "Unknown"}");
@@ -1751,6 +1762,50 @@ notifyListeners();
           "Customer Status": "customerStatus",
         }
       },
+      "NEW_CONNECTION": {
+        "headers": [
+          "Sl. No",
+          "Agent Name",
+          "Region",
+          "Route",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "DSR Bottles",
+          "Address",
+          "Building Name",
+          "Floor",
+          "Room No",
+          "Date Of Enquiry",
+          "Follow Up Date",
+          "5 Gallon Water",
+          "Mini dispenser",
+          "Assigned To",
+          "Customer Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Agent Name": "agentName",
+          "Region": "region",
+          "Route": "route",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "DSR Bottles": "dsrBottles",
+          "Address": "address",
+          "Building Name": "customerBuildingName",
+          "Floor": "customerFloorNo",
+          "Room No": "customerRoomNo",
+          "Date of Enquiry": "createdAt",
+          "Follow Up Date": "followUpDate",
+          "5 Gallon Water": "fiveGallon",
+          "Mini dispenser": "minidispenser",
+          "Assigned To": "assignedTo",
+          "Customer Status": "customerStatus",
+        }
+      },
       "EXISTING CUSTOMER": {
         "headers": [
           "Sl. No",
@@ -1835,7 +1890,7 @@ notifyListeners();
           "Customer Status": "customerStatus"
         }
       },
-      "LOCATIONSHIFT": {
+      "SHIFT_LOCATION": {
         "headers": [
           "Sl. No",
           "Agent Name",
@@ -1929,6 +1984,44 @@ notifyListeners();
           "Assigned To": "assignedTo",
           "Date Of Delivery": "phoneOrderDeliveryDate",
           "Delivery Status": "phoneOrderDeliveryStatus"
+        }
+      },
+      "PRODUCT RETURN": {
+        "headers": [
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Type",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Building Name",
+          "Floor Number",
+          "Room Number",
+          "Date Of Order",
+          "Customer Message",
+          "Return Date",
+          "Delivery Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Type": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "Building Name": "customerBuildingName",
+          "Floor Number": "customerFloorNo",
+          "Room Number": "customerRoomNo",
+          "Date Of Order": "date",
+          "Customer Message": "customerMessage",
+          "Return Date": "returnDate",
+          "Status": "returnStatus"
         }
       },
       "SERVICE_REQUEST": {
@@ -2081,6 +2174,8 @@ notifyListeners();
       case 'shiftedbuilding': return model.shiftedBuildingName;
       case 'shiftedfloor': return model.shiftedFloor;
       case 'shiftedfloor': return model.shiftedRoomNo;
+      case 'returnStatus': return model.returnStatus;
+      case "returnDate": return model.productReturnData?['returnDate'];
     // case 'location': return model.location;
       default: return "";
     }

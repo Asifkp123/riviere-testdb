@@ -4873,11 +4873,58 @@ class mobileNumber extends StatelessWidget {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [Text(number)],
+                // child: Padding(
+                //   padding: const EdgeInsets.all(8.0),
+                //   child: Row(
+                //     mainAxisAlignment: MainAxisAlignment.start,
+                //     children: [Text(number)],
+                //   ),
+                // ),
+                child: TextFormField(
+                  controller: index == '0' ?provider.mobile1Controller:index == '1' ? provider.mobile2Controller :provider.mobile3Controller,
+                  keyboardType: TextInputType.phone,
+
+                  inputFormatters: [
+                    LengthLimitingTextInputFormatter(10),
+                    FilteringTextInputFormatter.digitsOnly,
+                  ],
+                  onChanged: (num){
+
+                    provider.changeMobileNumber(index,num);
+                  },
+                  validator: (value){
+                    if(value == null || value.isEmpty){
+                      return 'This field is required';
+                    }
+                  },
+                  style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w400,
+                      fontFamily: 'Google Poppins'),
+                  decoration: InputDecoration(
+                    hoverColor: Colors.white,
+                    hintText: number,
+                    hintStyle: TextStyle(
+                      fontSize: 13,
+                      color: Colors.grey[400],
+                      fontFamily: 'Google Poppins',
+                    ),
+                    // suffixIcon: controller.text.isNotEmpty
+                    //     ? IconButton(
+                    //   icon: const Icon(Icons.close),
+                    //   onPressed: () {
+                    //     controller.clear();
+                    //   },
+                    // )
+                    //     : null,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 13),
+                    filled: true,
+                    fillColor: Colors.white,
                   ),
                 ),
               ),

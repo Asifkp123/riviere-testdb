@@ -222,15 +222,21 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           Row(
                             children: [
                               Text_Widget(
-                                text: value.getCustomerValue("CUSTOMER_STATUS", "-"),
+                                // text: value.getCustomerValue("CUSTOMER_STATUS", "-"),
+                                text: value.getCustomerStatus(),
                                 fontSize: font12,
                                 fontweight: wt700,
                                 color: Colors.orange,
                               ),
                               sizedBoxWT5,
-                              if(value.getCustomerValue("CUSTOMER_STATUS", "-") != "-")
+                              // if(value.getCustomerValue("CUSTOMER_STATUS", "-") != "-")
+                              // buildCopyIcon(
+                              //   textToCopy: value.getCustomerValue("CUSTOMER_STATUS", "-"),
+                              //   context: context, // required to show SnackBar
+                              // ),
+                              if(value.getCustomerStatus() != "-")
                               buildCopyIcon(
-                                textToCopy: value.getCustomerValue("CUSTOMER_STATUS", "-"),
+                                textToCopy: value.getCustomerStatus(),
                                 context: context, // required to show SnackBar
                               ),
                             ],
@@ -492,7 +498,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           Row(
                             children: [
                               Text_Widget(
-                                text: value.getCustomerValue("WHATSAPP_NUMBER", "-"),
+                                text: value.getCustomerValue("WHATSAPP_NUMBER", value.getCustomerValue("CUSTOMER_WHATSAP", "-")),
                                 fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,

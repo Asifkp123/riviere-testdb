@@ -247,7 +247,7 @@ class SalesManProvider extends ChangeNotifier{
       'ADDED_BY_NAME':userData["userName"]??"",
       'ADDED_BY_ID':userData["userId"]??"",
       'ADDED_BY_PHONE':userData["phoneNumber"]??"",
-      'ADDED_BY_DESIGNATION':userData["job_role"]??"",
+      'ADDED_BY_DESIGNATION':userData["job_role"]??"".toUpperCase(),
       'PHONE_ORDER_STATUS':"CANCELLED",
 
       'SEARCHABLE_FIELD': [
@@ -2516,13 +2516,13 @@ notifyAgreementPdf(bool value){
          "DSR_BOTTLES":0,
          "FILLED_FIVE_GALLON_BOTTLE": 0,
        });
-     }
-
+     }print("jobrole.........."+userData["job_role"]);
      salesMap.addAll({
        "ADDED_BY_ID": userData["userId"] ?? "",
        "ADDED_BY_NAME": userData["userName"] ?? "",
        "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-       "ADDED_BY_DESIGNATION": userData["job_role"]??"".toUpperCase(),
+       "ADDED_BY_DESIGNATION": (userData["job_role"]??"").toUpperCase(),
+       // "ADDED_BY_DESIGNATION":"SALESMAN",
        "STATUS": "COMPLETED",
        "BILL_ID": "${customerData.route}_$key",
        "LAST_SERVICE_QUANTITY": dsrSaleCount,
@@ -4414,6 +4414,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
              .collection('BILLS')
              .where('REGION_ID', isEqualTo: regionId)
              .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+             .where('ADDED_BY_DESIGNATION', whereIn:['SALESMAN', 'DRIVER'])
              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
              .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
              .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
@@ -4449,6 +4450,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
              .collection('BILLS')
              .where('REGION_ID', isEqualTo: regionId)
              .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+             .where('ADDED_BY_DESIGNATION', whereIn:['SALESMAN', 'DRIVER'])
              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
              .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
              .aggregate(sum('RETURN_BOTTLES'))
@@ -4482,6 +4484,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
            .collection('BILLS')
            .where('REGION_ID', isEqualTo: regionId)
            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+           .where('ADDED_BY_DESIGNATION', whereIn:['SALESMAN', 'DRIVER'])
            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
            .get();

@@ -875,7 +875,7 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                             },
                           ),
                         ),
-                        PaginationForPendingTaskWidget(callType: "PHONEORDER")
+                        PaginationForPendingTaskWidget(callType: "PRODUCT RETURN")
                       ],
                     ),
                   ),

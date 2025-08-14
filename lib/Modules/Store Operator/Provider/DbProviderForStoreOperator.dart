@@ -4945,7 +4945,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
         .where('REGION_ID', isEqualTo: operatorRegionId)
         .where('STATUS', isEqualTo: 'COMPLETED')
-        .where('ADDED_BY_DESIGNATION', whereIn: ["Driver","Salesman"])
+        .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
@@ -5379,7 +5379,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       } else if (routeNumber != null) {
         query = query
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-            .where('ADDED_BY_DESIGNATION', whereIn: ["Driver", "Salesman"]);
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER']);
       }
 
       query = query
