@@ -938,7 +938,7 @@ void showCurrentSupplierBottomSheet(BuildContext context,String route,String reg
                             onTap: () {
                               setState(() {
                                 selectedIndex = index;
-                                provider.setCurrentSupplier(item.supplierName);
+                                provider.setCurrentSupplier(item.supplierName,item.supplierId);
                               });
                               finish(context);
                             },
@@ -1140,7 +1140,7 @@ void addNewSupplierBottomSheet(BuildContext context,String route,String region,G
                                 child: InkWell(
                                   onTap: () {
                                     if (formKey.currentState!.validate()) {
-                                      provider.setCurrentSupplier(searchController.text);
+                                      provider.setCurrentSupplier(searchController.text,'');
                                       finish(context);
                                       // finish(context);
                                     }
