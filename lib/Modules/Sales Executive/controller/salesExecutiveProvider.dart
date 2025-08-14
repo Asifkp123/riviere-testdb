@@ -1069,6 +1069,7 @@ if(addedType=="Continue"){
     if(!containsLocation){
       addNewLocation(route,region,userId,userName,userPhone);
     }
+
     bool containsBuildingName = filteredBuildingsList.any((location) => location.buildingName == enquiryCustomerBuildingNameCt.text,);
     if(!containsBuildingName){
       addNewBuildingName(route,region,regionId,userId,userName,userPhone);
