@@ -80,64 +80,80 @@ import 'package:shared_preferences/shared_preferences.dart';
 // }
 
 
+
 class SplashScreenForStoreOperator extends StatefulWidget {
   @override
   _SplashScreenForStoreOperatorState createState() => _SplashScreenForStoreOperatorState();
 }
 
 class _SplashScreenForStoreOperatorState extends State<SplashScreenForStoreOperator> {
-  late SharedPreferences prefs;
+  SharedPreferences? prefs;
+  Timer? _splashTimer;
 
   @override
   void initState() {
     super.initState();
-    // Remove delay - start immediately
-    _initializeAndCheck();
+    _startSplashTimer();
+    _preloadSharedPreferences();
   }
 
-  Future<void> _initializeAndCheck() async {
-    try {
-      // Load SharedPreferences faster
-      prefs = await SharedPreferences.getInstance();
+  void _startSplashTimer() {
+    _splashTimer = Timer(Duration(seconds: 4), () {
+      _handleNavigation();
+    });
+  }
 
-      // Start login check immediately - no delay
-      await checkLoginState();
+  Future<void> _preloadSharedPreferences() async {
+    try {
+      prefs = await SharedPreferences.getInstance();
     } catch (e) {
-      print('Error in initialization: $e');
-      // If error, go to login screen
+      print('Error loading SharedPreferences: $e');
+    }
+  }
+
+  Future<void> _handleNavigation() async {
+    try {
+      if (prefs == null) {
+        prefs = await SharedPreferences.getInstance();
+      }
+
+      await _checkLoginStateAndNavigate();
+    } catch (e) {
+      print('Error in navigation: $e');
       _navigateToLogin();
     }
   }
 
-  Future<void> checkLoginState() async {
+  Future<void> _checkLoginStateAndNavigate() async {
     try {
       AuthProviderForStoreOperator authProviderForStoreOperator =
       Provider.of(context, listen: false);
-
-      final futures = await Future.wait([
-        Future.value(prefs.getBool('isLoggedIn') ?? false),
-        Future.value(prefs.getString('operatorPhoneNumber')),
-        Future.value(prefs.getString('operatorId')),
-        Future.value(prefs.getString('operatorName')),
-      ]);
-
-      bool isLoggedIn = futures[0] as bool;
-      String? operatorPhone = futures[1] as String?;
-      String? operatorId = futures[2] as String?;
-      String? operatorName = futures[3] as String?;
+      bool isLoggedIn = prefs!.getBool('isLoggedIn') ?? false;
+      String? operatorPhone = prefs!.getString('operatorPhoneNumber');
+      String? operatorId = prefs!.getString('operatorId');
+      String? operatorName = prefs!.getString('operatorName');
+      String? operatorRegionId = prefs!.getString('operatorRegionId');
+      String? operatorStoreId = prefs!.getString('operatorStoreId');
+      String? operatorStoreName = prefs!.getString('operatorStoreName');
 
       if (isLoggedIn &&
           operatorPhone != null &&
           operatorName != null &&
           operatorId != null) {
 
-        // Call fixedOtpChecking in parallel
-        authProviderForStoreOperator.fixedOtpChecking();
+        print("User is logged in - Direct navigation to home");
 
-        // Navigate to home immediately
-        authProviderForStoreOperator.userAuthorizedForStoreOperator(
-            operatorPhone, context);
+        _navigateToHomeDirectly(
+          operatorId: operatorId,
+          operatorName: operatorName,
+          operatorPhone: operatorPhone,
+          operatorRegionId: operatorRegionId ?? '',
+        );
+
+        _performBackgroundOperations(authProviderForStoreOperator, operatorPhone);
+
       } else {
+        print("User not logged in - Going to login screen");
         _navigateToLogin();
       }
     } catch (e) {
@@ -145,6 +161,46 @@ class _SplashScreenForStoreOperatorState extends State<SplashScreenForStoreOpera
       _navigateToLogin();
     }
   }
+
+  void _navigateToHomeDirectly({
+    required String operatorId,
+    required String operatorName,
+    required String operatorPhone,
+    required String operatorRegionId,
+  }) {
+    if (mounted) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => NavBar_storeOparator(
+            addedById: operatorId,
+            addedByName: operatorName,
+            addedByPhone: operatorPhone,
+            regionId: operatorRegionId,
+          ),
+        ),
+      );
+    }
+  }
+
+  void _performBackgroundOperations(AuthProviderForStoreOperator authProvider, String operatorPhone) {
+    print("_performBackgroundOperations called with phone: $operatorPhone");
+
+    final safeContext = Navigator.of(context).overlay!.context;
+
+    Future.delayed(Duration(milliseconds: 500), () async {
+      try {
+        print("Starting background data refresh...");
+        authProvider.fixedOtpChecking();
+        await authProvider.refreshUserDataInBackground(operatorPhone, safeContext);
+        print("Background operations completed successfully");
+      } catch (e) {
+        print('Background operations failed: $e');
+      }
+    });
+  }
+
+
 
   void _navigateToLogin() {
     if (mounted) {
@@ -159,6 +215,12 @@ class _SplashScreenForStoreOperatorState extends State<SplashScreenForStoreOpera
         ),
       );
     }
+  }
+
+  @override
+  void dispose() {
+    _splashTimer?.cancel();
+    super.dispose();
   }
 
   @override

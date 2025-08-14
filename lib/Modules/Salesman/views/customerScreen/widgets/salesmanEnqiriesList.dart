@@ -225,6 +225,8 @@ class SalesmanEnquiriesList extends StatelessWidget {
                               salesExPro.fetchFocRequestStatus(customerDetailsModel.customerId);
                             }
                             salesExPro.weeklyAverageConsumption(customerDetailsModel.customerId);
+                            salesExPro.isViewInvoice(false);
+                            salesExPro.isViewAgreement(false);
                             callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
                             salesExPro.downloadLoaderOff();
                           }else{
