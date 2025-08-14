@@ -370,7 +370,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
               builder: (context12,provider,child) {
                 return TextFormField_Widget(
                   onPressed: (){
-                    print("dkmkvnvinsuievniunv "+provider.selectedRoute);
+
                     provider.setSelectedLocation();
                     showLocationBottomSheet(context,provider.enquiryCustomerLocationCt.text,provider.selectedRoute,region,formKeyBottomSheet);
                   },
@@ -394,7 +394,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                 return TextFormField_Widget(
                   onPressed: (){
                     provider.setSelectedBuildingName();
-                    showBuildingNameBottomSheet(context,"106","1",provider.enquiryCustomerBuildingNameCt.text,formKeyBottomSheet);
+                    showBuildingNameBottomSheet(context,provider.selectedRoute,region,provider.enquiryCustomerBuildingNameCt.text,formKeyBottomSheet);
                   },
                   readOnly: true,
                   controller:provider.enquiryCustomerBuildingNameCt,

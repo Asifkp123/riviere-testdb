@@ -133,6 +133,10 @@ void showLocationBottomSheet(BuildContext context,String locationController,Stri
                               setState(() {
                                 selectedIndex = index;
                                 provider.setLocation(item.locationName);
+                                provider.enquiryCustomerBuildingNameCt.clear();
+                                provider.enquiryCustomerBuildingSectionCt.clear();
+                                provider.enquiryCustomerBuildingNumberCt.clear();
+                                provider.enquiryCustomerBuildingIdCt.clear();
                                  provider.fetchBuildings(region,route,item.locationName);
                               });
                               finish(context);

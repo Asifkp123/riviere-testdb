@@ -3099,6 +3099,7 @@ editFollowUpDate(DateTime followUpDateNew,String remark){
   List<BuildingModel>filteredBuildingsList=[];
 
   fetchBuildings(String region,String route,String location) async {
+    print("fnhfusnufnsuyfbu $location");
     try {
       filteredBuildingsList.clear();
       buildingsList.clear();
