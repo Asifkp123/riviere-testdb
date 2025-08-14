@@ -1816,6 +1816,17 @@ print("pro.selectedComplaintType");
       double shiftLocLong = map["SHIFTED_STREET_LONG"]?.toDouble() ?? 0;
       String cancelledOrderStatus = map["CANCELLED_ORDER_STATUS"]?.toString() ?? "-";
 
+      Uint8List? transactionImage;
+      if (map["TRANSACTION_IMAGE"] != null) {
+        try {
+          if (map["TRANSACTION_IMAGE"] is Blob) {
+            transactionImage = (map["TRANSACTION_IMAGE"] as Blob).bytes;
+          }
+        } catch (e) {
+          print("Error handling image data: $e");
+        }
+      }
+
       pendingTaskList.add(ActivityModel(
         startSerialNumber + i,
         doc.id,
@@ -1907,7 +1918,8 @@ print("pro.selectedComplaintType");
           map["ASSIGNED_ROUTE"]?.toString() ??"",
           map["RETURN_STATUS"]?.toString() ??"PENDING",
           productReturnData,
-          map['CALL_TYPE_STATUS'] ?? "PENDING"
+          map['CALL_TYPE_STATUS'] ?? "PENDING",
+          transactionImage
 
       ));
     }
