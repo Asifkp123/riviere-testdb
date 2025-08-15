@@ -152,7 +152,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                               InkWell(
                                 onTap: () {
                                   print("dowmloadddd..");
-                                  val.exportActivityReportToExcel("TICKET",);
+                                  val.exportActivityReportToExcel("TICKET",context);
                                 },
                                 child: Container(
                                   height: height/16.5,

@@ -84,7 +84,7 @@ class _PendingTaskOtherCallsState extends State<PendingTaskOtherCalls> {
                         sizedBoxWT5,
                         InkWell(
                           onTap: () {
-                            val.exportActivityReportToExcel("OTHERCALL",);
+                            val.exportActivityReportToExcel("OTHERCALL",context);
                           },
                           child: Container(
                             height: height/16.5,
