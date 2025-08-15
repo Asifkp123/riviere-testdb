@@ -1091,9 +1091,9 @@ if(addedType=="Continue"){
     enquiryMap["CUSTOMER_BACHELOR"] = isBachelor?"YES":"NO";
     enquiryMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
     enquiryMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
+    enquiryMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
     if(isCreditCustomer){
       enquiryMap["CREDIT_CUSTOMER_STATUS"] ="PENDING";
-      enquiryMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
     }
     enquiryMap["SAME_AS_MOBILE"]=isSameAsMobile;
     enquiryMap['SEARCHABLE_FIELD']= [
@@ -1218,9 +1218,9 @@ if(addedType=="Continue"){
       customerMap["BACHELOR"] = isBachelor?"YES":"NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
       customerMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
+      customerMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
       if(isCreditCustomer){
         customerMap["CREDIT_CUSTOMER_STATUS"] ="PENDING";
-        customerMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
       }
       customerMap["SAME_AS_MOBILE"] = isSameAsMobile;
       if(isSameAsMobile){
@@ -1450,9 +1450,9 @@ if(fromWhere == "NEW"){
       customerMap["BACHELOR"] = isBachelor?"YES":"NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
       customerMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
+      customerMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
       if(isCreditCustomer){
         customerMap["CREDIT_CUSTOMER_STATUS"] ="PENDING";
-        customerMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
       }
       customerMap["SAME_AS_MOBILE"] = isSameAsMobile;
       if(isSameAsMobile){
@@ -1619,9 +1619,9 @@ if(fromWhere == "NEW"){
     enquiryMap["CUSTOMER_BACHELOR"] = isBachelor?"YES":"NO";
     enquiryMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
     enquiryMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
+    enquiryMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
     if(isCreditCustomer){
       enquiryMap["CREDIT_CUSTOMER_STATUS"] ="PENDING";
-      enquiryMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
     }
     enquiryMap["SAME_AS_MOBILE"]=isSameAsMobile;
     if(isSameAsMobile){
@@ -1738,9 +1738,9 @@ if(fromWhere == "NEW"){
       customerMap["BACHELOR"] = isBachelor?"YES":"NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
       customerMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
+      customerMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
       if(isCreditCustomer){
         customerMap["CREDIT_CUSTOMER_STATUS"] ="PENDING";
-        customerMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
       }
       customerMap["SAME_AS_MOBILE"] = isSameAsMobile;
       if(isSameAsMobile){
