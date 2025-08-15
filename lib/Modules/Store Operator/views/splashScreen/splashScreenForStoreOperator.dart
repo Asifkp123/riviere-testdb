@@ -98,7 +98,7 @@ class _SplashScreenForStoreOperatorState extends State<SplashScreenForStoreOpera
   }
 
   void _startSplashTimer() {
-    _splashTimer = Timer(Duration(seconds: 4), () {
+    _splashTimer = Timer(Duration(seconds: 5), () {
       _handleNavigation();
     });
   }

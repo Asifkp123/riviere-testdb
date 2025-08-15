@@ -101,7 +101,8 @@ class VehicleStatusScreen extends StatelessWidget {
                           Text_Widget(
                             text: executive.dailyClosingStatus,
                             fontSize: 14,
-                            color: orange9500,
+                            color: executive.dailyClosingStatus == "Closed"?
+                            Colors.green : orange9500,
                             fontweight: FontWeight.w400,
                           ),
                           sizedBoxWT8,
@@ -609,7 +610,7 @@ class VehicleStatusScreen extends StatelessWidget {
                                                   FittedBox(
                                                     child: Text_Widget(
                                                       text:
-                                                      '${salesExPro.totalDamagedCountHome}',
+                                                      '${salesExPro.finalDamagedCount}',
                                                       fontSize: font14,
                                                       fontweight: wt600,
                                                       color: whiteFFFF,

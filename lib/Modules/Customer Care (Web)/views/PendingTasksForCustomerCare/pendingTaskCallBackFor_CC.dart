@@ -46,6 +46,9 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
       Provider.of<PendingTasksProvider>(context, listen: false)
           .fetchInitalPendingTasks("CALL_BACK",context);
 
+      Provider.of<PendingTasksProvider>(context, listen: false)
+          .fetchAllPendingCallBackCount();
+
     });
   }
 
@@ -65,6 +68,120 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
       child: Column(
 mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
+
+          Consumer<PendingTasksProvider>(
+              builder: (context1,val,child) {
+                int verifiedCustomerCount = val.pendingTaskList.where((activity) => activity.customerStatus.trim().toLowerCase() == "resolved").length;
+                int pendingCount = val.pendingTaskList.length - verifiedCustomerCount;
+                return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      height: height/16.5,
+                      width: width/3.8,
+                      decoration: BoxDecoration(
+                          color: blueF3FF,
+                          borderRadius: BorderRadius.circular(8)
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(5),
+                        child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text_Widget(text: "Total", fontSize: width/138,fontweight: FontWeight.w500,),
+                            sizedBoxWT30,
+                            // Text_Widget(text: val.pendingTaskDocCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                            Text_Widget(text: val.callBack_TotalCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                          ],
+                        ),
+                      ),
+                    ),
+                    sizedBoxWT5,
+                    Container(
+                      height: height/16.5,
+                      width: width/3.8,
+                      decoration: BoxDecoration(
+                          color: blueF3FF,
+                          borderRadius: BorderRadius.circular(8)
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(5),
+                        child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text_Widget(text: "Completed", fontSize: width/138,fontweight: FontWeight.w500,),
+                            sizedBoxWT30,
+                            // Text_Widget(text: verifiedCustomerCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                            Text_Widget(text: val.callBack_ResolvedCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                          ],
+                        ),
+                      ),
+                    ),
+                    sizedBoxWT5,
+                    Container(
+                      height: height/16.5,
+                      width: width/3.8,
+                      decoration: BoxDecoration(
+                          color: blueF3FF,
+                          borderRadius: BorderRadius.circular(8)
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(5),
+                        child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text_Widget(text: "Pending", fontSize: width/138,fontweight: FontWeight.w500,),
+                            sizedBoxWT30,
+                            // Text_Widget(text:  pendingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                            Text_Widget(text:  val.callBack_PendingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                          ],
+                        ),
+                      ),
+                    ),
+                    sizedBoxWT5,
+                    InkWell(
+                      onTap: () {
+                        print("dowmloadddd..");
+                        val.exportActivityReportToExcel("CALL_BACK",);
+                      },
+                      child: Container(
+                        height: height/16.5,
+                        width: width/7.5,
+                        decoration: BoxDecoration(
+                          color: blue3F9D,
+                          borderRadius: BorderRadius.circular(28),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 6,
+                              spreadRadius: -0.25,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Image.asset("assets/images/excel icon.png",scale:4.5,),
+                            sizedBoxWT5,
+                            Text_Widget(
+                              text: "Download",
+                              fontSize: width/108,
+                              fontweight: wt500,
+                              color: Colors.white,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              }
+          ),
           Flexible(
             fit: FlexFit.tight,
             child: Padding(

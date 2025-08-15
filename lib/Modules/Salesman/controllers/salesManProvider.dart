@@ -247,7 +247,7 @@ class SalesManProvider extends ChangeNotifier{
       'ADDED_BY_NAME':userData["userName"]??"",
       'ADDED_BY_ID':userData["userId"]??"",
       'ADDED_BY_PHONE':userData["phoneNumber"]??"",
-      'ADDED_BY_DESIGNATION':userData["job_role"]??"",
+      'ADDED_BY_DESIGNATION':userData["job_role"]??"".toUpperCase(),
       'PHONE_ORDER_STATUS':"CANCELLED",
 
       'SEARCHABLE_FIELD': [
@@ -409,7 +409,7 @@ notifyListeners();
    int cancelledBuildingCustomersCount = 0;
 
 
-   int _currentRequestId = 0;
+
 
    Future<void> fetchSaleBuildings(
        String type, // "cancelled", "completed", "pending"
@@ -420,8 +420,8 @@ notifyListeners();
        String section,
        ) async {
      // Increment request ID each time a new request starts
-     final int requestId = ++_currentRequestId;
-
+     // final int requestId = ++_currentRequestId;
+     isBuildingLoad=true;
      clearHomeCts();
 
      if (type == "cancelled") {
@@ -433,7 +433,7 @@ notifyListeners();
      }
 
      // If another request started after this one, ignore the result
-     if (requestId != _currentRequestId) return;
+     // if (requestId != _currentRequestId) return;
 
      filterSalesBuildingsData = salesBuildingsData;
 
@@ -450,7 +450,7 @@ notifyListeners();
      } else if (type == "pending") {
        pendingBuildingCustomersCount = count;
      }
-
+     isBuildingLoad=false;
      notifyListeners();
    }
 
@@ -2446,6 +2446,7 @@ notifyAgreementPdf(bool value){
          } else {
            salesMap["AGREEMENTS"]=["CANCELLED",];
            salesMap["AGREEMENTS_ID"]=["Cl$key",];
+
            await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
 
          }
@@ -2455,6 +2456,11 @@ notifyAgreementPdf(bool value){
          if(selectedSaleAgreements.contains(AgreementType.lost)){
            salesMap["AGREEMENTS"]=["LOST"];
            salesMap["AGREEMENTS_ID"]=["Lt$key"];
+           Map<String, dynamic> lostProductsMap = {};
+           for (var accessory in getSelectedLostAgreementItems().where((item) => item.salesCount > 0)) {
+             lostProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
+           }
+           salesMap[ "PRODUCTS"]= lostProductsMap;
          }
 
          await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData,fromWhere,phoneOrderId,"LOST");
@@ -2511,13 +2517,13 @@ notifyAgreementPdf(bool value){
          "DSR_BOTTLES":0,
          "FILLED_FIVE_GALLON_BOTTLE": 0,
        });
-     }
-
+     }print("jobrole.........."+userData["job_role"]);
      salesMap.addAll({
        "ADDED_BY_ID": userData["userId"] ?? "",
        "ADDED_BY_NAME": userData["userName"] ?? "",
        "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-       "ADDED_BY_DESIGNATION": userData["job_role"]??"".toUpperCase(),
+       "ADDED_BY_DESIGNATION": (userData["job_role"]??"").toUpperCase(),
+       // "ADDED_BY_DESIGNATION":"SALESMAN",
        "STATUS": "COMPLETED",
        "BILL_ID": "${customerData.route}_$key",
        "LAST_SERVICE_QUANTITY": dsrSaleCount,
@@ -2564,8 +2570,11 @@ notifyAgreementPdf(bool value){
        String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
      Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
      Map<String, dynamic> extraProductsMap = {};
-     salesMap["AGREEMENTS"]=["EXTRA"];
-     salesMap["AGREEMENTS_ID"]=["Ex$key"];
+     if(selectedSaleAgreements.contains(AgreementType.extra)){
+       salesMap["AGREEMENTS"]=["EXTRA"];
+       salesMap["AGREEMENTS_ID"]=["Ex$key"];
+     }
+
 
      for (var accessory in getSelectedExtraAgreementItems().where((item) => item.isSelected)) {
        extraProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
@@ -2589,8 +2598,11 @@ notifyAgreementPdf(bool value){
        String key, Map<String,dynamic> userData,String fromWhere,String phoneOrderId) async {
      Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
      Map<String, dynamic> returnProductsMap = {};
-     salesMap["AGREEMENTS"]=["RETURN"];
-     salesMap["AGREEMENTS_ID"]=["Rt$key"];
+     if(selectedSaleAgreements.contains(AgreementType.returnAgreement)){
+       salesMap["AGREEMENTS"]=["RETURN"];
+       salesMap["AGREEMENTS_ID"]=["Rt$key"];
+     }
+
      for (var accessory in getSelectedReturnAgreementItems().where((item) => item.salesCount > 0)) {
        returnProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key, isReturn: true);
      }
@@ -4409,6 +4421,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
              .collection('BILLS')
              .where('REGION_ID', isEqualTo: regionId)
              .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+             .where('ADDED_BY_DESIGNATION', whereIn:['SALESMAN', 'DRIVER'])
              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
              .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
              .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
@@ -4444,6 +4457,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
              .collection('BILLS')
              .where('REGION_ID', isEqualTo: regionId)
              .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+             .where('ADDED_BY_DESIGNATION', whereIn:['SALESMAN', 'DRIVER'])
              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
              .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
              .aggregate(sum('RETURN_BOTTLES'))
@@ -4477,6 +4491,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
            .collection('BILLS')
            .where('REGION_ID', isEqualTo: regionId)
            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+           .where('ADDED_BY_DESIGNATION', whereIn:['SALESMAN', 'DRIVER'])
            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
            .get();
@@ -4517,6 +4532,9 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
            }
          }
 
+         // if(){
+         //
+         // }
          int remainingStock = actualTransferQuantity - totalSoldQuantity;
 
          await db
@@ -4935,9 +4953,6 @@ void selectCoupon(String couponId) {
              item.productCategory == "Pet Bottles") ||
          summary.couponDataList.values.isNotEmpty);
    }
-
-
-
 
 
 }

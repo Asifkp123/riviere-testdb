@@ -662,6 +662,8 @@ print("hrer reachedddddd calltype= $type");
         }).toList();
 
         callTypeCounts[type] = filteredDocs.length;
+
+
         resultIndex++;
       }
 
@@ -1874,7 +1876,17 @@ print("pro.selectedComplaintType");
         }
       }
 
-
+      // Handle image
+      Uint8List? transactionBytes;
+      if (map["TRANSACTION_IMAGE"] != null) {
+        try {
+          if (map["TRANSACTION_IMAGE"] is Blob) {
+            transactionBytes = (map["TRANSACTION_IMAGE"] as Blob).bytes;
+          }
+        } catch (e) {
+          print("Error handling image data: $e");
+        }
+      }
 
 
       double shiftLocLat = map["SHIFTED_STREET_LAT"]?.toDouble() ?? 0;
@@ -1984,8 +1996,7 @@ print("pro.selectedComplaintType");
           map["RETURN_STATUS"]?.toString() ??"PENDING",
           productReturnData,
           map['CALL_TYPE_STATUS'] ?? "PENDING",
-          transactionImage
-
+          transactionBytes
       ));
     }
 
@@ -3135,6 +3146,7 @@ finish(context);
 
       ]);
         fetchAllPendingTaskTicketRaisedCount();
+      fetchAllPendingCallBackCount();
       getPendingTasksHeaderCount();
       print("Status updated to $newStatus for docId: $docId");
     } catch (error) {
@@ -3785,6 +3797,14 @@ finish(context);
     notifyListeners();
   }
 
+
+
+  ///Pending task call back counts
+  int callBack_ResolvedCount = 0;
+  int callBack_PendingCount = 0;
+  int callBack_TotalCount = 0;
+
+
   ///Pending task ticket raised counts
   int ticketRaised_ResolvedCount = 0;
   int ticketRaised_PendingCount = 0;
@@ -3817,6 +3837,38 @@ finish(context);
     'SERVICE_REQUEST',     // → serviceRequestCount
   ];
 
+  Future<void> fetchAllPendingCallBackCount() async {
+    callBack_PendingCount = 0;
+    callBack_ResolvedCount = 0;
+    callBack_TotalCount = 0; // Add a new variable for the total (initialize it here or in your class)
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+
+    final completedCountFuture = collection
+        .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
+        .where("CALLED_STATUS", isEqualTo: 'Completed')
+        .count()
+        .get();
+
+    final pendingCountFuture = collection
+        .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
+        .where("CALLED_STATUS", isEqualTo: 'Pending')
+        .count()
+        .get();
+
+    final totalCountFuture = collection
+        .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
+        .count()
+        .get();
+
+    final results = await Future.wait([completedCountFuture, pendingCountFuture, totalCountFuture]);
+
+    callBack_ResolvedCount = results[0].count ?? 0;
+    callBack_PendingCount = results[1].count ?? 0;
+    callBack_TotalCount = results[2].count ?? 0; // Assign the total count
+
+    notifyListeners();
+  }
   Future<void> fetchAllPendingTaskTicketRaisedCount() async {
     ticketRaised_ResolvedCount = 0;
     ticketRaised_PendingCount = 0;
@@ -3846,7 +3898,7 @@ finish(context);
     ticketRaised_ResolvedCount = results[0].count ?? 0;
     ticketRaised_PendingCount = results[1].count ?? 0;
     ticketRaisedCount = results[2].count ?? 0; // Assign the total count
-print(pendingTaskDocCount.toString()+"asdfkaksdasdkasdk");
+
     notifyListeners();
   }
   Future<void> fetchAllPendingTaskPhoneOrderCount() async {

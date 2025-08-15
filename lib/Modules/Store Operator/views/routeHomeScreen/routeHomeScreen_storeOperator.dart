@@ -779,7 +779,6 @@ class _RouteListWidgetState extends State<RouteListWidget> {
     try {
       if (status == "Pending" || status == '') {
         await Future.wait([
-
           provider.fetchRouteStocks(routeId,routeName),
           provider.getOperatorSpecialOrders(routeName),
           provider.fetchDamageDataForOperator(routeName),

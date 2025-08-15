@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
@@ -57,9 +58,9 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
   }
   @override
   Widget build(BuildContext context) {
-
     final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
     DriverProvider driverProvider = Provider.of<DriverProvider>(context);
+
     final List<Widget> pages = [
       HomeScreenForSalesMan(
         userName: widget.userName,
@@ -178,9 +179,9 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                   onSelected: (value) async {
                     salesmanPro.setSalesmanSection(value);
                     final prefs = await SharedPreferences.getInstance();
-                    String? route =  prefs.getString('route');
-                    String? regionId =  prefs.getString('regionId');
-                    String? section = prefs.getString('section');
+                    String route =  prefs.getString('route')??"";
+                    String regionId =  prefs.getString('regionId')??"";
+                    String section = prefs.getString('section')??"";
                     switch(homeProvider.selectedStatusCategory){
                       case "Pending":
                         salesmanPro.buildingSearchClear();
@@ -192,7 +193,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                         String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                         salesmanPro.updateHomeDate(formattedDate,day);
-                        salesmanPro.fetchSaleBuildings('pending',firstDate,endDate,route!,regionId!,section!);
+                        salesmanPro.fetchSaleBuildings('pending',firstDate,endDate,route,regionId,section);
                         break;
                         case "Completed":
 
@@ -205,7 +206,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                           String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                           salesmanPro.updateHomeDate(formattedDate,day);
-                          salesmanPro.fetchSaleBuildings('completed',firstDate,endDate,route!,regionId!,section!);
+                          salesmanPro.fetchSaleBuildings('completed',firstDate,endDate,route,regionId,section);
                         break;
                         case "Cancelled":
                           salesmanPro.buildingSearchClear();
@@ -217,7 +218,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                           String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                           salesmanPro.updateHomeDate(formattedDate,day);
-                          await salesmanPro.fetchSaleBuildings('cancelled',firstDate, endDate,route!,regionId!,section!);
+                          await salesmanPro.fetchSaleBuildings('cancelled',firstDate, endDate,route,regionId,section);
                         break;
 
                     }
@@ -383,7 +384,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
               ],
             ),
             child: Consumer5<
-                    SalesmenHomescreenProvider,
+                SalesmenHomescreenProvider,
                     SalesExecutiveProvider,
                     SalesManProvider,
                     SaleReportScreenProvider,
@@ -394,7 +395,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                 currentIndex: homeProvider.selectedIndex,
                 onTap: (index) async {
                   final prefs = await SharedPreferences.getInstance();
-                  String? section = prefs.getString('section');
+                  String section = prefs.getString('section')??"";
                   homeProvider.onItemTapped(index);
                   switch (index) {
                     case 0:
@@ -410,7 +411,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                           const Duration(hours: 23, seconds: 59, minutes: 59));
                       salesManPro.updateHomeDate(
                           DateFormat('E,dd MMM').format(day), day);
-                      salesManPro.fetchSaleBuildings('pending',firstDate, endDate,widget.route,widget.regionId,section!);
+                      salesManPro.fetchSaleBuildings('pending',firstDate, endDate,widget.route,widget.regionId,section);
                       break;
                     case 1:
                       DateTime day = DateTime.now();
@@ -425,6 +426,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                       salesManPro.fetchCreditAmount(widget.userId);
                       break;
                     case 2:
+                      print("nvdhvuidnvuindivndi "+widget.routeId);
                       salesManPro.fetchDailyClosingStatus(widget.regionId,widget.route);
                       driverProvider.getDamageDataHome();
                       driverProvider.fetchDriverStatus(widget.routeId);

@@ -150,7 +150,7 @@ class SalesmanFollowupList extends StatelessWidget {
                             salesExProvider.setSmHomeFromDate(selectedDate);
                             DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                             DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
-                            salesExProvider.fetchEnquiries(userId, 'FOLLOWUP', regionId,route, firstDate, endDate);
+                            salesExProvider.fetchEnquiries(userId, 'FOLLOW_UP', regionId,route, firstDate, endDate);
 
                           },
                         );
@@ -194,14 +194,15 @@ class SalesmanFollowupList extends StatelessWidget {
                           initialDate:DateTime.now() ,
                           iconColor: blue3F9D,
                           onDateSelected: (DateTime selectedDate) async {
+                            print("vnhjfvuduvbuyd ${salesExProv.smHomeFromDateTime}");
                             if(salesExProv.smHomeFromDateTime!=null){
-                              if (!selectedDate.isBefore(salesExProv.smHomeFromDateTime!)) {
+                              // if (!selectedDate.isBefore(salesExProv.smHomeFromDateTime!)) {
                                 DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                 salesExProv.setSmHomeToDate(selectedDate);
-                                salesExProv.fetchEnquiries(userId,"FOLLOWUP",regionId,route,salesExProv.smHomeFromDateTime,endDate);
-                              }else{
-                                showSnackbar(context,"Please select a To Date that is after the From Date");
-                              }
+                                salesExProv.fetchEnquiries(userId,"FOLLOW_UP",regionId,route,salesExProv.smHomeFromDateTime,endDate);
+                              // }else{
+                              //   showSnackbar(context,"Please select a To Date that is after the From Date");
+                              // }
                             }else{
                               showSnackbar(context,"Please select from Date");
                             }

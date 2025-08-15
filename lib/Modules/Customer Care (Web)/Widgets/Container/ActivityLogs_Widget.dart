@@ -269,47 +269,131 @@ class ActivityLogs_Widget extends StatelessWidget {
             log.phoneOrderDeliveryStatus != "CANCELLED"?
             Column(
               children: [
-                if(log.paymentType == 'Bank Transfer' && log.transactionImage != null)
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 10),
-                  // width: width / 2.6,
-                  height: height / 16,
-                  decoration: BoxDecoration(
-                    color: greyF4F4,
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: InkWell(
-                    onTap: (){},
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-                      width: width / 5.8,
-                      height: height / 10,
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text_Widget(
-                              text: "View Transaction Document",
-                              fontSize: font11,
-                              fontweight: wt400,
-                              color: black1111,
-                            ),
-                            const Icon(
-                              Icons.photo,
-                              color: blue3F9D,
-                              size: 21,
-                            ),
-                          ],
+
+                log.paymentType == "Bank Transfer" ?
+                InkWell(
+                  onTap: () {
+
+
+                    final bytes = log.transactionImage;
+                    print(log.photo);
+                    print("log.photo");
+                    if (bytes == null || bytes.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('No photo available')),
+                      );
+                      return;
+                    }
+
+                    showDialog(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        title: const Text('Transaction Document'),
+                        content: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 500, maxHeight: 600),
+                          child: InteractiveViewer(
+                            minScale: 0.5,
+                            maxScale: 5,
+                            child: Image.memory(
+                              bytes,
+                              fit: BoxFit.contain,
+                              filterQuality: FilterQuality.high,
+                              gaplessPlayback: true,
+                            ), // Uses Image.memory with Uint8List
+                          ),
                         ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: const Text('Close'),
+                          ),
+                        ],
                       ),
+                    );
+
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 10),
+                    width: width / 2.6,
+                    height: height / 16,
+                    decoration: BoxDecoration(
+                      color: greyF4F4,
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: Row(
+                      children: [
+                        sizedBoxWT40,
+                        // Container(
+                        //   margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                        //   width: width / 5.8,
+                        //   height: height / 10,
+                        //   decoration: BoxDecoration(
+                        //     color: greyF4F4,
+                        //     borderRadius: BorderRadius.circular(10),
+                        //   ),
+                        //   child:
+                        //   SizedBox(),
+                        //   // InkWell(
+                        //   //   onTap: () async {
+                        //   //     await context
+                        //   //         .read<CustomerCareWebMainProvider>()
+                        //   //         .pickTicketImage(context, "activityPhoneOrder", log.id, index);
+                        //   //   },
+                        //   //   child: Padding(
+                        //   //     padding: const EdgeInsets.symmetric(horizontal: 10),
+                        //   //     child: Row(
+                        //   //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //   //       children: [
+                        //   //         Text_Widget(
+                        //   //           text: "Upload Transaction Document",
+                        //   //           fontSize: font11,
+                        //   //           fontweight: wt400,
+                        //   //           color: black1111,
+                        //   //         ),
+                        //   //         const Icon(
+                        //   //           Icons.add_photo_alternate,
+                        //   //           color: blue3F9D,
+                        //   //           size: 21,
+                        //   //         ),
+                        //   //       ],
+                        //   //     ),
+                        //   //   ),
+                        //   // ),
+                        // ),
+                        sizedBoxWT40,
+                        if (log.phoneOrderTransactionStatus == "PAID")
+                          Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                height: height / 35,
+                                width: width / 10,
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                                child: Center(
+                                  child: Text_Widget(
+                                    text: "Transaction Verified",
+                                    fontSize: font10,
+                                    color: greenC759,
+                                    fontweight: wt600,
+                                  ),
+                                ),
+                              ),
+                              sizedBoxHT3,
+                              Text_Widget(
+                                text: outputDateTimeFormat.format(log.createdDateTime),
+                                fontSize: font8,
+                                color: grey5454,
+                                fontweight: wt400,
+                              ),
+                            ],
+                          ),
+                      ],
                     ),
                   ),
-                ),
+                ):SizedBox(),
                 sizedBoxHT15,
                 log.phoneOrderDeliveryStatus != "COMPLETED"?   Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
