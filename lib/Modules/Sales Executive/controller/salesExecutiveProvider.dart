@@ -2357,6 +2357,7 @@ if(fromWhere == "NEW"){
     // Add pet bottle products
     for (var petBottle in petBottleList.where((product) => product.isSelected).toList()) {
       productsMap[petBottle.productName] = {
+        'AGREEMENT_TYPE': "NEW",
         'PRODUCT_ID': petBottle.productId,
         'NAME': petBottle.productName,
         'PRICE': petBottle.price,
@@ -2370,6 +2371,7 @@ if(fromWhere == "NEW"){
     // Add accessories products
     for (var accessories in accessoriesList.where((product) => product.isSelected).toList()) {
       productsMap[accessories.productName] = {
+        'AGREEMENT_TYPE': "NEW",
         'PRODUCT_ID': accessories.productId,
         'NAME': accessories.productName,
         'IMAGE_URL': accessories.productImage,

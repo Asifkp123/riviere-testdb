@@ -2457,8 +2457,11 @@ notifyAgreementPdf(bool value){
            salesMap["AGREEMENTS"]=["LOST"];
            salesMap["AGREEMENTS_ID"]=["Lt$key"];
            Map<String, dynamic> lostProductsMap = {};
+           int index = 0;
+           int baseTime = DateTime.now().millisecondsSinceEpoch;
            for (var accessory in getSelectedLostAgreementItems().where((item) => item.salesCount > 0)) {
-             lostProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
+             String productKey = "${baseTime}_$index";
+             lostProductsMap[productKey] = createProductMap('LOST',accessory, customerData.route, key);
            }
            salesMap[ "PRODUCTS"]= lostProductsMap;
          }
@@ -2573,23 +2576,21 @@ notifyAgreementPdf(bool value){
      if(selectedSaleAgreements.contains(AgreementType.extra)){
        salesMap["AGREEMENTS"]=["EXTRA"];
        salesMap["AGREEMENTS_ID"]=["Ex$key"];
+       int index = 0;
+       int baseTime = DateTime.now().millisecondsSinceEpoch;
+       for (var accessory in getSelectedExtraAgreementItems().where((item) => item.isSelected)) {
+         String productKey = "${baseTime}_$index";
+         extraProductsMap[productKey] = createProductMap("EXTRA",accessory, customerData.route, key);
+       }
      }
-
-
-     for (var accessory in getSelectedExtraAgreementItems().where((item) => item.isSelected)) {
-       extraProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
-     }
-
      if(fromWhere=="PHONE_ORDER"&&extraProductsMap.isNotEmpty){
        await db.collection("PHONE_ORDERS").doc(phoneOrderId).update({"PRODUCTS":extraProductsMap});
-     }
-
-     updateFiveGallonBottle(updateExtraFiveGallonBottleMap, extraFiveGallonDepositQty,
-         extraFiveGallonFacilityQty, extraFiveGallonTotalPrice, true);
-
-     if ((updateExtraFiveGallonBottleMap.isNotEmpty || extraProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
-       await createAgreement(salesMap, extraAgreementMap, updateExtraFiveGallonBottleMap,
-           extraProductsMap, customerData, key, userData, "EXTRA", "Ex",fromWhere, phoneOrderId,extraAgreementGrandTotal);
+       updateFiveGallonBottle(updateExtraFiveGallonBottleMap, extraFiveGallonDepositQty,
+           extraFiveGallonFacilityQty, extraFiveGallonTotalPrice, true);
+       if ((updateExtraFiveGallonBottleMap.isNotEmpty || extraProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
+         await createAgreement(salesMap, extraAgreementMap, updateExtraFiveGallonBottleMap,
+             extraProductsMap, customerData, key, userData, "EXTRA", "Ex",fromWhere, phoneOrderId,extraAgreementGrandTotal);
+       }
      }
    }
 
@@ -2601,21 +2602,26 @@ notifyAgreementPdf(bool value){
      if(selectedSaleAgreements.contains(AgreementType.returnAgreement)){
        salesMap["AGREEMENTS"]=["RETURN"];
        salesMap["AGREEMENTS_ID"]=["Rt$key"];
+       int index = 0;
+       int baseTime = DateTime.now().millisecondsSinceEpoch;
+       for (var accessory in getSelectedReturnAgreementItems().where((item) => item.salesCount > 0)) {
+         String productKey = "${baseTime}_$index";
+         returnProductsMap[productKey] = createProductMap("RETURN",accessory, customerData.route, key, isReturn: true);
+         index++;
+       }
+
+
+       updateFiveGallonBottle(updateReturnFiveGallonBottleMap, fiveGallonReturnDeposit,
+           fiveGallonReturnFacility, returnFiveGallonTotalPrice, false);
+
+       if ((updateReturnFiveGallonBottleMap.isNotEmpty || returnProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
+         salesMap["PRODUCTS"]=returnProductsMap;
+         await createAgreement(salesMap, returnAgreementMap, updateReturnFiveGallonBottleMap,
+             returnProductsMap, customerData, key, userData, "RETURN", "Rt", fromWhere,phoneOrderId,returnAgreementGrandTotal);
+       }
      }
 
-     for (var accessory in getSelectedReturnAgreementItems().where((item) => item.salesCount > 0)) {
-       returnProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key, isReturn: true);
-     }
 
-
-     updateFiveGallonBottle(updateReturnFiveGallonBottleMap, fiveGallonReturnDeposit,
-         fiveGallonReturnFacility, returnFiveGallonTotalPrice, false);
-
-     if ((updateReturnFiveGallonBottleMap.isNotEmpty || returnProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
-       salesMap["PRODUCTS"]=returnProductsMap;
-       await createAgreement(salesMap, returnAgreementMap, updateReturnFiveGallonBottleMap,
-           returnProductsMap, customerData, key, userData, "RETURN", "Rt", fromWhere,phoneOrderId,returnAgreementGrandTotal);
-     }
    }
 
    Future<void> processPetBottles(Map<String, dynamic> salesMap,
@@ -2625,14 +2631,17 @@ notifyAgreementPdf(bool value){
          .where((e) => e.isSelected && e.salesCount > 0)
          .toSet()
          .toList();
-
+     int index = 0;
+     int baseTime = DateTime.now().millisecondsSinceEpoch;
      for (var product in selectedPetBottles) {
-       productsMap[product.productName] = createProductMap(product, customerData.route, key);
+       String productKey = "${baseTime}_$index";
+       productsMap[productKey] = createProductMap("NIL",product, customerData.route, key);
+       index++;
      }
 
-     for (var accessory in getSelectedExtraAgreementItems().where((item) => item.isSelected)) {
-       productsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
-     }
+     // for (var accessory in getSelectedExtraAgreementItems().where((item) => item.isSelected)) {
+     //   productsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
+     // }
 
      if (productsMap.isNotEmpty) {
        salesMap["PRODUCTS"] = productsMap;
@@ -2653,9 +2662,12 @@ notifyAgreementPdf(bool value){
      Map<String, dynamic> updateLostFiveGallonBottleMap = {};
      Map<String, dynamic> lostProductsMap = {};
      Map<String, dynamic> cancelProductsMap = {};
-
+     int index1 = 0;
+     int baseTime1 = DateTime.now().millisecondsSinceEpoch;
      for (var accessory in getSelectedLostAgreementItems().where((item) => item.salesCount > 0)) {
-       lostProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
+       String productKey = "${baseTime1}_$index1";
+       lostProductsMap[productKey] = createProductMap("LOST",accessory, customerData.route, key);
+       index1++;
      }
 
      updateFiveGallonBottle(updateLostFiveGallonBottleMap, fiveGallonLostDeposit,
@@ -2670,9 +2682,12 @@ notifyAgreementPdf(bool value){
 
      // Process cancel agreement
      // for (var product in getSelectedCancelAgreementItems(customerData).where((item) => item.salesCount > 0)) {
+     int index = 0;
+     int baseTime = DateTime.now().millisecondsSinceEpoch;
      for (var product in cancelledAccessoriesList.where((item) => item.salesCount > 0)) {
-       cancelProductsMap[product.productName] = createProductMap(product, customerData.route, key,isCancel: true);
-
+       String productKey = "${baseTime}_$index";
+       cancelProductsMap[productKey] = createProductMap('',product, customerData.route, key,isCancel: true);
+       index++;
      }
 
      if ((updateLostFiveGallonBottleMap.isNotEmpty || cancelProductsMap.isNotEmpty) &&
@@ -2693,12 +2708,17 @@ notifyAgreementPdf(bool value){
        salesMap["STATUS"] = "COMPLETED";
        Map<String, dynamic> activeProductsMap = {};
        // for (var accessory in getSelectedCancelAgreementItems(customerData)) {
+       int index = 0;
+       int baseTime = DateTime.now().millisecondsSinceEpoch;
        for (var accessory in cancelledAccessoriesList) {
-         activeProductsMap[accessory.productName] = createProductMap(
+         String productKey = "${baseTime}_$index";
+         activeProductsMap[productKey] = createProductMap(
+           "CANCEL",
            accessory,
            customerData.route,
            key,isCancel: true
          );
+         index++;
        }
        Map<String, dynamic> fiveGallonData = {
          "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
@@ -2780,9 +2800,13 @@ notifyAgreementPdf(bool value){
        String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId,String agreementType) async {
      Map<String, dynamic> updateLostFiveGallonBottleMap = {};
      Map<String, dynamic> lostProductsMap = {};
-
+     int index = 0;
+     int baseTime = DateTime.now().millisecondsSinceEpoch;
      for (var accessory in getSelectedLostAgreementItems().where((item) => item.salesCount > 0)) {
-       lostProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
+       String productKey = "${baseTime}_$index";
+       // lostProductsMap[accessory.productName] = createProductMap("LOST",accessory, customerData.route, key);
+       lostProductsMap[productKey] = createProductMap("LOST",accessory, customerData.route, key);
+       index++;
      }
 
      updateFiveGallonBottle(updateLostFiveGallonBottleMap, fiveGallonLostDeposit,
@@ -2794,9 +2818,10 @@ notifyAgreementPdf(bool value){
      }
    }
 
-   Map<String, dynamic> createProductMap(dynamic item, String route, String key, {bool isReturn = false,bool isCancel = false}) {
+   Map<String, dynamic> createProductMap(String agreementType,dynamic item, String route, String key, {bool isReturn = false,bool isCancel = false}) {
      print("isCancel : ${isCancel}");
      return {
+       'AGREEMENT_TYPE': agreementType,
        'BILL_ID': "${route}_$key",
        'PRODUCT_ID': item.productId,
        'NAME': item.productName,
@@ -4485,7 +4510,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
          print("Error updating return bottle stock: $e");
        }
 
-       Set<String> allProductIds = {};
+       Map<String, String> allBillProducts = {};
 
        final billsSnapshot = await db
            .collection('BILLS')
@@ -4502,14 +4527,16 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
            for (var entry in productsMap.entries) {
              final productData = entry.value as Map<String, dynamic>;
              String productId = productData['PRODUCT_ID'] ?? '';
-             if (productId.isNotEmpty) {
-               allProductIds.add(productId);
+             final productName = productData['AGREEMENT_TYPE'] ?? '';
+             if (productId.isNotEmpty && productName.isNotEmpty) {
+               allBillProducts[productId] = productName;
              }
+
            }
          }
        }
 
-       for (String productId in allProductIds) {
+       for (String productId in allBillProducts.keys) {
          int totalLoadedQuantity = productStockMap[productId] ?? 0;
          int totalUnloadedQuantity = unloadedProductStockMap[productId] ?? 0;
          int actualTransferQuantity = totalLoadedQuantity - totalUnloadedQuantity;
@@ -4531,11 +4558,12 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
              }
            }
          }
-
-         // if(){
-         //
-         // }
-         int remainingStock = actualTransferQuantity - totalSoldQuantity;
+         int remainingStock=0;
+         if (allBillProducts.values.any((type) => type == "RETURN" || type == "CANCEL")) {
+           remainingStock = actualTransferQuantity + totalSoldQuantity;
+         } else {
+           remainingStock = actualTransferQuantity - totalSoldQuantity;
+         }
 
          await db
              .collection("STOCKS")
