@@ -172,46 +172,6 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                 const CallBackIconAlert(),
                                 const SizedBox(width: 5,),
                                 mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" ?
-                                // Container(
-                                //   height: 40,
-                                //   padding: const EdgeInsets.symmetric(horizontal: 10),
-                                //   decoration: BoxDecoration(
-                                //     color: Colors.white,
-                                //     borderRadius: BorderRadius.circular(30),
-                                //     border: Border.all(color: Colors.grey.shade400),
-                                //   ),
-                                //   child: DropdownButton<int>(
-                                //     value: mProvider.selectedTabIndex,
-                                //     underline: const SizedBox(),
-                                //     icon: Icon(Icons.keyboard_arrow_down, color: myColors.cl000000),
-                                //     items: tabOptions.asMap().entries.map((entry) {
-                                //       int index = entry.key;
-                                //       String label = entry.value['label'];
-                                //       return DropdownMenuItem<int>(
-                                //         value: index,
-                                //         child: Text(
-                                //           label,
-                                //           style: GoogleFonts.poppins(
-                                //             fontSize: 14,
-                                //             color: Colors.black,
-                                //           ),
-                                //         ),
-                                //       );
-                                //     }).toList(),
-                                //     onChanged: (int? newIndex) {
-                                //       if (newIndex != null) {
-                                //         setState(() {
-                                //
-                                //           // mProvider.selectedTabIndex = newIndex;
-                                //           print("selectedTabIndex");
-                                //           tabOptions[newIndex]['label'];
-                                //           mProvider.setSecondFilter(tabOptions[newIndex]['label'],newIndex);
-                                //
-                                //         });
-                                //       }
-                                //     },
-                                //   ),
-                                // )
                                 IconDropDown()
                                     :const SizedBox(),
                                 const SizedBox(width: 10,),
@@ -222,27 +182,8 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                           mProvider.selectedCategoryNotifier.value == "Cancelled & Rescheduled\n Phone Orders"
                                               ?
 
-                                          buildButtons(context):SizedBox(),
-                                          // Consumer<CustomerCareWebMainProvider>(
-                                          //   builder: (context, value100, child) {
-                                          //     return buildDropdownField(
-                                          //         'Type',
-                                          //         value100.availableCancelledStatuses,
-                                          //         value100.selectedCancelledStatusName,
-                                          //             (value) {
-                                          //           value100.  setStatusFilter(value);
-                                          //           // value100.selectedCancelledStatusName.value = value;
-                                          //           // value100.fetchRoutesByRegion(value!);
-                                          //           // print("Selected status: $value");
-                                          //         },
-                                          //         160,
-                                          //         40,
-                                          //         baseFontSize,
-                                          //         20//baseIconSize,
-                                          //     );
-                                          //   },
-                                          // ):SizedBox(),
-                                          SizedBox(width: 10,),
+                                          buildButtons(context):const SizedBox(),
+                                          const SizedBox(width: 10,),
                                           Container(
                                             // width: width / 6.99,
                                             width: width / 7.4,
@@ -502,7 +443,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                           //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
                                           // ],
                                         ),
-                                        child: Row(
+                                        child: const Row(
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
                                             // Icon(Icons.search, color: whiteFFFF,size: 15, ),
@@ -538,7 +479,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                           //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
                                           // ],
                                         ),
-                                        child: Icon(Icons.replay, color: whiteFFFF, size: 20),
+                                        child: const Icon(Icons.replay, color: whiteFFFF, size: 20),
                                       ),
                                     ),
                                   ],
@@ -585,9 +526,9 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                             care2.selectedPhoneOrderCancelledScheduledNotifier.value;
 
                         if (status == "Rescheduled") {
-                          return PendingTaskNewPhoneOrderRecheduledScreen();
+                          return const PendingTaskNewPhoneOrderRecheduledScreen();
                         } else if (status == "Cancelled") {
-                          return PendingTaskNewPhoneOrderCancelledScreen();
+                          return const PendingTaskNewPhoneOrderCancelledScreen();
                         }
                       }
                       return const SizedBox();
@@ -1242,9 +1183,9 @@ class _IconDropDownState extends State<IconDropDown> {
                         color: Colors.black,
                       ),
                     ),
-                    Spacer(),
+                    const Spacer(),
                     CircleAvatar(
-                      backgroundColor: Color(0xffEB0004),
+                      backgroundColor: const Color(0xffEB0004),
                       radius: 13,
                       child: Text(
                         '${carepro.getCountForCallType(option['tab'] as String)}',
@@ -1380,9 +1321,9 @@ class _CallBackIconAlertState extends State<CallBackIconAlert> {
                         fontFamily: 'Poppins',
                       ),
                     ),
-                    Spacer(),
+                    const Spacer(),
                      CircleAvatar(
-                      backgroundColor: Color(0xffEB0004),
+                      backgroundColor: const Color(0xffEB0004),
                       radius: 13,
                        child: Text(
                          label == "Call Back" ? '${pro.getCountForCallType('CALL_BACK')}'

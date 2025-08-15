@@ -1299,11 +1299,12 @@ int selectedCustomerDsrBottles=0;
           }
         }
 
-        Uint8List? transactionImage;
+        // Handle image
+        Uint8List? transactionBytes;
         if (data["TRANSACTION_IMAGE"] != null) {
           try {
             if (data["TRANSACTION_IMAGE"] is Blob) {
-              transactionImage = (data["TRANSACTION_IMAGE"] as Blob).bytes;
+              transactionBytes = (data["TRANSACTION_IMAGE"] as Blob).bytes;
             }
           } catch (e) {
             print("Error handling image data: $e");
@@ -1404,7 +1405,7 @@ int selectedCustomerDsrBottles=0;
           data["RETURN_STATUS"]?.toString() ?? "PENDING",
             productReturnData,
           data['CALL_TYPE_STATUS'] ?? "PENDING",
-            transactionImage
+            transactionBytes
         ));
 
         print("Processed document: ${data["CUSTOMER_ID"] ?? "Unknown"}");
