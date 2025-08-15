@@ -557,11 +557,6 @@ class shortageOrExcess extends StatelessWidget {
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: petBottlesLoadingList.length,
                   itemBuilder: (context, index) {
-                    List<LoadedClass> petBottlesLoadingList = value
-                        .loadingList
-                        .where((item) =>
-                    item.productCategory == "Pet Bottles")
-                        .toList();
                     final item = petBottlesLoadingList[index];
 
                     return Padding(

@@ -144,8 +144,6 @@ class RoutePendingScreen extends StatelessWidget {
                   );
                 }),
                 sizedBoxHT10,
-
-
                 Container(
                   height: 108,
                   width: double.infinity,
