@@ -577,6 +577,16 @@ class ActivityModel {
       }
     }
 
+    Uint8List? transactionImage;
+    if (map["TRANSACTION_IMAGE"] != null) {
+      try {
+        if (map["TRANSACTION_IMAGE"] is Blob) {
+          transactionImage = (map["TRANSACTION_IMAGE"] as Blob).bytes;
+        }
+      } catch (e) {
+        print("Error handling image data: $e");
+      }
+    }
     // Handle PHONE_ORDER_DELIVERY_DATE
     String phoneOrderDeliveryDate = "-";
     if (map["PHONE_ORDER_DELIVERY_DATE"] != null && map["PHONE_ORDER_DELIVERY_DATE"] is Timestamp) {

@@ -43,9 +43,10 @@ class CustomerDetailsModel {
   final int requiredBottles;
   final int noOfDispensers;
   final String previousSupplier;
+  final String previousSupplierId;
   final double currentPrice;
   final int weeklyConsumption;
-  final String dndStatus;
+   String dndStatus;
   final String remarks;
   final String authorityName;
   final String designation;
@@ -71,7 +72,7 @@ class CustomerDetailsModel {
   final DateTime? inActiveDate;
   final String? section;
   final int? focBottlesCount;
-  final bool? enableDndStatus;
+   bool? enableDndStatus;
 
   CustomerDetailsModel({
     required this.addedByName,
@@ -113,6 +114,7 @@ class CustomerDetailsModel {
     this.requiredBottles = 0,
     this.noOfDispensers = 0,
     this.previousSupplier = '',
+    this.previousSupplierId = '',
     this.currentPrice = 0,
     this.weeklyConsumption = 0,
     this.dndStatus = '',
@@ -215,6 +217,7 @@ class CustomerDetailsModel {
       requiredBottles: 8,
       noOfDispensers: 2,
       previousSupplier: 'Aqua Fresh',
+        previousSupplierId: 'Aqua Fresh',
       currentPrice: 16.0,
       weeklyConsumption: 10,
       dndStatus: 'NO',
@@ -320,6 +323,7 @@ class CustomerDetailsModel {
     int? requiredBottles,
     int? noOfDispensers,
     String? previousSupplier,
+    String? previousSupplierId,
     double? currentPrice,
     int? weeklyConsumption,
     String? dndStatus,
@@ -348,7 +352,7 @@ class CustomerDetailsModel {
     DateTime? inActiveDate,
     final String? section,
     final int? focBottlesCount,
-    final bool? enableDndStatus,
+     bool? enableDndStatus,
   }) {
     return CustomerDetailsModel(
       addedByName: addedByName ?? this.addedByName,
@@ -390,6 +394,7 @@ class CustomerDetailsModel {
       requiredBottles: requiredBottles ?? this.requiredBottles,
       noOfDispensers: noOfDispensers ?? this.noOfDispensers,
       previousSupplier: previousSupplier ?? this.previousSupplier,
+        previousSupplierId: previousSupplierId ?? this.previousSupplierId,
       currentPrice: currentPrice ?? this.currentPrice,
       weeklyConsumption: weeklyConsumption ?? this.weeklyConsumption,
       dndStatus: dndStatus ?? this.dndStatus,
@@ -517,6 +522,7 @@ class CustomerDetailsModel {
       requiredBottles: requiredBottles,
       noOfDispensers: noOfDispensers,
       previousSupplier: previousSupplier,
+      previousSupplierId: previousSupplierId,
       currentPrice: currentPrice,
       weeklyConsumption: weeklyConsumption,
       dndStatus: dndStatus,
@@ -660,6 +666,7 @@ class CustomerDetailsModel {
       requiredBottles: (map['REQUIRED_BOTTLES'] ?? 0).toInt(),
       noOfDispensers: (map['NUMBER_OF_DISPENSER'] ?? 0),
       previousSupplier: map['CURRENT_SUPPLIER'] ?? '',
+      previousSupplierId: map['CURRENT_SUPPLIER_ID'] ?? '',
       currentPrice: (map['CURRENT_PRICE'] ?? 0).toDouble(),
       weeklyConsumption: (map['CURRENT_WEEKLY_CONSUMPTION'] ?? 0).toInt(),
       dndStatus: map['DND_STATUS'] ?? '',
@@ -744,6 +751,7 @@ class CustomerDetailsModel {
       'REQUIRED_BOTTLES': requiredBottles,
       'NUMBER_OF_DISPENSER': noOfDispensers,
       'CURRENT_SUPPLIER': previousSupplier,
+      'CURRENT_SUPPLIER_ID': previousSupplierId,
       'CURRENT_PRICE': currentPrice,
       'CURRENT_WEEKLY_CONSUMPTION': weeklyConsumption,
       'DND_STATUS': dndStatus,

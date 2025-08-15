@@ -4649,7 +4649,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         final customer = CustomerModel3(
           customerPhones: data['CUSTOMER_PHONE_NUMBERS'] ?? [],
-          customerWhatsapp: data['WHATSAPP_NUMBER'] ?? "",
+          customerWhatsapp: data['WHATSAPP_NUMBER'] ?? data['CUSTOMER_WHATSAP'] ?? "",
           customerEmail: data['EMAIL'] ?? '-',
           customerFloor: (data['FLOOR']?.toString() ?? '-'),
           customerRoomNo: data['ROOM_NUMBER'] ?? '-',
@@ -4701,7 +4701,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         customerName: data['CUSTOMER_NAME'] ?? '-',
         bachelorStatus: data['BACHELOR'] ?? '-',
         customerPhone: data['CUSTOMER_PHONE_NUMBERS'] ?? [],
-        customerWhatsapp: data['WHATSAPP_NUMBER']?.toString() ?? "",
+        customerWhatsapp: data['WHATSAPP_NUMBER']?.toString()?? data['CUSTOMER_WHATSAP']?.toString() ?? "",
         customerEmail: data['EMAIL'] ?? '-',
         customerLatitude: data['LATITUDE'] ?? 0,
         customerLongitude: data['LONGITUDE'] ?? 0,
@@ -5225,6 +5225,40 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     return defaultValue;
   }
+
+  String getCustomerStatus() {
+    if (customerDetailsForExistingCustomer == null) {
+      return "no customer found";
+    }
+
+    String status = customerDetailsForExistingCustomer?['CUSTOMER_STATUS']?.toString().trim() ?? '';
+
+    if (status.isEmpty) {
+      return "UNKNOWN";
+    }
+
+    if (status == "VACATION") {
+      final vacationFrom = customerDetailsForExistingCustomer?['VACATION_FROM'];
+      final vacationTo = customerDetailsForExistingCustomer?['VACATION_TO'];
+
+      if (vacationFrom is Timestamp && vacationTo is Timestamp) {
+        final now = DateTime.now();
+        final fromDate = vacationFrom.toDate();
+        final toDate = vacationTo.toDate();
+
+        if (now.isAfter(fromDate) && now.isBefore(toDate)) {
+          return "VACATION";
+        } else {
+          return "ACTIVE";
+        }
+      }
+      // If date info is missing, treat as ACTIVE
+      return "ACTIVE";
+    }
+
+    return status; // For all other statuses
+  }
+
 
   // New method for list values
   List<String> getCustomerListValue(String key, List<String> defaultValue) {
@@ -7605,6 +7639,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
 
+        Uint8List? transactionImage;
+        if (map["TRANSACTION_IMAGE"] != null) {
+          try {
+            if (map["TRANSACTION_IMAGE"] is Blob) {
+              transactionImage = (map["TRANSACTION_IMAGE"] as Blob).bytes;
+            }
+          } catch (e) {
+            print("Error handling image data: $e");
+          }
+        }
 
         // Add to activity list
         activityList.add(ActivityModel(
@@ -9392,6 +9436,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           SetOptions(merge: true));
 
       customerDetailsForExistingCustomer!["CUSTOMER_STATUS"] = "VACATION";
+      customerDetailsForExistingCustomer!['VACATION_FROM']= Timestamp.fromDate(vacationFromDate!);
+      customerDetailsForExistingCustomer!['VACATION_TO']= Timestamp.fromDate(vacationToDate!);
+
       // Commit the batch
       await batch.commit();
       print("here1111111");
@@ -9475,6 +9522,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (docId.isNotEmpty) {
         await db.collection("CUSTOMER_CARE_LOGS").doc(docId).update(ticketData);
         await db.collection("CUSTOMER_LOGS").doc(docId).update(ticketData);
+
+        customerDetailsForExistingCustomer!["CUSTOMER_STATUS"] = "VACATION";
+        customerDetailsForExistingCustomer!['VACATION_FROM']= Timestamp.fromDate(vacationFromDate!);
+        customerDetailsForExistingCustomer!['VACATION_TO']= Timestamp.fromDate(vacationToDate!);
       }
       print("hwew2222222");
 

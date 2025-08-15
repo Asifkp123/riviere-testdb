@@ -902,6 +902,7 @@ fetchCustomerCategory(){
   TextEditingController enquiryCustomerBuildingSectionCt = TextEditingController();
   TextEditingController enquiryCustomerBuildingNumberCt = TextEditingController();
   TextEditingController enquiryCustomerCurrentSupplierCt = TextEditingController();
+  TextEditingController enquiryCustomerCurrentSupplierIdCt = TextEditingController();
   TextEditingController enquiryCustomerDeliveryDayCt = TextEditingController();
   TextEditingController existingDepositCt = TextEditingController();
   TextEditingController existingFacilityCt = TextEditingController();
@@ -1069,9 +1070,15 @@ if(addedType=="Continue"){
     if(!containsLocation){
       addNewLocation(route,region,userId,userName,userPhone);
     }
+
     bool containsBuildingName = filteredBuildingsList.any((location) => location.buildingName == enquiryCustomerBuildingNameCt.text,);
     if(!containsBuildingName){
       addNewBuildingName(route,region,regionId,userId,userName,userPhone);
+    }
+    /// add new suppliers
+    bool containsCurrentSuppliers = filteredCurrentSupplierList.any((location) => location.supplierId == enquiryCustomerCurrentSupplierIdCt.text,);
+    if(!containsCurrentSuppliers){
+      addNewCurrentSupplierName(route,region,regionId,userId,userName,userPhone);
     }
 
     enquiryMap["CUSTOMER_NAME"]=enquiryCustomerNameCt.text;
@@ -1125,6 +1132,7 @@ if(addedType=="Continue"){
     enquiryMap["LONGITUDE"]=enquiryBuildingLocationLongitude;
     enquiryMap["BUILDING_LOCATION"]=enquiryCustomerBuildingLocationCt.text;
     enquiryMap["CURRENT_SUPPLIER"]=enquiryCustomerCurrentSupplierCt.text;
+    enquiryMap["CURRENT_SUPPLIER_ID"]=enquiryCustomerCurrentSupplierIdCt.text;
     enquiryMap["FOLLOW_UP_DATE"]=enquiryFollowUpDate;
     enquiryMap["FOLLOW_UP_DATE_MILLIS"]=enquiryFollowUpDate.millisecondsSinceEpoch;
     enquiryMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
@@ -1246,6 +1254,7 @@ if(addedType=="Continue"){
       customerMap["LONGITUDE"] = enquiryBuildingLocationLongitude;
       customerMap["BUILDING_LOCATION"] = enquiryCustomerBuildingLocationCt.text;
       customerMap["CURRENT_SUPPLIER"] = enquiryCustomerCurrentSupplierCt.text;
+      customerMap["CURRENT_SUPPLIER_ID"] = enquiryCustomerCurrentSupplierIdCt.text;
       customerMap["FOLLOW_UP_DATE"] = enquiryFollowUpDate;
       customerMap["FOLLOW_UP_DATE_MILLIS"] = enquiryFollowUpDate.millisecondsSinceEpoch;
       customerMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
@@ -1407,6 +1416,10 @@ if(fromWhere == "NEW"){
     if(!containsBuildingName){
       addNewBuildingName(route,region,regionId,userId,userName,userPhone);
     }
+    bool containsCurrentSuppliers = filteredCurrentSupplierList.any((location) => location.supplierId == enquiryCustomerCurrentSupplierIdCt.text,);
+    if(!containsCurrentSuppliers){
+      addNewCurrentSupplierName(route,region,regionId,userId,userName,userPhone);
+    }
 
     if(addedType=="Continue"){
       print("entered to from continue .. ");
@@ -1474,6 +1487,7 @@ if(fromWhere == "NEW"){
       customerMap["LONGITUDE"] = enquiryBuildingLocationLongitude;
       customerMap["BUILDING_LOCATION"] = enquiryCustomerBuildingLocationCt.text;
       customerMap["CURRENT_SUPPLIER"] = enquiryCustomerCurrentSupplierCt.text;
+      customerMap["CURRENT_SUPPLIER_ID"] = enquiryCustomerCurrentSupplierIdCt.text;
       customerMap["FOLLOW_UP_DATE"] = enquiryFollowUpDate;
       customerMap["FOLLOW_UP_DATE_MILLIS"] = enquiryFollowUpDate.millisecondsSinceEpoch;
       customerMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
@@ -1592,7 +1606,10 @@ if(fromWhere == "NEW"){
     if(!containsBuildingName){
       addNewBuildingName(route,region,regionId,userId,userName,userPhone);
     }
-
+    bool containsCurrentSuppliers = filteredCurrentSupplierList.any((location) => location.supplierId == enquiryCustomerCurrentSupplierIdCt.text,);
+    if(!containsCurrentSuppliers){
+      addNewCurrentSupplierName(route,region,regionId,userId,userName,userPhone);
+    }
     enquiryMap["CUSTOMER_NAME"]=enquiryCustomerNameCt.text;
     List<String> phoneNumbers = customerPhoneControllers
         .map((controller) => controller.text.trim()).toList();
@@ -1637,6 +1654,7 @@ if(fromWhere == "NEW"){
     enquiryMap["LONGITUDE"]=enquiryBuildingLocationLongitude;
     enquiryMap["BUILDING_LOCATION"]=enquiryCustomerBuildingLocationCt.text;
     enquiryMap["CURRENT_SUPPLIER"]=enquiryCustomerCurrentSupplierCt.text;
+    enquiryMap["CURRENT_SUPPLIER_ID"]=enquiryCustomerCurrentSupplierIdCt.text;
     enquiryMap["FOLLOW_UP_DATE"]=enquiryFollowUpDate;
     enquiryMap["FOLLOW_UP_DATE_MILLIS"]=enquiryFollowUpDate.millisecondsSinceEpoch;
     enquiryMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
@@ -1756,6 +1774,7 @@ if(fromWhere == "NEW"){
       customerMap["LONGITUDE"] = enquiryBuildingLocationLongitude;
       customerMap["BUILDING_LOCATION"] = enquiryCustomerBuildingLocationCt.text;
       customerMap["CURRENT_SUPPLIER"] = enquiryCustomerCurrentSupplierCt.text;
+      customerMap["CURRENT_SUPPLIER_ID"] = enquiryCustomerCurrentSupplierIdCt.text;
       customerMap["FOLLOW_UP_DATE"] = enquiryFollowUpDate;
       customerMap["FOLLOW_UP_DATE_MILLIS"] = enquiryFollowUpDate.millisecondsSinceEpoch;
       customerMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
@@ -1926,6 +1945,7 @@ if(fromWhere == "NEW"){
     enquiryCustomerCurrentWeeklyConsumptionCt.text = customerDetails.weeklyConsumption.toString();
     enquiryCustomerCurrentPrizeCt.text = customerDetails.currentPrice.toString();
     enquiryCustomerCurrentSupplierCt.text = customerDetails.previousSupplier;
+    enquiryCustomerCurrentSupplierIdCt.text = customerDetails.previousSupplier;
     enquiryCustomerRemarkCt.text = customerDetails.remarks;
     enquiryDndStatus = customerDetails.dndStatus=="YES";
     enquiryCustomerAuthorityNameCt.text = customerDetails.authorityName;
@@ -2025,6 +2045,7 @@ if(fromWhere == "NEW"){
     enquiryCustomerBuildingNumberCt.clear();
     enquiryCustomerBuildingIdCt.clear();
     enquiryCustomerCurrentSupplierCt.clear();
+    enquiryCustomerCurrentSupplierIdCt.clear();
     enquiryCustomerDeliveryDayCt.clear();
     existingFacilityCt.text="0";
     existingDepositCt.text="0";
@@ -2554,6 +2575,7 @@ if(fromWhere == "NEW"){
     String billValue = loginUserId;
     String transferField = 'TRANSFER_TO_EXECUTIVE_ID';
     String? transferValue = loginUserId;
+    bool isSalesman = false;
 
     if (loginJobRole != "Salesman") {
       docId = loginUserId;
@@ -2563,12 +2585,11 @@ if(fromWhere == "NEW"){
         return;
       }
       docId = staffRouteId.first;
-
-      billField = 'ADDED_BY_ID';
-      billValue = loginUserId;
+      billField = 'ROUTE_NUMBER';
+      billValue = route!;
       transferField = 'TRANSFER_TO_ROUTE_NUMBER';
       transferValue = route;
-
+      isSalesman = true;
 
     }
 
@@ -2694,16 +2715,18 @@ if(fromWhere == "NEW"){
       int actualFilledGallonStock = totalFilledGallonStock - totalUnloadedFilledGallonStock;
 
 
-      var fiveGallonQuery = await db
+      var fiveGallonQuery =  db
           .collection('BILLS')
           .where('REGION_ID', isEqualTo: regionId)
           .where(billField, isEqualTo: billValue)
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
-          .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
-          .get();
+          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
+      if (isSalesman) {
+        fiveGallonQuery = fiveGallonQuery.where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER']);
+      }
 
-      int fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+      final fiveGallonResult = await fiveGallonQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get();
+      int fiveGallonBottleCount = fiveGallonResult.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
 
       int updatedStock = actualFilledGallonStock - fiveGallonBottleCount;
       print("updatedStock Filled Gallon Stock: $updatedStock");
@@ -2730,15 +2753,20 @@ if(fromWhere == "NEW"){
 
           int totalSoldQuantity = 0;
 
-          final querySnapshot = await db
+          var querySnapshot =  db
               .collection('BILLS')
               .where('REGION_ID', isEqualTo: regionId)
               .where(billField, isEqualTo: billValue)
               .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
-              .get();
+              .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
 
-          for (var doc in querySnapshot.docs) {
+          if (isSalesman) {
+            querySnapshot = querySnapshot.where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER']);
+          }
+
+          final billDocs = await querySnapshot.get();
+
+          for (var doc in billDocs.docs) {
             final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
 
             if (productsMap != null) {
@@ -2762,16 +2790,20 @@ if(fromWhere == "NEW"){
         }
       }else{
         print("else....");
-        final querySnapshot = await db
+        var querySnapshot =  db
             .collection('BILLS')
             .where('REGION_ID', isEqualTo: regionId)
             .where(billField, isEqualTo: billValue)
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
-            .get();
+            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
+        if (isSalesman) {
+          querySnapshot = querySnapshot.where('ADDED_BY_DESIGNATION', whereIn:['SALESMAN', 'DRIVER']);
+        }
+
+        final billDocs = await querySnapshot.get();
         Map<String, int> productStockMapForBills = {};
 
-        for (var doc in querySnapshot.docs) {
+        for (var doc in billDocs.docs) {
           final otherProducts = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
           for (var productData in otherProducts!.entries) {
             if (productData.value is Map<String, dynamic>) {
@@ -3067,6 +3099,7 @@ editFollowUpDate(DateTime followUpDateNew,String remark){
   List<BuildingModel>filteredBuildingsList=[];
 
   fetchBuildings(String region,String route,String location) async {
+    print("fnhfusnufnsuyfbu $location");
     try {
       filteredBuildingsList.clear();
       buildingsList.clear();
@@ -3183,6 +3216,29 @@ addNewBuildingName(String route,String region,String regionId,String userId,Stri
   await db.collection("BUILDINGS").doc(key).set(addMap);
 
 }
+/// add new supplier
+  addNewCurrentSupplierName(String route,String region,String regionId,String userId,String userName,String userPhone) async {
+    HashMap<String, Object> addMap = HashMap();
+    String key = DateTime.now().millisecondsSinceEpoch.toString();
+    enquiryCustomerCurrentSupplierIdCt.text=key;
+    currentSupplierList.add(SupplierModel(key,enquiryCustomerCurrentSupplierCt.text));
+    filteredCurrentSupplierList = List.from(currentSupplierList);
+    final userData = await getUserData();
+    addMap["ADDED_BY"] =userName;
+    addMap["ADDED_BY_NAME"] =userName;
+    addMap["ADDED_BY_PHONE"] =userPhone;
+    addMap["ADDED_BY_ID"] =userData["userId"] ?? "";
+    addMap["ADDED_BY_TYPE"] =userData["job_role"] ?? "";
+    addMap["ADDED_DATE"] =DateTime.now();
+    addMap["ADDED_DATE_MILLI"] =DateTime.now().microsecondsSinceEpoch;
+    addMap["SUPPLIER_NAME"] =enquiryCustomerCurrentSupplierCt.text;
+    addMap["SUPPLIER_ID"] =enquiryCustomerCurrentSupplierIdCt.text;
+    addMap["REGION"] =region;
+    addMap["REGION_ID"] =regionId;
+    await db.collection("SUPPLIERS").doc("CS$key").set(addMap);
+
+  }
+
 
 /// set location
   addNewLocationToList(String location,String route,String region){
@@ -3206,8 +3262,9 @@ setLocation(String location){
     notifyListeners();
   }
   /// set supplier name
-  setCurrentSupplier(String value){
+  setCurrentSupplier(String value,String supplierId){
     enquiryCustomerCurrentSupplierCt.text=value;
+    enquiryCustomerCurrentSupplierIdCt.text=supplierId;
     notifyListeners();
   }
 
@@ -3575,31 +3632,50 @@ homeListLoaderOn(){
         ));
       }
 
-      if(enquiryStatus=="FOLLOW_UP"){
-        filterEnquiriesList=enquiriesList.where((element)=>element.followUpStatus=="NOT_VIEWED").toSet().toList();
-        if (enquiriesList.any((element) =>
-        element.followUpStatus == "VIEWED" &&
-            element.followedUpDate.compareTo(startDate) >= 0 &&
-            element.followedUpDate.compareTo(endDate) <= 0)) {
-          // Case 1: VIEWED within date range
-          followedUpEnquiriesList = enquiriesList.where((element) =>
-          element.followUpStatus == "VIEWED" &&
-              element.followedUpDate.compareTo(startDate) >= 0 &&
-              element.followedUpDate.compareTo(endDate) <= 0).toList();
+      if (enquiryStatus == "FOLLOW_UP") {
+        print("Processing FOLLOW_UP enquiries...");
 
-        } else if (enquiriesList.any((element) => element.followUpStatus == "VIEWED")) {
-          // Case 2: VIEWED but not within date range
-          filterEnquiriesList = enquiriesList.where((element) =>
-          element.followUpStatus == "VIEWED" &&
-              (element.followedUpDate.isBefore(startDate) || element.followedUpDate.isAfter(endDate))
-          ).toSet().toList(); // Use toSet() to remove any duplicates (optional)
+        // 1️⃣ NOT_VIEWED follow-ups and VIEWED outside date range
+        filterEnquiriesList = enquiriesList.where((element) {
+          if (element.followUpStatus == "NOT_VIEWED") return true;
+          if (element.followUpStatus == "VIEWED" && element.followedUpDate != null) {
+            return element.followedUpDate.isBefore(startDate) ||
+                element.followedUpDate.isAfter(endDate);
+          }
+          return false;
+        }).toList();
+
+        // 2️⃣ VIEWED within date range
+        followedUpEnquiriesList = enquiriesList.where((element) {
+          if (element.followUpStatus == "VIEWED" && element.followedUpDate != null) {
+            return element.followedUpDate.compareTo(startDate) >= 0 &&
+                element.followedUpDate.compareTo(endDate) <= 0;
+          }
+          return false;
+        }).toList();
+
+        // 3️⃣ Log for debugging
+        print("NOT_VIEWED or VIEWED outside range: ${filterEnquiriesList.length}");
+        print("VIEWED within range: ${followedUpEnquiriesList.length}");
+
+        // 4️⃣ Remove duplicates across both lists
+        final seenIds = <String>{...followedUpEnquiriesList.map((e) => e.enquiryId)};
+        filterEnquiriesList = filterEnquiriesList.where((item) {
+          if (seenIds.contains(item.enquiryId)) return false;
+          seenIds.add(item.enquiryId);
+          return true;
+        }).toList();
+
+        if (filterEnquiriesList.isEmpty && followedUpEnquiriesList.isEmpty) {
+          print("No follow-up enquiries found for the given criteria.");
         }
-
-
-
-      }else{
+      }
+      else {
+        print("dsjfueifieifefiuefu");
         filterEnquiriesList = List<EnquiryModel>.from(enquiriesList);
       }
+
+      print("hbshvbubduyvbdu ${filterEnquiriesList.length}");
       homeListLoaderOff();
       isHomeListLoading=false;
       notifyListeners();
@@ -3892,22 +3968,24 @@ loadingCustomersOn(){
     notifyListeners();
   }
 
-fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String route,) async {
+fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String route,String regionId,) async {
   loadingCustomersOn();
   customersList.clear();
   filterCustomersList.clear();
   searchAllCustomersList.clear();
-  debugPrint("iiiiiiiiiiii "+userId);
-  debugPrint("iiiiiiiiiiii  route "+route);
+
   QuerySnapshot querySnapshot;
   switch(fromWhere){
     case "Referral":
         querySnapshot= await db.collection("CUSTOMERS").where("ADDED_BY_ID",isEqualTo: userId).where("ROUTE_NUMBER",isEqualTo: route)
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate).where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate).
-        orderBy('ADDED_BY_DATE',descending: true).get();
+            .where("SALE_DATE",isGreaterThanOrEqualTo:startDate).where("SALE_DATE",isLessThanOrEqualTo:endDate).
+        orderBy('SALE_DATE',descending: true).get();
         break;
     default:
-      querySnapshot= await db.collection("CUSTOMERS").where("CUSTOMER_STATUS",isEqualTo: "INACTIVE").where("ROUTE_NUMBER",isEqualTo: route).get();
+      querySnapshot= await db.collection("CUSTOMERS").where("CUSTOMER_STATUS",isEqualTo: "INACTIVE").
+      where("REGION_ID",isEqualTo: regionId).
+      where("ROUTE_NUMBER",isEqualTo: route)
+          .get();
       break;
   }
 
@@ -4208,7 +4286,7 @@ if(query.isEmpty) {
         fetchEnquiries(userId, customerType, regionId, route, customerCalenderFromDate, customerCalenderToDate);
       }
       else {
-        fetchCustomers(customerCalenderFromDate, customerCalenderToDate, customerType, userId, route);
+        fetchCustomers(customerCalenderFromDate, customerCalenderToDate, customerType, userId, route,regionId);
       }
 
       notifyListeners();
@@ -4236,7 +4314,9 @@ if(query.isEmpty) {
   }
 
   clearCalenderVariables(){
-    smHomeFromDateTime=DateTime.now();
+    DateTime selectedDate=DateTime.now();
+    DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+    smHomeFromDateTime=endDate;
     customerToDateCt.text=outputDateFormat.format(DateTime.now());
     customerFromDateCt.text=outputDateFormat.format(DateTime.now());
     notifyListeners();
@@ -10381,6 +10461,10 @@ List<AllProductDetailsModel>allProductDetailsList=[];
   }
 
   int _totalDamagedCountHome = 0;
+  int _stockTransferDamageSum = 0;
+  int _finalDamagedCount = 0;
+  int get stockTransferDamageSum => _stockTransferDamageSum;
+  int get finalDamagedCount => _finalDamagedCount;
 
   int get totalDamagedCountHome => _totalDamagedCountHome;
 
@@ -10419,12 +10503,70 @@ List<AllProductDetailsModel>allProductDetailsList=[];
 
       _totalDamagedCountHome = totalDamagedBottles;
       print("total damage  $totalDamagedBottles");
+      await getStockTransferDamageSum();
       notifyListeners();
     } catch (e) {
       print("Error fetching damage data $e");
 
     }
   }
+  Future<void> getStockTransferDamageSum() async {
+    try {
+      _stockTransferDamageSum = 0;
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? userId = prefs.getString('userId');
+
+      QuerySnapshot querySnapshot = await db.collection("STOCK_TRANSFER")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+
+          .where("TRANSFER_TYPE", isEqualTo: "UNLOADED")
+          .where("TRANSFER_STATUS", isEqualTo: "Approved")
+          .where("TRANSFER_TO_EXECUTIVE_ID", isEqualTo: userId)
+          .get();
+
+
+      if (querySnapshot.docs.isNotEmpty) {
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          if (data['OTHER_PRODUCTS'] != null) {
+            List<dynamic> otherProducts = data['OTHER_PRODUCTS'];
+
+            for (var product in otherProducts) {
+              Map<String, dynamic> productData = product as Map<String, dynamic>;
+
+              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle") {
+                if (productData['quantity'] != null) {
+                  _stockTransferDamageSum += (productData['quantity'] as num).toInt();
+                }
+              }
+            }
+          }
+        }
+        _finalDamagedCount = _totalDamagedCountHome - _stockTransferDamageSum;
+      } else {
+        _finalDamagedCount = _totalDamagedCountHome;
+        print("No STOCK_TRANSFER data found. Using original damage count: $_totalDamagedCountHome");
+      }
+
+      print("Stock Transfer Damage Sum: $_stockTransferDamageSum");
+      print("Original Damage Count: $_totalDamagedCountHome");
+      print("Final Damage Count: $_finalDamagedCount");
+
+
+    } catch (e) {
+      print("Error fetching stock transfer damage data: $e");
+      _finalDamagedCount = _totalDamagedCountHome;
+    }
+  }
+
+
 
   Future<void> decrementDamageStock(int filledCount, int emptyCount) async {
     try {
