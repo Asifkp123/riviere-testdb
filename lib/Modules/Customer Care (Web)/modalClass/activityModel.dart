@@ -242,6 +242,11 @@ class ActivityModel {
   String returnStatus;
   final Map<String, dynamic>? productReturnData; // {fiveGallonBottle: {quantity: X}, products: {productId: {quantity: Y}}}
   String otherCallStatus;
+  Uint8List? transactionImage;
+
+
+
+
 
   ActivityModel(
       this.sl,
@@ -334,6 +339,7 @@ class ActivityModel {
       this.returnStatus,
       this.productReturnData,
       this.otherCallStatus,
+      this.transactionImage,
       );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map, {int sl = 1, String? docId}) {
@@ -559,6 +565,18 @@ class ActivityModel {
       }
     }
 
+    // Handle image
+    Uint8List? transactionBytes;
+    if (map["TRANSACTION_IMAGE"] != null) {
+      try {
+        if (map["TRANSACTION_IMAGE"] is Blob) {
+          transactionBytes = (map["TRANSACTION_IMAGE"] as Blob).bytes;
+        }
+      } catch (e) {
+        print("Error handling image data: $e");
+      }
+    }
+
     // Handle PHONE_ORDER_DELIVERY_DATE
     String phoneOrderDeliveryDate = "-";
     if (map["PHONE_ORDER_DELIVERY_DATE"] != null && map["PHONE_ORDER_DELIVERY_DATE"] is Timestamp) {
@@ -693,7 +711,8 @@ class ActivityModel {
       map["ASSIGNED_ROUTE"]?.toString() ??"-",
       map["RETURN_STATUS"]?.toString() ??"PENDING",
         productReturnData,
-      map['CALL_TYPE_STATUS'] ?? "PENDING"
+      map['CALL_TYPE_STATUS'] ?? "PENDING",
+        transactionBytes
 
     );
   }

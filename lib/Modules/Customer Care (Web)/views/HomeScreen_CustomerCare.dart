@@ -454,7 +454,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                               mobPro.clearAll();
                                               carePro.fetchAllProducts();
                                               carePro.fetchCoupons();
-                                              carePro.changeTab(0, context);
+                                              carePro.changeTab(0);
                                               carePro.cleardata();
                                               carePro.jobrollSelectionFalse();
                                               // carePro.selectedCustomerType = '';

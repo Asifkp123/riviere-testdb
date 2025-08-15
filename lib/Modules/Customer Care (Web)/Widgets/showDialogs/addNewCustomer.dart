@@ -881,7 +881,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 text: 'New Customer',
                                 index: 0,
                                 isSelected: tabProvider.selectedIndex == 0,
-                                onTap: () => tabProvider.changeTab(0, context),
+                                onTap: () => tabProvider.changeTab(0),
                               ),
                               const SizedBox(width: 16),
                               _buildTabItem(
@@ -889,7 +889,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 text: 'Existing Customer',
                                 index: 1,
                                 isSelected: tabProvider.selectedIndex == 1,
-                                onTap: () => tabProvider.changeTab(1, context),
+                                onTap: () => tabProvider.changeTab(1),
                               ),
                             ],
                           ),

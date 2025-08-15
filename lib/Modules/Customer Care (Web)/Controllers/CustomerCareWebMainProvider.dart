@@ -4803,8 +4803,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   int get selectedIndexForUserTabs => _selectedIndexNewStructureForSelectionTab;
 
-  void changeTab(int index, BuildContext context) {
-    MapProvider mapPro = Provider.of<MapProvider>(context, listen: false);
+  void changeTab(int index) {
     _selectedIndexNewStructure = index;
     notifyListeners();
   }
@@ -7576,6 +7575,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         String cancelledOrderStatus =
             map["CANCELLED_ORDER_STATUS"]?.toString() ?? "-";
 
+        // Handle image
+        Uint8List? transactionBytes;
+        if (map["TRANSACTION_IMAGE"] != null) {
+          try {
+            if (map["TRANSACTION_IMAGE"] is Blob) {
+              transactionBytes = (map["TRANSACTION_IMAGE"] as Blob).bytes;
+            }
+          } catch (e) {
+            print("Error handling image data: $e");
+          }
+        }
 
         Map<String, dynamic>? productReturnData;
         if (map["PRODUCT_RETURN_DATA"] != null &&
@@ -7692,7 +7702,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["ASSIGNED_ROUTE"] ?? "",
           map["RETURN_STATUS"] ?? "PENDING",
           productReturnData,
-            map['CALL_TYPE_STATUS'] ?? "PENDING"
+            map['CALL_TYPE_STATUS'] ?? "PENDING",
+            transactionBytes
         ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");

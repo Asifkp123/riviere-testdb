@@ -1299,6 +1299,17 @@ int selectedCustomerDsrBottles=0;
           }
         }
 
+        // Handle image
+        Uint8List? transactionBytes;
+        if (data["TRANSACTION_IMAGE"] != null) {
+          try {
+            if (data["TRANSACTION_IMAGE"] is Blob) {
+              transactionBytes = (data["TRANSACTION_IMAGE"] as Blob).bytes;
+            }
+          } catch (e) {
+            print("Error handling image data: $e");
+          }
+        }
 
         // Add to activityLogsList
         activityLogsList.add(ActivityModel(
@@ -1393,7 +1404,8 @@ int selectedCustomerDsrBottles=0;
           data["ASSIGNED_ROUTE"]?.toString() ?? "",
           data["RETURN_STATUS"]?.toString() ?? "PENDING",
             productReturnData,
-          data['CALL_TYPE_STATUS'] ?? "PENDING"
+          data['CALL_TYPE_STATUS'] ?? "PENDING",
+            transactionBytes
         ));
 
         print("Processed document: ${data["CUSTOMER_ID"] ?? "Unknown"}");

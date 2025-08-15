@@ -1475,13 +1475,19 @@ void showLoadingDialog(BuildContext context) {
     context: context,
     barrierDismissible: false, // Prevents closing dialog by tapping outside
     builder: (BuildContext context) {
-      return const AlertDialog(
+      return AlertDialog(
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 16),
-            Text("Loading..."),
+            // Image.asset('assets/loading.gif', scale: 4.5,),
+            const CircularProgressIndicator(),
+            const SizedBox(height: 16),
+            Text("Loading...",
+              style: GoogleFonts.poppins(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: const Color(0xFF545454),
+              ),)
           ],
         ),
       );
@@ -1556,9 +1562,9 @@ Widget buildRegionDropdown(
                             value: region.regionName,
                             child: Row(
                               children: [
-                                Icon(
+                                const Icon(
                                   Icons.location_on_outlined,
-                                  color: const Color(0xFF545454),
+                                  color: Color(0xFF545454),
                                   size: 15,
                                 ),
                                 const SizedBox(width: 4),
