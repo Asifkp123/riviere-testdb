@@ -214,16 +214,16 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                           // Scrollable content area
                                           Expanded(flex: 5,
                                             child: SingleChildScrollView(
-                                              physics: ScrollPhysics(),
+                                              physics: const ScrollPhysics(),
                                               scrollDirection: Axis.horizontal,
                                               child: Column(
                                                 crossAxisAlignment: CrossAxisAlignment.start,
                                                 children: [
                                                   // Header row (without status column)
                                                   Container(
-                                                    decoration: BoxDecoration(
+                                                    decoration: const BoxDecoration(
                                                       color: tableblue,
-                                                      borderRadius: const BorderRadius.only(
+                                                      borderRadius: BorderRadius.only(
                                                         topLeft: Radius.circular(8),
                                                         bottomLeft: Radius.circular(0),
                                                       ),

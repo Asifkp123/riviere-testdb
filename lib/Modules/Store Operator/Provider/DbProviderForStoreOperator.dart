@@ -4157,6 +4157,57 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 
+  Future<void> getStockTransferDamageSumExe(String executiveId) async {
+    try {
+      _stockTransferDamageSum = 0;
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+
+      QuerySnapshot querySnapshot = await db.collection("STOCK_TRANSFER")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("TRANSFER_TYPE", isEqualTo: "UNLOADED")
+          .where("TRANSFER_STATUS", isEqualTo: "Approved")
+          .where("TRANSFER_TO_EXECUTIVE_ID", isEqualTo: executiveId)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          if (data['OTHER_PRODUCTS'] != null) {
+            List<dynamic> otherProducts = data['OTHER_PRODUCTS'];
+
+            for (var product in otherProducts) {
+              Map<String, dynamic> productData = product as Map<String, dynamic>;
+
+              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle") {
+                if (productData['quantity'] != null) {
+                  _stockTransferDamageSum += (productData['quantity'] as num).toInt();
+                }
+              }
+            }
+          }
+        }
+        _finalDamagedCount = _totalDamagedCount - _stockTransferDamageSum;
+      } else {
+        _finalDamagedCount = _totalDamagedCount;
+        print("No STOCK_TRANSFER data found. Using original damage count: $_totalDamagedCount");
+      }
+
+      print("Stock Transfer Damage Sum: $_stockTransferDamageSum");
+      print("Original Damage Count: $_totalDamagedCount");
+      print("Final Damage Count: $_finalDamagedCount");
+
+    } catch (e) {
+      print("Error fetching stock transfer damage data: $e");
+      _finalDamagedCount = _totalDamagedCount;
+    }
+  }
+
+
 
   Future<void> fetchDamageDataForOperatorExe(String executiveId) async {
     try {
@@ -4195,11 +4246,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
       _totalFilledDamage = totalFilledDamage;
       _totalEmptyDamage = totalEmptyDamage;
       _totalDamagedCount = totalDamagedBottles;
-
+     await getStockTransferDamageSumExe(executiveId);
       notifyListeners();
     } catch (e) {
       print("Error fetching damage data for operator: $e");
     }
+
   }
 
 

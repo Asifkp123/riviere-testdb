@@ -244,6 +244,10 @@ class ActivityModel {
   String otherCallStatus;
   Uint8List? transactionImage;
 
+
+
+
+
   ActivityModel(
       this.sl,
       this.id,
@@ -561,6 +565,18 @@ class ActivityModel {
       }
     }
 
+    // Handle image
+    Uint8List? transactionBytes;
+    if (map["TRANSACTION_IMAGE"] != null) {
+      try {
+        if (map["TRANSACTION_IMAGE"] is Blob) {
+          transactionBytes = (map["TRANSACTION_IMAGE"] as Blob).bytes;
+        }
+      } catch (e) {
+        print("Error handling image data: $e");
+      }
+    }
+
     Uint8List? transactionImage;
     if (map["TRANSACTION_IMAGE"] != null) {
       try {
@@ -706,7 +722,7 @@ class ActivityModel {
       map["RETURN_STATUS"]?.toString() ??"PENDING",
         productReturnData,
       map['CALL_TYPE_STATUS'] ?? "PENDING",
-        transactionImage
+        transactionBytes
 
     );
   }

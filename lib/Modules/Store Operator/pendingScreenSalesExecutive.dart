@@ -260,7 +260,7 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                                   FittedBox(
                                                     child: Text_Widget(
                                                       text:
-                                                      '${value.totalDamagedCount}',
+                                                      '${value.finalDamagedCount}',
                                                       fontSize: font14,
                                                       fontweight: wt600,
                                                       color: whiteFFFF,

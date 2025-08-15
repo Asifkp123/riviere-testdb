@@ -36,16 +36,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
   final _customerMessageFocus = FocusNode();
   final formFocusNode = FocusNode();
   List<Customer> searchResults = [];
-  int displayedResultsCount = 10; // Track number of displayed results
+  int displayedResultsCount = 10;
 
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-  //
-  //   provider.getRegionsForAddNewCustomer();
-  //     // Handle message input changes if needed
-  //   }
 
   @override
   void dispose() {
@@ -476,54 +468,6 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                 sizedBoxHT25,
                 const ContainerWithBackButton(),
                 sizedBoxHT10,
-                // Container(
-                //   margin: const EdgeInsets.only(top: 5),
-                //   padding: const EdgeInsets.all(15),
-                //   decoration: BoxDecoration(
-                //     color: whiteFFFF,
-                //     borderRadius: BorderRadius.circular(14),
-                //     boxShadow: [
-                //       BoxShadow(
-                //         color: Colors.grey.withOpacity(0.5),
-                //         spreadRadius: -4,
-                //         blurRadius: 5,
-                //         offset: const Offset(0, 5),
-                //       ),
-                //     ],
-                //   ),
-                //   child: Column(
-                //     crossAxisAlignment: CrossAxisAlignment.start,
-                //     children: [
-                //       Text_Widget(
-                //         text: "Customer Message",
-                //         fontSize: font13,
-                //         fontweight: wt600,
-                //         color: blue3F9D,
-                //       ),
-                //       TextField(
-                //         keyboardType: TextInputType.text,
-                //         controller: _customerMessageController,
-                //         focusNode: _customerMessageFocus,
-                //         decoration: InputDecoration(
-                //           border: const OutlineInputBorder(
-                //             borderSide: BorderSide.none,
-                //           ),
-                //           hintText: "Type here...",
-                //           contentPadding: EdgeInsets.zero,
-                //           hintStyle: TextStyle(
-                //             color: grey9B9B,
-                //             fontSize: font12,
-                //             fontWeight: wt500,
-                //           ),
-                //         ),
-                //         onSubmitted: (_) {
-                //           _customerFormData.phoneNumberFocus.requestFocus();
-                //         },
-                //       ),
-                //     ],
-                //   ),
-                // ),
-                // sizedBoxHT15,
                 Container(
                   margin: const EdgeInsets.only(top: 5),
                   padding: const EdgeInsets.all(15),
@@ -571,16 +515,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   isRequired: true,
                                   width: formWidth,
                                 ),
-                                // _buildFormField(
-                                //   controller: _customerFormData.weeklyConsumptionController,
-                                //   label: "Weekly Consumption",
-                                //   hint: "Enter consumption",
-                                //   focusNode: _customerFormData.weeklyConsumptionFocus,
-                                //   nextFocus: _customerFormData.customerIdFocus,
-                                //   isRequired: true,
-                                //   keyboardType: TextInputType.number,
-                                //   width: formWidth,
-                                // ),
+
                                 Row(
                                   children: [
                                     Expanded(
@@ -599,15 +534,6 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                     ),
                                   ],
                                 ),
-                                // _buildFormField(
-                                //   controller: _customerFormData.customerCategoryController,
-                                //   label: "Customer Category",
-                                //   hint: "Select category",
-                                //   focusNode: _customerFormData.customerCategoryFocus,
-                                //   nextFocus: _customerFormData.streetNameFocus,
-                                //   isRequired: true,
-                                //   width: formWidth,
-                                // ),
 
                                 _buildFormField(
                                   controller:
@@ -665,15 +591,6 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   keyboardType: TextInputType.phone,
                                   width: formWidth,
                                 ),
-                                // _buildFormField(
-                                //   controller: _customerFormData.serviceDayController,
-                                //   label: "Service Day",
-                                //   hint: "Select day",
-                                //   focusNode: _customerFormData.serviceDayFocus,
-                                //   nextFocus: _customerFormData.weeklyConsumptionFocus,
-                                //   isRequired: true,
-                                //   width: formWidth,
-                                // ),
 
                                 Row(
                                   children: [
@@ -844,36 +761,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                           Expanded(
                             child: Column(
                               children: [
-                                // Row(
-                                //   children: [
-                                //     Expanded(
-                                //       child:
 
-                                /*  _buildFormField(
-                                        controller: _customerFormData.emiratesController,
-                                        label: "Region",
-                                        hint: "Select Region",
-                                        focusNode: _customerFormData.emiratesFocus,
-                                        nextFocus: _customerFormData.routeFocus,
-                                        isRequired: true,
-                                        width: formWidth,
-                                      ),*/
                                 buildRegionDropdown(context, _customerFormData),
-                                // ),
-                                //     const SizedBox(width: 10),
-                                //     Expanded(
-                                //       child: _buildFormField(
-                                //         controller: _customerFormData.routeController,
-                                //         label: "Route",
-                                //         hint: "Select route",
-                                //         focusNode: _customerFormData.routeFocus,
-                                //         nextFocus: _customerFormData.buildingNameSecondFocus,
-                                //         isRequired: true,
-                                //         width: (formWidth - 10) / 2,
-                                //       ),
-                                //     ),
-                                //   ],
-                                // ),
                                 Row(
                                   children: [
                                     Expanded(
@@ -951,101 +840,6 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   width: formWidth,
                                 ),
 
-                                // _buildFormField(
-                                //   controller: _customerFormData.nextServiceDateController,
-                                //   label: "Next Service Date",
-                                //   hint: "Select date",
-                                //   focusNode: _customerFormData.nextServiceDateFocus,
-                                //   nextFocus: _customerFormData.customerNameFocus,
-                                //   isRequired: true,
-                                //   readOnly: true,
-                                //   onTap: () {
-                                //     showDatePicker(
-                                //       context: context,
-                                //       initialDate: DateTime.now(),
-                                //       firstDate: DateTime.now(),
-                                //       lastDate: DateTime.now().add(const Duration(days: 365)),
-                                //     ).then((selectedDate) {
-                                //       if (selectedDate != null) {
-                                //         _customerFormData.nextServiceDateController.text =
-                                //         "${selectedDate.day}/${selectedDate.month}/${selectedDate.year}";
-                                //       }
-                                //     });
-                                //   },
-                                //   suffix: const Icon(Icons.calendar_today, size: 18),
-                                //   width: formWidth,
-                                // ),
-
-                                // Row(
-                                //   children: [
-                                //     Expanded(
-                                //       child: _buildFormField(
-                                //         controller: _customerFormData.emailController,
-                                //         label: "Email",
-                                //         hint: "Enter email",
-                                //         focusNode: _customerFormData.emailFocus,
-                                //         nextFocus: _customerFormData.joinedDateFocus,
-                                //         keyboardType: TextInputType.emailAddress,
-                                //         isRequired: true,
-                                //         width: (formWidth - 10) / 2,
-                                //       ),
-                                //     ),
-                                //     const SizedBox(width: 10),
-                                //     Expanded(
-                                //       child: _buildFormField(
-                                //         controller: _customerFormData.joinedDateController,
-                                //         label: "Joined Date",
-                                //         hint: "Select date",
-                                //         focusNode: _customerFormData.joinedDateFocus,
-                                //         nextFocus: _customerFormData.previousSupplierFocus,
-                                //         isRequired: true,
-                                //         readOnly: true,
-                                //         onTap: () {
-                                //           showDatePicker(
-                                //             context: context,
-                                //             initialDate: DateTime.now(),
-                                //             firstDate: DateTime(2000),
-                                //             lastDate: DateTime.now(),
-                                //           ).then((selectedDate) {
-                                //             if (selectedDate != null) {
-                                //               _customerFormData.joinedDateController.text =
-                                //               "${selectedDate.day}/${selectedDate.month}/${selectedDate.year}";
-                                //             }
-                                //           });
-                                //         },
-                                //         suffix: const Icon(Icons.calendar_today, size: 18),
-                                //         width: (formWidth - 10) / 2,
-                                //       ),
-                                //     ),
-                                //   ],
-                                // ),
-                                // Row(
-                                //   children: [
-                                //     Expanded(
-                                //       child: _buildFormField(
-                                //         controller: _customerFormData.previousSupplierController,
-                                //         label: "Previous Supplier",
-                                //         hint: "Enter supplier",
-                                //         focusNode: _customerFormData.previousSupplierFocus,
-                                //         nextFocus: _customerFormData.previousWeeklyConsumptionFocus,
-                                //         isRequired: true,
-                                //         width: (formWidth - 10) / 2,
-                                //       ),
-                                //     ),
-                                //     const SizedBox(width: 10),
-                                //     Expanded(
-                                //       child: _buildFormField(
-                                //         controller: _customerFormData.previousWeeklyConsumptionController,
-                                //         label: "Previous Weekly Consumption",
-                                //         hint: "Enter amount",
-                                //         focusNode: _customerFormData.previousWeeklyConsumptionFocus,
-                                //         keyboardType: TextInputType.number,
-                                //         isRequired: true,
-                                //         width: (formWidth - 10) / 2,
-                                //       ),
-                                //     ),
-                                //   ],
-                                // ),
                               ],
                             ),
                           ),
@@ -1074,8 +868,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                 width: width / 2.18,
                                 height: 50,
                                 decoration: BoxDecoration(
-                                  boxShadow: [
-                                    const BoxShadow(
+                                  boxShadow: const [
+                                    BoxShadow(
                                       color: Colors.black12,
                                       blurStyle: BlurStyle.outer,
                                       blurRadius: 5,
@@ -1120,8 +914,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                         height: 50,
                                         decoration: BoxDecoration(
                                           color: blue3F9D,
-                                          boxShadow: [
-                                            const BoxShadow(
+                                          boxShadow: const [
+                                            BoxShadow(
                                               color: Colors.black12,
                                               blurStyle: BlurStyle.outer,
                                               blurRadius: 5,
@@ -1681,13 +1475,19 @@ void showLoadingDialog(BuildContext context) {
     context: context,
     barrierDismissible: false, // Prevents closing dialog by tapping outside
     builder: (BuildContext context) {
-      return const AlertDialog(
+      return AlertDialog(
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 16),
-            Text("Loading..."),
+            // Image.asset('assets/loading.gif', scale: 4.5,),
+            const CircularProgressIndicator(),
+            const SizedBox(height: 16),
+            Text("Loading...",
+              style: GoogleFonts.poppins(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: const Color(0xFF545454),
+              ),)
           ],
         ),
       );
@@ -1762,9 +1562,9 @@ Widget buildRegionDropdown(
                             value: region.regionName,
                             child: Row(
                               children: [
-                                Icon(
+                                const Icon(
                                   Icons.location_on_outlined,
-                                  color: const Color(0xFF545454),
+                                  color: Color(0xFF545454),
                                   size: 15,
                                 ),
                                 const SizedBox(width: 4),
@@ -1794,20 +1594,6 @@ Widget buildRegionDropdown(
                             _customerFormData.emiratesController.text =
                                 newValue;
 
-                            // Show loading dialog
-                            // showLoadingDialog(context);
-
-                            // Perform async operations
-                            //   List<String> regionRoutes = await rValue.getRoutesByRegionCC(context, region.regionName);
-                            //   print("Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
-                            //   rValue.fetchCoupons();
-                            //   rValue.updateProductPricesForRegion(region.regionName, adminProvider);
-                            //   rValue.addDefaultFiveGallonBottle(region.regionName, adminProvider);
-                            //   salesProvider.fetchPetBottlesAndAccessories(region.regionName);
-                            //   rValue.getRoutesByRegionCCForRoute(context, region.regionName);
-                            //
-                            //   // Close loading dialog
-                            //   Navigator.of(context).pop();
                           }
                         },
                       ),

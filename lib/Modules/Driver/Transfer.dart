@@ -683,10 +683,35 @@ class SalesExecutiveDropdown extends StatelessWidget {
                     fontWeight: FontWeight.w500,
                     height: 0,
                   ),
+            //       suffixIcon: provider.selectedExecutiveForStock.isEmpty
+            //           ? GestureDetector(
+            //         onTap: () async {
+            //           fieldFocusNode.requestFocus();
+            //         },
+            //         child: const Icon(Icons.keyboard_arrow_down,
+            //             color: Colors.grey),
+            //       )
+            //           : GestureDetector(
+            //         onTap: () {
+            //           print("Clearing selected executive");
+            //           provider.selectExecutive('');
+            //           fieldTextEditingController.clear();
+            //         },
+            //         child: const Icon(Icons.clear,
+            //             size: 19, color: Colors.grey),
+            //       ),
+            //     ),
+            //     style: TextStyle(fontWeight: FontWeight.w400, fontSize: 14),
+            //   );
+            // },
                   suffixIcon: provider.selectedExecutiveForStock.isEmpty
                       ? GestureDetector(
                     onTap: () async {
-                      fieldFocusNode.requestFocus();
+                      if (fieldFocusNode.hasFocus) {
+                        fieldFocusNode.unfocus();
+                      } else {
+                        fieldFocusNode.requestFocus();
+                      }
                     },
                     child: const Icon(Icons.keyboard_arrow_down,
                         color: Colors.grey),
@@ -860,7 +885,13 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                   ),
                   suffixIcon: provider.selectedForStock.isEmpty
                       ? GestureDetector(
-                    onTap: () => fieldFocusNode.requestFocus(),
+                    onTap: () {
+                      if (fieldFocusNode.hasFocus) {
+                        fieldFocusNode.unfocus();
+                      } else {
+                        fieldFocusNode.requestFocus();
+                      }
+                    },
                     child: const Icon(
                         Icons.keyboard_arrow_down,
                         color: grey5454),
