@@ -2624,7 +2624,8 @@ if(fromWhere == "NEW"){
             .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
             .get();
 
-      } else {
+      }
+      else {
         print("executive loded stock fetch ................");
 
         transferQuery = await db
@@ -2674,7 +2675,8 @@ if(fromWhere == "NEW"){
             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
             .get();
-      } else {
+      }
+      else {
 
         print("executive unloded stock fetch ................");
         unloadedTransferQuery = await db
@@ -2787,8 +2789,33 @@ if(fromWhere == "NEW"){
           await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(productId).set({
             "STOCK": updatedProductStock,
           }, SetOptions(merge: true));
+
+          for (var doc in billDocs.docs) {
+            final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
+
+            if (productsMap != null) {
+              for (var entry in productsMap.entries) {
+                final productData = entry.value as Map<String, dynamic>;
+                String billProductId = productData['PRODUCT_ID'];
+
+                if (!productStockMap.containsKey(billProductId)) {
+                  // This product is in bill but not in stock transfer
+                  final quantity = productData['QUANTITY'];
+                  if (quantity is int) {
+                    await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(billProductId).set({
+                      "STOCK": -quantity,
+                    }, SetOptions(merge: true));
+
+                    print("Product $billProductId not in stock transfer, decremented by $quantity");
+                  }
+                }
+              }
+            }
+          }
         }
-      }else{
+      }
+
+      else{
         print("else....");
         var querySnapshot =  db
             .collection('BILLS')
