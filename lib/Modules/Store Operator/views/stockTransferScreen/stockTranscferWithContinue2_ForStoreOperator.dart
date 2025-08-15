@@ -2112,7 +2112,13 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                   ),
                   suffixIcon: provider.selectedForStock.isEmpty
                       ? GestureDetector(
-                    onTap: () => fieldFocusNode.requestFocus(),
+                    onTap: () {
+                      if (fieldFocusNode.hasFocus) {
+                        fieldFocusNode.unfocus();
+                      } else {
+                        fieldFocusNode.requestFocus();
+                      }
+                    },
                     child: const Icon(
                         Icons.keyboard_arrow_down,
                         color: grey5454),
@@ -2264,22 +2270,27 @@ class SalesExecutiveDropdown extends StatelessWidget {
                     fontWeight: wt500,
                     height: 0,
                   ),
-                  suffixIcon: provider.selectedExecutiveForStock.isEmpty
+                  suffixIcon: provider.selectedForStock.isEmpty
                       ? GestureDetector(
-                          onTap: () async {
-                            fieldFocusNode.requestFocus();
-                          },
-                          child: const Icon(Icons.keyboard_arrow_down,
-                              color: grey5454),
-                        )
+                    onTap: () {
+                      if (fieldFocusNode.hasFocus) {
+                        fieldFocusNode.unfocus();
+                      } else {
+                        fieldFocusNode.requestFocus();
+                      }
+                    },
+                    child: const Icon(
+                        Icons.keyboard_arrow_down,
+                        color: grey5454),
+                  )
                       : GestureDetector(
-                          onTap: () {
-                            provider.selectExecutive('');
-                            fieldTextEditingController.clear();
-                          },
-                          child: const Icon(Icons.clear,
-                              size: 19, color: grey5454),
-                        ),
+                    onTap: () {
+                      provider.selectType('');
+                      fieldTextEditingController.clear();
+                    },
+                    child: const Icon(Icons.clear,
+                        size: 19, color: grey5454),
+                  ),
                 ),
                 style: TextStyle(fontWeight: wt400, fontSize: 14),
               );
