@@ -33,9 +33,11 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<SalesManProvider>(builder: (context25, value, child) {
+      print("jijdsjjd ${customerData.enableDndStatus}");
       return AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),

@@ -487,14 +487,14 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                   .isNotEmpty
                                   ? ListView.builder(
                                   itemCount: item.products.values
-                                      .where((e) => e.productCategory == "Accessories"&&e.plans=="Sale")
+                                      .where((e) => e.productCategory == "Accessories")
                                       .length,
                                   padding: const EdgeInsets.only(top: 3),
                                   physics: const NeverScrollableScrollPhysics(),
                                   shrinkWrap: true,
                                   itemBuilder: (BuildContext context5, int index) {
                                     var items = item.products.values
-                                        .where((e) => e.productCategory == "Accessories"&&e.plans=="Sale")
+                                        .where((e) => e.productCategory == "Accessories")
                                         .toSet()
                                         .toList()[index];
                                     return Padding(

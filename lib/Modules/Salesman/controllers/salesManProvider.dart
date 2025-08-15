@@ -2456,12 +2456,13 @@ notifyAgreementPdf(bool value){
          if(selectedSaleAgreements.contains(AgreementType.lost)){
            salesMap["AGREEMENTS"]=["LOST"];
            salesMap["AGREEMENTS_ID"]=["Lt$key"];
+           Map<String, dynamic> lostProductsMap = {};
+           for (var accessory in getSelectedLostAgreementItems().where((item) => item.salesCount > 0)) {
+             lostProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
+           }
+           salesMap[ "PRODUCTS"]= lostProductsMap;
          }
-         Map<String, dynamic> lostProductsMap = {};
-         for (var accessory in getSelectedLostAgreementItems().where((item) => item.salesCount > 0)) {
-           lostProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
-         }
-         salesMap[ "PRODUCTS"]= lostProductsMap;
+
          await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData,fromWhere,phoneOrderId,"LOST");
        }
 
@@ -2569,8 +2570,11 @@ notifyAgreementPdf(bool value){
        String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
      Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
      Map<String, dynamic> extraProductsMap = {};
-     salesMap["AGREEMENTS"]=["EXTRA"];
-     salesMap["AGREEMENTS_ID"]=["Ex$key"];
+     if(selectedSaleAgreements.contains(AgreementType.extra)){
+       salesMap["AGREEMENTS"]=["EXTRA"];
+       salesMap["AGREEMENTS_ID"]=["Ex$key"];
+     }
+
 
      for (var accessory in getSelectedExtraAgreementItems().where((item) => item.isSelected)) {
        extraProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
@@ -2594,8 +2598,11 @@ notifyAgreementPdf(bool value){
        String key, Map<String,dynamic> userData,String fromWhere,String phoneOrderId) async {
      Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
      Map<String, dynamic> returnProductsMap = {};
-     salesMap["AGREEMENTS"]=["RETURN"];
-     salesMap["AGREEMENTS_ID"]=["Rt$key"];
+     if(selectedSaleAgreements.contains(AgreementType.returnAgreement)){
+       salesMap["AGREEMENTS"]=["RETURN"];
+       salesMap["AGREEMENTS_ID"]=["Rt$key"];
+     }
+
      for (var accessory in getSelectedReturnAgreementItems().where((item) => item.salesCount > 0)) {
        returnProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key, isReturn: true);
      }

@@ -193,6 +193,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                         backgroundColor: value.currentTabHome == 'Follow-Up' ? blue3F9D : greyF3F3,
                         textColor: value.currentTabHome == 'Follow-Up' ? whiteFFFF : black0000,
                         onPressed: () {
+                          value.updateTabHome('Follow-Up');
                           print("clicked follow up1111");
                           saleExProvider.enquiryStatusCount = 0;
                           saleExProvider.enquiriesList.clear();
@@ -201,7 +202,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                           if(saleExProvider.isHomeListLoading == true){
                                   return;
                                 }saleExProvider.clearCalenderController();
-                          value.updateTabHome('Follow-Up');
+
                           DateTime now = DateTime.now();
                           final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
                           final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59, 999); // Current day end
@@ -328,16 +329,16 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 iconColor: blue3F9D,
                                 onDateSelected: (DateTime selectedDate) async {
                                   if(salesExPro.homeFromDateTime!=null){
-                                    if (!selectedDate.isBefore(salesExPro.homeFromDateTime!)) {
+                                    // if (!selectedDate.isBefore(salesExPro.homeFromDateTime!)) {
 
                                       DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                       salesExPro.setHomeToDate(selectedDate);
                                       print(endDate);
                                       print("endDateendDateendDate");
                                       salesExPro.fetchEnquiries(userId,salesExPro.enquiryStatusName(mainPro.currentTabHome),regionId,salesExPro.homeSelectedRoute,salesExPro.homeFromDateTime,endDate);
-                                    }else{
-                                      showSnackbar(context,"Please select a To Date that is after the From Date");
-                                    }
+                                    // }else{
+                                    //   showSnackbar(context,"Please select a To Date that is after the From Date");
+                                    // }
                                   }else{
                                     showSnackbar(context,"Please select from Date");
                                   }

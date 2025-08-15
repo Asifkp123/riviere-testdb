@@ -1784,7 +1784,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                               }
                               if (provider.checkGrandAmountEqual) {
                                 provider.showSnackbar(context, "The entered amount does not match the total amount");
-                                return;
+                                hasValidationErrors = true;
                               }
                             //   bool isStockSufficient = await provider.checkStockAndShowAlert(context);
                             // if (!hasValidationErrors) {
@@ -1803,11 +1803,14 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                             // }
                             // }
 
-                              if (authPro.fixedOtpList.contains("9048521267")){
-                                callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
-                              }else{
-                                salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,fromWhere,userId,userName,userPhone,region,regionId,route);
+                              if(!hasValidationErrors){
+                                if (authPro.fixedOtpList.contains("9048521267")){
+                                  callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
+                                }else{
+                                  salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,fromWhere,userId,userName,userPhone,region,regionId,route);
+                                }
                               }
+
                             }
                         ),),
                       ):const SizedBox.shrink();

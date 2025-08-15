@@ -111,7 +111,7 @@ class CustomersScreen extends StatelessWidget {
                   CustomerCount: salesExPro.searchAllCustomersList.length,
                   EnqiriesCount: salesExPro.filterEnquiriesList.length,
                   SalesCount: salesExPro.filterEnquiriesList.length,
-                  Follow_UpCount: salesExPro.filterEnquiriesList.length,);
+                  Follow_UpCount: salesExPro.filterEnquiriesList.length+salesExPro.followedUpEnquiriesList.length,);
                 }
               ),
 

@@ -1078,7 +1078,7 @@ if(addedType=="Continue"){
     /// add new suppliers
     bool containsCurrentSuppliers = filteredCurrentSupplierList.any((location) => location.supplierId == enquiryCustomerCurrentSupplierIdCt.text,);
     if(!containsCurrentSuppliers){
-      addNewBuildingName(route,region,regionId,userId,userName,userPhone);
+      addNewCurrentSupplierName(route,region,regionId,userId,userName,userPhone);
     }
 
     enquiryMap["CUSTOMER_NAME"]=enquiryCustomerNameCt.text;
@@ -1416,6 +1416,10 @@ if(fromWhere == "NEW"){
     if(!containsBuildingName){
       addNewBuildingName(route,region,regionId,userId,userName,userPhone);
     }
+    bool containsCurrentSuppliers = filteredCurrentSupplierList.any((location) => location.supplierId == enquiryCustomerCurrentSupplierIdCt.text,);
+    if(!containsCurrentSuppliers){
+      addNewCurrentSupplierName(route,region,regionId,userId,userName,userPhone);
+    }
 
     if(addedType=="Continue"){
       print("entered to from continue .. ");
@@ -1602,7 +1606,10 @@ if(fromWhere == "NEW"){
     if(!containsBuildingName){
       addNewBuildingName(route,region,regionId,userId,userName,userPhone);
     }
-
+    bool containsCurrentSuppliers = filteredCurrentSupplierList.any((location) => location.supplierId == enquiryCustomerCurrentSupplierIdCt.text,);
+    if(!containsCurrentSuppliers){
+      addNewCurrentSupplierName(route,region,regionId,userId,userName,userPhone);
+    }
     enquiryMap["CUSTOMER_NAME"]=enquiryCustomerNameCt.text;
     List<String> phoneNumbers = customerPhoneControllers
         .map((controller) => controller.text.trim()).toList();
@@ -3092,6 +3099,7 @@ editFollowUpDate(DateTime followUpDateNew,String remark){
   List<BuildingModel>filteredBuildingsList=[];
 
   fetchBuildings(String region,String route,String location) async {
+    print("fnhfusnufnsuyfbu $location");
     try {
       filteredBuildingsList.clear();
       buildingsList.clear();
@@ -3216,7 +3224,6 @@ addNewBuildingName(String route,String region,String regionId,String userId,Stri
     currentSupplierList.add(SupplierModel(key,enquiryCustomerCurrentSupplierCt.text));
     filteredCurrentSupplierList = List.from(currentSupplierList);
     final userData = await getUserData();
-    addMap["BUILDING_ID"] ="CS$key";
     addMap["ADDED_BY"] =userName;
     addMap["ADDED_BY_NAME"] =userName;
     addMap["ADDED_BY_PHONE"] =userPhone;
@@ -3228,7 +3235,7 @@ addNewBuildingName(String route,String region,String regionId,String userId,Stri
     addMap["SUPPLIER_ID"] =enquiryCustomerCurrentSupplierIdCt.text;
     addMap["REGION"] =region;
     addMap["REGION_ID"] =regionId;
-    await db.collection("SUPPLIERS").doc(key).set(addMap);
+    await db.collection("SUPPLIERS").doc("CS$key").set(addMap);
 
   }
 
@@ -3625,31 +3632,50 @@ homeListLoaderOn(){
         ));
       }
 
-      if(enquiryStatus=="FOLLOW_UP"){
-        filterEnquiriesList=enquiriesList.where((element)=>element.followUpStatus=="NOT_VIEWED").toSet().toList();
-        if (enquiriesList.any((element) =>
-        element.followUpStatus == "VIEWED" &&
-            element.followedUpDate.compareTo(startDate) >= 0 &&
-            element.followedUpDate.compareTo(endDate) <= 0)) {
-          // Case 1: VIEWED within date range
-          followedUpEnquiriesList = enquiriesList.where((element) =>
-          element.followUpStatus == "VIEWED" &&
-              element.followedUpDate.compareTo(startDate) >= 0 &&
-              element.followedUpDate.compareTo(endDate) <= 0).toList();
+      if (enquiryStatus == "FOLLOW_UP") {
+        print("Processing FOLLOW_UP enquiries...");
 
-        } else if (enquiriesList.any((element) => element.followUpStatus == "VIEWED")) {
-          // Case 2: VIEWED but not within date range
-          filterEnquiriesList = enquiriesList.where((element) =>
-          element.followUpStatus == "VIEWED" &&
-              (element.followedUpDate.isBefore(startDate) || element.followedUpDate.isAfter(endDate))
-          ).toSet().toList(); // Use toSet() to remove any duplicates (optional)
+        // 1️⃣ NOT_VIEWED follow-ups and VIEWED outside date range
+        filterEnquiriesList = enquiriesList.where((element) {
+          if (element.followUpStatus == "NOT_VIEWED") return true;
+          if (element.followUpStatus == "VIEWED" && element.followedUpDate != null) {
+            return element.followedUpDate.isBefore(startDate) ||
+                element.followedUpDate.isAfter(endDate);
+          }
+          return false;
+        }).toList();
+
+        // 2️⃣ VIEWED within date range
+        followedUpEnquiriesList = enquiriesList.where((element) {
+          if (element.followUpStatus == "VIEWED" && element.followedUpDate != null) {
+            return element.followedUpDate.compareTo(startDate) >= 0 &&
+                element.followedUpDate.compareTo(endDate) <= 0;
+          }
+          return false;
+        }).toList();
+
+        // 3️⃣ Log for debugging
+        print("NOT_VIEWED or VIEWED outside range: ${filterEnquiriesList.length}");
+        print("VIEWED within range: ${followedUpEnquiriesList.length}");
+
+        // 4️⃣ Remove duplicates across both lists
+        final seenIds = <String>{...followedUpEnquiriesList.map((e) => e.enquiryId)};
+        filterEnquiriesList = filterEnquiriesList.where((item) {
+          if (seenIds.contains(item.enquiryId)) return false;
+          seenIds.add(item.enquiryId);
+          return true;
+        }).toList();
+
+        if (filterEnquiriesList.isEmpty && followedUpEnquiriesList.isEmpty) {
+          print("No follow-up enquiries found for the given criteria.");
         }
-
-
-
-      }else{
+      }
+      else {
+        print("dsjfueifieifefiuefu");
         filterEnquiriesList = List<EnquiryModel>.from(enquiriesList);
       }
+
+      print("hbshvbubduyvbdu ${filterEnquiriesList.length}");
       homeListLoaderOff();
       isHomeListLoading=false;
       notifyListeners();
@@ -3942,22 +3968,24 @@ loadingCustomersOn(){
     notifyListeners();
   }
 
-fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String route,) async {
+fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String route,String regionId,) async {
   loadingCustomersOn();
   customersList.clear();
   filterCustomersList.clear();
   searchAllCustomersList.clear();
-  debugPrint("iiiiiiiiiiii "+userId);
-  debugPrint("iiiiiiiiiiii  route "+route);
+
   QuerySnapshot querySnapshot;
   switch(fromWhere){
     case "Referral":
         querySnapshot= await db.collection("CUSTOMERS").where("ADDED_BY_ID",isEqualTo: userId).where("ROUTE_NUMBER",isEqualTo: route)
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate).where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate).
-        orderBy('ADDED_BY_DATE',descending: true).get();
+            .where("SALE_DATE",isGreaterThanOrEqualTo:startDate).where("SALE_DATE",isLessThanOrEqualTo:endDate).
+        orderBy('SALE_DATE',descending: true).get();
         break;
     default:
-      querySnapshot= await db.collection("CUSTOMERS").where("CUSTOMER_STATUS",isEqualTo: "INACTIVE").where("ROUTE_NUMBER",isEqualTo: route).get();
+      querySnapshot= await db.collection("CUSTOMERS").where("CUSTOMER_STATUS",isEqualTo: "INACTIVE").
+      where("REGION_ID",isEqualTo: regionId).
+      where("ROUTE_NUMBER",isEqualTo: route)
+          .get();
       break;
   }
 
@@ -4258,7 +4286,7 @@ if(query.isEmpty) {
         fetchEnquiries(userId, customerType, regionId, route, customerCalenderFromDate, customerCalenderToDate);
       }
       else {
-        fetchCustomers(customerCalenderFromDate, customerCalenderToDate, customerType, userId, route);
+        fetchCustomers(customerCalenderFromDate, customerCalenderToDate, customerType, userId, route,regionId);
       }
 
       notifyListeners();
@@ -4286,7 +4314,9 @@ if(query.isEmpty) {
   }
 
   clearCalenderVariables(){
-    smHomeFromDateTime=DateTime.now();
+    DateTime selectedDate=DateTime.now();
+    DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+    smHomeFromDateTime=endDate;
     customerToDateCt.text=outputDateFormat.format(DateTime.now());
     customerFromDateCt.text=outputDateFormat.format(DateTime.now());
     notifyListeners();

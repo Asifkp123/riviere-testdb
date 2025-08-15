@@ -60,16 +60,16 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                           iconColor: blue3F9D,
                                           onDateSelected: (DateTime selectedDate) async {
                                             final prefs = await SharedPreferences.getInstance();
-                                            String? section = prefs.getString('section');
-                                            String? route =  prefs.getString('route');
-                                            String? regionId =  prefs.getString('regionId');
+                                            String section = prefs.getString('section')??"";
+                                            String route =  prefs.getString('route')??"";
+                                            String regionId =  prefs.getString('regionId')??"";
                                             DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                             salesManPro.buildingSearchClear();
                                             switch(homeProvider.selectedStatusCategory){
                                               case "Pending":
 
-                                                await salesManPro.fetchSaleBuildings('pending',firstDate, endDate,route!,regionId!,section!);
+                                                await salesManPro.fetchSaleBuildings('pending',firstDate, endDate,route,regionId,section);
                                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                                   if (homeProvider.selectedMode != "Expand"){
                                                     salesManPro.collapseAllBuildings();
@@ -82,13 +82,13 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                                 }
                                                 break;
                                               case "Completed":
-                                                await salesManPro.fetchSaleBuildings('completed',firstDate, endDate,route!,regionId!,section!);
+                                                await salesManPro.fetchSaleBuildings('completed',firstDate, endDate,route,regionId,section);
                                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                                   salesManPro.collapseAllBuildings();
                                                 }
                                                 break;
                                               default:
-                                                await salesManPro.fetchSaleBuildings('cancelled',firstDate, endDate,route!,regionId!,section!);
+                                                await salesManPro.fetchSaleBuildings('cancelled',firstDate, endDate,route,regionId,section);
                                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                                   salesManPro.collapseAllBuildings();
                                                 }
