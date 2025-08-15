@@ -2277,12 +2277,12 @@ print("pro.selectedComplaintType");
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
-          "Service Day": "customerDeliveryDay",
+          "Service Day": "deliveryDay",
           "Date": "date",
           "Time": "time",
           "Customer Message": "customerMessage",
           "Follow up By": "attentingBy",
-          "Status": "customerStatus",
+          "Status": "calledStatus",
         }
       },
       "NEW CUSTOMER": {
@@ -2466,7 +2466,7 @@ print("pro.selectedComplaintType");
           "Shifted Floor": "shiftedFloor",
           "Shifted Room": "shiftedRoomNo",
           "Assigned To": "assignedTo",
-          "Customer Status": "customerStatus"
+          "Customer Status": "calledStatus"
         }
       },
       "PHONEORDER": {
@@ -2512,11 +2512,11 @@ print("pro.selectedComplaintType");
           "Quantity": "quantity",
           "Payment Type": "paymentType",
           "Urgent Order": "urgentOrder",
-          "Date Of Order": "date",
-          "Time Of Order": "time",
+          "Date of Order": "date",
+          "Time of Order": "time",
           "Customer Message": "customerMessage",
           "Assigned To": "assignedTo",
-          "Date Of Delivery": "phoneOrderDeliveryDate",
+          "Date of Delivery": "phoneOrderDeliveryDate",
         }
       },
       "PRODUCT RETURN": {
@@ -2729,7 +2729,7 @@ print("pro.selectedComplaintType");
   dynamic _getValueByFieldName(ActivityModel model, String fieldName, BuildContext context) {
     CustomerCareWebMainProvider pro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     switch (fieldName) {
-      case 'product':
+      case 'products':
         if (model.callType == 'PHONEORDER' ) {
           List<String> productNames = [];
 
@@ -2940,13 +2940,16 @@ print("pro.selectedComplaintType");
     case 'newCustomerName': return model.newCustomerName;
       case 'shiftedRegion': return model.shiftedRegion;
       case 'shiftedRoute': return model.shiftedRoute;
-      case 'shiftedbuilding': return model.shiftedBuildingName;
-      case 'shiftedfloor': return model.shiftedFloor;
-      case 'shiftedfloor': return model.shiftedRoomNo;
+      case 'shiftedBuildingName': return model.shiftedBuildingName;
+      case 'shiftedFloor': return model.shiftedFloor;
+      case 'shiftedRoomNo': return model.shiftedRoomNo;
       case 'attentingBy': return model.attentingBy;
       case 'calledBy': return model.calledBy;
       case 'calledStatus': return model.calledStatus;
     case 'location': return model.location;
+    case 'urgentOrder': return model.urgentOrder;
+    case 'paymentType': return model.paymentType;
+      case 'phoneOrderDeliveryDate': return model.deliveryDate;
       default: return "";
     }
   }
