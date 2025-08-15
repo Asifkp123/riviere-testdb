@@ -4532,6 +4532,9 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
            }
          }
 
+         if(){
+
+         }
          int remainingStock = actualTransferQuantity - totalSoldQuantity;
 
          await db
