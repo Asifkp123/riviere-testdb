@@ -409,7 +409,7 @@ notifyListeners();
    int cancelledBuildingCustomersCount = 0;
 
 
-   int _currentRequestId = 0;
+
 
    Future<void> fetchSaleBuildings(
        String type, // "cancelled", "completed", "pending"
@@ -420,8 +420,8 @@ notifyListeners();
        String section,
        ) async {
      // Increment request ID each time a new request starts
-     final int requestId = ++_currentRequestId;
-
+     // final int requestId = ++_currentRequestId;
+     isBuildingLoad=true;
      clearHomeCts();
 
      if (type == "cancelled") {
@@ -433,7 +433,7 @@ notifyListeners();
      }
 
      // If another request started after this one, ignore the result
-     if (requestId != _currentRequestId) return;
+     // if (requestId != _currentRequestId) return;
 
      filterSalesBuildingsData = salesBuildingsData;
 
@@ -450,7 +450,7 @@ notifyListeners();
      } else if (type == "pending") {
        pendingBuildingCustomersCount = count;
      }
-
+     isBuildingLoad=false;
      notifyListeners();
    }
 
