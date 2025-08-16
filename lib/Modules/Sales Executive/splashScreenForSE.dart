@@ -77,7 +77,7 @@ class _SplashScreenForSEState extends State<SplashScreenForSE> {
 //   }
 //
 //   void _startSplashTimer() {
-//     _splashTimer = Timer(Duration(seconds: 2), () {
+//     _splashTimer = Timer(Duration(seconds: 4), () {
 //       _handleNavigation();
 //     });
 //   }

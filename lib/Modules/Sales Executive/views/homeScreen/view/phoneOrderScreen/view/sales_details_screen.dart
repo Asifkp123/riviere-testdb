@@ -1978,32 +1978,35 @@ class SalesDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget buildPaymentCheckbox(BuildContext context,String paymentType) {
-    return Consumer<SalesManProvider>(
-      builder: (context32,provider,child) {
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Transform.scale(
-              scale: 1.2,
-              child: Checkbox(
-                value: provider.selectedPaymentTypes.contains(paymentType),
-                activeColor: Colors.blue,
-                onChanged: (bool? value) {
-                  provider.togglePaymentSelection(paymentType);
-                  if(!value!){
-                    provider.checkGrandTotalAmount(context,paymentType,customerData);
-                  }
+    Widget buildPaymentCheckbox(BuildContext context,String paymentType) {
+      return Consumer<SalesManProvider>(
+        builder: (context32,provider,child) {
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Transform.scale(
+                scale: 1.2,
+                child: Checkbox(
+                  value: provider.selectedPaymentTypes.contains(paymentType),
+                  activeColor: Colors.blue,
+                  onChanged: (bool? value) {
+                    provider.togglePaymentSelection(paymentType);
+                    // if(!value!){
+                    //   provider.checkGrandTotalAmount(context,paymentType,customerData);
+                    // }
+                    if(!value! && provider.selectedPaymentTypes.length > 1) {
+                      provider.checkGrandTotalAmount(context, paymentType, customerData);
+                    }
 
-                },
+                  },
+                ),
               ),
-            ),
-            Text(paymentType, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-          ],
-        );
-      }
-    );
-  }
+              Text(paymentType, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+            ],
+          );
+        }
+      );
+    }
   void showConfirmationDialog(BuildContext context) {
     showDialog(
       context: context,

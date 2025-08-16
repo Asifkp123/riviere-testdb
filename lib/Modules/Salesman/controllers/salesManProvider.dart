@@ -2277,28 +2277,53 @@ notifyAgreementPdf(bool value){
    List<String> selectedPaymentTypes = [];
    Map<String, TextEditingController> paymentControllers = {};
 
+   // void togglePaymentSelection(String value) {
+   //   if (selectedPaymentTypes.contains(value)) {
+   //     selectedPaymentTypes.remove(value);
+   //     paymentControllers.remove(value);
+   //   } else {
+   //     paymentControllers[value] = TextEditingController();
+   //     selectedPaymentTypes.add(value);
+   //   }
+   //   if(selectedPaymentTypes.length>1){
+   //     checkGrandAmountEqual=true;
+   //
+   //   }else{
+   //
+   //     checkGrandAmountEqual=false;
+   //     if(selectedPaymentTypes.isEmpty){
+   //       selectedPaymentTypes.clear();
+   //     }
+   //   }
+   //
+   //   notifyListeners();
+   // }
    void togglePaymentSelection(String value) {
      if (selectedPaymentTypes.contains(value)) {
        selectedPaymentTypes.remove(value);
-       paymentControllers.remove(value);
+
+
+       if (paymentControllers.containsKey(value)) {
+         paymentControllers[value]?.clear();
+         paymentControllers[value]?.dispose();
+         paymentControllers.remove(value);
+       }
      } else {
        paymentControllers[value] = TextEditingController();
        selectedPaymentTypes.add(value);
      }
-     if(selectedPaymentTypes.length>1){
-       checkGrandAmountEqual=true;
 
-     }else{
-
-       checkGrandAmountEqual=false;
-       if(selectedPaymentTypes.isEmpty){
+     if(selectedPaymentTypes.length > 1) {
+       checkGrandAmountEqual = true;
+     } else {
+       checkGrandAmountEqual = false;
+       if(selectedPaymentTypes.isEmpty) {
          selectedPaymentTypes.clear();
        }
      }
 
      notifyListeners();
    }
-
 
 
    Future<void> addDailySales(CustomerDetailsModel customerData, String key,String fromWhere,String phoneOrderId) async {

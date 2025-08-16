@@ -66,11 +66,13 @@ class UnloadedClass {
 
 class StockTransferClass {
   String? transferToRouteNumber;
+  String? transferToRouteId;
   String? transferToExecutiveId;
   String? dailyClosingStatus;
   String? dailyClosingUpdatedByType;
   String? executiveName;
   String? routeNumber;
+  String? routeId;
   String? regionName;
   String? regionId;
   String? transferType;
@@ -93,11 +95,13 @@ class StockTransferClass {
 
   StockTransferClass({
     this.transferToRouteNumber,
+    this.transferToRouteId,
     this.transferToExecutiveId,
     this.dailyClosingStatus,
     this.dailyClosingUpdatedByType,
     this.executiveName,
     this.routeNumber,
+    this.routeId,
     this.regionName,
     this.regionId,
     this.transferType,
