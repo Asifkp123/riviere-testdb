@@ -785,7 +785,7 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                       print("cliked.................");
                       if (item.addedByType == "Driver") {
                         await driverProv.approveTransfer(item);
-                        await driverProv.updateDriverDirectStock(item.routeId??'',item.addedBy??'',item.transferToRouteId??'');
+                        await driverProv.updateDriverDirectStock(item.transferToRouteId??'',item.routeId??'',item.addedBy??'');
                       } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
                         await driverProv.approveTransfer(item);
                         await storeManagerProv.updateDriverApproval(item.transferId ?? '',context);

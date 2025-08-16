@@ -59,16 +59,9 @@ class Transfer extends StatelessWidget {
           List<LoadedClass> accessoriesLoadingList = value.loadingList
               .where((item) => item.productCategory == "Accessories" || item.productCategory == "Others")
               .toList();
-
-          List<UnloadedClass> petBottlesUnloadedList = value.unloadedList
-              .where((item) => item.productCategory == "Pet Bottles")
-              .toList();
-
-          List<UnloadedClass> accessoriesUnloadedList = value.unloadedList
-              .where((item) => item.productCategory == "Accessories" || item.productCategory == "Others")
-              .toList();
-
-
+          // for(var item in value.loadingList) {
+          //   print("Product: ${item.productName} | Category: '${item.productCategory}'");
+          // }
 
           return Scaffold(
             appBar: Appbar_Widget(
