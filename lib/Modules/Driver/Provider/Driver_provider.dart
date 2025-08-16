@@ -4645,8 +4645,8 @@ class DriverProvider with ChangeNotifier {
   DriverStock? driverCurrentStatus;
   bool istockLoading = false;
   fetchDriverStatus(String routeId) async {
-    istockLoading = true;
     driverCurrentStatus=null;
+    istockLoading = true;
     driverCurrentStatus=await getDriverStockHome(routeId);
     istockLoading = false;
     notifyListeners();
@@ -6587,7 +6587,9 @@ class DriverProvider with ChangeNotifier {
 
   Future<void> getDamageDataHome() async {
     try {
+
       _totalDamagedCountHome = 0;
+      _finalDamagedCount = 0;
       int totalFilledDamage = 0;
       int totalEmptyDamage = 0;
 
@@ -6635,6 +6637,7 @@ class DriverProvider with ChangeNotifier {
 
   Future<void> getStockTransferDamageSum() async {
     try {
+      _finalDamagedCount = 0;
       _stockTransferDamageSum = 0;
 
       DateTime day = DateTime.now();
