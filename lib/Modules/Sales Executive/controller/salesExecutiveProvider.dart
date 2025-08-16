@@ -5,6 +5,8 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_database/firebase_database.dart' as realtime;
+
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -38,9 +40,10 @@ import '../views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.
 class SalesExecutiveProvider with ChangeNotifier {
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
-
+  final realtime.DatabaseReference mRoot = realtime.FirebaseDatabase.instance.ref();
   SalesExecutiveProvider(){
     // fetchBuildings();
+couponPlusCoolerInDb();
     getAllProducts();
     fetchSuppliers();
     _initPrefs();
@@ -2385,6 +2388,7 @@ if(fromWhere == "NEW"){
     SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
     // Add manual coupons
     for (var coupon in salesManProvider.getSelectedCouponItems()) {
+      print("jnfvnudbvuybdvb ${coupon.couponName}");
       couponMap[coupon.couponName] = {
         'COUPON_ID': coupon.couponId,
         'NAME': coupon.couponName,
@@ -2395,6 +2399,7 @@ if(fromWhere == "NEW"){
         'SYMBOL': coupon.symbol,
         'NUMBER_OF_BOTTLES': coupon.numberOfBottles,
         'OFFER': coupon.couponOfferPrice,
+        'QUANTITY': 1,
       };
     }
 
@@ -2558,7 +2563,6 @@ if(fromWhere == "NEW"){
   // }
 
   Future<void> updateFiveGallonStock({
-    required String regionId,
     required String loginUserId,
     required String billId,
   })
@@ -2748,123 +2752,120 @@ if(fromWhere == "NEW"){
         "FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedStock,
       }, SetOptions(merge: true));
 
-      if(productStockMap.isNotEmpty){
+      Map<String, String> allBillProducts = {};
+      int totalSoldQuantity = 0;
+      int couponPlusCoolerQuantity = 0;
+      var querySnapshot =  db
+          .collection('BILLS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where(billField, isEqualTo: billValue)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
 
-        for (String productId in productStockMap.keys) {
-          int loadedStock = productStockMap[productId] ?? 0;
-          int unloadedStock = unloadedProductStockMap[productId] ?? 0;
-          int actualTransferredStock = loadedStock - unloadedStock;
-
-          print("Product $productId - LOADED: $loadedStock, UNLOADED: $unloadedStock, ACTUAL: $actualTransferredStock");
-
-          int totalSoldQuantity = 0;
-
-          var querySnapshot =  db
-              .collection('BILLS')
-              .where('REGION_ID', isEqualTo: regionId)
-              .where(billField, isEqualTo: billValue)
-              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
-
-          if (isSalesman) {
-            querySnapshot = querySnapshot.where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER']);
-          }
-
-          final billDocs = await querySnapshot.get();
-
-          for (var doc in billDocs.docs) {
-            final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
-
-            if (productsMap != null) {
-              for (var entry in productsMap.entries) {
-                final productData = entry.value as Map<String, dynamic>;
-                if (productData['PRODUCT_ID'] == productId) {
-                  final quantity = productData['QUANTITY'];
-                  if (quantity is int) totalSoldQuantity += quantity;
-                }
-              }
-            }
-          }
-
-          print('Total sold quantity for $productId: $totalSoldQuantity');
-
-          int updatedProductStock = actualTransferredStock - totalSoldQuantity;
-
-          await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(productId).set({
-            "STOCK": updatedProductStock,
-          }, SetOptions(merge: true));
-
-          for (var doc in billDocs.docs) {
-            final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
-
-            if (productsMap != null) {
-              for (var entry in productsMap.entries) {
-                final productData = entry.value as Map<String, dynamic>;
-                String billProductId = productData['PRODUCT_ID'];
-
-                if (!productStockMap.containsKey(billProductId)) {
-                  // This product is in bill but not in stock transfer
-                  final quantity = productData['QUANTITY'];
-                  if (quantity is int) {
-                    await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(billProductId).set({
-                      "STOCK": -quantity,
-                    }, SetOptions(merge: true));
-
-                    print("Product $billProductId not in stock transfer, decremented by $quantity");
-                  }
-                }
-              }
-            }
-          }
-        }
+      if (isSalesman) {
+        querySnapshot = querySnapshot.where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER']);
       }
 
-      else{
-        print("else....");
-        var querySnapshot =  db
-            .collection('BILLS')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where(billField, isEqualTo: billValue)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
-        if (isSalesman) {
-          querySnapshot = querySnapshot.where('ADDED_BY_DESIGNATION', whereIn:['SALESMAN', 'DRIVER']);
+      final billDocs = await querySnapshot.get();
+
+      for (var doc in billDocs.docs) {
+        final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
+        final couponsMap = doc.data()['COUPON_DATA'] as Map<String, dynamic>?;
+        if (productsMap != null) {
+          for (var entry in productsMap.entries) {
+            final productData = entry.value as Map<String, dynamic>;
+            String productId = productData['PRODUCT_ID'] ?? '';
+            if (productId.isNotEmpty ) {
+              allBillProducts[productId] = "NEW";
+            }
+
+          }
+        }
+        if (couponsMap != null) {
+          for (var entry in couponsMap.entries) {
+            final couponData = entry.value as Map<String, dynamic>;
+            String couponId = couponData['COUPON_ID'] ?? '';
+            if (couponId==couponPlusCooler) {
+              print("bjcubcuuceb entered tooooooo ");
+              allBillProducts["1747819277742"] = "NIL";
+            }
+
+          }
         }
 
-        final billDocs = await querySnapshot.get();
-        Map<String, int> productStockMapForBills = {};
+      }
+      for (String productId in allBillProducts.keys) {
+        int totalLoadedQuantity = productStockMap[productId] ?? 0;
+        int totalUnloadedQuantity = unloadedProductStockMap[productId] ?? 0;
+        int actualTransferQuantity = totalLoadedQuantity - totalUnloadedQuantity;
+
+        int totalSoldQuantity = 0;
+        int couponPlusCoolerQuantity = 0;
 
         for (var doc in billDocs.docs) {
-          final otherProducts = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
-          for (var productData in otherProducts!.entries) {
-            if (productData.value is Map<String, dynamic>) {
-              final productMap = productData.value as Map<String, dynamic>;
-              String productId = productMap['PRODUCT_ID'];
-              int quantity = productMap['QUANTITY'] ?? 0;
+          final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
+          final couponsMap = doc.data()['COUPON_DATA'] as Map<String, dynamic>?;
 
-              productStockMapForBills[productId] = (productStockMapForBills[productId] ?? 0) + quantity;
-              // loadedStockForBills = productStockMapForBills[productId]?? 0;
+          if (productsMap != null) {
+            for (var entry in productsMap.entries) {
+              final productData = entry.value as Map<String, dynamic>;
+              final currentProductId = productData['PRODUCT_ID'];
+              final quantity = productData['QUANTITY'];
+              final safeQuantity = (quantity is int) ? quantity : (quantity as num?)?.toInt() ?? 0;
+
+              if (currentProductId == productId) {
+                totalSoldQuantity += safeQuantity;
+              }
             }
           }
 
-        }
-        for(var productId in productStockMapForBills.keys){
+          if (couponsMap != null) {
+            for (var entry in couponsMap.entries) {
+              final couponData = entry.value as Map<String, dynamic>;
+              final currentCouponId = couponData['COUPON_ID'];
+              final quantity = couponData['QUANTITY'];
+              final safeQuantity = (quantity is int) ? quantity : (quantity as num?)?.toInt() ?? 0;
 
-          await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(productId).set({
-            "STOCK": -productStockMapForBills[productId]!,
-          }, SetOptions(merge: true));
+              if (currentCouponId == couponPlusCooler) {
+
+                couponPlusCoolerQuantity += safeQuantity;
+              }
+            }
+          }
         }
 
+        if (productId == "1747819277742") {
+          totalSoldQuantity += couponPlusCoolerQuantity;
+        }
+        int remainingStock = actualTransferQuantity - totalSoldQuantity;
+
+        await db
+            .collection("STOCKS")
+            .doc(docId)
+            .collection("PRODUCTS")
+            .doc(productId)
+            .set({"STOCK": remainingStock}, SetOptions(merge: true));
       }
+
+
 /// new function for update stock to another collection :- yasar
-      lastBillStockUpdate(loginUserId,billId);
+      await lastBillStockUpdate(loginUserId,billId);
     } catch (e) {
       print("Error while updating five gallon stock: $e");
     }
   }
 
   /// Last bill stock update into another collection
-
+  String couponPlusCooler="";
+  couponPlusCoolerInDb(){
+    mRoot.child('0').child('COUPON_PLUS_COOLER').onValue.listen((event) {
+      if(event.snapshot.exists){
+        print('${event.snapshot.value} DWHJBEDHBDa');
+        couponPlusCooler=event.snapshot.value.toString();
+        notifyListeners();
+      }
+    });
+  }
   Future<void> lastBillStockUpdate(String loginUserId, String billId) async {
     final prefs = await SharedPreferences.getInstance();
     final staffRouteId = prefs.getStringList('routeId');

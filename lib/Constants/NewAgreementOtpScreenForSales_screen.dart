@@ -334,7 +334,6 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           );
 
                           await provider.updateFiveGallonStock(
-                            regionId: regionId,
                             loginUserId: userId,billId:"${customerDetailsModel.route}_$billId");
 
                         } else {

@@ -309,6 +309,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
         userDesignation: staffDesignation, routeId: staffRouteId.first,), context);
           salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
           await salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
+           salesExecutiveProvider.couponPlusCoolerInDb();
           salesmanHomeProvider.toggleModeBuildingList();
          await salesManProvider.fetchPetBottlesAndTissue();
           salesManProvider.fetchCoupons(staffRegionId);
