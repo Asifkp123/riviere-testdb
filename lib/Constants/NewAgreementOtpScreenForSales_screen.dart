@@ -335,8 +335,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
 
                           await provider.updateFiveGallonStock(
                             regionId: regionId,
-                            loginUserId: userId,);
-
+                            loginUserId: userId,billId:"${customerDetailsModel.route}_$billId");
 
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(

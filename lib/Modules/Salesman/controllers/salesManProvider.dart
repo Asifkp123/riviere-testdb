@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:math';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -2486,7 +2487,7 @@ notifyAgreementPdf(bool value){
         String routeIdString = userData["routeId"]?? "";
         print("route id   : $routeIdString");
        // await processStockOperations("${customerData.route}_$key", routeIdString, userData["regionId"] ?? "", customerData.route);
-       await decrementInStocks(routeIdString, userData["regionId"] ?? "", customerData.route);
+       await decrementInStocks(routeIdString, userData["regionId"] ?? "", customerData.route,"${customerData.route}_$key");
        fetchSaleBuildings("pending",firstDate,endDate,userData["route"] ?? "",userData["regionId"] ?? "",userData["section"] ?? "",);
        // fetchCancelledForBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
        // fetchRequiredBottlesForCompleteBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "");
@@ -4334,8 +4335,10 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
    //   }
    // }
 
-   Future<void> decrementInStocks(String routeId, String regionId, String routeNumber) async {
-     print("Route ID: $routeId");
+   Future<void> decrementInStocks(String routeId, String regionId, String routeNumber,String billId) async {
+     if (kDebugMode) {
+       print("Route ID: $routeId");
+     }
      final now = DateTime.now();
      final startOfToday = DateTime(now.year, now.month, now.day);
      final startOfTomorrow = startOfToday.add(const Duration(days: 1));
@@ -4353,7 +4356,6 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        String emptyFiveGallonId = stockData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? "";
 
        if (filledFiveGallonId.isEmpty || emptyFiveGallonId.isEmpty) {
-         print("Error: Product IDs not found in stock document");
          print("Filled ID: $filledFiveGallonId, Empty ID: $emptyFiveGallonId");
          return;
        }
@@ -4561,7 +4563,8 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
          int remainingStock=0;
          if (allBillProducts.values.any((type) => type == "RETURN" || type == "CANCEL")) {
            remainingStock = actualTransferQuantity + totalSoldQuantity;
-         } else {
+         }
+         else {
            remainingStock = actualTransferQuantity - totalSoldQuantity;
          }
 
@@ -4572,11 +4575,50 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
              .doc(productId)
              .set({"STOCK": remainingStock}, SetOptions(merge: true));
        }
-
+       /// new function for update stock to another collection :- yasar
+       lastBillStockUpdateForDsr(routeId,billId);
      } catch (e) {
        print("Error while decrementing stock: $e");
      }
    }
+
+   Future<void> lastBillStockUpdateForDsr(String routeId, String billId) async {
+
+     final addedDate = DateTime.now();
+
+     // Fetch stock
+     final stockSnapshot = await db
+         .collection("STOCKS")
+         .doc(routeId)
+         .collection("PRODUCTS")
+         .get();
+
+     if (stockSnapshot.docs.isEmpty) {
+       print("Stock document not found for routeId: $routeId");
+       return;
+     }
+
+     // Save product stock to LAST_BILL_STOCK
+     for (var element in stockSnapshot.docs) {
+       final map = element.data();
+       await db
+           .collection("LAST_BILL_STOCK")
+           .doc(billId)
+           .collection("PRODUCTS_STOCK")
+           .doc(element.id)
+           .set(map);
+     }
+
+     // Save bill metadata
+     await db.collection("LAST_BILL_STOCK").doc(billId).set({
+       "ADDED_DATE": addedDate,
+       "ADDED_DATE_MILLI": addedDate.millisecondsSinceEpoch, // ✅ fixed
+       "BILL_ID": billId,
+       "ADDED_BY": routeId,
+       "FROM_WHERE": "DSR",
+     });
+   }
+
    Future<void> incrementInStocks(String billId, String routeId, String regionId, String routeNumber) async {
      print("Increment Stock - Bill ID: $billId");
      final now = DateTime.now();
@@ -4734,7 +4776,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
    Future<void> processStockOperations(String billId, String routeId, String regionId, String routeNumber) async {
      try {
 
-       await decrementInStocks(routeId, regionId, routeNumber);
+       await decrementInStocks(routeId, regionId, routeNumber,billId);
        print("Decrement operation completed successfully");
 
        await Future.delayed(Duration(milliseconds: 500));
