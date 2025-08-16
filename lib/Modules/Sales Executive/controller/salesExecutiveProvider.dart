@@ -5941,6 +5941,8 @@ loadSalesReport(bool value){
           "TRANSFER_TYPE": "LOADED",
           "TRANSFER_ID": transferId,
           "ID": LdocumentId,
+          "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
           "FILLED_FIVE_GALLON_BOTTLE":
           int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
           "EMPTY_FIVE_GALLON_BOTTLE":
