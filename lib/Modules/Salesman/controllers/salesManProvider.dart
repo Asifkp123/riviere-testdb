@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:math';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -63,7 +64,7 @@ class SalesManProvider extends ChangeNotifier{
      };
    }
 
-
+   final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
    final FirebaseFirestore db = FirebaseFirestore.instance;
 
   BuildingsData? salesBuildingsData;
@@ -2849,6 +2850,7 @@ notifyAgreementPdf(bool value){
        'SYMBOL': item.symbol,
        'NUMBER_OF_BOTTLES': item.numberOfBottles,
        'OFFER': item.couponOfferPrice,
+       'QUANTITY': 1,
      };
    }
 
@@ -4335,9 +4337,11 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
    //   }
    // }
 
+
    Future<void> decrementInStocks(String routeId, String regionId, String routeNumber,String billId) async {
      if (kDebugMode) {
        print("Route ID: $routeId");
+       print("regionId: $regionId");
      }
      final now = DateTime.now();
      final startOfToday = DateTime(now.year, now.month, now.day);
@@ -4474,7 +4478,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        }
 
        print("Processing dsrReturnCount $dsrReturnCount");
-       int returnBottles=int.tryParse(returnDsrCt.text) ?? 0;
+
 
        try {
          print("Processing returned bottles...");
@@ -4525,17 +4529,32 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
 
        for (var doc in billsSnapshot.docs) {
          final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
+         final couponsMap = doc.data()['COUPON_DATA'] as Map<String, dynamic>?;
          if (productsMap != null) {
            for (var entry in productsMap.entries) {
              final productData = entry.value as Map<String, dynamic>;
              String productId = productData['PRODUCT_ID'] ?? '';
-             final productName = productData['AGREEMENT_TYPE'] ?? '';
-             if (productId.isNotEmpty && productName.isNotEmpty) {
-               allBillProducts[productId] = productName;
+             // final productName = productData['PRODUCT_NAME'] ?? '';
+             final agreementType = productData['AGREEMENT_TYPE'] ?? '';
+             if (productId.isNotEmpty && agreementType.isNotEmpty) {
+               allBillProducts[productId] = agreementType;
              }
 
            }
          }
+         if (couponsMap != null) {
+           for (var entry in couponsMap.entries) {
+             final couponData = entry.value as Map<String, dynamic>;
+             String couponId = couponData['COUPON_ID'] ?? '';
+
+             if (couponId==salesExecutiveProvider.couponPlusCooler) {
+               print("bjcubcuuceb entered tooooooo ");
+               allBillProducts["1747819277742"] = "NIL";
+             }
+
+           }
+         }
+
        }
 
        for (String productId in allBillProducts.keys) {
@@ -4544,21 +4563,42 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
          int actualTransferQuantity = totalLoadedQuantity - totalUnloadedQuantity;
 
          int totalSoldQuantity = 0;
+         int couponPlusCoolerQuantity = 0;
 
          for (var doc in billsSnapshot.docs) {
            final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
+           final couponsMap = doc.data()['COUPON_DATA'] as Map<String, dynamic>?;
 
            if (productsMap != null) {
              for (var entry in productsMap.entries) {
                final productData = entry.value as Map<String, dynamic>;
-               if (productData['PRODUCT_ID'] == productId) {
-                 final quantity = productData['QUANTITY'];
-                 if (quantity != null) {
-                   totalSoldQuantity += (quantity is int) ? quantity : (quantity as num).toInt();
-                 }
+               final currentProductId = productData['PRODUCT_ID'];
+               final quantity = productData['QUANTITY'];
+               final safeQuantity = (quantity is int) ? quantity : (quantity as num?)?.toInt() ?? 0;
+
+               if (currentProductId == productId) {
+                 totalSoldQuantity += safeQuantity;
                }
              }
            }
+
+           if (couponsMap != null) {
+             for (var entry in couponsMap.entries) {
+               final couponData = entry.value as Map<String, dynamic>;
+               final currentCouponId = couponData['COUPON_ID'];
+               final quantity = couponData['QUANTITY'];
+               final safeQuantity = (quantity is int) ? quantity : (quantity as num?)?.toInt() ?? 0;
+
+               if (currentCouponId == salesExecutiveProvider.couponPlusCooler) {
+
+                 couponPlusCoolerQuantity += safeQuantity;
+               }
+             }
+           }
+         }
+
+         if (productId == "1747819277742") {
+           totalSoldQuantity += couponPlusCoolerQuantity;
          }
          int remainingStock=0;
          if (allBillProducts.values.any((type) => type == "RETURN" || type == "CANCEL")) {
@@ -4922,7 +4962,7 @@ fetchCoupons(String regionId) async {
       for(var element in query.docs){
         Map<dynamic,dynamic>map=element.data();
         couponsDataList.add(CouponDetailsModel(
-            element.id,
+          map["COUPON_ID"]??"",
             map["COUPON_IMAGE"]??"",
             map["NAME"]??"",
             map["SYMBOL"]??"",

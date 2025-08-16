@@ -580,6 +580,7 @@ userAuthorizedForSE(phoneNumber, context);
                      salesExecutiveProvider.setHomeToDate(day);
                      salesExecutiveProvider.fetchSalesExecutives();
                      salesExecutiveProvider.fetchStockTransfer();
+                     salesExecutiveProvider.couponPlusCoolerInDb();();
                     salesManProvider.fetchCoupons(staffRegionId,);
                      salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
                     await salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
