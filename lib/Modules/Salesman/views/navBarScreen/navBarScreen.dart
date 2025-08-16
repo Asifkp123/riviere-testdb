@@ -384,7 +384,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
               ],
             ),
             child: Consumer5<
-                    SalesmenHomescreenProvider,
+                SalesmenHomescreenProvider,
                     SalesExecutiveProvider,
                     SalesManProvider,
                     SaleReportScreenProvider,

@@ -501,41 +501,54 @@ class SalesReportForSalesMan extends StatelessWidget {
                                         : const SizedBox.shrink(),
                                     // Agreement Type Section
 
-                                    item.agreementType=="NEW"||item.agreementType=="EXTRA"?
-                                   Column(
-                                     children: [
-                                       item.fiveGallonBottle.deposit != 0
-                                           ? Padding(
-                                         padding: const EdgeInsets.only(top: 5),
-                                         child: Row(
-                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                           children: [
-                                             Text_Widget(
-                                               text: 'Five Gallon - Deposit (${item.fiveGallonBottle.deposit})',
-                                               fontSize: font11,
-                                             ),
-                                           ],
-                                         ),
-                                       ) : const SizedBox.shrink(),
+                                    item.agreementType.isNotEmpty
+                                        ? Padding(
+                                      padding: const EdgeInsets.only(top: 8),
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                                            decoration: BoxDecoration(
+                                                color: blueF3FF,
+                                                borderRadius: BorderRadius.circular(26)),
+                                            child: Text_Widget(
+                                              text: '${capitalizeFirstLetter(item.agreementType)} Agreement',
+                                              fontSize: font10,
+                                              color: blue3F9D,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ) : const SizedBox.shrink(),
+                                    item.fiveGallonBottle.deposit != 0
+                                        ? Padding(
+                                      padding: const EdgeInsets.only(top: 5),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text_Widget(
+                                            text: 'Five Gallon - Deposit (${item.fiveGallonBottle.deposit})',
+                                            fontSize: font11,
+                                          ),
+                                        ],
+                                      ),
+                                    ) : const SizedBox.shrink(),
 
-                                       // Five Gallon Facility
-                                       item.fiveGallonBottle.facility != 0
-                                           ? Padding(
-                                         padding: const EdgeInsets.only(top: 5),
-                                         child: Row(
-                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                           children: [
-                                             Text_Widget(
-                                               text: 'Five Gallon - Facility (${item.fiveGallonBottle.facility})',
-                                               fontSize: font11,
-                                             ),
-                                           ],
-                                         ),
-                                       )
-                                           : const SizedBox.shrink(),
-
-                                     ],
-                                   ):const SizedBox.shrink(),
+                                    // Five Gallon Facility
+                                    item.fiveGallonBottle.facility != 0
+                                        ? Padding(
+                                      padding: const EdgeInsets.only(top: 5),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text_Widget(
+                                            text: 'Five Gallon - Facility (${item.fiveGallonBottle.facility})',
+                                            fontSize: font11,
+                                          ),
+                                        ],
+                                      ),
+                                    )
+                                        : const SizedBox.shrink(),
 
                                     item.products.values
                                         .where((e) => e.productCategory == "Accessories")
@@ -543,14 +556,14 @@ class SalesReportForSalesMan extends StatelessWidget {
                                         .isNotEmpty
                                         ? ListView.builder(
                                         itemCount: item.products.values
-                                            .where((e) => e.productCategory == "Accessories"&&e.plans=="Sale")
+                                            .where((e) => e.productCategory == "Accessories")
                                             .length,
                                         padding: const EdgeInsets.only(top: 3),
                                         physics: const NeverScrollableScrollPhysics(),
                                         shrinkWrap: true,
                                         itemBuilder: (BuildContext context5, int index) {
                                           var items = item.products.values
-                                              .where((e) => e.productCategory == "Accessories"&&e.plans=="Sale")
+                                              .where((e) => e.productCategory == "Accessories")
                                               .toSet()
                                               .toList()[index];
                                           return Padding(
@@ -562,17 +575,6 @@ class SalesReportForSalesMan extends StatelessWidget {
                                                   text: '${items.productName}(${items.quantity})',
                                                   fontSize: font11,
                                                 ),
-                                                // item.agreementType=="LOST"?
-                                                // Text_Widget(
-                                                //   text: item.agreementType=="LOST"&&items.plans=="Facility"?
-                                                //   '${items.price * items.quantity} AED':"0 AED",
-                                                //   fontSize: font13,
-                                                // ):
-                                                // Text_Widget(
-                                                //   text: items.plans=="Sale"?
-                                                //   '${items.price * items.quantity} AED':"0 AED",
-                                                //   fontSize: font13,
-                                                // )
                                               ],
                                             ),
                                           );

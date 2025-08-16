@@ -1091,9 +1091,9 @@ if(addedType=="Continue"){
     enquiryMap["CUSTOMER_BACHELOR"] = isBachelor?"YES":"NO";
     enquiryMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
     enquiryMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
+    enquiryMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
     if(isCreditCustomer){
       enquiryMap["CREDIT_CUSTOMER_STATUS"] ="PENDING";
-      enquiryMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
     }
     enquiryMap["SAME_AS_MOBILE"]=isSameAsMobile;
     enquiryMap['SEARCHABLE_FIELD']= [
@@ -1218,9 +1218,9 @@ if(addedType=="Continue"){
       customerMap["BACHELOR"] = isBachelor?"YES":"NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
       customerMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
+      customerMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
       if(isCreditCustomer){
         customerMap["CREDIT_CUSTOMER_STATUS"] ="PENDING";
-        customerMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
       }
       customerMap["SAME_AS_MOBILE"] = isSameAsMobile;
       if(isSameAsMobile){
@@ -1450,9 +1450,9 @@ if(fromWhere == "NEW"){
       customerMap["BACHELOR"] = isBachelor?"YES":"NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
       customerMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
+      customerMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
       if(isCreditCustomer){
         customerMap["CREDIT_CUSTOMER_STATUS"] ="PENDING";
-        customerMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
       }
       customerMap["SAME_AS_MOBILE"] = isSameAsMobile;
       if(isSameAsMobile){
@@ -1619,9 +1619,9 @@ if(fromWhere == "NEW"){
     enquiryMap["CUSTOMER_BACHELOR"] = isBachelor?"YES":"NO";
     enquiryMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
     enquiryMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
+    enquiryMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
     if(isCreditCustomer){
       enquiryMap["CREDIT_CUSTOMER_STATUS"] ="PENDING";
-      enquiryMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
     }
     enquiryMap["SAME_AS_MOBILE"]=isSameAsMobile;
     if(isSameAsMobile){
@@ -1738,9 +1738,9 @@ if(fromWhere == "NEW"){
       customerMap["BACHELOR"] = isBachelor?"YES":"NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
       customerMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
+      customerMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
       if(isCreditCustomer){
         customerMap["CREDIT_CUSTOMER_STATUS"] ="PENDING";
-        customerMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
       }
       customerMap["SAME_AS_MOBILE"] = isSameAsMobile;
       if(isSameAsMobile){
@@ -2357,6 +2357,7 @@ if(fromWhere == "NEW"){
     // Add pet bottle products
     for (var petBottle in petBottleList.where((product) => product.isSelected).toList()) {
       productsMap[petBottle.productName] = {
+        'AGREEMENT_TYPE': "NEW",
         'PRODUCT_ID': petBottle.productId,
         'NAME': petBottle.productName,
         'PRICE': petBottle.price,
@@ -2370,6 +2371,7 @@ if(fromWhere == "NEW"){
     // Add accessories products
     for (var accessories in accessoriesList.where((product) => product.isSelected).toList()) {
       productsMap[accessories.productName] = {
+        'AGREEMENT_TYPE': "NEW",
         'PRODUCT_ID': accessories.productId,
         'NAME': accessories.productName,
         'IMAGE_URL': accessories.productImage,
@@ -2558,7 +2560,9 @@ if(fromWhere == "NEW"){
   Future<void> updateFiveGallonStock({
     required String regionId,
     required String loginUserId,
-  }) async {
+    required String billId,
+  })
+  async {
     final now = DateTime.now();
     final startOfToday = DateTime(now.year, now.month, now.day);
     final startOfTomorrow = startOfToday.add(const Duration(days: 1));
@@ -2852,12 +2856,67 @@ if(fromWhere == "NEW"){
         }
 
       }
-
-
+/// new function for update stock to another collection :- yasar
+      lastBillStockUpdate(loginUserId,billId);
     } catch (e) {
       print("Error while updating five gallon stock: $e");
     }
   }
+
+  /// Last bill stock update into another collection
+
+  Future<void> lastBillStockUpdate(String loginUserId, String billId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final staffRouteId = prefs.getStringList('routeId');
+    final loginJobRole = prefs.getString('job_role');
+    final addedDate = DateTime.now();
+
+    // Decide docId
+    String docId;
+    if (loginJobRole != "Salesman") {
+      docId = loginUserId;
+    } else {
+      if (staffRouteId == null || staffRouteId.isEmpty) {
+        print("No route ID available for this staff.");
+        return;
+      }
+      docId = staffRouteId.first;
+    }
+
+    // Fetch stock
+    final stockSnapshot = await db
+        .collection("STOCKS")
+        .doc(docId)
+        .collection("PRODUCTS")
+        .get();
+
+    if (stockSnapshot.docs.isEmpty) {
+      print("Stock document not found for docId: $docId");
+      return;
+    }
+
+    // Save product stock to LAST_BILL_STOCK
+    for (var element in stockSnapshot.docs) {
+      final map = element.data();
+      await db
+          .collection("LAST_BILL_STOCK")
+          .doc(billId)
+          .collection("PRODUCTS_STOCK")
+          .doc(element.id)
+          .set(map);
+    }
+
+    // Save bill metadata
+    await db.collection("LAST_BILL_STOCK").doc(billId).set({
+      "ADDED_DATE": addedDate,
+      "ADDED_DATE_MILLI": addedDate.millisecondsSinceEpoch, // ✅ fixed
+      "BILL_ID": billId,
+      "ADDED_BY": loginUserId,
+      "FROM_WHERE": "NEW",
+    });
+  }
+
+
   ///update follow up history
   DateTime? followUpDate =DateTime.now();
   void followupPickDate(BuildContext context,var initialDate) async {

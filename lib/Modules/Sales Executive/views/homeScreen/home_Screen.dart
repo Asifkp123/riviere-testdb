@@ -209,9 +209,6 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                           saleExProvider.setHomeFromDate(now);
                           saleExProvider.setHomeToDate(now);
                           if (!saleExProvider.isHomeListLoading) {
-                            print(todayStart);
-                            print(todayEnd);
-                            print("todayEnd");
                             saleExProvider.fetchEnquiries(userId, "FOLLOW_UP", regionId, saleExProvider.homeSelectedRoute, todayStart, todayEnd);
                           }
                         },
