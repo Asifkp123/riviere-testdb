@@ -785,10 +785,9 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                       print("cliked.................");
                       if (item.addedByType == "Driver") {
                         await driverProv.approveTransfer(item);
-                        await driverProv.updateDriverApproval(item.transferId ?? '');
+                        await driverProv.updateDriverDirectStock(item.routeId??'',item.addedBy??'',item.transferToRouteId??'');
                       } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
                         await driverProv.approveTransfer(item);
-                        // await driverProv.updateMarkDamageAfterApproval(item.transferId ?? '');
                         await storeManagerProv.updateDriverApproval(item.transferId ?? '',context);
                       } else if (item.addedByType == "Sales Executive") {
                         await driverProv.approveTransfer(item);
