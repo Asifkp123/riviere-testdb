@@ -142,7 +142,11 @@ class ReportSalesReport_Screen extends StatelessWidget {
                             ),
                             if (!item.isExpandedList)
                               Text_Widget(
-                                text: "${item.totalAmount} AED", fontSize: font12,fontweight: FontWeight.w600,),
+                                text: (item.agreements.contains("CANCELLED") && !item.agreements.contains("LOST"))
+                                    ? "${formatAmount(item.totalBillAmount)} AED"
+                                    : "${item.totalAmount} AED",
+
+                                fontSize: font12,fontweight: FontWeight.w600,),
 
                           ],
                         ),
@@ -321,7 +325,11 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                       ],
                                     ),
                                     Text_Widget(
-                                      text: "${item.totalAmount} AED", fontSize: font14,fontweight: FontWeight.w600,),
+                                      text: (item.agreements.contains("CANCELLED") && !item.agreements.contains("LOST"))
+                                          ? "${formatAmount(item.totalBillAmount)} AED"
+                                          : "${item.totalAmount} AED",
+
+                                      fontSize: font14,fontweight: FontWeight.w600,),
                                   ],
                                 ),
                               ),
@@ -540,3 +548,7 @@ class ReportSalesReport_Screen extends StatelessWidget {
 }
 
 
+String formatAmount(num amount) {
+  if (amount == 0) return "0";
+  return amount.isNegative ? "$amount" : "-$amount";
+}

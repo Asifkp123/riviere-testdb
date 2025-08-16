@@ -1191,7 +1191,7 @@ if(addedType=="Continue"){
         enquiryMap["DESIGNATION"]=enquiryCustomerDesignationCt.text;
         enquiryMap["STAFF_PHONE"]=enquiryCustomerStaffPhoneCt.text;
       case "Watchman":
-        enquiryMap["NUMBER_OF_FOC_BOTTLES"]=int.parse(enquiryCustomerFOCBottleCt.text);
+        enquiryMap["NUMBER_OF_FOC_BOTTLES"]=int.tryParse(enquiryCustomerFOCBottleCt.text)??0;
         break;
       default:
         break;

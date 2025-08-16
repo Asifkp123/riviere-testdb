@@ -124,6 +124,7 @@ import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
 import 'Modules/Store Operator/Provider/DbProviderForStoreOperator.dart';
 import 'Modules/Store Operator/Provider/StoreOperator_provider.dart';
+import 'Modules/Store Operator/views/loginScreen/loginScreenForStoreOperator.dart';
 import 'Modules/Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'Modules/Store Operator/views/splashScreen/splashScreenForStoreOperator.dart';
 import 'Modules/store manager (Web)/Controllers/StoreManagerNotificationController.dart';
@@ -543,9 +544,10 @@ class MyApp extends StatelessWidget {
 
             // home:SplashScreenForStoreOperator(),
             // home: SplashScreenForStoreManager(),
-            home: SplashScreenForDriver(),
+            // home: SplashScreenForDriver(),
             // home: const SplashScreenForSE(),
-            // home: SplashScreenForSalesMan(),
+            home: SplashScreenForSalesMan(),
+            // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
             // home: SplashScreenForSalesMan(),
             // home: SplashScreenForSalesManager(),

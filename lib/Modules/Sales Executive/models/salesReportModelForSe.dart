@@ -16,9 +16,11 @@ class SalesReportModelForSe {
   String roomNumber;
   int bottleCount;
   List<dynamic> paymentType;
+  List<dynamic> agreements;
   DateTime saleDate;
   bool isExpandedList;
   double totalAmount;
+  double totalBillAmount;
   double couponAmount;
   List<String> coupons;
   int waterQuantity;
@@ -38,8 +40,10 @@ class SalesReportModelForSe {
     required this.roomNumber,
     required this.bottleCount,
     required this.paymentType,
+    required this.agreements,
     required this.saleDate,
     required this.totalAmount,
+    required this.totalBillAmount,
     required this.couponAmount,
     required this.isExpandedList,
     required this.coupons,
@@ -125,8 +129,10 @@ class SalesReportModelForSe {
       roomNumber: map["ROOM_NUMBER"] ?? "",
       bottleCount: map["DSR_BOTTLES"] ?? 0,
       paymentType: map["PAYMENT_TYPE"] is List ? map["PAYMENT_TYPE"] : [map["PAYMENT_TYPE"]],
+      agreements: map["AGREEMENTS"] is List ? map["AGREEMENTS"] : [map["AGREEMENTS"]],
       saleDate: saleDate,
       totalAmount: (map["GRAND_TOTAL"] ?? 0).toDouble(),
+      totalBillAmount: (map["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
       couponAmount: (map["COUPON_AMOUNT"] ?? 0).toDouble(),
       isExpandedList: false,
       coupons: couponNames,

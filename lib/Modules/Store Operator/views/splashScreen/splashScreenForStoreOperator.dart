@@ -21,7 +21,8 @@ class _SplashScreenForStoreOperatorState extends State {
 
   Future<void> localDB() async {
     prefs = await SharedPreferences.getInstance();
-    // prefs.clear();
+    prefs.clear();
+    print("jnfefnuuwefhuefhu");
   }
 
   @override
@@ -32,6 +33,7 @@ class _SplashScreenForStoreOperatorState extends State {
   }
 
   Future<void> checkLoginState() async {
+
     AuthProviderForStoreOperator authProviderForStoreOperator =
         Provider.of(context, listen: false);
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -45,12 +47,12 @@ class _SplashScreenForStoreOperatorState extends State {
         operatorPhone != null &&
         operatorName != null &&
         operatorId != null) {
-
+      print("wniudwidnuiwiunu ");
       // Navigate to the home screen
       authProviderForStoreOperator.userAuthorizedForStoreOperator(
           operatorPhone, context);
     } else {
-
+print("smfimmiemiueni ");
       // Navigate to the login screen
       Navigator.pushReplacement(
         context,

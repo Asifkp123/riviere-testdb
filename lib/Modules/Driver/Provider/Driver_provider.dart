@@ -2843,12 +2843,22 @@ class DriverProvider with ChangeNotifier {
           } else {
             routeNumberValue = '';
           }
+          dynamic routeIdData = data['ROUTE_ID'];
+          String routeIdValue;
+
+          if (routeIdData is List && routeIdData.isNotEmpty) {
+            routeIdValue = routeIdData[0].toString();
+          } else if (routeIdData is String) {
+            routeIdValue = routeIdData;
+          } else {
+            routeIdValue = '';
+          }
 
           StockTransferClass stockTransfer = StockTransferClass(
             transferToRouteNumber: data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
             transferToRouteId: data['TRANSFER_TO_ROUTE_ID'] ?? '',
             routeNumber: routeNumberValue,
-            routeId: data['ROUTE_ID'] ?? '',
+            routeId: routeIdValue,
             regionName: data['REGION_NAME'] ?? '',
             regionId: data['REGION_ID'] ?? '',
             transferType: transferType,
@@ -2978,7 +2988,6 @@ class DriverProvider with ChangeNotifier {
       isProcessing = false;
     }
   }
-
 
   void _processFirstQueryData(Map<String, List<StockTransferClass>> groupedByTransferId) {
     for (var transferId in groupedByTransferId.keys) {
