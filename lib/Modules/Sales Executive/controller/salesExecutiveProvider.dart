@@ -2811,10 +2811,16 @@ if(fromWhere == "NEW"){
               final productData = entry.value as Map<String, dynamic>;
               final currentProductId = productData['PRODUCT_ID'];
               final quantity = productData['QUANTITY'];
+              final agreementType = productData['AGREEMENT_TYPE'];
               final safeQuantity = (quantity is int) ? quantity : (quantity as num?)?.toInt() ?? 0;
 
               if (currentProductId == productId) {
-                totalSoldQuantity += safeQuantity;
+                if(agreementType=="RETURN"||agreementType=="CANCEL"){
+                  totalSoldQuantity -= safeQuantity;
+                }else if(agreementType=="EXTRA"||agreementType=="NIL"||agreementType=="NEW"){
+                  totalSoldQuantity += safeQuantity;
+                }
+
               }
             }
           }

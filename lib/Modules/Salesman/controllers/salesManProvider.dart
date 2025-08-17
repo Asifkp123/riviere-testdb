@@ -4620,7 +4620,6 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
                }
              }
            }
-
            if (couponsMap != null) {
              for (var entry in couponsMap.entries) {
                final couponData = entry.value as Map<String, dynamic>;
@@ -4634,6 +4633,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
                }
              }
            }
+
          }
 
          if (productId == "1747819277742") {
