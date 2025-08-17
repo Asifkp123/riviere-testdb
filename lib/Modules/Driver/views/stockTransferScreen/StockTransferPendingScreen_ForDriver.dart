@@ -731,7 +731,7 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                     ? driverProv.isApprovingDriverApp
                     : item.addedByType == "Sales Executive"
                     ? driverProv.isApprovingDriverApp   
-                    : (storeManagerProv.isApproving || storeManagerProv.isApprovingDriverStoreManager));
+                    : (driverProv.isApprovingDriverApp || driverProv.isApprovingDriverApp));
 
             bool isCancelLoading = item.addedByType == "Driver"
                 ? driverProv.isCancellingDriverApp
@@ -785,14 +785,13 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                       print("cliked.................");
                       if (item.addedByType == "Driver") {
                         await driverProv.approveTransfer(item);
-                        await driverProv.updateDriverApproval(item.transferId ?? '');
+                        await driverProv.incrementReceiverStockDriver(senderDriverId: item.routeId,transferToRouteId: item.addedBy,from:"driver");
                       } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
                         await driverProv.approveTransfer(item);
-                        // await driverProv.updateMarkDamageAfterApproval(item.transferId ?? '');
-                        await storeManagerProv.updateDriverApproval(item.transferId ?? '',context);
+                        await driverProv.incrementReceiverStockDriver(regionId: item.regionId,transferToRouteId: item.transferToRouteId,from:"region");
                       } else if (item.addedByType == "Sales Executive") {
                         await driverProv.approveTransfer(item);
-                        await driverProv.updateDriverApproval(item.transferId ?? '');
+                        await driverProv.incrementReceiverStockDriver(executiveId: item.addedBy,from:"executive");
                       }
                       Navigator.pop(context);
                     },

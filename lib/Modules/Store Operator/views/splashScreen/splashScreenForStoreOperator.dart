@@ -15,13 +15,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 //   _SplashScreenForStoreOperatorState createState() =>
 //       _SplashScreenForStoreOperatorState();
 // }
-//
+
 // class _SplashScreenForStoreOperatorState extends State {
 //   late SharedPreferences prefs;
 //
 //   Future<void> localDB() async {
 //     prefs = await SharedPreferences.getInstance();
 //     // prefs.clear();
+//     print("jnfefnuuwefhuefhu");
 //   }
 //
 //   @override
@@ -32,6 +33,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 //   }
 //
 //   Future<void> checkLoginState() async {
+//
 //     AuthProviderForStoreOperator authProviderForStoreOperator =
 //         Provider.of(context, listen: false);
 //     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -45,12 +47,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 //         operatorPhone != null &&
 //         operatorName != null &&
 //         operatorId != null) {
-//
+//       print("wniudwidnuiwiunu ");
 //       // Navigate to the home screen
 //       authProviderForStoreOperator.userAuthorizedForStoreOperator(
 //           operatorPhone, context);
 //     } else {
-//
+// print("smfimmiemiueni ");
 //       // Navigate to the login screen
 //       Navigator.pushReplacement(
 //         context,

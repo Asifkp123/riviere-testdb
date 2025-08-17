@@ -352,9 +352,10 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Please enter your phone number';
-                    } else if (value.length != 10) {
-                      return 'Phone number must be 10 digits long';
                     }
+                    // else if (value.length != 10) {
+                    //   return 'Phone number must be 10 digits long';
+                    // }
                     return null;
                   },
                 );
