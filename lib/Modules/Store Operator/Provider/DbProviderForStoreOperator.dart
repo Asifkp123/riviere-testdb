@@ -1166,6 +1166,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "ID": LdocumentId,
           "FILLED_FIVE_GALLON_BOTTLE": int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
           "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
+          "FILLED_FIVE_GALLON_BOTTLE_ID": filledFiveGallonList.isNotEmpty ? filledFiveGallonList.first.productId : '',
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
           "OTHER_PRODUCTS": loadedProducts,
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_NAME": currentStaffDetails?.staffName,
@@ -1208,6 +1210,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "ID": UdocumentId,
           "FILLED_FIVE_GALLON_BOTTLE": int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
           "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
+          "FILLED_FIVE_GALLON_BOTTLE_ID": filledFiveGallonList.isNotEmpty ? filledFiveGallonList.first.productId : '',
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
           "OTHER_PRODUCTS": unloadedProducts,
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
@@ -3788,7 +3792,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
   TextEditingController productController = TextEditingController();
   bool isDefaultSet = false;
   void clearAllControllers() {
-    // Clear five-gallon bottle controllers
     loadingFiveGallonBottleController.clear();
     loadedEmptyFiveGallonBottleController.clear();
     unloadedFiveGallonBottleController.clear();
@@ -3797,7 +3800,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
     // loadingList.clear();
     // unloadedList.clear();
 
-    // Clear controllers in loadingList
     for (var item in loadingList) {
       item.controller.clear();
     }
@@ -3805,7 +3807,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       item.controller.clear();
     }
 
-    notifyListeners(); // Notify UI to rebuild
+    notifyListeners();
   }
   Future<void> getAllProductsNameForReport() async {
     try {

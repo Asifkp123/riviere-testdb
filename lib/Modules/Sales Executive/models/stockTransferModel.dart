@@ -9,10 +9,14 @@ class StockTransferModel {
   String regionId;
   String transferRoute;
   List<dynamic> routeNumber;
+  List<dynamic> routeId;
   String transferStatus;
   String transferType;
   String transferTo;
   String transferToExecutiveName;
+  String transferToExecutiveId;
+  String transferToRouteId;
+  String transferToRouteNumber;
   int emptyFiveGallonBottle;
   int filledFiveGallonBottle;
   DateTime addedDate;
@@ -29,10 +33,14 @@ class StockTransferModel {
       this.regionId,
       this.transferRoute,
       this.routeNumber,
+      this.routeId,
       this.transferStatus,
       this.transferType,
       this.transferTo,
       this.transferToExecutiveName,
+      this.transferToExecutiveId,
+      this.transferToRouteId,
+      this.transferToRouteNumber,
       this.emptyFiveGallonBottle,
       this.filledFiveGallonBottle,
       this.addedDate,
