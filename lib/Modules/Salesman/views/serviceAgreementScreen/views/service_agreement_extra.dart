@@ -193,14 +193,16 @@ import '../../../controllers/salesManProvider.dart';
                                     child: Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Text_Widget(
-                                          text: '${accessoriesItem.productName} - ${accessoriesItem.plans}(${accessoriesItem.quantity})',
-                                          fontSize: font12h,
-                                            fontweight: wt400,
-                                            color: Colors.black
+                                        Expanded(
+                                          child: Text_Widget(
+                                            text: '${accessoriesItem.productName} - ${accessoriesItem.plans}(${accessoriesItem.quantity})',
+                                            fontSize: font12h,
+                                              fontweight: wt400,
+                                              color: Colors.black
+                                          ),
                                         ),
                                         Text_Widget(
-                                          text: '${accessoriesItem.plans=="Sale"?accessoriesItem.price*accessoriesItem.quantity:0} AED',
+                                          text: '${accessoriesItem.plans=="Sale"||accessoriesItem.agreementType=="LOST"?accessoriesItem.price*accessoriesItem.quantity:0} AED',
                                           fontSize: font12h,
                                             fontweight: wt400,
                                             color: Colors.black
