@@ -141,7 +141,7 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     InkWell(
                       onTap: () {
                         print("dowmloadddd..");
-                        val.exportActivityReportToExcel("CALL_BACK",);
+                        val.exportActivityReportToExcel("CALL_BACK",context);
                       },
                       child: Container(
                         height: height/16.5,
