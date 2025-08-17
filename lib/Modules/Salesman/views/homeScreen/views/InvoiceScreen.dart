@@ -1680,7 +1680,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                         SizedBox(
                           width: double.infinity,
                           child: DataTable(
-                            columnSpacing: 20,
+                            columnSpacing: 18,
                             horizontalMargin: 3,
                             dataRowMinHeight: 7,
                             dataRowMaxHeight: 18,

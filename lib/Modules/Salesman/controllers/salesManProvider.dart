@@ -2325,9 +2325,10 @@ notifyAgreementPdf(bool value){
      notifyListeners();
    }
 
-
+   Map<String, dynamic> productsMapToBills = {};
    Future<void> addDailySales(CustomerDetailsModel customerData, String key,String fromWhere,String phoneOrderId) async {
      try {
+       productsMapToBills = {};
        final userData = await getUserData();
        Map<String, dynamic> salesMap = {};
        Map<String, dynamic> extraAgreementMap = {};
@@ -2603,13 +2604,15 @@ notifyAgreementPdf(bool value){
          extraProductsMap[productKey] = createProductMap("EXTRA",accessory, customerData.route, key);
          index++;
        }
-       updateFiveGallonBottle(updateExtraFiveGallonBottleMap, extraFiveGallonDepositQty,
-           extraFiveGallonFacilityQty, extraFiveGallonTotalPrice, true);
 
-       if ((updateExtraFiveGallonBottleMap.isNotEmpty || extraProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
-         await createAgreement(salesMap, extraAgreementMap, updateExtraFiveGallonBottleMap,
-             extraProductsMap, customerData, key, userData, "EXTRA", "Ex",fromWhere, phoneOrderId,extraAgreementGrandTotal);
-       }
+       updateFiveGallonBottle(updateExtraFiveGallonBottleMap, extraFiveGallonDepositQty, extraFiveGallonFacilityQty, extraFiveGallonTotalPrice, true);
+
+       await createAgreement(salesMap, extraAgreementMap, updateExtraFiveGallonBottleMap,
+           extraProductsMap, customerData, key, userData, "EXTRA", "Ex",fromWhere, phoneOrderId,extraAgreementGrandTotal);
+
+       // if ((updateExtraFiveGallonBottleMap.isNotEmpty || extraProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
+       //
+       // }
      }
      if(fromWhere=="PHONE_ORDER"&&extraProductsMap.isNotEmpty){
        await db.collection("PHONE_ORDERS").doc(phoneOrderId).update({"PRODUCTS":extraProductsMap});
@@ -2620,6 +2623,7 @@ notifyAgreementPdf(bool value){
              extraProductsMap, customerData, key, userData, "EXTRA", "Ex",fromWhere, phoneOrderId,extraAgreementGrandTotal);
        }
      }
+     productsMapToBills.addAll(extraProductsMap);
    }
 
 
@@ -2643,11 +2647,14 @@ notifyAgreementPdf(bool value){
        updateFiveGallonBottle(updateReturnFiveGallonBottleMap, fiveGallonReturnDeposit,
            fiveGallonReturnFacility, returnFiveGallonTotalPrice, false);
 
-       if ((updateReturnFiveGallonBottleMap.isNotEmpty || returnProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
-         salesMap["PRODUCTS"]=returnProductsMap;
-         await createAgreement(salesMap, returnAgreementMap, updateReturnFiveGallonBottleMap,
-             returnProductsMap, customerData, key, userData, "RETURN", "Rt", fromWhere,phoneOrderId,returnAgreementGrandTotal);
-       }
+       // salesMap["PRODUCTS"]=returnProductsMap;
+       await createAgreement(salesMap, returnAgreementMap, updateReturnFiveGallonBottleMap,
+           returnProductsMap, customerData, key, userData, "RETURN", "Rt", fromWhere,phoneOrderId,returnAgreementGrandTotal);
+       // if ((updateReturnFiveGallonBottleMap.isNotEmpty || returnProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
+       //
+       // }
+
+       productsMapToBills.addAll(returnProductsMap);
      }
 
 
@@ -2673,13 +2680,15 @@ notifyAgreementPdf(bool value){
      // }
 
      if (productsMap.isNotEmpty) {
-       salesMap["PRODUCTS"] = productsMap;
+       // salesMap["PRODUCTS"] = productsMap;
        if(fromWhere=="PHONE_ORDER"){
          await db.collection("PHONE_ORDERS").doc(phoneOrderId).update({"PRODUCTS":productsMap});
        }
        await db.collection("CUSTOMERS").doc(customerData.customerId).update({"PRODUCTS": productsMap});
 
      }
+
+     productsMapToBills.addAll(productsMap);
    }
 
    Future<void> processCancelWithLostAgreement(FirebaseFirestore db, Map<String, dynamic> salesMap,
@@ -2845,12 +2854,13 @@ notifyAgreementPdf(bool value){
        updateFiveGallonBottle(updateLostFiveGallonBottleMap, fiveGallonLostDeposit,
            fiveGallonLostFacility, lostFiveGallonTotalPrice, false);
 
-       if ((updateLostFiveGallonBottleMap.isNotEmpty || lostProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
-         await createAgreement(salesMap, lostAgreementMap, updateLostFiveGallonBottleMap,
-             lostProductsMap, customerData, key, userData, agreementType, "Lt", fromWhere,phoneOrderId,lostAgreementGrandTotal);
-       }
+       await createAgreement(salesMap, lostAgreementMap, updateLostFiveGallonBottleMap,
+           lostProductsMap, customerData, key, userData, agreementType, "Lt", fromWhere,phoneOrderId,lostAgreementGrandTotal);
+       // if ((updateLostFiveGallonBottleMap.isNotEmpty || lostProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
+       //
+       // }
      }
-
+     productsMapToBills.addAll(lostProductsMap);
    }
 
    Map<String, dynamic> createProductMap(String agreementType,dynamic item, String route, String key, {bool isReturn = false,bool isCancel = false}) {
@@ -2931,7 +2941,8 @@ notifyAgreementPdf(bool value){
      };
 
      salesMap.addAll({
-       "PRODUCTS": productsMap,
+       // "PRODUCTS": productsMap,
+       "PRODUCTS": productsMapToBills,
        "FIVE_GALLON_BOTTLE": fiveGallonData,
        "BILL_ID": "${customerData.route}_$key",
        "TOTAL_PRICE": totalPrice,
