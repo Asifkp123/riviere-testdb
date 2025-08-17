@@ -1308,8 +1308,11 @@ if(extraQty!=0){
 
 
    int phoneOrderDsrSaleCount=0;
-   void incrementPhoneOrderSale() {
-     phoneOrderDsrSaleCount++;
+   void incrementPhoneOrderSale(int activeDsr) {
+     if(activeDsr>phoneOrderDsrSaleCount){
+       phoneOrderDsrSaleCount++;
+     }
+
      notifyListeners();
    }
    void decrementPhoneOrderSale() {
@@ -1366,8 +1369,11 @@ bool customerDetailsLoading=false;
    List<PhoneOrderProducts> get phoneOrderProductsList => _phoneOrderProductsList;
    bool _phoneOrderProductsLoading = false;
    bool get phoneOrderProductsLoading => _phoneOrderProductsLoading;
+   int orderedFiveGallonBottles=0;
    Future<void> fetchPhoneOrderProducts(String phoneOrderId) async {
      try {
+       _phoneOrderProductsList.clear();
+       orderedFiveGallonBottles=0;
        _phoneOrderProductsLoading = true;
        notifyListeners();
 
@@ -1375,6 +1381,7 @@ bool customerDetailsLoading=false;
 
        if (docSnapshot.exists) {
          final data = docSnapshot.data()!;
+         orderedFiveGallonBottles= data["FIVE_GALLON_BOTTLE"]??0;
          final productsMap = data['PRODUCTS'] as Map<String, dynamic>? ?? {};
 
          _phoneOrderProductsList = productsMap.values
