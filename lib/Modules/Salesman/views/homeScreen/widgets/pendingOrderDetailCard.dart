@@ -636,25 +636,146 @@ class CompleteOrderDetailCard extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    return InkWell(
-      onTap: () {
-        // callNext(CompletedSalesDetailsScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, customerData: null,), context);
-      },
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(15),
-          color: whiteFFFF,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        color: whiteFFFF,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                //  constraints: BoxConstraints(maxWidth: width/1.8,),
+                decoration: BoxDecoration(
+                  color: blueF3FF,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      CupertinoIcons.person,
+                      color: blue3F9D,
+                      size: 13,
+                    ),
+                    Padding(
+                      padding:
+                      const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                      child: Text_Widget(
+                        text: 'Residence Customer',
+                        fontSize: font11,
+                        color: blue3F9D,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Stack(
+                      children: [
+                        SizedBox(
+                          width: 30,
+                          child: Icon(
+                            Icons.circle,
+                            size: 14,
+                            color: greenCF08,
+                          ),
+                        ),
+                        Positioned(
+                          right: 0,
+                          child: Icon(
+                            Icons.remove_circle,
+                            size: 14,
+                            color: red30000,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+            ],
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.corporate_fare_outlined,
+                    color: black0000,
+                    size: 24,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: Text_Widget(
+                      text: 'Demo Building Name',
+                      fontSize: font14,
+                      fontweight: wt500,
+                    ),
+                  )
+                ],
+              ),
+
+            ],
+          ),
+          CustomerCardWidget(
+            // customereName: customerName,
+          )
+        ],
+      ),
+    );
+  }
+}
+
+
+class CancelOrderDetailCard extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   CancelOrderDetailCard(
+      {super.key,
+        this.ordersCount,
+        this.customerName,
+        this.isFromSalesmanRoute = false,required this.addedById,required this.addedByName,required this.addedByPhone});
+  final List<String>? ordersCount;
+  final String? customerName;
+  final bool isFromSalesmanRoute;
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        color: whiteFFFF,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              InkWell(
+                onTap: () {
+
+                },
+                child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   //  constraints: BoxConstraints(maxWidth: width/1.8,),
                   decoration: BoxDecoration(
@@ -680,224 +801,93 @@ class CompleteOrderDetailCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                Expanded(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Stack(
-                        children: [
-                          SizedBox(
-                            width: 30,
-                            child: Icon(
-                              Icons.circle,
-                              size: 14,
-                              color: greenCF08,
-                            ),
-                          ),
-                          Positioned(
-                            right: 0,
-                            child: Icon(
-                              Icons.remove_circle,
-                              size: 14,
-                              color: red30000,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-
-              ],
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
+              ),
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    const Icon(
-                      Icons.corporate_fare_outlined,
-                      color: black0000,
-                      size: 24,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: Text_Widget(
-                        text: 'Demo Building Name',
-                        fontSize: font14,
-                        fontweight: wt500,
-                      ),
-                    )
-                  ],
-                ),
-
-              ],
-            ),
-            CustomerCardWidget(
-              // customereName: customerName,
-            )
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-
-class CancelOrderDetailCard extends StatelessWidget {
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-   CancelOrderDetailCard(
-      {super.key,
-        this.ordersCount,
-        this.customerName,
-        this.isFromSalesmanRoute = false,required this.addedById,required this.addedByName,required this.addedByPhone});
-  final List<String>? ordersCount;
-  final String? customerName;
-  final bool isFromSalesmanRoute;
-
-  @override
-  Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
-
-    return InkWell(
-      onTap: () {
-        // callNext(CancelSalesDetailsScreenForBuilding(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
-      },
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(15),
-          color: whiteFFFF,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                InkWell(
-                  onTap: () {
-
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    //  constraints: BoxConstraints(maxWidth: width/1.8,),
-                    decoration: BoxDecoration(
-                      color: blueF3FF,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
+                    Stack(
                       children: [
-                        Icon(
-                          CupertinoIcons.person,
-                          color: blue3F9D,
-                          size: 13,
+                        SizedBox(
+                          width: 30,
+                          child: Icon(
+                            Icons.circle,
+                            size: 14,
+                            color: greenCF08,
+                          ),
                         ),
-                        Padding(
-                          padding:
-                          const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-                          child: Text_Widget(
-                            text: 'Residence Customer',
-                            fontSize: font11,
-                            color: blue3F9D,
+                        Positioned(
+                          right: 0,
+                          child: Icon(
+                            Icons.remove_circle,
+                            size: 14,
+                            color: red30000,
                           ),
                         ),
                       ],
                     ),
-                  ),
-                ),
-                Expanded(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Stack(
-                        children: [
-                          SizedBox(
-                            width: 30,
-                            child: Icon(
-                              Icons.circle,
-                              size: 14,
-                              color: greenCF08,
-                            ),
-                          ),
-                          Positioned(
-                            right: 0,
-                            child: Icon(
-                              Icons.remove_circle,
-                              size: 14,
-                              color: red30000,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                // Spacer(),
-                // if (isFromSalesmanRoute)
-                //   Container(
-                //     padding: EdgeInsets.symmetric(horizontal: 7),
-                //     height: 30,
-                //     decoration: BoxDecoration(
-                //         color: blueF3FF, borderRadius: BorderRadius.circular(13)),
-                //     child: Row(
-                //       children: [
-                //         Image.asset("assets/icons/updateTimeIcon.png"),
-                //         sizedBoxWT5,
-                //         Center(
-                //           child: Text_Widget(
-                //             text: "12.30",
-                //             fontSize: 10,
-                //             fontweight: FontWeight.w400,
-                //           ),
-                //         )
-                //       ],
-                //     ),
-                //   )
-                // else
-                //   Consumer<SalesmenHomescreenController>(
-                //     builder: (context, ref, child) {
-                //       return ref.isUpdateDeliveryTime == true &&
-                //               customerName == 'Customer Name 1'
-                //           ? EditDeliveryTimeButton()
-                //           : UpdateDeliveryTimeButton();
-                //     },
-                //   ),
-              ],
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.corporate_fare_outlined,
-                      color: black0000,
-                      size: 24,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: Text_Widget(
-                        text: 'Demo Building Name',
-                        fontSize: font14,
-                        fontweight: wt500,
-                      ),
-                    )
                   ],
                 ),
+              ),
+              // Spacer(),
+              // if (isFromSalesmanRoute)
+              //   Container(
+              //     padding: EdgeInsets.symmetric(horizontal: 7),
+              //     height: 30,
+              //     decoration: BoxDecoration(
+              //         color: blueF3FF, borderRadius: BorderRadius.circular(13)),
+              //     child: Row(
+              //       children: [
+              //         Image.asset("assets/icons/updateTimeIcon.png"),
+              //         sizedBoxWT5,
+              //         Center(
+              //           child: Text_Widget(
+              //             text: "12.30",
+              //             fontSize: 10,
+              //             fontweight: FontWeight.w400,
+              //           ),
+              //         )
+              //       ],
+              //     ),
+              //   )
+              // else
+              //   Consumer<SalesmenHomescreenController>(
+              //     builder: (context, ref, child) {
+              //       return ref.isUpdateDeliveryTime == true &&
+              //               customerName == 'Customer Name 1'
+              //           ? EditDeliveryTimeButton()
+              //           : UpdateDeliveryTimeButton();
+              //     },
+              //   ),
+            ],
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.corporate_fare_outlined,
+                    color: black0000,
+                    size: 24,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: Text_Widget(
+                      text: 'Demo Building Name',
+                      fontSize: font14,
+                      fontweight: wt500,
+                    ),
+                  )
+                ],
+              ),
 
-              ],
-            ),
-            CustomerCardWidget(
-              // customereName: customerName,
-            )
-          ],
-        ),
+            ],
+          ),
+          CustomerCardWidget(
+            // customereName: customerName,
+          )
+        ],
       ),
     );
   }
@@ -957,7 +947,7 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
                             customerData: customerDetailsModel,
                             addedByPhone: addedByPhone,
                             addedById: addedById,
-                            addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: '',
+                            addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: userJobRole,
                           ),
                           context,
                         );

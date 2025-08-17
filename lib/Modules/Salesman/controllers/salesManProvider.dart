@@ -2473,11 +2473,10 @@ notifyAgreementPdf(bool value){
          if (hasLostItems) {
            print("hasssssssss lost agreement   ");
            // await processCancelWithLostAgreement(db, salesMap, lostAgreementMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
-           String duelKey=DateTime.now().microsecondsSinceEpoch.toString();
+
            await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
-           await processLostAgreement(salesMap, lostAgreementMap, customerData, duelKey, userData,fromWhere,phoneOrderId,"LOST");
-           salesMap["AGREEMENTS"]=["CANCELLED","LOST"];
-           salesMap["AGREEMENTS_ID"]=["Cl$key","Lt$duelKey"];
+           await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData,fromWhere,phoneOrderId,"LOST","LOST_WITH_CANCEL");
+
 
          } else {
            salesMap["AGREEMENTS"]=["CANCELLED",];
@@ -2488,7 +2487,7 @@ notifyAgreementPdf(bool value){
          }
        }
        else {
-         await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData,fromWhere,phoneOrderId,"LOST");
+         await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData,fromWhere,phoneOrderId,"LOST","LOST_ONLY");
        }
 
        await db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
@@ -2773,9 +2772,9 @@ notifyAgreementPdf(bool value){
          "TOTAL_PRICE": customerData.fiveGallonBottle.totalPrice,
          "TOTAL_COUNT": customerData.fiveGallonBottle.totalCount,
        };
-
+       productsMapToBills.addAll(activeProductsMap);
        salesMap.addAll({
-         "PRODUCTS": activeProductsMap,
+         // "PRODUCTS": activeProductsMap,
          "FIVE_GALLON_BOTTLE": fiveGallonData,
          "BILL_ID": "${customerData.route}_$key",
          "TOTAL_PRICE": cancelAgreementGrandTotal,
@@ -2842,16 +2841,21 @@ notifyAgreementPdf(bool value){
 
    Future<void> processLostAgreement(Map<String, dynamic> salesMap,
        Map<String, dynamic> lostAgreementMap, CustomerDetailsModel customerData,
-       String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId,String agreementType) async {
+       String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId,String agreementType,String agreements) async {
      Map<String, dynamic> updateLostFiveGallonBottleMap = {};
      Map<String, dynamic> lostProductsMap = {};
 
      if(selectedSaleAgreements.contains(AgreementType.lost)){
        int index = 0;
        int baseTime = DateTime.now().millisecondsSinceEpoch;
+       if(agreements=="LOST_ONLY"){
+         salesMap["AGREEMENTS"]=["LOST"];
+         salesMap["AGREEMENTS_ID"]=["Lt$key"];
+       }else{
+         salesMap["AGREEMENTS"]=["CANCELLED","LOST"];
+         salesMap["AGREEMENTS_ID"]=["Cl$key","Lt$key"];
+       }
 
-       salesMap["AGREEMENTS"]=["LOST"];
-       salesMap["AGREEMENTS_ID"]=["Lt$key"];
        for (var accessory in getSelectedLostAgreementItems().where((item) => item.salesCount > 0)) {
          String productKey = "${baseTime}_$index";
          // lostProductsMap[accessory.productName] = createProductMap("LOST",accessory, customerData.route, key);
@@ -2860,14 +2864,14 @@ notifyAgreementPdf(bool value){
        }
        updateFiveGallonBottle(updateLostFiveGallonBottleMap, fiveGallonLostDeposit,
            fiveGallonLostFacility, lostFiveGallonTotalPrice, false);
-
+       productsMapToBills.addAll(lostProductsMap);
        await createAgreement(salesMap, lostAgreementMap, updateLostFiveGallonBottleMap,
            lostProductsMap, customerData, key, userData, agreementType, "Lt", fromWhere,phoneOrderId,lostAgreementGrandTotal);
        // if ((updateLostFiveGallonBottleMap.isNotEmpty || lostProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
        //
        // }
      }
-     productsMapToBills.addAll(lostProductsMap);
+
    }
 
    Map<String, dynamic> createProductMap(String agreementType,dynamic item, String route, String key, {bool isReturn = false,bool isCancel = false}) {
@@ -3578,6 +3582,9 @@ int lostFacilityFiveGallon=0;
       switch(agreementType){
         case "Cancel":
           String key = DateTime.now().microsecondsSinceEpoch.toString();
+          if(fiveGallonLostDeposit!=0||fiveGallonLostFacility!=0||getSelectedLostAgreementItems().any((e)=>e.salesCount>0)){
+            selectedSaleAgreements.add(AgreementType.lost,);
+          }
           addDailySales(customerData,key,fromWhere,phoneOrderId);
           notifyCancelAgreement();
           cancelGrandTotal(customerData);
@@ -3623,6 +3630,9 @@ int lostFacilityFiveGallon=0;
      String key = DateTime.now().microsecondsSinceEpoch.toString();
      switch(agreementType){
        case "Cancel":
+         if(fiveGallonLostDeposit!=0||fiveGallonLostFacility!=0||getSelectedLostAgreementItems().any((e)=>e.salesCount>0)){
+           selectedSaleAgreements.add(AgreementType.lost,);
+         }
          addDailySales(customerData,key,fromWhere,phoneOrderId);
          notifyCancelAgreement();
          cancelGrandTotal(customerData);

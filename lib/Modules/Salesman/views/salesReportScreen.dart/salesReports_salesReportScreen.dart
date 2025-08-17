@@ -575,7 +575,8 @@ class SalesReportForSalesMan extends StatelessWidget {
                                               .where((e) => e.productCategory == "Accessories")
                                               .toSet()
                                               .toList()[index];
-                                          return Padding(
+                                          return items.quantity!=0?
+                                            Padding(
                                             padding: const EdgeInsets.only(top: 3),
                                             child: Row(
                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -586,7 +587,7 @@ class SalesReportForSalesMan extends StatelessWidget {
                                                 ),
                                               ],
                                             ),
-                                          );
+                                          ):const SizedBox.shrink();
                                         })
                                         : const SizedBox.shrink(),
 

@@ -187,7 +187,8 @@ import '../../../controllers/salesManProvider.dart';
                                 shrinkWrap: true,
                                 itemBuilder: (BuildContext context5,int index){
                                   var accessoriesItem= item.products.values.where((e)=>e.productCategory == "Accessories").toList()[index];
-                                  return  Padding(
+                                  return  accessoriesItem.quantity!=0?
+                                    Padding(
                                     padding: const EdgeInsets.only(top: 5),
                                     child: Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -206,7 +207,7 @@ import '../../../controllers/salesManProvider.dart';
                                         )
                                       ],
                                     ),
-                                  );
+                                  ):const SizedBox.shrink();
 
                                 }):const SizedBox.shrink(),
                             // Expanded content
