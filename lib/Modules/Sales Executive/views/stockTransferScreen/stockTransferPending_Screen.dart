@@ -367,6 +367,19 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
             "Do you want to confirm this transfer ?",
             style: GoogleFonts.poppins(color: Colors.black),
           ),
+          // actions: [
+          //   Consumer2<SalesExecutiveProvider, StoreManagerWebProvider>(
+          //     builder: (context, exeProv, storeManagerProv, child) {
+          //       bool isOkLoading = exeProv.isItemLoading(item.docId ?? '') ||
+          //           (item.addedByType == "Driver"
+          //               ? exeProv.isApprovingDriverToExecutive
+          //               : item.addedByType == "Sales Executive"
+          //               ? exeProv.isApprovingDriverToExecutive
+          //               : (exeProv.isApprovingDriverToExecutive || exeProv.isApprovingDriverToExecutive));
+          //
+          //       bool isCancelLoading = item.addedByType == "Driver"
+          //           ? exeProv.isCancellingDriverToExecutive
+          //           : exeProv.isApprovingDriverToExecutive;
           actions: [
             Consumer2<SalesExecutiveProvider, StoreManagerWebProvider>(
               builder: (context, exeProv, storeManagerProv, child) {
@@ -374,12 +387,13 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                     (item.addedByType == "Driver"
                         ? exeProv.isApprovingDriverToExecutive
                         : item.addedByType == "Sales Executive"
-                        ? exeProv.isApprovingDriverToExecutive
-                        : (exeProv.isApprovingDriverToExecutive || exeProv.isApprovingDriverToExecutive));
+                        ? exeProv.isApprovingExecutiveToExecutive
+                        : (storeManagerProv.isApproving || storeManagerProv.isApprovingExecutiveStoreManager));
 
                 bool isCancelLoading = item.addedByType == "Driver"
                     ? exeProv.isCancellingDriverToExecutive
-                    : exeProv.isApprovingDriverToExecutive;
+                    : storeManagerProv.isCancelling;
+
 
                 if (isOkLoading) {
                   if (exeProv.isItemLoading(item.docId ?? '')) {
