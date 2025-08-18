@@ -2513,6 +2513,7 @@ notifyAgreementPdf(bool value){
            salesMap["AGREEMENTS_ID"]=["Cl$key",];
 
            await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
+           salesMap["PRODUCTS"]=productsMapToBills;
 
          }
        }
@@ -2790,6 +2791,7 @@ notifyAgreementPdf(bool value){
        int index = 0;
        int baseTime = DateTime.now().millisecondsSinceEpoch;
        for (var accessory in cancelledAccessoriesList) {
+         print("dfjfnifudnuivndiun ${accessory.productName}");
          String productKey = "${baseTime}_$index";
          activeProductsMap[productKey] = createProductMap(
            "CANCEL",
@@ -2800,6 +2802,7 @@ notifyAgreementPdf(bool value){
          index++;
        }
        productsMapToBills.addAll(activeProductsMap);
+       print("dfjfnifudnuivndiun $productsMapToBills");
        Map<String, dynamic> fiveGallonData = {
          "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
          "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
