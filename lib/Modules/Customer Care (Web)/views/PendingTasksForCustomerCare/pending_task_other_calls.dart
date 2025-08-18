@@ -126,7 +126,7 @@ class _PendingTaskOtherCallsState extends State<PendingTaskOtherCalls> {
                         sizedBoxWT5,
                         InkWell(
                           onTap: () {
-                            val.exportActivityReportToExcel("OTHERCALL",);
+                            val.exportActivityReportToExcel("OTHERCALL",context);
                           },
                           child: Container(
                             height: height/16.5,
@@ -455,57 +455,57 @@ class _PendingTaskOtherCallsState extends State<PendingTaskOtherCalls> {
                                                       tableCellText(activity.customerMessage, width, height),
                                                       tableCellText(activity.attentingBy, width, height),
                                                   TableCell(
-                                                  child: Container(
-                                                  alignment: Alignment.center,
-                                                  height: height / 15,
-                                                  padding: EdgeInsets.symmetric(horizontal: basePadding),
-                                                  child: Container(
-                                                  decoration: BoxDecoration(
-                                                  color: validValue == "Pending" ? webBC8 : webFC7,
-                                                  borderRadius: BorderRadius.circular(12),
-                                                  ),
-                                                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                                                  child: DropdownButtonHideUnderline(
-                                                  child: DropdownButton2<String>(
-                                                  value: validValue,
-                                                  iconStyleData: const IconStyleData(
-                                                  icon: Icon(Icons.keyboard_arrow_down_rounded, size: 18),
-                                                  iconEnabledColor: Colors.black,
-                                                  ),
-                                                  dropdownStyleData: DropdownStyleData(
-                                                  decoration: BoxDecoration(
-                                                  color: Colors.white,
-                                                  borderRadius: BorderRadius.circular(8),
-                                                  ),
-                                                  ),
-                                                  style: GoogleFonts.poppins(
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: width / 135,
-                                                  color: Colors.black,
-                                                  ),
-                                                  items: statusOptions.map((String value) {
-                                                  return DropdownMenuItem<String>(
-                                                  value: value,
-                                                  child: Text(value),
-                                                  );
-                                                  }).toList(),
-                                                  onChanged: (newValue) async {
-                                                  if (newValue != null && newValue != currentStatus) {
-                                                  await tval.changeCallingStatusForOtherCall(newValue, activity.id,context);
-                                                  ScaffoldMessenger.of(context).showSnackBar(
-                                                  SnackBar(
-                                                  content: Text("Status updated to $newValue"),
-                                                  backgroundColor: Colors.green,
-                                                  behavior: SnackBarBehavior.floating,
-                                                  duration: const Duration(seconds: 2),
-                                                  ),
-                                                  );
-                                                  }
-                                                  },
-                                                  ),
-                                                  ),
-                                                  ),
-                                                  ),
+                                                    child: Container(
+                                                      alignment: Alignment.center,
+                                                      height: height / 15,
+                                                      padding: EdgeInsets.symmetric(horizontal: basePadding),
+                                                      child: Container(
+                                                        decoration: BoxDecoration(
+                                                          color: validValue == "Pending" ? webBC8 : webFC7,
+                                                          borderRadius: BorderRadius.circular(12),
+                                                        ),
+                                                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                                                        child: DropdownButtonHideUnderline(
+                                                          child: DropdownButton2<String>(
+                                                            value: validValue,
+                                                            iconStyleData: const IconStyleData(
+                                                              icon: Icon(Icons.keyboard_arrow_down_rounded, size: 18),
+                                                              iconEnabledColor: Colors.black,
+                                                            ),
+                                                            dropdownStyleData: DropdownStyleData(
+                                                              decoration: BoxDecoration(
+                                                                color: Colors.white,
+                                                                borderRadius: BorderRadius.circular(8),
+                                                              ),
+                                                            ),
+                                                            style: GoogleFonts.poppins(
+                                                              fontWeight: FontWeight.w500,
+                                                              fontSize: width / 135,
+                                                              color: Colors.black,
+                                                            ),
+                                                            items: statusOptions.map((String value) {
+                                                              return DropdownMenuItem<String>(
+                                                                value: value,
+                                                                child: Text(value),
+                                                              );
+                                                            }).toList(),
+                                                            onChanged: (newValue) async {
+                                                              if (newValue != null && newValue != currentStatus) {
+                                                                await tval.changeCallingStatusForOtherCall(newValue, activity.id,context);
+                                                                ScaffoldMessenger.of(context).showSnackBar(
+                                                                  SnackBar(
+                                                                    content: Text("Status updated to $newValue"),
+                                                                    backgroundColor: Colors.green,
+                                                                    behavior: SnackBarBehavior.floating,
+                                                                    duration: const Duration(seconds: 2),
+                                                                  ),
+                                                                );
+                                                              }
+                                                            },
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
                                                   )
 
                                                     ],

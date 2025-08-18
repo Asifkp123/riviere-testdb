@@ -187,26 +187,29 @@ import '../../../controllers/salesManProvider.dart';
                                 shrinkWrap: true,
                                 itemBuilder: (BuildContext context5,int index){
                                   var accessoriesItem= item.products.values.where((e)=>e.productCategory == "Accessories").toList()[index];
-                                  return  Padding(
+                                  return  accessoriesItem.quantity!=0?
+                                    Padding(
                                     padding: const EdgeInsets.only(top: 5),
                                     child: Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Text_Widget(
-                                          text: '${accessoriesItem.productName} - ${accessoriesItem.plans}(${accessoriesItem.quantity})',
-                                          fontSize: font12h,
-                                            fontweight: wt400,
-                                            color: Colors.black
+                                        Expanded(
+                                          child: Text_Widget(
+                                            text: '${accessoriesItem.productName} - ${accessoriesItem.plans}(${accessoriesItem.quantity})',
+                                            fontSize: font12h,
+                                              fontweight: wt400,
+                                              color: Colors.black
+                                          ),
                                         ),
                                         Text_Widget(
-                                          text: '${accessoriesItem.plans=="Sale"?accessoriesItem.price*accessoriesItem.quantity:0} AED',
+                                          text: '${accessoriesItem.plans=="Sale"||accessoriesItem.agreementType=="LOST"?accessoriesItem.price*accessoriesItem.quantity:0} AED',
                                           fontSize: font12h,
                                             fontweight: wt400,
                                             color: Colors.black
                                         )
                                       ],
                                     ),
-                                  );
+                                  ):const SizedBox.shrink();
 
                                 }):const SizedBox.shrink(),
                             // Expanded content

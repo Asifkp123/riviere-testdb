@@ -6328,7 +6328,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       'APPROVED_BY_NAME':addedByName,
       'APPROVED_BY_PHONE':addedByPhone,
       'APPROVED_TIME':DateTime.now(),
-      'NUMBER_OF_BOTTLES': finalBottleCount,
+      'REQUIRED_BOTTLES': finalBottleCount,
     },SetOptions(merge: true));
 
     var customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();

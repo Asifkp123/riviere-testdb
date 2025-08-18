@@ -851,6 +851,7 @@ class ProductsModel {
   String productImage;
   String productCategory;
   int salesCount;
+  String agreementType;
 
   ProductsModel({
     required this.productId,
@@ -861,6 +862,7 @@ class ProductsModel {
     this.productImage = '',
     this.productCategory = '',
     this.salesCount = 0,
+    this.agreementType = '',
   });
 
   // factory ProductsModel.fromMap(Map<String, dynamic> map) {
@@ -884,6 +886,7 @@ class ProductsModel {
       productImage:       map['IMAGE_URL']             as String?  ?? '',
       productCategory: map['CATEGORY']         as String?  ?? '',
       salesCount:      0,
+      agreementType: map['AGREEMENT_TYPE']         as String?  ?? '',
     );
   }
 
@@ -896,6 +899,7 @@ class ProductsModel {
       'PLAN': plans,
       'CATEGORY': productCategory,
       'SALE_COUNT': salesCount,
+      'AGREEMENT_TYPE': agreementType,
     };
   }
 
@@ -909,6 +913,7 @@ class ProductsModel {
     String? productImage,
     String? category,
     int? saleCount,
+    String? agreementType,
   }) {
     return ProductsModel(
       productId: productId ?? this.productId,
@@ -917,8 +922,9 @@ class ProductsModel {
       quantity: quantity ?? this.quantity,
       plans: plans ?? this.plans,
       productImage: productImage ?? this.productImage,
-      productCategory: category ?? this.productCategory,
-      salesCount: saleCount ?? this.salesCount,
+      productCategory: category ?? productCategory,
+      salesCount: saleCount ?? salesCount,
+      agreementType: agreementType ??this.agreementType,
     );
   }
 }

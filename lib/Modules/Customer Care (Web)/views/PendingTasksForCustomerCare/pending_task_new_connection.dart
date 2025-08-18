@@ -128,7 +128,7 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                               sizedBoxWT5,
                               InkWell(
                                 onTap: () {
-                                  val.exportActivityReportToExcel("NEW_CONNECTION",);
+                                  val.exportActivityReportToExcel("NEW_CONNECTION",context);
                                 },
                                 child: Container(
                                   height: height / 16.5,

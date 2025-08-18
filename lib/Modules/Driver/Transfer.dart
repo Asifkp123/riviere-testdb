@@ -59,16 +59,9 @@ class Transfer extends StatelessWidget {
           List<LoadedClass> accessoriesLoadingList = value.loadingList
               .where((item) => item.productCategory == "Accessories" || item.productCategory == "Others")
               .toList();
-
-          List<UnloadedClass> petBottlesUnloadedList = value.unloadedList
-              .where((item) => item.productCategory == "Pet Bottles")
-              .toList();
-
-          List<UnloadedClass> accessoriesUnloadedList = value.unloadedList
-              .where((item) => item.productCategory == "Accessories" || item.productCategory == "Others")
-              .toList();
-
-
+          // for(var item in value.loadingList) {
+          //   print("Product: ${item.productName} | Category: '${item.productCategory}'");
+          // }
 
           return Scaffold(
             appBar: Appbar_Widget(
@@ -683,10 +676,35 @@ class SalesExecutiveDropdown extends StatelessWidget {
                     fontWeight: FontWeight.w500,
                     height: 0,
                   ),
+            //       suffixIcon: provider.selectedExecutiveForStock.isEmpty
+            //           ? GestureDetector(
+            //         onTap: () async {
+            //           fieldFocusNode.requestFocus();
+            //         },
+            //         child: const Icon(Icons.keyboard_arrow_down,
+            //             color: Colors.grey),
+            //       )
+            //           : GestureDetector(
+            //         onTap: () {
+            //           print("Clearing selected executive");
+            //           provider.selectExecutive('');
+            //           fieldTextEditingController.clear();
+            //         },
+            //         child: const Icon(Icons.clear,
+            //             size: 19, color: Colors.grey),
+            //       ),
+            //     ),
+            //     style: TextStyle(fontWeight: FontWeight.w400, fontSize: 14),
+            //   );
+            // },
                   suffixIcon: provider.selectedExecutiveForStock.isEmpty
                       ? GestureDetector(
                     onTap: () async {
-                      fieldFocusNode.requestFocus();
+                      if (fieldFocusNode.hasFocus) {
+                        fieldFocusNode.unfocus();
+                      } else {
+                        fieldFocusNode.requestFocus();
+                      }
                     },
                     child: const Icon(Icons.keyboard_arrow_down,
                         color: Colors.grey),
@@ -860,7 +878,13 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                   ),
                   suffixIcon: provider.selectedForStock.isEmpty
                       ? GestureDetector(
-                    onTap: () => fieldFocusNode.requestFocus(),
+                    onTap: () {
+                      if (fieldFocusNode.hasFocus) {
+                        fieldFocusNode.unfocus();
+                      } else {
+                        fieldFocusNode.requestFocus();
+                      }
+                    },
                     child: const Icon(
                         Icons.keyboard_arrow_down,
                         color: grey5454),

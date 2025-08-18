@@ -1319,9 +1319,9 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
 
 
                   Consumer<SalesExecutiveProvider>(builder: (context56, value1, child) {
-                    print(customerData.customerId);
-                    print(customerData.isCreditCustomer+"creditttt");
-                    return customerData.isCreditCustomer=="NO"?
+
+                    return customerData.approvedCreditCustomer=="YES"?
+                        const SizedBox.shrink():
                       // value1.currentIndexName != "Corporate Customer"?
                     Container(
                       margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
@@ -1448,7 +1448,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                             ),
                         ],
                       ),
-                    ):const SizedBox.shrink();
+                    );
                   }
                   ),
                   Container(
@@ -1746,7 +1746,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                   provider.showSnackbar(context, "Please select accessories sale type");
                                   hasValidationErrors = true;
                                 }
-                                if (provider.salesPaymentType.isEmpty&&customerData.isCreditCustomer=="NO") {
+                                if (provider.salesPaymentType.isEmpty&&customerData.approvedCreditCustomer=="NO") {
                                   provider.showSnackbar(context, "Please select payment type");
                                   hasValidationErrors = true;
                                 }

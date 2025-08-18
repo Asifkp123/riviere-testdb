@@ -68,9 +68,9 @@ class SalesDetailsScreen extends StatelessWidget {
                   SalesDetailsContainer_Widget(customerData: customerData,addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,),
                   sizedBoxHT10,
                   /// phone orders
-                  if(fromWhere=="PHONE_ORDER")
+                  if(fromWhere=="PHONE_ORDER"&& (salesmanPro.phoneOrderProductsList.isNotEmpty||salesmanPro.orderedFiveGallonBottles!=0))
                   Container(
-                    height: 160,
+                    // height: 160,
                     margin: const EdgeInsets.symmetric(vertical: 8),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
                     decoration: BoxDecoration(
@@ -91,41 +91,59 @@ class SalesDetailsScreen extends StatelessWidget {
                             )
                           ],
                         ),
-                        SizedBox(height: 8), // Add some spacing
-                        Expanded(
-                          child: ListView.builder(
-                            padding: EdgeInsets.zero,
-                            shrinkWrap: false,
-                            physics: const BouncingScrollPhysics(),
-                            itemCount: salesmanPro.phoneOrderProductsList.length,
-                            itemBuilder: (context, index) {
-                              final product = salesmanPro.phoneOrderProductsList[index];
-                              return Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 4.0),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Expanded( // Prevent overflow
-                                      flex: 2,
-                                      child: Text_Widget(
-                                        text: '${product.name} (${product.quantity} item${product.quantity > 1 ? 's' : ''})',
-                                        fontSize: font13,
-                                        fontweight: wt500,
-                                        color: Colors.black,
-                                      ),
-                                    ),
-                                    Text_Widget(
-                                      text: '${product.totalPrice.toStringAsFixed(2)} AED',
+                        if(salesmanPro.orderedFiveGallonBottles!=0)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 5),
+                          child: Row(
+                            children: [
+                              Text_Widget(
+                                text: 'Five Gallon Bottle  :  ',
+                                fontSize: font15,
+                                fontweight: wt400,
+                                color: Colors.black,
+                              ),
+                              Text_Widget(
+                                text: salesmanPro.orderedFiveGallonBottles.toString(),
+                                fontSize: font16,
+                                fontweight: wt500,
+                                color: Colors.black,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8), // Add some spacing
+                        ListView.builder(
+                          padding: EdgeInsets.zero,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: salesmanPro.phoneOrderProductsList.length,
+                          itemBuilder: (context, index) {
+                            final product = salesmanPro.phoneOrderProductsList[index];
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 4.0),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded( // Prevent overflow
+                                    flex: 2,
+                                    child: Text_Widget(
+                                      text: '${product.name} (${product.quantity} item${product.quantity > 1 ? 's' : ''})',
                                       fontSize: font13,
                                       fontweight: wt500,
                                       color: Colors.black,
-                                      textAlign: TextAlign.right,
                                     ),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
+                                  ),
+                                  Text_Widget(
+                                    text: '${product.totalPrice.toStringAsFixed(2)} AED',
+                                    fontSize: font13,
+                                    fontweight: wt500,
+                                    color: Colors.black,
+                                    textAlign: TextAlign.right,
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -1978,32 +1996,35 @@ class SalesDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget buildPaymentCheckbox(BuildContext context,String paymentType) {
-    return Consumer<SalesManProvider>(
-      builder: (context32,provider,child) {
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Transform.scale(
-              scale: 1.2,
-              child: Checkbox(
-                value: provider.selectedPaymentTypes.contains(paymentType),
-                activeColor: Colors.blue,
-                onChanged: (bool? value) {
-                  provider.togglePaymentSelection(paymentType);
-                  if(!value!){
-                    provider.checkGrandTotalAmount(context,paymentType,customerData);
-                  }
+    Widget buildPaymentCheckbox(BuildContext context,String paymentType) {
+      return Consumer<SalesManProvider>(
+        builder: (context32,provider,child) {
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Transform.scale(
+                scale: 1.2,
+                child: Checkbox(
+                  value: provider.selectedPaymentTypes.contains(paymentType),
+                  activeColor: Colors.blue,
+                  onChanged: (bool? value) {
+                    provider.togglePaymentSelection(paymentType);
+                    // if(!value!){
+                    //   provider.checkGrandTotalAmount(context,paymentType,customerData);
+                    // }
+                    if(!value! && provider.selectedPaymentTypes.length > 1) {
+                      provider.checkGrandTotalAmount(context, paymentType, customerData);
+                    }
 
-                },
+                  },
+                ),
               ),
-            ),
-            Text(paymentType, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-          ],
-        );
-      }
-    );
-  }
+              Text(paymentType, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+            ],
+          );
+        }
+      );
+    }
   void showConfirmationDialog(BuildContext context) {
     showDialog(
       context: context,

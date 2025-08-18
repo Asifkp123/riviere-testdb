@@ -2174,7 +2174,8 @@ print("pro.selectedComplaintType");
       print("Error updating status: $e");
     }
   }
-  Future<void> exportActivityReportToExcel(String callType) async {
+  Future<void> exportActivityReportToExcel(String callType, BuildContext context) async {
+    print("ioiioioi $callType");
     // Define headers and field mappings for each call type
     Map<String, dynamic> callTypeConfigurations = {
       "PENDING": {
@@ -2197,35 +2198,62 @@ print("pro.selectedComplaintType");
       },
       "TICKET": {
         "headers": [
-          "Sl. No", "Region", "Route", "Agent Name",
-          "Customer Category", "Customer Name", "Customer ID", "Mobile Number",
-          "Service Day", "Building Name", "Floor", "Room", "Ticket Raised Date", "Ticket Raised Time", "Complaint Category", "Complaint",
-          "Assigned To"
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Type",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Building Name",
+          "Floor Number",
+          "Room Number",
+          "Ticket Raised Date",
+          "Ticket Raised Time",
+          "Customer Message",
+          "Complaint Category",
+          "Complaint Type",
+          "Category of Issue",
+          "Complaint Brief",
+          "Assigned To",
+          "Follow Up By",
+          "Called By",
+          "Status"
         ],
         "fieldMapping": {
           "Sl. No": "sl",
           "Region": "region",
           "Route": "route",
           "Agent Name": "agentName",
-          "Customer Category": "customerCategory",
+          "Customer Type": "customerCategory",
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
-          "Service Day": "customerDeliveryDay",
+          "Service Day": "deliveryDay",
           "Building Name": "customerBuildingName",
-          "Floor": "customerFloorNo",
-          "Room": "customerRoomNo",
-          "Ticket Raised Date": "ticketRaisedDate",
-          "Ticket Raised Time": "ticketRaisedTime",
-          "Complaint Category": "issue",
-          "Complaint": "complaintBrief",
-          "Assigned To": "assignedTo"
+          "Floor Number": "customerFloorNo",
+          "Room Number": "customerRoomNo",
+          "Ticket Raised Date": "date",
+          "Ticket Raised Time": "time",
+          "Customer Message": "customerMessage",
+          "Complaint Category": "mainIssue",
+          "Complaint Type": "subIssue",
+          "Category of Issue": "subDetailIssue",
+          "Complaint Brief": "complaintBrief",
+          "Assigned To": "assignedTo",
+          "Follow Up By": "attentingBy",
+          "Called By": "calledBy",
+          "Status": "calledStatus",
+
         }
       },
+
       "MARK VACATION": {
         "headers": [
           "Sl. No", "Region", "Route", "Agent Name",
-          "Customer Category", "Customer Name", "Customer ID", "Mobile Number",
+          "Customer Type", "Customer Name", "Customer ID", "Mobile Number",
           "Service Day", "Date", "Time", "Vacation Start Date", "Vacation End Date", "Next Delivery Date",
           "Assigned To", "Customer Message"
         ],
@@ -2234,7 +2262,7 @@ print("pro.selectedComplaintType");
           "Region": "region",
           "Route": "route",
           "Agent Name": "agentName",
-          "Customer Category": "customerCategory",
+          "Customer Type": "customerCategory",
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
@@ -2249,20 +2277,23 @@ print("pro.selectedComplaintType");
         }
       },
       "OTHERCALL": {
-        "headers": ["Sl. No", "Region", "Route", "Agent Name", "Customer Name", "Customer ID",
-          "Mobile Number", "Service Day", "Date", "Time", "Customer Message"],
+        "headers": ["Sl. No", "Region", "Route", "Agent Name", "Customer Type", "Customer Name", "Customer ID",
+          "Mobile Number", "Service Day", "Date", "Time", "Customer Message", "Follow up By", "Status"],
         "fieldMapping": {
           "Sl. No": "sl",
           "Region": "region",
           "Route": "route",
           "Agent Name": "agentName",
+          "Customer Type": "customerCategory",
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
-          "Service Day": "customerDeliveryDay",
+          "Service Day": "deliveryDay",
           "Date": "date",
           "Time": "time",
-          "Customer Message": "customerMessage"
+          "Customer Message": "customerMessage",
+          "Follow up By": "attentingBy",
+          "Status": "calledStatus",
         }
       },
       "NEW CUSTOMER": {
@@ -2285,6 +2316,7 @@ print("pro.selectedComplaintType");
           "5 Gallon Water",
           "Mini dispenser",
           "Assigned To",
+          "Follow up by",
           "Customer Status"
         ],
         "fieldMapping": {
@@ -2306,6 +2338,7 @@ print("pro.selectedComplaintType");
           "5 Gallon Water": "fiveGallon",
           "Mini dispenser": "minidispenser",
           "Assigned To": "assignedTo",
+          "Follow up by": "attentingBy",
           "Customer Status": "customerStatus",
         }
       },
@@ -2397,7 +2430,7 @@ print("pro.selectedComplaintType");
         "headers": [
           "Sl. No",
           "Agent Name",
-          "Customer Category",
+          "Customer Type",
           "Customer Name",
           "Customer ID",
           "Mobile Number",
@@ -2407,11 +2440,12 @@ print("pro.selectedComplaintType");
           "Previous Route",
           "Previous Building",
           "Previous Floor",
+          "Previous Room",
           "Date",
           "Time",
           "Shifted Region",
           "Shifted Route",
-          "Address",
+          // "Address",
           "Location",
           "Shifted Building",
           "Shifted Floor",
@@ -2422,7 +2456,7 @@ print("pro.selectedComplaintType");
         "fieldMapping": {
           "Sl. No": "sl",
           "Agent Name": "agentName",
-          "Customer Category": "customerCategory",
+          "Customer Type": "customerCategory",
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
@@ -2432,17 +2466,18 @@ print("pro.selectedComplaintType");
           "Previous Route": "route",
           "Previous Building": "customerBuildingName",
           "Previous Floor": "customerFloorNo",
+          "Previous Room": "customerRoomNo",
           "Date": "date",
           "Time": "time",
           "Shifted Region": "shiftedRegion",
           "Shifted Route": "shiftedRoute",
-          "Address": "address",
+          // "Address": "address",
           "Location": "location",
           "Shifted Building": "shiftedBuildingName",
           "Shifted Floor": "shiftedFloor",
           "Shifted Room": "shiftedRoomNo",
           "Assigned To": "assignedTo",
-          "Customer Status": "customerStatus"
+          "Customer Status": "calledStatus"
         }
       },
       "PHONEORDER": {
@@ -2456,16 +2491,19 @@ print("pro.selectedComplaintType");
           "Customer ID",
           "Mobile Number",
           "Service Day",
+          "DSR Bottles",
           "Building Name",
           "Floor Number",
           "Room Number",
+          "Products",
+          "Quantity",
           "Payment Type",
           "Urgent Order",
-          "Date Of Order",
+          "Date of Order",
+          "Time of Order",
           "Customer Message",
           "Assigned To",
-          "Date Of Delivery",
-          "Delivery Status"
+          "Date of Delivery"
         ],
         "fieldMapping": {
           "Sl. No": "sl",
@@ -2476,17 +2514,70 @@ print("pro.selectedComplaintType");
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
-          "Service Day": "customerDeliveryDay",
+          "Service Day": "deliveryDay",
+          "DSR Bottles": "dsrBottles",
           "Building Name": "customerBuildingName",
           "Floor Number": "customerFloorNo",
           "Room Number": "customerRoomNo",
+          "Products": "products",
+          "Quantity": "quantity",
+          "Payment Type": "paymentType",
+          "Urgent Order": "urgentOrder",
+          "Date of Order": "date",
+          "Time of Order": "time",
+          "Customer Message": "customerMessage",
+          "Assigned To": "assignedTo",
+          "Date of Delivery": "phoneOrderDeliveryDate",
+        }
+      },
+      "PRODUCT RETURN": {
+        "headers": [
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Type",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "DSR Bottles",
+          "Building Name",
+          "Floor Number",
+          "Room Number",
+          "Payment Type",
+          "Urgent Order",
+          "Date of Order",
+          "Time of Order",
+          "Customer Message",
+          "Assigned To",
+          "Date of Delivery",
+          "Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Type": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "deliveryDay",
+          "DSR Bottles": "dsrBottles",
+          "Building Name": "customerBuildingName",
+          "Floor Number": "customerFloorNo",
+          "Room Number": "customerRoomNo",
+          // "Products": "products",
+          // "Quantity": "quantity",
           "Payment Type": "paymentType",
           "Urgent Order": "urgentOrder",
           "Date Of Order": "date",
+          "Time Of Order": "time",
           "Customer Message": "customerMessage",
           "Assigned To": "assignedTo",
           "Date Of Delivery": "phoneOrderDeliveryDate",
-          "Delivery Status": "phoneOrderDeliveryStatus"
+          "Delivery Status": "returnStatus",
         }
       },
       "SERVICE_REQUEST": {
@@ -2541,35 +2632,41 @@ print("pro.selectedComplaintType");
           "Customer Name",
           "Customer ID",
           "Mobile Number",
+          "New Region",
+          "New Route",
+          "New Customer Type",
+          "New Customer Name",
           "Service Day",
-          "Building Name",
+          "New Building Name",
           "Floor Number",
           "Room Number",
-          "Requested Date",
-          "Requested Time",
-          "Complaint Category",
-          "Complaint",
+          "Date",
+          "Time",
           "Assigned To",
+          "Follow up By",
           "Status"
         ],
         "fieldMapping": {
           "Sl. No": "sl",
-          "Region": "region",
-          "Route": "route",
+          "Region": "customerRegion",
+          "Route": "customerRoute",
           "Agent Name": "agentName",
           "Customer Type": "customerCategory",
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
+          "New Region": "addedByRegion",
+          "New Route": "addedByRoute",
+          "New Customer Type": "addedByCustomerType",
+          "New Customer Name": "addedByCustomerName",
           "Service Day": "deliveryDay",
-          "Building Name": "customerBuildingName",
+          "New Building Name": "addedByBuildingName",
           "Floor Number": "customerFloorNo",
           "Room Number": "customerRoomNo",
-          "Requested Date": "date",
-          "Requested Time": "time",
-          "Complaint Category": "mainIssue",
-          "Complaint": "complaintBrief",
+          "Date": "date",
+          "Time": "time",
           "Assigned To": "assignedTo",
+          "Follow up By" : "attentingBy",
           "Status": "customerStatus"
         }
       }
@@ -2619,7 +2716,7 @@ print("pro.selectedComplaintType");
         String modelField = fieldMapping[headerName] ?? "";
 
         // Use reflection to get the value dynamically
-        dynamic value = _getValueByFieldName(rowData, modelField);
+        dynamic value = _getValueByFieldName(rowData, modelField, context);
 
         if (value is num) {
           sheet.getRangeByIndex(rowIndex, j + 1).setNumber(value.toDouble());
@@ -2640,8 +2737,176 @@ print("pro.selectedComplaintType");
       ..click();
     html.Url.revokeObjectUrl(url);
   }
-  dynamic _getValueByFieldName(ActivityModel model, String fieldName) {
+  dynamic _getValueByFieldName(ActivityModel model, String fieldName, BuildContext context) {
+    CustomerCareWebMainProvider pro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     switch (fieldName) {
+      case 'products':
+        if (model.callType == 'PHONEORDER' ) {
+          List<String> productNames = [];
+
+          // Same logic as table
+          for (var product in pro.accessoriesListNew) {
+            var matchedProduct = model.productModel.firstWhere(
+                  (p) => p.productName == product.productName,
+              orElse: () => SelectedProduct(
+                  productID: '',
+                  productName: '',
+                  productCategory: '',
+                  price: '',
+                  quantity: 0),
+            );
+            if (matchedProduct.quantity != null && matchedProduct.quantity > 0) {
+              productNames.add(product.productName ?? '');
+            }
+          }
+          for (var product in pro.petBottlesListNew) {
+            var matchedProduct = model.productModel.firstWhere(
+                  (p) => p.productName == product.productName,
+              orElse: () => SelectedProduct(
+                  productID: '',
+                  productName: '',
+                  productCategory: '',
+                  price: '',
+                  quantity: 0),
+            );
+            if (matchedProduct.quantity != null && matchedProduct.quantity > 0) {
+              productNames.add(product.productName ?? '');
+            }
+          }
+          for (var product in pro.fiveGallonListNew) {
+            var matchedProduct = model.productModel.firstWhere(
+                  (p) => p.productName == product.productName,
+              orElse: () => SelectedProduct(
+                  productID: '',
+                  productName: '',
+                  productCategory: '',
+                  price: '',
+                  quantity: 0),
+            );
+            if (matchedProduct.quantity != null && matchedProduct.quantity > 0) {
+              productNames.add(product.productName ?? '');
+            }
+          }
+
+          return productNames.join('\n');
+        }
+
+        if (model.callType == 'PRODUCT RETURN') {
+          List<String> productNames = [];
+
+          final productReturnData = model.productReturnData;
+          if (productReturnData != null) {
+            // 5 Gallon Bottle
+            final fiveGallonReturn = productReturnData['fiveGallonBottle']?['return'];
+            if (fiveGallonReturn != null && fiveGallonReturn > 0) {
+              productNames.add('5 Gallon Bottle');
+            }
+
+            // Other products
+            final productsMap = productReturnData['products'] as Map<String, dynamic>? ?? {};
+            productsMap.forEach((productName, productData) {
+              final quantity = productData['return'];
+              if (quantity != null && quantity > 0) {
+                productNames.add(productName);
+              }
+            });
+          }
+
+          return productNames.isNotEmpty ? productNames.join('\n') : 'No Products';
+        }
+        return '';
+
+      case 'quantity':
+        if (model.callType == 'PHONEORDER') {
+          List<String> quantities = [];
+
+          // Same logic as table
+          for (var product in pro.accessoriesListNew) {
+            var matchedProduct = model.productModel.firstWhere(
+                  (p) => p.productName == product.productName,
+              orElse: () => SelectedProduct(
+                  productID: '',
+                  productName: '',
+                  productCategory: '',
+                  price: '',
+                  quantity: 0),
+            );
+            if (matchedProduct.quantity != null && matchedProduct.quantity > 0) {
+              quantities.add(matchedProduct.quantity.toString());
+            }
+          }
+          for (var product in pro.petBottlesListNew) {
+            var matchedProduct = model.productModel.firstWhere(
+                  (p) => p.productName == product.productName,
+              orElse: () => SelectedProduct(
+                  productID: '',
+                  productName: '',
+                  productCategory: '',
+                  price: '',
+                  quantity: 0),
+            );
+            if (matchedProduct.quantity != null && matchedProduct.quantity > 0) {
+              quantities.add(matchedProduct.quantity.toString());
+            }
+          }
+          for (var product in pro.fiveGallonListNew) {
+            var matchedProduct = model.productModel.firstWhere(
+                  (p) => p.productName == product.productName,
+              orElse: () => SelectedProduct(
+                  productID: '',
+                  productName: '',
+                  productCategory: '',
+                  price: '',
+                  quantity: 0),
+            );
+            if (matchedProduct.quantity != null && matchedProduct.quantity > 0) {
+              quantities.add(matchedProduct.quantity.toString());
+            }
+          }
+
+          return quantities.join('\n');
+        }
+
+        if (model.callType == 'PRODUCT RETURN') {
+          List<String> quantities = [];
+
+          final productReturnData = model.productReturnData;
+          if (productReturnData != null) {
+            // 5 Gallon Bottle
+            final fiveGallonReturn = productReturnData['fiveGallonBottle']?['return'];
+            if (fiveGallonReturn != null && fiveGallonReturn > 0) {
+              quantities.add(fiveGallonReturn.toString());
+            }
+
+            // Other products
+            final productsMap = productReturnData['products'] as Map<String, dynamic>? ?? {};
+            productsMap.forEach((productName, productData) {
+              final quantity = productData['return'];
+              if (quantity != null && quantity > 0) {
+                quantities.add(quantity.toString());
+              }
+            });
+          }
+
+          return quantities.isNotEmpty ? quantities.join('\n') : '—';
+        }
+        return '';
+
+      case 'returnDate' :
+        final value = model.productReturnData?['returnDate'];
+        if (value == null) return "-";
+
+        if (value is Timestamp) {
+          return DateFormat('dd-MM-yyyy').format(value.toDate());
+        } else if (value is String) {
+          try {
+            return DateFormat('dd-MM-yyyy').format(DateTime.parse(value));
+          } catch (e) {
+            return "-";
+          }
+        } else {
+          return "-";
+        }
       case 'sl': return model.sl;
       case 'id': return model.id;
       case 'callType': return model.callType;
@@ -2650,13 +2915,21 @@ print("pro.selectedComplaintType");
       case 'customerId': return model.customerId;
       case 'customerMessage': return model.customerMessage;
       case 'customerName': return model.customerName;
-      case 'customerPhoneNumber': return model.customerPhoneNumber;
+      case 'customerPhoneNumber':
+        if(model.customerPhoneNumber != null && model.customerPhoneNumber.isNotEmpty) {
+          return "+ ${model.customerPhoneNumber[0]}";
+        }
+        return "";
+        // return model.customerPhoneNumber;
       case 'region': return model.customerRegion;
       case 'route': return model.customerRoute;
       case 'date': return model.date;
       case 'forwardedById': return model.forwardedById;
       case 'agentName': return model.agentName;
       case 'issue': return model.issue;
+      case 'mainIssue': return model.mainIssue;
+      case 'subIssue': return model.subIssue;
+      case 'subDetailIssue': return model.subDetailIssue;
       case 'role': return model.role;
       case 'time': return model.time;
       case 'customerBuildingName': return model.customerBuildingName;
@@ -2670,18 +2943,24 @@ print("pro.selectedComplaintType");
       case 'deliveryDay': return model.deliveryDay;
       case 'dsrShift': return model.dsrShift;
       case 'dsrBottles': return model.dsrBottles;
-    // case 'address': return model.address;
-    // case 'followUpDate': return model.followUpDate;
-    // case 'fiveGallonBottle': return model.fiveGallonBottle;
-    // case 'minidispenser': return model.minidispenser;
-    // case 'customerStatus': return model.customerStatus;
-    // case 'newCustomerName': return model.newCustomerName;
+    case 'address': return "${model.streetName},${model.mainRoad},${model.landMark}";
+    case 'followUpDate': return model.deliveryDate;
+    case 'fiveGallonBottle': return model.fiveGallon;
+    case 'minidispenser': return model.minidispenser;
+    case 'customerStatus': return model.customerStatus;
+    case 'newCustomerName': return model.newCustomerName;
       case 'shiftedRegion': return model.shiftedRegion;
       case 'shiftedRoute': return model.shiftedRoute;
-      case 'shiftedbuilding': return model.shiftedBuildingName;
-      case 'shiftedfloor': return model.shiftedFloor;
-      case 'shiftedfloor': return model.shiftedRoomNo;
-    // case 'location': return model.location;
+      case 'shiftedBuildingName': return model.shiftedBuildingName;
+      case 'shiftedFloor': return model.shiftedFloor;
+      case 'shiftedRoomNo': return model.shiftedRoomNo;
+      case 'attentingBy': return model.attentingBy;
+      case 'calledBy': return model.calledBy;
+      case 'calledStatus': return model.calledStatus;
+    case 'location': return model.location;
+    case 'urgentOrder': return model.urgentOrder;
+    case 'paymentType': return model.paymentType;
+      case 'phoneOrderDeliveryDate': return model.deliveryDate;
       default: return "";
     }
   }

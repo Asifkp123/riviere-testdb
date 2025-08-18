@@ -303,20 +303,22 @@ class AuthProviderForSalesMan with ChangeNotifier {
           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
           // salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",firstDate,endDate);
            salesExecutiveProvider.fetchDeliveryDays();
+      salesManProvider.fetchSaleBuildings('pending',firstDate,endDate,staffRoute,staffRegionId,staffSection);
+      salesExecutiveProvider.fetchNotificationForSalesMan(staffRegionId,staffRoute);
+      pushAndRemoveUntil(NavBarScreenForSaleMan(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute,
+        userDesignation: staffDesignation, routeId: staffRouteId.first,), context);
           salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
           await salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
+           salesExecutiveProvider.couponPlusCoolerInDb();
           salesmanHomeProvider.toggleModeBuildingList();
          await salesManProvider.fetchPetBottlesAndTissue();
           salesManProvider.fetchCoupons(staffRegionId);
-          salesManProvider.fetchSaleBuildings('pending',firstDate,endDate,staffRoute,staffRegionId,staffSection);
-      salesExecutiveProvider.fetchNotificationForSalesMan(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsRouteWise(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsFloorsWise(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsRoomsWise(staffRegionId,staffRoute);
       salesManRequestProvider.fetchPendingServiceRequests(staffRoute);
 
-      pushAndRemoveUntil(NavBarScreenForSaleMan(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute,
-            userDesignation: staffDesignation, routeId: staffRouteId.first,), context);
+
 
       dismissLoginBool();
         //   break;
