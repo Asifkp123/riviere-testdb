@@ -135,9 +135,11 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                           String? region =   prefs.getString('region');
                                           String? regionId = prefs.getString('regionId');
                                           String? routeNumber = prefs.getString('route');
+                                          String? jobRole = prefs.getString('job_role');
+
                                           salesManPro.buildingSearchClear();
                                           print("Routenumber"+routeNumber!);
-                                          await salesManPro.fetchPhoneOrdersForSalesMan(regionId!,routeNumber, "PENDING");
+                                          await salesManPro.fetchPhoneOrdersForSalesMan(regionId!,jobRole!,routeNumber, "PENDING");
                                           salesHomePro.selectCategoryPhoneOrder('Pending');
                                           callNext(PhoneOrderScreen(
                                             addedByName: userName,

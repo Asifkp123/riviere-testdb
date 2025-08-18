@@ -469,6 +469,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
               List<String>? staffRouteId = prefs.getStringList('routeId');
               // salesmanPro.checkStockAvailable(staffRouteId!.first);
               salesExecutivePro.clearQrControllers();
+              salesmanPro.fetchPetBottlesAndTissue();
               salesmanPro.showOtherProducts(customerDetailsModel);
               salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
               salesmanPro.notifySalesShowCount(customerDetailsModel);

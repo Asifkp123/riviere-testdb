@@ -523,9 +523,16 @@ userAuthorizedForSE(phoneNumber, context);
             staffEmployeeId= map["STAFF_EMPLOYEE_ID"]??"";
       List<String> staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
       List<String> staffRouteForSt = List<String>.from(map["STAFF_ROUTE"] ?? []);
+      if (map.containsKey('STAFF_ROUTE')) {
+        if (staffRouteForSt.isNotEmpty) {
+         String staffRoute = staffRouteForSt.first.toString();
+          prefs.setString('route', staffRoute);
+        }
+      }
+
       prefs.setString('userName', staffName);
       prefs.setString('userId', staffId);
-      print("id...............$staffId");
+      print("id............... $staffId");
       prefs.setString('employeeId', staffEmployeeId);
       prefs.setString('phoneNumber', phoneNumber);
       prefs.setString('region', staffRegion);
@@ -582,6 +589,7 @@ userAuthorizedForSE(phoneNumber, context);
                      salesExecutiveProvider.fetchStockTransfer();
                      salesExecutiveProvider.couponPlusCoolerInDb();();
                     salesManProvider.fetchCoupons(staffRegionId,);
+      salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion,);
                      salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
                     await salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
                      salesExecutiveProvider.fetchDeliveryDays();
