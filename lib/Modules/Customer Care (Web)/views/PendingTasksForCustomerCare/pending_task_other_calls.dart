@@ -37,6 +37,8 @@ class _PendingTaskOtherCallsState extends State<PendingTaskOtherCalls> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<PendingTasksProvider>(context, listen: false)
           .fetchInitalPendingTasks("OTHERCALL",context);
+      Provider.of<PendingTasksProvider>(context, listen: false)
+          .fetchAllPendingOtherCallCount();
     });
   }
 
@@ -77,6 +79,46 @@ class _PendingTaskOtherCallsState extends State<PendingTaskOtherCalls> {
                                 Text_Widget(text: "Total", fontSize: width/138,fontweight: FontWeight.w500,),
                                 sizedBoxWT30,
                                 Text_Widget(text: val.pendingTaskDocCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                              ],
+                            ),
+                          ),
+                        ),
+                        sizedBoxWT5,
+                        Container(
+                          height: height/16.5,
+                          width: width/3.8,
+                          decoration: BoxDecoration(
+                              color: blueF3FF,
+                              borderRadius: BorderRadius.circular(8)
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text_Widget(text: "Attending", fontSize: width/138,fontweight: FontWeight.w500,),
+                                sizedBoxWT30,
+                                Text_Widget(text: val.otherCall_AttentingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                              ],
+                            ),
+                          ),
+                        ),
+                        sizedBoxWT5,
+                        Container(
+                          height: height/16.5,
+                          width: width/3.8,
+                          decoration: BoxDecoration(
+                              color: blueF3FF,
+                              borderRadius: BorderRadius.circular(8)
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text_Widget(text: "Pending", fontSize: width/138,fontweight: FontWeight.w500,),
+                                sizedBoxWT30,
+                                Text_Widget(text: val.otherCall_PendingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                               ],
                             ),
                           ),

@@ -84,7 +84,7 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                                 child: Row(mainAxisAlignment: MainAxisAlignment.start,
                                   crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
-                                    Text_Widget(text: "Total Enquiries", fontSize: width/138,fontweight: FontWeight.w500,),
+                                    Text_Widget(text: "Total", fontSize: width/138,fontweight: FontWeight.w500,),
                                     sizedBoxWT30,
                                     Text_Widget(text: value.pendingTaskDocCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                                   ],
@@ -104,9 +104,9 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                                 child: Row(mainAxisAlignment: MainAxisAlignment.start,
                                   crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
-                                    Text_Widget(text: "Active", fontSize: width/138,fontweight: FontWeight.w500,),
+                                    Text_Widget(text: "Attending", fontSize: width/138,fontweight: FontWeight.w500,),
                                     sizedBoxWT30,
-                                    Text_Widget(text: value.newCustomer_ActiveCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                                    Text_Widget(text: value.newCustomer_AttendingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                                   ],
                                 ),
                               ),
@@ -463,17 +463,17 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                                                       ),
                                                     ),
 
-                                                    SizedBox(
-                                                      width: width / 10,
-                                                      child: Text(
-                                                        "Call",
-                                                        style: GoogleFonts.poppins(
-                                                          color: Colors.black,
-                                                          fontWeight: FontWeight.w500,
-                                                          fontSize: width / 120,
-                                                        ),
-                                                      ),
-                                                    ),
+                                                    // SizedBox(
+                                                    //   width: width / 10,
+                                                    //   child: Text(
+                                                    //     "Call",
+                                                    //     style: GoogleFonts.poppins(
+                                                    //       color: Colors.black,
+                                                    //       fontWeight: FontWeight.w500,
+                                                    //       fontSize: width / 120,
+                                                    //     ),
+                                                    //   ),
+                                                    // ),
                                                     SizedBox(
                                                       width: width / 10,
                                                       child: Text(
@@ -637,32 +637,32 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                                                                       activity.attentingBy,
                                                                       width,
                                                                       height),
-                                                                  TableCell(
-                                                                    child: Container(
-                                                                      alignment: Alignment.centerLeft,
-                                                                      height: height / 15,
-                                                                      child: Container(
-                                                                        width: width / 18,
-                                                                        height: height / 26,
-                                                                        decoration:
-                                                                        BoxDecoration(
-                                                                          color:
-                                                                          Colors.blueAccent,
-                                                                          borderRadius:
-                                                                          BorderRadius
-                                                                              .circular(8),
-                                                                        ),
-                                                                        child: Center(
-                                                                          child: Text_Widget(
-                                                                            text: "Call",
-                                                                            fontSize:
-                                                                            width / 135,
-                                                                            color: Colors.white,
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                  ),
+                                                                  // TableCell(
+                                                                  //   child: Container(
+                                                                  //     alignment: Alignment.centerLeft,
+                                                                  //     height: height / 15,
+                                                                  //     child: Container(
+                                                                  //       width: width / 18,
+                                                                  //       height: height / 26,
+                                                                  //       decoration:
+                                                                  //       BoxDecoration(
+                                                                  //         color:
+                                                                  //         Colors.blueAccent,
+                                                                  //         borderRadius:
+                                                                  //         BorderRadius
+                                                                  //             .circular(8),
+                                                                  //       ),
+                                                                  //       child: Center(
+                                                                  //         child: Text_Widget(
+                                                                  //           text: "Call",
+                                                                  //           fontSize:
+                                                                  //           width / 135,
+                                                                  //           color: Colors.white,
+                                                                  //         ),
+                                                                  //       ),
+                                                                  //     ),
+                                                                  //   ),
+                                                                  // ),
 
 
                                                                     TableCell(

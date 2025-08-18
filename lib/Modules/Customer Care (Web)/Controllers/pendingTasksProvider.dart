@@ -927,9 +927,9 @@ print("hrer reachedddddd calltype= $type");
       }
       else if(callType == "Rescheduled") {
         baseQuery = db
-            .collection("CUSTOMER_CARE_LOGS");
-            // .where("CALL_TYPE", isEqualTo: "PHONEORDER").
-        // where("PHONE_ORDER_STATUS",isEqualTo: "Rescheduled").where("RESCHEDULED_BY_DESIGNATION",isNotEqualTo: "Customer Care");
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "PHONEORDER").
+        where("PHONE_ORDER_STATUS",isEqualTo: "Rescheduled").where("RESCHEDULED_BY_DESIGNATION",isNotEqualTo: "Customer Care");
       }else{
          baseQuery = db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
@@ -2910,6 +2910,7 @@ finish(context);
       // task.attendedDate = "";
       // task.attendedTime = "";
     }
+
     notifyListeners(); // Notify UI of local changes
 
     // Prepare Firestore data
@@ -2946,6 +2947,7 @@ finish(context);
         db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData, SetOptions(merge: true)),
 
       ]);
+      fetchAllPendingOtherCallCount();
       print("Status updated to $newStatus for docId: $docId");
     } catch (error) {
       print("Failed to update Firestore: $error");
@@ -3033,6 +3035,7 @@ finish(context);
         // db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
         // db.collection("CUSTOMER_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
       ]);
+      fetchAllPendingTaskNewCustomerCount() ;
       print("Status updated to $newStatus for docId: $docId");
     } catch (error) {
       print("Failed to update Firestore: $error");
@@ -3208,6 +3211,7 @@ finish(context);
 
       ]);
       print("Status updated to $newStatus for docId: $docId");
+      fetchAllPendingTaskLocationShiftedCount();
     } catch (error) {
       print("Failed to update Firestore: $error");
       // Roll back local changes
@@ -3538,15 +3542,27 @@ finish(context);
   ///Pending task location shifted counts
   int locationShifted_VerifiedCount = 0;
   int locationShifted_PendingCount = 0;
+  int locationShifted_AttentingCount = 0;
 
   ///Pending task new customer counts
   int newCustomer_ActiveCount = 0;
   int newCustomer_PendingCount = 0;
+  int newCustomer_AttendingCount = 0;
 
   ///Pending task service request counts
   int serviceRequest_ResolvedCount = 0;
   int serviceRequest_PendingCount = 0;
+  int serviceRequest_AttendingCount = 0;
 
+
+
+  ///Pending task othercall counts
+  int otherCall_PendingCount = 0;
+  int otherCall_AttentingCount = 0;
+
+  ///Pending task return counts
+  int returnProduct_PendingCount = 0;
+  int returnProduct_AttentingCount = 0;
 
   final assignTypes = [
     'MARK VACATION',       // → onVacationCount
@@ -3662,68 +3678,144 @@ finish(context);
     final results = await Future.wait([
       collection
           .where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
-          .where("SHIFTED_STATUS", isEqualTo: 'VERIFIED')
+          .where("CALLED_STATUS", isEqualTo: 'Attending')
           .count()
           .get(),
       collection
           .where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
-          .where("SHIFTED_STATUS", isEqualTo: 'PENDING')
+          .where("CALLED_STATUS", isEqualTo: 'Pending')
           .count()
           .get(),
     ]);
 
-     locationShifted_VerifiedCount = results[0].count??0;
+     locationShifted_AttentingCount = results[0].count??0;
      locationShifted_PendingCount = results[1].count??0;
 
     notifyListeners();
   }
 
   Future<void> fetchAllPendingTaskNewCustomerCount() async {
-     newCustomer_ActiveCount = 0;
      newCustomer_PendingCount = 0;
+     newCustomer_AttendingCount = 0;
 
     final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
     final results = await Future.wait([
       collection
           .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
-          .where("CUSTOMER_STATUS", isEqualTo: 'ACTIVE')
+          .where("CALLED_STATUS", isEqualTo: 'Pending')
           .count()
           .get(),
       collection
           .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
-          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING')
+          .where("CALLED_STATUS", isEqualTo: 'Attending')
           .count()
           .get(),
     ]);
 
-     newCustomer_ActiveCount = results[0].count??0;
-     newCustomer_PendingCount = results[1].count??0;
+     newCustomer_PendingCount = results[0].count??0;
+     newCustomer_AttendingCount = results[1].count??0;
 
     notifyListeners();
   }
 
   Future<void> fetchAllPendingServiceRequestCount() async {
-     serviceRequest_ResolvedCount = 0;
      serviceRequest_PendingCount = 0;
+     serviceRequest_AttendingCount = 0;
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+
+     final results = await Future.wait([
+       collection
+           .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+           .where("CALLED_STATUS", isEqualTo: 'Pending')
+           .count()
+           .get(),
+       collection
+           .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+           .where("CALLED_STATUS", isEqualTo: 'Attending')
+           .count()
+           .get(),
+     ]);
+
+
+     serviceRequest_PendingCount = results[0].count??0;
+     serviceRequest_AttendingCount = results[1].count??0;
+
+    notifyListeners();
+  }
+  Future<void> fetchAllPendingOtherCallCount() async {
+    otherCall_AttentingCount = 0;
+    otherCall_PendingCount = 0;
 
     final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
     final results = await Future.wait([
       collection
-          .where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
-          .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED')
+          .where("CALL_TYPE", isEqualTo: 'OTHERCALL')
+          .where("CALLED_STATUS", isEqualTo: 'Pending')
           .count()
           .get(),
       collection
-          .where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
-          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING')
+          .where("CALL_TYPE", isEqualTo: 'OTHERCALL')
+          .where("CALLED_STATUS", isEqualTo: 'Attending')
           .count()
           .get(),
     ]);
 
-     serviceRequest_ResolvedCount = results[0].count??0;
-     serviceRequest_PendingCount = results[1].count??0;
+    otherCall_PendingCount = results[0].count??0;
+    otherCall_AttentingCount = results[1].count??0;
+
+    notifyListeners();
+  }
+  Future<void> fetchAllPendingReturnProductCount() async {
+    returnProduct_PendingCount = 0;
+    returnProduct_AttentingCount = 0;
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
+          .where("CALLED_STATUS", isEqualTo: 'Pending')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
+          .where("CALLED_STATUS", isEqualTo: 'Attending')
+          .count()
+          .get(),
+    ]);
+
+    otherCall_PendingCount = results[0].count??0;
+    otherCall_AttentingCount = results[1].count??0;
+
+    notifyListeners();
+  }
+  int newConnection_PendingCount = 0;
+  int newConnection_AttentingCount = 0;
+
+  Future<void> fetchAllPendingNewConnectionCount() async {
+     newConnection_PendingCount = 0;
+     newConnection_AttentingCount = 0;
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION')
+          .where("CALLED_STATUS", isEqualTo: 'Pending')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION')
+          .where("CALLED_STATUS", isEqualTo: 'Attending')
+          .count()
+          .get(),
+    ]);
+
+     newConnection_PendingCount = results[0].count??0;
+     newConnection_AttentingCount = results[1].count??0;
 
     notifyListeners();
   }

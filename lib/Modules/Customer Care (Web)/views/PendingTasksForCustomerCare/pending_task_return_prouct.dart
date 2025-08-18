@@ -96,33 +96,33 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                           ),
                         ),
                         sizedBoxWT5,
-                        Container(
-                          height: height / 16.5,
-                          width: width / 5.8,
-                          decoration: BoxDecoration(
-                              color: blueF3FF,
-                              borderRadius: BorderRadius.circular(8)),
-                          child: Padding(
-                            padding: const EdgeInsets.all(5),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Text_Widget(
-                                    text: "Delivered Orders",
-                                    fontSize: width / 138,
-                                    fontweight: FontWeight.w500),
-                                sizedBoxWT30,
-                                Text_Widget(
-                                  text: value.phoneOrders_DeliveredCount.toString(),
-                                  fontSize: width / 98,
-                                  fontweight: FontWeight.w700,
-                                  color: blue3F9D,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                        // Container(
+                        //   height: height / 16.5,
+                        //   width: width / 5.8,
+                        //   decoration: BoxDecoration(
+                        //       color: blueF3FF,
+                        //       borderRadius: BorderRadius.circular(8)),
+                        //   child: Padding(
+                        //     padding: const EdgeInsets.all(5),
+                        //     child: Row(
+                        //       mainAxisAlignment: MainAxisAlignment.start,
+                        //       crossAxisAlignment: CrossAxisAlignment.center,
+                        //       children: [
+                        //         Text_Widget(
+                        //             text: "Delivered Orders",
+                        //             fontSize: width / 138,
+                        //             fontweight: FontWeight.w500),
+                        //         sizedBoxWT30,
+                        //         Text_Widget(
+                        //           text: value.phoneOrders_DeliveredCount.toString(),
+                        //           fontSize: width / 98,
+                        //           fontweight: FontWeight.w700,
+                        //           color: blue3F9D,
+                        //         ),
+                        //       ],
+                        //     ),
+                        //   ),
+                        // ),
                         sizedBoxWT5,
                         Container(
                           height: height / 16.5,
@@ -137,12 +137,12 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Text_Widget(
-                                    text: "Pending Orders",
+                                    text: "Pending",
                                     fontSize: width / 138,
                                     fontweight: FontWeight.w500),
                                 sizedBoxWT30,
                                 Text_Widget(
-                                  text: value.phoneOrders_PendingCount.toString(),
+                                  text: value.returnProduct_PendingCount.toString(),
                                   fontSize: width / 98,
                                   fontweight: FontWeight.w700,
                                   color: blue3F9D,
@@ -165,12 +165,12 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Text_Widget(
-                                    text: "Cancelled Orders",
+                                    text: "Attending",
                                     fontSize: width / 138,
                                     fontweight: FontWeight.w500),
                                 sizedBoxWT30,
                                 Text_Widget(
-                                  text: value.phoneOrders_CancelledCount.toString(),
+                                  text: value.returnProduct_AttentingCount.toString(),
                                   fontSize: width / 98,
                                   fontweight: FontWeight.w700,
                                   color: blue3F9D,

@@ -108,9 +108,9 @@ class _PendingTaskLocationTaskWidgetState extends State<PendingTaskLocationTaskW
                             child: Row(mainAxisAlignment: MainAxisAlignment.start,
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                Text_Widget(text: "Verified", fontSize: width/138,fontweight: FontWeight.w500,),
+                                Text_Widget(text: "Attending", fontSize: width/138,fontweight: FontWeight.w500,),
                                 sizedBoxWT30,
-                                Text_Widget(text: val.locationShifted_VerifiedCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                                Text_Widget(text: val.locationShifted_AttentingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                               ],
                             ),
                           ),

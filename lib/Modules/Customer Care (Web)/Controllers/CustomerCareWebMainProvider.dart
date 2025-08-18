@@ -3213,6 +3213,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String customerCategory = selectedCustomerType ?? "Unknown";
       map["CUSTOMER_CATEGORY"] = customerCategory;
       map["CUSTOMER_CATEGORY_LOWERCASE"] = customerCategory.toLowerCase();
+      map["CALLED_STATUS"] = "Pending";
+
       print("convertttt");
       // Convert selected products to Firestore-compatible map
       Map<String, Map<String, dynamic>> convertProductsToMap(
@@ -10077,6 +10079,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'REGION_ID': customerData['REGION_ID'] ?? '-',
         'CALL_TYPE_STATUS': 'PENDING',
         'DOC_ID': key,
+        'CALLED_STATUS': 'Pending',
+
       };
 
       // Handle image upload to Firebase Storage
@@ -15669,6 +15673,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'PRODUCT_RETURN_DATA': returnData,
         'RETURN_STATUS': 'PENDING',
         'ADDED_ADMIN_TYPE': type,
+      "CALLED_STATUS" : "Pending",
+
       };
 
       if (compressedImage != null) {
@@ -15723,7 +15729,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               .doc(key)
               .set(ticketData, SetOptions(merge: true));
         }
+      }else{
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(key)
+            .set(ticketData, SetOptions(merge: true));
       }
+
+
 
 
       // Commit the batch
