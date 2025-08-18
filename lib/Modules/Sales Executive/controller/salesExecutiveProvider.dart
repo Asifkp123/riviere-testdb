@@ -8654,17 +8654,28 @@ notifyListeners();
   bool isApprovingDriverToExecutive = false;
   bool isCancellingDriverToExecutive = false;
 
-  Future<void> incrementReceiverStockExecutive( { String? transferToExecutiveId, String? executiveId, String? regionId, String? routeId, String? driverId, String? from}) async {
+  Future<void> incrementReceiverStockExecutive(
+      {
+        String? transferToExecutiveId,
+        String? executiveId,
+        String? regionId,
+        String? routeId,
+        String? driverId,
+        String? from})
+  async {
     try {
       isApprovingDriverToExecutive = true;
       notifyListeners();
       final prefs = await SharedPreferences.getInstance();
       final String? userId = prefs.getString('userId');
+
       print("stock transger ......................");
       print(" User ID: $userId");
+
       final now = DateTime.now();
       final startDate = DateTime(now.year, now.month, now.day);
       final endDate = startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
       final Map<String, int> loadedStock = {};
       String? filledBottleId;
       String? emptyBottleId;
@@ -8784,6 +8795,7 @@ notifyListeners();
         ...unloadedStock.keys,
         ...sentStock.keys,
       };
+
       for (final productId in allIds) {
         final loaded = loadedStock[productId] ?? 0;
         final unloaded = unloadedStock[productId] ?? 0;
@@ -8802,50 +8814,23 @@ notifyListeners();
       }
 
       final stockDocId = stockDoc.docs.first.id;
-      final currentStockData = stockDoc.docs.first.data() as Map<String, dynamic>;
-
-      // Fetch current stock values from database
-      final currentFilledStock = (currentStockData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0) as int;
-      final currentEmptyStock = (currentStockData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0) as int;
-
-      // Fetch current product stocks from PRODUCTS subcollection
-      final Map<String, int> currentProductStocks = {};
-      final productsSnapshot = await FirebaseFirestore.instance
-          .collection('STOCKS')
-          .doc(stockDocId)
-          .collection('PRODUCTS')
-          .get();
-
-      for (final productDoc in productsSnapshot.docs) {
-        final productData = productDoc.data() as Map<String, dynamic>;
-        final productId = (productData['PRODUCT_ID'] ?? '') as String;
-        final currentStock = (productData['STOCK'] ?? 0) as int;
-        if (productId.isNotEmpty) {
-          currentProductStocks[productId] = currentStock;
-        }
-      }
-
       final batch = FirebaseFirestore.instance.batch();
       final mainDocUpdate = <String, dynamic>{};
 
-      // Add current stock to calculated stock for bottles
       if (filledBottleId != null && finalStock.containsKey(filledBottleId)) {
-        mainDocUpdate['FILLED_FIVE_GALLON_BOTTLE_STOCK'] = finalStock[filledBottleId]! + currentFilledStock;
+        mainDocUpdate['FILLED_FIVE_GALLON_BOTTLE_STOCK'] = finalStock[filledBottleId];
       }
       if (emptyBottleId != null && finalStock.containsKey(emptyBottleId)) {
-        mainDocUpdate['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] = finalStock[emptyBottleId]! + currentEmptyStock;
+        mainDocUpdate['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] = finalStock[emptyBottleId];
       }
 
       if (mainDocUpdate.isNotEmpty) {
         batch.update(FirebaseFirestore.instance.collection('STOCKS').doc(stockDocId), mainDocUpdate);
       }
 
-      // Update product stocks with current stock added
       for (final entry in finalStock.entries) {
         final productId = entry.key;
         final stockValue = entry.value;
-        final currentProductStock = currentProductStocks[productId] ?? 0;
-        final newStockValue = stockValue + currentProductStock;
 
         final productQuery = await FirebaseFirestore.instance
             .collection('STOCKS')
@@ -8856,25 +8841,26 @@ notifyListeners();
 
         if (productQuery.docs.isNotEmpty) {
           batch.update(productQuery.docs.first.reference, {
-            'STOCK': newStockValue,
+            'STOCK': stockValue,
             'LAST_UPDATE': Timestamp.now(),
           });
         }
       }
 
       await batch.commit();
-
       if(from == "executive"){
         await decrementSenderStockExecutive(executiveId??'',);
-      } else if(from == "driver"){
+      }
+      else if(from == "driver"){
         await decrementSenderStockDriver(routeId??"",driverId??'');
-      } else if(from == "region"){
+      }
+      else if(from == "region"){
         await decrementSenderStockRegion(regionId??'',executiveId??'');
       }
 
       isApprovingDriverToExecutive = false;
       notifyListeners();
-      print("Driver stock updated directly with LOADED - (UNLOADED + SENT) + Current Stock.");
+      print("Driver stock updated directly with LOADED - (UNLOADED + SENT).");
     } catch (e) {
       print("Error in updateDriverDirectStock: $e");
     }
