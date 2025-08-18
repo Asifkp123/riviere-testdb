@@ -781,33 +781,33 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                 Expanded(
                   child: PrimaryButton_Widget(
                     text: "Ok",
-                    // onPressed: () async {
-                    //   print("cliked.................");
-                    //   if (item.addedByType == "Driver") {
-                    //     await driverProv.approveTransfer(item);
-                    //     await driverProv.incrementReceiverStockDriver(senderDriverId: item.routeId,transferToRouteId: item.addedBy,from:"driver");
-                    //   } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
-                    //     await driverProv.approveTransfer(item);
-                    //     await driverProv.incrementReceiverStockDriver(regionId: item.regionId,transferToRouteId: item.transferToRouteId,from:"region");
-                    //   } else if (item.addedByType == "Sales Executive") {
-                    //     await driverProv.approveTransfer(item);
-                    //     await driverProv.incrementReceiverStockDriver(executiveId: item.addedBy,from:"executive");
-                    //   }
-                    //   Navigator.pop(context);
-                    // },
-
-
                     onPressed: () async {
-                      await driverProv.approveTransfer(item);
+                      print("cliked.................");
                       if (item.addedByType == "Driver") {
-                        await driverProv.updateDriverApproval(item.transferId ?? '');
+                        await driverProv.approveTransfer(item);
+                        await driverProv.incrementReceiverStockDriver(senderDriverId: item.routeId,transferToRouteId: item.addedBy,routeNumber:item.routeNumber,from:"driver");
                       } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
-                        await storeManagerProv.updateDriverApproval(item.transferId ?? '',context);
+                        await driverProv.approveTransfer(item);
+                        await driverProv.incrementReceiverStockDriver(regionId: item.regionId,transferToRouteId: item.transferToRouteId,from:"region",routeNumber: item.transferToRouteNumber);
                       } else if (item.addedByType == "Sales Executive") {
-                        await driverProv.updateDriverApproval(item.transferId ?? '');
+                        await driverProv.approveTransfer(item);
+                        await driverProv.incrementReceiverStockDriver(executiveId: item.addedBy,from:"executive");
                       }
                       Navigator.pop(context);
                     },
+
+
+                    // onPressed: () async {
+                    //   await driverProv.approveTransfer(item);
+                    //   if (item.addedByType == "Driver") {
+                    //     await driverProv.updateDriverApproval(item.transferId ?? '');
+                    //   } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                    //     await storeManagerProv.updateDriverApproval(item.transferId ?? '',context);
+                    //   } else if (item.addedByType == "Sales Executive") {
+                    //     await driverProv.updateDriverApproval(item.transferId ?? '');
+                    //   }
+                    //   Navigator.pop(context);
+                    // },
                   ),
                 ),
 

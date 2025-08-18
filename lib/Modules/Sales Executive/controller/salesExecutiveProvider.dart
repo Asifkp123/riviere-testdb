@@ -9308,8 +9308,8 @@ notifyListeners();
       final salesSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('ADDED_BY_ID', isEqualTo: userId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
       int salesFilledBottles = 0;
@@ -9359,7 +9359,7 @@ notifyListeners();
                   break;
                 case 'EXTRA':
                 // Extra  increment
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+                  salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("EXTRA - Incremented $quantity for $productId");
                   break;
                 case 'RETURN':
@@ -9378,22 +9378,22 @@ notifyListeners();
             }
           }
         }
-        final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
-
-        if (couponData != null && couponData.containsKey('28 Bottles + Cooler')) {
-          final couponDataMap = couponData['28 Bottles + Cooler'] as Map<String, dynamic>;
-
-          final productId = couponDataMap['PRODUCT_ID'] as String?;
-          final couponQuantity = (couponDataMap['QUANTITY'] ?? 0) as int;
-
-          if (productId != null) {
-            salesProducts[productId] = (salesProducts[productId] ?? 0) + couponQuantity;
-
-            print("COUPON - Incremented $couponQuantity for Product ID: $productId");
-          } else {
-            print(" PRODUCT_ID not found in coupon data!");
-          }
-        }
+        // final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
+        //
+        // if (couponData != null && couponData.containsKey('28 Bottles + Cooler')) {
+        //   final couponDataMap = couponData['28 Bottles + Cooler'] as Map<String, dynamic>;
+        //
+        //   final productId = couponDataMap['PRODUCT_ID'] as String?;
+        //   final couponQuantity = (couponDataMap['QUANTITY'] ?? 0) as int;
+        //
+        //   if (productId != null) {
+        //     salesProducts[productId] = (salesProducts[productId] ?? 0) + couponQuantity;
+        //
+        //     print("COUPON - Incremented $couponQuantity for Product ID: $productId");
+        //   } else {
+        //     print(" PRODUCT_ID not found in coupon data!");
+        //   }
+        // }
 
       }
 
@@ -9469,7 +9469,7 @@ notifyListeners();
         await decrementSenderStockExecutive(executiveId??'',);
       }
       else if(from == "driver"){
-        await decrementSenderStockDriver(routeId??"",driverId??'',routeNumber??"");
+        await decrementSenderStockDriver(routeId??"",driverId??'',routeNumber??"",regionId??'');
       }
       else if(from == "region"){
         await decrementSenderStockRegion(regionId??'',executiveId??'');
@@ -9628,8 +9628,8 @@ notifyListeners();
       final salesSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('ADDED_BY_ID', isEqualTo: executiveId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
       int salesFilledBottles = 0;
@@ -9679,7 +9679,7 @@ notifyListeners();
                   break;
                 case 'EXTRA':
                 // Extra  increment
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+                  salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("EXTRA - Incremented $quantity for $productId");
                   break;
                 case 'RETURN':
@@ -9700,15 +9700,15 @@ notifyListeners();
         }
         final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
 
-        if (couponData != null) {
-          for (final entry in couponData.entries) {
-            final productId = entry.key;
-            final couponDataMap = entry.value as Map<String, dynamic>;
-            final couponQuantity = (couponDataMap['QUANTITY'] ?? 0) as int;
-            salesProducts[productId] = (salesProducts[productId] ?? 0) + couponQuantity;
-            print("COUPON - Incremented $couponQuantity for productId: $productId");
-          }
-        }
+        // if (couponData != null) {
+        //   for (final entry in couponData.entries) {
+        //     final productId = entry.key;
+        //     final couponDataMap = entry.value as Map<String, dynamic>;
+        //     final couponQuantity = (couponDataMap['QUANTITY'] ?? 0) as int;
+        //     salesProducts[productId] = (salesProducts[productId] ?? 0) + couponQuantity;
+        //     print("COUPON - Incremented $couponQuantity for productId: $productId");
+        //   }
+        // }
 
       }
 
@@ -9786,7 +9786,7 @@ notifyListeners();
       print("Error in decrementSenderStock: $e");
     }
   }
-  Future<void> decrementSenderStockDriver(String routeId,String driverId,String routeNumber) async {
+  Future<void> decrementSenderStockDriver(String routeId,String driverId,String routeNumber,String regionId) async {
     try {
       print("decrementSenderStock called with  routeId: $routeId, addedby driver Id $driverId, routeNumber $routeNumber");
 
@@ -9929,9 +9929,10 @@ notifyListeners();
       final salesSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('REGION_ID', isEqualTo:regionId)
           .where('ROUTE_NUMBER', isEqualTo:routeNumber)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
       int salesFilledBottles = 0;
@@ -9981,7 +9982,7 @@ notifyListeners();
                   break;
                 case 'EXTRA':
                 // Extra  increment
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+                  salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("EXTRA - Incremented $quantity for $productId");
                   break;
                 case 'RETURN':
@@ -10002,15 +10003,15 @@ notifyListeners();
         }
         final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
 
-        if (couponData != null) {
-          for (final entry in couponData.entries) {
-            final productId = entry.key;
-            final couponDataMap = entry.value as Map<String, dynamic>;
-            final couponQuantity = (couponDataMap['QUANTITY'] ?? 0) as int;
-            salesProducts[productId] = (salesProducts[productId] ?? 0) + couponQuantity;
-            print("COUPON - Incremented $couponQuantity for productId: $productId");
-          }
-        }
+        // if (couponData != null) {
+        //   for (final entry in couponData.entries) {
+        //     final productId = entry.key;
+        //     final couponDataMap = entry.value as Map<String, dynamic>;
+        //     final couponQuantity = (couponDataMap['QUANTITY'] ?? 0) as int;
+        //     salesProducts[productId] = (salesProducts[productId] ?? 0) + couponQuantity;
+        //     print("COUPON - Incremented $couponQuantity for productId: $productId");
+        //   }
+        // }
 
       }
 
