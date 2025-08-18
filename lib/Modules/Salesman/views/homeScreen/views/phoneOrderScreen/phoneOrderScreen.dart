@@ -85,7 +85,7 @@ class PhoneOrderScreen extends StatelessWidget {
                       // String? routeName = (prefs.getStringList('route') ?? []).first;
                       String? routeName = prefs.getString('route');
                       String? routeId =  (prefs.getStringList('routeId') ?? []).first;
-                      print("kfidfnuvniuen : $routeName");
+                      print("kfidfnuvniuen : ${category.toUpperCase()}");
                       salesHomePro.selectCategoryPhoneOrder(category);
                       salesmanPro.fetchPhoneOrdersForSalesMan(regionId!,jobRole!,routeName!,category.toUpperCase());
 
