@@ -2231,6 +2231,7 @@ if(fromWhere == "NEW"){
     for (var coupon in salesmanPro.getSelectedCouponItems()) {
       couponMap[coupon.couponName] = {
         'COUPON_ID': coupon.couponId,
+        'PRODUCT_ID': coupon.couponId,
         'NAME': coupon.couponName,
         'PRICE': coupon.couponPrice,
         'OFFER_PRICE': coupon.couponOfferPrice,
@@ -2392,6 +2393,7 @@ if(fromWhere == "NEW"){
       print("jnfvnudbvuybdvb ${coupon.couponName}");
       couponMap[coupon.couponName] = {
         'COUPON_ID': coupon.couponId,
+        'PRODUCT_ID': coupon.couponId,
         'NAME': coupon.couponName,
         'PRICE': coupon.couponPrice,
         'OFFER_PRICE': coupon.couponOfferPrice,
