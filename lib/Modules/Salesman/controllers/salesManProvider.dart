@@ -2799,6 +2799,7 @@ notifyAgreementPdf(bool value){
          );
          index++;
        }
+       productsMapToBills.addAll(activeProductsMap);
        Map<String, dynamic> fiveGallonData = {
          "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
          "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
@@ -2807,7 +2808,7 @@ notifyAgreementPdf(bool value){
          "TOTAL_PRICE": customerData.fiveGallonBottle.totalPrice,
          "TOTAL_COUNT": customerData.fiveGallonBottle.totalCount,
        };
-       productsMapToBills.addAll(activeProductsMap);
+
        salesMap.addAll({
          // "PRODUCTS": activeProductsMap,
          "FIVE_GALLON_BOTTLE": fiveGallonData,
