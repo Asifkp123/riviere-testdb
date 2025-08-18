@@ -739,9 +739,9 @@ class _LoopScreenState extends State<LoopScreen> {
                       // resetAllStockValues();
                       // clearStockById("Route1755322966011");
                       // clearStockById("Route1755322954723");
-                      clearStockById("Route1750674302724");
+                      // clearStockById("1755414489688");
                       // deleteProduct("1747830226792");
-                      // deleteBillsByRoute("8181");
+                      deleteBillsByRoute("1755414489688");
 
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
@@ -898,16 +898,16 @@ Future<void> clearStockById(String documentId) async {
 Future<void> deleteBillsByRoute(String routeNumber) async {
   try {
     final querySnapshot = await FirebaseFirestore.instance
-        .collection('BILLS')
-        // .collection('SERVICE_AGREEMENTS')
-        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+        // .collection('BILLS')
+        .collection('SERVICE_AGREEMENTS')
+        .where('ADDED_BY_ID', isEqualTo: routeNumber)
         // .where('DELIVERY_DAY', isEqualTo: "Tuesday")
         .get();
 
     for (final doc in querySnapshot.docs) {
       await FirebaseFirestore.instance
-          .collection('BILLS')
-          // .collection('SERVICE_AGREEMENTS')
+          // .collection('BILLS')
+          .collection('SERVICE_AGREEMENTS')
           .doc(doc.id)
           .delete();
 
