@@ -21,6 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
+import '../../../Models/couponModel.dart';
 import '../../../Models/productModel.dart';
 import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -7631,7 +7632,41 @@ notifyListeners();
     }
 
     print("Total products for QR: ${_selectedProductsForQR.length}");
-    _selectedProductsForQR.forEach((p) => print("- ${p.productName}"));
+    for (var p in _selectedProductsForQR) {
+      print("- ${p.productName}");
+    }
+
+    _currentQRIndex = 0;
+    if (_selectedProductsForQR.isNotEmpty) {
+      _isShowingQRDialog = true;
+      notifyListeners();
+    }
+  }
+
+  void startQRScanningProcessForCoupon(List<CouponDetailsModel>productsList) {
+    _selectedProductsForQR.clear();
+
+    for (var product in productsList) {
+
+      if (product.isSelected && product.couponId==couponPlusCooler) {
+        bool alreadyScanned = _localSerialNumbers.any((serial) =>
+        serial.productName == product.couponName
+        );
+
+        if (!alreadyScanned) {
+          _selectedProductsForQR.add(ProductModel(
+              product.couponId,
+              product.couponImage,
+              product.couponName,
+              product.couponPrice.toDouble(),
+             1,product.isSelected,"Sale","COUPON",product.couponOfferPrice.toDouble(),
+              product.couponOfferPrice.toDouble(),
+              product.region,TextEditingController(text: ''),TextEditingController(text: ''),
+          ));
+
+        }
+      }
+    }
 
     _currentQRIndex = 0;
     if (_selectedProductsForQR.isNotEmpty) {
@@ -7688,6 +7723,15 @@ notifyListeners();
     return false;
   }
 
+  bool checkForQRRequiredCoupons(List<CouponDetailsModel>productsList) {
+    for (var product in productsList) {
+      if (product.isSelected && product.couponId==couponPlusCooler) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   void checkAndTriggerQRProcess(List<ProductModel>productsList) {
     if (checkForQRRequiredProducts(productsList)) {
       startQRScanningProcess(productsList);
@@ -7697,6 +7741,15 @@ notifyListeners();
   Future<void> showQRDialog(BuildContext context,List<ProductModel>productsList) async {
     if (_isShowingQRDialog && currentProductForQR != null) {
       showQRScannerDialog(context,productsList);
+    } else {
+      if (_isShowingQRDialog && currentProductForQR == null) {
+        finishQRProcess(context: context);
+      }
+    }
+  }
+  Future<void> showQRDialogForCoupon(BuildContext context,List<CouponDetailsModel>productsList) async {
+    if (_isShowingQRDialog && currentProductForQR != null) {
+      showQRScannerDialogForCoupon(context,productsList);
     } else {
       if (_isShowingQRDialog && currentProductForQR == null) {
         finishQRProcess(context: context);
@@ -8069,6 +8122,270 @@ notifyListeners();
       },
     );
   }
+
+  void showQRScannerDialogForCoupon(BuildContext context,List<CouponDetailsModel>productsList) {
+    final currentProduct = currentProductForQR;
+    serialNumberController.clear();
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return Dialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            width: MediaQuery.of(context).size.width * 0.9,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Product Info Header
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.shade50,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Colors.blue, width: 1),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          height: 40,
+                          width: 40,
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8),
+                            color: Colors.white,
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Colors.grey,
+                                blurRadius: 1,
+                                spreadRadius: 1,
+                              ),
+                            ],
+                          ),
+                          child: Image.network(
+                            currentProduct?.productImage ?? '',
+                            errorBuilder: (context, error, stackTrace) {
+                              return const Icon(Icons.image, color: Colors.grey);
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            currentProduct?.productName ?? '',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 15),
+
+                  // Title
+                  const Text(
+                    'Scan QR Code',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+
+                  const SizedBox(height: 5),
+                  Text(
+                    'Product ${_currentQRIndex + 1} of ${_selectedProductsForQR.length}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey,
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+                  LinearProgressIndicator(
+                    value: _selectedProductsForQR.isNotEmpty
+                        ? (_currentQRIndex + 1) / _selectedProductsForQR.length
+                        : 0.0,
+                    backgroundColor: Colors.grey.shade300,
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+                  ),
+
+
+                  const SizedBox(height: 15),
+                  Container(
+                    height: 180,
+                    width: 180,
+                    child: QRScannerWidget(
+                      onQRScanned: (scannedData) {
+                        serialNumberController.text = scannedData;
+                      },
+                    ),
+                  ),
+
+                  const SizedBox(height: 15),
+                  const Text(
+                    'Serial Number',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                    ),
+                  ),
+
+                  const SizedBox(height: 8),
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.grey.shade300),
+                    ),
+                    child: TextFormField(
+                      controller: serialNumberController,
+                      decoration: const InputDecoration(
+                        hintText: 'Enter or scan serial number',
+                        border: InputBorder.none,
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                      ),
+                      style: const TextStyle(
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // Buttons
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextButton(
+                          onPressed: () {
+                            _showCancelConfirmationDialogFor(context,productsList);
+                          },
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              side: const BorderSide(color:blue3F9D),
+                            ),
+                          ),
+                          child:  const Text(
+                            'Cancel',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: blue3F9D,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(width: 12),
+                      if (_currentQRIndex < _selectedProductsForQR.length - 1)
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () {
+                              _skipCurrentProductForCoupon(context,productsList);
+                            },
+                            onLongPressStart: (details) {
+                              _showSkipTooltip(context, details.globalPosition);
+                            },
+                            onLongPressEnd: (details) {
+                              _hideSkipTooltip();
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: Colors.red),
+                                color: Colors.transparent,
+                              ),
+                              child: const Center(
+                                child: Text(
+                                  'Skip',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.red,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                      const SizedBox(width: 12),
+
+                      // OK Button
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () async {
+                            if (serialNumberController.text.isNotEmpty) {
+                              await addSerialNumbertoLocalList(
+                                  serialNumberController.text,
+                                  currentProductForQR!
+                              );
+                              _currentQRIndex++;
+                              print("Current QR Index: $_currentQRIndex");
+                              print("Total QR Products: ${_selectedProductsForQR.length}");
+
+                              bool hasMoreProducts = _currentQRIndex < _selectedProductsForQR.length;
+
+                              if (context.mounted) {
+                                Navigator.of(context).pop();
+                              }
+
+                              if (hasMoreProducts) {
+                                notifyListeners();
+
+                                if (context.mounted) {
+                                  showQRScannerDialogForCoupon(context,productsList);
+                                } else {
+                                }
+                              } else {
+                                finishQRProcess(context: context);
+                              }
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Please enter serial number'),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: blue3F9D,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          child: const Text(
+                            'OK',
+                            style: TextStyle(fontSize: 14),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
   void _showCancelConfirmationDialog(BuildContext context,List<ProductModel>productsList) {
     int processedCount = _currentQRIndex;
     int remainingCount = _selectedProductsForQR.length - _currentQRIndex;
@@ -8186,6 +8503,124 @@ notifyListeners();
       },
     );
   }
+  void _showCancelConfirmationDialogFor(BuildContext context,List<CouponDetailsModel>productsList) {
+    int processedCount = _currentQRIndex;
+    int remainingCount = _selectedProductsForQR.length - _currentQRIndex;
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          title:  Text('Cancel QR Process', style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                  color: Colors.black,
+                  fontSize: 16,
+                  fontWeight: wt500)),),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Processed Products: $processedCount',style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                      color: Colors.black,
+                      fontSize: 13,
+                      fontWeight: wt400))),
+              Text('Remaining Products: $remainingCount',style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                      color: Colors.black,
+                      fontSize: 13,
+                      fontWeight: wt400))),
+              const SizedBox(height: 10),
+               Text('What would you like to do?',style: GoogleFonts.poppins(
+                   textStyle: TextStyle(
+                       color: Colors.black,
+                       fontSize: 14,
+                       fontWeight: wt500))),
+            ],
+          ),
+          actions: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      Navigator.of(context).pop();
+                      _cancelAllQRProcessForCoupon(productsList);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: Text(
+                      'Cancel All',
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 8.0),
+                    child: OutlinedButton(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Colors.blue, width: 1.5),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: Text(
+                        'Continue',
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: Colors.blue,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            //     TextButton(
+            //       onPressed: () {
+            //         Navigator.of(context).pop();
+            //         Navigator.of(context).pop();
+            //         cancelQRProcess();
+            //       },
+            //       child:  Text(
+            //         'Cancel Remaining',
+            // style: GoogleFonts.poppins(
+            // textStyle: TextStyle(
+            // color:Colors.orange,
+            // fontSize: 13,
+            // fontWeight: wt500))
+            //
+            //       ),
+            //     ),
+          ],
+        );
+      },
+    );
+  }
+
   void _cancelAllQRProcess(List<ProductModel>productsList) {
     for (var product in _selectedProductsForQR) {
       // int index = productsList.indexWhere((element) =>
@@ -8202,6 +8637,36 @@ notifyListeners();
       product.isSelected = false;
       product.plans = 'Sale';
       product.salesCount = 0;
+    }
+    for (var product in _selectedProductsForQR) {
+      _localSerialNumbers.removeWhere((serial) =>
+      serial.productId == product.productId);
+      print("Removed all serial numbers for: ${product.productName}");
+    }
+
+    _isShowingQRDialog = false;
+    _currentQRIndex = 0;
+    _selectedProductsForQR.clear();
+    serialNumberController.clear();
+
+    notifyListeners();
+  }
+  void _cancelAllQRProcessForCoupon(List<CouponDetailsModel>productsList) {
+    for (var product in _selectedProductsForQR) {
+      // int index = productsList.indexWhere((element) =>
+      // element.productId == product.productId);
+
+        product.isSelected = false;
+        // product.plans = 'Sale';
+        // product.salesCount = 0;
+        print("Unselected product: ${product.productName}");
+
+    }
+
+    for(var product in productsList){
+      product.isSelected = false;
+      // product.plans = 'Sale';
+      // product.salesCount = 0;
     }
     for (var product in _selectedProductsForQR) {
       _localSerialNumbers.removeWhere((serial) =>
@@ -8244,6 +8709,34 @@ notifyListeners();
       finishQRProcess(context: context);
     }
   }
+  void _skipCurrentProductForCoupon(BuildContext context,List<CouponDetailsModel>productsList) {
+    if (currentProductForQR != null) {
+      int index = productsList.indexWhere((element) =>
+      element.couponId == currentProductForQR!.productId);
+
+      if (index != -1) {
+        productsList[index].isSelected = false;
+
+      }
+
+      _selectedProductsForQR.removeAt(_currentQRIndex);
+    }
+    bool hasMoreProducts = _currentQRIndex < _selectedProductsForQR.length;
+
+    if (context.mounted) {
+      Navigator.of(context).pop();
+    }
+
+    if (hasMoreProducts) {
+      notifyListeners();
+      if (context.mounted) {
+        showQRScannerDialogForCoupon(context,productsList);
+      }
+    } else {
+      finishQRProcess(context: context);
+    }
+  }
+
   void _hideSkipTooltip() {
     _skipTooltipOverlay?.remove();
     _skipTooltipOverlay = null;

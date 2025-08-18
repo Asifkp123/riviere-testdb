@@ -581,9 +581,11 @@ for(var element in filterSalesByCardList){
                 if (productInfo['PRODUCT_ID'] == productId) {
                   final int productCount = (productInfo['QUANTITY'] ?? 0).toInt();
                   final String productSaleType = productInfo['PLAN'] ?? '';
+                  final String agreementType = productInfo['AGREEMENT_TYPE'] ?? '';
                   final double unitPrice = (productInfo['PRICE'] ?? 0).toDouble();
-
-                  totalProductCount += productCount;
+                  if(agreementType=="NEW"||agreementType=="EXTRA"||agreementType=="NIL"){
+                    totalProductCount += productCount;
+                  }
                   if (productSaleType == "Sale") {
                     totalProductAmount += productCount * unitPrice;
                   }

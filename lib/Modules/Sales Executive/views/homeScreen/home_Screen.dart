@@ -505,7 +505,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                               child: InkWell(
                                                 onTap: ()=>runOnce(() async {
                                                   salesManPro.buildingSearchClear();
-                                                  await salesManPro.fetchPhoneOrdersForSalesMan(regionId,salesExecutiveProvider.homeSelectedRoute, "PENDING");
+                                                  await salesManPro.fetchPhoneOrdersForSalesMan(regionId,'Sales Executive',salesExecutiveProvider.homeSelectedRoute, "PENDING");
                                                   salesHomePro.selectCategoryPhoneOrder('Pending');
                                                   callNext(PhoneOrderScreen(
                                                     addedByName: userName,
