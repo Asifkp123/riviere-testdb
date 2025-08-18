@@ -426,17 +426,40 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                     Expanded(
                       child: PrimaryButton_Widget(
                         text: "Ok",
+                        // onPressed: () async {
+                        //   // print("cliked......................");
+                        //   if (item.addedByType == "Driver") {
+                        //     exeProv.stockTransferApprove(item.docId);
+                        //     await exeProv.incrementReceiverStockExecutive(routeId: item.routeId.first,driverId:item.addedById,from: "driver");
+                        //   } else if (item.addedByType == "Sales Executive") {
+                        //     exeProv.stockTransferApprove(item.docId);
+                        //     await exeProv.incrementReceiverStockExecutive(executiveId: item.addedById,from: "executive");
+                        //   } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                        //     exeProv.stockTransferApprove(item.docId);
+                        //     await exeProv.incrementReceiverStockExecutive(executiveId: item.transferToExecutiveId,regionId:item.regionId,from: "region");
+                        //   }
+                        //
+                        //   Navigator.pop(context);
+                        // },
                         onPressed: () async {
                           // print("cliked......................");
+
+                          // if (item.addedByType == "Driver") {
+                          //   exeProv.stockTransferApprove(item.docId);
+                          //   await exeProv.updateDriverToExecutiveApproval(item.transferId ?? '');
+                          // } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                          //   exeProv.stockTransferApprove(item.docId);
+                          //   await storeManagerProv.updateExecutiveApproval(item.transferId ?? '',context);
+                          // }
                           if (item.addedByType == "Driver") {
                             exeProv.stockTransferApprove(item.docId);
-                            await exeProv.incrementReceiverStockExecutive(routeId: item.routeId.first,driverId:item.addedById,from: "driver");
+                            await exeProv.updateDriverToExecutiveApproval(item.transferId ?? '');
                           } else if (item.addedByType == "Sales Executive") {
                             exeProv.stockTransferApprove(item.docId);
-                            await exeProv.incrementReceiverStockExecutive(executiveId: item.addedById,from: "executive");
+                            await exeProv.updateExecutiveToExecutiveApproval(item.transferId ?? '');
                           } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
                             exeProv.stockTransferApprove(item.docId);
-                            await exeProv.incrementReceiverStockExecutive(executiveId: item.transferToExecutiveId,regionId:item.regionId,from: "region");
+                            await storeManagerProv.updateExecutiveApproval(item.transferId ?? '',context);
                           }
 
                           Navigator.pop(context);

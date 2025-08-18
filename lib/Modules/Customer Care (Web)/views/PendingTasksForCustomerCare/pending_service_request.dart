@@ -99,9 +99,9 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                   child: Row(mainAxisAlignment: MainAxisAlignment.start,
                                     crossAxisAlignment: CrossAxisAlignment.center,
                                     children: [
-                                      Text_Widget(text: "Resolved", fontSize: width/138,fontweight: FontWeight.w500,),
+                                      Text_Widget(text: "Pending", fontSize: width/138,fontweight: FontWeight.w500,),
                                       sizedBoxWT30,
-                                      Text_Widget(text: val.serviceRequest_ResolvedCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                                      Text_Widget(text: val.serviceRequest_PendingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                                     ],
                                   ),
                                 ),
@@ -119,9 +119,9 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                   child: Row(mainAxisAlignment: MainAxisAlignment.start,
                                     crossAxisAlignment: CrossAxisAlignment.center,
                                     children: [
-                                      Text_Widget(text: "Pending", fontSize: width/138,fontweight: FontWeight.w500,),
+                                      Text_Widget(text: "Attending", fontSize: width/138,fontweight: FontWeight.w500,),
                                       sizedBoxWT30,
-                                      Text_Widget(text:  val.serviceRequest_PendingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                                      Text_Widget(text:  val.serviceRequest_AttendingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                                     ],
                                   ),
                                 ),

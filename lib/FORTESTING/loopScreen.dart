@@ -739,7 +739,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // resetAllStockValues();
                       // clearStockById("Route1755322966011");
                       // clearStockById("Route1755322954723");
-                      clearStockById("Route1750674302724");
+                      clearStockById("1749710106477");
                       // deleteProduct("1747830226792");
                       // deleteBillsByRoute("8181");
 
