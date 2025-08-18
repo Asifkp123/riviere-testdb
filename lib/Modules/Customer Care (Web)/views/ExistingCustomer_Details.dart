@@ -892,7 +892,6 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         value. remarkForCallOtherCT.clear();
                                         value. selectedAll = false;
                                         value. selectedOtherCallImage = null;
-
                                         showDialog(
                                           context: context,
                                           builder: (context) {
