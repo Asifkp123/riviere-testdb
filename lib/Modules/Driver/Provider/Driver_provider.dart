@@ -1976,16 +1976,22 @@ class DriverProvider with ChangeNotifier {
             }
           }
         }
-        final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
 
+        final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
         if (couponData != null) {
           for (final couponEntry in couponData.entries) {
             final couponName = couponEntry.key;
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
+
             if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
-              final productName = "Fresh Hot & Cool Dispenser";
-              print("COUPON SALE - $couponName matched, reducing $couponQuantity from $productName stock");
+              const targetProductName = "Fresh Hot & Cool Dispenser";
+
+              salesProducts[targetProductName] =
+                  (salesProducts[targetProductName] ?? 0) - couponQuantity;
+
+              print("COUPON SALE - $couponName matched");
+              print("Reduced $couponQuantity from stock of $targetProductName");
             }
           }
         }
