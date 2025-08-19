@@ -2291,7 +2291,7 @@ class DriverProvider with ChangeNotifier {
                 case 'NIL':
                 default:
                 // NIL increment
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+                  salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("NIL/OTHER - Incremented $quantity for $productId");
                   break;
               }
@@ -2598,7 +2598,7 @@ class DriverProvider with ChangeNotifier {
                 case 'NIL':
                 default:
                 // NIL increment
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+                  salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("NIL/OTHER - Incremented $quantity for $productId");
                   break;
               }
