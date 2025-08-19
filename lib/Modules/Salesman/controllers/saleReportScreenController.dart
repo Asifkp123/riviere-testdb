@@ -631,26 +631,33 @@ for(var element in filterSalesByCardList){
               final productId = product['productId'];
               final imageUrl = product['imageUrl'];
 
-              if (productsData.containsKey(productName)) {
-                final productInfo = productsData[productName];
-                final int productCount = (productInfo['QUANTITY'] ?? 0).toInt();
-                final String productSaleType = productInfo['PLAN'] ?? '';
-                final double unitPrice = (productInfo['PRICE'] ?? 0).toDouble();
+              int totalProductCount = 0;
+              double totalProductAmount = 0.0;
 
-                if (productCount > 0) {
-                  final existing = othersMap[productId]!;
-                  final double additionalTotal = productSaleType == "Sale"
-                      ? productCount * unitPrice
-                      : 0.0;
+              for (var entry in productsData.entries) {
+                final productInfo = entry.value;
 
-                  othersMap[productId] = existing.copyWith(
-                    productId:productId ,
-                    productName:productName,
-                    imageUrl: imageUrl,
-                    count: existing.count + productCount,
-                    productTotal: existing.productTotal + additionalTotal,
-                  );
+                if (productInfo['PRODUCT_ID'] == productId) {
+                  final int productCount = (productInfo['QUANTITY'] ?? 0).toInt();
+                  final String productSaleType = productInfo['PLAN'] ?? '';
+                  final double unitPrice = (productInfo['PRICE'] ?? 0).toDouble();
+
+                  totalProductCount += productCount;
+                  if (productSaleType == "Sale") {
+                    totalProductAmount += productCount * unitPrice;
+                  }
                 }
+              }
+
+              if (totalProductCount > 0) {
+                final existing = othersMap[productId]!;
+                othersMap[productId] = existing.copyWith(
+                  productId: productId,
+                  productName: productName,
+                  imageUrl: imageUrl,
+                  count: existing.count + totalProductCount,
+                  productTotal: existing.productTotal + totalProductAmount,
+                );
               }
             }
           }

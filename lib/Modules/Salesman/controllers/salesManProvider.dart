@@ -2238,9 +2238,9 @@ fetchPhoneOrdersForSalesMan(String regionId,String jobRole,String routeNumber,St
      salesDetailsGrandTotalSum(customerData);
 
      // Reset all errors
-     errorText1 = null;
-     errorText2 = null;
-     errorText3 = null;
+     errorText1 = '';
+     errorText2 = '';
+     errorText3 = '';
      checkGrandAmountEqual = false;
 
      if (couponCount > dsrSaleCount) {
