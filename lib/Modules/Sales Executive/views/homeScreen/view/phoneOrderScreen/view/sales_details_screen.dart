@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:provider/provider.dart';
@@ -1194,6 +1195,10 @@ class SalesDetailsScreen extends StatelessWidget {
                                           ),
                                            onChanged: (value) => salesmanPro.checkGrandTotalAmount(context,payment,customerData),
                                           keyboardType: TextInputType.number,
+                                          inputFormatters: [
+                                            FilteringTextInputFormatter.deny(RegExp(r'[-,]')),
+                                            // FilteringTextInputFormatter.digitsOnly,
+                                          ],
                                           validator: (String? value ) {
                                             if (value == null || value.isEmpty) {
                                               return payment=="Coupon"?'Please enter coupon count':'Please enter Amount';
