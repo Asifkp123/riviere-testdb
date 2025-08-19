@@ -8733,6 +8733,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
 
         return ServiceAgreementModel(
+          roomNumber: data['ROOM_NUMBER']as String? ?? "",
+          floorNumber: data['FLOOR']as String? ?? "",
           agreementId: data["AGREEMENT_ID"] as String? ?? "",
           agreementType: data["AGREEMENT_TYPE"] as String? ?? "",
           customerId: data["CUSTOMER_ID"] as String? ?? "",
@@ -8831,6 +8833,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       cancelAgreements.add(ServiceAgreementModel(
+        roomNumber: data['ROOM_NUMBER']as String? ?? "",
+        floorNumber: data['FLOOR']as String? ?? "",
         agreementId: data["AGREEMENT_ID"] ?? "",
         agreementType: data["AGREEMENT_TYPE"] ?? "",
         customerId: data["CUSTOMER_ID"] ?? "",
@@ -15765,6 +15769,47 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return false;
     }
   }
+
+
+  String getNextDeliveryDate(String serviceDay) {
+    // Map service day string to weekday number (Mon = 1, Sun = 7)
+    final Map<String, int> weekdayMap = {
+      "Monday": DateTime.monday,
+      "Tuesday": DateTime.tuesday,
+      "Wednesday": DateTime.wednesday,
+      "Thursday": DateTime.thursday,
+      "Friday": DateTime.friday,
+      "Saturday": DateTime.saturday,
+      "Sunday": DateTime.sunday,
+    };
+
+    if (!weekdayMap.containsKey(serviceDay)) {
+      throw ArgumentError("Invalid service day: $serviceDay");
+    }
+
+    DateTime today = DateTime.now();
+    int todayWeekday = today.weekday; // 1 = Monday, ... 7 = Sunday
+    int serviceWeekday = weekdayMap[serviceDay]!;
+
+    DateTime nextDate;
+
+    if (todayWeekday == serviceWeekday) {
+      // If today is the service day, return today's date
+      nextDate = DateTime(today.year, today.month, today.day);
+    } else if (todayWeekday < serviceWeekday) {
+      // Service day is later this week
+      int diff = serviceWeekday - todayWeekday;
+      nextDate = today.add(Duration(days: diff));
+    } else {
+      // Service day already passed, go to next week's service day
+      int diff = (7 - todayWeekday) + serviceWeekday;
+      nextDate = today.add(Duration(days: diff));
+    }
+
+    // Format the date as dd-MM-yyyy
+    return DateFormat("dd-MM-yyyy").format(nextDate);
+  }
+
 
 
 

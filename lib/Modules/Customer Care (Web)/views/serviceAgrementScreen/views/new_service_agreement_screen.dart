@@ -20,7 +20,10 @@ import '../../../modalClass/modals.dart';
 import '../../PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
 import 'PaginationForServiceAgrement.dart';
 // import 'dart:html' as html;
-// import 'dart:ui' as ui;
+import 'dart:ui' as ui;
+import 'package:web/web.dart' as web;
+import 'dart:typed_data';
+import 'dart:js_interop'; // needed for .toJS
 
 
 
@@ -815,25 +818,89 @@ class _NewServiceAgreementScreenState extends State<NewServiceAgreementScreen> {
                   //     servicePro.setDownloading(agreement.agreementId, false);
                   //   }
                   // },
+                  ///
+                  // onTap: () async {
+                  //   servicePro.setDownloading(agreement.agreementId, true);
+                  //   try {
+                  //     final pdfBytes = await ServiceAgreementServiceAgreementPDF
+                  //         .createAndDownloadServiceAgreementPdf(agreement: agreement);
+                  //
+                  //     // For Web: show in dialog
+                  //     if (kIsWeb) {
+                  //       // final blob = html.Blob([pdfBytes], 'application/pdf');
+                  //       // final url = html.Url.createObjectUrlFromBlob(blob);
+                  //
+                  //       // ignore: undefined_prefixed_name
+                  //       // ui.platformViewRegistry.registerViewFactory(
+                  //       //   'pdf-view-${agreement.agreementId}',
+                  //       //       // (int viewId) => html.IFrameElement()
+                  //       //     // ..src = url
+                  //       //     // ..style.border = 'none',
+                  //       // );
+                  //
+                  //       // Convert PDF bytes to Blob and create a URL
+                  //       final blob = html.Blob([pdfBytes], 'application/pdf');
+                  //       final url = html.Url.createObjectUrlFromBlob(blob);
+                  //
+                  //       final viewType = 'pdf-view-${agreement.agreementId}';
+                  //
+                  //       // 🔑 Register the view factory before showing HtmlElementView
+                  //       // ignore: undefined_prefixed_name
+                  //       ui.platformViewRegistry.registerViewFactory(
+                  //         viewType,
+                  //             (int viewId) => html.IFrameElement()
+                  //           ..src = url
+                  //           ..style.border = 'none'
+                  //           ..style.width = '100%'
+                  //           ..style.height = '100%',
+                  //       );
+                  //
+                  //       showDialog(
+                  //         context: context,
+                  //         builder: (_) => AlertDialog(
+                  //           contentPadding: EdgeInsets.zero,
+                  //           content: SizedBox(
+                  //             width: 600,
+                  //             height: 800,
+                  //             child: HtmlElementView(viewType: 'pdf-view-${agreement.agreementId}'),
+                  //           ),
+                  //         ),
+                  //       );
+                  //     }
+                  //   } catch (e) {
+                  //     print('Error generating PDF: $e');
+                  //   } finally {
+                  //     servicePro.setDownloading(agreement.agreementId, false);
+                  //   }
+                  // },
                   onTap: () async {
                     servicePro.setDownloading(agreement.agreementId, true);
                     try {
-                      final pdfBytes = await ServiceAgreementServiceAgreementPDF
+                      final Uint8List pdfBytes = await ServiceAgreementServiceAgreementPDF
                           .createAndDownloadServiceAgreementPdf(agreement: agreement);
 
-                      // For Web: show in dialog
                       if (kIsWeb) {
-                        // final blob = html.Blob([pdfBytes], 'application/pdf');
-                        // final url = html.Url.createObjectUrlFromBlob(blob);
+                        // 🔑 Convert Dart Uint8List -> JS Uint8Array
+                        final jsArray = pdfBytes.toJS; // from dart:js_interop
 
+                        // Wrap into a Blob
+                        final blob = web.Blob([jsArray].toJS, web.BlobPropertyBag(type: 'application/pdf'));
+                        final url = web.URL.createObjectURL(blob);
+
+                        final viewType = 'pdf-view-${agreement.agreementId}';
+
+                        // Register the iframe
                         // ignore: undefined_prefixed_name
-                        // ui.platformViewRegistry.registerViewFactory(
-                        //   'pdf-view-${agreement.agreementId}',
-                        //       // (int viewId) => html.IFrameElement()
-                        //     // ..src = url
-                        //     // ..style.border = 'none',
-                        // );
+                        ui.platformViewRegistry.registerViewFactory(
+                          viewType,
+                              (int viewId) => web.HTMLIFrameElement()
+                            ..src = url
+                            ..style.border = 'none'
+                            ..style.width = '100%'
+                            ..style.height = '100%',
+                        );
 
+                        // Show dialog
                         showDialog(
                           context: context,
                           builder: (_) => AlertDialog(
@@ -841,7 +908,7 @@ class _NewServiceAgreementScreenState extends State<NewServiceAgreementScreen> {
                             content: SizedBox(
                               width: 600,
                               height: 800,
-                              child: HtmlElementView(viewType: 'pdf-view-${agreement.agreementId}'),
+                              child: HtmlElementView(viewType: viewType),
                             ),
                           ),
                         );

@@ -648,28 +648,28 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             ],
                           ),
                           sizedBoxHT20,
-                          Text_Widget(
-                            text: "Previous Weekly Consumption",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("WEEKLY_CONSUMPTION", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("WEEKLY_CONSUMPTION", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("WEEKLY_CONSUMPTION", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
+                          // Text_Widget(
+                          //   text: "Previous Weekly Consumption",
+                          //   fontSize: font13,
+                          //   fontweight: wt400,
+                          //   color: grey9B9B,
+                          // ),
+                          // Row(
+                          //   children: [
+                          //     Text_Widget(
+                          //       text: value.getCustomerValue("WEEKLY_CONSUMPTION", "-"),
+                          //       fontSize: font12,
+                          //       fontweight: wt400,
+                          //       color: black1111,
+                          //     ),
+                          //     sizedBoxWT5,
+                          //     if(value.getCustomerValue("WEEKLY_CONSUMPTION", "-") != "-")
+                          //       buildCopyIcon(
+                          //         textToCopy: value.getCustomerValue("WEEKLY_CONSUMPTION", "-"),
+                          //         context: context, // required to show SnackBar
+                          //       ),
+                          //   ],
+                          // ),
                         ],
                       ),
                       Column(
@@ -733,7 +733,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           Row(
                             children: [
                               Text_Widget(
-                                text: value.getFormattedDate("DELIVARY_DATE", "-"),
+                                // text: value.getFormattedDate("DELIVARY_DATE", "-"),
+                                text: value.getNextDeliveryDate(value.getCustomerValue("DELIVERY_DAY", "-")),
                                 fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
@@ -1239,6 +1240,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                         ],
                       ),
                       Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text_Widget(

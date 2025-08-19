@@ -840,6 +840,8 @@ class ServiceAgreementProvider with ChangeNotifier {
       }
 
       final model = ServiceAgreementModel(
+        roomNumber: map['ROOM_NUMBER']as String? ?? "",
+        floorNumber: map['FLOOR']as String? ?? "",
         agreementId: map["AGREEMENT_ID"] as String? ?? "",
         agreementType: map["AGREEMENT_TYPE"] as String? ?? "",
         customerId: map["CUSTOMER_ID"] as String? ?? "",
