@@ -564,147 +564,79 @@ class AuthProviderForStoreOperator with ChangeNotifier {
   }
 
   // Authorize store operator and load their data
-  // Future<void> userAuthorizedForStoreOperator(
-  //     String? phoneNumber, BuildContext context) async {
-  //   operatorEmployeeId = "";
-  //   operatorId = "";
-  //   operatorName = "";
-  //   operatorPhone = "";
-  //   operatorRegion = "";
-  //   operatorRegionId = "";
-  //   operatorStoreId = "";
-  //   operatorStoreName = "";
-  //
-  //   debugPrint("Authorizing store operator with phone: $phoneNumber");
-  //   DbProviderForStoreOperator storeOperatorProvider =
-  //       Provider.of<DbProviderForStoreOperator>(context, listen: false);
-  //
-  //   final QuerySnapshot operatorSnapshot = await db
-  //       .collection("STAFF_DETAILS")
-  //       .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
-  //       .where("STAFF_JOB_ROLE", isEqualTo: "Store Operator")
-  //       .get();
-  //
-  //   if (operatorSnapshot.docs.isNotEmpty) {
-  //     print("Found store operator record");
-  //     Map<dynamic, dynamic> map = operatorSnapshot.docs.first.data() as Map;
-  //     SharedPreferences prefs = await SharedPreferences.getInstance();
-  //
-  //     operatorId = map["STAFF_ID"] ?? "";
-  //     operatorName = map["STAFF_NAME"] ?? "";
-  //     operatorPhone = map["STAFF_PHONE_NUMBER"] ?? "";
-  //     operatorRegion = map["STAFF_REGION"] ?? "";
-  //     operatorRegionId = map["STAFF_REGION_ID"] ?? "";
-  //     operatorEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
-  //     operatorStoreId = map["STAFF_STORE_ID"] ?? "";
-  //     operatorStoreName = map["STAFF_STORE_NAME"] ?? "";
-  //     print("Loaded operator data:");
-  //     print("ID: $operatorId");
-  //     print("Name: $operatorName");
-  //     print("Phone: $operatorPhone");
-  //     print("Region: $operatorRegion");
-  //     print("Region ID: $operatorRegionId");
-  //     print("Employee ID: $operatorEmployeeId");
-  //     print("Store ID: $operatorStoreId");
-  //     print("Store Name: $operatorStoreName");
-  //     // Save all relevant operator data to SharedPreferences
-  //     await prefs.setBool('isLoggedIn', true);
-  //     prefs.setString('operatorEmployeeId', operatorEmployeeId);
-  //     prefs.setString('operatorPhoneNumber', phoneNumber!);
-  //     prefs.setString('operatorRegion', operatorRegion);
-  //     prefs.setString('operatorRegionId', operatorRegionId);
-  //     prefs.setString('operatorId', operatorId);
-  //     prefs.setString('operatorName', operatorName);
-  //     prefs.setString('operatorStoreId', operatorStoreId);
-  //     prefs.setString('operatorStoreName', operatorStoreName);
-  //
-  //     //if (packageName == "com.spine.storeoperator") {
-  //     // Initialize necessary data for the store operator
-  //     storeOperatorProvider.checkStoreOperatorExists(context, operatorPhone);
-  //     storeOperatorProvider.getNotification();
-  //
-  //     Navigator.pushReplacement(
-  //         context,
-  //         MaterialPageRoute(
-  //             builder: (context) => NavBar_storeOparator(
-  //                   addedById: operatorId,
-  //                   addedByName: operatorName,
-  //                   addedByPhone: operatorPhone,
-  //               regionId: operatorRegionId,
-  //                 )));
-  //     // }
-  //   }
-  // }
+  Future<void> userAuthorizedForStoreOperator(
+      String? phoneNumber, BuildContext context) async {
+    operatorEmployeeId = "";
+    operatorId = "";
+    operatorName = "";
+    operatorPhone = "";
+    operatorRegion = "";
+    operatorRegionId = "";
+    operatorStoreId = "";
+    operatorStoreName = "";
 
-  Future<void> refreshUserDataInBackground(String phoneNumber, BuildContext context) async {
-    try {
-      print("Background refresh started for phone: $phoneNumber");
+    debugPrint("Authorizing store operator with phone: $phoneNumber");
+    DbProviderForStoreOperator storeOperatorProvider =
+        Provider.of<DbProviderForStoreOperator>(context, listen: false);
 
-      await userAuthorizedForStoreOperator(phoneNumber, context);
+    final QuerySnapshot operatorSnapshot = await db
+        .collection("STAFF_DETAILS")
+        .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
+        .where("STAFF_JOB_ROLE", isEqualTo: "Store Operator")
+        .get();
 
-      print("Background refresh completed successfully");
-    } catch (e) {
-      print('Background refresh failed: $e');
-    }
-  }
-  Future<void> userAuthorizedForStoreOperator(String? phoneNumber, BuildContext context) async {
+    if (operatorSnapshot.docs.isNotEmpty) {
+      print("Found store operator record");
+      Map<dynamic, dynamic> map = operatorSnapshot.docs.first.data() as Map;
+      SharedPreferences prefs = await SharedPreferences.getInstance();
 
-    debugPrint("Background: Authorizing store operator with phone: $phoneNumber");
+      operatorId = map["STAFF_ID"] ?? "";
+      operatorName = map["STAFF_NAME"] ?? "";
+      operatorPhone = map["STAFF_PHONE_NUMBER"] ?? "";
+      operatorRegion = map["STAFF_REGION"] ?? "";
+      operatorRegionId = map["STAFF_REGION_ID"] ?? "";
+      operatorEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
+      operatorStoreId = map["STAFF_STORE_ID"] ?? "";
+      operatorStoreName = map["STAFF_STORE_NAME"] ?? "";
+      print("Loaded operator data:");
+      print("ID: $operatorId");
+      print("Name: $operatorName");
+      print("Phone: $operatorPhone");
+      print("Region: $operatorRegion");
+      print("Region ID: $operatorRegionId");
+      print("Employee ID: $operatorEmployeeId");
+      print("Store ID: $operatorStoreId");
+      print("Store Name: $operatorStoreName");
+      // Save all relevant operator data to SharedPreferences
+      await prefs.setBool('isLoggedIn', true);
+      prefs.setString('operatorEmployeeId', operatorEmployeeId);
+      prefs.setString('operatorPhoneNumber', phoneNumber!);
+      prefs.setString('operatorRegion', operatorRegion);
+      prefs.setString('operatorRegionId', operatorRegionId);
+      prefs.setString('operatorId', operatorId);
+      prefs.setString('operatorName', operatorName);
+      prefs.setString('operatorStoreId', operatorStoreId);
+      prefs.setString('operatorStoreName', operatorStoreName);
 
-    try {
-      DbProviderForStoreOperator storeOperatorProvider =
-      Provider.of<DbProviderForStoreOperator>(context, listen: false);
+      //if (packageName == "com.spine.storeoperator") {
+      // Initialize necessary data for the store operator
+      storeOperatorProvider.checkStoreOperatorExists(context, operatorPhone);
+      storeOperatorProvider.getNotification();
 
-      final QuerySnapshot operatorSnapshot = await db
-          .collection("STAFF_DETAILS")
-          .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
-          .where("STAFF_JOB_ROLE", isEqualTo: "Store Operator")
-          .get();
-
-      if (operatorSnapshot.docs.isNotEmpty) {
-        print("Background: Found store operator record");
-        Map<dynamic, dynamic> map = operatorSnapshot.docs.first.data() as Map;
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-        operatorId = map["STAFF_ID"] ?? "";
-        operatorName = map["STAFF_NAME"] ?? "";
-        operatorPhone = map["STAFF_PHONE_NUMBER"] ?? "";
-        operatorRegion = map["STAFF_REGION"] ?? "";
-        operatorRegionId = map["STAFF_REGION_ID"] ?? "";
-        operatorEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
-        operatorStoreId = map["STAFF_STORE_ID"] ?? "";
-        operatorStoreName = map["STAFF_STORE_NAME"] ?? "";
-
-        print("Background: Updated operator data:");
-        print("ID: $operatorId, Name: $operatorName, Phone: $operatorPhone");
-
-        await prefs.setBool('isLoggedIn', true);
-        prefs.setString('operatorEmployeeId', operatorEmployeeId);
-        prefs.setString('operatorPhoneNumber', phoneNumber!);
-        prefs.setString('operatorRegion', operatorRegion);
-        prefs.setString('operatorRegionId', operatorRegionId);
-        prefs.setString('operatorId', operatorId);
-        prefs.setString('operatorName', operatorName);
-        prefs.setString('operatorStoreId', operatorStoreId);
-        prefs.setString('operatorStoreName', operatorStoreName);
-
-        // Background operations
-        storeOperatorProvider.checkStoreOperatorExists(context, operatorPhone);
-        // storeOperatorProvider.getNotification();
-
-        // Notify listeners if using ChangeNotifier pattern
-        notifyListeners();
-
-        print("Background: All operations completed successfully");
-      } else {
-        print("Background: No store operator found");
-      }
-    } catch (e) {
-      print('Background authorization error: $e');
-      throw e;
+      Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+              builder: (context) => NavBar_storeOparator(
+                    addedById: operatorId,
+                    addedByName: operatorName,
+                    addedByPhone: operatorPhone,
+                regionId: operatorRegionId,
+                  )));
+      // }
     }
   }
 
-  // Show logout confirmation dialog
+
   logOutAlert(BuildContext context) {
     AlertDialog alert = AlertDialog(
       backgroundColor: Colors.white,
