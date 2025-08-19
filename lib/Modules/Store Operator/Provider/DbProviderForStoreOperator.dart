@@ -5475,6 +5475,26 @@ class DbProviderForStoreOperator with ChangeNotifier {
             }
           });
         }
+
+        // if (data['COUPON_DATA'] != null) {
+        //   final couponData = data['COUPON_DATA'] as Map<String, dynamic>;
+        //
+        //   couponData.forEach((couponKey, couponValue) {
+        //     if (couponValue is Map<String, dynamic>) {
+        //       String productName = couponValue['NAME']?.toString().trim() ?? couponKey;
+        //       int quantity = (couponValue['QUANTITY'] ?? 0).toInt();
+        //
+        //       if (quantity > 0) {
+        //         if (couponKey.contains('Cooler') || couponKey.contains('28 Bottles')) {
+        //           productName = "Fresh Hot Cool Dispenser";
+        //         }
+        //
+        //         productQuantities[productName] =
+        //             (productQuantities[productName] ?? 0) + quantity;
+        //       }
+        //     }
+        //   });
+        // }
       }
 
       salesDataList.clear();
