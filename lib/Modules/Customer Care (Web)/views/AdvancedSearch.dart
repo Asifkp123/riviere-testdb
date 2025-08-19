@@ -989,6 +989,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                         carePro.tempCustomerMessageController
                                             .clear();
                                         carePro.messageController.clear();
+                                        carePro.messageSavedBool= false;
+
                                         carePro.notifyListeners();
 
                                         var customers = await carePro

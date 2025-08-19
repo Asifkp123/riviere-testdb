@@ -20,13 +20,13 @@ class _Reschedule_ShowDialogState extends State<Reschedule_ShowDialog> {
 
   final TextEditingController _dateController = TextEditingController();
   final TextEditingController _messageController = TextEditingController();
-
+  DateTime  parsedDate  = DateTime.now();
   @override
   void initState() {
     super.initState();
     // Parse the string date to DateTime and format it
     try {
-      DateTime parsedDate = DateFormat('dd-MM-yyyy').parse(widget.date);
+       parsedDate = DateFormat('dd-MM-yyyy').parse(widget.date);
       _dateController.text = DateFormat('dd-MM-yyyy').format(parsedDate);
     } catch (e) {
       // Fallback to current date if parsing fails
@@ -50,6 +50,7 @@ class _Reschedule_ShowDialogState extends State<Reschedule_ShowDialog> {
     );
     if (picked != null) {
       setState(() {
+        parsedDate = picked;
         _dateController.text = DateFormat('dd-MM-yyyy').format(picked);
       });
     }
@@ -151,7 +152,8 @@ class _Reschedule_ShowDialogState extends State<Reschedule_ShowDialog> {
                     const SizedBox(width: 10),
                     ElevatedButton(
                       onPressed: () {
-                        value1.rescheduleOrder(widget.docID, _dateController.text, _messageController.text, context,widget.index);
+
+                        value1.rescheduleOrder(widget.docID, _dateController.text, _messageController.text, context,widget.index,parsedDate);
                         // Implement reschedule logic here
                       },
                       style: ElevatedButton.styleFrom(

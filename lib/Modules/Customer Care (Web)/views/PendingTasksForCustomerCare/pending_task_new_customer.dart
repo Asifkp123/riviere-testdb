@@ -633,7 +633,8 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                                                                   tableCellText(
                                                                       activity.assignedTo,
                                                                       width,
-                                                                      height), tableCellText(
+                                                                      height),
+                                                                  tableCellText(
                                                                       activity.attentingBy,
                                                                       width,
                                                                       height),

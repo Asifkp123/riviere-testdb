@@ -411,21 +411,21 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                                SizedBox(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.end,
-                                    children: [
-                                      sizedBoxHT10,
-                                      Text_Widget(
-                                          text: "Required Dispensers",
-                                          color: grey9B9B,
-                                          fontSize: font12),
-                                      sizedBoxHT5,
-                                      Text_Widget(text: customerData.noOfDispensers.toString(), fontSize: font14),
-                                    ],
-                                  ),
-                                )
+                                // SizedBox(
+                                //   child: Column(
+                                //     crossAxisAlignment:
+                                //         CrossAxisAlignment.end,
+                                //     children: [
+                                //       sizedBoxHT10,
+                                //       Text_Widget(
+                                //           text: "Required Dispensers",
+                                //           color: grey9B9B,
+                                //           fontSize: font12),
+                                //       sizedBoxHT5,
+                                //       Text_Widget(text: customerData.noOfDispensers.toString(), fontSize: font14),
+                                //     ],
+                                //   ),
+                                // )
                               ],
                             ),
                             sizedBoxHT10,
