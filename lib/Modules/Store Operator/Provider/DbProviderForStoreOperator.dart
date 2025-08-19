@@ -4908,7 +4908,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
   int balance = 0;
   bool isLoadingDailyClosingRoute = false;
   List<ProductSummary> dailyProductSummaryList = [];
-
   Future<void> fetchDailyFinalClosingCounts({required String routeNumber,}) async {
     isLoadingDailyClosingRoute = true;
     notifyListeners();
@@ -5056,6 +5055,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
     isLoadingDailyClosingRoute = false;
     notifyListeners();
   }
+
+
   Future<void> fetchDailyFinalClosingCountsExecutive({required String executiveId,}) async {
     isLoadingDailyClosingRoute = true;
     notifyListeners();
