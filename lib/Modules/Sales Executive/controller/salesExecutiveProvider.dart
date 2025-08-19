@@ -9310,8 +9310,8 @@ notifyListeners();
       final salesSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('ADDED_BY_ID', isEqualTo: userId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
       int salesFilledBottles = 0;
@@ -9361,7 +9361,7 @@ notifyListeners();
                   break;
                 case 'EXTRA':
                 // Extra  increment
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+                  salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("EXTRA - Incremented $quantity for $productId");
                   break;
                 case 'RETURN':
@@ -9380,22 +9380,22 @@ notifyListeners();
             }
           }
         }
-        final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
-
-        if (couponData != null && couponData.containsKey('28 Bottles + Cooler')) {
-          final couponDataMap = couponData['28 Bottles + Cooler'] as Map<String, dynamic>;
-
-          final productId = couponDataMap['PRODUCT_ID'] as String?;
-          final couponQuantity = (couponDataMap['QUANTITY'] ?? 0) as int;
-
-          if (productId != null) {
-            salesProducts[productId] = (salesProducts[productId] ?? 0) + couponQuantity;
-
-            print("COUPON - Incremented $couponQuantity for Product ID: $productId");
-          } else {
-            print(" PRODUCT_ID not found in coupon data!");
-          }
-        }
+        // final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
+        //
+        // if (couponData != null && couponData.containsKey('28 Bottles + Cooler')) {
+        //   final couponDataMap = couponData['28 Bottles + Cooler'] as Map<String, dynamic>;
+        //
+        //   final productId = couponDataMap['PRODUCT_ID'] as String?;
+        //   final couponQuantity = (couponDataMap['QUANTITY'] ?? 0) as int;
+        //
+        //   if (productId != null) {
+        //     salesProducts[productId] = (salesProducts[productId] ?? 0) + couponQuantity;
+        //
+        //     print("COUPON - Incremented $couponQuantity for Product ID: $productId");
+        //   } else {
+        //     print(" PRODUCT_ID not found in coupon data!");
+        //   }
+        // }
 
       }
 
@@ -9471,7 +9471,7 @@ notifyListeners();
         await decrementSenderStockExecutive(executiveId??'',);
       }
       else if(from == "driver"){
-        await decrementSenderStockDriver(routeId??"",driverId??'',routeNumber??"");
+        await decrementSenderStockDriver(routeId??"",driverId??'',routeNumber??"",regionId??'');
       }
       else if(from == "region"){
         await decrementSenderStockRegion(regionId??'',executiveId??'');
@@ -9630,8 +9630,8 @@ notifyListeners();
       final salesSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('ADDED_BY_ID', isEqualTo: executiveId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
       int salesFilledBottles = 0;
@@ -9681,7 +9681,7 @@ notifyListeners();
                   break;
                 case 'EXTRA':
                 // Extra  increment
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+                  salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("EXTRA - Incremented $quantity for $productId");
                   break;
                 case 'RETURN':
@@ -9702,15 +9702,15 @@ notifyListeners();
         }
         final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
 
-        if (couponData != null) {
-          for (final entry in couponData.entries) {
-            final productId = entry.key;
-            final couponDataMap = entry.value as Map<String, dynamic>;
-            final couponQuantity = (couponDataMap['QUANTITY'] ?? 0) as int;
-            salesProducts[productId] = (salesProducts[productId] ?? 0) + couponQuantity;
-            print("COUPON - Incremented $couponQuantity for productId: $productId");
-          }
-        }
+        // if (couponData != null) {
+        //   for (final entry in couponData.entries) {
+        //     final productId = entry.key;
+        //     final couponDataMap = entry.value as Map<String, dynamic>;
+        //     final couponQuantity = (couponDataMap['QUANTITY'] ?? 0) as int;
+        //     salesProducts[productId] = (salesProducts[productId] ?? 0) + couponQuantity;
+        //     print("COUPON - Incremented $couponQuantity for productId: $productId");
+        //   }
+        // }
 
       }
 
@@ -9788,7 +9788,7 @@ notifyListeners();
       print("Error in decrementSenderStock: $e");
     }
   }
-  Future<void> decrementSenderStockDriver(String routeId,String driverId,String routeNumber) async {
+  Future<void> decrementSenderStockDriver(String routeId,String driverId,String routeNumber,String regionId) async {
     try {
       print("decrementSenderStock called with  routeId: $routeId, addedby driver Id $driverId, routeNumber $routeNumber");
 
@@ -9931,9 +9931,10 @@ notifyListeners();
       final salesSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('REGION_ID', isEqualTo:regionId)
           .where('ROUTE_NUMBER', isEqualTo:routeNumber)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
       int salesFilledBottles = 0;
@@ -9983,7 +9984,7 @@ notifyListeners();
                   break;
                 case 'EXTRA':
                 // Extra  increment
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+                  salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("EXTRA - Incremented $quantity for $productId");
                   break;
                 case 'RETURN':
@@ -10004,15 +10005,15 @@ notifyListeners();
         }
         final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
 
-        if (couponData != null) {
-          for (final entry in couponData.entries) {
-            final productId = entry.key;
-            final couponDataMap = entry.value as Map<String, dynamic>;
-            final couponQuantity = (couponDataMap['QUANTITY'] ?? 0) as int;
-            salesProducts[productId] = (salesProducts[productId] ?? 0) + couponQuantity;
-            print("COUPON - Incremented $couponQuantity for productId: $productId");
-          }
-        }
+        // if (couponData != null) {
+        //   for (final entry in couponData.entries) {
+        //     final productId = entry.key;
+        //     final couponDataMap = entry.value as Map<String, dynamic>;
+        //     final couponQuantity = (couponDataMap['QUANTITY'] ?? 0) as int;
+        //     salesProducts[productId] = (salesProducts[productId] ?? 0) + couponQuantity;
+        //     print("COUPON - Incremented $couponQuantity for productId: $productId");
+        //   }
+        // }
 
       }
 
@@ -10178,55 +10179,6 @@ notifyListeners();
       }
 
       final Map<String, int> sentStock = {};
-      final sentSnapshot = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where('INVENTORY_STATUS', isEqualTo: "Inventory In")
-          .where('REGION_ID', isEqualTo: regionId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
-
-      for (final doc in sentSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        if (currentFilledBottleId.isNotEmpty ) {
-          sentStock[currentFilledBottleId] = (sentStock[currentFilledBottleId] ?? 0) + filledQty;
-          if (filledBottleId == null) filledBottleId = currentFilledBottleId;
-        }
-        final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        if (currentEmptyBottleId.isNotEmpty) {
-          sentStock[currentEmptyBottleId] = (sentStock[currentEmptyBottleId] ?? 0) + emptyQty;
-          if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
-        }
-        final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
-        if (otherProducts != null) {
-          for (final product in otherProducts) {
-            final productMap = product as Map<String, dynamic>;
-            final productId = (productMap['productId'] ?? '') as String;
-            final quantity = (productMap['quantity'] ?? 0) as int;
-            if (productId.isNotEmpty) {
-              sentStock[productId] = (sentStock[productId] ?? 0) + quantity;
-            }
-          }
-        }
-      }
-
-      final Map<String, int> finalStock = {};
-      final Set<String> allIds = {
-        ...loadedStock.keys,
-        ...unloadedStock.keys,
-        ...sentStock.keys,
-      };
-
-      for (final productId in allIds) {
-        final loaded = loadedStock[productId] ?? 0;
-        final unloaded = unloadedStock[productId] ?? 0;
-        final sent = sentStock[productId] ?? 0;
-        finalStock[productId] = sent - (loaded - unloaded);
-      }
-
       final stockDoc = await FirebaseFirestore.instance
           .collection('STOCKS')
           .where('TYPE_ID', isEqualTo: regionId)
@@ -10238,12 +10190,67 @@ notifyListeners();
       }
 
       final stockDocId = stockDoc.docs.first.id;
+      final stockData = stockDoc.docs.first.data() as Map<String, dynamic>;
+
+      // Get bottle stocks from main document
+      final currentFilledBottleStock = (stockData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0) as int;
+      final currentFilledBottleIdFromStock = (stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+      if (currentFilledBottleIdFromStock.isNotEmpty) {
+        sentStock[currentFilledBottleIdFromStock] = currentFilledBottleStock;
+        if (filledBottleId == null) filledBottleId = currentFilledBottleIdFromStock;
+      }
+
+      final currentEmptyBottleStock = (stockData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0) as int;
+      final currentEmptyBottleIdFromStock = (stockData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+      if (currentEmptyBottleIdFromStock.isNotEmpty) {
+        sentStock[currentEmptyBottleIdFromStock] = currentEmptyBottleStock;
+        if (emptyBottleId == null) emptyBottleId = currentEmptyBottleIdFromStock;
+      }
+
+      // Get product stocks from sub-collection
+      final productStocksSnapshot = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(stockDocId)
+          .collection('PRODUCTS')
+          .get();
+
+      for (final productDoc in productStocksSnapshot.docs) {
+        final productData = productDoc.data() as Map<String, dynamic>;
+        final productId = (productData['PRODUCT_ID'] ?? '') as String;
+        final stock = (productData['STOCK'] ?? 0) as int;
+
+        if (productId.isNotEmpty) {
+          sentStock[productId] = stock;
+        }
+      }
+
+      print("Current stock fetched from STOCKS collection: ${sentStock.length} items");
+
+      // Calculate final stock using your original formula
+      final Map<String, int> finalStock = {};
+      final Set<String> allIds = {
+        ...loadedStock.keys,
+        ...unloadedStock.keys,
+        ...sentStock.keys,
+      };
+
+      for (final productId in allIds) {
+        final loaded = loadedStock[productId] ?? 0;
+        final unloaded = unloadedStock[productId] ?? 0;
+        final sent = sentStock[productId] ?? 0;
+
+        // Your original calculation formula
+        finalStock[productId] = sent - (loaded - unloaded);
+      }
+
+      // Update the database with final stock
       final batch = FirebaseFirestore.instance.batch();
       final mainDocUpdate = <String, dynamic>{};
 
       if (filledBottleId != null && finalStock.containsKey(filledBottleId)) {
         mainDocUpdate['FILLED_FIVE_GALLON_BOTTLE_STOCK'] = finalStock[filledBottleId];
       }
+
       if (emptyBottleId != null && finalStock.containsKey(emptyBottleId)) {
         mainDocUpdate['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] = finalStock[emptyBottleId];
       }
@@ -10273,10 +10280,12 @@ notifyListeners();
 
       await batch.commit();
       print("Sender stock calculated and updated successfully.");
+
     } catch (e) {
-      print("Error in decrementSenderStock: $e");
+      print("Error in decrementSenderStockRegion: $e");
     }
   }
+
 
 
 
