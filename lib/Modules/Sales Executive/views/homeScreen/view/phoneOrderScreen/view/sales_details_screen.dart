@@ -1884,7 +1884,7 @@ class SalesDetailsScreen extends StatelessWidget {
     // if(salesManProvider.selectedSalePaymentType.isNotEmpty||salesManProvider.isCancelAgreement=="YES"){
     //      bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
          agreementPro.isGeneratePdf=false;
-
+             /// yasar
          final prefs = await SharedPreferences.getInstance();
          List<String>? staffRouteId = prefs.getStringList('routeId');
          String? route = prefs.getString('route');
@@ -1915,6 +1915,11 @@ class SalesDetailsScreen extends StatelessWidget {
              totalAmount:invoiceTotal,
              userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
          });
+
+
+
+         /// yasar
+
 
     //           if (!isStockSufficient) {
     //   showStockWarningDialog(
