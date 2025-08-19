@@ -9599,22 +9599,24 @@ notifyListeners();
             }
           }
         }
-        // final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
-        //
-        // if (couponData != null && couponData.containsKey('28 Bottles + Cooler')) {
-        //   final couponDataMap = couponData['28 Bottles + Cooler'] as Map<String, dynamic>;
-        //
-        //   final productId = couponDataMap['PRODUCT_ID'] as String?;
-        //   final couponQuantity = (couponDataMap['QUANTITY'] ?? 0) as int;
-        //
-        //   if (productId != null) {
-        //     salesProducts[productId] = (salesProducts[productId] ?? 0) + couponQuantity;
-        //
-        //     print("COUPON - Incremented $couponQuantity for Product ID: $productId");
-        //   } else {
-        //     print(" PRODUCT_ID not found in coupon data!");
-        //   }
-        // }
+        final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
+
+        if (couponData != null) {
+          for (final couponEntry in couponData.entries) {
+            final couponName = couponEntry.key;
+            final couponInfo = couponEntry.value as Map<String, dynamic>;
+            final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
+
+            if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
+              const targetProductId = "1747819277742";
+              salesProducts[targetProductId] =
+                  (salesProducts[targetProductId] ?? 0) - couponQuantity;
+
+              print("COUPON SALE - $couponName matched");
+              print("Reduced $couponQuantity from stock of ProductID: $targetProductId");
+            }
+          }
+        }
 
       }
 
@@ -9921,15 +9923,22 @@ notifyListeners();
         }
         final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
 
-        // if (couponData != null) {
-        //   for (final entry in couponData.entries) {
-        //     final productId = entry.key;
-        //     final couponDataMap = entry.value as Map<String, dynamic>;
-        //     final couponQuantity = (couponDataMap['QUANTITY'] ?? 0) as int;
-        //     salesProducts[productId] = (salesProducts[productId] ?? 0) + couponQuantity;
-        //     print("COUPON - Incremented $couponQuantity for productId: $productId");
-        //   }
-        // }
+        if (couponData != null) {
+          for (final couponEntry in couponData.entries) {
+            final couponName = couponEntry.key;
+            final couponInfo = couponEntry.value as Map<String, dynamic>;
+            final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
+
+            if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
+              const targetProductId = "1747819277742";
+              salesProducts[targetProductId] =
+                  (salesProducts[targetProductId] ?? 0) - couponQuantity;
+
+              print("COUPON SALE - $couponName matched");
+              print("Reduced $couponQuantity from stock of ProductID: $targetProductId");
+            }
+          }
+        }
 
       }
 
@@ -10224,15 +10233,22 @@ notifyListeners();
         }
         final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
 
-        // if (couponData != null) {
-        //   for (final entry in couponData.entries) {
-        //     final productId = entry.key;
-        //     final couponDataMap = entry.value as Map<String, dynamic>;
-        //     final couponQuantity = (couponDataMap['QUANTITY'] ?? 0) as int;
-        //     salesProducts[productId] = (salesProducts[productId] ?? 0) + couponQuantity;
-        //     print("COUPON - Incremented $couponQuantity for productId: $productId");
-        //   }
-        // }
+        if (couponData != null) {
+          for (final couponEntry in couponData.entries) {
+            final couponName = couponEntry.key;
+            final couponInfo = couponEntry.value as Map<String, dynamic>;
+            final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
+
+            if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
+              const targetProductId = "1747819277742";
+              salesProducts[targetProductId] =
+                  (salesProducts[targetProductId] ?? 0) - couponQuantity;
+
+              print("COUPON SALE - $couponName matched");
+              print("Reduced $couponQuantity from stock of ProductID: $targetProductId");
+            }
+          }
+        }
 
       }
 
