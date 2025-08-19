@@ -105,7 +105,7 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                                       color: grey5454,
                                     ),
                                     Text_Widget(
-                                      text: item.dsrCount,
+                                      text: item.saledCount.toString(),
                                       fontSize: font12,
                                       fontweight: wt500,
                                       color: black1111,

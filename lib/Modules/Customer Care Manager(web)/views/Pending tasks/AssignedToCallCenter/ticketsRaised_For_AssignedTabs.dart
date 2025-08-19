@@ -88,7 +88,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                             children: [
                               Container(
                                 height: height/16.5,
-                                width: width/3.8,
+                                width: width/5.8,
                                 decoration: BoxDecoration(
                                     color: blueF3FF,
                                     borderRadius: BorderRadius.circular(8)
@@ -127,10 +127,30 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                   ),
                                 ),
                               ),
+                              sizedBoxWT5,    Container(
+                                height: height/16.5,
+                                width: width/5.8,
+                                decoration: BoxDecoration(
+                                    color: blueF3FF,
+                                    borderRadius: BorderRadius.circular(8)
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(5),
+                                  child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    children: [
+                                      Text_Widget(text: "Attending", fontSize: width/138,fontweight: FontWeight.w500,),
+                                      sizedBoxWT30,
+                                      // Text_Widget(text: verifiedCustomerCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                                      Text_Widget(text: val.ticketRaised_AttendingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                                    ],
+                                  ),
+                                ),
+                              ),
                               sizedBoxWT5,
                               Container(
                                 height: height/16.5,
-                                width: width/3.8,
+                                width: width/5.8,
                                 decoration: BoxDecoration(
                                     color: blueF3FF,
                                     borderRadius: BorderRadius.circular(8)
@@ -400,7 +420,9 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                                                 final task = val.pendingTaskList[i];
                                                                                 // final cell = task.calledStatus;
 
-                                                                                final cell = task.calledStatus ?? "Pending";
+                                                                                final cell = task.calledStatus == "-"?  "Pending":task.calledStatus;
+                                                                                print(task.calledStatus );
+                                                                                print("task.calledStatus ");
                                                                                 final validValue = statusOptions.contains(cell) ? cell : "Pending";
                                             // Optionally add "-" or any fallback value
                                             //                                     final validValue = statusOptions.contains(cell) ? cell : null;

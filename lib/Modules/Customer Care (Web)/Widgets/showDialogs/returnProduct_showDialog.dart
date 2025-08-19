@@ -12,7 +12,7 @@ import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Controllers/activityLogsProvider.dart';
 
 class ReturnProductShowDialog extends StatelessWidget {
-  final String customerId, routeID;
+  final String customerId, routeID, routeNo;
   final String? docId;
 
   ReturnProductShowDialog({
@@ -20,6 +20,7 @@ class ReturnProductShowDialog extends StatelessWidget {
     required this.customerId,
     required this.routeID,
     this.docId,
+    required   this.routeNo,
   });
 
   @override
@@ -385,7 +386,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                 ],
                               ),
                               sizedBoxHT20,
-                              const AssigncheckboxforcustomerPhoneOrder(),
+                               AssigncheckboxforcustomerPhoneOrder(routeNo: routeNo,),
                               sizedBoxHT20,
                               Align(
                                 alignment: Alignment.bottomCenter,
@@ -558,7 +559,8 @@ class ReturnProductShowDialog extends StatelessWidget {
 }
 
 class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
-  const AssigncheckboxforcustomerPhoneOrder({super.key});
+  String routeNo;
+   AssigncheckboxforcustomerPhoneOrder({super.key,required this.routeNo});
 
   @override
   Widget build(BuildContext context) {
@@ -580,7 +582,7 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
               Row(
                 children: [
                   for (int j = 0; j < 4 && (i + j) < provider.fetchPhoneOrderJobRolesList.length; j++) ...[
-                    _buildCheckbox(context, provider, i + j),
+                    _buildCheckbox(context, provider, i + j,routeNo),
                     if (j < 4 && (i + j + 1) < provider.fetchPhoneOrderJobRolesList.length) sizedBoxWT25,
                   ],
                 ],
@@ -591,7 +593,7 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
     );
   }
 
-  Widget _buildCheckbox(BuildContext context, CustomerCareWebMainProvider provider, int index) {
+  Widget _buildCheckbox(BuildContext context, CustomerCareWebMainProvider provider, int index,String routeNo) {
     return Row(
       children: [
         Transform.scale(
@@ -605,7 +607,7 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
 
               if(provider.fetchPhoneOrderJobRolesList[index].jobRollName=='Sales Executive'){
                 print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
-                await provider.fetchSalesExecitiveData('',context,"");
+                await provider.fetchSalesExecitiveData('',context,"",routeNo);
                 print("im seletceddddddd1111111111 ");
 
                 selectStaffListPhoneOrderSalesExecutive(context,'');

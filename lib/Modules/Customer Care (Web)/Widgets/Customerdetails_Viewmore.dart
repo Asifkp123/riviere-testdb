@@ -226,7 +226,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                 text: value.getCustomerStatus(),
                                 fontSize: font12,
                                 fontweight: wt700,
-                                color: Colors.orange,
+                                color: Colors.greenAccent[700],
                               ),
                               sizedBoxWT5,
                               // if(value.getCustomerValue("CUSTOMER_STATUS", "-") != "-")

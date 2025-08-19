@@ -10,10 +10,12 @@ class ConsumptionModel {
   final String paymentType;
   final DateTime date;
   final String totalAmount;
+  final int saledCount;
 
   ConsumptionModel({required this.dsrCount,
     required this.paymentType,
     required this.date,
     required this.totalAmount,
+    required this.saledCount,
   });
 }
