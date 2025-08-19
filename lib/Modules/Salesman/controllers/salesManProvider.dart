@@ -483,57 +483,98 @@ notifyListeners();
      }
    }
 
-   Future<BuildingsData> fetchPendingSaleCustomers(var startDate, var endDate,String routeNumber,String regionId,String section) async {
+
+   Future<BuildingsData> fetchPendingSaleCustomers(
+       var startDate,
+       var endDate,
+       String routeNumber,
+       String regionId,
+       String section
+       ) async {
      isBuildingLoad = true;
      filterSalesBuildingsData = null;
      salesBuildingsData = null;
      notifyListeners();
+
      String today = DateFormat('EEEE').format(startDate);
-     final querySnapshot = await db.collection('CUSTOMERS')
-         .where("DELIVERY_DAY", isEqualTo: today)
-         .where("SECTION", isEqualTo: section)
-         .where("REGION_ID", isEqualTo: regionId)
-         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-         .get();
-     List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
-       Map<String, dynamic> data = doc.data();
-       data['id'] = doc.id;
-       return data;
-     }).toList();
-     final billQuerySnapshot = await db.collection("BILLS")
-         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-         .where("REGION_ID", isEqualTo: regionId)
-         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-         .get();
-     List<String> billCustomerIds = billQuerySnapshot.docs
-         .map((doc) => ((doc.data())["CUSTOMER_ID"] ?? "").toString())
-         .where((id) => id.isNotEmpty)
-         .toList();
 
-     List<Map<String, dynamic>> filteredCustomers = rawData
-         .where((customerData) => !billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString())).toList();
+     try {
+       // Execute all three queries in parallel instead of sequentially
+       final results = await Future.wait([
+         // Query 1: Get customers
+         db.collection('CUSTOMERS')
+             .where("DELIVERY_DAY", isEqualTo: today)
+             .where("SECTION", isEqualTo: section)
+             .where("REGION_ID", isEqualTo: regionId)
+             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+             .get(),
 
-     final driverSalesSnapshot = await db.collection("DRIVER_SALES")
-         .where("REGION_ID", isEqualTo: regionId)
-         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-         .get();
+         // Query 2: Get bills
+         db.collection("BILLS")
+             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+             .where("REGION_ID", isEqualTo: regionId)
+             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+             .get(),
 
-     List<String> buildingIds = driverSalesSnapshot.docs
-         .map((doc) => ((doc.data())["BUILDING_ID"] ?? "").toString())
-         .where((id) => id.isNotEmpty)
-         .toList();
+         // Query 3: Get driver sales
+         db.collection("DRIVER_SALES")
+             .where("REGION_ID", isEqualTo: regionId)
+             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+             .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+             .get(),
+       ]);
 
-     isBuildingLoad = false;
-     notifyListeners();
-     return BuildingsData.fromEnquiries(filteredCustomers,buildingIds);
+       final customersSnapshot = results[0];
+       final billQuerySnapshot = results[1];
+       final driverSalesSnapshot = results[2];
+
+       // Process customers data efficiently
+       List<Map<String, dynamic>> rawData = customersSnapshot.docs.map((doc) {
+         Map<String, dynamic> data = doc.data();
+         data['id'] = doc.id;
+         return data;
+       }).toList();
+
+       // Create a Set for O(1) lookup instead of List for O(n) lookup
+       Set<String> billCustomerIds = billQuerySnapshot.docs
+           .map((doc) => (doc.data()["CUSTOMER_ID"] ?? "").toString())
+           .where((id) => id.isNotEmpty)
+           .toSet(); // Convert to Set for faster lookup
+
+       // Filter customers using Set.contains (O(1)) instead of List.contains (O(n))
+       List<Map<String, dynamic>> filteredCustomers = rawData
+           .where((customerData) =>
+       !billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
+           .toList();
+
+       // Process building IDs efficiently
+       List<String> buildingIds = driverSalesSnapshot.docs
+           .map((doc) => (doc.data()["BUILDING_ID"] ?? "").toString())
+           .where((id) => id.isNotEmpty)
+           .toList();
+
+       return BuildingsData.fromEnquiries(filteredCustomers, buildingIds);
+
+     } catch (e) {
+       // Handle errors appropriately
+       print('Error fetching pending sale customers: $e');
+       rethrow;
+     } finally {
+       isBuildingLoad = false;
+       notifyListeners();
+     }
    }
 
-
+   // OPTIMIZED VERSION FOR COMPLETED SALES
    Future<BuildingsData> fetchCompletedSaleCustomers(
-       var startDate, var endDate, String routeNumber,String regionId, String section) async {
+       var startDate,
+       var endDate,
+       String routeNumber,
+       String regionId,
+       String section
+       ) async {
      isBuildingLoad = true;
      filterSalesBuildingsData = null;
      salesBuildingsData = null;
@@ -541,69 +582,98 @@ notifyListeners();
 
      String today = DateFormat('EEEE').format(startDate);
 
-     // Step 1: Get customer data
-     final querySnapshot = await db
-         .collection('CUSTOMERS')
-         .where("DELIVERY_DAY", isEqualTo: today)
-         .where("SECTION", isEqualTo: section)
-         .where("REGION_ID", isEqualTo: regionId)
-         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-         .get();
+     try {
+       // Execute all three queries in parallel for maximum speed
+       final results = await Future.wait([
+         // Query 1: Get customers - only fetch required fields
+         db.collection('CUSTOMERS')
+             .where("DELIVERY_DAY", isEqualTo: today)
+             .where("SECTION", isEqualTo: section)
+             .where("REGION_ID", isEqualTo: regionId)
+             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+             .get(),
 
-     List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
-       Map<String, dynamic> data = doc.data();
-       data['id'] = doc.id;
-       return data;
-     }).toList();
+         // Query 2: Get completed bills with sorting at database level
+         db.collection("BILLS")
+             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+             .where("REGION_ID", isEqualTo: regionId)
+             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+             .where("ADDED_TYPE", isEqualTo: "DSR")
+             .where("STATUS", isEqualTo: "COMPLETED")
+             .orderBy('ADDED_BY_DATE', descending: true)
+             .get(),
 
-     // Step 2: Get BILLS data
-     final billQuerySnapshot = await db
-         .collection("BILLS")
-         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-         .where("REGION_ID", isEqualTo: regionId)
-         .where("ROUTE_NUMBER", isEqualTo: routeNumber).where("ADDED_TYPE", isEqualTo: "DSR")
-       .where("STATUS", isEqualTo: "COMPLETED")
-         .orderBy('ADDED_BY_DATE', descending: true)
-         .get();
+         // Query 3: Get driver sales
+         db.collection("DRIVER_SALES")
+             .where("REGION_ID", isEqualTo: regionId)
+             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+             .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+             .get(),
+       ]);
 
-     // Step 3: Build CUSTOMER_ID -> ADDED_BY_DATE map
-     Map<String, Timestamp> customerBillDates = {
-       for (var doc in billQuerySnapshot.docs)
-         (doc.data()["CUSTOMER_ID"] ?? "").toString(): doc.data()["ADDED_BY_DATE"] as Timestamp
-     };
+       final customersSnapshot = results[0];
+       final billQuerySnapshot = results[1];
+       final driverSalesSnapshot = results[2];
 
-     // Step 4: Filter customers with matching bills
-     List<Map<String, dynamic>> filteredCustomers = rawData
-         .where((customerData) =>
-         customerBillDates.containsKey((customerData["CUSTOMER_ID"] ?? "").toString()))
-         .toList();
+       // Build customer map for O(1) lookups
+       Map<String, Map<String, dynamic>> customerMap = {};
+       for (var doc in customersSnapshot.docs) {
+         Map<String, dynamic> data = doc.data();
+         data['id'] = doc.id;
+         String customerId = (data["CUSTOMER_ID"] ?? "").toString();
+         if (customerId.isNotEmpty) {
+           customerMap[customerId] = data;
+         }
+       }
 
-     // Step 5: Sort customers by ADDED_BY_DATE (descending)
-     filteredCustomers.sort((a, b) {
-       final dateA = customerBillDates[a["CUSTOMER_ID"]] ?? Timestamp(0, 0);
-       final dateB = customerBillDates[b["CUSTOMER_ID"]] ?? Timestamp(0, 0);
-       return dateB.compareTo(dateA);
-     });
+       // Build optimized customer-bill mapping with dates
+       Map<String, Timestamp> customerBillDates = {};
+       for (var doc in billQuerySnapshot.docs) {
+         String customerId = (doc.data()["CUSTOMER_ID"] ?? "").toString();
+         if (customerId.isNotEmpty && customerMap.containsKey(customerId)) {
+           // Only store if we haven't seen this customer yet (since bills are already sorted)
+           customerBillDates.putIfAbsent(
+               customerId,
+                   () => doc.data()["ADDED_BY_DATE"] as Timestamp
+           );
+         }
+       }
 
-     // Step 6: Get DRIVER_SALES building IDs
-     final driverSalesSnapshot = await db
-         .collection("DRIVER_SALES")
-         .where("REGION_ID", isEqualTo: regionId)
-         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-         .get();
+       // Create filtered and sorted customers list
+       List<Map<String, dynamic>> filteredCustomers = customerBillDates.keys
+           .map((customerId) {
+         Map<String, dynamic> customerData = Map.from(customerMap[customerId]!);
+         customerData['BILL_DATE'] = customerBillDates[customerId];
+         return customerData;
+       })
+           .toList();
 
-     List<String> buildingIds = driverSalesSnapshot.docs
-         .map((doc) => ((doc.data())["BUILDING_ID"] ?? "").toString())
-         .where((id) => id.isNotEmpty)
-         .toList();
+       // Sort by bill date (already sorted from database, but ensuring consistency)
+       filteredCustomers.sort((a, b) {
+         final dateA = a['BILL_DATE'] as Timestamp? ?? Timestamp(0, 0);
+         final dateB = b['BILL_DATE'] as Timestamp? ?? Timestamp(0, 0);
+         return dateB.compareTo(dateA);
+       });
 
-     isBuildingLoad = false;
-     notifyListeners();
+       // Process building IDs efficiently
+       Set<String> buildingIdsSet = driverSalesSnapshot.docs
+           .map((doc) => (doc.data()["BUILDING_ID"] ?? "").toString())
+           .where((id) => id.isNotEmpty)
+           .toSet();
 
-     return BuildingsData.fromEnquiries(filteredCustomers, buildingIds);
+       List<String> buildingIds = buildingIdsSet.toList();
+
+       return BuildingsData.fromEnquiries(filteredCustomers, buildingIds);
+
+     } catch (e) {
+       print('Error fetching completed sale customers: $e');
+       rethrow;
+     } finally {
+       isBuildingLoad = false;
+       notifyListeners();
+     }
    }
 
    clearHomeCts(){
@@ -665,74 +735,86 @@ notifyListeners();
    //
    //   return BuildingsData.fromEnquiries(filteredData, []);
    // }
-   Future<BuildingsData> fetchCancelledSaleCustomers(
-       DateTime startDate,
-       DateTime endDate,
-       String routeNumber,
-       String regionId,
-       String section,
-       ) async {
-     isBuildingLoad = true;
-     filterSalesBuildingsData = null;
-     salesBuildingsData = null;
-     notifyListeners();
 
-     // Step 1: Fetch CANCELLED bills
-     final cancelledSnapshot = await db
-         .collection('BILLS')
-         .where("REGION_ID", isEqualTo: regionId)
-         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-         .where("SECTION", isEqualTo: section)
-         .where("STATUS", isEqualTo: "CANCELLED")
-         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-         .orderBy("ADDED_BY_DATE", descending: true)
-         .get();
 
-     List<Map<String, dynamic>> cancelledData = [];
-     Set<String> customerIds = {};
+// OPTIMIZED VERSION FOR CANCELLED SALES
+  Future<BuildingsData> fetchCancelledSaleCustomers(
+      DateTime startDate,
+      DateTime endDate,
+      String routeNumber,
+      String regionId,
+      String section,
+      ) async {
+    isBuildingLoad = true;
+    filterSalesBuildingsData = null;
+    salesBuildingsData = null;
+    notifyListeners();
 
-     for (var doc in cancelledSnapshot.docs) {
-       final data = doc.data();
-       data['id'] = doc.id;
-       cancelledData.add(data);
-       customerIds.add(data["CUSTOMER_ID"]);
-     }
+    try {
+      // Execute both queries in parallel instead of sequentially
+      final results = await Future.wait([
+        // Query 1: Get cancelled bills with sorting at database level
+        db.collection('BILLS')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("SECTION", isEqualTo: section)
+            .where("STATUS", isEqualTo: "CANCELLED")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("ADDED_BY_DATE", descending: true)
+            .get(),
 
-     // Step 2: Fetch COMPLETED bills for all customer IDs in batch
-     Set<String> completedCustomerIds = {};
+        // Query 2: Get ALL completed bills in one query (no batching needed)
+        db.collection('BILLS')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("SECTION", isEqualTo: section)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .get(),
+      ]);
 
-     final customerIdList = customerIds.toList();
-     const batchSize = 10;
-     for (int i = 0; i < customerIdList.length; i += batchSize) {
-       final batch = customerIdList.skip(i).take(batchSize).toList();
+      final cancelledSnapshot = results[0];
+      final completedSnapshot = results[1];
 
-       final completedSnapshot = await db
-           .collection('BILLS')
-           .where("CUSTOMER_ID", whereIn: batch)
-           .where("STATUS", isEqualTo: "COMPLETED")
-           .where("REGION_ID", isEqualTo: regionId)
-           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-           .where("SECTION", isEqualTo: section)
-           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-           .get();
+      // Build cancelled bills data with efficient processing
+      List<Map<String, dynamic>> cancelledData = [];
+      Set<String> cancelledCustomerIds = {};
 
-       for (var doc in completedSnapshot.docs) {
-         completedCustomerIds.add(doc.data()["CUSTOMER_ID"]);
-       }
-     }
+      for (var doc in cancelledSnapshot.docs) {
+        final data = doc.data();
+        data['id'] = doc.id;
+        cancelledData.add(data);
 
-     // Step 3: Filter CANCELLED bills that don't have a COMPLETED counterpart
-     final filteredData = cancelledData
-         .where((data) => !completedCustomerIds.contains(data["CUSTOMER_ID"]))
-         .toList();
+        String customerId = (data["CUSTOMER_ID"] ?? "").toString();
+        if (customerId.isNotEmpty) {
+          cancelledCustomerIds.add(customerId);
+        }
+      }
 
-     isBuildingLoad = false;
-     notifyListeners();
+      // Build Set of completed customer IDs for O(1) lookup
+      Set<String> completedCustomerIds = completedSnapshot.docs
+          .map((doc) => (doc.data()["CUSTOMER_ID"] ?? "").toString())
+          .where((id) => id.isNotEmpty)
+          .toSet();
 
-     return BuildingsData.fromEnquiries(filteredData, []);
-   }
+      // Filter cancelled bills that don't have completed counterparts
+      // Since cancelledData is already sorted from database, maintain that order
+      final filteredData = cancelledData
+          .where((data) => !completedCustomerIds.contains(data["CUSTOMER_ID"]))
+          .toList();
+
+      return BuildingsData.fromEnquiries(filteredData, []);
+
+    } catch (e) {
+      print('Error fetching cancelled sale customers: $e');
+      rethrow;
+    } finally {
+      isBuildingLoad = false;
+      notifyListeners();
+    }
+  }
 
 
    shareToDriverSalesBuildings(String buildingId,String buildingName,String section) async {

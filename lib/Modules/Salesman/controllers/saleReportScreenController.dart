@@ -510,29 +510,35 @@ for(var element in filterSalesByCardList){
               final productId = product['productId'];
               final imageUrl = product['imageUrl'];
 
-              if (productsData.containsKey(productName)) {
-                final productInfo = productsData[productName];
-                final int productCount = (productInfo['QUANTITY'] ?? 0).toInt();
-                final String productSaleType = productInfo['PLAN'] ?? '';
-                final double unitPrice = (productInfo['PRICE'] ?? 0).toDouble();
+              int totalProductCount = 0;
+              double totalProductAmount = 0.0;
 
-                if (productCount > 0) {
-                  final existing = petBottlesMap[productId]!;
+              for (var entry in productsData.entries) {
+                final productInfo = entry.value;
 
-                  // Calculate total for 'Sale' and 'Facility' items
-                  final double additionalTotal = (productSaleType == "Sale" || productSaleType == "Facility")
-                      ? productCount * unitPrice
-                      : 0.0;
-                  petBottlesMap[productId] = existing.copyWith(
-                    productId:productId ,
-                    productName:productName,
-                    imageUrl: imageUrl,
-                    count: existing.count + productCount,
-                    productTotal: existing.productTotal + additionalTotal,
-                  );
+                if (productInfo['PRODUCT_ID'] == productId) {
+                  final int productCount = (productInfo['QUANTITY'] ?? 0).toInt();
+                  final String productSaleType = productInfo['PLAN'] ?? '';
+                  final double unitPrice = (productInfo['PRICE'] ?? 0).toDouble();
+
+                  totalProductCount += productCount;
+                  totalProductAmount += productCount * unitPrice;
                 }
               }
+
+              if (totalProductCount > 0) {
+                final existing = petBottlesMap[productId]!;
+                petBottlesMap[productId] = existing.copyWith(
+                  productId: productId,
+                  productName: productName,
+                  imageUrl: imageUrl,
+                  count: existing.count + totalProductCount,
+                  productTotal: existing.productTotal + totalProductAmount,
+                );
+              }
             }
+
+
             // Update Accessories counts
             // for (var product in productsByCategory['Accessories']!) {
             //   final productName = product['productName'];
