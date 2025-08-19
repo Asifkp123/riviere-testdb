@@ -430,7 +430,7 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                           // print("cliked......................");
                           if (item.addedByType == "Driver") {
                             exeProv.stockTransferApprove(item.docId);
-                            await exeProv.incrementReceiverStockExecutive(routeId: item.routeId.first,driverId:item.addedById,from: "driver");
+                            await exeProv.incrementReceiverStockExecutive(routeId: item.routeId.first,driverId:item.addedById,routeNumber:item.routeNumber.first,regionId:item.regionId,from: "driver");
                           } else if (item.addedByType == "Sales Executive") {
                             exeProv.stockTransferApprove(item.docId);
                             await exeProv.incrementReceiverStockExecutive(executiveId: item.addedById,from: "executive");

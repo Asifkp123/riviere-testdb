@@ -91,27 +91,23 @@ class SalesDetailsScreen extends StatelessWidget {
                             )
                           ],
                         ),
-                        if(salesmanPro.orderedFiveGallonBottles!=0)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 5),
-                          child: Row(
-                            children: [
-                              Text_Widget(
-                                text: 'Five Gallon Bottle  :  ',
-                                fontSize: font15,
-                                fontweight: wt400,
-                                color: Colors.black,
-                              ),
-                              Text_Widget(
-                                text: salesmanPro.orderedFiveGallonBottles.toString(),
-                                fontSize: font16,
-                                fontweight: wt500,
-                                color: Colors.black,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 8), // Add some spacing
+                        // if(salesmanPro.orderedFiveGallonBottles!=0)
+                        // Padding(
+                        //   padding: const EdgeInsets.only(top: 5),
+                        //   child: Row(
+                        //     children: [
+                        //       Text_Widget(
+                        //         text: 'Five Gallon Bottle (${salesmanPro.orderedFiveGallonBottles}) ',
+                        //         fontSize: font14,
+                        //         fontweight: wt400,
+                        //         color: Colors.black,
+                        //       ),
+                        //
+                        //     ],
+                        //   ),
+                        // ),
+                       // Add some spacing
+                        sizedBoxHT8,
                         ListView.builder(
                           padding: EdgeInsets.zero,
                           shrinkWrap: true,
@@ -1021,6 +1017,17 @@ class SalesDetailsScreen extends StatelessWidget {
                                 return GestureDetector(
                                   onTap: () {
                                     salesManPro.selectCoupon(item.couponId);
+                                    bool hasQRProducts = salesExecutivePro.checkForQRRequiredCoupons(salesManPro.couponsDataList);
+                                    if (hasQRProducts) {
+                                      print("couonen to .......... ");
+                                      salesExecutivePro.startQRScanningProcessForCoupon(salesManPro.couponsDataList);
+                                      Future.delayed(Duration(milliseconds: 80), () {
+                                        salesExecutivePro.showQRDialogForCoupon(context,salesManPro.couponsDataList).then((_) {
+                                        });
+                                      });
+
+                                      // Navigator.pop(context);
+                                    }
                                     salesManPro.salesDetailsGrandTotalSum(customerData);
                                   },
                                   child: Container(
@@ -1877,7 +1884,7 @@ class SalesDetailsScreen extends StatelessWidget {
     // if(salesManProvider.selectedSalePaymentType.isNotEmpty||salesManProvider.isCancelAgreement=="YES"){
     //      bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
          agreementPro.isGeneratePdf=false;
-
+             /// yasar
          final prefs = await SharedPreferences.getInstance();
          List<String>? staffRouteId = prefs.getStringList('routeId');
          String? route = prefs.getString('route');
@@ -1908,6 +1915,11 @@ class SalesDetailsScreen extends StatelessWidget {
              totalAmount:invoiceTotal,
              userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
          });
+
+
+
+         /// yasar
+
 
     //           if (!isStockSufficient) {
     //   showStockWarningDialog(

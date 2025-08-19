@@ -249,7 +249,8 @@ class SalesManProvider extends ChangeNotifier{
       'ADDED_BY_NAME':userData["userName"]??"",
       'ADDED_BY_ID':userData["userId"]??"",
       'ADDED_BY_PHONE':userData["phoneNumber"]??"",
-      'ADDED_BY_DESIGNATION':userData["job_role"]??"".toUpperCase(),
+      'ADDED_BY_DESIGNATION':(userData["job_role"]??"").toUpperCase(),
+      'CANCELLED_BY_DESIGNATION':(userData["job_role"]??"").toUpperCase(),
       'PHONE_ORDER_STATUS':"CANCELLED",
 
       'SEARCHABLE_FIELD': [
@@ -270,14 +271,14 @@ class SalesManProvider extends ChangeNotifier{
         "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
         "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
         "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
-        "SM_ADDED_BY_DESIGNATION": smData["SM_job_role"]??"".toUpperCase(),
+        "SM_ADDED_BY_DESIGNATION": (smData["SM_job_role"]??"").toUpperCase(),
         "SM_SECTION": smData["SM_section"]??"",
       });
       phoneOrderMap.addAll({
         "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
         "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
         "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
-        "SM_ADDED_BY_DESIGNATION": smData["SM_job_role"]??"".toUpperCase(),
+        "SM_ADDED_BY_DESIGNATION":( smData["SM_job_role"]??"").toUpperCase(),
         "SM_SECTION": smData["SM_section"]??"",
       });
 
@@ -287,7 +288,7 @@ class SalesManProvider extends ChangeNotifier{
     cancelMap["ADDED_BY_ID"]=userData["userId"]??"";
     cancelMap["ADDED_BY_NAME"]=userData["userName"]??"";
     cancelMap["ADDED_BY_PHONE"]=userData["phoneNumber"]??"";
-    cancelMap["ADDED_BY_DESIGNATION"]=userData["job_role"]??"".toUpperCase();
+    cancelMap["ADDED_BY_DESIGNATION"]=(userData["job_role"]??"").toUpperCase();
     cancelMap["STATUS"]="CANCELLED";
     cancelMap["PHONE_ORDER_STATUS"]="CANCELLED";
     cancelMap["CANCELLATION_TYPE"]=cancellationTye;
@@ -295,7 +296,7 @@ class SalesManProvider extends ChangeNotifier{
     phoneOrderMap["CANCELLED_BY_ID"]=userData["userId"]??"";
     phoneOrderMap["CANCELLED_BY_NAME"]=userData["userName"]??"";
     phoneOrderMap["CANCELLED_BY_PHONE"]=userData["phoneNumber"]??"";
-    phoneOrderMap["CANCELLED_BY_DESIGNATION"]=userData["job_role"]??"".toUpperCase();
+    phoneOrderMap["CANCELLED_BY_DESIGNATION"]=(userData["job_role"]??"").toUpperCase();
     phoneOrderMap["STATUS"]="CANCELLED";
     phoneOrderMap["PHONE_ORDER_STATUS"]="CANCELLED";
     phoneOrderMap["CANCELLATION_TYPE"]=cancellationTye;
@@ -342,6 +343,7 @@ class SalesManProvider extends ChangeNotifier{
       db.collection("PHONE_ORDERS").doc(phoneOrderId).set(phoneOrderMap,SetOptions(merge: true));
       db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set(cancelMapForCustomerCare,SetOptions(merge: true));
       db.collection("CUSTOMER_LOGS").doc(phoneOrderId).set(cancelMapForCustomerCare,SetOptions(merge: true));
+      db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).set(cancelMapForCustomerCare,SetOptions(merge: true));
     }else{
       print("herere11111");
 
@@ -742,7 +744,7 @@ notifyListeners();
      shareMap["ADDED_BY_ID"]=userData["userId"] ?? "";
      shareMap["ADDED_BY_NAME"]=userData["userName"] ?? "";
      shareMap["ADDED_BY_PHONE"]=userData["phoneNumber"] ?? "";
-     shareMap["ADDED_BY_DESIGNATION"]=userData["job_role"]??"".toUpperCase();
+     shareMap["ADDED_BY_DESIGNATION"]=(userData["job_role"]??"").toUpperCase();
      shareMap["ROUTE_NUMBER"]=userData["route"]??"";
      shareMap["REGION"]=userData["region"]??"";
      shareMap["REGION_ID"]=userData["regionId"]??"";
@@ -1652,7 +1654,7 @@ bool customerDetailsLoading=false;
       "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
       "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
       "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
-      "SM_ADDED_BY_DESIGNATION": smData["SM_job_role"]??"".toUpperCase(),
+      "SM_ADDED_BY_DESIGNATION": (smData["SM_job_role"]??"").toUpperCase(),
       "SM_SECTION": smData["SM_section"]??"",
     });
   }
@@ -1840,44 +1842,72 @@ reschedulePhoneOrderDelivery(String phoneOrderId,) async {
 
 List<SalesManPhoneOrderModel>saleManPhoneOrdersList=[];
 List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
-fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatus) async {
+fetchPhoneOrdersForSalesMan(String regionId,String jobRole,String routeNumber,String orderStatus) async {
   saleManPhoneOrdersList.clear();
   filterSaleManPhoneOrdersList.clear();
   DateTime now =DateTime.now();
   DateTime firstDate = DateTime(now.year, now.month,now.day);
   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-  print("Search Parameters:");
-  print("regionId: $regionId");
-  print("routeNumber: $routeNumber");
-  // print("orderStatus: $orderStatus");
-  print("firstDate: $firstDate");
-  print("endDate: $endDate");
-  print("Current time: $now");
-  final querySnapshot;
+  final prefs = await SharedPreferences.getInstance();
+  String? userId =   prefs.getString('userId');
+
+  final QuerySnapshot<Map<String, dynamic>> querySnapshot;
   switch(orderStatus){
     case "PENDING":
-      querySnapshot= await db.collection("PHONE_ORDERS")
-          .where("REGION_ID",isEqualTo:regionId)
-          .where("ROUTE_NUMBER",isEqualTo:routeNumber)
-          .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
-      .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-      .where('ADDED_DATE', isLessThanOrEqualTo: endDate).orderBy("ADDED_DATE",descending: true).get();
+      if(jobRole=="Sales Executive"){
+        querySnapshot= await db.collection("PHONE_ORDERS")
+            .where("REGION_ID",isEqualTo:regionId)
+            .where("ASSIGNED_STAFF_ID",arrayContains:userId)
+            .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate).orderBy("ADDED_DATE",descending: true).get();
+
+      }else{
+        querySnapshot= await db.collection("PHONE_ORDERS")
+            .where("REGION_ID",isEqualTo:regionId)
+            .where("ROUTE_NUMBER",isEqualTo:routeNumber)
+            .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate).orderBy("ADDED_DATE",descending: true).get();
+      }
+
       break;
     case "COMPLETED":
-      querySnapshot= await db.collection("PHONE_ORDERS")
-          .where("REGION_ID",isEqualTo:regionId)
-          .where("ROUTE_NUMBER",isEqualTo:routeNumber)
-          .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
-          .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate).orderBy("COMPLETED_BY_DATE",descending: true).get();
+      if(jobRole=="Sales Executive"){
+        querySnapshot= await db.collection("PHONE_ORDERS")
+            .where("REGION_ID",isEqualTo:regionId)
+            .where("ASSIGNED_STAFF_ID",arrayContains:userId)
+            .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
+            .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate).orderBy("COMPLETED_BY_DATE",descending: true).get();
+      }else{
+        querySnapshot= await db.collection("PHONE_ORDERS")
+            .where("REGION_ID",isEqualTo:regionId)
+            .where("ROUTE_NUMBER",isEqualTo:routeNumber)
+            .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
+            .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate).orderBy("COMPLETED_BY_DATE",descending: true).get();
+
+      }
+
       break;
     default:
-      querySnapshot= await db.collection("PHONE_ORDERS")
-          .where("ROUTE_NUMBER",isEqualTo:routeNumber)
-          .where("REGION_ID",isEqualTo:regionId)
-          .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
-          .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate).orderBy("CANCELLED_DATE",descending: true).get();
+      if(jobRole=="Sales Executive"){
+        querySnapshot= await db.collection("PHONE_ORDERS")
+            .where("ASSIGNED_STAFF_ID",arrayContains:userId)
+            .where("REGION_ID",isEqualTo:regionId)
+            .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
+            .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate).orderBy("CANCELLED_DATE",descending: true).get();
+      }else{
+        querySnapshot= await db.collection("PHONE_ORDERS")
+            .where("ROUTE_NUMBER",isEqualTo:routeNumber)
+            .where("REGION_ID",isEqualTo:regionId)
+            .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
+            .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate).orderBy("CANCELLED_DATE",descending: true).get();
+      }
+
       break;
   }
   print("Query Results:");
@@ -2483,6 +2513,7 @@ notifyAgreementPdf(bool value){
            salesMap["AGREEMENTS_ID"]=["Cl$key",];
 
            await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
+           salesMap["PRODUCTS"]=productsMapToBills;
 
          }
        }
@@ -2507,7 +2538,12 @@ notifyAgreementPdf(bool value){
         String routeIdString = userData["routeId"]?? "";
         print("route id   : $routeIdString");
        // await processStockOperations("${customerData.route}_$key", routeIdString, userData["regionId"] ?? "", customerData.route);
-       await decrementInStocks(routeIdString, userData["regionId"] ?? "", customerData.route,"${customerData.route}_$key");
+
+       if(userData["job_role"]=="Sales Executive"){
+         await salesExecutiveProvider.updateFiveGallonStock(loginUserId: userData["userId"] ?? "", billId:"${customerData.route}_$key");
+       }else{
+         await decrementInStocks(routeIdString, userData["regionId"] ?? "", customerData.route,"${customerData.route}_$key");
+       }
        fetchSaleBuildings("pending",firstDate,endDate,userData["route"] ?? "",userData["regionId"] ?? "",userData["section"] ?? "",);
        // fetchCancelledForBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
        // fetchRequiredBottlesForCompleteBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "");
@@ -2582,7 +2618,7 @@ notifyAgreementPdf(bool value){
        "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
        "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
        "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
-       "SM_ADDED_BY_DESIGNATION": smData["SM_job_role"]??"".toUpperCase(),
+       "SM_ADDED_BY_DESIGNATION": (smData["SM_job_role"]??"").toUpperCase(),
        "SM_SECTION": smData["SM_section"]??"",
      });
    }
@@ -2755,6 +2791,7 @@ notifyAgreementPdf(bool value){
        int index = 0;
        int baseTime = DateTime.now().millisecondsSinceEpoch;
        for (var accessory in cancelledAccessoriesList) {
+         print("dfjfnifudnuivndiun ${accessory.productName}");
          String productKey = "${baseTime}_$index";
          activeProductsMap[productKey] = createProductMap(
            "CANCEL",
@@ -2764,6 +2801,8 @@ notifyAgreementPdf(bool value){
          );
          index++;
        }
+       productsMapToBills.addAll(activeProductsMap);
+       print("dfjfnifudnuivndiun $productsMapToBills");
        Map<String, dynamic> fiveGallonData = {
          "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
          "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
@@ -2772,7 +2811,7 @@ notifyAgreementPdf(bool value){
          "TOTAL_PRICE": customerData.fiveGallonBottle.totalPrice,
          "TOTAL_COUNT": customerData.fiveGallonBottle.totalCount,
        };
-       productsMapToBills.addAll(activeProductsMap);
+
        salesMap.addAll({
          // "PRODUCTS": activeProductsMap,
          "FIVE_GALLON_BOTTLE": fiveGallonData,
@@ -2811,7 +2850,7 @@ notifyAgreementPdf(bool value){
          "ADDED_BY_NAME": userData["userName"] ?? "",
          "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
          "ADDED_BY_DATE": FieldValue.serverTimestamp(),
-         "ADDED_ADMIN_TYPE": userData["job_role"]?.toUpperCase() ?? "",
+         "ADDED_ADMIN_TYPE": (userData["job_role"]??"").toUpperCase(),
          "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
          "TOTAL_PRICE": cancelAgreementGrandTotal,
          "CANCELLED_REMARKS": cancelRemarkController.text,
@@ -2895,6 +2934,7 @@ notifyAgreementPdf(bool value){
      return {
        'BILL_ID': "${route}_$key",
        'COUPON_ID': item.couponId,
+       'PRODUCT_ID': item.couponId,
        'NAME': item.couponName,
        'PRICE': item.couponPrice,
        'OFFER_PRICE': item.couponOfferPrice,
@@ -2989,7 +3029,7 @@ notifyAgreementPdf(bool value){
        "ADDED_BY_NAME": userData["userName"] ?? "",
        "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
        "ADDED_BY_DATE": FieldValue.serverTimestamp(),
-       "ADDED_ADMIN_TYPE": userData["job_role"]?.toUpperCase() ?? "",
+       "ADDED_ADMIN_TYPE": (userData["job_role"]??"").toUpperCase(),
        "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
        'SEARCHABLE_FIELD': [
          customerData.customerName.toLowerCase() ?? '',
@@ -3788,7 +3828,7 @@ int lostFacilityFiveGallon=0;
          'VACATION_TO': Timestamp.fromDate(vacationToDate!),
          'VACATION_REMARKS': vacationRemarkController.text.trim(),
          'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
-         'VACATION_UPDATED_BY': userData["job_role"]??"".toUpperCase(),
+         'VACATION_UPDATED_BY': (userData["job_role"]??"").toUpperCase(),
        });
 
        DocumentSnapshot customerDoc =
@@ -3816,7 +3856,7 @@ int lostFacilityFiveGallon=0;
          "ADDED_BY_ID": userData["userId"] ?? "",
          "ADDED_BY_NAME": userData["userName"] ?? "",
          "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-         "ADDED_BY_DESIGNATION": userData["job_role"]??"".toUpperCase(),
+         "ADDED_BY_DESIGNATION": (userData["job_role"]??"").toUpperCase(),
          'SEARCHABLE_FIELD': [
            customerData['CUSTOMER_NAME']?.toLowerCase(),
            customerData['CUSTOMER_PHONE'],
@@ -4686,6 +4726,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        print("Error while decrementing stock: $e");
      }
    }
+
 
    Future<void> lastBillStockUpdateForDsr(String routeId, String billId) async {
 
