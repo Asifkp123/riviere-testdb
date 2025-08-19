@@ -119,7 +119,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   Text_Widget(
-                                      text: "Delivered Orders",
+                                      text: "Attending",
                                       fontSize: width / 138,
                                       fontweight: FontWeight.w500),
                                   sizedBoxWT30,
@@ -148,7 +148,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   Text_Widget(
-                                      text: "Pending Orders",
+                                      text: "Pending",
                                       fontSize: width / 138,
                                       fontweight: FontWeight.w500),
                                   sizedBoxWT30,
@@ -163,35 +163,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                               ),
                             ),
                           ),
-                          sizedBoxWT5,
-                          Container(
-                            height: height / 16.5,
-                            width: width / 5.8,
-                            decoration: BoxDecoration(
-                                color: blueF3FF,
-                                borderRadius: BorderRadius.circular(8)),
-                            child: Padding(
-                              padding: const EdgeInsets.all(5),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Text_Widget(
-                                      text: "Cancelled Orders",
-                                      fontSize: width / 138,
-                                      fontweight: FontWeight.w500),
-                                  sizedBoxWT30,
-                                  Text_Widget(
-                                    // text: cancelledCount,
-                                    text: value.phoneOrders_CancelledCount.toString(),
-                                    fontSize: width / 98,
-                                    fontweight: FontWeight.w700,
-                                    color: blue3F9D,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
+
                           sizedBoxWT5,
                           InkWell(
                             onTap: () {
@@ -518,6 +490,38 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                       width: width / 10,
                                                       child: Text(
                                                         "Edit",
+                                                        style: GoogleFonts.poppins(
+                                                          color: Colors.black,
+                                                          fontWeight: FontWeight.w500,
+                                                          fontSize: width / 120,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    SizedBox(
+                                                      width: width / 10,
+                                                      child: Row(
+                                                        mainAxisAlignment:
+                                                        MainAxisAlignment.start,
+                                                        children: [
+                                                          Text(
+                                                            "Follow Up By",
+                                                            style: GoogleFonts.poppins(
+                                                              color: Colors.black,
+                                                              fontWeight: FontWeight.w500,
+                                                              fontSize: width / 120,
+                                                            ),
+                                                          ),
+                                                          SizedBox(width: 8),
+                                                          Image.asset(
+                                                              "assets/images/sort icon.png",
+                                                              scale: height / 125),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                    SizedBox(
+                                                      width: width / 10,
+                                                      child: Text(
+                                                        "Status",
                                                         style: GoogleFonts.poppins(
                                                           color: Colors.black,
                                                           fontWeight: FontWeight.w500,
@@ -1081,7 +1085,22 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                     ),
                                                                   ),
                                                                 ),
-                                                                // _buildStatusCell(activity, width, height, context, colorRow),
+                                                                Container(
+                                                                  width: width / 10,
+                                                                  height: height / 15,
+                                                                  alignment: Alignment.centerLeft,
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  child: Text(
+                                                                    activity.attentingBy,
+                                                                    style: GoogleFonts.poppins(
+                                                                      color: Colors.black,
+                                                                      fontWeight: FontWeight.w400,
+                                                                      fontSize: width / 140,
+                                                                    ),
+                                                                  ),
+                                                                ),
+
+                                                                _buildStatusCell(activity, width, height, context, colorRow),
 
 
 
@@ -1123,12 +1142,12 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
 
   Widget _buildStatusCell(ActivityModel activity, double width, double height, BuildContext context, Color colorRow) {
     // Ensure value is one of the allowed statuses, default to "PENDING" if invalid
-    String currentStatus = activity.phoneOrderDeliveryStatus.toUpperCase();
-    if (!["PENDING", "COMPLETED"].contains(currentStatus)) {
+    String currentStatus = activity.calledStatus.toUpperCase();
+    if (!["PENDING", "ATTENDING"].contains(currentStatus)) {
       currentStatus = "PENDING"; // Default fallback
     }
 
-    final List<String> statusOptions = ["PENDING", "COMPLETED"];
+    final List<String> statusOptions = ["PENDING", "ATTENDING"];
 
     return Center(
       child: Column(
@@ -1223,7 +1242,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                   InkWell(
                                     onTap: () {
                                       Provider.of<PendingTasksProvider>(context, listen: false)
-                                          .updatePhoneOrderStatus(activity.id, newValue);
+                                          .changeCallingStatusForPhoneorder(newValue,activity.id, );
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(
                                           content: Text('Status changed successfully'),

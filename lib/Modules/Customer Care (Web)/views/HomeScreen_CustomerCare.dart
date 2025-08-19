@@ -1010,6 +1010,7 @@ Future<void> handleSearch(
   if (searchText.isNotEmpty) {
     print("Starting search process");
     carePro.tempCustomerMessageController.clear();
+    carePro.messageSavedBool= false;
     carePro.messageController.clear();
     carePro.notifyListeners();
 

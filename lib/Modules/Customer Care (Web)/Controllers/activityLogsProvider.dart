@@ -1444,6 +1444,7 @@ clearCancelCt(){
     phoneOrderMap["CANCELLED_BY_NAME"]=agentName;
     phoneOrderMap["CANCELLED_BY_DESIGNATION"]=agentDesignation!;
     phoneOrderMap["PHONE_ORDER_STATUS"]="CANCELLED";
+    phoneOrderMap["CANCELLED_DATE"]=DateTime.now();
     // phoneOrderMap["CALL_TYPE"]="CANCELLED_ORDER";
     phoneOrderMap["CANCELLATION_REASON"]=cancellationReasonCt.text;
     phoneOrderMap["CUSTOMER_MESSAGE"]=customerMessageCt.text;
@@ -1455,6 +1456,7 @@ print("docIDdocIDdocID");
       db.collection("CUSTOMER_LOGS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
     db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
     db.collection("CUSTOMER_CARE_LOGS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
+    db.collection("PHONE_ORDERS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
 
     finish(context);
 notifyListeners();
@@ -1533,16 +1535,34 @@ notifyListeners();
   }
 
   // Reschedule order in Firestore
-  Future<void> rescheduleOrder(String logId, String newDate, String message,BuildContext context,int index) async {
+  Future<void> rescheduleOrder(String logId, String newDate, String message,BuildContext context,int index,DateTime parsedDate) async {
     try {
-       db
-          .collection('CUSTOMER_LOGS').doc(logId)
-          .set({
-        'DELIVERY_DATE': newDate,
-        'CUSTOMER_MESSAGE': message,
-        // 'customerStatus': 'Rescheduled',
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      print(parsedDate);
+      print("parsedDateparsedDate");
+      Map<String,dynamic>map={};
+      final prefs = await SharedPreferences.getInstance();
+
+      String agentID = prefs.getString('id') ?? 'Unknown';
+      String agentName = prefs.getString('user_name') ?? 'Unknown';
+      String? agentDesignation = prefs.getString('Designation');
+
+
+      map["PHONE_ORDER_RESCHEDULED_DATE"] = newDate;
+      map["CUSTOMER_MESSAGE"] = message;
+      map["PHONE_ORDER_STATUS"] = "Rescheduled";
+      map["RESCHEDULED_BY"] = agentID;
+      map["RESCHEDULED_BY_NAME"] = agentName;
+      map["RESCHEDULED_BY_DESIGNATION"] = agentDesignation;
+
+      map['DELIVERY_DATE'] = newDate;
+      map['DELIVERY_DATE_MILLIES'] = parsedDate;
+      map['PHONE_ORDER_DELIVERY_DATE'] = parsedDate;
+      map['updatedAt'] = newDate;
+
+
+      db.collection('CUSTOMER_LOGS').doc(logId).set(map, SetOptions(merge: true));
+      db.collection('CUSTOMER_CARE_LOGS').doc(logId).set(map, SetOptions(merge: true));
+      db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(logId).set(map, SetOptions(merge: true));
         ThreeitemfilteractivityLogsList[index].deliveryDate= newDate ;
       finish(context);
       print("Rescheduled log $logId to $newDate with message $message");
@@ -1552,7 +1572,7 @@ notifyListeners();
     notifyListeners();
   }
 
-  Future<void> rescheduleOrderForTableRechedule(String logId, String newDate, String message,BuildContext context,int index) async {
+  Future<void> rescheduleOrderForTableRechedule(String logId, String newDate, String message,BuildContext context,int index,) async {
     try {
       final pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
 
@@ -1574,6 +1594,8 @@ notifyListeners();
         map["RESCHEDULED_BY_NAME"] = agentName;
         map["RESCHEDULED_BY_DESIGNATION"] = agentDesignation;
       map["UPDATED_AT"] = FieldValue.serverTimestamp();
+      ThreeitemfilteractivityLogsList[index].deliveryDate= newDate ;
+
       db.collection('CUSTOMER_LOGS').doc(logId).set(map, SetOptions(merge: true));
       db.collection('CUSTOMER_CARE_LOGS').doc(logId).set(map, SetOptions(merge: true));
       pendingTasksProvider.pendingTaskList[index].rescheduledDate= newDate ;

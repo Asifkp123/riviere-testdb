@@ -918,23 +918,35 @@ print("hrer reachedddddd calltype= $type");
       var baseQuery;
       // Base query: fetch all documents where CALL_TYPE matches
       if( callType == "Cancelled") {
+        print("reeree11reeree11000000000000000");
+
         print("Cancelled call type selected");
         baseQuery = db
             .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: "PHONEORDER");
-        // where("PHONE_ORDER_STATUS",isEqualTo: "Cancelled");
+            .where("CALL_TYPE", isEqualTo: "PHONEORDER").
+        where("PHONE_ORDER_STATUS",isEqualTo: "CANCELLED").
+        where("CANCELLED_BY_DESIGNATION",isNotEqualTo: "Customer Care");
 
       }
       else if(callType == "Rescheduled") {
+        print("reeree11reeree11");
         baseQuery = db
             .collection("CUSTOMER_CARE_LOGS")
             .where("CALL_TYPE", isEqualTo: "PHONEORDER").
         where("PHONE_ORDER_STATUS",isEqualTo: "Rescheduled").where("RESCHEDULED_BY_DESIGNATION",isNotEqualTo: "Customer Care");
-      }else{
-         baseQuery = db
+      }
+      else       if( callType == "PHONEORDER") {
+        baseQuery = db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .where("CALL_TYPE", isEqualTo: "PHONEORDER").where("PHONE_ORDER_STATUS",isNotEqualTo: "CANCELLED");
+      }
+
+      else{
+        print("reeree11reeree2222222222222222222");
+
+        baseQuery = db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .where("CALL_TYPE", isEqualTo: callType);
-
 
       }
 
@@ -2141,12 +2153,12 @@ print("pro.selectedComplaintType");
             .collection('CUSTOMER_CARE_PENDING_TASKS')
             .doc(id);
 
-        if (newStatus == "COMPLETED") {
+        if (newStatus == "ATTENDING") {
           if (userName != null && userId != null) {
             activity.attentingBy = userName;
 
             await docRef.update({
-              'PHONE_ORDER_STATUS': 'COMPLETED',
+              'CALLED_STATUS': 'COMPLETED',
               'COMPLETED_BY_ID': userId,
               // Optional: clear caller info
 
@@ -2174,6 +2186,78 @@ print("pro.selectedComplaintType");
       print("Error updating status: $e");
     }
   }
+
+  Future<void> changeCallingStatusForPhoneorder(String currentStatus, String docId) async {
+    final prefs = await SharedPreferences.getInstance();
+    String userID = prefs.getString('id') ?? 'Unknown';
+    String userName = prefs.getString('user_name') ?? 'Unknown';
+
+    final now = DateTime.now().toLocal();
+    final dateFormatter = DateFormat('yyyy-MM-dd');
+    final timeFormatter = DateFormat('HH:mm:ss');
+
+    String newStatus = currentStatus ;
+
+    final taskIndex = pendingTaskList.indexWhere((task) => task.id == docId);
+    if (taskIndex == -1) return;
+    final task = pendingTaskList[taskIndex];
+
+    Map<String, dynamic> ticketData = {
+      "CALLED_STATUS": newStatus,
+    };
+
+    if (newStatus == "ATTENDING") {
+      ticketData.addAll({
+        "ATTENDED_BY": userName,
+        "ATTENDED_BY_ID": userID,
+        "ATTENDED_DATE": dateFormatter.format(now),
+        "ATTENDED_TIME": timeFormatter.format(now),
+      });
+
+      task.attentingBy = userName;
+      task.calledBy = "";
+      task.calledStatus = newStatus;
+
+    }
+
+    else if (newStatus == "PENDING") {
+      ticketData.addAll({
+        "CALLED_BY": null,
+        "CALLED_BY_ID": null,
+        "CALLED_DATE": null,
+        "CALLED_TIME": null,
+        "ATTENDED_BY": null,
+        "ATTENDED_BY_ID": null,
+        "ATTENDED_DATE": null,
+        "ATTENDED_TIME": null,
+      });
+
+      task.calledBy = "";
+      task.attentingBy = "";
+      task.calledDate = "";
+      task.calledTime = "";
+      task.calledStatus = newStatus;
+    }
+
+    notifyListeners();
+
+    try {
+      await Future.wait([
+        db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData, SetOptions(merge: true)),
+        db.collection("CUSTOMER_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
+
+      ]);
+      fetchAllPendingTaskTicketRaisedCount();
+      fetchAllPendingCallBackCount();
+      getPendingTasksHeaderCount();
+      print("Status updated to $newStatus for docId: $docId");
+    } catch (error) {
+      print("Failed to update Firestore: $error");
+      task.calledStatus = currentStatus;
+      notifyListeners();
+    }
+  }
+
   Future<void> exportActivityReportToExcel(String callType, BuildContext context) async {
     print("ioiioioi $callType");
     // Define headers and field mappings for each call type
