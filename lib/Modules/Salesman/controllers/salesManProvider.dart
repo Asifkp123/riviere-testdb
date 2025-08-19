@@ -2499,9 +2499,10 @@ notifyAgreementPdf(bool value){
        // Base sales data
 
        populateBaseSalesData(salesMap, userData, customerData,key);
+       await processPetBottles(salesMap, customerData, key,fromWhere,phoneOrderId);
        await processExtraAgreement(salesMap, extraAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
        await processReturnAgreement(salesMap, returnAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
-       await processPetBottles(salesMap, customerData, key,fromWhere,phoneOrderId);
+
        Map<String, dynamic> couponMap = {};
        for (var coupon in couponsDataList.where((item) => item.isSelected)) {
          couponMap[coupon.couponName] = createCouponMap(coupon, customerData.route, key);
@@ -2587,7 +2588,8 @@ notifyAgreementPdf(bool value){
          "DSR_BOTTLES":0,
          "FILLED_FIVE_GALLON_BOTTLE": 0,
        });
-     }print("jobrole.........."+userData["job_role"]);
+     }
+     print("jobrole.........."+userData["job_role"]);
      salesMap.addAll({
        "ADDED_BY_ID": userData["userId"] ?? "",
        "ADDED_BY_NAME": userData["userName"] ?? "",
@@ -2739,7 +2741,7 @@ notifyAgreementPdf(bool value){
        await db.collection("CUSTOMERS").doc(customerData.customerId).update({"PRODUCTS": productsMap});
 
      }
-
+      salesMap["PRODUCTS"] = productsMap;
      productsMapToBills.addAll(productsMap);
    }
 
