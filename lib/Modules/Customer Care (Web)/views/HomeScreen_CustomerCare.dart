@@ -1027,7 +1027,8 @@ Future<void> handleSearch(
         int? customerDsrBottles = customers.first['DSR_BOTTLES'] ?? 0;
         // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
 print(customerDsrBottles);
-print("customerDsrBottles");
+print("customerDsrBottlesqwqwq12121212");
+print(routID);
 
         await carePro.setCustomerID(
           cusID,
@@ -1040,6 +1041,7 @@ print("customerDsrBottles");
         );
 
         print("Customer ID set: ${activityLogPro.selectedCustomerID}");
+        print("Customer ID set: ${activityLogPro.selectedCustomerRouteId}");
         carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
         carePro.getGreetingMessage();
         carePro.getAllProducts(region,customerPrice);

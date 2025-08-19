@@ -1038,6 +1038,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                                 ? customerPrice
                                                 : '-',
                                             dstBottles != null ? dstBottles : 0,
+
                                           );
 
                                           print(

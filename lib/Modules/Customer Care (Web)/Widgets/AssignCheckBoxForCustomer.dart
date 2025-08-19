@@ -74,7 +74,7 @@ class Assigncheckboxforcustomer extends StatelessWidget {
 
                     else if(provider.jobRollsList[index].jobRollName=='Sales Executive'){
                       print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
-                      await provider.fetchSalesExecitiveData('',context,value.selectedCustomerRouteId);
+                      await provider.fetchSalesExecitiveData('',context,value.selectedCustomerRouteId,value.selectedCustomerRouteNO,);
                       print("im seletceddddddd1111111111 ");
 
                       selectStaffListShiftLocationSalesExecutive(context,'');

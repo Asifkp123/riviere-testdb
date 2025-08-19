@@ -400,6 +400,7 @@ class ActivityLogsProvider with ChangeNotifier {
 String selectedCustomerID="";
 String selectedCustomerRegion="";
 String selectedCustomerRouteId="";
+String selectedCustomerRouteNO="";
 String selectedCustomerRouteName="";
 String selectedCustomerPrice="";
 int selectedCustomerDsrBottles=0;
