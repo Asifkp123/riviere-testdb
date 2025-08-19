@@ -3896,6 +3896,7 @@ finish(context);
   ///Pending task ticket raised counts
   int ticketRaised_ResolvedCount = 0;
   int ticketRaised_PendingCount = 0;
+  int ticketRaised_AttendingCount = 0;
 
   ///Pending task phone orders counts
   int phoneOrders_DeliveredCount = 0;
@@ -3988,16 +3989,27 @@ finish(context);
         .count()
         .get();
 
+
     final totalCountFuture = collection
         .where("CALL_TYPE", isEqualTo: 'TICKET')
         .count()
         .get();
 
-    final results = await Future.wait([completedCountFuture, pendingCountFuture, totalCountFuture]);
+
+
+    final attendingCountFuture = collection
+        .where("CALL_TYPE", isEqualTo: 'TICKET')
+        .where("CALLED_STATUS", isEqualTo: 'Attending')
+        .count()
+        .get();
+
+    final results = await Future.wait([completedCountFuture, pendingCountFuture, totalCountFuture,attendingCountFuture]);
 
     ticketRaised_ResolvedCount = results[0].count ?? 0;
     ticketRaised_PendingCount = results[1].count ?? 0;
     ticketRaisedCount = results[2].count ?? 0; // Assign the total count
+    ticketRaised_AttendingCount = results[3].count ?? 0;
+
 
     notifyListeners();
   }

@@ -351,17 +351,17 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                             ),
                                           ),
                                         ),
-                                        SizedBox(
-                                          width: width / 10,
-                                          child: Text(
-                                            "Edit",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
-                                        ),
+                                        // SizedBox(
+                                        //   width: width / 10,
+                                        //   child: Text(
+                                        //     "Edit",
+                                        //     style: GoogleFonts.poppins(
+                                        //       color: Colors.black,
+                                        //       fontWeight: FontWeight.w500,
+                                        //       fontSize: width / 120,
+                                        //     ),
+                                        //   ),
+                                        // ),
                                         SizedBox(
                                           width: width / 9,
                                           child: Row(
@@ -442,8 +442,8 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                               19: FixedColumnWidth(width / 10), // Customer Message
                                               20: FixedColumnWidth(width / 10), // Assigned To
                                               21: FixedColumnWidth(width / 10), // Date Of Delivery
-                                              22: FixedColumnWidth(width / 10), // Edit
-                                              23: FixedColumnWidth(width / 9), // Delivery Status
+                                              // 22: FixedColumnWidth(width / 10), // Edit
+                                              22: FixedColumnWidth(width / 9), // Delivery Status
                                             },
                                             children: List.generate(tValue.activityList.length, (index) {
                                               var activity = tValue.activityList[index];
@@ -621,49 +621,49 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                     width,
                                                     height,
                                                   ),
-                                                  TableCell(
-                                                    child: InkWell(
-                                                      onTap: () async {
-                                                        val.updatePhoneOrder(activity);
-                                                        value12.selectedCustomerRegion = activity.customerRegion;
-                                                        value12.selectedCustomerID = activity.customerId;
-                                                        value12.selectedCustomerRouteId = activity.customerRoute;
-                                                        value12.selectedCustomerRouteId = activity.dsrBottles;
-                                                        var customers = await val.fetchCustomerDetails(activity.customerMainPhoneNumber);
-                                                        callNext(
-                                                          PhoneOrderPage_CustomerCareWeb(
-                                                            region: activity.customerRegion,
-                                                            cusID: activity.customerId,
-                                                            docID: activity.id,
-                                                            isEdit: true, routeId:activity.customerRoute ,
-
-
-                                                            cusDsrBottles: activity.customerDsrBottles,
-                                                          ),
-                                                          context,
-                                                        );
-                                                      },
-                                                      child: Container(
-                                                        alignment: Alignment.centerLeft,
-                                                        height: height / 15,
-                                                        child: Container(
-                                                          width: width / 18,
-                                                          height: height / 26,
-                                                          decoration: BoxDecoration(
-                                                            color: Colors.blueAccent,
-                                                            borderRadius: BorderRadius.circular(8),
-                                                          ),
-                                                          child: Center(
-                                                            child: Text_Widget(
-                                                              text: "Edit",
-                                                              fontSize: width / 135,
-                                                              color: Colors.white,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
+                                                  // TableCell(
+                                                  //   child: InkWell(
+                                                  //     onTap: () async {
+                                                  //       val.updatePhoneOrder(activity);
+                                                  //       value12.selectedCustomerRegion = activity.customerRegion;
+                                                  //       value12.selectedCustomerID = activity.customerId;
+                                                  //       value12.selectedCustomerRouteId = activity.customerRoute;
+                                                  //       value12.selectedCustomerDsrBottles =int.parse(activity.dsrBottles) ;
+                                                  //       var customers = await val.fetchCustomerDetails(activity.customerMainPhoneNumber);
+                                                  //       callNext(
+                                                  //         PhoneOrderPage_CustomerCareWeb(
+                                                  //           region: activity.customerRegion,
+                                                  //           cusID: activity.customerId,
+                                                  //           docID: activity.id,
+                                                  //           isEdit: true,
+                                                  //           routeId:activity.customerRoute ,
+                                                  //           cusDsrBottles: activity.customerDsrBottles,
+                                                  //           routeNo:activity.customerRoute ,
+                                                  //         ),
+                                                  //         context,
+                                                  //       );
+                                                  //     },
+                                                  //     child: Container(
+                                                  //       alignment: Alignment.centerLeft,
+                                                  //       height: height / 15,
+                                                  //       child: Container(
+                                                  //         width: width / 18,
+                                                  //         height: height / 26,
+                                                  //         decoration: BoxDecoration(
+                                                  //           color: Colors.blueAccent,
+                                                  //           borderRadius: BorderRadius.circular(8),
+                                                  //         ),
+                                                  //         child: Center(
+                                                  //           child: Text_Widget(
+                                                  //             text: "Edit",
+                                                  //             fontSize: width / 135,
+                                                  //             color: Colors.white,
+                                                  //           ),
+                                                  //         ),
+                                                  //       ),
+                                                  //     ),
+                                                  //   ),
+                                                  // ),
                                                   TableCell(
                                                     child: Container(
                                                       alignment: Alignment.centerLeft,
