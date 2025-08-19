@@ -5649,12 +5649,18 @@ class DriverProvider with ChangeNotifier {
   DriverStock? driverCurrentStatus;
   bool istockLoading = false;
   fetchDriverStatus(String routeId) async {
-    driverCurrentStatus=null;
     istockLoading = true;
-    driverCurrentStatus=await getDriverStockHome(routeId);
+    notifyListeners();
+
+    final result = await getDriverStockHome(routeId);
+    if (result != null) {
+      driverCurrentStatus = result;
+    }
+
     istockLoading = false;
     notifyListeners();
-}
+  }
+
 
 
 
@@ -5672,8 +5678,13 @@ class DriverProvider with ChangeNotifier {
       String driverName = driverData["TYPE_NAME"] ?? "";
       String regionId = driverData["REGION_ID"] ?? "";
       String regionName = driverData["REGION_NAME"] ?? "";
-      List<String> routes = List<String>.from(driverData["ROUTE"] ?? []);
-      List<String> routeIds = List<String>.from(driverData["ROUTE_ID"] ?? []);
+
+      List<String> routes = (driverData["ROUTE"] as List<dynamic>?)
+          ?.map((e) => e.toString()).toList() ?? [];
+
+      List<String> routeIds = (driverData["ROUTE_ID"] as List<dynamic>?)
+          ?.map((e) => e.toString()).toList() ?? [];
+
       int filledStock = driverData["FILLED_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
       int emptyStock = driverData["EMPTY_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
       DateTime lastUpdated = driverData["LAST_UPDATED"] is Timestamp
@@ -5691,9 +5702,9 @@ class DriverProvider with ChangeNotifier {
       List<StockItem> others = [];
 
       for (var productDoc in productsSnapshot.docs) {
+        try {
         Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
         StockItem item = StockItem.fromMap(productData);
-
         switch (item.categoryName) {
           case "Pet Bottles":
             petBottles.add(item);
@@ -5707,6 +5718,10 @@ class DriverProvider with ChangeNotifier {
           default:
             break;
         }
+
+      } catch (e) {
+      print("Error parsing for driver current stock : $e");
+    }
       }
 
       return DriverStock(

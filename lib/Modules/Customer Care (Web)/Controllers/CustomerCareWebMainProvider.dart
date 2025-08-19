@@ -554,7 +554,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         // -- Assignment
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
         'ASSIGNED_ROUTE': routeId,
-        'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
+        'ASSIGNED_STAFF_ID': selectedAgents.isNotEmpty
+            ? selectedAgents.map((a) => a.agentID).toList()
+            : selectedExecutive.map((a) => a.agentID).toList(),
 
         // -- Admin log
         'ADDED_ADMIN_TYPE': adminType,
@@ -13147,7 +13149,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     isUrgentOrderSelected = item.urgentOrder;
     print("asdasdfasdfferr");
 
-    selectedPhoneOrderImage = item.photo;
+    selectedPhoneOrderImage = item.transactionImage;
 
     messageController.text = item.customerMessage ?? "";
     _radioVal = item.paymentType;
@@ -13182,9 +13184,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
 // Set the correct role as selected
     if (assignedRole != null && assignedRole.isNotEmpty) {
-      for (int i = 0; i < jobRollsList.length; i++) {
-        if (jobRollsList[i].jobRollName == assignedRole) {
-          jobRollsList[i].isJobRollSelected = true;
+      for (int i = 0; i < fetchPhoneOrderJobRolesList.length; i++) {
+        if (fetchPhoneOrderJobRolesList[i].jobRollName == assignedRole) {
+          fetchPhoneOrderJobRolesList[i].isJobRollSelected = true;
           selectedRole = assignedRole;
           break;
         }
@@ -13570,7 +13572,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchSalesExecitiveData(String query, BuildContext context,
-      String routeId) async {
+      String routeId,String routeNO) async {
     print("Fetching Sales Manager for Route ID: $routeId");
 
     try {
@@ -13580,7 +13582,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       QuerySnapshot querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-      // .where('STAFF_ROUTE_ID', arrayContains: routeId)
+      .where('STAFF_ROUTE_LOWERCASE', arrayContains: routeNO)
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
@@ -14338,6 +14340,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           paymentType: paymentType,
           date: addedDate,
           totalAmount: (map["GRAND_TOTAL"].toString()) ?? "",
+          saledCount: (map["FILLED_FIVE_GALLON_BOTTLE"])??0,
         ));
       }
       print("list length : ${consumption3List.length}");

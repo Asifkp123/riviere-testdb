@@ -127,6 +127,8 @@ class appbarWithblue extends StatelessWidget {
                                       (dstBottles != null ?dstBottles ?? 0 : 0),
 
                                     );
+                                    carePro.messageSavedBool= false;
+
 
                                     print("Customer ID set: ${activityLogPro.selectedCustomerID}");
                                     carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);

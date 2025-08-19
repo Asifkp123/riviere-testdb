@@ -1161,6 +1161,16 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      notifyListeners();
    }
 
+   clearAgreements(){
+    if(selectedSaleAgreements.isNotEmpty){
+      dsrReturnCount=0;
+      dsrSaleCount=0;
+      returnDsrCt.text='0';
+      selectedSaleAgreements.clear();
+    }
+     notifyListeners();
+   }
+
    void decrementSale(int activeDsr, dynamic agreementInput) {
      numberOfCoupons = 0;
 
@@ -2001,7 +2011,7 @@ fetchPhoneOrdersForSalesMan(String regionId,String jobRole,String routeNumber,St
      });
    }
    Stream<int> getNotViewedPendingOrdersStreamSalesMen(String routeNumber, String regionId, String currentUserId) {
-  print("userId: $currentUserId");
+
      DateTime now = DateTime.now();
      DateTime firstDate = DateTime(now.year, now.month, now.day);
      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
@@ -2489,9 +2499,10 @@ notifyAgreementPdf(bool value){
        // Base sales data
 
        populateBaseSalesData(salesMap, userData, customerData,key);
+       await processPetBottles(salesMap, customerData, key,fromWhere,phoneOrderId);
        await processExtraAgreement(salesMap, extraAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
        await processReturnAgreement(salesMap, returnAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
-       await processPetBottles(salesMap, customerData, key,fromWhere,phoneOrderId);
+
        Map<String, dynamic> couponMap = {};
        for (var coupon in couponsDataList.where((item) => item.isSelected)) {
          couponMap[coupon.couponName] = createCouponMap(coupon, customerData.route, key);
@@ -2577,7 +2588,8 @@ notifyAgreementPdf(bool value){
          "DSR_BOTTLES":0,
          "FILLED_FIVE_GALLON_BOTTLE": 0,
        });
-     }print("jobrole.........."+userData["job_role"]);
+     }
+     print("jobrole.........."+userData["job_role"]);
      salesMap.addAll({
        "ADDED_BY_ID": userData["userId"] ?? "",
        "ADDED_BY_NAME": userData["userName"] ?? "",
@@ -2729,7 +2741,7 @@ notifyAgreementPdf(bool value){
        await db.collection("CUSTOMERS").doc(customerData.customerId).update({"PRODUCTS": productsMap});
 
      }
-
+      salesMap["PRODUCTS"] = productsMap;
      productsMapToBills.addAll(productsMap);
    }
 
@@ -3359,6 +3371,7 @@ double extraFiveGallonTotalPrice=0;
     notifyListeners();
   }
 clearExtraAgreementControllers(){
+
   for(var element in salesExecutiveProvider.extraAgreementAccessoriesList){
     element.isSelected=false;
     element.plans='Sale';

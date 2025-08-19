@@ -989,6 +989,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                         carePro.tempCustomerMessageController
                                             .clear();
                                         carePro.messageController.clear();
+                                        carePro.messageSavedBool= false;
+
                                         carePro.notifyListeners();
 
                                         var customers = await carePro
@@ -1036,6 +1038,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                                 ? customerPrice
                                                 : '-',
                                             dstBottles != null ? dstBottles : 0,
+
                                           );
 
                                           print(
