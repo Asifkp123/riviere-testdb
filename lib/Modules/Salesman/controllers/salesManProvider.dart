@@ -1161,6 +1161,16 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      notifyListeners();
    }
 
+   clearAgreements(){
+    if(selectedSaleAgreements.isNotEmpty){
+      dsrReturnCount=0;
+      dsrSaleCount=0;
+      returnDsrCt.text='0';
+      selectedSaleAgreements.clear();
+    }
+     notifyListeners();
+   }
+
    void decrementSale(int activeDsr, dynamic agreementInput) {
      numberOfCoupons = 0;
 
@@ -2001,7 +2011,7 @@ fetchPhoneOrdersForSalesMan(String regionId,String jobRole,String routeNumber,St
      });
    }
    Stream<int> getNotViewedPendingOrdersStreamSalesMen(String routeNumber, String regionId, String currentUserId) {
-  print("userId: $currentUserId");
+
      DateTime now = DateTime.now();
      DateTime firstDate = DateTime(now.year, now.month, now.day);
      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
@@ -3359,6 +3369,7 @@ double extraFiveGallonTotalPrice=0;
     notifyListeners();
   }
 clearExtraAgreementControllers(){
+
   for(var element in salesExecutiveProvider.extraAgreementAccessoriesList){
     element.isSelected=false;
     element.plans='Sale';

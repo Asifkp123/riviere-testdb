@@ -866,7 +866,12 @@ class SalesDetailsScreen extends StatelessWidget {
               ServiceAgreementProviderForSalesMan agreementPro= Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
                                   salesExecutivePro.clearQrControllers();
                                   agreementPro.onCategorySelected("Extra");
-                                  salesmanPro.clearExtraAgreementControllers();
+                          salesmanPro.clearExtraAgreementControllers();
+                           salesmanPro.clearReturnControllers();
+                          salesmanPro.clearLostControllers();
+                            salesmanPro.clearCancelAgreement();
+              salesmanPro.clearAgreements();
+              salesmanPro.salesDetailsGrandTotalSum(customerData);
                                   callNext(ServiceAgreementSubscreen(customerData: customerData,
                                     fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
                                 }),
