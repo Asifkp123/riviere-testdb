@@ -4956,7 +4956,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
       final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      damaged += filled;
+      final empty = int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+      damaged += filled + empty;
     }
     final shortageOrExcessSnapshot = await FirebaseFirestore.instance
         .collection('SHORTAGE_OR_EXCESS')
@@ -5105,7 +5106,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
       final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      damaged += filled;
+      final empty = int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+      damaged += filled + empty;
     }
 
     final shortageOrExcessSnapshot = await FirebaseFirestore.instance
