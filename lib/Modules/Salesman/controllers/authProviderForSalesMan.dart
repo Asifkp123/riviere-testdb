@@ -310,6 +310,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
           salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
           await salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
            salesExecutiveProvider.couponPlusCoolerInDb();
+           salesExecutiveProvider.freshCoolerIdInDb();
           salesmanHomeProvider.toggleModeBuildingList();
          await salesManProvider.fetchPetBottlesAndTissue();
           salesManProvider.fetchCoupons(staffRegionId);

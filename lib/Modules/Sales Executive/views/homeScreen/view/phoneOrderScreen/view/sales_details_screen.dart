@@ -1118,11 +1118,12 @@ class SalesDetailsScreen extends StatelessWidget {
                     ),
                   ),
 
+                  if(customerData.approvedCreditCustomer!="YES")
                   Consumer<SalesManProvider>(
                     builder: (context56, salesmanPro, child) {
                       return
                         // customerData.isCreditCustomer!="YES"?
-                        customerData.approvedCreditCustomer!="YES"?
+
                         Container(
                         margin: const EdgeInsets.only(top: 16),
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
@@ -1178,7 +1179,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                             hintStyle: TextStyle(
                                                 fontSize: font14, fontWeight: wt400, color: Colors.black54),
                                             // hintText: hintText,
-                                            errorText:payment=="Cash"?salesmanPro.errorText1:payment=="Card"?salesmanPro.errorText2:salesmanPro.errorText3,
+                                            errorText:payment=="Cash"?salesmanPro.errorText1:payment=="Card"?
+                                            salesmanPro.errorText2:salesmanPro.errorText3,
                                             labelStyle: GoogleFonts.poppins(
                                               textStyle: TextStyle(
                                                 fontSize: font14,
@@ -1213,7 +1215,7 @@ class SalesDetailsScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                      ):const SizedBox.shrink();
+                      );
                     },
                   ),
                   Consumer<MainProvider>(builder: (context458, value, child) {

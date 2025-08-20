@@ -2238,9 +2238,9 @@ fetchPhoneOrdersForSalesMan(String regionId,String jobRole,String routeNumber,St
      salesDetailsGrandTotalSum(customerData);
 
      // Reset all errors
-     errorText1 = '';
-     errorText2 = '';
-     errorText3 = '';
+     errorText1 = null;
+     errorText2 = null;
+     errorText3 = null;
      checkGrandAmountEqual = false;
 
      if (couponCount > dsrSaleCount) {
@@ -2269,9 +2269,9 @@ fetchPhoneOrdersForSalesMan(String regionId,String jobRole,String routeNumber,St
      selectedSaleAgreements = [];
   selectedSalePaymentType = '';
   isCancelAgreement="";
-  errorText2='';
-  errorText3='';
-  errorText1='';
+     errorText1 = null;
+     errorText2 = null;
+     errorText3 = null;
   salesDetailsGrandTotal=0;
   extraAgreementGrandTotal=0;
   returnAgreementGrandTotal=0;
@@ -2631,13 +2631,13 @@ notifyAgreementPdf(bool value){
         String routeIdString = userData["routeId"]?? "";
         print("route id   : $routeIdString");
        // await processStockOperations("${customerData.route}_$key", routeIdString, userData["regionId"] ?? "", customerData.route);
-
+       fetchSaleBuildings("pending",firstDate,endDate,userData["route"] ?? "",userData["regionId"] ?? "",userData["section"] ?? "",);
        if(userData["job_role"]=="Sales Executive"){
          await salesExecutiveProvider.updateFiveGallonStock(loginUserId: userData["userId"] ?? "", billId:"${customerData.route}_$key");
        }else{
          await decrementInStocks(routeIdString, userData["regionId"] ?? "", customerData.route,"${customerData.route}_$key");
        }
-       fetchSaleBuildings("pending",firstDate,endDate,userData["route"] ?? "",userData["regionId"] ?? "",userData["section"] ?? "",);
+
        // fetchCancelledForBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
        // fetchRequiredBottlesForCompleteBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "");
        debugPrint("Sales added successfully for customer: ${customerData.customerId}");
@@ -4745,7 +4745,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
 
              if (couponId==salesExecutiveProvider.couponPlusCooler) {
                print("bjcubcuuceb entered tooooooo ");
-               allBillProducts["1747819277742"] = "NIL";
+               allBillProducts[salesExecutiveProvider.freshCoolerProductId] = "NIL";
              }
 
            }
@@ -4799,7 +4799,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
 
          }
 
-         if (productId == "1747819277742") {
+         if (productId == salesExecutiveProvider.freshCoolerProductId) {
            totalSoldQuantity += couponPlusCoolerQuantity;
          }
          int remainingStock = actualTransferQuantity - totalSoldQuantity;
@@ -5027,7 +5027,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
                  : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
 
              if (couponId == salesExecutiveProvider.couponPlusCooler) {
-               allBillProducts["1747819277742"] = "NIL";
+               allBillProducts[salesExecutiveProvider.freshCoolerProductId] = "NIL";
                couponPlusCoolerQuantity += quantity;
              }
            }
@@ -5035,8 +5035,8 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        }
 
        // Add coupon quantity for specific product
-       if (allBillProducts.containsKey("1747819277742")) {
-         productSalesMap["1747819277742"] = (productSalesMap["1747819277742"] ?? 0) + couponPlusCoolerQuantity;
+       if (allBillProducts.containsKey(salesExecutiveProvider.freshCoolerProductId)) {
+         productSalesMap[salesExecutiveProvider.freshCoolerProductId] = (productSalesMap[salesExecutiveProvider.freshCoolerProductId] ?? 0) + couponPlusCoolerQuantity;
        }
 
        // Prepare all updates for batch write
