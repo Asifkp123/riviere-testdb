@@ -1967,8 +1967,6 @@ class DriverProvider with ChangeNotifier {
                   break;
 
                 case 'NIL':
-                default:
-                // NIL increment
                   salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("NIL/OTHER - Incremented $quantity for $productId");
                   break;
@@ -2289,8 +2287,6 @@ class DriverProvider with ChangeNotifier {
                   break;
 
                 case 'NIL':
-                default:
-                // NIL increment
                   salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("NIL/OTHER - Incremented $quantity for $productId");
                   break;
@@ -2596,8 +2592,6 @@ class DriverProvider with ChangeNotifier {
                   break;
 
                 case 'NIL':
-                default:
-                // NIL increment
                   salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("NIL/OTHER - Incremented $quantity for $productId");
                   break;
@@ -4964,6 +4958,7 @@ class DriverProvider with ChangeNotifier {
     String? jobRole = prefs.getString('job_role');
     String? userId = prefs.getString('userId');
     String routeString = '';
+
     try {
       if (currentStaffDetails == null || currentStaffDetails!.staffName == null) {
         await loadSavedData();
@@ -4984,7 +4979,7 @@ class DriverProvider with ChangeNotifier {
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
           .where('REGION_ID', isEqualTo: staffRegionId)
           .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where('ADDED_BY_TYPE', whereIn:["Store Manager","Driver","Store Operator","Sales Executive"] )
+          .where('ADDED_BY_TYPE', whereIn: ["Store Manager", "Driver", "Store Operator", "Sales Executive"])
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('APPROVED_USER_TYPE', isEqualTo: "Driver")
@@ -5001,8 +4996,7 @@ class DriverProvider with ChangeNotifier {
           .orderBy('ADDED_DATE', descending: true)
           .get();
 
-      // print("Approved stock transfers query returned ${allApprovedSnapshot.docs.length} documents");
-
+      // clear lists
       approvedLoadedList.clear();
       approvedUnloadedList.clear();
       approvedLoadedAndUnloadedList.clear();
@@ -5016,9 +5010,7 @@ class DriverProvider with ChangeNotifier {
       for (var doc in filteredDocs) {
         Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
 
-        if (data == null) {
-          continue;
-        }
+        if (data == null) continue;
 
         dynamic docRouteNumber = data['ROUTE_NUMBER'];
         String transferTo = data['TRANSFER_TO'] ?? '';
@@ -5027,13 +5019,10 @@ class DriverProvider with ChangeNotifier {
         bool isMatch = false;
 
         if (docRouteNumber is String) {
-          if (docRouteNumber == routeNumber) {
-            isMatch = true;
-          }
+          if (docRouteNumber == routeNumber) isMatch = true;
         } else if (docRouteNumber is List && docRouteNumber.isNotEmpty) {
           for (var element in docRouteNumber) {
-            String elementStr = element.toString();
-            if (elementStr == routeNumber) {
+            if (element.toString() == routeNumber) {
               isMatch = true;
               break;
             }
@@ -5041,9 +5030,7 @@ class DriverProvider with ChangeNotifier {
         }
 
         if (!isMatch && transferToRouteNumber.isNotEmpty) {
-          if (transferToRouteNumber == routeNumber) {
-            isMatch = true;
-          }
+          if (transferToRouteNumber == routeNumber) isMatch = true;
         }
 
         if (transferTo == "Sales Executive") {
@@ -5067,8 +5054,6 @@ class DriverProvider with ChangeNotifier {
 
         String transferId = data['TRANSFER_ID'];
         String transferType = data['TRANSFER_TYPE'] ?? '';
-
-        // print("Processing approved doc with TRANSFER_ID: $transferId, TRANSFER_TYPE: $transferType");
 
         Map<String, dynamic> otherProductsMap = {};
         if (data['OTHER_PRODUCTS'] != null) {
@@ -5126,25 +5111,32 @@ class DriverProvider with ChangeNotifier {
 
       for (var transferId in groupedByTransferId.keys) {
         var transferItems = groupedByTransferId[transferId]!;
+        // Sort transferItems by addedDate within the same transferId
+        transferItems.sort((a, b) => (b.addedDate ?? '').compareTo(a.addedDate ?? ''));
         bool hasLoaded = transferItems.any((item) => item.transferType == "LOADED");
         bool hasUnloaded = transferItems.any((item) => item.transferType == "UNLOADED");
 
         if (hasLoaded && hasUnloaded) {
           approvedLoadedAndUnloadedList.addAll(transferItems);
-        }
-        else if (hasLoaded) {
-          var loadedItems = transferItems
-              .where((item) => item.transferType == "LOADED")
-              .toList();
-          approvedLoadedList.addAll(loadedItems);
-        }
-        else if (hasUnloaded) {
-          var unloadedItems = transferItems
-              .where((item) => item.transferType == "UNLOADED")
-              .toList();
-          approvedUnloadedList.addAll(unloadedItems);
+        } else if (hasLoaded) {
+          approvedLoadedList.addAll(transferItems.where((item) => item.transferType == "LOADED").toList());
+        } else if (hasUnloaded) {
+          approvedUnloadedList.addAll(transferItems.where((item) => item.transferType == "UNLOADED").toList());
         }
       }
+
+      approvedLoadedAndUnloadedList = approvedLoadedAndUnloadedList
+          .where((item) => item.addedDate != null)
+          .toList()
+        ..sort((a, b) => b.addedDate!.compareTo(a.addedDate!));
+      approvedLoadedList = approvedLoadedList
+          .where((item) => item.addedDate != null)
+          .toList()
+        ..sort((a, b) => b.addedDate!.compareTo(a.addedDate!));
+      approvedUnloadedList = approvedUnloadedList
+          .where((item) => item.addedDate != null)
+          .toList()
+        ..sort((a, b) => b.addedDate!.compareTo(a.addedDate!));
 
       notifyListeners();
     } catch (e, stackTrace) {

@@ -151,7 +151,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
             ),
             sizedBoxHT10,
             // loaded list..........
-            sizedBoxHT15,
+            sizedBoxHT20,
             value1.approvedLoadedList.isEmpty &&
                     value1.approvedUnloadedList.isEmpty &&
                     value1.approvedLoadedAndUnloadedList.isEmpty
@@ -289,12 +289,12 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                       );
                     },
                     separatorBuilder: (context, index) {
-                      return SizedBox.shrink();
+                      return const SizedBox(height: 16);
                     },
                   ),
 
             // loaded and unloaded at same time ............
-            sizedBoxHT10,
+            sizedBoxHT20,
             value1.filteredApprovedLoadedAndUnloadedList.isNotEmpty
                 ? ListView.separated(
                     // physics: ScrollPhysics(),
@@ -495,7 +495,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                 : SizedBox.shrink(),
 
             // unloaded List......
-            sizedBoxHT10,
+            sizedBoxHT20,
             value1.filteredApprovedUnloadedList.isNotEmpty
                 ? ListView.separated(
                     // physics: ScrollPhysics(),

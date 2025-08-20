@@ -76,61 +76,61 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Consumer<DbProviderForStoreOperator>(
-                              builder: (context,value1,child) {
-                              return Container(
-                                width: double.infinity,
-                                padding:
-                                const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                                margin: const EdgeInsets.symmetric(vertical: 8),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(8),
-                                  color: whiteFFFF,
-                                ),
-                                child: ListView.builder(
-                                    physics:NeverScrollableScrollPhysics(),
-                                    itemCount: value1.staffListByExecutiveroute.length,
-                                    shrinkWrap: true,
-                                    itemBuilder: (BuildContext context, int index) {
-                                      var staff=value1.staffListByExecutiveroute[index];
-                                    return Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Image.asset(
-                                              staff.role=="Driver"?  "assets/icons/driverNew.png": "assets/icons/storeOperators.png",
-                                              scale: 4,
-                                            ),
-                                            Text_Widget(
-                                              text: staff.name,
-                                              fontSize: font14,
-                                              fontweight: wt600,
-                                            ),
-                                          ],
-                                        ),
-                                        sizedBoxHT10,
-                                        Row(
-                                          children: [
-                                            Icon(Icons.phone_outlined, size: 15),
-                                            Text_Widget(
-                                              text: staff.phone,
-                                              fontSize: font14,
-                                              fontweight: wt600,
-                                            ),
-                                          ],
-                                        ),
-                                        sizedBoxHT5,
-                                        Divider(),
-
-                                        //sizedBoxHT5,
-                                      ],
-                                    );
-                                  }
-                                ),
-                              );
-                            }
-                          ),
+                          // Consumer<DbProviderForStoreOperator>(
+                          //     builder: (context,value1,child) {
+                          //     return Container(
+                          //       width: double.infinity,
+                          //       padding:
+                          //       const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          //       margin: const EdgeInsets.symmetric(vertical: 8),
+                          //       decoration: BoxDecoration(
+                          //         borderRadius: BorderRadius.circular(8),
+                          //         color: whiteFFFF,
+                          //       ),
+                          //       child: ListView.builder(
+                          //           physics:NeverScrollableScrollPhysics(),
+                          //           itemCount: value1.staffListByExecutiveroute.length,
+                          //           shrinkWrap: true,
+                          //           itemBuilder: (BuildContext context, int index) {
+                          //             var staff=value1.staffListByExecutiveroute[index];
+                          //           return Column(
+                          //             crossAxisAlignment: CrossAxisAlignment.start,
+                          //             children: [
+                          //               Row(
+                          //                 children: [
+                          //                   Image.asset(
+                          //                     staff.role=="Driver"?  "assets/icons/driverNew.png": "assets/icons/storeOperators.png",
+                          //                     scale: 4,
+                          //                   ),
+                          //                   Text_Widget(
+                          //                     text: staff.name,
+                          //                     fontSize: font14,
+                          //                     fontweight: wt600,
+                          //                   ),
+                          //                 ],
+                          //               ),
+                          //               sizedBoxHT10,
+                          //               Row(
+                          //                 children: [
+                          //                   Icon(Icons.phone_outlined, size: 15),
+                          //                   Text_Widget(
+                          //                     text: staff.phone,
+                          //                     fontSize: font14,
+                          //                     fontweight: wt600,
+                          //                   ),
+                          //                 ],
+                          //               ),
+                          //               sizedBoxHT5,
+                          //               Divider(),
+                          //
+                          //               //sizedBoxHT5,
+                          //             ],
+                          //           );
+                          //         }
+                          //       ),
+                          //     );
+                          //   }
+                          // ),
                           sizedBoxHT10,
 
                           // SpecialOrderRequestForStoreOperator(),
