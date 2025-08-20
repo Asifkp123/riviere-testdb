@@ -360,7 +360,7 @@ for(var element in filterSalesByCardList){
     notifyListeners();
   }
   salesReportListExpand(int index){
-    filterSalesReportListForSalesman[index].isExpandedList=!filterSalesReportListForSalesman[index].isExpandedList;
+    filterSalesReportListForSalesman.where((e)=>e.agreementType!="CANCEL").toList()[index].isExpandedList=!filterSalesReportListForSalesman.where((e)=>e.agreementType!="CANCEL").toList()[index].isExpandedList;
     notifyListeners();
   }
 
