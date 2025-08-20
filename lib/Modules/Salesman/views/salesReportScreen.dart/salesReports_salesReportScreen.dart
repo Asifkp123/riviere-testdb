@@ -141,11 +141,11 @@ class SalesReportForSalesMan extends StatelessWidget {
                   ),
                 ):
                 ListView.builder(
-                    itemCount:provider.filterSalesReportListForSalesman.length,
+                    itemCount:provider.filterSalesReportListForSalesman.where((e)=>e.agreementType!="CANCEL").length,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemBuilder: (context59, index) {
-                      var item=provider.filterSalesReportListForSalesman[index];
+                      var item=provider.filterSalesReportListForSalesman.where((e)=>e.agreementType!="CANCEL").toList()[index];
                       return InkWell(
                         onTap: () {
                           provider.salesReportListExpand(index);
