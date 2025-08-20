@@ -5451,9 +5451,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
       for (var doc in snapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
-        if (data['FIVE_GALLON_BOTTLE'] != null) {
-          final fiveGallonData = data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
-          int totalCount = (fiveGallonData['TOTAL_COUNT'] ?? 0).toInt();
+        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+          int totalCount = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt();
           if (totalCount > 0) {
             productQuantities["Filled Five Gallon Bottle"] =
                 (productQuantities["Filled Five Gallon Bottle"] ?? 0) + totalCount;
@@ -5462,15 +5461,16 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
         if (data['PRODUCTS'] != null) {
           final products = data['PRODUCTS'] as Map<String, dynamic>;
-
           products.forEach((key, value) {
             if (value is Map<String, dynamic>) {
-              String productName = value['NAME']?.toString().trim() ?? key;
-              int quantity = value['QUANTITY'] ?? 0;
-
-              if (quantity > 0) {
-                productQuantities[productName] =
-                    (productQuantities[productName] ?? 0) + quantity;
+              String? type = value['AGREEMENT_TYPE']?.toString();
+              if (type == 'NEW' || type == 'EXTRA' || type == 'NIL') {
+                String productName = value['NAME']?.toString().trim() ?? key;
+                int quantity = value['QUANTITY'] ?? 0;
+                if (quantity > 0) {
+                  productQuantities[productName] =
+                      (productQuantities[productName] ?? 0) + quantity;
+                }
               }
             }
           });
