@@ -539,7 +539,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
       final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      damaged += filled;
+      final empty = int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+      damaged += filled + empty;
     }
     final shortageOrExcessSnapshot = await FirebaseFirestore.instance
         .collection('SHORTAGE_OR_EXCESS')
@@ -559,8 +560,13 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       if (data['OTHER_PRODUCTS'] != null) {
         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>;
         for (var product in otherProducts) {
-          final quantity = int.tryParse(product['quantity'].toString()) ?? 0;
-          otherProductsCount += quantity;
+          final category = product['productCategory']?.toString() ?? '';
+          if (category == "Five Gallon Bottle") {
+            final quantity = (product['quantity'] is num)
+                ? (product['quantity'] as num).toInt()
+                : int.tryParse(product['quantity'].toString()) ?? 0;
+            otherProductsCount += quantity;
+          }
         }
       }
 
@@ -873,30 +879,30 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       for (var doc in snapshot.docs) {
         final data = doc.data();
 
-        if (data['FIVE_GALLON_BOTTLE'] != null) {
-          final fiveGallonData = data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
-          int totalCount = fiveGallonData['TOTAL_COUNT'] ?? 0;
+        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+          int totalCount = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt();
           if (totalCount > 0) {
             productQuantities["Filled Five Gallon Bottle"] =
                 (productQuantities["Filled Five Gallon Bottle"] ?? 0) + totalCount;
           }
         }
-
         if (data['PRODUCTS'] != null) {
           final products = data['PRODUCTS'] as Map<String, dynamic>;
-
           products.forEach((key, value) {
             if (value is Map<String, dynamic>) {
-              String productName = value['NAME']?.toString().trim() ?? key;
-              int quantity = value['QUANTITY'] ?? 0;
-
-              if (quantity > 0) {
-                productQuantities[productName] =
-                    (productQuantities[productName] ?? 0) + quantity;
+              String? type = value['AGREEMENT_TYPE']?.toString();
+              if (type == 'NEW' || type == 'EXTRA' || type == 'NIL') {
+                String productName = value['NAME']?.toString().trim() ?? key;
+                int quantity = value['QUANTITY'] ?? 0;
+                if (quantity > 0) {
+                  productQuantities[productName] =
+                      (productQuantities[productName] ?? 0) + quantity;
+                }
               }
             }
           });
         }
+
         if (data['COUPON_DATA'] != null) {
           final couponData = data['COUPON_DATA'] as Map<String, dynamic>;
 
@@ -976,7 +982,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
       final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      damaged += filled;
+      final empty = int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+      damaged += filled + empty;
     }
     final shortageOrExcessSnapshot = await FirebaseFirestore.instance
         .collection('SHORTAGE_OR_EXCESS')
@@ -994,8 +1001,13 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       if (data['OTHER_PRODUCTS'] != null) {
         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>;
         for (var product in otherProducts) {
-          final quantity = int.tryParse(product['quantity'].toString()) ?? 0;
-          otherProductsCount += quantity;
+          final category = product['productCategory']?.toString() ?? '';
+          if (category == "Five Gallon Bottle") {
+            final quantity = (product['quantity'] is num)
+                ? (product['quantity'] as num).toInt()
+                : int.tryParse(product['quantity'].toString()) ?? 0;
+            otherProductsCount += quantity;
+          }
         }
       }
 
@@ -1214,9 +1226,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       for (var doc in snapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
-        if (data['FIVE_GALLON_BOTTLE'] != null) {
-          final fiveGallonData = data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
-          int totalCount = (fiveGallonData['TOTAL_COUNT'] ?? 0).toInt();
+        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+          int totalCount = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt();
           if (totalCount > 0) {
             productQuantities["Filled Five Gallon Bottle"] =
                 (productQuantities["Filled Five Gallon Bottle"] ?? 0) + totalCount;
@@ -1225,15 +1236,16 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
         if (data['PRODUCTS'] != null) {
           final products = data['PRODUCTS'] as Map<String, dynamic>;
-
           products.forEach((key, value) {
             if (value is Map<String, dynamic>) {
-              String productName = value['NAME']?.toString().trim() ?? key;
-              int quantity = value['QUANTITY'] ?? 0;
-
-              if (quantity > 0) {
-                productQuantities[productName] =
-                    (productQuantities[productName] ?? 0) + quantity;
+              String? type = value['AGREEMENT_TYPE']?.toString();
+              if (type == 'NEW' || type == 'EXTRA' || type == 'NIL') {
+                String productName = value['NAME']?.toString().trim() ?? key;
+                int quantity = value['QUANTITY'] ?? 0;
+                if (quantity > 0) {
+                  productQuantities[productName] =
+                      (productQuantities[productName] ?? 0) + quantity;
+                }
               }
             }
           });

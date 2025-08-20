@@ -4949,7 +4949,6 @@ class DriverProvider with ChangeNotifier {
   List<StockTransferClass> approvedLoadedList = [];
   List<StockTransferClass> approvedUnloadedList = [];
   List<StockTransferClass> approvedLoadedAndUnloadedList = [];
-
   Future<void> getStockTransferApproved({DateTime? filterDate}) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('regionId');
@@ -5111,8 +5110,16 @@ class DriverProvider with ChangeNotifier {
 
       for (var transferId in groupedByTransferId.keys) {
         var transferItems = groupedByTransferId[transferId]!;
-        // Sort transferItems by addedDate within the same transferId
-        transferItems.sort((a, b) => (b.addedDate ?? '').compareTo(a.addedDate ?? ''));
+        // Sort transferItems by addedDate, handling null safely
+        transferItems.sort((a, b) {
+          String aDate = a.addedDate ?? '';
+          String bDate = b.addedDate ?? '';
+          int dateCompare = bDate.compareTo(aDate); // Descending order
+          if (dateCompare == 0) {
+            return (a.transferType ?? "").compareTo(b.transferType ?? "");
+          }
+          return dateCompare;
+        });
         bool hasLoaded = transferItems.any((item) => item.transferType == "LOADED");
         bool hasUnloaded = transferItems.any((item) => item.transferType == "UNLOADED");
 
@@ -5128,15 +5135,27 @@ class DriverProvider with ChangeNotifier {
       approvedLoadedAndUnloadedList = approvedLoadedAndUnloadedList
           .where((item) => item.addedDate != null)
           .toList()
-        ..sort((a, b) => b.addedDate!.compareTo(a.addedDate!));
+        ..sort((a, b) {
+          String aDate = a.addedDate ?? '';
+          String bDate = b.addedDate ?? '';
+          return bDate.compareTo(aDate); // Descending order
+        });
       approvedLoadedList = approvedLoadedList
           .where((item) => item.addedDate != null)
           .toList()
-        ..sort((a, b) => b.addedDate!.compareTo(a.addedDate!));
+        ..sort((a, b) {
+          String aDate = a.addedDate ?? '';
+          String bDate = b.addedDate ?? '';
+          return bDate.compareTo(aDate); // Descending order
+        });
       approvedUnloadedList = approvedUnloadedList
           .where((item) => item.addedDate != null)
           .toList()
-        ..sort((a, b) => b.addedDate!.compareTo(a.addedDate!));
+        ..sort((a, b) {
+          String aDate = a.addedDate ?? '';
+          String bDate = b.addedDate ?? '';
+          return bDate.compareTo(aDate); // Descending order
+        });
 
       notifyListeners();
     } catch (e, stackTrace) {
