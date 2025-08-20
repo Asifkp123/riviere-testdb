@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:provider/provider.dart';
@@ -866,7 +867,12 @@ class SalesDetailsScreen extends StatelessWidget {
               ServiceAgreementProviderForSalesMan agreementPro= Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
                                   salesExecutivePro.clearQrControllers();
                                   agreementPro.onCategorySelected("Extra");
-                                  salesmanPro.clearExtraAgreementControllers();
+                          salesmanPro.clearExtraAgreementControllers();
+                           salesmanPro.clearReturnControllers();
+                          salesmanPro.clearLostControllers();
+                            salesmanPro.clearCancelAgreement();
+              salesmanPro.clearAgreements();
+              salesmanPro.salesDetailsGrandTotalSum(customerData);
                                   callNext(ServiceAgreementSubscreen(customerData: customerData,
                                     fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
                                 }),
@@ -1189,6 +1195,10 @@ class SalesDetailsScreen extends StatelessWidget {
                                           ),
                                            onChanged: (value) => salesmanPro.checkGrandTotalAmount(context,payment,customerData),
                                           keyboardType: TextInputType.number,
+                                          inputFormatters: [
+                                            FilteringTextInputFormatter.deny(RegExp(r'[-,]')),
+                                            // FilteringTextInputFormatter.digitsOnly,
+                                          ],
                                           validator: (String? value ) {
                                             if (value == null || value.isEmpty) {
                                               return payment=="Coupon"?'Please enter coupon count':'Please enter Amount';

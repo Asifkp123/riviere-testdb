@@ -59,11 +59,11 @@ class PendingOrderDetailCard extends StatelessWidget {
               switch (salesmanHomePro.selectedStatusCategory) {
                 case "Pending":
                   salesmanPro.toggleDismiss();
+                  salesmanPro.clearSaleDetailsControllers();
                   salesmanPro.clearExtraAgreementControllers();
                   salesmanPro.clearReturnControllers();
                   salesmanPro.clearLostControllers();
                   salesmanPro.clearCancelAgreement();
-                  salesmanPro.clearSaleDetailsControllers();
                   salesmanPro.notifyAgreementPdf(false);
                   var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                   if (customerDetailsModel != null) {
@@ -263,11 +263,11 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                   salesmanPro.toggleDismiss();
                   // final prefs = await SharedPreferences.getInstance();
                   // List<String>? staffRouteId = prefs.getStringList('routeId');
+                  salesmanPro.clearSaleDetailsControllers();
                   salesmanPro.clearExtraAgreementControllers();
                   salesmanPro.clearReturnControllers();
                   salesmanPro.clearLostControllers();
                   salesmanPro.clearCancelAgreement();
-                  salesmanPro.clearSaleDetailsControllers();
                   salesmanPro.notifyAgreementPdf(false);
                   var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                   if (customerDetailsModel != null) {
@@ -457,11 +457,11 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
               return;
             }
             salesmanPro.toggleDismiss();
+            salesmanPro.clearSaleDetailsControllers();
             salesmanPro.clearExtraAgreementControllers();
             salesmanPro.clearReturnControllers();
             salesmanPro.clearLostControllers();
             salesmanPro.clearCancelAgreement();
-            salesmanPro.clearSaleDetailsControllers();
             salesmanPro.notifyAgreementPdf(false);
             var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId,);
             if (customerDetailsModel != null) {
@@ -929,11 +929,11 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
                 switch (salesmanHomePro.selectedStatusCategory) {
                   case "Pending":
                     salesmanPro.toggleDismiss();
+                    salesmanPro.clearSaleDetailsControllers();
                     salesmanPro.clearExtraAgreementControllers();
                     salesmanPro.clearReturnControllers();
                     salesmanPro.clearLostControllers();
                     salesmanPro.clearCancelAgreement();
-                    salesmanPro.clearSaleDetailsControllers();
                     salesmanPro.notifyAgreementPdf(false);
                     var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                     if (customerDetailsModel != null) {

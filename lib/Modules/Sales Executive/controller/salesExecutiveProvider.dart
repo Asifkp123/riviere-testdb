@@ -91,6 +91,9 @@ clearSalesDetailsControllers(BuildContext context){
   salesPaymentType.clear();
   saleGrandTotalAmount=0;
   numberOfCoupons=0;
+  errorText1 = '';
+  errorText2 = '';
+  errorText3 = '';
   for(var element in salesManProvider.couponsDataList){
     element.isSelected=false;
   }
@@ -954,9 +957,9 @@ fetchCustomerCategory(){
     calculateOrderTotal(context);
 
     // Reset all errors
-    errorText1 = null;
-    errorText2 = null;
-    errorText3 = null;
+    errorText1 = '';
+    errorText2 = '';
+    errorText3 = '';
     checkGrandAmountEqual = false;
 
     if (couponCount > (depositQuantity+facilityQuantity)) {
@@ -2507,65 +2510,7 @@ if(fromWhere == "NEW"){
   }
 
 
-  // Future<void> updateFiveGallonStock({
-  //   required String regionId,
-  //   required String loginUserId,
-  // }) async {
-  //   final now = DateTime.now();
-  //   final startOfToday = DateTime(now.year, now.month, now.day);
-  //   final startOfTomorrow = startOfToday.add(const Duration(days: 1));
-  //   final prefs = await SharedPreferences.getInstance();
-  //   List<String>? staffRouteId = prefs.getStringList('routeId');
-  //   String? route = prefs.getString('route');
-  //   String? loginJobRole = prefs.getString('job_role');
-  //   String? regionId = prefs.getString('regionId');
-  //
-  //   String docId;
-  //   String billField = 'ADDED_BY_ID';
-  //   String billValue = loginUserId;
-  //
-  //   if (loginJobRole != "Sales Executive") {
-  //     if (staffRouteId == null || staffRouteId.isEmpty) {
-  //       print("No route ID available for this staff.");
-  //       return;
-  //     }
-  //     docId = staffRouteId.first;
-  //     billField = 'ROUTE_NUMBER';
-  //     billValue = route!;
-  //   } else {
-  //     docId = loginUserId;
-  //   }
-  //
-  //   // Fetch bottle count for today
-  //   var fiveGallonQuery = await db
-  //       .collection('BILLS')
-  //       .where('REGION_ID', isEqualTo: regionId)
-  //       .where(billField, isEqualTo: billValue)
-  //       .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-  //       .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
-  //       .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
-  //       .get();
-  //
-  //   int fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
-  //
-  //   // Fetch in-stock count
-  //   var fiveGallonInstockQuery = await db.collection('STOCKS').doc(docId).get();
-  //   int filledStock = fiveGallonInstockQuery.data()?['TOTAL_FILLED_STOCK'] ?? 0;
-  //   String  filledFiveGallonId = fiveGallonInstockQuery.data()?['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
-  //
-  //   int updatedStock = filledStock - fiveGallonBottleCount;
-  //
-  //   // Update stock
-  //   await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(filledFiveGallonId).set({
-  //     "STOCK": updatedStock,
-  //   }, SetOptions(merge: true));
-  //
-  //   await db.collection("STOCKS").doc(docId).set({
-  //     "FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedStock,
-  //   }, SetOptions(merge: true));
-  // }
-
-  Future<void> updateFiveGallonStock({
+  Future<void> updateFiveGallonStockOld({
     required String loginUserId,
     required String billId,
   })
@@ -2863,6 +2808,283 @@ if(fromWhere == "NEW"){
       print("Error while updating five gallon stock: $e");
     }
   }
+
+
+
+  Future<void> updateFiveGallonStock({
+    required String loginUserId,
+    required String billId,
+  }) async {
+    final now = DateTime.now();
+    final startOfToday = DateTime(now.year, now.month, now.day);
+    final startOfTomorrow = startOfToday.add(const Duration(days: 1));
+
+    // Get preferences once
+    final prefs = await SharedPreferences.getInstance();
+    final List<String>? staffRouteId = prefs.getStringList('routeId');
+    final String? route = prefs.getString('route');
+    final String? loginJobRole = prefs.getString('job_role');
+    final String? regionId = prefs.getString('regionId');
+
+    print("jobrole ................${loginJobRole ?? ""}");
+
+    // Determine user type and query parameters
+    final String docId;
+    final String billField;
+    final String billValue;
+    final String transferField;
+    final String transferValue;
+    final bool isSalesman = loginJobRole == "Salesman";
+
+    if (!isSalesman) {
+      docId = loginUserId;
+      billField = 'ADDED_BY_ID';
+      billValue = loginUserId;
+      transferField = 'TRANSFER_TO_EXECUTIVE_ID';
+      transferValue = loginUserId;
+    } else {
+      if (staffRouteId == null || staffRouteId.isEmpty) {
+        print("No route ID available for this staff.");
+        return;
+      }
+      docId = staffRouteId.first;
+      billField = 'ROUTE_NUMBER';
+      billValue = route!;
+      transferField = 'TRANSFER_TO_ROUTE_NUMBER';
+      transferValue = route;
+    }
+
+    try {
+      // Build base bill query
+      var baseBillQuery = db
+          .collection('BILLS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where(billField, isEqualTo: billValue)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
+
+      if (isSalesman) {
+        baseBillQuery = baseBillQuery.where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER']);
+      }
+
+      // Execute all queries in parallel for maximum speed
+      final futures = await Future.wait([
+        // Query 1: Stock document
+        db.collection("STOCKS").doc(docId).get(),
+
+        // Query 2: Loaded transfers
+        db.collection('STOCK_TRANSFER')
+            .where(transferField, isEqualTo: transferValue)
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .get(),
+
+        // Query 3: Unloaded transfers
+        db.collection('STOCK_TRANSFER')
+            .where(transferField, isEqualTo: transferValue)
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .get(),
+
+        // Query 4: All bills for processing
+        baseBillQuery.get(),
+
+        // Query 5: Aggregate five gallon bottle sales
+        baseBillQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get(),
+      ]);
+
+      final stockDoc = futures[0] as DocumentSnapshot;
+      final transferQuery = futures[1] as QuerySnapshot;
+      final unloadedTransferQuery = futures[2] as QuerySnapshot;
+      final billDocs = futures[3] as QuerySnapshot;
+      final fiveGallonResult = futures[4] as AggregateQuerySnapshot;
+
+      if (!stockDoc.exists) {
+        print("Stock document not found for docId: $docId");
+        return;
+      }
+
+      final stockData = stockDoc.data()! as Map<String, dynamic>;
+      final String filledFiveGallonId = stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
+
+      if (filledFiveGallonId.isEmpty) {
+        print("Error: Filled gallon ID not found in stock document");
+        return;
+      }
+
+      print("jobrole second fetch ................${loginJobRole ?? ""}");
+      print("${isSalesman ? 'route' : 'executive'} loaded stock fetch ................");
+
+      // Process loaded transfers - single loop
+      Map<String, int> productStockMap = {};
+      int totalFilledGallonStock = 0;
+
+      for (var doc in transferQuery.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        totalFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+
+        final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+        if (otherProducts != null) {
+          for (var productData in otherProducts) {
+            final productMap = productData as Map<String, dynamic>;
+            final String productId = productMap['productId'] ?? '';
+            final int quantity = productMap['quantity'] ?? 0;
+
+            if (productId.isNotEmpty) {
+              productStockMap[productId] = (productStockMap[productId] ?? 0) + quantity;
+            }
+          }
+        }
+      }
+
+      print("${isSalesman ? 'route' : 'executive'} unloaded stock fetch ................");
+
+      // Process unloaded transfers - single loop
+      Map<String, int> unloadedProductStockMap = {};
+      int totalUnloadedFilledGallonStock = 0;
+
+      for (var doc in unloadedTransferQuery.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        totalUnloadedFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+
+        final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+        if (otherProducts != null) {
+          for (var productData in otherProducts) {
+            final productMap = productData as Map<String, dynamic>;
+            final String productId = productMap['productId'] ?? '';
+            final int quantity = productMap['quantity'] ?? 0;
+
+            if (productId.isNotEmpty) {
+              unloadedProductStockMap[productId] = (unloadedProductStockMap[productId] ?? 0) + quantity;
+            }
+          }
+        }
+      }
+
+      final int actualFilledGallonStock = totalFilledGallonStock - totalUnloadedFilledGallonStock;
+
+      // Get aggregated sales data (already fetched in parallel)
+      final int fiveGallonBottleCount = fiveGallonResult.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+      final int updatedStock = actualFilledGallonStock - fiveGallonBottleCount;
+
+      print("updatedStock Filled Gallon Stock: $updatedStock");
+      print("fiveGallonBottleCountGallon Stock: $fiveGallonBottleCount");
+      print("actualFilledGallonStock Stock: $actualFilledGallonStock");
+
+      // Process bills and collect product data in single loop
+      Map<String, String> allBillProducts = {};
+      Map<String, int> productSalesMap = {};
+      int couponPlusCoolerQuantity = 0;
+
+      for (var doc in billDocs.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        // Process regular products
+        final productsMap = data['PRODUCTS'] as Map<String, dynamic>?;
+        if (productsMap != null) {
+          for (var entry in productsMap.entries) {
+            final productData = entry.value as Map<String, dynamic>;
+            final String productId = productData['PRODUCT_ID'] ?? '';
+            final String agreementType = productData['AGREEMENT_TYPE'] ?? '';
+            final int quantity = (productData['QUANTITY'] is int)
+                ? productData['QUANTITY']
+                : (productData['QUANTITY'] as num?)?.toInt() ?? 0;
+
+            if (productId.isNotEmpty) {
+              allBillProducts[productId] = "NEW";
+
+              // Calculate sales in same loop
+              final int currentSales = productSalesMap[productId] ?? 0;
+              switch (agreementType) {
+                case "RETURN":
+                case "CANCEL":
+                  productSalesMap[productId] = currentSales - quantity;
+                  break;
+                case "EXTRA":
+                case "NIL":
+                case "NEW":
+                  productSalesMap[productId] = currentSales + quantity;
+                  break;
+              }
+            }
+          }
+        }
+
+        // Process coupons
+        final couponsMap = data['COUPON_DATA'] as Map<String, dynamic>?;
+        if (couponsMap != null) {
+          for (var entry in couponsMap.entries) {
+            final couponData = entry.value as Map<String, dynamic>;
+            final String couponId = couponData['COUPON_ID'] ?? '';
+            final int quantity = (couponData['QUANTITY'] is int)
+                ? couponData['QUANTITY']
+                : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
+
+            if (couponId == couponPlusCooler) {
+              print("bjcubcuuceb entered tooooooo ");
+              allBillProducts["1747819277742"] = "NIL";
+              couponPlusCoolerQuantity += quantity;
+            }
+          }
+        }
+      }
+
+      // Add coupon quantity for specific product
+      if (allBillProducts.containsKey("1747819277742")) {
+        productSalesMap["1747819277742"] = (productSalesMap["1747819277742"] ?? 0) + couponPlusCoolerQuantity;
+      }
+
+      // Use batch writes for all database updates
+      final WriteBatch batch = db.batch();
+
+      // Update filled gallon stock
+      batch.set(
+          db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(filledFiveGallonId),
+          {"STOCK": updatedStock},
+          SetOptions(merge: true)
+      );
+
+      batch.set(
+          db.collection("STOCKS").doc(docId),
+          {"FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedStock},
+          SetOptions(merge: true)
+      );
+
+      // Update other products
+      for (String productId in allBillProducts.keys) {
+        final int totalLoadedQuantity = productStockMap[productId] ?? 0;
+        final int totalUnloadedQuantity = unloadedProductStockMap[productId] ?? 0;
+        final int actualTransferQuantity = totalLoadedQuantity - totalUnloadedQuantity;
+        final int totalSoldQuantity = productSalesMap[productId] ?? 0;
+        final int remainingStock = actualTransferQuantity - totalSoldQuantity;
+
+        batch.set(
+            db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(productId),
+            {"STOCK": remainingStock},
+            SetOptions(merge: true)
+        );
+      }
+
+      // Execute all updates and final function in parallel
+      await Future.wait([
+        batch.commit(),
+        lastBillStockUpdate(loginUserId, billId),
+      ]);
+
+    } catch (e) {
+      print("Error while updating five gallon stock: $e");
+      rethrow;
+    }
+  }
+
 
   /// Last bill stock update into another collection
   String couponPlusCooler="";
@@ -9373,29 +9595,31 @@ notifyListeners();
                 case 'NIL':
                 default:
                 // NIL increment
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+                  salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("NIL/OTHER - Incremented $quantity for $productId");
                   break;
               }
             }
           }
         }
-        // final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
-        //
-        // if (couponData != null && couponData.containsKey('28 Bottles + Cooler')) {
-        //   final couponDataMap = couponData['28 Bottles + Cooler'] as Map<String, dynamic>;
-        //
-        //   final productId = couponDataMap['PRODUCT_ID'] as String?;
-        //   final couponQuantity = (couponDataMap['QUANTITY'] ?? 0) as int;
-        //
-        //   if (productId != null) {
-        //     salesProducts[productId] = (salesProducts[productId] ?? 0) + couponQuantity;
-        //
-        //     print("COUPON - Incremented $couponQuantity for Product ID: $productId");
-        //   } else {
-        //     print(" PRODUCT_ID not found in coupon data!");
-        //   }
-        // }
+        final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
+
+        if (couponData != null) {
+          for (final couponEntry in couponData.entries) {
+            final couponName = couponEntry.key;
+            final couponInfo = couponEntry.value as Map<String, dynamic>;
+            final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
+
+            if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
+              const targetProductId = "1747819277742";
+              salesProducts[targetProductId] =
+                  (salesProducts[targetProductId] ?? 0) - couponQuantity;
+
+              print("COUPON SALE - $couponName matched");
+              print("Reduced $couponQuantity from stock of ProductID: $targetProductId");
+            }
+          }
+        }
 
       }
 
@@ -9693,7 +9917,7 @@ notifyListeners();
                 case 'NIL':
                 default:
                 // NIL increment
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+                  salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("NIL/OTHER - Incremented $quantity for $productId");
                   break;
               }
@@ -9702,15 +9926,22 @@ notifyListeners();
         }
         final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
 
-        // if (couponData != null) {
-        //   for (final entry in couponData.entries) {
-        //     final productId = entry.key;
-        //     final couponDataMap = entry.value as Map<String, dynamic>;
-        //     final couponQuantity = (couponDataMap['QUANTITY'] ?? 0) as int;
-        //     salesProducts[productId] = (salesProducts[productId] ?? 0) + couponQuantity;
-        //     print("COUPON - Incremented $couponQuantity for productId: $productId");
-        //   }
-        // }
+        if (couponData != null) {
+          for (final couponEntry in couponData.entries) {
+            final couponName = couponEntry.key;
+            final couponInfo = couponEntry.value as Map<String, dynamic>;
+            final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
+
+            if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
+              const targetProductId = "1747819277742";
+              salesProducts[targetProductId] =
+                  (salesProducts[targetProductId] ?? 0) - couponQuantity;
+
+              print("COUPON SALE - $couponName matched");
+              print("Reduced $couponQuantity from stock of ProductID: $targetProductId");
+            }
+          }
+        }
 
       }
 
@@ -9996,7 +10227,7 @@ notifyListeners();
                 case 'NIL':
                 default:
                 // NIL increment
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+                  salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("NIL/OTHER - Incremented $quantity for $productId");
                   break;
               }
@@ -10005,15 +10236,22 @@ notifyListeners();
         }
         final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
 
-        // if (couponData != null) {
-        //   for (final entry in couponData.entries) {
-        //     final productId = entry.key;
-        //     final couponDataMap = entry.value as Map<String, dynamic>;
-        //     final couponQuantity = (couponDataMap['QUANTITY'] ?? 0) as int;
-        //     salesProducts[productId] = (salesProducts[productId] ?? 0) + couponQuantity;
-        //     print("COUPON - Incremented $couponQuantity for productId: $productId");
-        //   }
-        // }
+        if (couponData != null) {
+          for (final couponEntry in couponData.entries) {
+            final couponName = couponEntry.key;
+            final couponInfo = couponEntry.value as Map<String, dynamic>;
+            final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
+
+            if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
+              const targetProductId = "1747819277742";
+              salesProducts[targetProductId] =
+                  (salesProducts[targetProductId] ?? 0) - couponQuantity;
+
+              print("COUPON SALE - $couponName matched");
+              print("Reduced $couponQuantity from stock of ProductID: $targetProductId");
+            }
+          }
+        }
 
       }
 
