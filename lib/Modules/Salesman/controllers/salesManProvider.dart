@@ -4745,7 +4745,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
 
              if (couponId==salesExecutiveProvider.couponPlusCooler) {
                print("bjcubcuuceb entered tooooooo ");
-               allBillProducts["1747819277742"] = "NIL";
+               allBillProducts[salesExecutiveProvider.freshCoolerProductId] = "NIL";
              }
 
            }
@@ -4799,7 +4799,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
 
          }
 
-         if (productId == "1747819277742") {
+         if (productId == salesExecutiveProvider.freshCoolerProductId) {
            totalSoldQuantity += couponPlusCoolerQuantity;
          }
          int remainingStock = actualTransferQuantity - totalSoldQuantity;
@@ -5027,7 +5027,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
                  : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
 
              if (couponId == salesExecutiveProvider.couponPlusCooler) {
-               allBillProducts["1747819277742"] = "NIL";
+               allBillProducts[salesExecutiveProvider.freshCoolerProductId] = "NIL";
                couponPlusCoolerQuantity += quantity;
              }
            }
@@ -5035,8 +5035,8 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        }
 
        // Add coupon quantity for specific product
-       if (allBillProducts.containsKey("1747819277742")) {
-         productSalesMap["1747819277742"] = (productSalesMap["1747819277742"] ?? 0) + couponPlusCoolerQuantity;
+       if (allBillProducts.containsKey(salesExecutiveProvider.freshCoolerProductId)) {
+         productSalesMap[salesExecutiveProvider.freshCoolerProductId] = (productSalesMap[salesExecutiveProvider.freshCoolerProductId] ?? 0) + couponPlusCoolerQuantity;
        }
 
        // Prepare all updates for batch write

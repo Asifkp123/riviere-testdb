@@ -45,6 +45,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   SalesExecutiveProvider(){
     // fetchBuildings();
 couponPlusCoolerInDb();
+freshCoolerIdInDb();
     getAllProducts();
     fetchSuppliers();
     _initPrefs();
@@ -2734,8 +2735,8 @@ if(fromWhere == "NEW"){
             final couponData = entry.value as Map<String, dynamic>;
             String couponId = couponData['COUPON_ID'] ?? '';
             if (couponId==couponPlusCooler) {
-              print("bjcubcuuceb entered tooooooo ");
-              allBillProducts["1747819277742"] = "NIL";
+
+              allBillProducts[freshCoolerProductId] = "NIL";
             }
 
           }
@@ -2788,7 +2789,7 @@ if(fromWhere == "NEW"){
           }
         }
 
-        if (productId == "1747819277742") {
+        if (productId == freshCoolerProductId) {
           totalSoldQuantity += couponPlusCoolerQuantity;
         }
         int remainingStock = actualTransferQuantity - totalSoldQuantity;
@@ -3029,8 +3030,7 @@ if(fromWhere == "NEW"){
                 : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
 
             if (couponId == couponPlusCooler) {
-              print("bjcubcuuceb entered tooooooo ");
-              allBillProducts["1747819277742"] = "NIL";
+              allBillProducts[freshCoolerProductId] = "NIL";
               couponPlusCoolerQuantity += quantity;
             }
           }
@@ -3038,8 +3038,8 @@ if(fromWhere == "NEW"){
       }
 
       // Add coupon quantity for specific product
-      if (allBillProducts.containsKey("1747819277742")) {
-        productSalesMap["1747819277742"] = (productSalesMap["1747819277742"] ?? 0) + couponPlusCoolerQuantity;
+      if (allBillProducts.containsKey(freshCoolerProductId)) {
+        productSalesMap[freshCoolerProductId] = (productSalesMap[freshCoolerProductId] ?? 0) + couponPlusCoolerQuantity;
       }
 
       // Use batch writes for all database updates
@@ -3093,6 +3093,17 @@ if(fromWhere == "NEW"){
       if(event.snapshot.exists){
         print('${event.snapshot.value} DWHJBEDHBDa');
         couponPlusCooler=event.snapshot.value.toString();
+        notifyListeners();
+      }
+    });
+  }
+
+  String freshCoolerProductId="";
+  freshCoolerIdInDb(){
+    mRoot.child('0').child('FRESH_COOLER_PRODUCT_ID').onValue.listen((event) {
+      if(event.snapshot.exists){
+        print('${event.snapshot.value} DWHJBEDHBDa');
+        freshCoolerProductId=event.snapshot.value.toString();
         notifyListeners();
       }
     });
