@@ -5043,6 +5043,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
         lostAgreement += totalCount;
       }
     }
+    print("Agreement Summary:");
+    print("   EXTRA   : $extraAgreement");
+    print("   NEW     : $newAgreement");
+    print("   RETURN  : $returnAgreement");
+    print("   CANCEL  : $cancelAgreement");
+    print("   LOST    : $lostAgreement");
 
     totalEmptyCount = empty;
     damagedCount = damaged;
