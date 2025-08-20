@@ -897,6 +897,20 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
             }
           });
         }
+        if (data['COUPON_DATA'] != null) {
+          final couponData = data['COUPON_DATA'] as Map<String, dynamic>;
+
+          couponData.forEach((couponKey, couponValue) {
+            if (couponValue is Map<String, dynamic>) {
+              int quantity = couponValue['QUANTITY'] ?? 0;
+
+              productQuantities["Fresh Hot & Cool Dispenser"] =
+                  (productQuantities["Fresh Hot & Cool Dispenser"] ?? 0) + quantity;
+              print("COUPON SALE - $couponKey: $quantity added to Fresh Hot & Cool Dispenser");
+
+            }
+          });
+        }
       }
 
       salesDataList.clear();
@@ -1221,6 +1235,20 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
                 productQuantities[productName] =
                     (productQuantities[productName] ?? 0) + quantity;
               }
+            }
+          });
+        }
+        if (data['COUPON_DATA'] != null) {
+          final couponData = data['COUPON_DATA'] as Map<String, dynamic>;
+
+          couponData.forEach((couponKey, couponValue) {
+            if (couponValue is Map<String, dynamic>) {
+              int quantity = couponValue['QUANTITY'] ?? 0;
+
+              productQuantities["Fresh Hot & Cool Dispenser"] =
+                  (productQuantities["Fresh Hot & Cool Dispenser"] ?? 0) + quantity;
+              print("COUPON SALE - $couponKey: $quantity added to Fresh Hot & Cool Dispenser");
+
             }
           });
         }
