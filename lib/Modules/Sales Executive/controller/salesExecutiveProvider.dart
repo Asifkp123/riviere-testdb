@@ -9604,8 +9604,6 @@ notifyListeners();
                   break;
 
                 case 'NIL':
-                default:
-                // NIL increment
                   salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("NIL/OTHER - Incremented $quantity for $productId");
                   break;
@@ -9926,8 +9924,6 @@ notifyListeners();
                   break;
 
                 case 'NIL':
-                default:
-                // NIL increment
                   salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("NIL/OTHER - Incremented $quantity for $productId");
                   break;
@@ -10236,8 +10232,6 @@ notifyListeners();
                   break;
 
                 case 'NIL':
-                default:
-                // NIL increment
                   salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("NIL/OTHER - Incremented $quantity for $productId");
                   break;
