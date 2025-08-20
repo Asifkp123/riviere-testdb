@@ -2238,9 +2238,9 @@ fetchPhoneOrdersForSalesMan(String regionId,String jobRole,String routeNumber,St
      salesDetailsGrandTotalSum(customerData);
 
      // Reset all errors
-     errorText1 = '';
-     errorText2 = '';
-     errorText3 = '';
+     errorText1 = null;
+     errorText2 = null;
+     errorText3 = null;
      checkGrandAmountEqual = false;
 
      if (couponCount > dsrSaleCount) {
@@ -2269,9 +2269,9 @@ fetchPhoneOrdersForSalesMan(String regionId,String jobRole,String routeNumber,St
      selectedSaleAgreements = [];
   selectedSalePaymentType = '';
   isCancelAgreement="";
-  errorText2='';
-  errorText3='';
-  errorText1='';
+     errorText1 = null;
+     errorText2 = null;
+     errorText3 = null;
   salesDetailsGrandTotal=0;
   extraAgreementGrandTotal=0;
   returnAgreementGrandTotal=0;
@@ -2631,13 +2631,13 @@ notifyAgreementPdf(bool value){
         String routeIdString = userData["routeId"]?? "";
         print("route id   : $routeIdString");
        // await processStockOperations("${customerData.route}_$key", routeIdString, userData["regionId"] ?? "", customerData.route);
-
+       fetchSaleBuildings("pending",firstDate,endDate,userData["route"] ?? "",userData["regionId"] ?? "",userData["section"] ?? "",);
        if(userData["job_role"]=="Sales Executive"){
          await salesExecutiveProvider.updateFiveGallonStock(loginUserId: userData["userId"] ?? "", billId:"${customerData.route}_$key");
        }else{
          await decrementInStocks(routeIdString, userData["regionId"] ?? "", customerData.route,"${customerData.route}_$key");
        }
-       fetchSaleBuildings("pending",firstDate,endDate,userData["route"] ?? "",userData["regionId"] ?? "",userData["section"] ?? "",);
+
        // fetchCancelledForBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
        // fetchRequiredBottlesForCompleteBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "");
        debugPrint("Sales added successfully for customer: ${customerData.customerId}");

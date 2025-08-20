@@ -92,9 +92,9 @@ clearSalesDetailsControllers(BuildContext context){
   salesPaymentType.clear();
   saleGrandTotalAmount=0;
   numberOfCoupons=0;
-  errorText1 = '';
-  errorText2 = '';
-  errorText3 = '';
+  errorText1 = null;
+  errorText2 = null;
+  errorText3 = null;
   for(var element in salesManProvider.couponsDataList){
     element.isSelected=false;
   }
