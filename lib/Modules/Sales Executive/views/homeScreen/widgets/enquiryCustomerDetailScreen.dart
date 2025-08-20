@@ -411,21 +411,22 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                                // SizedBox(
-                                //   child: Column(
-                                //     crossAxisAlignment:
-                                //         CrossAxisAlignment.end,
-                                //     children: [
-                                //       sizedBoxHT10,
-                                //       Text_Widget(
-                                //           text: "Required Dispensers",
-                                //           color: grey9B9B,
-                                //           fontSize: font12),
-                                //       sizedBoxHT5,
-                                //       Text_Widget(text: customerData.noOfDispensers.toString(), fontSize: font14),
-                                //     ],
-                                //   ),
-                                // )
+                                if(customerData.classification=="Watchman")
+                                SizedBox(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.end,
+                                    children: [
+                                      sizedBoxHT10,
+                                      Text_Widget(
+                                          text: "Required FOC Bottles",
+                                          color: grey9B9B,
+                                          fontSize: font12),
+                                      sizedBoxHT5,
+                                      Text_Widget(text: customerData.focBottlesCount.toString(), fontSize: font14),
+                                    ],
+                                  ),
+                                )
                               ],
                             ),
                             sizedBoxHT10,

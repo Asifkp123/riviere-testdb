@@ -413,7 +413,8 @@ class AgreementPdfExport {
     required double totalAmount,
     required String userPhone,
     required String agreementType,
-  }) async {
+  }) async
+  {
     // Create a PDF document
     final pdf = pw.Document();
     // Load the logo image for PDF
@@ -647,7 +648,7 @@ class AgreementPdfExport {
                           ),
                         ),
                         pw.TextSpan(
-                          text: "Date of ${DateTime.now().toString()}",
+                          text: "Date of ${DateTime.now().day}-${DateTime.now().month}-${DateTime.now().year}",
                           style: pw.TextStyle(
                             fontSize: 8,
                             color: PdfColors.black,
@@ -1344,7 +1345,7 @@ class CombinedPdfExport {
                           ),
                         ),
                         pw.TextSpan(
-                          text: "Date of ${DateTime.now().toString()}",
+                          text: "Date of ${DateTime.now().day}-${DateTime.now().month}-${DateTime.now().year}",
                           style: pw.TextStyle(
                             fontSize: 8,
                             color: PdfColors.black,
@@ -2173,7 +2174,7 @@ class CombinedPdfExport {
                           ),
                         ),
                         pw.TextSpan(
-                          text: "Date of ${DateTime.now().toString()}",
+                          text: "Date of ${DateTime.now().day}-${DateTime.now().month}-${DateTime.now().year}",
                           style: pw.TextStyle(
                             fontSize: 8,
                             color: PdfColors.black,
@@ -2492,7 +2493,8 @@ class CombinedPdfExport {
                             ),
                           ),
                           pw.TextSpan(
-                            text: "Date of ${DateTime.now().toString()}",
+                            // text: "Date of ${DateTime.now().toString()}",
+                            text: "Date of ${DateTime.now().day}-${DateTime.now().month}-${DateTime.now().year}",
                             style: pw.TextStyle(
                               fontSize: 8,
                               color: PdfColors.black,
@@ -3070,7 +3072,8 @@ class ServiceAgreementsPdfExportInDb {
                             ),
                           ),
                           pw.TextSpan(
-                            text: "Date of ${DateTime.now().toString()}",
+                            // text: "Date of ${DateTime.now().toString()}",
+                            text: "Date of ${DateTime.now().day}-${DateTime.now().month}-${DateTime.now().year}",
                             style: pw.TextStyle(
                               fontSize: 8,
                               color: PdfColors.black,
@@ -3603,7 +3606,7 @@ class ServiceAgreementsPdfExportInDb {
                     pw.RichText(
                       text: pw.TextSpan(
                         children: [
-                          pw.TextSpan(
+                          const pw.TextSpan(
                             text:
                                 "This is agreed between both parties mentioned here under on the ",
                             style: pw.TextStyle(
@@ -3612,7 +3615,7 @@ class ServiceAgreementsPdfExportInDb {
                           pw.TextSpan(
                             // text: "Date of ${DateTime.now().toString()}",
                             text:
-                                "Date of ${DateFormat('dd MM yy').format(DateTime.now())}",
+                                "Date of ${DateFormat('dd MM yy').format(summaryData.addedDate)}",
                             style: pw.TextStyle(
                                 fontSize: 8,
                                 color: PdfColors.black,

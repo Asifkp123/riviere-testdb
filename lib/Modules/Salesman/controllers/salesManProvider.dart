@@ -483,57 +483,98 @@ notifyListeners();
      }
    }
 
-   Future<BuildingsData> fetchPendingSaleCustomers(var startDate, var endDate,String routeNumber,String regionId,String section) async {
+
+   Future<BuildingsData> fetchPendingSaleCustomers(
+       var startDate,
+       var endDate,
+       String routeNumber,
+       String regionId,
+       String section
+       ) async {
      isBuildingLoad = true;
      filterSalesBuildingsData = null;
      salesBuildingsData = null;
      notifyListeners();
+
      String today = DateFormat('EEEE').format(startDate);
-     final querySnapshot = await db.collection('CUSTOMERS')
-         .where("DELIVERY_DAY", isEqualTo: today)
-         .where("SECTION", isEqualTo: section)
-         .where("REGION_ID", isEqualTo: regionId)
-         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-         .get();
-     List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
-       Map<String, dynamic> data = doc.data();
-       data['id'] = doc.id;
-       return data;
-     }).toList();
-     final billQuerySnapshot = await db.collection("BILLS")
-         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-         .where("REGION_ID", isEqualTo: regionId)
-         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-         .get();
-     List<String> billCustomerIds = billQuerySnapshot.docs
-         .map((doc) => ((doc.data())["CUSTOMER_ID"] ?? "").toString())
-         .where((id) => id.isNotEmpty)
-         .toList();
 
-     List<Map<String, dynamic>> filteredCustomers = rawData
-         .where((customerData) => !billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString())).toList();
+     try {
+       // Execute all three queries in parallel instead of sequentially
+       final results = await Future.wait([
+         // Query 1: Get customers
+         db.collection('CUSTOMERS')
+             .where("DELIVERY_DAY", isEqualTo: today)
+             .where("SECTION", isEqualTo: section)
+             .where("REGION_ID", isEqualTo: regionId)
+             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+             .get(),
 
-     final driverSalesSnapshot = await db.collection("DRIVER_SALES")
-         .where("REGION_ID", isEqualTo: regionId)
-         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-         .get();
+         // Query 2: Get bills
+         db.collection("BILLS")
+             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+             .where("REGION_ID", isEqualTo: regionId)
+             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+             .get(),
 
-     List<String> buildingIds = driverSalesSnapshot.docs
-         .map((doc) => ((doc.data())["BUILDING_ID"] ?? "").toString())
-         .where((id) => id.isNotEmpty)
-         .toList();
+         // Query 3: Get driver sales
+         db.collection("DRIVER_SALES")
+             .where("REGION_ID", isEqualTo: regionId)
+             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+             .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+             .get(),
+       ]);
 
-     isBuildingLoad = false;
-     notifyListeners();
-     return BuildingsData.fromEnquiries(filteredCustomers,buildingIds);
+       final customersSnapshot = results[0];
+       final billQuerySnapshot = results[1];
+       final driverSalesSnapshot = results[2];
+
+       // Process customers data efficiently
+       List<Map<String, dynamic>> rawData = customersSnapshot.docs.map((doc) {
+         Map<String, dynamic> data = doc.data();
+         data['id'] = doc.id;
+         return data;
+       }).toList();
+
+       // Create a Set for O(1) lookup instead of List for O(n) lookup
+       Set<String> billCustomerIds = billQuerySnapshot.docs
+           .map((doc) => (doc.data()["CUSTOMER_ID"] ?? "").toString())
+           .where((id) => id.isNotEmpty)
+           .toSet(); // Convert to Set for faster lookup
+
+       // Filter customers using Set.contains (O(1)) instead of List.contains (O(n))
+       List<Map<String, dynamic>> filteredCustomers = rawData
+           .where((customerData) =>
+       !billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
+           .toList();
+
+       // Process building IDs efficiently
+       List<String> buildingIds = driverSalesSnapshot.docs
+           .map((doc) => (doc.data()["BUILDING_ID"] ?? "").toString())
+           .where((id) => id.isNotEmpty)
+           .toList();
+
+       return BuildingsData.fromEnquiries(filteredCustomers, buildingIds);
+
+     } catch (e) {
+       // Handle errors appropriately
+       print('Error fetching pending sale customers: $e');
+       rethrow;
+     } finally {
+       isBuildingLoad = false;
+       notifyListeners();
+     }
    }
 
-
+   // OPTIMIZED VERSION FOR COMPLETED SALES
    Future<BuildingsData> fetchCompletedSaleCustomers(
-       var startDate, var endDate, String routeNumber,String regionId, String section) async {
+       var startDate,
+       var endDate,
+       String routeNumber,
+       String regionId,
+       String section
+       ) async {
      isBuildingLoad = true;
      filterSalesBuildingsData = null;
      salesBuildingsData = null;
@@ -541,69 +582,98 @@ notifyListeners();
 
      String today = DateFormat('EEEE').format(startDate);
 
-     // Step 1: Get customer data
-     final querySnapshot = await db
-         .collection('CUSTOMERS')
-         .where("DELIVERY_DAY", isEqualTo: today)
-         .where("SECTION", isEqualTo: section)
-         .where("REGION_ID", isEqualTo: regionId)
-         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-         .get();
+     try {
+       // Execute all three queries in parallel for maximum speed
+       final results = await Future.wait([
+         // Query 1: Get customers - only fetch required fields
+         db.collection('CUSTOMERS')
+             .where("DELIVERY_DAY", isEqualTo: today)
+             .where("SECTION", isEqualTo: section)
+             .where("REGION_ID", isEqualTo: regionId)
+             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+             .get(),
 
-     List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
-       Map<String, dynamic> data = doc.data();
-       data['id'] = doc.id;
-       return data;
-     }).toList();
+         // Query 2: Get completed bills with sorting at database level
+         db.collection("BILLS")
+             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+             .where("REGION_ID", isEqualTo: regionId)
+             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+             .where("ADDED_TYPE", isEqualTo: "DSR")
+             .where("STATUS", isEqualTo: "COMPLETED")
+             .orderBy('ADDED_BY_DATE', descending: true)
+             .get(),
 
-     // Step 2: Get BILLS data
-     final billQuerySnapshot = await db
-         .collection("BILLS")
-         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-         .where("REGION_ID", isEqualTo: regionId)
-         .where("ROUTE_NUMBER", isEqualTo: routeNumber).where("ADDED_TYPE", isEqualTo: "DSR")
-       .where("STATUS", isEqualTo: "COMPLETED")
-         .orderBy('ADDED_BY_DATE', descending: true)
-         .get();
+         // Query 3: Get driver sales
+         db.collection("DRIVER_SALES")
+             .where("REGION_ID", isEqualTo: regionId)
+             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+             .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+             .get(),
+       ]);
 
-     // Step 3: Build CUSTOMER_ID -> ADDED_BY_DATE map
-     Map<String, Timestamp> customerBillDates = {
-       for (var doc in billQuerySnapshot.docs)
-         (doc.data()["CUSTOMER_ID"] ?? "").toString(): doc.data()["ADDED_BY_DATE"] as Timestamp
-     };
+       final customersSnapshot = results[0];
+       final billQuerySnapshot = results[1];
+       final driverSalesSnapshot = results[2];
 
-     // Step 4: Filter customers with matching bills
-     List<Map<String, dynamic>> filteredCustomers = rawData
-         .where((customerData) =>
-         customerBillDates.containsKey((customerData["CUSTOMER_ID"] ?? "").toString()))
-         .toList();
+       // Build customer map for O(1) lookups
+       Map<String, Map<String, dynamic>> customerMap = {};
+       for (var doc in customersSnapshot.docs) {
+         Map<String, dynamic> data = doc.data();
+         data['id'] = doc.id;
+         String customerId = (data["CUSTOMER_ID"] ?? "").toString();
+         if (customerId.isNotEmpty) {
+           customerMap[customerId] = data;
+         }
+       }
 
-     // Step 5: Sort customers by ADDED_BY_DATE (descending)
-     filteredCustomers.sort((a, b) {
-       final dateA = customerBillDates[a["CUSTOMER_ID"]] ?? Timestamp(0, 0);
-       final dateB = customerBillDates[b["CUSTOMER_ID"]] ?? Timestamp(0, 0);
-       return dateB.compareTo(dateA);
-     });
+       // Build optimized customer-bill mapping with dates
+       Map<String, Timestamp> customerBillDates = {};
+       for (var doc in billQuerySnapshot.docs) {
+         String customerId = (doc.data()["CUSTOMER_ID"] ?? "").toString();
+         if (customerId.isNotEmpty && customerMap.containsKey(customerId)) {
+           // Only store if we haven't seen this customer yet (since bills are already sorted)
+           customerBillDates.putIfAbsent(
+               customerId,
+                   () => doc.data()["ADDED_BY_DATE"] as Timestamp
+           );
+         }
+       }
 
-     // Step 6: Get DRIVER_SALES building IDs
-     final driverSalesSnapshot = await db
-         .collection("DRIVER_SALES")
-         .where("REGION_ID", isEqualTo: regionId)
-         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-         .get();
+       // Create filtered and sorted customers list
+       List<Map<String, dynamic>> filteredCustomers = customerBillDates.keys
+           .map((customerId) {
+         Map<String, dynamic> customerData = Map.from(customerMap[customerId]!);
+         customerData['BILL_DATE'] = customerBillDates[customerId];
+         return customerData;
+       })
+           .toList();
 
-     List<String> buildingIds = driverSalesSnapshot.docs
-         .map((doc) => ((doc.data())["BUILDING_ID"] ?? "").toString())
-         .where((id) => id.isNotEmpty)
-         .toList();
+       // Sort by bill date (already sorted from database, but ensuring consistency)
+       filteredCustomers.sort((a, b) {
+         final dateA = a['BILL_DATE'] as Timestamp? ?? Timestamp(0, 0);
+         final dateB = b['BILL_DATE'] as Timestamp? ?? Timestamp(0, 0);
+         return dateB.compareTo(dateA);
+       });
 
-     isBuildingLoad = false;
-     notifyListeners();
+       // Process building IDs efficiently
+       Set<String> buildingIdsSet = driverSalesSnapshot.docs
+           .map((doc) => (doc.data()["BUILDING_ID"] ?? "").toString())
+           .where((id) => id.isNotEmpty)
+           .toSet();
 
-     return BuildingsData.fromEnquiries(filteredCustomers, buildingIds);
+       List<String> buildingIds = buildingIdsSet.toList();
+
+       return BuildingsData.fromEnquiries(filteredCustomers, buildingIds);
+
+     } catch (e) {
+       print('Error fetching completed sale customers: $e');
+       rethrow;
+     } finally {
+       isBuildingLoad = false;
+       notifyListeners();
+     }
    }
 
    clearHomeCts(){
@@ -665,74 +735,86 @@ notifyListeners();
    //
    //   return BuildingsData.fromEnquiries(filteredData, []);
    // }
-   Future<BuildingsData> fetchCancelledSaleCustomers(
-       DateTime startDate,
-       DateTime endDate,
-       String routeNumber,
-       String regionId,
-       String section,
-       ) async {
-     isBuildingLoad = true;
-     filterSalesBuildingsData = null;
-     salesBuildingsData = null;
-     notifyListeners();
 
-     // Step 1: Fetch CANCELLED bills
-     final cancelledSnapshot = await db
-         .collection('BILLS')
-         .where("REGION_ID", isEqualTo: regionId)
-         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-         .where("SECTION", isEqualTo: section)
-         .where("STATUS", isEqualTo: "CANCELLED")
-         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-         .orderBy("ADDED_BY_DATE", descending: true)
-         .get();
 
-     List<Map<String, dynamic>> cancelledData = [];
-     Set<String> customerIds = {};
+// OPTIMIZED VERSION FOR CANCELLED SALES
+  Future<BuildingsData> fetchCancelledSaleCustomers(
+      DateTime startDate,
+      DateTime endDate,
+      String routeNumber,
+      String regionId,
+      String section,
+      ) async {
+    isBuildingLoad = true;
+    filterSalesBuildingsData = null;
+    salesBuildingsData = null;
+    notifyListeners();
 
-     for (var doc in cancelledSnapshot.docs) {
-       final data = doc.data();
-       data['id'] = doc.id;
-       cancelledData.add(data);
-       customerIds.add(data["CUSTOMER_ID"]);
-     }
+    try {
+      // Execute both queries in parallel instead of sequentially
+      final results = await Future.wait([
+        // Query 1: Get cancelled bills with sorting at database level
+        db.collection('BILLS')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("SECTION", isEqualTo: section)
+            .where("STATUS", isEqualTo: "CANCELLED")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("ADDED_BY_DATE", descending: true)
+            .get(),
 
-     // Step 2: Fetch COMPLETED bills for all customer IDs in batch
-     Set<String> completedCustomerIds = {};
+        // Query 2: Get ALL completed bills in one query (no batching needed)
+        db.collection('BILLS')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("SECTION", isEqualTo: section)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .get(),
+      ]);
 
-     final customerIdList = customerIds.toList();
-     const batchSize = 10;
-     for (int i = 0; i < customerIdList.length; i += batchSize) {
-       final batch = customerIdList.skip(i).take(batchSize).toList();
+      final cancelledSnapshot = results[0];
+      final completedSnapshot = results[1];
 
-       final completedSnapshot = await db
-           .collection('BILLS')
-           .where("CUSTOMER_ID", whereIn: batch)
-           .where("STATUS", isEqualTo: "COMPLETED")
-           .where("REGION_ID", isEqualTo: regionId)
-           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-           .where("SECTION", isEqualTo: section)
-           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-           .get();
+      // Build cancelled bills data with efficient processing
+      List<Map<String, dynamic>> cancelledData = [];
+      Set<String> cancelledCustomerIds = {};
 
-       for (var doc in completedSnapshot.docs) {
-         completedCustomerIds.add(doc.data()["CUSTOMER_ID"]);
-       }
-     }
+      for (var doc in cancelledSnapshot.docs) {
+        final data = doc.data();
+        data['id'] = doc.id;
+        cancelledData.add(data);
 
-     // Step 3: Filter CANCELLED bills that don't have a COMPLETED counterpart
-     final filteredData = cancelledData
-         .where((data) => !completedCustomerIds.contains(data["CUSTOMER_ID"]))
-         .toList();
+        String customerId = (data["CUSTOMER_ID"] ?? "").toString();
+        if (customerId.isNotEmpty) {
+          cancelledCustomerIds.add(customerId);
+        }
+      }
 
-     isBuildingLoad = false;
-     notifyListeners();
+      // Build Set of completed customer IDs for O(1) lookup
+      Set<String> completedCustomerIds = completedSnapshot.docs
+          .map((doc) => (doc.data()["CUSTOMER_ID"] ?? "").toString())
+          .where((id) => id.isNotEmpty)
+          .toSet();
 
-     return BuildingsData.fromEnquiries(filteredData, []);
-   }
+      // Filter cancelled bills that don't have completed counterparts
+      // Since cancelledData is already sorted from database, maintain that order
+      final filteredData = cancelledData
+          .where((data) => !completedCustomerIds.contains(data["CUSTOMER_ID"]))
+          .toList();
+
+      return BuildingsData.fromEnquiries(filteredData, []);
+
+    } catch (e) {
+      print('Error fetching cancelled sale customers: $e');
+      rethrow;
+    } finally {
+      isBuildingLoad = false;
+      notifyListeners();
+    }
+  }
 
 
    shareToDriverSalesBuildings(String buildingId,String buildingName,String section) async {
@@ -1158,6 +1240,16 @@ updateHomeDate(String formattedDate,DateTime dateTime){
 
      returnDsrCt.text = dsrReturnCount.toString();
      selectedPaymentTypes.clear();
+     notifyListeners();
+   }
+
+   clearAgreements(){
+    if(selectedSaleAgreements.isNotEmpty){
+      dsrReturnCount=0;
+      dsrSaleCount=0;
+      returnDsrCt.text='0';
+      selectedSaleAgreements.clear();
+    }
      notifyListeners();
    }
 
@@ -2001,7 +2093,7 @@ fetchPhoneOrdersForSalesMan(String regionId,String jobRole,String routeNumber,St
      });
    }
    Stream<int> getNotViewedPendingOrdersStreamSalesMen(String routeNumber, String regionId, String currentUserId) {
-  print("userId: $currentUserId");
+
      DateTime now = DateTime.now();
      DateTime firstDate = DateTime(now.year, now.month, now.day);
      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
@@ -2146,9 +2238,9 @@ fetchPhoneOrdersForSalesMan(String regionId,String jobRole,String routeNumber,St
      salesDetailsGrandTotalSum(customerData);
 
      // Reset all errors
-     errorText1 = null;
-     errorText2 = null;
-     errorText3 = null;
+     errorText1 = '';
+     errorText2 = '';
+     errorText3 = '';
      checkGrandAmountEqual = false;
 
      if (couponCount > dsrSaleCount) {
@@ -2489,9 +2581,10 @@ notifyAgreementPdf(bool value){
        // Base sales data
 
        populateBaseSalesData(salesMap, userData, customerData,key);
+       await processPetBottles(salesMap, customerData, key,fromWhere,phoneOrderId);
        await processExtraAgreement(salesMap, extraAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
        await processReturnAgreement(salesMap, returnAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
-       await processPetBottles(salesMap, customerData, key,fromWhere,phoneOrderId);
+
        Map<String, dynamic> couponMap = {};
        for (var coupon in couponsDataList.where((item) => item.isSelected)) {
          couponMap[coupon.couponName] = createCouponMap(coupon, customerData.route, key);
@@ -2577,7 +2670,8 @@ notifyAgreementPdf(bool value){
          "DSR_BOTTLES":0,
          "FILLED_FIVE_GALLON_BOTTLE": 0,
        });
-     }print("jobrole.........."+userData["job_role"]);
+     }
+     print("jobrole.........."+userData["job_role"]);
      salesMap.addAll({
        "ADDED_BY_ID": userData["userId"] ?? "",
        "ADDED_BY_NAME": userData["userName"] ?? "",
@@ -2729,7 +2823,7 @@ notifyAgreementPdf(bool value){
        await db.collection("CUSTOMERS").doc(customerData.customerId).update({"PRODUCTS": productsMap});
 
      }
-
+      salesMap["PRODUCTS"] = productsMap;
      productsMapToBills.addAll(productsMap);
    }
 
@@ -3359,6 +3453,7 @@ double extraFiveGallonTotalPrice=0;
     notifyListeners();
   }
 clearExtraAgreementControllers(){
+
   for(var element in salesExecutiveProvider.extraAgreementAccessoriesList){
     element.isSelected=false;
     element.plans='Sale';
@@ -4439,7 +4534,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
    // }
 
 
-   Future<void> decrementInStocks(String routeId, String regionId, String routeNumber,String billId) async {
+   Future<void> decrementInStocksOld(String routeId, String regionId, String routeNumber,String billId) async {
      if (kDebugMode) {
        print("Route ID: $routeId");
        print("regionId: $regionId");
@@ -4724,6 +4819,282 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        lastBillStockUpdateForDsr(routeId,billId);
      } catch (e) {
        print("Error while decrementing stock: $e");
+     }
+   }
+
+
+   Future<void> decrementInStocks(String routeId, String regionId, String routeNumber, String billId) async {
+     if (kDebugMode) {
+       print("Route ID: $routeId, Region ID: $regionId");
+     }
+
+     final now = DateTime.now();
+     final startOfToday = DateTime(now.year, now.month, now.day);
+     final startOfTomorrow = startOfToday.add(const Duration(days: 1));
+
+     try {
+       // Execute all queries in parallel for maximum speed
+       final futures = await Future.wait([
+         // Query 1: Stock document
+         db.collection("STOCKS").doc(routeId).get(),
+
+         // Query 2: Loaded transfers
+         db.collection('STOCK_TRANSFER')
+             .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .get(),
+
+         // Query 3: Unloaded transfers
+         db.collection('STOCK_TRANSFER')
+             .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .get(),
+
+         // Query 4: Bills for today
+         db.collection('BILLS')
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .get(),
+
+         // Query 5: Aggregate filled bottle sales
+         db.collection('BILLS')
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+             .get(),
+
+         // Query 6: Aggregate return bottles
+         db.collection('BILLS')
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .aggregate(sum('RETURN_BOTTLES'))
+             .get(),
+       ]);
+
+       final stockDoc = futures[0] as DocumentSnapshot;
+       final transferQuery = futures[1] as QuerySnapshot;
+       final unloadedTransferQuery = futures[2] as QuerySnapshot;
+       final billsSnapshot = futures[3] as QuerySnapshot;
+       final filledBottleQuery = futures[4] as AggregateQuerySnapshot;
+       final returnQuery = futures[5] as AggregateQuerySnapshot;
+
+       if (!stockDoc.exists) {
+         print("Stock document not found for route: $routeId");
+         return;
+       }
+
+       final stockData = stockDoc.data()! as Map<String, dynamic>;
+       final String filledFiveGallonId = stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
+       final String emptyFiveGallonId = stockData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? "";
+
+       if (filledFiveGallonId.isEmpty || emptyFiveGallonId.isEmpty) {
+         print("Filled ID: $filledFiveGallonId, Empty ID: $emptyFiveGallonId");
+         return;
+       }
+
+       // Process loaded transfers - optimized single loop
+       Map<String, int> productStockMap = {};
+       int totalFilledGallonStock = 0;
+       int totalEmptyGallonStock = 0;
+
+       for (var doc in transferQuery.docs) {
+         final data = doc.data() as Map<String, dynamic>;
+
+         totalFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+         totalEmptyGallonStock += (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+
+         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+         if (otherProducts != null) {
+           for (var productData in otherProducts) {
+             final productMap = productData as Map<String, dynamic>;
+             final String productId = productMap['productId'] ?? '';
+             final int quantity = productMap['quantity'] ?? 0;
+
+             if (productId.isNotEmpty) {
+               productStockMap[productId] = (productStockMap[productId] ?? 0) + quantity;
+             }
+           }
+         }
+       }
+
+       // Process unloaded transfers - optimized single loop
+       Map<String, int> unloadedProductStockMap = {};
+       int totalUnloadedFilledGallonStock = 0;
+       int totalUnloadedEmptyGallonStock = 0;
+
+       for (var doc in unloadedTransferQuery.docs) {
+         final data = doc.data() as Map<String, dynamic>;
+
+         totalUnloadedFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+         totalUnloadedEmptyGallonStock += (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+
+         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+         if (otherProducts != null) {
+           for (var productData in otherProducts) {
+             final productMap = productData as Map<String, dynamic>;
+             final String productId = productMap['productId'] ?? '';
+             final int quantity = productMap['quantity'] ?? 0;
+
+             if (productId.isNotEmpty) {
+               unloadedProductStockMap[productId] = (unloadedProductStockMap[productId] ?? 0) + quantity;
+             }
+           }
+         }
+       }
+
+       final int actualFilledGallonStock = totalFilledGallonStock - totalUnloadedFilledGallonStock;
+       final int actualEmptyGallonStock = totalEmptyGallonStock - totalUnloadedEmptyGallonStock;
+
+       if (kDebugMode) {
+         print("filled..................$totalFilledGallonStock");
+         print("empty..................$totalEmptyGallonStock");
+         print("unloaded filled..................$totalUnloadedFilledGallonStock");
+         print("unloaded empty..................$totalUnloadedEmptyGallonStock");
+         print("ACTUAL Filled: $actualFilledGallonStock, ACTUAL Empty: $actualEmptyGallonStock");
+       }
+
+       // Get aggregated sales data (already fetched in parallel)
+       final int filledSoldCount = filledBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+       final int returnBottleCount = returnQuery.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
+
+       final int updatedFilledStock = actualFilledGallonStock - filledSoldCount;
+       final int updatedEmptyStock = actualEmptyGallonStock + returnBottleCount;
+
+       // Process all products from bills in single loop
+       Map<String, String> allBillProducts = {};
+       Map<String, int> productSalesMap = {};
+       int couponPlusCoolerQuantity = 0;
+
+       for (var doc in billsSnapshot.docs) {
+         final data = doc.data() as Map<String, dynamic>;
+
+         // Process regular products
+         final productsMap = data['PRODUCTS'] as Map<String, dynamic>?;
+         if (productsMap != null) {
+           for (var entry in productsMap.entries) {
+             final productData = entry.value as Map<String, dynamic>;
+             final String productId = productData['PRODUCT_ID'] ?? '';
+             final String agreementType = productData['AGREEMENT_TYPE'] ?? '';
+             final int quantity = (productData['QUANTITY'] is int)
+                 ? productData['QUANTITY']
+                 : (productData['QUANTITY'] as num?)?.toInt() ?? 0;
+
+             if (productId.isNotEmpty && agreementType.isNotEmpty) {
+               allBillProducts[productId] = agreementType;
+
+               // Calculate sales in same loop
+               final int currentSales = productSalesMap[productId] ?? 0;
+               switch (agreementType) {
+                 case "RETURN":
+                 case "CANCEL":
+                   productSalesMap[productId] = currentSales - quantity;
+                   break;
+                 case "EXTRA":
+                 case "NIL":
+                 case "NEW":
+                   productSalesMap[productId] = currentSales + quantity;
+                   break;
+               }
+             }
+           }
+         }
+
+         // Process coupons
+         final couponsMap = data['COUPON_DATA'] as Map<String, dynamic>?;
+         if (couponsMap != null) {
+           for (var entry in couponsMap.entries) {
+             final couponData = entry.value as Map<String, dynamic>;
+             final String couponId = couponData['COUPON_ID'] ?? '';
+             final int quantity = (couponData['QUANTITY'] is int)
+                 ? couponData['QUANTITY']
+                 : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
+
+             if (couponId == salesExecutiveProvider.couponPlusCooler) {
+               allBillProducts["1747819277742"] = "NIL";
+               couponPlusCoolerQuantity += quantity;
+             }
+           }
+         }
+       }
+
+       // Add coupon quantity for specific product
+       if (allBillProducts.containsKey("1747819277742")) {
+         productSalesMap["1747819277742"] = (productSalesMap["1747819277742"] ?? 0) + couponPlusCoolerQuantity;
+       }
+
+       // Prepare all updates for batch write
+       final WriteBatch batch = db.batch();
+
+       // Update filled gallon bottle stock
+       batch.set(
+           db.collection("STOCKS").doc(routeId).collection("PRODUCTS").doc(filledFiveGallonId),
+           {"STOCK": updatedFilledStock},
+           SetOptions(merge: true)
+       );
+
+       batch.set(
+           db.collection("STOCKS").doc(routeId),
+           {"FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedFilledStock},
+           SetOptions(merge: true)
+       );
+
+       // Update empty gallon bottle stock
+       batch.set(
+           db.collection("STOCKS").doc(routeId).collection("PRODUCTS").doc(emptyFiveGallonId),
+           {"STOCK": updatedEmptyStock},
+           SetOptions(merge: true)
+       );
+
+       batch.set(
+           db.collection("STOCKS").doc(routeId),
+           {"EMPTY_FIVE_GALLON_BOTTLE_STOCK": updatedEmptyStock},
+           SetOptions(merge: true)
+       );
+
+       // Update other products
+       for (String productId in allBillProducts.keys) {
+         final int totalLoadedQuantity = productStockMap[productId] ?? 0;
+         final int totalUnloadedQuantity = unloadedProductStockMap[productId] ?? 0;
+         final int actualTransferQuantity = totalLoadedQuantity - totalUnloadedQuantity;
+         final int totalSoldQuantity = productSalesMap[productId] ?? 0;
+         final int remainingStock = actualTransferQuantity - totalSoldQuantity;
+
+         batch.set(
+             db.collection("STOCKS").doc(routeId).collection("PRODUCTS").doc(productId),
+             {"STOCK": remainingStock},
+             SetOptions(merge: true)
+         );
+       }
+
+       // Execute all updates in single batch - MUCH FASTER
+       await batch.commit();
+
+       // Execute final operations in parallel
+       await Future.wait([
+         lastBillStockUpdateForDsr(routeId, billId),
+         Future.sync(() => notifyListeners()),
+       ]);
+
+     } catch (e) {
+       print("Error while decrementing stock: $e");
+       rethrow;
      }
    }
 

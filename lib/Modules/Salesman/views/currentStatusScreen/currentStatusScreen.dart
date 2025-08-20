@@ -326,10 +326,10 @@ class CurrentStatusScreen extends StatelessWidget {
                             height: 13,
                           ),
                           ListView.builder(
-                            physics: NeverScrollableScrollPhysics(),
+                            physics: const NeverScrollableScrollPhysics(),
                             itemCount: driverPro.driverCurrentStatus!.accessories.length,
                             shrinkWrap: true,
-                            itemBuilder: (BuildContext context, int index) {
+                            itemBuilder: (BuildContext context58, int index) {
                               final accessory = driverPro.driverCurrentStatus!.accessories[index];
                               return Container(
                                 padding: const EdgeInsets.symmetric(
@@ -392,7 +392,7 @@ class CurrentStatusScreen extends StatelessWidget {
                             height: 13,
                           ),
                           ListView.builder(
-                            physics: NeverScrollableScrollPhysics(),
+                            physics: const NeverScrollableScrollPhysics(),
                             itemCount: driverPro.driverCurrentStatus!.others.length,
                             shrinkWrap: true,
                             itemBuilder: (BuildContext context, int index) {

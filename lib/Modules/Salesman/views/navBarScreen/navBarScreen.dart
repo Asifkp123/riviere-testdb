@@ -426,10 +426,9 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                       salesManPro.fetchCreditAmount(widget.userId);
                       break;
                     case 2:
-                      print("nvdhvuidnvuindivndi "+widget.routeId);
-                      salesManPro.fetchDailyClosingStatus(widget.regionId,widget.route);
-                      driverProvider.getDamageDataHome();
                       driverProvider.fetchDriverStatus(widget.routeId);
+                      driverProvider.getDamageDataHome();
+                      salesManPro.fetchDailyClosingStatus(widget.regionId,widget.route);
                       break;
                     case 3:
                       DateTime day = DateTime.now();
