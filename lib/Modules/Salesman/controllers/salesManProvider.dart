@@ -2843,6 +2843,7 @@ notifyAgreementPdf(bool value){
    Future<void> processCancelWithLostAgreement(FirebaseFirestore db, Map<String, dynamic> salesMap,Map<String, dynamic> cancelAgreementMap,
        CustomerDetailsModel customerData, String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
      salesMap["STATUS"] = "COMPLETED";
+     salesMap["RETURN_BOTTLES"] = customerData.dsrBottles-lostDepositQuantity;
 
      Map<String, dynamic> cancelProductsMap = {};
 
