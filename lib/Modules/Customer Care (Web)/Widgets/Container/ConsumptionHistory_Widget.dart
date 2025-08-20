@@ -8,6 +8,8 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Controllers/CustomerCareWebMainProvider.dart';
+import '../../Controllers/activityLogsProvider.dart';
+import '../../views/consumption_history/consumption_history_log.dart';
 
 class ConsumptionHistory_Widget extends StatelessWidget {
   const ConsumptionHistory_Widget({super.key});
@@ -39,21 +41,31 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                       fontweight: wt600,
                       color: black1111,
                     ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text_Widget(
-                          text: "View More",
-                          fontSize: font11,
-                          fontweight: wt500,
-                          color: blue3F9D,
-                        ),
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          color: blue3F9D,
-                          size: 11,
-                        ),
-                      ],
+                    Consumer2<CustomerCareWebMainProvider, ActivityLogsProvider>(
+                        builder: (context1, carePro, activityLogPro, value) {
+                        return InkWell(
+                          onTap: (){
+                            carePro.fetchAllConsumptionHistory(activityLogPro.selectedCustomerID);
+                            callNext(const ConsumptionHistoryLog(), context);
+                          },
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text_Widget(
+                                text: "View More",
+                                fontSize: font11,
+                                fontweight: wt500,
+                                color: blue3F9D,
+                              ),
+                              Icon(
+                                Icons.arrow_forward_ios,
+                                color: blue3F9D,
+                                size: 11,
+                              ),
+                            ],
+                          ),
+                        );
+                      }
                     ),
                   ],
                 ),

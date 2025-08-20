@@ -9929,6 +9929,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'REGION_ID': customerData['REGION_ID'] ?? '-',
         'CALL_TYPE_STATUS': 'PENDING',
         'DOC_ID': key,
+        'CALLED_STATUS':'Pending'
       };
 
       // Handle image upload to Firebase Storage
@@ -9967,6 +9968,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
       }
       clearCustomerMessage();
+
       return TicketResult(success: true, message: 'Ticket raised successfully');
     } catch (e) {
       return TicketResult(
@@ -14316,41 +14318,135 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void fetchActivityLogs() {}
 
+  // List<ConsumptionModel> consumption3List = [];
+  // List<ConsumptionModel> consumptionList = [];
+  // List<ConsumptionModel> filterConsumptionList = [];
+  //
+  // fetchConsumptionHistory(String customerId) async {
+  //   consumption3List.clear();
+  //   final querySnapshot = await db
+  //       .collection("BILLS")
+  //       .where("CUSTOMER_ID", isEqualTo: customerId)
+  //       .where("STATUS", isEqualTo: "COMPLETED")
+  //       .orderBy("ADDED_BY_DATE", descending: true)
+  //       .limit(3)
+  //       .get();
+  //   if (querySnapshot.docs.isNotEmpty) {
+  //     for (var element in querySnapshot.docs) {
+  //       Map<dynamic, dynamic> map = element.data();
+  //       DateTime addedDate = DateTime.now();
+  //       if (map['ADDED_BY_DATE'] is Timestamp) {
+  //         addedDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+  //       }
+  //       String paymentType = '';
+  //       if (map['PAYMENT_TYPE'] != null) {
+  //         paymentType = map['PAYMENT_TYPE'].join(", ");
+  //       }
+  //
+  //       consumption3List.add(ConsumptionModel(
+  //         dsrCount: (map["DSR_BOTTLES"].toString()) ?? "",
+  //         paymentType: paymentType,
+  //         date: addedDate,
+  //         totalAmount: (map["GRAND_TOTAL"].toString()) ?? "",
+  //         saledCount: (map["FILLED_FIVE_GALLON_BOTTLE"])??0,
+  //       ));
+  //     }
+  //     print("list length : ${consumption3List.length}");
+  //     notifyListeners();
+  //   }
+  // }
+
   List<ConsumptionModel> consumption3List = [];
+  List<ConsumptionModel> consumptionList = [];
+  List<ConsumptionModel> filterConsumptionList = [];
 
-  fetchConsumptionHistory(String customerId) async {
-    consumption3List.clear();
-    final querySnapshot = await db
-        .collection("BILLS")
-        .where("CUSTOMER_ID", isEqualTo: customerId)
-        .where("STATUS", isEqualTo: "COMPLETED")
-        .orderBy("ADDED_BY_DATE", descending: true)
-        .limit(3)
-        .get();
-    if (querySnapshot.docs.isNotEmpty) {
-      for (var element in querySnapshot.docs) {
-        Map<dynamic, dynamic> map = element.data();
-        DateTime addedDate = DateTime.now();
-        if (map['ADDED_BY_DATE'] is Timestamp) {
-          addedDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
-        }
-        String paymentType = '';
-        if (map['PAYMENT_TYPE'] != null) {
-          paymentType = map['PAYMENT_TYPE'].join(", ");
-        }
+  /// Fetch all consumption history
+  Future<void> fetchAllConsumptionHistory(String customerId) async {
+    consumptionList.clear();
 
-        consumption3List.add(ConsumptionModel(
-          dsrCount: (map["DSR_BOTTLES"].toString()) ?? "",
-          paymentType: paymentType,
-          date: addedDate,
-          totalAmount: (map["GRAND_TOTAL"].toString()) ?? "",
-          saledCount: (map["FILLED_FIVE_GALLON_BOTTLE"])??0,
-        ));
+    try {
+      final querySnapshot = await db
+          .collection("BILLS")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .orderBy("ADDED_BY_DATE", descending: true)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        for (var element in querySnapshot.docs) {
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
+          DateTime addedDate = DateTime.now();
+          if (map['ADDED_BY_DATE'] is Timestamp) {
+            addedDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+          }
+
+          String paymentType = '';
+          if (map['PAYMENT_TYPE'] != null) {
+            paymentType = (map['PAYMENT_TYPE'] as List).join(", ");
+          }
+
+          consumptionList.add(ConsumptionModel(
+            dsrCount: (map["DSR_BOTTLES"]?.toString()) ?? "",
+            paymentType: paymentType,
+            date: addedDate,
+            totalAmount: (map["GRAND_TOTAL"]?.toString()) ?? "",
+            saledCount: (map["FILLED_FIVE_GALLON_BOTTLE"]) ?? 0,
+          ));
+        }
       }
-      print("list length : ${consumption3List.length}");
+
+      print("Total history length : ${consumptionList.length}");
       notifyListeners();
+    } catch (e) {
+      print("Error fetching all history: $e");
     }
   }
+
+  /// Fetch last 3 consumption history
+  Future<void> fetchLast3ConsumptionHistory(String customerId) async {
+    consumption3List.clear();
+
+    try {
+      final querySnapshot = await db
+          .collection("BILLS")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .orderBy("ADDED_BY_DATE", descending: true)
+          .limit(3)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        for (var element in querySnapshot.docs) {
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
+          DateTime addedDate = DateTime.now();
+          if (map['ADDED_BY_DATE'] is Timestamp) {
+            addedDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+          }
+
+          String paymentType = '';
+          if (map['PAYMENT_TYPE'] != null) {
+            paymentType = (map['PAYMENT_TYPE'] as List).join(", ");
+          }
+
+          consumption3List.add(ConsumptionModel(
+            dsrCount: (map["DSR_BOTTLES"]?.toString()) ?? "",
+            paymentType: paymentType,
+            date: addedDate,
+            totalAmount: (map["GRAND_TOTAL"]?.toString()) ?? "",
+            saledCount: (map["FILLED_FIVE_GALLON_BOTTLE"]) ?? 0,
+          ));
+        }
+      }
+
+      print("Last 3 history length : ${consumption3List.length}");
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching last 3 history: $e");
+    }
+  }
+
 
   List<String> fetchedMobileNumbers = [];
   List<String> fetchedWhatsAppNumbers = [];

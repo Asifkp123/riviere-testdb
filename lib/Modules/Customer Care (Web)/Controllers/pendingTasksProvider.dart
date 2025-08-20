@@ -3996,7 +3996,6 @@ finish(context);
         .get();
 
 
-
     final attendingCountFuture = collection
         .where("CALL_TYPE", isEqualTo: 'TICKET')
         .where("CALLED_STATUS", isEqualTo: 'Attending')

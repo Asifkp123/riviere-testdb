@@ -502,29 +502,29 @@ class ServiceAgreementServiceAgreementPDF {
 
     }
 
-    // Add DSR Bottle if applicable
-    if (agreement.dsrBottle > 0) {
-      tableData.add([
-        'DSR Bottle',
-        // '--',
-        'Sale',
-        '0',
-        agreement.dsrBottle.toString(),
-        '0'
-      ]);
-    }
-
-    // Add Required Bottle if applicable
-    if (agreement.requiredBottle > 0) {
-      tableData.add([
-        'Required Bottle',
-        // '--',
-        'Sale',
-        '0',
-        agreement.requiredBottle.toString(),
-        '0'
-      ]);
-    }
+    // // Add DSR Bottle if applicable
+    // if (agreement.dsrBottle > 0) {
+    //   tableData.add([
+    //     'DSR Bottle',
+    //     // '--',
+    //     'Sale',
+    //     '0',
+    //     agreement.dsrBottle.toString(),
+    //     '0'
+    //   ]);
+    // }
+    //
+    // // Add Required Bottle if applicable
+    // if (agreement.requiredBottle > 0) {
+    //   tableData.add([
+    //     'Required Bottle',
+    //     // '--',
+    //     'Sale',
+    //     '0',
+    //     agreement.requiredBottle.toString(),
+    //     '0'
+    //   ]);
+    // }
 
     double totalAmountCalc = tableData.fold(0.0, (sum, row) {
       double val = double.tryParse(row[4]) ?? 0.0;
