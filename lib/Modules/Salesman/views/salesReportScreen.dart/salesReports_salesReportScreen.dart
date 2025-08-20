@@ -423,7 +423,7 @@ class SalesReportForSalesMan extends StatelessWidget {
                                       ),
                                     ),
                                     item.products.values
-                                        .where((e) => e.productCategory == "Pet Bottles")
+                                        .where((e) => e.productCategory == "Pet Bottles"|| e.productCategory == "Others")
                                         .toList()
                                         .isNotEmpty|| item.couponDataList.values.toList()
                                         .isNotEmpty
@@ -448,20 +448,20 @@ class SalesReportForSalesMan extends StatelessWidget {
                                         : const SizedBox.shrink(),
 
                                     item.products.values
-                                        .where((e) => e.productCategory == "Pet Bottles")
+                                        .where((e) => e.productCategory == "Pet Bottles"|| e.productCategory == "Others")
                                         .toList()
                                         .isNotEmpty
                                         ? Padding(
                                       padding: const EdgeInsets.only(top: 3),
                                       child: ListView.builder(
                                           itemCount: item.products.values
-                                              .where((e) => e.productCategory == "Pet Bottles")
+                                              .where((e) => e.productCategory == "Pet Bottles"|| e.productCategory == "Others")
                                               .length,
                                           physics: const NeverScrollableScrollPhysics(),
                                           shrinkWrap: true,
                                           itemBuilder: (BuildContext context5, int index) {
                                             var items = item.products.values
-                                                .where((e) => e.productCategory == "Pet Bottles")
+                                                .where((e) => e.productCategory == "Pet Bottles"|| e.productCategory == "Others")
                                                 .toSet()
                                                 .toList()[index];
                                             return Padding(
