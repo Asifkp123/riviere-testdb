@@ -560,8 +560,13 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       if (data['OTHER_PRODUCTS'] != null) {
         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>;
         for (var product in otherProducts) {
-          final quantity = int.tryParse(product['quantity'].toString()) ?? 0;
-          otherProductsCount += quantity;
+          final category = product['productCategory']?.toString() ?? '';
+          if (category == "Five Gallon Bottle") {
+            final quantity = (product['quantity'] is num)
+                ? (product['quantity'] as num).toInt()
+                : int.tryParse(product['quantity'].toString()) ?? 0;
+            otherProductsCount += quantity;
+          }
         }
       }
 
@@ -996,8 +1001,13 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       if (data['OTHER_PRODUCTS'] != null) {
         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>;
         for (var product in otherProducts) {
-          final quantity = int.tryParse(product['quantity'].toString()) ?? 0;
-          otherProductsCount += quantity;
+          final category = product['productCategory']?.toString() ?? '';
+          if (category == "Five Gallon Bottle") {
+            final quantity = (product['quantity'] is num)
+                ? (product['quantity'] as num).toInt()
+                : int.tryParse(product['quantity'].toString()) ?? 0;
+            otherProductsCount += quantity;
+          }
         }
       }
 
