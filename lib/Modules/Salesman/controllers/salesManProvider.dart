@@ -3140,9 +3140,13 @@ notifyAgreementPdf(bool value){
          break;
 
        case "LOST_AND_CANCEL":
-         deposit = cancelledDepositFiveGallon;
-         facility = cancelledFacilityFiveGallon;
-         totalPrice = cancelledFacilityFiveGallon * customerData.fiveGallonBottle.depositPrice;
+         // deposit = cancelledDepositFiveGallon;
+         // facility = cancelledFacilityFiveGallon;
+         // totalPrice = cancelledFacilityFiveGallon * customerData.fiveGallonBottle.depositPrice;
+
+         deposit = fiveGallonLostDeposit;
+         facility = fiveGallonLostFacility;
+         totalPrice = lostFiveGallonTotalPrice * customerData.fiveGallonBottle.depositPrice;
          break;
 
        default:
