@@ -551,8 +551,9 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                   readOnly: true,
                   onPressed:() {
                     callNext(  DetailedMapScreen (
-                      onLocationPicked: (LatLng location, String address) {
+                      onLocationPicked: (LatLng location, String address,String streetName) {
                         provider.pickLocationLatAndLong(location,address);
+                        provider.enquiryCustomerStreetCt.text = streetName;
                         Navigator.pop(context);
                       },
                     ), context);
