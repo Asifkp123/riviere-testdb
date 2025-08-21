@@ -147,8 +147,8 @@ class NavBar_storeOparator extends StatelessWidget {
               Stack(
                 children: [
                   InkWell(
-                    onTap: () async {
-                      // await value.getNotification();
+                    onTap: ()  {
+                       value.getNotification();
                       callNext(NotificationScreen_StoreOperator(), context);
                       value.markAllNotificationsAsViewed();
                     },

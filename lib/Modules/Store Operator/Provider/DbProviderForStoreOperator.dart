@@ -3526,61 +3526,64 @@ class DbProviderForStoreOperator with ChangeNotifier {
   // }
 
   Future<void> getNotification() async {
-    final prefs = await SharedPreferences.getInstance();
-    String? userId = prefs.getString('operatorId');
-    String? regionId = prefs.getString('operatorRegionId');
-    if (userId == null) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String? userId = prefs.getString('operatorId');
+      String? regionId = prefs.getString('operatorRegionId');
+      if (userId == null) return;
 
-    List<String> currentUserRoutes = [];
-    if (currentStaffDetails?.staffRoute != null) {
-      currentUserRoutes = List<String>.from(currentStaffDetails!.staffRoute!);
-    }
+      List<String> currentUserRoutes = [];
 
-    notificationList.clear();
+      notificationList.clear();
 
-    db.collection("NOTIFICATIONS")
-        .where("NOTIFICATION_JOB_ROLE", whereIn: ["Store Operator", "All"])
-        .where("NOTIFICATION_ROUTES", arrayContainsAny: currentUserRoutes)
-        .snapshots()
-        .listen((snapshot) {
-      List<NotificationModel> newList = [];
-      int unseenCount = 0;
+      db.collection("NOTIFICATIONS")
+          .where("NOTIFICATION_JOB_ROLE", whereIn: ["Store Operator", "All"])
+          .where("NOTIFICATION_REGION_ID", arrayContainsAny: [regionId])
+          .snapshots()
+          .listen((snapshot) {
+        try {
+          List<NotificationModel> newList = [];
+          int unseenCount = 0;
 
-      for (var doc in snapshot.docs) {
-        final data = doc.data();
+          for (var doc in snapshot.docs) {
+            final data = doc.data();
 
-        final regions = List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
-        if (!regions.contains(regionId)) continue;
+            final regions = List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
+            if (!regions.contains(regionId)) continue;
 
-        final viewedBy = List<String>.from(data["VIEWED_BY"] ?? []);
-        final routes = List<String>.from(data["NOTIFICATION_ROUTES"] ?? []);
-        final routeMatch = routes.any((r) => currentUserRoutes.contains(r));
+            final viewedBy = List<String>.from(data["VIEWED_BY"] ?? []);
+              newList.add(
+                NotificationModel(
+                  doc.id,
+                  data["NOTIFICATION_TITLE"] ?? "",
+                  data["NOTIFICATION_DESCRIPTION"] ?? "",
+                  (data["NOTIFICATION_TIME"] as Timestamp?)?.toDate() ?? DateTime.now(),
+                  ['fg'],
+                ),
+              );
 
-        if (routeMatch) {
-          newList.add(
-            NotificationModel(
-              doc.id,
-              data["NOTIFICATION_TITLE"] ?? "",
-              data["NOTIFICATION_DESCRIPTION"] ?? "",
-              (data["NOTIFICATION_TIME"] as Timestamp?)?.toDate() ?? DateTime.now(),
-              routes,
-            ),
-          );
-
-          if (!viewedBy.contains(userId)) {
-            unseenCount++;
+              if (!viewedBy.contains(userId)) {
+                unseenCount++;
+              }
           }
+
+          newList.sort((a, b) => b.time!.compareTo(a.time!));
+
+          notificationList = newList;
+          notificationCount = unseenCount;
+
+          notifyListeners();
+        } catch (e, st) {
+          print("Error processing notifications: $e");
+          print(st);
         }
-      }
-
-      newList.sort((a, b) => b.time!.compareTo(a.time!));
-
-      notificationList = newList;
-      notificationCount = unseenCount;
-
-      notifyListeners();
-    });
+      });
+    } catch (e, st) {
+      print("Error setting up notification listener: $e");
+      print(st);
+    }
   }
+
 
   Future<void> markAllNotificationsAsViewed() async {
     final prefs = await SharedPreferences.getInstance();
