@@ -1027,13 +1027,10 @@ class SalesDetailsScreen extends StatelessWidget {
                                     bool hasQRProducts = salesExecutivePro.checkForQRRequiredCoupons(salesManPro.couponsDataList);
                                     if (hasQRProducts) {
                                       print("couonen to .......... ");
-                                      salesExecutivePro.startQRScanningProcessForCoupon(salesManPro.couponsDataList);
-                                      Future.delayed(Duration(milliseconds: 80), () {
-                                        salesExecutivePro.showQRDialogForCoupon(context,salesManPro.couponsDataList).then((_) {
-                                        });
-                                      });
-
-                                      // Navigator.pop(context);
+                                      salesExecutivePro.startQRScanningProcessForCoupon(
+                                        productsList: salesManPro.couponsDataList,
+                                        context: context,
+                                      );
                                     }
                                     salesManPro.salesDetailsGrandTotalSum(customerData);
                                   },
@@ -1922,6 +1919,20 @@ class SalesDetailsScreen extends StatelessWidget {
              saleDateMilli: DateTime.now().millisecondsSinceEpoch,
            );
          }
+         if(salesExPro.multiQRSerialData.isNotEmpty){
+           await salesExPro.addScannedCouponToDb(
+             customerId: customerData.customerId,
+             customerName: customerData.customerName,
+             customerPhone: customerData.customerPhone,
+             route: route,
+             routeId: staffRouteId!.first,
+             region: customerData.region,
+             regionId: customerData.regionId,
+             saleDate: DateTime.now().toString(),
+             saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+           );
+         }
+
          showConfirmationDialog(context);
          final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
          categoryProvider.selectCategory("Pending");

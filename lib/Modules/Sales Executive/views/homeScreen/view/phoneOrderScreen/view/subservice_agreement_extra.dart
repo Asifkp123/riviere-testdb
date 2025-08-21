@@ -412,7 +412,9 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                                   builder: (context56, value,salesManPro, child) {
                                                     return InkWell(
                                                       onTap: (){
+                                                        // SalesExecutiveProvider salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
                                                         salesManPro.decrementExtraAccessoriesSale(item);
+                                                        // salesExPro.decrementProductQuantity(item);
                                                       },
                                                       child: const CircleAvatar(
                                                         radius: 15,
@@ -438,7 +440,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                                         print("jdnfndsufnus  :${value.isShowingQRDialog}");
                                                         salesManPro.incrementExtraAccessoriesSale(item);
                                                         value.startQRScanningProcess(salesManPro.getSelectedExtraAgreementItems());
-                                                        Future.delayed(Duration(milliseconds: 80), () {
+                                                        Future.delayed(const Duration(milliseconds: 80), () {
                                                           value.showQRDialog(context,salesManPro.getSelectedExtraAgreementItems()).then((_) {
                                                           });
                                                         });
