@@ -1887,6 +1887,7 @@ class DriverProvider with ChangeNotifier {
       final damageSnapshot = await FirebaseFirestore.instance
           .collection('MARK_DAMAGE')
           .where('ROUTE_ID', arrayContains: transferToRouteId)
+          .where('ADDED_BY_TYPE', isEqualTo: "Driver")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
@@ -2246,6 +2247,7 @@ class DriverProvider with ChangeNotifier {
       final damageSnapshot = await FirebaseFirestore.instance
           .collection('MARK_DAMAGE')
           .where('ROUTE_ID', arrayContains: senderDriverId)
+          .where('ADDED_BY_TYPE', isEqualTo: "Driver")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();

@@ -9525,6 +9525,11 @@ notifyListeners();
         }
       }
 
+
+
+
+
+
       ///  STOCK CALCULATION: LOADED - (UNLOADED + SENT)
       final Map<String, int> finalStock = {};
       final Set<String> allIds = {

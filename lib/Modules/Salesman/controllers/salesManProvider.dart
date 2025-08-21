@@ -4967,6 +4967,25 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
              .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
              .aggregate(sum('RETURN_BOTTLES'))
              .get(),
+
+
+         db.collection('MARK_DAMAGE')
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('ADDED_BY_TYPE', isEqualTo: "Driver")
+             .where('ROUTE_NUMBER', arrayContains: routeNumber)
+             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+             .get(),
+
+         db.collection('MARK_DAMAGE')
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('ADDED_BY_TYPE', isEqualTo: "Driver")
+             .where('ROUTE_NUMBER', arrayContains: routeNumber)
+             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
+             .get(),
        ]);
 
        final stockDoc = futures[0] as DocumentSnapshot;
@@ -4975,6 +4994,8 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        final billsSnapshot = futures[3] as QuerySnapshot;
        final filledBottleQuery = futures[4] as AggregateQuerySnapshot;
        final returnQuery = futures[5] as AggregateQuerySnapshot;
+       final damageFilledQuery = futures[6] as AggregateQuerySnapshot;
+       final damageEmptyQuery = futures[7] as AggregateQuerySnapshot;
 
        if (!stockDoc.exists) {
          print("Stock document not found for route: $routeId");
@@ -5055,8 +5076,10 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        final int filledSoldCount = filledBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
        final int returnBottleCount = returnQuery.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
 
-       final int updatedFilledStock = actualFilledGallonStock - filledSoldCount;
-       final int updatedEmptyStock = actualEmptyGallonStock + returnBottleCount;
+       final int filledDamage = damageFilledQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+       final int emptyDamage = damageEmptyQuery.getSum('EMPTY_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+       final int updatedFilledStock = actualFilledGallonStock -(filledSoldCount+filledDamage);
+       final int updatedEmptyStock = actualEmptyGallonStock + (returnBottleCount-emptyDamage);
 
        // Process all products from bills in single loop
        Map<String, String> allBillProducts = {};
