@@ -9724,7 +9724,6 @@ notifyListeners();
       notifyListeners();
     }
   }
-
   Future<void> decrementSenderStockExecutive(String executiveId,) async {
     try {
       print("decrementSenderStock called with  sender Exe: $executiveId,");
@@ -12462,6 +12461,8 @@ List<AllProductDetailsModel>allProductDetailsList=[];
         "ADDED_DATE": now,
         "FILLED_FIVE_GALLON_BOTTLE": filledFiveGallonCount,
         "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
+        "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+        "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
       };
 
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);
