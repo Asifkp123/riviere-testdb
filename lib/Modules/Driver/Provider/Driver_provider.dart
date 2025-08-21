@@ -2257,7 +2257,7 @@ class DriverProvider with ChangeNotifier {
 
         print("Processing damage document: ${damageDoc.id}");
 
-        final damagedFilledQty = ((damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as num).toInt();
+        final damagedFilledQty = (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         totalDamagedFilled += damagedFilledQty;
 
         final damagedEmptyQty = (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
@@ -2604,7 +2604,7 @@ class DriverProvider with ChangeNotifier {
 
         print("Processing damage document: ${damageDoc.id}");
 
-        final damagedFilledQty = ((damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as num).toInt();
+        final damagedFilledQty = (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         totalDamagedFilled += damagedFilledQty;
 
         final damagedEmptyQty = (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
