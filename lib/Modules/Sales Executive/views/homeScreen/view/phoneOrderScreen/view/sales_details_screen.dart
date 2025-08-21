@@ -872,7 +872,7 @@ class SalesDetailsScreen extends StatelessWidget {
                            salesmanPro.clearReturnControllers();
                           salesmanPro.clearLostControllers();
                             salesmanPro.clearCancelAgreement();
-              salesmanPro.clearAgreements();
+                      salesmanPro.clearAgreements();
               salesmanPro.salesDetailsGrandTotalSum(customerData);
                                   callNext(ServiceAgreementSubscreen(customerData: customerData,
                                     fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
