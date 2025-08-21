@@ -74,6 +74,8 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
       try {
 
         var customers = await carePro.fetchCustomerDetailsNewStructure(searchText, context);
+        salesProvider.weeklyAverageConsumption(customers!.first['CUSTOMER_ID'].toString());
+
         print("ddddddddddddddddddd ${carePro.recentSearches.length}");
         print(customers);
         // print("Customers fetched: $customers");

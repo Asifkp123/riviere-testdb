@@ -417,7 +417,7 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                                           child: Row(mainAxisAlignment: MainAxisAlignment.start,
                                                             children: [
                                                               Text(
-                                                                "",
+                                                                "Edit",
                                                                 style: GoogleFonts.poppins(
                                                                   color: Colors.black,
                                                                   fontWeight: FontWeight.w500,
@@ -750,7 +750,11 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                                             var activity = tValue.pendingTaskList[index];
                                                             Color colorRow = index.isEven ? Colors.white : whiteF4F4;
                                                             final List<String> statusOptions = ["Pending", "Attending"];
-                                                            final currentStatus = activity.calledStatus ?? "Pending";
+                                                            print(activity.calledStatus);
+                                                            print("activity.calledStatus");
+                                                            final currentStatus = activity.calledStatus == "-"? "Pending" : activity.calledStatus;
+                                                            print(currentStatus);
+                                                            print("currentStatus");
                                                             final validValue = statusOptions.contains(currentStatus) ? currentStatus : "Pending";
                                                             print("Building row $index with status: $validValue"); // Debug print
 
