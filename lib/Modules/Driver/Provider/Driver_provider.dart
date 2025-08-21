@@ -2592,7 +2592,7 @@ class DriverProvider with ChangeNotifier {
       final Map<String, int> damageStock = {};
       final damageSnapshot = await FirebaseFirestore.instance
           .collection('MARK_DAMAGE')
-          .where('ADDED_BY', arrayContains: executiveId)
+          .where('ADDED_BY', isEqualTo: executiveId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
