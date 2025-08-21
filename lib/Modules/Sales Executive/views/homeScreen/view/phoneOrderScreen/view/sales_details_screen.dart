@@ -1026,7 +1026,6 @@ class SalesDetailsScreen extends StatelessWidget {
                                     salesManPro.selectCoupon(item.couponId);
                                     bool hasQRProducts = salesExecutivePro.checkForQRRequiredCoupons(salesManPro.couponsDataList);
                                     if (hasQRProducts) {
-                                      print("couonen to .......... ");
                                       salesExecutivePro.startQRScanningProcessForCoupon(
                                         productsList: salesManPro.couponsDataList,
                                         context: context,
