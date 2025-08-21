@@ -602,6 +602,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'SEARCHABLE_FIELD': prefixes.toList(),
       };
 
+      if (isEdit==false) {
+        phoneOrderData['CALLED_STATUS'] = "Pending";
+
+  }
+
       if (compressedImage != null) {
         phoneOrderData['TRANSACTION_IMAGE'] = Blob(compressedImage!);
         phoneOrderData['PHONE_ORDER_PAYMENT_STATUS'] = "PAID";
@@ -9925,7 +9930,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'REGION_ID': customerData['REGION_ID'] ?? '-',
         'CALL_TYPE_STATUS': 'PENDING',
         'DOC_ID': key,
+        'CALLED_STATUS': "Pending",
       };
+
+
 
       // Handle image upload to Firebase Storage
       if (compressedImage != null) {
@@ -10314,6 +10322,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'STREET_NAME': customerData['STREET_NAME'] ?? '-',
         'REGION_ID': customerData['REGION_ID'] ?? '-',
         'CALL_TYPE_STATUS': 'PENDING',
+        'CALLED_STATUS': 'Pending',
         'DOC_ID': key,
 
         'SEARCHABLE_FIELD': prefixes.toList(),
@@ -12271,6 +12280,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'REGION_ID': customerData['REGION_ID'] ?? '-',
         'CALL_TYPE_STATUS': 'PENDING',
         'DOC_ID': key,
+        'CALLED_STATUS': "Pending",
+
       };
 
       for (var product in selectedProductsForCC) {

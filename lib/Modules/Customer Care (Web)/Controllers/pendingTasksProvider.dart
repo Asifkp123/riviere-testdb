@@ -3487,6 +3487,8 @@ finish(context);
         // db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
         // db.collection("CUSTOMER_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
       ]);
+      fetchAllPendingServiceRequestCount();
+
       print("Status updated to $newStatus for docId: $docId");
     } catch (error) {
       print("Failed to update Firestore: $error");
@@ -4102,12 +4104,12 @@ finish(context);
 
      final results = await Future.wait([
        collection
-           .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+           .where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
            .where("CALLED_STATUS", isEqualTo: 'Pending')
            .count()
            .get(),
        collection
-           .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+           .where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
            .where("CALLED_STATUS", isEqualTo: 'Attending')
            .count()
            .get(),
@@ -4116,7 +4118,9 @@ finish(context);
 
      serviceRequest_PendingCount = results[0].count??0;
      serviceRequest_AttendingCount = results[1].count??0;
-
+print(serviceRequest_PendingCount);
+print(serviceRequest_AttendingCount);
+print("serviceRequest_AttendingCount");
     notifyListeners();
   }
   Future<void> fetchAllPendingOtherCallCount() async {

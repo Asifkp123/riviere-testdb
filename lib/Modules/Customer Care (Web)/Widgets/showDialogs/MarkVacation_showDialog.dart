@@ -401,6 +401,7 @@ class EditMarkVacation_showDialog extends StatelessWidget {
                       ),
                     ),
                     TextFormField(
+                      readOnly: true,
 
                       controller: value2.vacationRemarkController,
                       keyboardType: TextInputType.text,
