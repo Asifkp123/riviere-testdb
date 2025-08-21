@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/loadMoreForPendingTask.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -186,8 +187,8 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
             fit: FlexFit.tight,
             child: Padding(
               padding: const EdgeInsets.all(standardPadding),
-              child: Consumer2<PendingTasksProvider,CustomerCareWebMainProvider>(
-                builder: (context, val,carePro, _) {
+              child: Consumer3<PendingTasksProvider,CustomerCareWebMainProvider,SalesExecutiveProvider>(
+                builder: (context, val,carePro,salesPro, _) {
                   if (val.isLoadingFetchpendingTask) {
                     return const Center(child: CircularProgressIndicator(color: Colors.blue));
                   }
@@ -271,6 +272,9 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           carePro.messageSavedBool= false;
 
                                           await carePro.  fetchCustomerDetailsForExistingCus(task.customerId);                                      carePro.fetchCustomerDetailsNewStructure(task.customerPhoneNumber[0],context);
+                                          salesPro.weeklyAverageConsumption(task.customerId);
+
+                                          carePro.fetchCustomerDetailsNewStructure(task.customerPhoneNumber[0],context);
                                           callNext(
                                             ExistingCustomer_Details(
                                               customer:task.customerId,

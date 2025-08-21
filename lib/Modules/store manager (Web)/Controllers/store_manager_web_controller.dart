@@ -8085,6 +8085,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
           "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
           "TRANSFER_TYPE": "UNLOADED",
+          "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
           "TRANSFER_ID": (loadedProductsWithQuantity.isNotEmpty ||
               (int.tryParse(loadingFiveGallonBottleController.text) ?? 0) > 0 ||
               (int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0) >

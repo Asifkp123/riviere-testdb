@@ -998,6 +998,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                           customer.customerPhone!,
                                           context,
                                         );
+                                        salesExePro.weeklyAverageConsumption(customers!.first['CUSTOMER_ID'].toString());
 
                                         if (customers != null) {
                                           String? region = customers

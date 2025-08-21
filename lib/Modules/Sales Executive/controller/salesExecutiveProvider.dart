@@ -4179,6 +4179,8 @@ homeListLoaderOn(){
   double customerAverageConsumption = 0.0;
 
   Future<double> weeklyAverageConsumption(String customerId) async {
+    print(customerId);
+    print("customerIdcustomerId11111111111111");
     // Reset
     customerAverageConsumption = 0.0;
 
@@ -4205,6 +4207,8 @@ homeListLoaderOn(){
 
     // 3. Calculate average
     customerAverageConsumption = totalBottles / deliveryCount;
+    print(customerAverageConsumption);
+    print("customerAverageConsumption");
     notifyListeners();
     return customerAverageConsumption;
   }
@@ -9808,6 +9812,11 @@ notifyListeners();
         }
       }
 
+
+
+
+
+
       ///  STOCK CALCULATION: LOADED - (UNLOADED + SENT)
       final Map<String, int> finalStock = {};
       final Set<String> allIds = {
@@ -10007,7 +10016,6 @@ notifyListeners();
       notifyListeners();
     }
   }
-
   Future<void> decrementSenderStockExecutive(String executiveId,) async {
     try {
       print("decrementSenderStock called with  sender Exe: $executiveId,");
@@ -12745,6 +12753,8 @@ List<AllProductDetailsModel>allProductDetailsList=[];
         "ADDED_DATE": now,
         "FILLED_FIVE_GALLON_BOTTLE": filledFiveGallonCount,
         "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
+        "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+        "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
       };
 
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);
