@@ -92,6 +92,7 @@ class StockTransferClass {
   int? unloadedFiveGallonBottle;
   int? unloadedEmptyFiveGallonBottle;
   int? saleProductQuantity;
+  final DateTime? actualAddedDate;
 
   StockTransferClass({
     this.transferToRouteNumber,
@@ -121,6 +122,7 @@ class StockTransferClass {
     this.unloadedFiveGallonBottle,
     this.unloadedEmptyFiveGallonBottle,
      this.saleProductQuantity,
+    this.actualAddedDate,
   });
 }
 

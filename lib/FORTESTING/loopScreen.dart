@@ -739,9 +739,9 @@ class _LoopScreenState extends State<LoopScreen> {
                       // resetAllStockValues();
                       // clearStockById("Route1755322966011");
                       // clearStockById("Route1755087108191");
-                      clearStockById("Route1755087108191");
+                      // clearStockById("Route1750674302724");
                       // deleteProduct("1747830226792");
-                      // deleteBillsByRoute("404");
+                      deleteBillsByRoute("8181");
 
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
@@ -903,7 +903,7 @@ Future<void> deleteBillsByRoute(String routeNumber) async {
         .collection('STOCK_TRANSFER')
         .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
         // .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-        // .where('DELIVERY_DAY', isEqualTo: "Tuesday")
+        // .where('DELIVERY_DAY', isEqualTo: "Wednesday")
         // .where('CUSTOMER_NAME', isEqualTo: "Greez")
         .get();
 

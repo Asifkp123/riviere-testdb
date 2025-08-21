@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -1118,11 +1119,12 @@ class SalesDetailsScreen extends StatelessWidget {
                     ),
                   ),
 
+                  if(customerData.approvedCreditCustomer!="YES")
                   Consumer<SalesManProvider>(
                     builder: (context56, salesmanPro, child) {
                       return
                         // customerData.isCreditCustomer!="YES"?
-                        customerData.approvedCreditCustomer!="YES"?
+
                         Container(
                         margin: const EdgeInsets.only(top: 16),
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
@@ -1178,7 +1180,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                             hintStyle: TextStyle(
                                                 fontSize: font14, fontWeight: wt400, color: Colors.black54),
                                             // hintText: hintText,
-                                            errorText:payment=="Cash"?salesmanPro.errorText1:payment=="Card"?salesmanPro.errorText2:salesmanPro.errorText3,
+                                            errorText:payment=="Cash"?salesmanPro.errorText1:payment=="Card"?
+                                            salesmanPro.errorText2:salesmanPro.errorText3,
                                             labelStyle: GoogleFonts.poppins(
                                               textStyle: TextStyle(
                                                 fontSize: font14,
@@ -1213,7 +1216,7 @@ class SalesDetailsScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                      ):const SizedBox.shrink();
+                      );
                     },
                   ),
                   Consumer<MainProvider>(builder: (context458, value, child) {
@@ -1850,6 +1853,9 @@ class SalesDetailsScreen extends StatelessWidget {
                       ),
                       Consumer<SalesManProvider>(
                         builder: (context32,salesManProvider,child) {
+                          if (kDebugMode) {
+                            print("dviudvnduynvuynhdh ${salesManProvider.checkGrandAmountEqual}");
+                          }
                           return PrimaryButton_Widget(
                               text: 'Submit',
                               width: width / 2.2,
@@ -1885,8 +1891,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                   return;
                                 }
 
-           // if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.isCreditCustomer=="YES"){
-           if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.approvedCreditCustomer=="YES"){
+           if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.isCreditCustomer=="YES"){
+           // if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.approvedCreditCustomer!="YES"){
              if (salesManProvider.checkGrandAmountEqual) {
                salesExPro.showSnackbar(context, "The entered amount does not match the total amount");
                return;
@@ -1895,6 +1901,7 @@ class SalesDetailsScreen extends StatelessWidget {
     //      bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
          agreementPro.isGeneratePdf=false;
              /// yasar
+
          final prefs = await SharedPreferences.getInstance();
          List<String>? staffRouteId = prefs.getStringList('routeId');
          String? route = prefs.getString('route');

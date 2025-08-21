@@ -1241,7 +1241,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
           provider.getExcessShortageDataExe(staffId),
           provider.fetchExecutiveStocks(staffRegion,staffId),
           provider.checkApprovedByStatus(staffId, isExecutive: true),
-          provider.getDriverAndSalesmanByExecutiveName(executiveName),
+          // provider.getDriverAndSalesmanByExecutiveName(executiveName),
         ]);
         Navigator.pop(context);
         Navigator.push(
