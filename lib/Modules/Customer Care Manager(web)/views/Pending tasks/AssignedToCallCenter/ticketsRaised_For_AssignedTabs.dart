@@ -427,48 +427,49 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                             // Optionally add "-" or any fallback value
                                             //                                     final validValue = statusOptions.contains(cell) ? cell : null;
                                                                                 return Container(
-                                                                                padding: const EdgeInsets.symmetric(horizontal: 8),
-                                                                                decoration: BoxDecoration(
-                                                                                borderRadius: BorderRadius.circular(5),
-                                                                                color: cell == "Pending"
-                                                                                ? const Color(0xff008ED0)
-                                            : cell == "Attending"
-                                                                                ? const Color(0xFFFFF4CC)
-                                            : cell == "Completed"
-                                                                                ? const Color(0xFFC7FFC7)
-                                            : Colors.grey.shade200,
-                                                                                ),
-                                                                                child: DropdownButtonHideUnderline(
-                                                                                child: DropdownButton<String>(
-                                                                                value: validValue,
-                                                                                icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
-                                                                                dropdownColor: Colors.white,
-                                                                                style: GoogleFonts.poppins(
-                                                                                fontWeight: wt500,
-                                                                                fontSize: font12,
-                                                                                color: black1111,
-                                                                                ),
-                                                                                items: statusOptions.map((String value) {
-                                                                                return DropdownMenuItem<String>(
-                                                                                value: value,
-                                                                                child: Text(value),
-                                                                                );
-                                                                                }).toList(),
-                                                                                onChanged: (newValue) async {
-                                                                                if (newValue != null && newValue != cell) {
-                                                                                await value1.changeCallingStatus(newValue, task.id);
-                                                                                ScaffoldMessenger.of(context).showSnackBar(
-                                                                                SnackBar(
-                                                                                content: Text("Status updated to $newValue"),
-                                                                                backgroundColor: Colors.green,
-                                                                                behavior: SnackBarBehavior.floating,
-                                                                                duration: const Duration(seconds: 2),
-                                                                                ),
-                                                                                );
-                                                                                }
-                                                                                },
-                                                                                ),
-                                                                                ),
+                                                                                  height: height/25,
+                                                                                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                                                                                  decoration: BoxDecoration(
+                                                                                    borderRadius: BorderRadius.circular(12),
+                                                                                    color: cell == "Pending"
+                                                                                        ? const Color(0xff008ED0)
+                                                                                        : cell == "Attending"
+                                                                                        ? const Color(0xFFFFF4CC)
+                                                                                        : cell == "Completed"
+                                                                                        ? const Color(0xFFC7FFC7)
+                                                                                        : Colors.grey.shade200,
+                                                                                  ),
+                                                                                  child: DropdownButtonHideUnderline(
+                                                                                    child: DropdownButton<String>(
+                                                                                      value: validValue,
+                                                                                      icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
+                                                                                      dropdownColor: Colors.white,
+                                                                                      style: GoogleFonts.poppins(
+                                                                                        fontWeight: wt500,
+                                                                                        fontSize: font12,
+                                                                                        color: black1111,
+                                                                                      ),
+                                                                                      items: statusOptions.map((String value) {
+                                                                                        return DropdownMenuItem<String>(
+                                                                                          value: value,
+                                                                                          child: Text(value),
+                                                                                        );
+                                                                                      }).toList(),
+                                                                                      onChanged: (newValue) async {
+                                                                                        if (newValue != null && newValue != cell) {
+                                                                                          await value1.changeCallingStatus(newValue, task.id);
+                                                                                          ScaffoldMessenger.of(context).showSnackBar(
+                                                                                            SnackBar(
+                                                                                              content: Text("Status updated to $newValue"),
+                                                                                              backgroundColor: Colors.green,
+                                                                                              behavior: SnackBarBehavior.floating,
+                                                                                              duration: const Duration(seconds: 2),
+                                                                                            ),
+                                                                                          );
+                                                                                        }
+                                                                                      },
+                                                                                    ),
+                                                                                  ),
                                                                                 );
                                                             },
                                                           ),
@@ -628,7 +629,7 @@ Widget _buildEditCell(dynamic activity, double width, double height, BuildContex
             child: Center(
               child: Container(
                 width: width / 18,
-                height: height /16,
+                height: height /25,
                 decoration: BoxDecoration(
                   color: Colors.blueAccent,
                   borderRadius: BorderRadius.circular(8),

@@ -169,8 +169,8 @@ class ServiceAgreementModel {
 
   ServiceAgreementModel({
     required this.serialNumber,
-    this.floorNumber,
-    this.roomNumber,
+    required this.floorNumber,
+    required this.roomNumber,
     required this.agreementId,
     required this.agreementType,
     required this.customerId,

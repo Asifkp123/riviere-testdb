@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -256,7 +257,7 @@ class ServiceAgreementServiceAgreementPDF {
                             ),
                           ),
                           pw.TextSpan(
-                            text: "Date of ${DateTime.fromMillisecondsSinceEpoch(agreement.addedByDateMillis).toString()}",
+                            text: "Date of ${DateFormat("dd-MM-yyyy").format(DateTime.fromMillisecondsSinceEpoch(agreement.addedByDateMillis))}",
                             style: pw.TextStyle(
                               font: boldFont,
                               fontSize: 8,
@@ -404,71 +405,144 @@ class ServiceAgreementServiceAgreementPDF {
   static pw.Widget _createItemsTable(ServiceAgreementModel agreement, pw.Font regularFont, pw.Font boldFont) {
     List<List<String>> tableData = [];
 
+    num _toNum(dynamic value) {
+      if (value == null) return 0;
+      if (value is num) return value;
+      return num.tryParse(value.toString()) ?? 0;
+    }
+
     // Add table headers
-    tableData.add(["ITEM", "SERIAL NUMBER", "SALE TYPE", "QTY"]);
+    // tableData.add(["ITEM", "SERIAL NUMBER", "SALE TYPE", "QTY"]);
+    tableData.add(["ITEM", "SALE TYPE", "RATE", "QTY", "AMOUNT"]);
 
     // Add Five Gallon Bottle items
     if (agreement.fiveGallonBottle != null) {
       final fiveGallon = agreement.fiveGallonBottle!;
+      print("kjlkjjjjeqweqwe $fiveGallon");
       if (fiveGallon["QUANTITY"] != null && (fiveGallon["QUANTITY"] as num) > 0) {
         tableData.add([
           'Five Gallon',
-          '--',
+          // '--',
           'Sale',
+          '0',
           fiveGallon["QUANTITY"].toString(),
+          '0'
         ]);
       }
-      if (fiveGallon["DEPOSIT"] != null && (fiveGallon["DEPOSIT"] as num) > 0) {
+      // if (fiveGallon["DEPOSIT"] != null && (fiveGallon["DEPOSIT"] as num) > 0) {
+      //   tableData.add([
+      //     'Five Gallon',
+      //     // '--',
+      //     'Deposit',
+      //     fiveGallon['DEPOSIT_PRICE'].toString(),
+      //     fiveGallon["DEPOSIT"].toString(),
+      //     ((fiveGallon['DEPOSIT_PRICE'] as num) * (fiveGallon['DEPOSIT'] as num)).toStringAsFixed(2),
+      //   ]);
+      // }
+      // if (fiveGallon["FACILITY"] != null && (fiveGallon["FACILITY"] as num) > 0) {
+      //   tableData.add([
+      //     'Five Gallon',
+      //     // '--',
+      //     'Facility',
+      //     fiveGallon['FACILITY_PRICE'].toString(),
+      //     fiveGallon["FACILITY"].toString(),
+      //     ((fiveGallon['FACILITY_PRICE'] as num) * (fiveGallon['FACILITY'] as num)).toStringAsFixed(2),
+      //   ]);
+      // }
+      if (_toNum(fiveGallon["DEPOSIT"]) > 0) {
         tableData.add([
           'Five Gallon',
-          '--',
           'Deposit',
-          fiveGallon["DEPOSIT"].toString(),
+          _toNum(fiveGallon['DEPOSIT_PRICE']).toString(),
+          _toNum(fiveGallon["DEPOSIT"]).toString(),
+          (_toNum(fiveGallon['DEPOSIT_PRICE']) * _toNum(fiveGallon['DEPOSIT']))
+              .toStringAsFixed(2),
         ]);
       }
-      if (fiveGallon["FACILITY"] != null && (fiveGallon["FACILITY"] as num) > 0) {
+      if (_toNum(fiveGallon["FACILITY"]) > 0) {
         tableData.add([
           'Five Gallon',
-          '--',
           'Facility',
-          fiveGallon["FACILITY"].toString(),
+          _toNum(fiveGallon['FACILITY_PRICE']).toString(),
+          _toNum(fiveGallon["FACILITY"]).toString(),
+          (_toNum(fiveGallon['FACILITY_PRICE']) * _toNum(fiveGallon['FACILITY']))
+              .toStringAsFixed(2),
         ]);
       }
+
+
     }
 
     // Add other products
     if (agreement.products != null && agreement.products!.isNotEmpty) {
+      // agreement.products!.forEach((productName, details) {
+      //   if (details != null && details["QUANTITY"] != null && (details["QUANTITY"] as num) > 0) {
+      //     tableData.add([
+      //       productName,
+      //       // '--',
+      //       'Sale',
+      //       details['PRICE'].toString(),
+      //       details["QUANTITY"].toString(),
+      //       ((details['PRICE'] as num) * (details['QUANTITY'] as num)).toStringAsFixed(2),
+      //     ]);
+      //   }
+      // });
       agreement.products!.forEach((productName, details) {
-        if (details != null && details["QUANTITY"] != null && (details["QUANTITY"] as num) > 0) {
+        if (details != null && _toNum(details["QUANTITY"]) > 0) {
           tableData.add([
             productName,
-            '--',
             'Sale',
-            details["QUANTITY"].toString(),
+            _toNum(details['PRICE']).toString(),
+            _toNum(details["QUANTITY"]).toString(),
+            (_toNum(details['PRICE']) * _toNum(details['QUANTITY']))
+                .toStringAsFixed(2),
           ]);
         }
       });
+
     }
 
-    // Add DSR Bottle if applicable
-    if (agreement.dsrBottle > 0) {
-      tableData.add([
-        'DSR Bottle',
-        '--',
-        'Sale',
-        agreement.dsrBottle.toString(),
-      ]);
-    }
+    // // Add DSR Bottle if applicable
+    // if (agreement.dsrBottle > 0) {
+    //   tableData.add([
+    //     'DSR Bottle',
+    //     // '--',
+    //     'Sale',
+    //     '0',
+    //     agreement.dsrBottle.toString(),
+    //     '0'
+    //   ]);
+    // }
+    //
+    // // Add Required Bottle if applicable
+    // if (agreement.requiredBottle > 0) {
+    //   tableData.add([
+    //     'Required Bottle',
+    //     // '--',
+    //     'Sale',
+    //     '0',
+    //     agreement.requiredBottle.toString(),
+    //     '0'
+    //   ]);
+    // }
 
-    // Add Required Bottle if applicable
-    if (agreement.requiredBottle > 0) {
-      tableData.add([
-        'Required Bottle',
-        '--',
-        'Sale',
-        agreement.requiredBottle.toString(),
-      ]);
-    }
+    double totalAmountCalc = tableData.fold(0.0, (sum, row) {
+      double val = double.tryParse(row[4]) ?? 0.0;
+      return sum + val;
+    });
+
+    // Total Row
+    tableData.add([
+      '', // empty for first 3 columns
+      '',
+      '',
+      (agreement.agreementType == "Extra" || agreement.agreementType == "Lost" || agreement.agreementType == "NEW")
+          ? 'Total Amount:'
+          : 'Return Amount:',
+      '${totalAmountCalc.toStringAsFixed(2)} AED',
+    ]);
+
+
 
     // Create the table
     return pw.Table.fromTextArray(
@@ -494,7 +568,10 @@ class ServiceAgreementServiceAgreementPDF {
       ),
       data: tableData,
     );
+
   }
+
+
 
   static Future<pw.ImageProvider?> _loadLogoImage() async {
     try {
