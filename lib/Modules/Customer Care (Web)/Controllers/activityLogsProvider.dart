@@ -1590,7 +1590,7 @@ notifyListeners();
       print("agentDesignation");
       map["PHONE_ORDER_RESCHEDULED_DATE"] = newDate;
       map["CUSTOMER_MESSAGE"] = message;
-      map["PHONE_ORDER_STATUS"] = "RESCHEDULED";
+      map["PHONE_ORDER_STATUS"] = "Rescheduled";
         map["RESCHEDULED_BY"] = agentID;
         map["RESCHEDULED_BY_NAME"] = agentName;
         map["RESCHEDULED_BY_DESIGNATION"] = agentDesignation;

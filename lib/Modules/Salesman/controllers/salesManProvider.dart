@@ -30,7 +30,8 @@ import '../views/homeScreen/widgets/sale Cancel Page.dart';
 import '../widgets/completedSalesDetails.dart';
 enum AgreementType { extra, returnAgreement, lost }
 class SalesManProvider extends ChangeNotifier{
-   SalesExecutiveProvider salesExecutiveProvider;
+
+   late SalesExecutiveProvider salesExecutiveProvider;
   SalesManProvider(this.salesExecutiveProvider);
 
   void update(SalesExecutiveProvider newProvider) {

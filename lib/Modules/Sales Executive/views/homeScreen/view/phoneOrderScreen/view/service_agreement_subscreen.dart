@@ -137,6 +137,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                     if (!hasValidationErrors) {
                       // bool isStockSufficient = await salesExPro.checkExtraAgreementStockAndShowAlert(context);
                                       if (authPro.fixedOtpList.contains("9048521267")){
+
                                         callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory, phoneNumber:"9048521267", customerDetailsModel: customerData, fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
                                       }else{
                                         salesmanPro.sendOTPForAgreement(context,customerData.customerPhone,'New',customerData,fromWhere,phoneOrderId);

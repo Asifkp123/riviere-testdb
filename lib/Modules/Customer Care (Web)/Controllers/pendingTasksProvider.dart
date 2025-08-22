@@ -632,14 +632,15 @@ print("hrer reachedddddd calltype= $type");
         'CANCELLED_ORDER',
         'NEW CUSTOMER',
         'NEW_CONNECTION',
-        'PRODUCT RETURN'
+        'PRODUCT RETURN',
       ];
 
+      // Normal call type queries
       final futures = callTypes.map((type) {
         return FirebaseFirestore.instance
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .where("CALL_TYPE", isEqualTo: type)
-            .get(); // Use .get() instead of .count() to fetch documents
+            .get();
       }).toList();
 
       final results = await Future.wait(futures);
@@ -650,26 +651,57 @@ print("hrer reachedddddd calltype= $type");
         final filteredDocs = snapshot.docs.where((doc) {
           final data = doc.data();
           final calledStatus = data['CALLED_STATUS'];
-          if (calledStatus == 'Completed') return false; // Skip if exactly "Completed"
+          if (calledStatus == 'Completed') return false;
 
-          // For CALL_BACK, apply additional SPECIFIED_ASSIGNED_ID filter
+          // Special handling for CALL_BACK
           if (type == 'CALL_BACK') {
             if (!data.containsKey("SPECIFIED_ASSIGNED_ID")) return true;
             final ids = data["SPECIFIED_ASSIGNED_ID"];
             return ids is List && ids.contains(userID);
           }
-          return true; // Include non-CALL_BACK documents if CALLED_STATUS is not "Completed"
+          return true;
         }).toList();
 
         callTypeCounts[type] = filteredDocs.length;
-
-
         resultIndex++;
       }
 
+      /// 👉 Additional query for "Cancelled & Rescheduled Phone Orders"
+      final cancelledSnapshot = await FirebaseFirestore.instance
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "PHONEORDER")
+        .where("PHONE_ORDER_STATUS", isEqualTo:  "CANCELLED").
+      where("CANCELLED_BY_DESIGNATION",isNotEqualTo: "Customer Care")
+        // .where("RESCHEDULED_BY_DESIGNATION",isNotEqualTo: "Customer Care")
+        .get();
+      final recheduleSnapshot = await FirebaseFirestore.instance
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "PHONEORDER")
+        .where("PHONE_ORDER_STATUS", isEqualTo:  "Rescheduled")
+        .where("RESCHEDULED_BY_DESIGNATION",isNotEqualTo: "Customer Care")
+        .get();
+
+      // final cancelledRescheduledDocs = cancelledRescheduledSnapshot.docs.where((doc) {
+      //   final data = doc.data();
+      //   final calledStatus = data['CALLED_STATUS'];
+      //   if (calledStatus == 'Completed') return false;
+      //
+      //   // Respect SPECIFIED_ASSIGNED_ID if present
+      //   if (data.containsKey("SPECIFIED_ASSIGNED_ID")) {
+      //     final ids = data["SPECIFIED_ASSIGNED_ID"];
+      //     return ids is List && ids.contains(userID);
+      //   }
+      //   return true;
+      // }).toList();
+
+      callTypeCounts['Cancelled & Rescheduled Phone Orders'] = cancelledSnapshot.docs.length+recheduleSnapshot.docs.length;
+print("Cancelled & Rescheduled Phone Orders Count: ${callTypeCounts['Cancelled & Rescheduled Phone Orders']}");
       // Calculate totals
       totalAssignToCallCenterCount = callTypeCounts.entries
-          .where((e) => e.key != 'CALL_BACK' && e.key != 'CANCELLED_ORDER')
+          .where((e) =>
+      e.key != 'CALL_BACK' &&
+          e.key != 'CANCELLED_ORDER' &&
+          e.key != 'Cancelled & Rescheduled Phone Orders')
           .map((e) => e.value)
           .fold(0, (a, b) => a + b);
 
@@ -680,6 +712,7 @@ print("hrer reachedddddd calltype= $type");
       debugPrint("Error in getPendingTasksHeaderCount: $e");
     }
   }
+
   int getCountForCallType(String type) => callTypeCounts[type] ?? 0;
 
 
@@ -955,8 +988,16 @@ print("hrer reachedddddd calltype= $type");
         print("jajsmdmasdkaksd");
         baseQuery = baseQuery.where(
           "SEARCHABLE_FIELD",
-          arrayContainsAny: [pendingSearchController.text],
+          arrayContainsAny: [pendingSearchController.text.toLowerCase()],
         );
+        isPendingTskFilterActive = true;
+      }
+
+
+      if (pro.selectedProductName.value != null &&
+          pro. selectedProductName.value?.productName != "Product") {
+        baseQuery = baseQuery.where("PRODUCTS_IDS",
+            arrayContains:  pro.selectedProductName.value?.productId!);
         isPendingTskFilterActive = true;
       }
 
@@ -2093,6 +2134,8 @@ print("pro.selectedComplaintType");
         if (newStatus == "ATTENDING") {
           if (userName != null && userId != null) {
             activity.attentingBy = userName;
+            activity.calledStatus = "Attending";
+
 
             await docRef.update({
               'CANCELLED_ORDER_STATUS': newStatus,
@@ -2101,11 +2144,14 @@ print("pro.selectedComplaintType");
               // Optional: clear caller info
               'CALLED_BY_NAME': FieldValue.delete(),
               'CALLED_BY_ID': FieldValue.delete(),
+            "CALLED_STATUS": "Attending",
+
             });
           }
         } else if (newStatus == "CALLED") {
           if (userName != null && userId != null) {
             activity.attentingBy = userName;
+            activity.calledStatus = "Called";
 
             await docRef.update({
               // 'CANCELLED_ORDER_STATUS': newStatus,
@@ -2114,12 +2160,15 @@ print("pro.selectedComplaintType");
               // Optional: clear attended info
               'ATTENDED_BY': FieldValue.delete(),
               'ATTENDED_BY_ID': FieldValue.delete(),
+              "CALLED_STATUS": "Called",
+
             });
           }
         } else if (newStatus == "PENDING") {
           // Reset both attended and called info
           activity.attentingBy = "";
           activity.calledBy = "";
+          activity.calledStatus = "Pending";
 
           await docRef.update({
             'CANCELLED_ORDER_STATUS': newStatus,
@@ -2127,6 +2176,8 @@ print("pro.selectedComplaintType");
             'ATTENDED_BY_ID': FieldValue.delete(),
             'CALLED_BY_NAME': FieldValue.delete(),
             'CALLED_BY_ID': FieldValue.delete(),
+            "CALLED_STATUS": "Pending",
+
           });
         }
 

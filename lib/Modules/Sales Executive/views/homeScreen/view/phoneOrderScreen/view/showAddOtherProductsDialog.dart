@@ -290,13 +290,13 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                             var item =salesExPro.extraAgreementAccessoriesList[index];
                             return InkWell(
                               onTap: () {
+
                                 if(item.isSelected){
                                   salesExPro.unselectAccessories(item.productName,salesExPro.extraAgreementAccessoriesList);
                                 }else{
                                   salesExPro.selectAccessories(item.productName,salesExPro.extraAgreementAccessoriesList);
                                   bool hasQRProducts = salesExPro.checkForQRRequiredProducts(salesExPro.extraAgreementAccessoriesList);
                                   if (hasQRProducts) {
-                                    print("inserrted to .......... ");
                                     salesExPro.startQRScanningProcess(salesExPro.extraAgreementAccessoriesList);
                                     Future.delayed(Duration(milliseconds: 80), () {
                                       salesExPro.showQRDialog(context,salesExPro.extraAgreementAccessoriesList).then((_) {
