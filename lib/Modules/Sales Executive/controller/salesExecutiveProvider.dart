@@ -3023,7 +3023,7 @@ if(fromWhere == "NEW"){
       // Get aggregated sales data (already fetched in parallel)
       final int fiveGallonBottleCount = fiveGallonResult.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       // final int updatedStock = actualFilledGallonStock - fiveGallonBottleCount;
-      final int updatedStock = actualFilledGallonStock + (fiveGallonBottleCount-damageFilledSum);
+      final int updatedStock = actualFilledGallonStock - (fiveGallonBottleCount+damageFilledSum);
 
 
       print("updatedStock Filled Gallon Stock: $updatedStock");
