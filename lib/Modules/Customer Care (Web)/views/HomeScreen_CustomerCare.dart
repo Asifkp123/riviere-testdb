@@ -864,12 +864,12 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                               padding: EdgeInsets.all(8.0),
                                               child: CircleAvatar(
                                                 backgroundColor: blue3F9D,
+                                                radius: 15,
                                                 child: Icon(
                                                   Icons.person_2_outlined,
                                                   color: whiteFFFF,
                                                   size: 20,
                                                 ),
-                                                radius: 15,
                                               ),
                                             ),
                                             sizedBoxWT5,

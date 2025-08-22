@@ -827,14 +827,16 @@ class _NewServiceAgreementScreenState extends State<NewServiceAgreementScreen> {
 
                   final viewType = 'pdf-view-${agreement.agreementId}';
                   // ignore: undefined_prefixed_name
-                  ui.platformViewRegistry.registerViewFactory(
-                    viewType,
-                        (int viewId) => web.HTMLIFrameElement()
-                      ..src = url
-                      ..style.border = 'none'
-                      ..style.width = '100%'
-                      ..style.height = '100%',
-                  );
+                  ///friday asif commented
+
+                  // ui.platformViewRegistry.registerViewFactory(
+                  //   viewType,
+                  //       (int viewId) => web.HTMLIFrameElement()
+                  //     ..src = url
+                  //     ..style.border = 'none'
+                  //     ..style.width = '100%'
+                  //     ..style.height = '100%',
+                  // );
 
                   showDialog(
                     context: context,
