@@ -17,6 +17,7 @@ import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Controllers/pendingTasksProvider.dart';
 import '../../Controllers/testPaginationProvider.dart';
 import '../../Widgets/showDialogs/raise_a_ticket.dart';
+import '../../modalClass/activityModel.dart';
 import '../../modalClass/modals.dart';
 import '../../utils/rescgeduleAlert.dart';
 import 'loadMoreForPendingTask.dart'; // Changed to PaginationProviderTest
@@ -409,10 +410,11 @@ class _PendingTaskCancelledOrdersForCCState extends State<PendingTaskNewPhoneOrd
                                     // 23: FixedColumnWidth(width / 9), // Delivery Status
                                   },
                                   children: List.generate(tValue.pendingTaskList.length, (index) {
-                                    var activity = tValue.pendingTaskList[index];
+                                    ActivityModel activity = tValue.pendingTaskList[index];
                                     print(activity.rescheduledDate);
                                     Color colorRow = index.isEven ? Colors.white : whiteF4F4;
-
+print( activity.calledStatus );
+print(" activity.calledStatus ");
                                     // Collect all products with non-zero quantities
                                     List<Map<String, dynamic>> productsList = [];
 
@@ -578,7 +580,9 @@ class _PendingTaskCancelledOrdersForCCState extends State<PendingTaskNewPhoneOrd
 
 
                                         TableCell(
-                                          child: Container(
+                                          child:
+                                    activity.calledStatus == "Called" ?
+                                          Container(
                                             alignment: Alignment.centerLeft,
                                             height: height / 15, // Consistent height with other cells
                                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -631,7 +635,7 @@ class _PendingTaskCancelledOrdersForCCState extends State<PendingTaskNewPhoneOrd
                                                 ),
                                               ),
                                             ),
-                                          ),
+                                          ):SizedBox(),
                                         ),
 
 
@@ -662,12 +666,190 @@ class _PendingTaskCancelledOrdersForCCState extends State<PendingTaskNewPhoneOrd
 
 
   // Helper method for status cell
-  Widget _buildStatusCell(dynamic activity, double width, double height, BuildContext context, Color colorRow) {
-    // Ensure value is one of the allowed statuses, default to "IPENDING" if invalid
-    String currentStatus = activity.cancelledOrderStatus.toUpperCase();
-    if (!["PENDING", "ATTENDING", "CALLED"].contains(currentStatus)) {
-      currentStatus = "PENDING"; // Default value
-    }
+  // Widget _buildStatusCell(ActivityModel activity, double width, double height, BuildContext context, Color colorRow) {
+  //   // Ensure value is one of the allowed statuses, default to "IPENDING" if invalid
+  //   final currentStatus = activity.calledStatus == "-"? "Pending" : activity.calledStatus;
+  //   final validValue = currentStatus.contains(currentStatus) ? currentStatus : "Pending";
+  //
+  //   // if (!["PENDING", "ATTENDING", "CALLED"].contains(currentStatus)) {
+  //   //   currentStatus = "PENDING"; // Default value
+  //   // }
+  //
+  //   return Center(
+  //       child: Column(
+  //         children: [
+  //           SizedBox(height: 10),
+  //           Container(
+  //             height: height / 30,
+  //             width: 100,
+  //             decoration: BoxDecoration(color: colorRow),
+  //             child: DropdownButtonHideUnderline(
+  //               child: DropdownButton<String>(
+  //                 value: currentStatus,
+  //                 icon: const Icon(Icons.arrow_drop_down, size: 16),
+  //                 iconEnabledColor: Colors.black,
+  //                 style: GoogleFonts.poppins(
+  //                   fontSize: width / 145,
+  //                   fontWeight: FontWeight.w500,
+  //                   color: Colors.black,
+  //                 ),
+  //                 dropdownColor: Colors.white,
+  //                 isExpanded: true,
+  //                 items: <String>["PENDING", "ATTENDING", "CALLED"].map<DropdownMenuItem<String>>((String value) {
+  //                   return DropdownMenuItem<String>(
+  //                     value: value,
+  //                     child: Container(
+  //                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+  //                       decoration: BoxDecoration(
+  //                         color: value == "PENDING"
+  //                             ? Colors.red.shade100
+  //                             : value == "ATTENDING"
+  //                             ? Colors.yellow.shade100 // Adjusted color for ATTENDING
+  //                             : value == "CALLED"
+  //                             ? Colors.green.shade100
+  //                             : Colors.grey.shade100,
+  //                         borderRadius: BorderRadius.circular(18),
+  //                       ),
+  //                       child: Text(
+  //                         value,
+  //                         textAlign: TextAlign.center,
+  //                       ),
+  //                     ),
+  //                   );
+  //                 }).toList(),
+  //                 onChanged: (String? newValue) {
+  //                   if (newValue != null && newValue != currentStatus) {
+  //                     showDialog(
+  //                       context: context,
+  //                       builder: (context) => AlertDialog(
+  //                         backgroundColor: whiteF4F4,
+  //                         content: Container(
+  //                           height: height / 6,
+  //                           width: width / 5,
+  //                           child: Column(
+  //                             crossAxisAlignment: CrossAxisAlignment.center,
+  //                             children: [
+  //                               Text(
+  //                                 "Confirm Status Change",
+  //                                 style: GoogleFonts.poppins(
+  //                                   color: black1111,
+  //                                   fontWeight: FontWeight.w600,
+  //                                   fontSize: 17,
+  //                                 ),
+  //                               ),
+  //                               sizedBoxHT15,
+  //                               Text(
+  //                                 "Change status to \"$newValue\"?",
+  //                                 style: GoogleFonts.poppins(
+  //                                   fontSize: 14,
+  //                                   fontWeight: FontWeight.w400,
+  //                                   color: black1111,
+  //                                 ),
+  //                                 textAlign: TextAlign.center,
+  //                               ),
+  //                               sizedBoxHT20,
+  //                               Row(
+  //                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //                                 children: [
+  //                                   InkWell(
+  //                                     onTap: () => Navigator.pop(context),
+  //                                     child: Container(
+  //                                       padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 8),
+  //                                       decoration: BoxDecoration(
+  //                                         borderRadius: BorderRadius.circular(63),
+  //                                         color: clFFFFFF,
+  //                                       ),
+  //                                       child: Center(
+  //                                         child: Text(
+  //                                           "Cancel",
+  //                                           style: GoogleFonts.poppins(
+  //                                             fontWeight: FontWeight.w500,
+  //                                             fontSize: 16,
+  //                                             color: blue2C3F,
+  //                                           ),
+  //                                         ),
+  //                                       ),
+  //                                     ),
+  //                                   ),
+  //                                   sizedBoxWT10,
+  //                                   InkWell(
+  //                                     onTap: () {
+  //                                       // setState(() {
+  //
+  //
+  //                                       Provider.of<PendingTasksProvider>(context, listen: false).updateCancelledandScheduledStatus(activity.id, newValue);
+  //                                       // });
+  //                                       ScaffoldMessenger.of(context).showSnackBar(
+  //                                         const SnackBar(
+  //                                           content: Text('Status changed successfully'),
+  //                                           duration: Duration(seconds: 2),
+  //                                           backgroundColor: Colors.green,
+  //                                           behavior: SnackBarBehavior.floating,
+  //                                         ),
+  //                                       );
+  //                                       Navigator.pop(context);
+  //                                     },
+  //                                     child: Container(
+  //                                       padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 8),
+  //                                       decoration: BoxDecoration(
+  //                                         borderRadius: BorderRadius.circular(63),
+  //                                         color: blue2C3F,
+  //                                       ),
+  //                                       child: Text(
+  //                                         "Confirm",
+  //                                         style: GoogleFonts.poppins(
+  //                                           fontWeight: FontWeight.w500,
+  //                                           fontSize: 16,
+  //                                           color: clFFFFFF,
+  //                                         ),
+  //                                       ),
+  //                                     ),
+  //                                   ),
+  //                                 ],
+  //                               ),
+  //                             ],
+  //                           ),
+  //                         ),
+  //                       ),
+  //                     );
+  //                   }
+  //                 },
+  //                 selectedItemBuilder: (BuildContext context) {
+  //                   return <String>["PENDING", "ATTENDING", "CALLED"].map<Widget>((String value) {
+  //                     return Container(
+  //                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+  //                       decoration: BoxDecoration(
+  //                         color: value == "PENDING"
+  //                             ? Colors.red.shade100
+  //                             : value == "ATTENDING"
+  //                             ? Colors.yellow.shade100 // Adjusted color for ATTENDING
+  //                             : value == "CALLED"
+  //                             ? Colors.green.shade100
+  //                             : Colors.grey.shade100,
+  //                         borderRadius: BorderRadius.circular(18),
+  //                       ),
+  //                       child: Text(
+  //                         value,
+  //                         textAlign: TextAlign.center,
+  //                         style: GoogleFonts.poppins(
+  //                           fontSize: width / 145,
+  //                           fontWeight: FontWeight.w500,
+  //                           color: Colors.black,
+  //                         ),
+  //                       ),
+  //                     );
+  //                   }).toList();
+  //                 },
+  //               ),
+  //             ),
+  //           ),
+  //         ],
+  //       ));
+  // }
+  Widget _buildStatusCell(ActivityModel activity, double width, double height, BuildContext context, Color colorRow) {
+    // Ensure value is one of the allowed statuses, default to "PENDING" if invalid
+    final currentStatus = (activity.calledStatus == "-" ? "Pending" : activity.calledStatus).toUpperCase();
+    final validValue = ["PENDING", "ATTENDING", "CALLED"].contains(currentStatus) ? currentStatus : "PENDING";
 
     return Center(
         child: Column(
@@ -679,7 +861,7 @@ class _PendingTaskCancelledOrdersForCCState extends State<PendingTaskNewPhoneOrd
               decoration: BoxDecoration(color: colorRow),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
-                  value: currentStatus,
+                  value: validValue,
                   icon: const Icon(Icons.arrow_drop_down, size: 16),
                   iconEnabledColor: Colors.black,
                   style: GoogleFonts.poppins(
@@ -712,7 +894,7 @@ class _PendingTaskCancelledOrdersForCCState extends State<PendingTaskNewPhoneOrd
                     );
                   }).toList(),
                   onChanged: (String? newValue) {
-                    if (newValue != null && newValue != currentStatus) {
+                    if (newValue != null && newValue != validValue) {
                       showDialog(
                         context: context,
                         builder: (context) => AlertDialog(
@@ -840,7 +1022,6 @@ class _PendingTaskCancelledOrdersForCCState extends State<PendingTaskNewPhoneOrd
           ],
         ));
   }
-
 
   Widget tableCellText(String text, double width, double height,
       {double? customHeight}) {
