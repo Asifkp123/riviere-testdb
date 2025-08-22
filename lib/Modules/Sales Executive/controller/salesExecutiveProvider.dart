@@ -2880,7 +2880,7 @@ if(fromWhere == "NEW"){
           .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
           .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
       if (!isSalesman) {
-        damageFilledQuery = damageFilledQuery.where('ADDED_BY_ID', isEqualTo: loginUserId);
+        damageFilledQuery = damageFilledQuery.where('ADDED_BY', isEqualTo: loginUserId);
       } else {
         damageFilledQuery = damageFilledQuery.where('ROUTE_NUMBER', arrayContains: route);
       }
@@ -2893,13 +2893,11 @@ if(fromWhere == "NEW"){
 
       if (!isSalesman) {
 
-        damageEmptyQuery = damageEmptyQuery.where('ADDED_BY_ID', isEqualTo: loginUserId);
+        damageEmptyQuery = damageEmptyQuery.where('ADDED_BY', isEqualTo: loginUserId);
       } else {
 
         damageEmptyQuery = damageEmptyQuery.where('ROUTE_NUMBER', arrayContains: route);
       }
-
-
 
 
 
@@ -2934,20 +2932,15 @@ if(fromWhere == "NEW"){
 
         // Query 5: Aggregate five gallon bottle sales
         baseBillQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get(),
-
-       ///  damage queries....
-        damageFilledQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get(),
-        damageEmptyQuery.aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE')).get(),
-
       ]);
+      final damageFilledAgg = await damageFilledQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get();
+      final damageEmptyAgg = await damageEmptyQuery.aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE')).get();
 
       final stockDoc = futures[0] as DocumentSnapshot;
       final transferQuery = futures[1] as QuerySnapshot;
       final unloadedTransferQuery = futures[2] as QuerySnapshot;
       final billDocs = futures[3] as QuerySnapshot;
       final fiveGallonResult = futures[4] as AggregateQuerySnapshot;
-      final damageFilledAgg = futures[5] as AggregateQuerySnapshot;
-      final damageEmptyAgg  = futures[6] as AggregateQuerySnapshot;
       if (!stockDoc.exists) {
         print("Stock document not found for docId: $docId");
         return;
