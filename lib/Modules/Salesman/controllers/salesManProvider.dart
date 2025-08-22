@@ -1935,145 +1935,199 @@ reschedulePhoneOrderDelivery(String phoneOrderId,) async {
 
 List<SalesManPhoneOrderModel>saleManPhoneOrdersList=[];
 List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
-fetchPhoneOrdersForSalesMan(String regionId,String jobRole,String routeNumber,String orderStatus) async {
-  saleManPhoneOrdersList.clear();
-  filterSaleManPhoneOrdersList.clear();
-  DateTime now =DateTime.now();
-  DateTime firstDate = DateTime(now.year, now.month,now.day);
-  DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-  final prefs = await SharedPreferences.getInstance();
-  String? userId =   prefs.getString('userId');
 
-  final QuerySnapshot<Map<String, dynamic>> querySnapshot;
-  switch(orderStatus){
-    case "PENDING":
-      if(jobRole=="Sales Executive"){
-        querySnapshot= await db.collection("PHONE_ORDERS")
-            .where("REGION_ID",isEqualTo:regionId)
-            .where("ASSIGNED_STAFF_ID",arrayContains:userId)
-            .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate).orderBy("ADDED_DATE",descending: true).get();
-
-      }else{
-        querySnapshot= await db.collection("PHONE_ORDERS")
-            .where("REGION_ID",isEqualTo:regionId)
-            .where("ROUTE_NUMBER",isEqualTo:routeNumber)
-            .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate).orderBy("ADDED_DATE",descending: true).get();
-      }
-
-      break;
-    case "COMPLETED":
-      if(jobRole=="Sales Executive"){
-        querySnapshot= await db.collection("PHONE_ORDERS")
-            .where("REGION_ID",isEqualTo:regionId)
-            .where("ASSIGNED_STAFF_ID",arrayContains:userId)
-            .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
-            .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate).orderBy("COMPLETED_BY_DATE",descending: true).get();
-      }else{
-        querySnapshot= await db.collection("PHONE_ORDERS")
-            .where("REGION_ID",isEqualTo:regionId)
-            .where("ROUTE_NUMBER",isEqualTo:routeNumber)
-            .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
-            .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate).orderBy("COMPLETED_BY_DATE",descending: true).get();
-
-      }
-
-      break;
-    default:
-      if(jobRole=="Sales Executive"){
-        querySnapshot= await db.collection("PHONE_ORDERS")
-            .where("ASSIGNED_STAFF_ID",arrayContains:userId)
-            .where("REGION_ID",isEqualTo:regionId)
-            .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
-            .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate).orderBy("CANCELLED_DATE",descending: true).get();
-      }else{
-        querySnapshot= await db.collection("PHONE_ORDERS")
-            .where("ROUTE_NUMBER",isEqualTo:routeNumber)
-            .where("REGION_ID",isEqualTo:regionId)
-            .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
-            .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate).orderBy("CANCELLED_DATE",descending: true).get();
-      }
-
-      break;
-  }
-  print("Query Results:");
-  print("Documents found: ${querySnapshot.docs.length}");
-  if(querySnapshot.docs.isNotEmpty){
+  fetchPhoneOrdersForSalesMan(
+      String regionId,
+      String jobRole,
+      String routeNumber,
+      String orderStatus,
+      ) async {
     saleManPhoneOrdersList.clear();
     filterSaleManPhoneOrdersList.clear();
-    for(var element in querySnapshot.docs){
-      Map<dynamic,dynamic>map=element.data();
-      DateTime orderDate = DateTime.now();
-      if (map['ORDER_BY_DATE'] != null) {
-        Timestamp timestamp = map['ORDER_BY_DATE'];
-        orderDate = timestamp.toDate();
-      }
-      DateTime dateTime = DateTime.now();
-      String dateTimeString = "";
-      switch (orderStatus) {
-        case "PENDING":
-          dateTimeString = "ADDED_DATE";
-          break;
-        case "COMPLETED":
-          dateTimeString = "COMPLETED_BY_DATE";
-          break;
-        default:
-          dateTimeString = "CANCELLED_DATE";
-          break;
-      }
-      if (map.containsKey(dateTimeString) && map[dateTimeString] is Timestamp) {
-        dateTime = (map[dateTimeString] as Timestamp).toDate();
+
+    DateTime now = DateTime.now();
+    DateTime firstDate = DateTime(now.year, now.month, now.day);
+    DateTime endDate =
+    firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+    final prefs = await SharedPreferences.getInstance();
+    String? userId = prefs.getString('userId');
+
+    // Keep everything as a List<QueryDocumentSnapshot>
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> queryDocs = [];
+
+    switch (orderStatus) {
+      case "PENDING":
+        if (jobRole == "Sales Executive") {
+          // If you actually need BOTH Pending + Rescheduled
+          final pendingQuery = await db
+              .collection("PHONE_ORDERS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+              .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("ADDED_DATE", descending: true)
+              .get();
+
+          final rescheduledQuery = await db
+              .collection("PHONE_ORDERS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+              .where("PHONE_ORDER_STATUS", isEqualTo: "Rescheduled")
+              .where('PHONE_ORDER_DELIVERY_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('PHONE_ORDER_DELIVERY_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("PHONE_ORDER_DELIVERY_DATE", descending: true)
+              .get();
+
+          queryDocs = [
+            ...pendingQuery.docs,
+            ...rescheduledQuery.docs,
+          ];
+        } else {
+          final snapshot = await db
+              .collection("PHONE_ORDERS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+              .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("ADDED_DATE", descending: true)
+              .get();
+
+          queryDocs = snapshot.docs;
+        }
+        break;
+
+      case "COMPLETED":
+        if (jobRole == "Sales Executive") {
+          final snapshot = await db
+              .collection("PHONE_ORDERS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+              .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+              .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("COMPLETED_BY_DATE", descending: true)
+              .get();
+          queryDocs = snapshot.docs;
+        } else {
+          final snapshot = await db
+              .collection("PHONE_ORDERS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+              .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+              .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("COMPLETED_BY_DATE", descending: true)
+              .get();
+          queryDocs = snapshot.docs;
+        }
+        break;
+
+      default:
+        if (jobRole == "Sales Executive") {
+          final snapshot = await db
+              .collection("PHONE_ORDERS")
+              .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+              .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("CANCELLED_DATE", descending: true)
+              .get();
+          queryDocs = snapshot.docs;
+        } else {
+          final snapshot = await db
+              .collection("PHONE_ORDERS")
+              .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+              .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("CANCELLED_DATE", descending: true)
+              .get();
+          queryDocs = snapshot.docs;
+        }
+        break;
+    }
+
+    print("Query Results:");
+    print("Documents found: ${queryDocs.length}");
+
+    if (queryDocs.isNotEmpty) {
+      saleManPhoneOrdersList.clear();
+      filterSaleManPhoneOrdersList.clear();
+
+      for (var element in queryDocs) {
+        Map<String, dynamic> map = element.data();
+        DateTime orderDate = DateTime.now();
+        if (map['ORDER_BY_DATE'] != null) {
+          Timestamp timestamp = map['ORDER_BY_DATE'];
+          orderDate = timestamp.toDate();
+        }
+
+        DateTime dateTime = DateTime.now();
+        String dateTimeString = "";
+        switch (orderStatus) {
+          case "PENDING":
+            dateTimeString = "ADDED_DATE";
+            break;
+          case "COMPLETED":
+            dateTimeString = "COMPLETED_BY_DATE";
+            break;
+          default:
+            dateTimeString = "CANCELLED_DATE";
+            break;
+        }
+        if (map.containsKey(dateTimeString) && map[dateTimeString] is Timestamp) {
+          dateTime = (map[dateTimeString] as Timestamp).toDate();
+        }
+
+        saleManPhoneOrdersList.add(SalesManPhoneOrderModel(
+          map["PHONE_ORDER_ID"] ?? "",
+          map["CUSTOMER_ID"] ?? "",
+          map["CUSTOMER_NAME"] ?? "",
+          map["CUSTOMER_CATEGORY"] ?? "",
+          map["CUSTOMER_PHONE"] ?? "",
+          map["PHONE_ORDER_STATUS"] ?? "",
+          map["REGION"] ?? "",
+          map["REGION_ID"] ?? "",
+          map["BUILDING_NAME"] ?? "",
+          map["BUILDING_NUMBER"] ?? "",
+          map["BUILDING_ID"] ?? "",
+          map["ROOM_NUMBER"] ?? "",
+          map["ROUTE_NUMBER"] ?? "",
+          map["FLOOR"] ?? "",
+          map["DELIVERY_TIME"] ?? "",
+          map["CUSTOMER_STATUS"] ?? "",
+          map["DND_STATUS"] ?? "",
+          orderDate,
+          map['FIVE_GALLON_BOTTLE'] ?? 0,
+          map['DSR_BOTTLES'] ?? 0,
+          map["CUSTOMER_PRICE"] ?? 0,
+          map["REASON"] ?? '',
+          map["CANCELLATION_TYPE"] ?? '',
+          dateTime,
+          map["WHATSAPP_NUMBER"] ?? "",
+          map["DELIVERY_DAY"] ?? "",
+          map["EMAIL_ID"] ?? "",
+          map["LOCATION"] ?? "",
+          map["STREET_NAME"] ?? "",
+          map["MAIN_ROAD"] ?? "",
+          map["ADDED_BY_NAME"] ?? "",
+          "",
+          map["LATITUDE"] ?? "",
+          map["LONGITUDE"] ?? "",
+          map["URGENT_ORDER"] ?? "",
+        ));
       }
 
-      saleManPhoneOrdersList.add(SalesManPhoneOrderModel(
-        map["PHONE_ORDER_ID"]??"",
-        map["CUSTOMER_ID"]??"",
-        map["CUSTOMER_NAME"]??"",
-        map["CUSTOMER_CATEGORY"]??"",
-        map["CUSTOMER_PHONE"]??"",
-        map["PHONE_ORDER_STATUS"]??"",
-        map["REGION"]??"",
-        map["REGION_ID"]??"",
-        map["BUILDING_NAME"]??"",
-        map["BUILDING_NUMBER"]??"",
-        map["BUILDING_ID"]??"",
-        map["ROOM_NUMBER"]??"",
-        map["ROUTE_NUMBER"]??"",
-        map["FLOOR"]??"",
-        map["DELIVERY_TIME"]??"",
-        map["CUSTOMER_STATUS"]??"",
-        map["DND_STATUS"]??"",
-        orderDate,
-        map['FIVE_GALLON_BOTTLE']??0,
-        map['DSR_BOTTLES']??0,
-        map["CUSTOMER_PRICE"]??0,
-        map["REASON"]??'',
-        map["CANCELLATION_TYPE"]??'',dateTime,
-        map["WHATSAPP_NUMBER"]??"",
-        map["DELIVERY_DAY"]??"",
-        map["EMAIL_ID"]??"",
-        map["LOCATION"]??"",
-        map["STREET_NAME"]??"",
-        map["MAIN_ROAD"]??"",
-        map["ADDED_BY_NAME"]??"",
-        "",
-        map["LATITUDE"]??"",
-        map["LONGITUDE"]??"",
-        map["URGENT_ORDER"]??"",
-      ));
+      filterSaleManPhoneOrdersList = saleManPhoneOrdersList;
+      notifyListeners();
     }
-    filterSaleManPhoneOrdersList=saleManPhoneOrdersList;
-    notifyListeners();
   }
-    
-}
+
 
    Stream<int> getNotViewedPendingOrdersStream(String routeNumber,String regionId) {
      DateTime now = DateTime.now();
