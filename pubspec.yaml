@@ -90,6 +90,8 @@ dependencies:
   printing: ^5.14.0
   provider: ^6.1.2
   qr_flutter: ^4.0.0
+  qr_code_scanner_plus: ^2.0.10+1
+#  qr_flutter: ^4.1.0
   share_plus: ^10.1.2
   shared_preferences: ^2.5.2
   sms_autofill: ^2.4.1

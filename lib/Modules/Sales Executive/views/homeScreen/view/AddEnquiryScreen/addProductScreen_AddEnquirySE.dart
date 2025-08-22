@@ -1,8 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
+import 'package:qr_code_scanner_plus/qr_code_scanner_plus.dart';
 ///ASIF COMMENTED FOR WEB
 // import 'package:qr_code_scanner/qr_code_scanner.dart';
 
@@ -265,6 +267,180 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
 
 
 
+// class QRScannerWidget extends StatefulWidget {
+//   final Function(String) onQRScanned;
+//
+//   const QRScannerWidget({
+//     Key? key,
+//     required this.onQRScanned,
+//   }) : super(key: key);
+//
+//   @override
+//   State<QRScannerWidget> createState() => _QRScannerWidgetState();
+// }
+//
+// class _QRScannerWidgetState extends State<QRScannerWidget> {
+//   final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
+//
+//   ///ASIF COMMENTED FOR WEB
+//
+//   // QRViewController? controller;
+//   bool hasScanned = false;
+//   bool permissionGranted = false;
+//
+//   @override
+//   void initState() {
+//     super.initState();
+//     _requestCameraPermission();
+//   }
+//
+//   Future<void> _requestCameraPermission() async {
+//     final status = await Permission.camera.request();
+//     setState(() {
+//       permissionGranted = status == PermissionStatus.granted;
+//     });
+//
+//     if (!permissionGranted) {
+//       _showPermissionDialog();
+//     }
+//   }
+//
+//   void _showPermissionDialog() {
+//     showDialog(
+//       context: context,
+//       builder: (context) => AlertDialog(
+//         title: Text('Camera Permission Required'),
+//         content: Text('To scan the QR code, camera access must be allowed. Go to Settings and enable it.'),
+//         actions: [
+//           TextButton(
+//             onPressed: () => Navigator.pop(context),
+//             child: Text('Cancel'),
+//           ),
+//           TextButton(
+//             onPressed: () {
+//               Navigator.pop(context);
+//               openAppSettings();
+//             },
+//             child: Text('Settings'),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+//
+//   @override
+//   void reassemble() {
+//     super.reassemble();
+//     if (Platform.isAndroid) {
+//       ///ASIF COMMENTED FOR WEB
+//
+//       // controller?.pauseCamera();
+//     }
+//     ///ASIF COMMENTED FOR WEB
+//
+//     // controller?.resumeCamera();
+//   }
+//
+//   ///ASIF COMMENTED FOR WEB
+//
+//   // void _onQRViewCreated(QRViewController controller) {
+//   //   setState(() {
+//   //     this.controller = controller;
+//   //   });
+//   //
+//   //   controller.scannedDataStream.listen((scanData) {
+//   //     if (!hasScanned && scanData.code != null) {
+//   //       setState(() {
+//   //         hasScanned = true;
+//   //       });
+//   //
+//   //       controller.pauseCamera();
+//   //       if (Platform.isAndroid) {
+//   //         // HapticFeedback.vibrate();
+//   //       }
+//   //       Future.delayed(const Duration(seconds: 2), () {
+//   //         if (mounted) {
+//   //           setState(() {
+//   //             hasScanned = false;
+//   //           });
+//   //           controller.resumeCamera();
+//   //         }
+//   //       });
+//   //     }
+//   //   });
+//   // }
+//
+//   @override
+//   void dispose() {
+//     ///ASIF COMMENTED FOR WEB
+//     // controller?.dispose();
+//     super.dispose();
+//   }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     if (!permissionGranted) {
+//       return Container(
+//         height: 180,
+//         width: 180,
+//         decoration: BoxDecoration(
+//           border: Border.all(color: Colors.red, width: 2),
+//           borderRadius: BorderRadius.circular(10),
+//           color: Colors.grey.shade100,
+//         ),
+//         child: Column(
+//           mainAxisAlignment: MainAxisAlignment.center,
+//           children: [
+//             Icon(Icons.camera_alt_outlined, size: 40, color: Colors.grey),
+//             SizedBox(height: 10),
+//             Text(
+//               'Camera Permission\nRequired',
+//               textAlign: TextAlign.center,
+//               style: TextStyle(
+//                 color: Colors.grey.shade600,
+//                 fontSize: 12,
+//               ),
+//             ),
+//             SizedBox(height: 10),
+//             ElevatedButton(
+//               onPressed: _requestCameraPermission,
+//               child: Text('Allow', style: TextStyle(fontSize: 12)),
+//             ),
+//           ],
+//         ),
+//       );
+//     }
+//
+//     return
+//     ///ASIF COMMENTED FOR WEB
+//
+//     Container();
+//     //   Container(
+//     //   decoration: BoxDecoration(
+//     //     border: Border.all(color: Colors.blue, width: 2),
+//     //     borderRadius: BorderRadius.circular(10),
+//     //   ),
+//     //   child: ClipRRect(
+//     //     borderRadius: BorderRadius.circular(8),
+//     //     child: QRView(
+//     //       key: qrKey,
+//     //       onQRViewCreated: _onQRViewCreated,
+//     //       overlay: QrScannerOverlayShape(
+//     //         borderColor: Colors.blue,
+//     //         borderRadius: 10,
+//     //         borderLength: 20,
+//     //         borderWidth: 3,
+//     //         cutOutSize: 140,
+//     //       ),
+//     //     ),
+//     //   ),
+//     // );
+//   }
+// }
+
+
+/// its  working fine – Test by Yasar
+
 class QRScannerWidget extends StatefulWidget {
   final Function(String) onQRScanned;
 
@@ -280,9 +456,8 @@ class QRScannerWidget extends StatefulWidget {
 class _QRScannerWidgetState extends State<QRScannerWidget> {
   final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
 
-  ///ASIF COMMENTED FOR WEB
-
-  // QRViewController? controller;
+  // Updated controller type for new package
+  QRViewController? controller;
   bool hasScanned = false;
   bool permissionGranted = false;
 
@@ -330,48 +505,49 @@ class _QRScannerWidgetState extends State<QRScannerWidget> {
   void reassemble() {
     super.reassemble();
     if (Platform.isAndroid) {
-      ///ASIF COMMENTED FOR WEB
-
-      // controller?.pauseCamera();
+      controller?.pauseCamera();
+    } else if (Platform.isIOS) {
+      controller?.resumeCamera();
     }
-    ///ASIF COMMENTED FOR WEB
-
-    // controller?.resumeCamera();
   }
 
-  ///ASIF COMMENTED FOR WEB
+  // Updated method for new package
+  void _onQRViewCreated(QRViewController controller) {
+    setState(() {
+      this.controller = controller;
+    });
 
-  // void _onQRViewCreated(QRViewController controller) {
-  //   setState(() {
-  //     this.controller = controller;
-  //   });
-  //
-  //   controller.scannedDataStream.listen((scanData) {
-  //     if (!hasScanned && scanData.code != null) {
-  //       setState(() {
-  //         hasScanned = true;
-  //       });
-  //
-  //       controller.pauseCamera();
-  //       if (Platform.isAndroid) {
-  //         // HapticFeedback.vibrate();
-  //       }
-  //       Future.delayed(const Duration(seconds: 2), () {
-  //         if (mounted) {
-  //           setState(() {
-  //             hasScanned = false;
-  //           });
-  //           controller.resumeCamera();
-  //         }
-  //       });
-  //     }
-  //   });
-  // }
+    controller.scannedDataStream.listen((scanData) {
+      if (!hasScanned && scanData.code != null) {
+        setState(() {
+          hasScanned = true;
+        });
+
+        // Call the callback with scanned data
+        widget.onQRScanned(scanData.code!);
+
+        controller.pauseCamera();
+
+        // Optional: Add haptic feedback
+        // if (Platform.isAndroid) {
+        //   HapticFeedback.vibrate();
+        // }
+
+        Future.delayed(const Duration(seconds: 2), () {
+          if (mounted) {
+            setState(() {
+              hasScanned = false;
+            });
+            controller.resumeCamera();
+          }
+        });
+      }
+    });
+  }
 
   @override
   void dispose() {
-    ///ASIF COMMENTED FOR WEB
-    // controller?.dispose();
+    controller?.dispose();
     super.dispose();
   }
 
@@ -409,29 +585,191 @@ class _QRScannerWidgetState extends State<QRScannerWidget> {
       );
     }
 
-    return
-    ///ASIF COMMENTED FOR WEB
-
-    Container();
-    //   Container(
-    //   decoration: BoxDecoration(
-    //     border: Border.all(color: Colors.blue, width: 2),
-    //     borderRadius: BorderRadius.circular(10),
-    //   ),
-    //   child: ClipRRect(
-    //     borderRadius: BorderRadius.circular(8),
-    //     child: QRView(
-    //       key: qrKey,
-    //       onQRViewCreated: _onQRViewCreated,
-    //       overlay: QrScannerOverlayShape(
-    //         borderColor: Colors.blue,
-    //         borderRadius: 10,
-    //         borderLength: 20,
-    //         borderWidth: 3,
-    //         cutOutSize: 140,
-    //       ),
-    //     ),
-    //   ),
-    // );
+    // Updated QRView implementation with new package
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.blue, width: 2),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: QRView(
+          key: qrKey,
+          onQRViewCreated: _onQRViewCreated,
+          overlay: QrScannerOverlayShape(
+            borderColor: Colors.blue,
+            borderRadius: 10,
+            borderLength: 20,
+            borderWidth: 3,
+            cutOutSize: 140,
+          ),
+        ),
+      ),
+    );
   }
 }
+
+/// Mobile Scanner – Test by Yasar
+
+// class QRScannerWidget extends StatefulWidget {
+//   final Function(String) onQRScanned;
+//
+//   const QRScannerWidget({
+//     Key? key,
+//     required this.onQRScanned,
+//   }) : super(key: key);
+//
+//   @override
+//   State<QRScannerWidget> createState() => _QRScannerWidgetState();
+// }
+//
+// class _QRScannerWidgetState extends State<QRScannerWidget> {
+//   final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
+//
+//   // Mobile scanner controller
+//   MobileScannerController cameraController = MobileScannerController();
+//   bool hasScanned = false;
+//   bool permissionGranted = false;
+//
+//   @override
+//   void initState() {
+//     super.initState();
+//     _requestCameraPermission();
+//   }
+//
+//   Future<void> _requestCameraPermission() async {
+//     final status = await Permission.camera.request();
+//     setState(() {
+//       permissionGranted = status == PermissionStatus.granted;
+//     });
+//
+//     if (!permissionGranted) {
+//       _showPermissionDialog();
+//     }
+//   }
+//
+//   void _showPermissionDialog() {
+//     showDialog(
+//       context: context,
+//       builder: (context) => AlertDialog(
+//         title: Text('Camera Permission Required'),
+//         content: Text('To scan the QR code, camera access must be allowed. Go to Settings and enable it.'),
+//         actions: [
+//           TextButton(
+//             onPressed: () => Navigator.pop(context),
+//             child: Text('Cancel'),
+//           ),
+//           TextButton(
+//             onPressed: () {
+//               Navigator.pop(context);
+//               openAppSettings();
+//             },
+//             child: Text('Settings'),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+//
+//   @override
+//   void reassemble() {
+//     super.reassemble();
+//     // Mobile scanner handles this automatically
+//   }
+//
+//   // Handle QR detection with mobile scanner
+//   void _onDetect(BarcodeCapture capture) {
+//     if (!hasScanned && capture.barcodes.isNotEmpty) {
+//       final barcode = capture.barcodes.first;
+//       if (barcode.rawValue != null) {
+//         setState(() {
+//           hasScanned = true;
+//         });
+//
+//         // Call the callback with scanned data
+//         widget.onQRScanned(barcode.rawValue!);
+//
+//         // Optional: Add haptic feedback
+//         // if (Platform.isAndroid) {
+//         //   HapticFeedback.vibrate();
+//         // }
+//
+//         Future.delayed(const Duration(seconds: 2), () {
+//           if (mounted) {
+//             setState(() {
+//               hasScanned = false;
+//             });
+//           }
+//         });
+//       }
+//     }
+//   }
+//
+//   @override
+//   void dispose() {
+//     cameraController.dispose();
+//     super.dispose();
+//   }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     if (!permissionGranted) {
+//       return Container(
+//         height: 180,
+//         width: 180,
+//         decoration: BoxDecoration(
+//           border: Border.all(color: Colors.red, width: 2),
+//           borderRadius: BorderRadius.circular(10),
+//           color: Colors.grey.shade100,
+//         ),
+//         child: Column(
+//           mainAxisAlignment: MainAxisAlignment.center,
+//           children: [
+//             Icon(Icons.camera_alt_outlined, size: 40, color: Colors.grey),
+//             SizedBox(height: 10),
+//             Text(
+//               'Camera Permission\nRequired',
+//               textAlign: TextAlign.center,
+//               style: TextStyle(
+//                 color: Colors.grey.shade600,
+//                 fontSize: 12,
+//               ),
+//             ),
+//             SizedBox(height: 10),
+//             ElevatedButton(
+//               onPressed: _requestCameraPermission,
+//               child: Text('Allow', style: TextStyle(fontSize: 12)),
+//             ),
+//           ],
+//         ),
+//       );
+//     }
+//
+//     // Updated MobileScanner implementation
+//     return Container(
+//       decoration: BoxDecoration(
+//         border: Border.all(color: Colors.blue, width: 2),
+//         borderRadius: BorderRadius.circular(10),
+//       ),
+//       child: ClipRRect(
+//         borderRadius: BorderRadius.circular(8),
+//         child: MobileScanner(
+//           controller: cameraController,
+//           onDetect: _onDetect,
+//           // overlay: Container(
+//           //   decoration: BoxDecoration(
+//           //     border: Border.all(
+//           //       color: hasScanned ? Colors.green : Colors.blue,
+//           //       width: 3,
+//           //     ),
+//           //     borderRadius: BorderRadius.circular(10),
+//           //   ),
+//           // ),
+//         ),
+//       ),
+//     );
+//   }
+// }
+
+
+
