@@ -2946,6 +2946,8 @@ if(fromWhere == "NEW"){
       final unloadedTransferQuery = futures[2] as QuerySnapshot;
       final billDocs = futures[3] as QuerySnapshot;
       final fiveGallonResult = futures[4] as AggregateQuerySnapshot;
+      final damageFilledAgg = futures[5] as AggregateQuerySnapshot;
+      final damageEmptyAgg  = futures[6] as AggregateQuerySnapshot;
       if (!stockDoc.exists) {
         print("Stock document not found for docId: $docId");
         return;
@@ -3012,12 +3014,16 @@ if(fromWhere == "NEW"){
 
 
 
+      final int damageFilledSum = (damageFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0).toInt();
+      final int damageEmptySum  = (damageEmptyAgg.getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0).toInt();
+
 
       final int actualFilledGallonStock = totalFilledGallonStock - totalUnloadedFilledGallonStock;
 
       // Get aggregated sales data (already fetched in parallel)
       final int fiveGallonBottleCount = fiveGallonResult.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
-      final int updatedStock = actualFilledGallonStock - fiveGallonBottleCount;
+      // final int updatedStock = actualFilledGallonStock - fiveGallonBottleCount;
+      final int updatedStock = actualFilledGallonStock + (fiveGallonBottleCount-damageFilledSum);
 
 
       print("updatedStock Filled Gallon Stock: $updatedStock");
