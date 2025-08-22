@@ -551,8 +551,9 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                   readOnly: true,
                   onPressed:() {
                     callNext(  DetailedMapScreen (
-                      onLocationPicked: (LatLng location, String address) {
+                      onLocationPicked: (LatLng location, String address,String streetName) {
                         provider.pickLocationLatAndLong(location,address);
+                        provider.enquiryCustomerStreetCt.text = streetName;
                         Navigator.pop(context);
                       },
                     ), context);
@@ -1258,6 +1259,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                     String newCode=enquiryId.replaceFirst("EN", "");
                                     customerId= "CT$newCode";
                                   }
+                                  value3.clearCouponQRVariables();
                                   callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '',), context);
 
                                 }else{
@@ -1278,6 +1280,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                       String newCode=enquiryId.replaceFirst("EN", "");
                                       customerId= "CT$newCode";
                                     }
+                                    value3.clearCouponQRVariables();
                                     callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId, fromAddedEnquiry: '',), context);
                                   }else{
                                     value3.showSnackbar(context, "Please select customer category");

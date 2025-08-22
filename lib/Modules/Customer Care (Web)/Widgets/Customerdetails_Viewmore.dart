@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCare
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/CustomerDetails_edit.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../views/widgets/copy_to_clipboard_widget.dart';
 
 class Customerdetails_Viewmore extends StatefulWidget {
@@ -37,8 +38,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
     var width = MediaQuery.of(context).size.width;
     return Padding(
       padding: const EdgeInsets.only(left: 20, right: 20, top: 10, bottom: 10),
-      child: Consumer<CustomerCareWebMainProvider>(
-        builder: (context, value, child) {
+      child: Consumer2<CustomerCareWebMainProvider,SalesExecutiveProvider>(
+        builder: (context, value,salesPro, child) {
           // Fetch CUSTOMER_PHONE as a List<String>
           List<String> phoneNumbers = value.getCustomerListValue("CUSTOMER_PHONE_NUMBERS", []);
 
@@ -475,7 +476,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           Row(
                             children: [
                               Text_Widget(
-                                text: value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-"),
+                                // text: value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-"),
+                                text:salesPro. customerAverageConsumption.toString(),
                                 fontSize: font12,
                                 fontweight: wt700,
                                 color: blue8ED0,

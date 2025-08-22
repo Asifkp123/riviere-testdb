@@ -7953,19 +7953,32 @@ class StoreManagerWebProvider with ChangeNotifier {
       List<Map<String, dynamic>> unloadedProducts = [];
 
       // Filter products with valid quantities
+      // List<LoadedClassStoreManager> loadedProductsWithQuantity = loadingList
+      //     .where((product) =>
+      // product.controller.text.isNotEmpty &&
+      //     int.parse(product.controller.text) > 0)
+      //     .toList();
+      //
+      // List<
+      //     UnloadedClassStoreManager> unloadedProductsWithQuantity = unloadedList
+      //     .where((product) =>
+      // product.controller.text.isNotEmpty &&
+      //     int.parse(product.controller.text) > 0)
+      //     .toList();
+
       List<LoadedClassStoreManager> loadedProductsWithQuantity = loadingList
           .where((product) =>
       product.controller.text.isNotEmpty &&
-          int.parse(product.controller.text) > 0)
+          int.parse(product.controller.text) > 0 &&
+          product.productCategory != "Five Gallon Bottle")
           .toList();
 
-      List<
-          UnloadedClassStoreManager> unloadedProductsWithQuantity = unloadedList
+      List<UnloadedClassStoreManager> unloadedProductsWithQuantity = unloadedList
           .where((product) =>
       product.controller.text.isNotEmpty &&
-          int.parse(product.controller.text) > 0)
+          int.parse(product.controller.text) > 0 &&
+          product.productCategory != "Five Gallon Bottle")
           .toList();
-
 
       // Check five gallon bottles loaded
       bool hasFiveGallonLoaded = (loadingFiveGallonBottleController.text
@@ -8085,6 +8098,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
           "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
           "TRANSFER_TYPE": "UNLOADED",
+          "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
           "TRANSFER_ID": (loadedProductsWithQuantity.isNotEmpty ||
               (int.tryParse(loadingFiveGallonBottleController.text) ?? 0) > 0 ||
               (int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0) >

@@ -39,18 +39,27 @@ import '../models/stockTransferModel.dart';
 import '../views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.dart';
 
 class SalesExecutiveProvider with ChangeNotifier {
-
-  final FirebaseFirestore db = FirebaseFirestore.instance;
-  final realtime.DatabaseReference mRoot = realtime.FirebaseDatabase.instance.ref();
-  SalesExecutiveProvider(){
+  // SalesManProvider salesmanPro;
+  // // First unnamed constructor
+  // SalesExecutiveProvider(this.salesmanPro);
+  SalesExecutiveProvider() {
     // fetchBuildings();
-couponPlusCoolerInDb();
+    couponPlusCoolerInDb();
+    freshCoolerIdInDb();
     getAllProducts();
     fetchSuppliers();
     _initPrefs();
     fetchAllProductForFilter();
     notifyListeners();
   }
+
+  // void update(SalesManProvider newProvider) {
+  //   salesmanPro = newProvider;
+  //   notifyListeners();
+  // }
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+  final realtime.DatabaseReference mRoot = realtime.FirebaseDatabase.instance.ref();
+
   bool is220mlselected = false;
   bool is300mlselected = false;
   bool is500mlselected = false;
@@ -91,9 +100,9 @@ clearSalesDetailsControllers(BuildContext context){
   salesPaymentType.clear();
   saleGrandTotalAmount=0;
   numberOfCoupons=0;
-  errorText1 = '';
-  errorText2 = '';
-  errorText3 = '';
+  errorText1 = null;
+  errorText2 = null;
+  errorText3 = null;
   for(var element in salesManProvider.couponsDataList){
     element.isSelected=false;
   }
@@ -2734,8 +2743,8 @@ if(fromWhere == "NEW"){
             final couponData = entry.value as Map<String, dynamic>;
             String couponId = couponData['COUPON_ID'] ?? '';
             if (couponId==couponPlusCooler) {
-              print("bjcubcuuceb entered tooooooo ");
-              allBillProducts["1747819277742"] = "NIL";
+
+              allBillProducts[freshCoolerProductId] = "NIL";
             }
 
           }
@@ -2788,7 +2797,7 @@ if(fromWhere == "NEW"){
           }
         }
 
-        if (productId == "1747819277742") {
+        if (productId == freshCoolerProductId) {
           totalSoldQuantity += couponPlusCoolerQuantity;
         }
         int remainingStock = actualTransferQuantity - totalSoldQuantity;
@@ -2831,6 +2840,7 @@ if(fromWhere == "NEW"){
     // Determine user type and query parameters
     final String docId;
     final String billField;
+    final String addedByType;
     final String billValue;
     final String transferField;
     final String transferValue;
@@ -2840,6 +2850,7 @@ if(fromWhere == "NEW"){
       docId = loginUserId;
       billField = 'ADDED_BY_ID';
       billValue = loginUserId;
+      addedByType = "Sales Executive";
       transferField = 'TRANSFER_TO_EXECUTIVE_ID';
       transferValue = loginUserId;
     } else {
@@ -2852,6 +2863,7 @@ if(fromWhere == "NEW"){
       billValue = route!;
       transferField = 'TRANSFER_TO_ROUTE_NUMBER';
       transferValue = route;
+      addedByType = "Driver";
     }
 
     try {
@@ -2866,6 +2878,37 @@ if(fromWhere == "NEW"){
       if (isSalesman) {
         baseBillQuery = baseBillQuery.where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER']);
       }
+
+
+      ///  damage queries....
+
+      var damageFilledQuery = db.collection('MARK_DAMAGE')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ADDED_BY_TYPE', isEqualTo: addedByType)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+          .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
+      if (!isSalesman) {
+        damageFilledQuery = damageFilledQuery.where('ADDED_BY', isEqualTo: loginUserId);
+      } else {
+        damageFilledQuery = damageFilledQuery.where('ROUTE_NUMBER', arrayContains: route);
+      }
+
+      var damageEmptyQuery = db.collection('MARK_DAMAGE')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ADDED_BY_TYPE', isEqualTo: addedByType)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+          .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
+
+      if (!isSalesman) {
+
+        damageEmptyQuery = damageEmptyQuery.where('ADDED_BY', isEqualTo: loginUserId);
+      } else {
+
+        damageEmptyQuery = damageEmptyQuery.where('ROUTE_NUMBER', arrayContains: route);
+      }
+
+
+
 
       // Execute all queries in parallel for maximum speed
       final futures = await Future.wait([
@@ -2898,13 +2941,14 @@ if(fromWhere == "NEW"){
         // Query 5: Aggregate five gallon bottle sales
         baseBillQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get(),
       ]);
+      final damageFilledAgg = await damageFilledQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get();
+      final damageEmptyAgg = await damageEmptyQuery.aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE')).get();
 
       final stockDoc = futures[0] as DocumentSnapshot;
       final transferQuery = futures[1] as QuerySnapshot;
       final unloadedTransferQuery = futures[2] as QuerySnapshot;
       final billDocs = futures[3] as QuerySnapshot;
       final fiveGallonResult = futures[4] as AggregateQuerySnapshot;
-
       if (!stockDoc.exists) {
         print("Stock document not found for docId: $docId");
         return;
@@ -2969,11 +3013,19 @@ if(fromWhere == "NEW"){
         }
       }
 
+
+
+      final int damageFilledSum = (damageFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0).toInt();
+      final int damageEmptySum  = (damageEmptyAgg.getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0).toInt();
+
+
       final int actualFilledGallonStock = totalFilledGallonStock - totalUnloadedFilledGallonStock;
 
       // Get aggregated sales data (already fetched in parallel)
       final int fiveGallonBottleCount = fiveGallonResult.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
-      final int updatedStock = actualFilledGallonStock - fiveGallonBottleCount;
+      // final int updatedStock = actualFilledGallonStock - fiveGallonBottleCount;
+      final int updatedStock = actualFilledGallonStock - (fiveGallonBottleCount+damageFilledSum);
+
 
       print("updatedStock Filled Gallon Stock: $updatedStock");
       print("fiveGallonBottleCountGallon Stock: $fiveGallonBottleCount");
@@ -3029,8 +3081,7 @@ if(fromWhere == "NEW"){
                 : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
 
             if (couponId == couponPlusCooler) {
-              print("bjcubcuuceb entered tooooooo ");
-              allBillProducts["1747819277742"] = "NIL";
+              allBillProducts[freshCoolerProductId] = "NIL";
               couponPlusCoolerQuantity += quantity;
             }
           }
@@ -3038,8 +3089,8 @@ if(fromWhere == "NEW"){
       }
 
       // Add coupon quantity for specific product
-      if (allBillProducts.containsKey("1747819277742")) {
-        productSalesMap["1747819277742"] = (productSalesMap["1747819277742"] ?? 0) + couponPlusCoolerQuantity;
+      if (allBillProducts.containsKey(freshCoolerProductId)) {
+        productSalesMap[freshCoolerProductId] = (productSalesMap[freshCoolerProductId] ?? 0) + couponPlusCoolerQuantity;
       }
 
       // Use batch writes for all database updates
@@ -3093,6 +3144,17 @@ if(fromWhere == "NEW"){
       if(event.snapshot.exists){
         print('${event.snapshot.value} DWHJBEDHBDa');
         couponPlusCooler=event.snapshot.value.toString();
+        notifyListeners();
+      }
+    });
+  }
+
+  String freshCoolerProductId="";
+  freshCoolerIdInDb(){
+    mRoot.child('0').child('FRESH_COOLER_PRODUCT_ID').onValue.listen((event) {
+      if(event.snapshot.exists){
+        print('${event.snapshot.value} DWHJBEDHBDa');
+        freshCoolerProductId=event.snapshot.value.toString();
         notifyListeners();
       }
     });
@@ -4160,6 +4222,8 @@ homeListLoaderOn(){
   double customerAverageConsumption = 0.0;
 
   Future<double> weeklyAverageConsumption(String customerId) async {
+    print(customerId);
+    print("customerIdcustomerId11111111111111");
     // Reset
     customerAverageConsumption = 0.0;
 
@@ -4186,6 +4250,8 @@ homeListLoaderOn(){
 
     // 3. Calculate average
     customerAverageConsumption = totalBottles / deliveryCount;
+    print(customerAverageConsumption);
+    print("customerAverageConsumption");
     notifyListeners();
     return customerAverageConsumption;
   }
@@ -7831,26 +7897,43 @@ notifyListeners();
     _isShowingQRDialog=false;
    notifyListeners();
   }
-  void startQRScanningProcess(List<ProductModel>productsList) {
+  void decrementProductQuantity(ProductModel product) {
+    if (product.salesCount != null && product.salesCount! > 0) {
+      product.salesCount = product.salesCount! - 1;
+      print("Decremented: ${product.productName}, new salesCount: ${product.salesCount}");
+      notifyListeners();
+    } else {
+      print("Already at 0, cannot decrement: ${product.productName}");
+    }
+  }
+
+
+  void startQRScanningProcess(List<ProductModel> productsList) {
     _selectedProductsForQR.clear();
+
     List<String> qrRequiredProducts = [
-      " Used Hot & Cool Dispenser",
-      " Fresh Hot & Cool Dispenser"
+      "Used Hot & Cool Dispenser",
+      "Fresh Hot & Cool Dispenser"
     ];
 
-
     for (var product in productsList) {
-      print("Product: '${product.productName}' - Selected: ${product.isSelected}");
       if (product.isSelected && qrRequiredProducts.contains(product.productName)) {
-        bool alreadyScanned = _localSerialNumbers.any((serial) =>
-        serial.productName == product.productName
-        );
+        int purchasedQty = product.salesCount ?? 1;
 
-        if (!alreadyScanned) {
-          _selectedProductsForQR.add(product);
-          print("Added to QR list: ${product.productName}");
+        // Count how many times already scanned
+        int scannedQty = _localSerialNumbers
+            .where((serial) => serial.productName == product.productName)
+            .length;
+
+        int remainingToScan = purchasedQty - scannedQty;
+
+        if (remainingToScan > 0) {
+          for (int i = 0; i < remainingToScan; i++) {
+            _selectedProductsForQR.add(product);
+            print("Added to QR list: ${product.productName} (Unit ${scannedQty + i + 1})");
+          }
         } else {
-          print("Skipped (already scanned): ${product.productName}");
+          print("Skipped (all already scanned): ${product.productName}");
         }
       }
     }
@@ -7867,37 +7950,8 @@ notifyListeners();
     }
   }
 
-  void startQRScanningProcessForCoupon(List<CouponDetailsModel>productsList) {
-    _selectedProductsForQR.clear();
 
-    for (var product in productsList) {
 
-      if (product.isSelected && product.couponId==couponPlusCooler) {
-        bool alreadyScanned = _localSerialNumbers.any((serial) =>
-        serial.productName == product.couponName
-        );
-
-        if (!alreadyScanned) {
-          _selectedProductsForQR.add(ProductModel(
-              product.couponId,
-              product.couponImage,
-              product.couponName,
-              product.couponPrice.toDouble(),
-             1,product.isSelected,"Sale","COUPON",product.couponOfferPrice.toDouble(),
-              product.couponOfferPrice.toDouble(),
-              product.region,TextEditingController(text: ''),TextEditingController(text: ''),
-          ));
-
-        }
-      }
-    }
-
-    _currentQRIndex = 0;
-    if (_selectedProductsForQR.isNotEmpty) {
-      _isShowingQRDialog = true;
-      notifyListeners();
-    }
-  }
 
   void finishQRProcess({BuildContext? context}) {
     _isShowingQRDialog = false;
@@ -7936,8 +7990,8 @@ notifyListeners();
 
   bool checkForQRRequiredProducts(List<ProductModel>productsList) {
     List<String> qrRequiredProducts = [
-      " Used Hot & Cool Dispenser",
-      " Fresh Hot & Cool Dispenser"
+      "Used Hot & Cool Dispenser",
+      "Fresh Hot & Cool Dispenser"
     ];
     for (var product in productsList) {
       if (product.isSelected && qrRequiredProducts.contains(product.productName)) {
@@ -7965,15 +8019,6 @@ notifyListeners();
   Future<void> showQRDialog(BuildContext context,List<ProductModel>productsList) async {
     if (_isShowingQRDialog && currentProductForQR != null) {
       showQRScannerDialog(context,productsList);
-    } else {
-      if (_isShowingQRDialog && currentProductForQR == null) {
-        finishQRProcess(context: context);
-      }
-    }
-  }
-  Future<void> showQRDialogForCoupon(BuildContext context,List<CouponDetailsModel>productsList) async {
-    if (_isShowingQRDialog && currentProductForQR != null) {
-      showQRScannerDialogForCoupon(context,productsList);
     } else {
       if (_isShowingQRDialog && currentProductForQR == null) {
         finishQRProcess(context: context);
@@ -8028,6 +8073,7 @@ notifyListeners();
       print('Error adding serial number to local storage: $error');
     }
   }
+
   Future<void> allSerialNumbersAdd({
     String? customerId,
     String? customerName,
@@ -8078,6 +8124,60 @@ notifyListeners();
 
       _localSerialNumbers.clear();
       print('All serial numbers uploaded successfully!');
+    } catch (error) {
+      print('Error uploading serial numbers to Firebase: $error');
+    }
+  }
+
+  Future<void> addScannedCouponToDb({
+    String? customerId,
+    String? customerName,
+    String? customerPhone,
+    String? route,
+    String? routeId,
+    String? region,
+    String? regionId,
+    String? saleDate,
+    int? saleDateMilli,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String? userId = prefs.getString('userId');
+      String? userRegionId = prefs.getString('regionId');
+      String? jobRole = prefs.getString('job_role');
+
+      if (_multiQRSerialData.isEmpty) {
+        print('No serial numbers to upload');
+        return;
+      }
+
+
+        String docId = DateTime.now().millisecondsSinceEpoch.toString();
+
+        Map<String, dynamic> firebaseData = _multiQRSerialData.first.toFirebaseMap(
+            userId ?? '',
+            userRegionId ?? '',
+            jobRole ?? ''
+        );
+
+        if (customerId != null) firebaseData['CUSTOMER_ID'] = customerId;
+        if (customerName != null) firebaseData['CUSTOMER_NAME'] = customerName;
+        if (customerPhone != null) firebaseData['CUSTOMER_PHONE'] = customerPhone;
+
+        if (route != null) firebaseData['CUSTOMER_ROUTE_NUMBER'] = route;
+        if (routeId != null) firebaseData['CUSTOMER_ROUTE_ID'] = routeId;
+
+        if (region != null) firebaseData['CUSTOMER_REGION'] = region;
+        if (regionId != null) firebaseData['CUSTOMER_REGION_ID'] = regionId;
+
+        if (saleDate != null) firebaseData['SALE_DATE'] = saleDate;
+        if (saleDateMilli != null) firebaseData['SALE_DATE_MILLI'] = saleDateMilli;
+
+        await db.collection('SERIAL_NUMBER').doc(docId).set(firebaseData);
+
+
+      _selectedCouponForQR.clear();
+      print('All coupon serial numbers uploaded successfully! $docId' );
     } catch (error) {
       print('Error uploading serial numbers to Firebase: $error');
     }
@@ -8180,7 +8280,7 @@ notifyListeners();
 
 
                   const SizedBox(height: 15),
-                  Container(
+                  SizedBox(
                     height: 180,
                     width: 180,
                     child: QRScannerWidget(
@@ -8346,270 +8446,6 @@ notifyListeners();
       },
     );
   }
-
-  void showQRScannerDialogForCoupon(BuildContext context,List<CouponDetailsModel>productsList) {
-    final currentProduct = currentProductForQR;
-    serialNumberController.clear();
-
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return Dialog(
-          backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
-          ),
-          child: Container(
-            padding: const EdgeInsets.all(20),
-            width: MediaQuery.of(context).size.width * 0.9,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Product Info Header
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: Colors.blue.shade50,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.blue, width: 1),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          height: 40,
-                          width: 40,
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(8),
-                            color: Colors.white,
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Colors.grey,
-                                blurRadius: 1,
-                                spreadRadius: 1,
-                              ),
-                            ],
-                          ),
-                          child: Image.network(
-                            currentProduct?.productImage ?? '',
-                            errorBuilder: (context, error, stackTrace) {
-                              return const Icon(Icons.image, color: Colors.grey);
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            currentProduct?.productName ?? '',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 15),
-
-                  // Title
-                  const Text(
-                    'Scan QR Code',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-
-                  const SizedBox(height: 5),
-                  Text(
-                    'Product ${_currentQRIndex + 1} of ${_selectedProductsForQR.length}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey,
-                    ),
-                  ),
-
-                  const SizedBox(height: 10),
-                  LinearProgressIndicator(
-                    value: _selectedProductsForQR.isNotEmpty
-                        ? (_currentQRIndex + 1) / _selectedProductsForQR.length
-                        : 0.0,
-                    backgroundColor: Colors.grey.shade300,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
-                  ),
-
-
-                  const SizedBox(height: 15),
-                  Container(
-                    height: 180,
-                    width: 180,
-                    child: QRScannerWidget(
-                      onQRScanned: (scannedData) {
-                        serialNumberController.text = scannedData;
-                      },
-                    ),
-                  ),
-
-                  const SizedBox(height: 15),
-                  const Text(
-                    'Serial Number',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black87,
-                    ),
-                  ),
-
-                  const SizedBox(height: 8),
-                  Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.grey.shade300),
-                    ),
-                    child: TextFormField(
-                      controller: serialNumberController,
-                      decoration: const InputDecoration(
-                        hintText: 'Enter or scan serial number',
-                        border: InputBorder.none,
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 12,
-                        ),
-                      ),
-                      style: const TextStyle(
-                        fontSize: 14,
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  // Buttons
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextButton(
-                          onPressed: () {
-                            _showCancelConfirmationDialogFor(context,productsList);
-                          },
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              side: const BorderSide(color:blue3F9D),
-                            ),
-                          ),
-                          child:  const Text(
-                            'Cancel',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: blue3F9D,
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(width: 12),
-                      if (_currentQRIndex < _selectedProductsForQR.length - 1)
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () {
-                              _skipCurrentProductForCoupon(context,productsList);
-                            },
-                            onLongPressStart: (details) {
-                              _showSkipTooltip(context, details.globalPosition);
-                            },
-                            onLongPressEnd: (details) {
-                              _hideSkipTooltip();
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: Colors.red),
-                                color: Colors.transparent,
-                              ),
-                              child: const Center(
-                                child: Text(
-                                  'Skip',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: Colors.red,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-
-                      const SizedBox(width: 12),
-
-                      // OK Button
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () async {
-                            if (serialNumberController.text.isNotEmpty) {
-                              await addSerialNumbertoLocalList(
-                                  serialNumberController.text,
-                                  currentProductForQR!
-                              );
-                              _currentQRIndex++;
-                              print("Current QR Index: $_currentQRIndex");
-                              print("Total QR Products: ${_selectedProductsForQR.length}");
-
-                              bool hasMoreProducts = _currentQRIndex < _selectedProductsForQR.length;
-
-                              if (context.mounted) {
-                                Navigator.of(context).pop();
-                              }
-
-                              if (hasMoreProducts) {
-                                notifyListeners();
-
-                                if (context.mounted) {
-                                  showQRScannerDialogForCoupon(context,productsList);
-                                } else {
-                                }
-                              } else {
-                                finishQRProcess(context: context);
-                              }
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Please enter serial number'),
-                                  backgroundColor: Colors.red,
-                                ),
-                              );
-                            }
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: blue3F9D,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          child: const Text(
-                            'OK',
-                            style: TextStyle(fontSize: 14),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
   void _showCancelConfirmationDialog(BuildContext context,List<ProductModel>productsList) {
     int processedCount = _currentQRIndex;
     int remainingCount = _selectedProductsForQR.length - _currentQRIndex;
@@ -8727,124 +8563,6 @@ notifyListeners();
       },
     );
   }
-  void _showCancelConfirmationDialogFor(BuildContext context,List<CouponDetailsModel>productsList) {
-    int processedCount = _currentQRIndex;
-    int remainingCount = _selectedProductsForQR.length - _currentQRIndex;
-
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          backgroundColor: Colors.white,
-          title:  Text('Cancel QR Process', style: GoogleFonts.poppins(
-              textStyle: TextStyle(
-                  color: Colors.black,
-                  fontSize: 16,
-                  fontWeight: wt500)),),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Processed Products: $processedCount',style: GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                      color: Colors.black,
-                      fontSize: 13,
-                      fontWeight: wt400))),
-              Text('Remaining Products: $remainingCount',style: GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                      color: Colors.black,
-                      fontSize: 13,
-                      fontWeight: wt400))),
-              const SizedBox(height: 10),
-               Text('What would you like to do?',style: GoogleFonts.poppins(
-                   textStyle: TextStyle(
-                       color: Colors.black,
-                       fontSize: 14,
-                       fontWeight: wt500))),
-            ],
-          ),
-          actions: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      Navigator.of(context).pop();
-                      _cancelAllQRProcessForCoupon(productsList);
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: Text(
-                      'Cancel All',
-                      style: GoogleFonts.poppins(
-                        textStyle: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 8.0),
-                    child: OutlinedButton(
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                      },
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Colors.blue, width: 1.5),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: Text(
-                        'Continue',
-                        style: GoogleFonts.poppins(
-                          textStyle: const TextStyle(
-                            color: Colors.blue,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            //     TextButton(
-            //       onPressed: () {
-            //         Navigator.of(context).pop();
-            //         Navigator.of(context).pop();
-            //         cancelQRProcess();
-            //       },
-            //       child:  Text(
-            //         'Cancel Remaining',
-            // style: GoogleFonts.poppins(
-            // textStyle: TextStyle(
-            // color:Colors.orange,
-            // fontSize: 13,
-            // fontWeight: wt500))
-            //
-            //       ),
-            //     ),
-          ],
-        );
-      },
-    );
-  }
-
   void _cancelAllQRProcess(List<ProductModel>productsList) {
     for (var product in _selectedProductsForQR) {
       // int index = productsList.indexWhere((element) =>
@@ -8861,36 +8579,6 @@ notifyListeners();
       product.isSelected = false;
       product.plans = 'Sale';
       product.salesCount = 0;
-    }
-    for (var product in _selectedProductsForQR) {
-      _localSerialNumbers.removeWhere((serial) =>
-      serial.productId == product.productId);
-      print("Removed all serial numbers for: ${product.productName}");
-    }
-
-    _isShowingQRDialog = false;
-    _currentQRIndex = 0;
-    _selectedProductsForQR.clear();
-    serialNumberController.clear();
-
-    notifyListeners();
-  }
-  void _cancelAllQRProcessForCoupon(List<CouponDetailsModel>productsList) {
-    for (var product in _selectedProductsForQR) {
-      // int index = productsList.indexWhere((element) =>
-      // element.productId == product.productId);
-
-        product.isSelected = false;
-        // product.plans = 'Sale';
-        // product.salesCount = 0;
-        print("Unselected product: ${product.productName}");
-
-    }
-
-    for(var product in productsList){
-      product.isSelected = false;
-      // product.plans = 'Sale';
-      // product.salesCount = 0;
     }
     for (var product in _selectedProductsForQR) {
       _localSerialNumbers.removeWhere((serial) =>
@@ -8933,33 +8621,690 @@ notifyListeners();
       finishQRProcess(context: context);
     }
   }
-  void _skipCurrentProductForCoupon(BuildContext context,List<CouponDetailsModel>productsList) {
-    if (currentProductForQR != null) {
-      int index = productsList.indexWhere((element) =>
-      element.couponId == currentProductForQR!.productId);
 
-      if (index != -1) {
-        productsList[index].isSelected = false;
+  /// coupon scan
 
-      }
+  CouponDetailsModel? _singleQRProduct;
+  int _singleQRQuantity = 0;
+  int _singleQRIndex = 0;
+  List<String> _singleQRSerials = [];
+  List<SerialNumberModel> _singleQRSerialData = [];
+  bool _isShowingSingleQRDialog = false;
 
-      _selectedProductsForQR.removeAt(_currentQRIndex);
+  // Variables for multi-coupon scanning
+  List<CouponDetailsModel> _selectedCouponForQR = [];
+   List<SerialNumberModel> _multiQRSerialData = [];
+
+  // Getters
+  CouponDetailsModel? get singleQRProduct => _singleQRProduct;
+  int get singleQRScannedCount => _singleQRIndex;
+  int get singleQRRemainingCount => _singleQRQuantity - _singleQRIndex;
+  List<SerialNumberModel> get singleQRSerialData => _singleQRSerialData;
+  List<SerialNumberModel> get multiQRSerialData => _multiQRSerialData;
+  List<CouponDetailsModel> get selectedCouponForQR => _selectedCouponForQR;
+
+  void clearCouponQRVariables() {
+    _selectedProductsForQR.clear();
+    _currentQRIndex = 0;
+    _isShowingQRDialog = false;
+    _singleQRProduct = null;
+    _singleQRQuantity = 0;
+    _singleQRIndex = 0;
+    _singleQRSerials.clear();
+    _singleQRSerialData.clear();
+    _isShowingSingleQRDialog = false;
+    _selectedCouponForQR.clear();
+    _multiQRSerialData.clear();
+    _localSerialNumbers.clear();
+    serialNumberController.clear();
+    notifyListeners();
+  }
+
+  Future<void> startQRScanningProcessForCoupon({
+    required List<CouponDetailsModel> productsList,
+    required BuildContext context,
+  }) async {
+    _selectedCouponForQR.clear();
+    _multiQRSerialData.clear(); // Clear previous multi-product data
+    final prefs = await SharedPreferences.getInstance();
+
+    String? region = prefs.getString('region');
+    String? regionId = prefs.getString('regionId');
+
+    // Check for null region or regionId
+    if (region == null || regionId == null) {
+      print('Error: Region or RegionId is missing in SharedPreferences');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Error: Region or RegionId not set'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
     }
-    bool hasMoreProducts = _currentQRIndex < _selectedProductsForQR.length;
+
+    for (var product in productsList) {
+      if (product.isSelected && product.couponId == couponPlusCooler) {
+        bool alreadyScanned = _multiQRSerialData.any(
+              (serial) => serial.productName == product.couponName,
+        );
+
+        if (!alreadyScanned) {
+          _selectedCouponForQR.add(CouponDetailsModel(
+             product.couponId,
+            product.couponImage,
+           product.couponName,
+             '', // Replace with correct field name
+             region,
+             regionId,
+             true,
+             product.couponPrice,
+            product.couponOfferPrice,
+         product.numberOfBottles,
+          ));
+        }
+      }
+    }
+
+    _currentQRIndex = 0;
+    if (_selectedCouponForQR.isNotEmpty) {
+      _isShowingQRDialog = true;
+      notifyListeners();
+      // Start scanning for the first coupon
+      startSingleProductQRScanning(
+        product: _selectedCouponForQR.first,
+        quantity: 1, // Adjust as needed
+        context: context,
+        productsList: productsList,
+      );
+    } else {
+      print('No eligible coupons selected for QR scanning');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No eligible coupons selected'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  void startSingleProductQRScanning({
+    required CouponDetailsModel product,
+    required int quantity,
+    required BuildContext context,
+    required List<CouponDetailsModel> productsList,
+  }) {
+    _singleQRProduct = product;
+    _singleQRQuantity = quantity;
+    _singleQRIndex = 0;
+    _singleQRSerials.clear();
+    _isShowingSingleQRDialog = true;
+
+    showQRScannerDialogForSingleProduct(context, productsList);
+  }
+
+// Modified dialog for single product
+   showQRScannerDialogForSingleProduct(BuildContext context, List<CouponDetailsModel> productsList) {
+    final currentProduct = _singleQRProduct;
+    serialNumberController.clear();
+
+    // Check if currentProduct is null
+    if (currentProduct == null) {
+      print('Error: _singleQRProduct is null');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Error: No product selected for QR scanning'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context45) {
+        return Dialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            width: MediaQuery.of(context).size.width * 0.9,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Product Info Header
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.shade50,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Colors.blue, width: 1),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          height: 40,
+                          width: 40,
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8),
+                            color: Colors.white,
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Colors.grey,
+                                blurRadius: 1,
+                                spreadRadius: 1,
+                              ),
+                            ],
+                          ),
+                          child: Image.network(
+                            currentProduct.couponImage ?? '',
+                            errorBuilder: (context, error, stackTrace) {
+                              return const Icon(Icons.image, color: Colors.grey);
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            currentProduct.couponName ?? '',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 15),
+
+                  // Title
+                  const Text(
+                    'Scan QR Code',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+
+                  const SizedBox(height: 5),
+                  Text(
+                    'Item ${_singleQRIndex + 1} of $_singleQRQuantity',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey,
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+                  LinearProgressIndicator(
+                    value: _singleQRQuantity > 0
+                        ? (_singleQRIndex + 1) / _singleQRQuantity
+                        : 0.0,
+                    backgroundColor: Colors.grey.shade300,
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+                  ),
+
+                  const SizedBox(height: 15),
+                  SizedBox(
+                    height: 180,
+                    width: 180,
+                    child: QRScannerWidget(
+                      onQRScanned: (scannedData) {
+                        serialNumberController.text = scannedData;
+                      },
+                    ),
+                  ),
+
+                  const SizedBox(height: 15),
+                  const Text(
+                    'Serial Number',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                    ),
+                  ),
+
+                  const SizedBox(height: 8),
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.grey.shade300),
+                    ),
+                    child: TextFormField(
+                      controller: serialNumberController,
+                      decoration: const InputDecoration(
+                        hintText: 'Enter or scan serial number',
+                        border: InputBorder.none,
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                      ),
+                      style: const TextStyle(
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // Buttons
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextButton(
+                          onPressed: () {
+                            _showCancelConfirmationDialogForSingleProduct(context, productsList);
+                          },
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              side: const BorderSide(color: Colors.blue),
+                            ),
+                          ),
+                          child: const Text(
+                            'Cancel',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.blue,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(width: 12),
+
+                      // Skip button (only show if more items to scan)
+                      if (_singleQRIndex < _singleQRQuantity - 1)
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () {
+                              _skipCurrentItemForSingleProduct(context, productsList);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: Colors.red),
+                                color: Colors.transparent,
+                              ),
+                              child: const Center(
+                                child: Text(
+                                  'Skip',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.red,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                      const SizedBox(width: 12),
+
+                      // OK Button
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () async {
+                            if (serialNumberController.text.isNotEmpty) {
+                              // Add serial to single product list
+                              await addSerialNumberToSingleProduct(
+                                serialNumberController.text,
+                                currentProduct, // No need for ! since we checked null above
+                              );
+
+                              _singleQRIndex++;
+                              print("Single Product QR Index: $_singleQRIndex");
+                              print("Single Product Total: $_singleQRQuantity");
+
+                              bool hasMoreItems = _singleQRIndex < _singleQRQuantity;
+
+                              if (context.mounted) {
+                                Navigator.of(context).pop();
+                              }
+
+                              if (hasMoreItems) {
+                                notifyListeners();
+                                if (context.mounted) {
+                                  showQRScannerDialogForSingleProduct(context, productsList);
+                                }
+                              } else {
+                                finishSingleProductQRProcess(context: context);
+                              }
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Please enter serial number'),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.blue,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          child: const Text(
+                            'OK',
+                            style: TextStyle(fontSize: 14),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+// Cancel confirmation dialog for single product
+  void _showCancelConfirmationDialogForSingleProduct(BuildContext context, List<CouponDetailsModel> productsList) {
+    int scannedCount = _singleQRIndex;
+    int remainingCount = _singleQRQuantity - _singleQRIndex;
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context5) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          title: Text(
+            'Cancel QR Process',
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: Colors.black,
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Product: ${_singleQRProduct?.couponName ?? ""}',
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              Text(
+                'Scanned Items: $scannedCount',
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ),
+              Text(
+                'Remaining Items: $remainingCount',
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'What would you like to do?',
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                Expanded(
+                  child: Consumer<SalesManProvider>(
+                    builder: (context32,salesmanPro, child) {
+                      return ElevatedButton(
+                        onPressed: () {
+                          for (var coupon in salesmanPro.couponsDataList) {
+                            coupon.isSelected =false;
+                          }
+                          Navigator.of(context).pop();
+                          Navigator.of(context).pop();
+                          _cancelAllSingleProductQRProcess(context);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.red,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        child: Text(
+                          'Cancel ',
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 8.0),
+                    child: OutlinedButton(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Colors.blue, width: 1.5),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: Text(
+                        'Continue',
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: Colors.blue,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+// Skip current item for single product
+  void _skipCurrentItemForSingleProduct(BuildContext context, List<CouponDetailsModel> productsList) {
+    // Add empty/null serial for skipped item
+    _singleQRSerials.add("SKIPPED_${_singleQRIndex}");
+    _singleQRIndex++;
+
+    bool hasMoreItems = _singleQRIndex < _singleQRQuantity;
 
     if (context.mounted) {
       Navigator.of(context).pop();
     }
 
-    if (hasMoreProducts) {
+    if (hasMoreItems) {
       notifyListeners();
       if (context.mounted) {
-        showQRScannerDialogForCoupon(context,productsList);
+        showQRScannerDialogForSingleProduct(context, productsList);
       }
     } else {
-      finishQRProcess(context: context);
+      finishSingleProductQRProcess(context: context);
     }
   }
+
+// Cancel all for single product
+  void _cancelAllSingleProductQRProcess(BuildContext context) {
+
+    // Reset single product variables
+    _singleQRProduct = null;
+    _singleQRQuantity = 0;
+    _singleQRIndex = 0;
+    _singleQRSerials.clear();
+    _isShowingSingleQRDialog = false;
+    serialNumberController.clear();
+
+
+    notifyListeners();
+  }
+
+// Add serial number to single product
+  Future<void> addSerialNumberToSingleProduct(String serialNumber, CouponDetailsModel product) async {
+    _singleQRSerials.add(serialNumber);
+
+    // You can also add to your existing local list if needed
+    await addSerialNumberToLocalListForCoupon(serialNumber, product);
+
+    print("Added serial to single product: $serialNumber");
+  }
+
+  Future<void> addSerialNumberToLocalListForCoupon(String serialNumber, CouponDetailsModel product) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String userName = prefs.getString('userName') ?? '';
+      String region = prefs.getString('region') ?? '';
+      String phoneNumber = prefs.getString('phoneNumber') ?? '';
+      String route = prefs.getString('route') ?? '';
+
+      SerialNumberModel serialData = SerialNumberModel(
+        serialNumber: serialNumber,
+        productId: product.couponId,
+        productName: product.couponName,
+        productImage: product.couponImage,
+        productCategory: "COUPON",
+        addedTime: DateTime.now(),
+        addedByName: userName,
+        addedByRegion: region,
+        phoneNumber: phoneNumber,
+        route: route,
+      );
+
+      if (_isShowingSingleQRDialog) {
+        _singleQRSerialData.add(serialData);
+        _singleQRSerials.add(serialNumber);
+
+      } else if (_isShowingQRDialog) {
+        _multiQRSerialData.add(serialData);
+      }
+
+      print('Added serial number to local storage: $serialNumber');
+    } catch (error) {
+      print('Error adding serial number to local storage: $error');
+    }
+  }
+
+  Future<void> finishSingleProductQRProcess({required BuildContext context}) async {
+    print("Single product QR process completed!");
+    print("Total serials collected: ${_singleQRSerialData.length}");
+    print("Serials: ${_singleQRSerialData.map((e) => e.serialNumber).toList()}");
+
+    // Move serials to multi-product list
+    _multiQRSerialData.addAll(_singleQRSerialData);
+
+
+    // Process the collected serials
+    _processSingleProductSerials();
+
+    // Reset single-product variables
+    _cancelAllSingleProductQRProcess(context);
+
+    // Move to the next coupon if available
+    _currentQRIndex++;
+    if (_currentQRIndex < _selectedCouponForQR.length) {
+      startSingleProductQRScanning(
+        product: _selectedCouponForQR[_currentQRIndex],
+        quantity:1, // Adjust as needed
+        context: context,
+        productsList: _selectedCouponForQR,
+      );
+    } else {
+      // All coupons scanned
+      _isShowingQRDialog = false;
+      _selectedCouponForQR.clear();
+      notifyListeners();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Successfully scanned '),
+          backgroundColor: Colors.green,
+        ),
+      );
+    }
+  }
+
+// Process collected serials for single product
+  void _processSingleProductSerials() {
+    if (_singleQRProduct != null) {
+      // Update product quantity based on successfully scanned items
+      int validSerials = _singleQRSerials.where((serial) => !serial.startsWith("SKIPPED_")).length;
+
+      // Update your product model
+      // _singleQRProduct!.salesCount = validSerials;
+
+      print("Processing ${_singleQRSerials.length} serials for ${_singleQRProduct!.couponName}");
+    }
+  }
+
+// Usage example - call this when user wants to scan QR for a specific quantity
+  void startQRScanningForQuantity({
+    required CouponDetailsModel product,
+    required int quantity,
+    required BuildContext context,
+    required List<CouponDetailsModel> productsList,
+  }) {
+    print("Starting QR scanning for ${product.couponName} - Quantity: $quantity");
+
+    startSingleProductQRScanning(
+      product: product,
+      quantity: quantity,
+      context: context,
+      productsList: productsList,
+    );
+  }
+
+
 
   void _hideSkipTooltip() {
     _skipTooltipOverlay?.remove();
@@ -9510,19 +9855,61 @@ notifyListeners();
         }
       }
 
+
+      final Map<String, int> damageStock = {};
+      final damageSnapshot = await FirebaseFirestore.instance
+          .collection('MARK_DAMAGE')
+          .where('ADDED_BY', isEqualTo: executiveId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+
+      int totalDamagedFilled = 0;
+      int totalDamagedEmpty = 0;
+      for (final damageDoc in damageSnapshot.docs) {
+        final damageData = damageDoc.data() as Map<String, dynamic>;
+
+        print("Processing damage document: ${damageDoc.id}");
+
+        final damagedFilledQty = (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        totalDamagedFilled += damagedFilledQty;
+
+        final damagedEmptyQty = (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        totalDamagedEmpty += damagedEmptyQty;
+
+        print("Damage - Filled: $damagedFilledQty, Empty: $damagedEmptyQty");
+
+        final filledBottleId = (damageData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+        final emptyBottleId = (damageData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+
+        if (filledBottleId.isNotEmpty && damagedFilledQty > 0) {
+          damageStock[filledBottleId] = (damageStock[filledBottleId] ?? 0) + damagedFilledQty;
+        }
+
+        if (emptyBottleId.isNotEmpty && damagedEmptyQty > 0) {
+          damageStock[emptyBottleId] = (damageStock[emptyBottleId] ?? 0) + damagedEmptyQty;
+        }
+      }
+      print("Damage calculation complete - Total damaged filled: $totalDamagedFilled, Total damaged empty: $totalDamagedEmpty");
+
+
+
       ///  STOCK CALCULATION: LOADED - (UNLOADED + SENT)
       final Map<String, int> finalStock = {};
       final Set<String> allIds = {
         ...loadedStock.keys,
         ...unloadedStock.keys,
         ...sentStock.keys,
+        ...damageStock.keys,
       };
 
       for (final productId in allIds) {
         final loaded = loadedStock[productId] ?? 0;
         final unloaded = unloadedStock[productId] ?? 0;
         final sent = sentStock[productId] ?? 0;
-        finalStock[productId] = loaded - (unloaded + sent);
+        final damaged = damageStock[productId] ?? 0;
+        // finalStock[productId] = loaded - (unloaded + sent);
+        finalStock[productId] = loaded - (unloaded + sent + damaged);
       }
 
       print("Basic stock calculation complete - LOADED: ${loadedStock.length} items, UNLOADED: ${unloadedStock.length} items, SENT: ${sentStock.length} items");
@@ -9593,8 +9980,6 @@ notifyListeners();
                   break;
 
                 case 'NIL':
-                default:
-                // NIL increment
                   salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("NIL/OTHER - Incremented $quantity for $productId");
                   break;
@@ -9711,7 +10096,6 @@ notifyListeners();
       notifyListeners();
     }
   }
-
   Future<void> decrementSenderStockExecutive(String executiveId,) async {
     try {
       print("decrementSenderStock called with  sender Exe: $executiveId,");
@@ -9833,18 +10217,60 @@ notifyListeners();
         }
       }
 
+      final Map<String, int> damageStock = {};
+      final damageSnapshot = await FirebaseFirestore.instance
+          .collection('MARK_DAMAGE')
+          .where('ADDED_BY', isEqualTo: executiveId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+
+      int totalDamagedFilled = 0;
+      int totalDamagedEmpty = 0;
+      for (final damageDoc in damageSnapshot.docs) {
+        final damageData = damageDoc.data() as Map<String, dynamic>;
+
+        print("Processing damage document: ${damageDoc.id}");
+
+        final damagedFilledQty = (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        totalDamagedFilled += damagedFilledQty;
+
+        final damagedEmptyQty = (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        totalDamagedEmpty += damagedEmptyQty;
+
+        print("Damage - Filled: $damagedFilledQty, Empty: $damagedEmptyQty");
+
+        final filledBottleId = (damageData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+        final emptyBottleId = (damageData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+
+        if (filledBottleId.isNotEmpty && damagedFilledQty > 0) {
+          damageStock[filledBottleId] = (damageStock[filledBottleId] ?? 0) + damagedFilledQty;
+        }
+
+        if (emptyBottleId.isNotEmpty && damagedEmptyQty > 0) {
+          damageStock[emptyBottleId] = (damageStock[emptyBottleId] ?? 0) + damagedEmptyQty;
+        }
+      }
+      print("Damage calculation complete - Total damaged filled: $totalDamagedFilled, Total damaged empty: $totalDamagedEmpty");
+
+
+
+
       final Map<String, int> finalStock = {};
       final Set<String> allIds = {
         ...loadedStock.keys,
         ...unloadedStock.keys,
         ...sentStock.keys,
+        ...damageStock.keys,
       };
 
       for (final productId in allIds) {
         final loaded = loadedStock[productId] ?? 0;
         final unloaded = unloadedStock[productId] ?? 0;
         final sent = sentStock[productId] ?? 0;
-        finalStock[productId] = loaded - (unloaded + sent);
+        final damaged = damageStock[productId] ?? 0;
+        // finalStock[productId] = loaded - (unloaded + sent);
+        finalStock[productId] = loaded - (unloaded + sent + damaged);
       }
 
       print("Basic stock calculation complete - LOADED: ${loadedStock.length} items, UNLOADED: ${unloadedStock.length} items, SENT: ${sentStock.length} items");
@@ -9915,8 +10341,6 @@ notifyListeners();
                   break;
 
                 case 'NIL':
-                default:
-                // NIL increment
                   salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("NIL/OTHER - Incremented $quantity for $productId");
                   break;
@@ -10141,18 +10565,61 @@ notifyListeners();
         }
       }
 
+
+      final Map<String, int> damageStock = {};
+      final damageSnapshot = await FirebaseFirestore.instance
+          .collection('MARK_DAMAGE')
+          .where('ROUTE_ID', arrayContains: routeId)
+          .where('ADDED_BY_TYPE', isEqualTo: "Driver")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+
+      int totalDamagedFilled = 0;
+      int totalDamagedEmpty = 0;
+      for (final damageDoc in damageSnapshot.docs) {
+        final damageData = damageDoc.data() as Map<String, dynamic>;
+
+        print("Processing damage document: ${damageDoc.id}");
+
+        final damagedFilledQty = (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        totalDamagedFilled += damagedFilledQty;
+
+        final damagedEmptyQty = (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        totalDamagedEmpty += damagedEmptyQty;
+
+        print("Damage - Filled: $damagedFilledQty, Empty: $damagedEmptyQty");
+
+        final filledBottleId = (damageData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+        final emptyBottleId = (damageData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+
+        if (filledBottleId.isNotEmpty && damagedFilledQty > 0) {
+          damageStock[filledBottleId] = (damageStock[filledBottleId] ?? 0) + damagedFilledQty;
+        }
+
+        if (emptyBottleId.isNotEmpty && damagedEmptyQty > 0) {
+          damageStock[emptyBottleId] = (damageStock[emptyBottleId] ?? 0) + damagedEmptyQty;
+        }
+      }
+      print("Damage calculation complete - Total damaged filled: $totalDamagedFilled, Total damaged empty: $totalDamagedEmpty");
+
+
+
       final Map<String, int> finalStock = {};
       final Set<String> allIds = {
         ...loadedStock.keys,
         ...unloadedStock.keys,
         ...sentStock.keys,
+        ...damageStock.keys,
       };
 
       for (final productId in allIds) {
         final loaded = loadedStock[productId] ?? 0;
         final unloaded = unloadedStock[productId] ?? 0;
         final sent = sentStock[productId] ?? 0;
-        finalStock[productId] = loaded - (unloaded + sent);
+        final damaged = damageStock[productId] ?? 0;
+        // finalStock[productId] = loaded - (unloaded + sent);
+        finalStock[productId] = loaded - (unloaded + sent + damaged);
       }
 
       print("Basic stock calculation complete - LOADED: ${loadedStock.length} items, UNLOADED: ${unloadedStock.length} items, SENT: ${sentStock.length} items");
@@ -10225,8 +10692,6 @@ notifyListeners();
                   break;
 
                 case 'NIL':
-                default:
-                // NIL increment
                   salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("NIL/OTHER - Incremented $quantity for $productId");
                   break;
@@ -12453,6 +12918,8 @@ List<AllProductDetailsModel>allProductDetailsList=[];
         "ADDED_DATE": now,
         "FILLED_FIVE_GALLON_BOTTLE": filledFiveGallonCount,
         "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
+        "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+        "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
       };
 
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);

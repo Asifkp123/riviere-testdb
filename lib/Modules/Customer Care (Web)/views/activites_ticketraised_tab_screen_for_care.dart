@@ -168,10 +168,10 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                             width: width / 10,
                                             child: Text("Customer Message", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                           ),
-                                          SizedBox(
-                                            width: width / 10,
-                                            child: Text("Edit", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                          ),
+                                          // SizedBox(
+                                          //   width: width / 10,
+                                          //   child: Text("Edit", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          // ),
                                           SizedBox(
                                             width: width / 9,
                                             child: Row(
@@ -288,53 +288,53 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                                     tableCellTextToolTip(activity.complaintBrief, width, height),
                                                     tableCellText(activity.assignedTo, width, height),
                                                     tableCellText(activity.customerMessage, width, height),
-                                                    TableCell(
-                                                      child: InkWell(
-                                                        onTap: () {
-                                                          provider.initializeTicketData(
-                                                            mainIssue: activity.mainIssue,
-                                                            subIssue: activity.subIssue,
-                                                            subDetailsIssue: activity.subDetailIssue,
-                                                            briefComplaint: activity.complaintBrief,
-                                                            customerMessage: activity.customerMessage,
-                                                            assignedTo: activity.assignedTo,
-                                                            photo: activity.photo,
-                                                          );
-                                                          showDialog(
-                                                            context: context,
-                                                            builder: (context) {
-
-                                                              return raise_a_ticket(
-                                                                id: activity.id,
-                                                                customerMessage: activity.customerMessage,
-                                                                mainIssue: activity.issue,
-                                                                subIssue: activity.subIssue,
-                                                                subDetailsIssue: activity.subDetailIssue,
-                                                                photo: activity.photo,
-                                                                briefComplaint: activity.complaintBrief,
-                                                                assignedTo: activity.assignedTo,
-                                                                // from: "edit",
-                                                              );
-                                                            },
-                                                          );
-                                                        },
-                                                        child: Container(
-                                                          alignment: Alignment.centerLeft,
-                                                          height: height / 15,
-                                                          child: Container(
-                                                            width: width / 18,
-                                                            height: height / 26,
-                                                            decoration: BoxDecoration(
-                                                              color: Colors.blueAccent,
-                                                              borderRadius: BorderRadius.circular(8),
-                                                            ),
-                                                            child: Center(
-                                                              child: Text_Widget(text: "Edit", fontSize: width / 135, color: Colors.white),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
+                                                    // TableCell(
+                                                    //   child: InkWell(
+                                                    //     onTap: () {
+                                                    //       provider.initializeTicketData(
+                                                    //         mainIssue: activity.mainIssue,
+                                                    //         subIssue: activity.subIssue,
+                                                    //         subDetailsIssue: activity.subDetailIssue,
+                                                    //         briefComplaint: activity.complaintBrief,
+                                                    //         customerMessage: activity.customerMessage,
+                                                    //         assignedTo: activity.assignedTo,
+                                                    //         photo: activity.photo,
+                                                    //       );
+                                                    //       showDialog(
+                                                    //         context: context,
+                                                    //         builder: (context) {
+                                                    //
+                                                    //           return raise_a_ticket(
+                                                    //             id: activity.id,
+                                                    //             customerMessage: activity.customerMessage,
+                                                    //             mainIssue: activity.issue,
+                                                    //             subIssue: activity.subIssue,
+                                                    //             subDetailsIssue: activity.subDetailIssue,
+                                                    //             photo: activity.photo,
+                                                    //             briefComplaint: activity.complaintBrief,
+                                                    //             assignedTo: activity.assignedTo,
+                                                    //             // from: "edit",
+                                                    //           );
+                                                    //         },
+                                                    //       );
+                                                    //     },
+                                                    //     child: Container(
+                                                    //       alignment: Alignment.centerLeft,
+                                                    //       height: height / 15,
+                                                    //       child: Container(
+                                                    //         width: width / 18,
+                                                    //         height: height / 26,
+                                                    //         decoration: BoxDecoration(
+                                                    //           color: Colors.blueAccent,
+                                                    //           borderRadius: BorderRadius.circular(8),
+                                                    //         ),
+                                                    //         child: Center(
+                                                    //           child: Text_Widget(text: "Edit", fontSize: width / 135, color: Colors.white),
+                                                    //         ),
+                                                    //       ),
+                                                    //     ),
+                                                    //   ),
+                                                    // ),
                                                     TableCell(
                                                       child: Container(
                                                         alignment: Alignment.centerLeft,

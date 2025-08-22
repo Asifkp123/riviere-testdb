@@ -71,6 +71,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                     if (isDeliveryToday) {
                       // salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
                       salesExecutivePro.clearQrControllers();
+                      salesExecutivePro.clearCouponQRVariables();
                       salesmanPro.showOtherProducts(customerDetailsModel);
                       salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                       salesmanPro.notifySalesShowCount(customerDetailsModel);
@@ -272,6 +273,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                   var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                   if (customerDetailsModel != null) {
                     // salesmanPro.checkStockAvailable(customerDetailsModel!.route);
+                    salesExecutivePro.clearCouponQRVariables();
                     salesExecutivePro.clearQrControllers();
                     salesmanPro.showOtherProducts(customerDetailsModel);
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
@@ -468,6 +470,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
               final prefs = await SharedPreferences.getInstance();
               List<String>? staffRouteId = prefs.getStringList('routeId');
               // salesmanPro.checkStockAvailable(staffRouteId!.first);
+              salesExecutivePro.clearCouponQRVariables();
               salesExecutivePro.clearQrControllers();
               salesmanPro.fetchPetBottlesAndTissue();
               salesmanPro.showOtherProducts(customerDetailsModel);
@@ -938,6 +941,7 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
                     var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                     if (customerDetailsModel != null) {
                       // salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
+                      salesExecutivePro.clearCouponQRVariables();
                       salesExecutivePro.clearQrControllers();
                       salesmanPro.showOtherProducts(customerDetailsModel);
                       salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);

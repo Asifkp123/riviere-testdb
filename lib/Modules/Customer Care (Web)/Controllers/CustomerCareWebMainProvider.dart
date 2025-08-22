@@ -269,6 +269,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     super.dispose();
   }
 
+  void clearSelectedImage() {
+    selectedServiceImage = null;
+    notifyListeners();
+  }
+
   void addProductToOrder(String id, String name, String category,
       AdminProvider adminProvider) {
     String price = '0.0';
@@ -601,6 +606,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'VIEWED_BY': null,
         'SEARCHABLE_FIELD': prefixes.toList(),
       };
+
+      if (isEdit==false) {
+        phoneOrderData['CALLED_STATUS'] = "Pending";
+
+  }
 
       if (compressedImage != null) {
         phoneOrderData['TRANSACTION_IMAGE'] = Blob(compressedImage!);
@@ -1419,6 +1429,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     streetNameController.clear();
     whatsappNumbers.clear(); // Use clear() instead of reassigning
     _regionName = 'Dubai'; // Reses='Dubai';
+    notifyListeners(); // Notify widgets of the state change
+  }
+  void cleardataForServiceRequest() {
+    selectedComplaintForComplaintForm = '';
+    selectedServiceImage = null;
+    jobRollsList.forEach((element) => element.isJobRollSelected = false,);
+    briefTheComplaintCT.text= '';
+
     notifyListeners(); // Notify widgets of the state change
   }
 
@@ -6086,7 +6104,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       if (callType == "Pending") {
         collectionRef = db.collection("CUSTOMER_CARE_LOGS");
-      } else {
+      }
+      else if(callType == "MARK VACATION"){
+
+        print("Fetching MARK VACATION activities");
+         collectionRef = db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+            .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
+
+      }
+
+      else {
         collectionRef = db
             .collection("CUSTOMER_CARE_LOGS")
             .where("CALL_TYPE", isEqualTo: callType);
@@ -6095,20 +6124,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final countQuery = collectionRef.count();
       final snapshot = await countQuery.get();
       activityDocCount = snapshot.count!;
+      print(activityDocCount);
+      print("activityDocCount");
       notifyListeners();
 
       // Modify query to avoid duplicate "where" condition
-      dynamic query = callType == "Pending"
-          ? db
-          .collection("CUSTOMER_CARE_LOGS")
-          .orderBy("CREATED_AT", descending: true)
-          .limit(activityPageSize)
-          : db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: callType)
-          .orderBy("CREATED_AT", descending: true)
-          .limit(activityPageSize);
-
+// Fetch query
+      dynamic query;
+      if (callType == "Pending") {
+        query = db.collection("CUSTOMER_CARE_LOGS")
+            .orderBy("CREATED_AT", descending: true)
+            .limit(activityPageSize);
+      } else if (callType == "MARK VACATION") {
+        query = db.collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+            .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
+            .orderBy("CREATED_AT", descending: true)
+            .limit(activityPageSize);
+      } else {
+        query = db.collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: callType)
+            .orderBy("CREATED_AT", descending: true)
+            .limit(activityPageSize);
+      }
       final value1 = await query.get();
 
       if (value1.docs.isNotEmpty) {
@@ -9939,6 +9977,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CALLED_STATUS':'Pending'
       };
 
+
+
       // Handle image upload to Firebase Storage
       if (compressedImage != null) {
         ticketData['image'] = Blob(compressedImage!);
@@ -10327,6 +10367,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'STREET_NAME': customerData['STREET_NAME'] ?? '-',
         'REGION_ID': customerData['REGION_ID'] ?? '-',
         'CALL_TYPE_STATUS': 'PENDING',
+        'CALLED_STATUS': 'Pending',
         'DOC_ID': key,
 
         'SEARCHABLE_FIELD': prefixes.toList(),
@@ -12284,6 +12325,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'REGION_ID': customerData['REGION_ID'] ?? '-',
         'CALL_TYPE_STATUS': 'PENDING',
         'DOC_ID': key,
+        'CALLED_STATUS': "Pending",
+
       };
 
       for (var product in selectedProductsForCC) {

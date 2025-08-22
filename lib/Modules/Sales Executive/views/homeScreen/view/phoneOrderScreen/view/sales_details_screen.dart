@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -871,7 +872,7 @@ class SalesDetailsScreen extends StatelessWidget {
                            salesmanPro.clearReturnControllers();
                           salesmanPro.clearLostControllers();
                             salesmanPro.clearCancelAgreement();
-              salesmanPro.clearAgreements();
+                      salesmanPro.clearAgreements();
               salesmanPro.salesDetailsGrandTotalSum(customerData);
                                   callNext(ServiceAgreementSubscreen(customerData: customerData,
                                     fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
@@ -1025,14 +1026,10 @@ class SalesDetailsScreen extends StatelessWidget {
                                     salesManPro.selectCoupon(item.couponId);
                                     bool hasQRProducts = salesExecutivePro.checkForQRRequiredCoupons(salesManPro.couponsDataList);
                                     if (hasQRProducts) {
-                                      print("couonen to .......... ");
-                                      salesExecutivePro.startQRScanningProcessForCoupon(salesManPro.couponsDataList);
-                                      Future.delayed(Duration(milliseconds: 80), () {
-                                        salesExecutivePro.showQRDialogForCoupon(context,salesManPro.couponsDataList).then((_) {
-                                        });
-                                      });
-
-                                      // Navigator.pop(context);
+                                      salesExecutivePro.startQRScanningProcessForCoupon(
+                                        productsList: salesManPro.couponsDataList,
+                                        context: context,
+                                      );
                                     }
                                     salesManPro.salesDetailsGrandTotalSum(customerData);
                                   },
@@ -1118,11 +1115,12 @@ class SalesDetailsScreen extends StatelessWidget {
                     ),
                   ),
 
+                  if(customerData.approvedCreditCustomer!="YES")
                   Consumer<SalesManProvider>(
                     builder: (context56, salesmanPro, child) {
                       return
                         // customerData.isCreditCustomer!="YES"?
-                        customerData.approvedCreditCustomer!="YES"?
+
                         Container(
                         margin: const EdgeInsets.only(top: 16),
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
@@ -1178,7 +1176,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                             hintStyle: TextStyle(
                                                 fontSize: font14, fontWeight: wt400, color: Colors.black54),
                                             // hintText: hintText,
-                                            errorText:payment=="Cash"?salesmanPro.errorText1:payment=="Card"?salesmanPro.errorText2:salesmanPro.errorText3,
+                                            errorText:payment=="Cash"?salesmanPro.errorText1:payment=="Card"?
+                                            salesmanPro.errorText2:salesmanPro.errorText3,
                                             labelStyle: GoogleFonts.poppins(
                                               textStyle: TextStyle(
                                                 fontSize: font14,
@@ -1213,7 +1212,7 @@ class SalesDetailsScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                      ):const SizedBox.shrink();
+                      );
                     },
                   ),
                   Consumer<MainProvider>(builder: (context458, value, child) {
@@ -1850,6 +1849,9 @@ class SalesDetailsScreen extends StatelessWidget {
                       ),
                       Consumer<SalesManProvider>(
                         builder: (context32,salesManProvider,child) {
+                          if (kDebugMode) {
+                            print("dviudvnduynvuynhdh ${salesManProvider.checkGrandAmountEqual}");
+                          }
                           return PrimaryButton_Widget(
                               text: 'Submit',
                               width: width / 2.2,
@@ -1885,8 +1887,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                   return;
                                 }
 
-           // if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.isCreditCustomer=="YES"){
-           if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.approvedCreditCustomer=="YES"){
+           if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.isCreditCustomer=="YES"){
+           // if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.approvedCreditCustomer!="YES"){
              if (salesManProvider.checkGrandAmountEqual) {
                salesExPro.showSnackbar(context, "The entered amount does not match the total amount");
                return;
@@ -1895,6 +1897,7 @@ class SalesDetailsScreen extends StatelessWidget {
     //      bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
          agreementPro.isGeneratePdf=false;
              /// yasar
+
          final prefs = await SharedPreferences.getInstance();
          List<String>? staffRouteId = prefs.getStringList('routeId');
          String? route = prefs.getString('route');
@@ -1915,6 +1918,20 @@ class SalesDetailsScreen extends StatelessWidget {
              saleDateMilli: DateTime.now().millisecondsSinceEpoch,
            );
          }
+         if(salesExPro.multiQRSerialData.isNotEmpty){
+           await salesExPro.addScannedCouponToDb(
+             customerId: customerData.customerId,
+             customerName: customerData.customerName,
+             customerPhone: customerData.customerPhone,
+             route: route,
+             routeId: staffRouteId!.first,
+             region: customerData.region,
+             regionId: customerData.regionId,
+             saleDate: DateTime.now().toString(),
+             saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+           );
+         }
+
          showConfirmationDialog(context);
          final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
          categoryProvider.selectCategory("Pending");

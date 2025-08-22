@@ -336,6 +336,20 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           await provider.updateFiveGallonStock(
                             loginUserId: userId,billId:"${route}_$billId");
 
+                          if(provider.multiQRSerialData.isNotEmpty){
+                            await provider.addScannedCouponToDb(
+                              customerId: customerDetailsModel.customerId,
+                              customerName: customerDetailsModel.customerName,
+                              customerPhone: customerDetailsModel.customerPhone,
+                              route: route,
+                              routeId: customerDetailsModel.routeId,
+                              region: customerDetailsModel.region,
+                              regionId: customerDetailsModel.regionId,
+                              saleDate: DateTime.now().toString(),
+                              saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+                            );
+                          }
+
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
