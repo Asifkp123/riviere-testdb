@@ -8879,8 +8879,13 @@ class DriverProvider with ChangeNotifier {
   int get totalDamagedCountHome => _totalDamagedCountHome;
 
   Future<void> getDamageDataHome() async {
+    if (istockLoading) {
+      print("Already loading... prevent double call");
+      return;
+    }
     try {
-
+      istockLoading = true;
+      notifyListeners();
       _totalDamagedCountHome = 0;
       _finalDamagedCount = 0;
       int totalFilledDamage = 0;
@@ -8921,7 +8926,7 @@ class DriverProvider with ChangeNotifier {
       print("total damage  $totalDamagedBottles");
 
       await getStockTransferDamageSum();
-
+      istockLoading = false;
       notifyListeners();
     } catch (e) {
       print("Error fetching damage data $e");

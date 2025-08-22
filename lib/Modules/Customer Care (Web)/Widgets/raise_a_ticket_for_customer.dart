@@ -6,6 +6,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/AssignCheckBoxForCustomer.dart';
+import '../Controllers/pendingTasksProvider.dart';
 import '../utils/ComplaintForm.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 
@@ -274,6 +275,11 @@ class RaiseATicketForCustomer extends StatelessWidget {
                                   customerMessage: value10.messageController.text,
                                   context: context,
                                 );
+
+                                if(result.success){
+                                  // fetchAllPendingTaskTicketRaisedCount();
+                                  Provider.of<PendingTasksProvider>(context, listen: false).fetchAllPendingTaskTicketRaisedCount();
+                                }
 
                                 Navigator.pop(context);
                                 ScaffoldMessenger.of(context).showSnackBar(

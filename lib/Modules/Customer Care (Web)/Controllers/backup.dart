@@ -1626,6 +1626,8 @@ class CustomerCareWebProvider with ChangeNotifier {
       for (var doc in snapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final agreement = ServiceAgreementModel(
+          floorNumber: data['FLOOR'] ?? '',
+          roomNumber: data['ROOM_NUMBER']??'',
           agreementId: data['AGREEMENT_ID'] ?? '',
           agreementType: data['AGREEMENT_TYPE'] ?? '',
           customerId: data['CUSTOMER_ID'] ?? '',

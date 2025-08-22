@@ -105,7 +105,9 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
           );
 
           print("Customer ID set: ${activityLogPro.selectedCustomerID}");
-          carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
+          // carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
+          carePro.fetchLast3ConsumptionHistory(activityLogPro.selectedCustomerID);
+          carePro.fetchAllConsumptionHistory(activityLogPro.selectedCustomerID);
           carePro.getGreetingMessage();
           carePro.getAllProducts(region,customerPrice);
           activityLogPro.applyInitalActivityLogs("");
