@@ -663,6 +663,8 @@ class HomeScreen_Driver extends StatelessWidget {
                                                       crossAxisAlignment:
                                                       CrossAxisAlignment.start,
                                                       children: [
+                                                        driverProvider.istockLoading?
+                                                        Text("Loading...",style: TextStyle(color: Colors.white,fontSize: 13),) :
                                                         FittedBox(
                                                           child: Text_Widget(
                                                             text:
