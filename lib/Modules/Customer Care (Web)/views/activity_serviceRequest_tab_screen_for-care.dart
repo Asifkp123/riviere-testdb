@@ -891,17 +891,17 @@ class ActivityServicerequestTabScreenForCare extends StatelessWidget {
                                         ],
                                       ),
                                     ),
-                                    SizedBox(
-                                      width: width / 10,
-                                      child: Text(
-                                        "Call",
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: width / 120,
-                                        ),
-                                      ),
-                                    ),
+                                    // SizedBox(
+                                    //   width: width / 10,
+                                    //   child: Text(
+                                    //     "Call",
+                                    //     style: GoogleFonts.poppins(
+                                    //       color: Colors.black,
+                                    //       fontWeight: FontWeight.w500,
+                                    //       fontSize: width / 120,
+                                    //     ),
+                                    //   ),
+                                    // ),
                                   ],
                                 ),
                               ),
@@ -1021,32 +1021,32 @@ class ActivityServicerequestTabScreenForCare extends StatelessWidget {
                                                       ),
                                                     ),
                                                   ),
-                                                  TableCell(
-                                                    child: Container(
-                                                      alignment: Alignment.centerLeft,
-                                                      height: height / 15,
-                                                      child: InkWell(
-                                                        onTap: () {
-                                                          // provider.initiateCall(activity.customerPhoneNumber);
-                                                        },
-                                                        child: Container(
-                                                          width: width / 18,
-                                                          height: height / 26,
-                                                          decoration: BoxDecoration(
-                                                            color: Colors.blueAccent,
-                                                            borderRadius: BorderRadius.circular(8),
-                                                          ),
-                                                          child: Center(
-                                                            child: Text_Widget(
-                                                              text: "Call",
-                                                              fontSize: width / 135,
-                                                              color: Colors.white,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
+                                                  // TableCell(
+                                                  //   child: Container(
+                                                  //     alignment: Alignment.centerLeft,
+                                                  //     height: height / 15,
+                                                  //     child: InkWell(
+                                                  //       onTap: () {
+                                                  //         // provider.initiateCall(activity.customerPhoneNumber);
+                                                  //       },
+                                                  //       child: Container(
+                                                  //         width: width / 18,
+                                                  //         height: height / 26,
+                                                  //         decoration: BoxDecoration(
+                                                  //           color: Colors.blueAccent,
+                                                  //           borderRadius: BorderRadius.circular(8),
+                                                  //         ),
+                                                  //         child: Center(
+                                                  //           child: Text_Widget(
+                                                  //             text: "Call",
+                                                  //             fontSize: width / 135,
+                                                  //             color: Colors.white,
+                                                  //           ),
+                                                  //         ),
+                                                  //       ),
+                                                  //     ),
+                                                  //   ),
+                                                  // ),
                                                 ],
                                               );
                                             }),

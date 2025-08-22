@@ -1328,7 +1328,7 @@ class _CallBackIconAlertState extends State<CallBackIconAlert> {
                        child: Text(
                          label == "Call Back" ? '${pro.getCountForCallType('CALL_BACK')}'
                          : label == "Assigned to Call Center" ? pro.totalAssignToCallCenterCount.toString()
-                         : '${pro.getCountForCallType('CANCELLED_ORDER')}',
+                         : '${pro.getCountForCallType('Cancelled & Rescheduled Phone Orders')}',
                          style: const TextStyle(
                            fontSize: 12,
                            color: Colors.white,

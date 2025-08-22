@@ -327,17 +327,17 @@ class ActivitiesReturnProductTabScreenForCare extends StatelessWidget {
                                             ),
                                           ),
                                         ),
-                                        SizedBox(
-                                          width: width / 10,
-                                          child: Text(
-                                            "Edit",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120,
-                                            ),
-                                          ),
-                                        ),
+                                        // SizedBox(
+                                        //   width: width / 10,
+                                        //   child: Text(
+                                        //     "Edit",
+                                        //     style: GoogleFonts.poppins(
+                                        //       color: Colors.black,
+                                        //       fontWeight: FontWeight.w500,
+                                        //       fontSize: width / 120,
+                                        //     ),
+                                        //   ),
+                                        // ),
                                         SizedBox(
                                           width: width / 9,
                                           child: Row(
@@ -564,7 +564,7 @@ class ActivitiesReturnProductTabScreenForCare extends StatelessWidget {
                                                     height,
                                                   ),
                                                   tableCellText(activity.customerMessage, width, height),
-                                                  _buildEditCell(activity, width, height, context),
+                                                  // _buildEditCell(activity, width, height, context),
                                                   TableCell(
                                                     child: Container(
                                                       alignment: Alignment.centerLeft,

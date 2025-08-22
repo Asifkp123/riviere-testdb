@@ -463,7 +463,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       InkWell(
                                         onTap: () {
                                           value.setSelectedIndex();
-                                          value.cleardata();
+                                          value.cleardataForServiceRequest();
                                           showDialog(
                                             context: context,
                                             builder: (BuildContext context) {
