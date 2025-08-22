@@ -1815,6 +1815,7 @@ print("pro.selectedComplaintType");
       List<SelectedProduct> selectedProductsForCC = [];
       if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
         Map<String, dynamic> productsMap = Map<String, dynamic>.from(map["PRODUCTS"]);
+        print("iiuiuiiii $productsMap");
         productsMap.forEach((productId, productData) {
           selectedProductsForCC.add(
             SelectedProduct.fromMap(productId, Map<String, dynamic>.from(productData)),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -10,6 +11,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Controllers/activityLogsProvider.dart';
 import '../../views/consumption_history/consumption_history_log.dart';
+import '../../views/consumption_history/customer_consumtionHistory.dart';
 
 class ConsumptionHistory_Widget extends StatelessWidget {
   const ConsumptionHistory_Widget({super.key});
@@ -45,8 +47,8 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                         builder: (context1, carePro, activityLogPro, value) {
                         return InkWell(
                           onTap: (){
-                            carePro.fetchAllConsumptionHistory(activityLogPro.selectedCustomerID);
-                            callNext(const ConsumptionHistoryLog(), context);
+                            carePro.fetchInitialConsumptionHistory(activityLogPro.selectedCustomerID);
+                            callNext(ConsumptionHistoryLog(customerId: activityLogPro.selectedCustomerID,), context);
                           },
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -84,7 +86,6 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                       var item=ccMainPro.consumption3List[index];
 
 
-
                       return Container(
                         margin: const EdgeInsets.only(left: 10, right: 10,bottom: 12),
                         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
@@ -102,81 +103,241 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Text_Widget(
-                                      text: "Sale  : ",
-                                      fontSize: font12,
-                                      fontweight: wt500,
-                                      color: grey5454,
-                                    ),
-                                    Text_Widget(
-                                      text: item.saledCount.toString(),
-                                      fontSize: font12,
-                                      fontweight: wt500,
-                                      color: black1111,
-                                    ),
-                                  ],
-                                ),
-                                sizedBoxHT5,
-                                Row(
-                                  children: [
-                                    Text_Widget(
-                                      text: "Type : ",
-                                      fontSize: font12,
-                                      fontweight: wt500,
-                                      color: grey5454,
-                                    ),
-                                    Text_Widget(
-                                      text: item.paymentType,
-                                      fontSize: font12,
-                                      fontweight: wt500,
-                                      color: black1111,
-                                    ),
-                                  ],
-                                ),
-                                sizedBoxHT5,
-                              ],
-                            ),
-                            sizedBoxWT40,
-                            //next
-                            sizedBoxWT40,
-                            //next
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
+                        child: Column(
 
+                          children: [
+                            // Row(
+                            //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            //   children: [
+                            //     Column(
+                            //       crossAxisAlignment: CrossAxisAlignment.start,
+                            //       children: [
+                            //         Row(
+                            //           children: [
+                            //             Text_Widget(
+                            //               text: "Sale  : ",
+                            //               fontSize: font12,
+                            //               fontweight: wt500,
+                            //               color: grey5454,
+                            //             ),
+                            //             Text_Widget(
+                            //               text: item.saledCount.toString(),
+                            //               fontSize: font12,
+                            //               fontweight: wt500,
+                            //               color: black1111,
+                            //             ),
+                            //           ],
+                            //         ),
+                            //         sizedBoxHT5,
+                            //         Row(
+                            //           children: [
+                            //             Text_Widget(
+                            //               text: "Type : ",
+                            //               fontSize: font12,
+                            //               fontweight: wt500,
+                            //               color: grey5454,
+                            //             ),
+                            //             Text_Widget(
+                            //               text: item.paymentType,
+                            //               fontSize: font12,
+                            //               fontweight: wt500,
+                            //               color: black1111,
+                            //             ),
+                            //           ],
+                            //         ),
+                            //         sizedBoxHT5,
+                            //       ],
+                            //     ),
+                            //     sizedBoxWT40,
+                            //     //next
+                            //     sizedBoxWT40,
+                            //     //next
+                            //     Column(
+                            //       crossAxisAlignment: CrossAxisAlignment.start,
+                            //       children: [
+                            //
+                            //         Row(
+                            //           children: [
+                            //             Text_Widget(
+                            //               text: "Total Amount : ",
+                            //               fontSize: font12,
+                            //               fontweight: wt500,
+                            //               color: grey5454,
+                            //             ),
+                            //             Text_Widget(
+                            //               text: "${item.totalAmount}AED",
+                            //               fontSize: font12,
+                            //               fontweight: wt500,
+                            //               color: black1111,
+                            //             ),
+                            //           ],
+                            //         ),
+                            //         sizedBoxHT5,
+                            //         Row(
+                            //           children: [
+                            //             Text_Widget(
+                            //               text:outputDateTimeFormat.format(item.addedDate),
+                            //               fontSize: font10,
+                            //               fontweight: wt400,
+                            //               color: grey5454,
+                            //             )
+                            //           ],
+                            //         ),
+                            //       ],
+                            //     ),
+                            //   ],
+                            // ),
+                            if(item.filledFiveGallonCount != '0')
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    width: width/4,
+                                    // color: Colors.yellow,
+                                    child: Padding(
+                                      padding: EdgeInsets.symmetric(vertical: 3),
+                                      child: Text(
+                                        'Filled Five Gallon Bottle',
+                                        style: GoogleFonts.poppins(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: width / 120,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    width: width/12,
+                                    // color: Colors.blue,
+                                    child: Row(
+                                      children: [
+                                        Padding(
+                                          padding: EdgeInsets.symmetric(vertical: 3),
+                                          child: Text(
+                                            item.filledFiveGallonCount,
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 110,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                        sizedBoxWT10,
+                                        Container(
+                                          height: 15,
+                                          width: 1,
+                                          color: grey5454,
+                                        ),
+                                        sizedBoxWT10,
+                                        Padding(
+                                          padding: EdgeInsets.symmetric(vertical: 3),
+                                          child: Text(
+                                            "${double.parse(item.filledFiveGallonCount) * double.parse(item.customerPrice)} AED",
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w400,
+                                              fontSize: width / 140,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: item.productModel.map((product) {
+                                return Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Container(
+                                      width: width/4,
+                                      // color: Colors.yellow,
+                                      child: Padding(
+                                        padding: EdgeInsets.symmetric(vertical: 3),
+                                        child: Text(
+                                          product.productName,
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: width / 120,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ),
+                                    Container(
+                                      width: width/12,
+                                      // color: Colors.blue,
+                                      child: Row(
+                                        children: [
+                                          Padding(
+                                            padding: EdgeInsets.symmetric(vertical: 3),
+                                            child: Text(
+                                              product.quantity.toString(),
+                                              style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width / 110,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          sizedBoxWT10,
+                                          Container(
+                                            height: 15,
+                                            width: 1,
+                                            color: grey5454,
+                                          ),
+                                          sizedBoxWT10,
+                                          Padding(
+                                            padding: EdgeInsets.symmetric(vertical: 3),
+                                            child: Text(
+                                              "${double.parse(product.quantity.toString()) * double.parse(product.price)} AED",
+                                              style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width / 110,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              }).toList(),
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text:outputDateTimeFormat.format(item.addedDate),
+                                  fontSize: font11,
+                                  fontweight: wt400,
+                                  color: grey5454,
+                                ),
                                 Row(
                                   children: [
                                     Text_Widget(
-                                      text: "Total Amount : ",
-                                      fontSize: font12,
-                                      fontweight: wt500,
+                                      text:"Total Amount : ",
+                                      fontSize: font14,
+                                      fontweight: wt400,
                                       color: grey5454,
                                     ),
                                     Text_Widget(
                                       text: "${item.totalAmount}AED",
-                                      fontSize: font12,
+                                      fontSize: font14,
                                       fontweight: wt500,
                                       color: black1111,
                                     ),
-                                  ],
-                                ),
-                                sizedBoxHT5,
-                                Row(
-                                  children: [
-                                    Text_Widget(
-                                      text:outputDateTimeFormat.format(item.date),
-                                      fontSize: font10,
-                                      fontweight: wt400,
-                                      color: grey5454,
-                                    )
                                   ],
                                 ),
                               ],

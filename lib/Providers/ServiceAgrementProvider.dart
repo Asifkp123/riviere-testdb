@@ -134,16 +134,42 @@ class ServiceAgreementProvider with ChangeNotifier {
   // Firestore instance
   void setActivityAllDate(dynamic args) {
     fromDate = args.value.startDate;
-    if(args.value.endDate == null)
-      {
-        toDate = args.value.startDate;
-      }
-    else{
-      toDate = args.value.endDate;
+
+    if (args.value.endDate == null) {
+      // If only one date is selected, make toDate the end of that same day
+      toDate = DateTime(
+        args.value.startDate.year,
+        args.value.startDate.month,
+        args.value.startDate.day,
+        23, 59, 59, 999,
+      );
+    } else {
+      // If a range is selected, take the endDate but also push it to the end of the day
+      toDate = DateTime(
+        args.value.endDate.year,
+        args.value.endDate.month,
+        args.value.endDate.day,
+        23, 59, 59, 999,
+      );
     }
 
     notifyListeners();
   }
+
+
+  // void setActivityAllDate(dynamic args) {
+  //
+  //   fromDate = args.value.startDate;
+  //   if(args.value.endDate == null)
+  //     {
+  //       toDate = args.value.startDate;
+  //     }
+  //   else{
+  //     toDate = args.value.endDate;
+  //   }
+  //
+  //   notifyListeners();
+  // }
   void setActivityAllDateClear() {
     fromDate = null;
     toDate = null;

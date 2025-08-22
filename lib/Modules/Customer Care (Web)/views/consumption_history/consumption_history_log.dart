@@ -7,12 +7,15 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
+import '../../../../Providers/ServiceAgrementProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Controllers/activityLogsProvider.dart';
 import '../../modalClass/modals.dart';
 
 class ConsumptionHistoryLog extends StatelessWidget {
-  const ConsumptionHistoryLog({super.key});
+  final String customerId;
+  const ConsumptionHistoryLog({super.key, required this.customerId});
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +26,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
+      backgroundColor: whiteF4F4,
       body: Column(
         children: [
           sizedBoxHT16,
@@ -57,60 +61,8 @@ class ConsumptionHistoryLog extends StatelessWidget {
                       color: black1111,
                     ),
                     const SizedBox(width: 10),
-                    // const Column(
-                    //   children: [
-                    //     Text_Widget(
-                    //       text: "Name",
-                    //       fontSize: 14,
-                    //       fontweight: FontWeight.w500,
-                    //       color: Colors.black26,
-                    //     ),Text_Widget(
-                    //       text: "Customer",
-                    //       fontSize: 14,
-                    //       fontweight: FontWeight.w400,
-                    //       color: black1111,
-                    //     ),
-                    //
-                    //   ],
-                    // ),
-                    // const SizedBox(width: 10),
-                    // const Column(
-                    //   children: [
-                    //     Text_Widget(
-                    //       text: "Region",
-                    //       fontSize: 14,
-                    //       fontweight: FontWeight.w500,
-                    //       color: Colors.grey,
-                    //     ),Text_Widget(
-                    //       text: "Customer",
-                    //       fontSize: 14,
-                    //       fontweight: FontWeight.w400,
-                    //       color: Colors.black26,
-                    //     )
-                    //
-                    //   ],
-                    // ),
-                    // const SizedBox(width: 10),
-                    // Column(
-                    //   children: [
-                    //     Text_Widget(
-                    //       text: "Route",
-                    //       fontSize: 14,
-                    //       fontweight: FontWeight.w500,
-                    //       color: Colors.grey,
-                    //     ),Text_Widget(
-                    //       text: "Customer",
-                    //       fontSize: 14,
-                    //       fontweight: FontWeight.w400,
-                    //       color: Colors.black45,
-                    //     ),
-                    //
-                    //   ],
-                    // ),
-                    // const SizedBox(width: 10,),
-                    // IconDropDown(),
-                    const SizedBox(width: 10,),
-                    Consumer<ActivityLogsProvider>(
+
+                    Consumer<CustomerCareWebMainProvider>(
                       builder: (context, provider, child) {
                         if (provider.dateRanges.isNotEmpty &&
                             !provider.dateRanges.contains(provider.selectedWeek)) {
@@ -128,68 +80,85 @@ class ConsumptionHistoryLog extends StatelessWidget {
                         return Row(
                           children: [
                             // Calendar Picker - same as your original code
-                            Consumer<ActivityLogsProvider>(builder: (context, pendPro, child) {
-                              return Row(
-                                children: [
-                                  GestureDetector(
-                                    onTap: () {
-                                      showDialog(
-                                        context: context,
-                                        builder: (context) => AlertDialog(
-                                          title: const Text(" Date "),
-                                          content: SizedBox(
-                                            height: 300,
-                                            width: 300,
-                                            child: SfDateRangePicker(
-                                              selectionMode: DateRangePickerSelectionMode.range,
-                                              onSelectionChanged: (args) {
-                                                if (args.value is PickerDateRange) {
-                                                  pendPro.setActivityAllDate(args);
-                                                }
-                                              },
-                                              initialSelectedRange:
-                                              PickerDateRange(pendPro.fromDate, pendPro.toDate),
-                                            ),
+                            Consumer<ServiceAgreementProvider>(
+                              builder: (context, pendPro, child) {
+                                return GestureDetector(
+                                  onTap: () {
+                                    showDialog(
+                                      context: context,
+                                      builder: (context) => AlertDialog(
+                                        title: const Text(" Date "),
+                                        content: SizedBox(
+                                          height: 300,
+                                          width: 300,
+                                          child: SfDateRangePicker(
+                                            selectionMode:
+                                            DateRangePickerSelectionMode
+                                                .range,
+                                            onSelectionChanged:
+                                                (DateRangePickerSelectionChangedArgs
+                                            args) {
+                                              if (args.value
+                                              is PickerDateRange) {
+                                                pendPro
+                                                    .setActivityAllDate(args);
+                                              }
+                                            },
+                                            initialSelectedRange:
+                                            PickerDateRange(
+                                                pendPro.fromDate,
+                                                pendPro.toDate),
                                           ),
-                                          actions: [
-                                            TextButton(
-                                              onPressed: () => Navigator.pop(context),
-                                              child: const Text("OK"),
-                                            ),
-                                            TextButton(
-                                              onPressed: () {
-                                                pendPro.setActivityAllDateClear();
-                                              },
-                                              child: const Text("Clear"),
-                                            ),
-                                          ],
                                         ),
-                                      );
-                                    },
-                                    child: Container(
-                                      height: 35,
-                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                      decoration: BoxDecoration(
-                                        border: Border.all(color: Color(0xfff9B9B9B)),
-                                        borderRadius: BorderRadius.circular(30),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          const Icon(Icons.calendar_month, size: 16, color: Colors.black),
-                                          const SizedBox(width: 5),
-                                          Text(
-                                            pendPro.fromDate != null && pendPro.toDate != null
-                                                ? "${pendPro.fromDate!.day}/${pendPro.fromDate!.month}/${pendPro.fromDate!.year} - ${pendPro.toDate!.day}/${pendPro.toDate!.month}/${pendPro.toDate!.year}"
-                                                : " Date ",
-                                            style: TextStyle(fontSize: 14, color: Colors.black),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.pop(context),
+                                            child: const Text("OK"),
+                                          ),
+                                          TextButton(
+                                            onPressed: () {
+                                              pendPro.setActivityAllDateClear();
+                                            },
+                                            child: const Text("Clear"),
                                           ),
                                         ],
                                       ),
+                                    );
+                                  },
+                                  child: Container(
+                                    height: 40,
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 8),
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                          color: Colors.grey.shade400),
+                                      borderRadius: BorderRadius.circular(30),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        const Icon(Icons.calendar_month,
+                                            size: 16, color: Colors.black26),
+                                        const SizedBox(width: 5),
+                                        Text(
+                                          pendPro.fromDate != null &&
+                                              pendPro.toDate != null
+                                              ? "${pendPro.fromDate!.day}/${pendPro.fromDate!.month}/${pendPro.fromDate!.year} - ${pendPro.toDate!.day}/${pendPro.toDate!.month}/${pendPro.toDate!.year}"
+                                              : " Date ",
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: pendPro.fromDate != null &&
+                                                pendPro.toDate != null
+                                                ? Colors.black
+                                                : grey9B9B,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                ],
-                              );
-                            }),
+                                );
+                              },
+                            ),
                             sizedBoxWT10,
 
                             // Week Dropdown
@@ -370,16 +339,25 @@ class ConsumptionHistoryLog extends StatelessWidget {
                     ),
                   ],
                 ),
-                Consumer<ActivityLogsProvider>(
-                    builder: (context, provider, child) {
+                Consumer2<CustomerCareWebMainProvider,ServiceAgreementProvider>(
+                    builder: (context, provider, servPro, child) {
                       return Row(children: [  ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           elevation: 0,
                           padding: EdgeInsets.zero,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                         ),
-                        onPressed: () {
-                          provider.applyInitalActivityLogs(provider.tabOptions[ provider. selectedTabIndex]['tab']);
+                        onPressed: () async {
+                          print("search clicked...... provider.fromDate ${servPro.fromDate}");
+                          // provider.filterConsumptionByDate(DateTimeRange(
+                          //   start: servPro.fromDate!,
+                          //   end: servPro.toDate ?? servPro.fromDate!,
+                          // ));
+                          await provider.fetchInitialConsumptionHistory(
+                            customerId,
+                            fromDate: servPro.fromDate!,
+                            toDate: servPro.toDate ?? servPro.fromDate!,
+                          );
                         },
                         child: Container(
                           width: width / 11.5,
@@ -412,7 +390,9 @@ class ConsumptionHistoryLog extends StatelessWidget {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                           ),
                           onPressed: () {
-                            provider.resetAndFetchActivityLogProvider(provider.tabOptions[ provider. selectedTabIndex]['tab']);
+                            servPro.setActivityAllDateClear();
+                            provider.resetConsumptionHistory(customerId);
+                            // provider.resetAndFetchActivityLogProvider(provider.tabOptions[ provider. selectedTabIndex]['tab']);
                           },
                           child: Container(
                             width: width / 40,
@@ -432,7 +412,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                         InkWell(
                           onTap: () {
                             print("Tapped Ticket");
-                            provider.exportActivityReportToExcel(provider.tabOptions[ provider. selectedTabIndex]['tab']);
+                            // provider.exportActivityReportToExcel(provider.tabOptions[ provider. selectedTabIndex]['tab']);
                           },
                           child: Container(
                             height: height / 17,
@@ -461,8 +441,8 @@ class ConsumptionHistoryLog extends StatelessWidget {
             ),
           ),
           sizedBoxHT16,
-          Consumer<ActivityLogsProvider>(
-            builder: (context, provider, child) {
+          Consumer2<CustomerCareWebMainProvider,ServiceAgreementProvider>(
+            builder: (context11, provider, servPro, child) {
               // Defer state updates for dropdowns
               if (provider.dateRanges.isNotEmpty &&
                   !provider.dateRanges.contains(provider.selectedWeek)) {
@@ -492,979 +472,386 @@ class ConsumptionHistoryLog extends StatelessWidget {
 
               return Column(
                 children: [
-                  // Row(
-                  //   children: [
-                  //     // Search TextField
-                  //     Container(
-                  //       width: width / 5.5,
-                  //       height: height / 17,
-                  //       decoration: BoxDecoration(
-                  //         borderRadius: BorderRadius.circular(30),
-                  //         border: Border.all(color: grey9B9B),
-                  //         boxShadow: [
-                  //           BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                  //           BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                  //         ],
-                  //       ),
-                  //       child: TextField(
-                  //         controller: provider.activityLogsSearchController,
-                  //         decoration: InputDecoration(
-                  //           prefixIcon: Icon(Icons.search, color: grey9B9B, size: width / 70),
-                  //           hintText: "Search Customer Name, ID",
-                  //           hintStyle: TextStyle(color: grey9B9B, fontSize: width / 125),
-                  //           filled: true,
-                  //           fillColor: Colors.white,
-                  //           border: OutlineInputBorder(
-                  //             borderRadius: BorderRadius.circular(30),
-                  //             borderSide: BorderSide.none,
-                  //           ),
-                  //         ),
-                  //       ),
-                  //     ),
-                  //     sizedBoxWT5,
-                  //     // From Date Button
-                  //     ElevatedButton(
-                  //       style: ElevatedButton.styleFrom(
-                  //         elevation: 0,
-                  //         padding: EdgeInsets.zero,
-                  //         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                  //       ),
-                  //       onPressed: () => provider.selectCusFromDate(context),
-                  //       child: Container(
-                  //         width: width / 9.3,
-                  //         height: height / 17,
-                  //         decoration: BoxDecoration(
-                  //           color: Colors.white,
-                  //           borderRadius: BorderRadius.circular(30),
-                  //           border: Border.all(color: Colors.grey),
-                  //           boxShadow: [
-                  //             BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                  //             BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                  //           ],
-                  //         ),
-                  //         child: Row(
-                  //           mainAxisAlignment: MainAxisAlignment.center,
-                  //           children: [
-                  //             Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
-                  //             SizedBox(width: 8),
-                  //             Text(formatDate(provider.fromDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
-                  //           ],
-                  //         ),
-                  //       ),
-                  //     ),
-                  //     sizedBoxWT5,
-                  //     // To Date Button
-                  //     ElevatedButton(
-                  //       style: ElevatedButton.styleFrom(
-                  //         elevation: 0,
-                  //         padding: EdgeInsets.zero,
-                  //         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                  //       ),
-                  //       onPressed: () => provider.selectCusToDate(context),
-                  //       child: Container(
-                  //         width: width / 9.3,
-                  //         height: height / 17,
-                  //         decoration: BoxDecoration(
-                  //           color: Colors.white,
-                  //           borderRadius: BorderRadius.circular(30),
-                  //           border: Border.all(color: Colors.grey),
-                  //           boxShadow: [
-                  //             BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                  //             BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                  //           ],
-                  //         ),
-                  //         child: Row(
-                  //           mainAxisAlignment: MainAxisAlignment.center,
-                  //           children: [
-                  //             Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
-                  //             SizedBox(width: 8),
-                  //             Text(formatDate(provider.toDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
-                  //           ],
-                  //         ),
-                  //       ),
-                  //     ),
-                  //     sizedBoxWT5,
-                  //     // Week Dropdown
-                  //     Container(
-                  //       width: width / 9.3,
-                  //       height: height / 17,
-                  //       decoration: BoxDecoration(
-                  //         color: Colors.white,
-                  //         borderRadius: BorderRadius.circular(30),
-                  //         border: Border.all(color: Colors.grey),
-                  //         boxShadow: [
-                  //           BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                  //           BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                  //         ],
-                  //       ),
-                  //       child: Padding(
-                  //         padding: const EdgeInsets.symmetric(horizontal: 10),
-                  //         child: Center(
-                  //           child: DropdownButtonHideUnderline(
-                  //             child: DropdownButton2<dynamic>(
-                  //               iconStyleData: IconStyleData(
-                  //                 icon: Icon(Icons.keyboard_arrow_down_outlined, color: cl000000, size: width / 123.42857),
-                  //               ),
-                  //               isExpanded: true,
-                  //               items: provider.dateRanges.map((item) {
-                  //                 return DropdownMenuItem(
-                  //                   value: item,
-                  //                   child: Column(
-                  //                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  //                     crossAxisAlignment: CrossAxisAlignment.start,
-                  //                     children: [
-                  //                       Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
-                  //                       const Divider(color: clF2F2F2, thickness: 1),
-                  //                     ],
-                  //                   ),
-                  //                 );
-                  //               }).toList(),
-                  //               value: provider.selectedWeek,
-                  //               onChanged: (value) {
-                  //                 provider.selectCusWeekDate(value);
-                  //                 provider.weekClear();
-                  //               },
-                  //               buttonStyleData: ButtonStyleData(width: width / 8),
-                  //               dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
-                  //               menuItemStyleData: MenuItemStyleData(height: height / 12),
-                  //               selectedItemBuilder: (BuildContext context) {
-                  //                 return provider.dateRanges.map((item) {
-                  //                   return Container(
-                  //                     alignment: Alignment.centerLeft,
-                  //                     child: Text(
-                  //                       item,
-                  //                       style: GoogleFonts.poppins(
-                  //                         color: provider.selectedWeek == "Select Week" ? clB4B4B4 : cl000000,
-                  //                         fontWeight: FontWeight.w500,
-                  //                         fontSize: width / 125,
-                  //                       ),
-                  //                     ),
-                  //                   );
-                  //                 }).toList();
-                  //               },
-                  //               onMenuStateChange: (isOpen) {
-                  //                 if (!isOpen) {}
-                  //               },
-                  //             ),
-                  //           ),
-                  //         ),
-                  //       ),
-                  //     ),
-                  //     sizedBoxWT5,
-                  //     // Month Dropdown
-                  //     Container(
-                  //       width: width / 9.3,
-                  //       height: height / 17,
-                  //       decoration: BoxDecoration(
-                  //         color: Colors.white,
-                  //         borderRadius: BorderRadius.circular(30),
-                  //         border: Border.all(color: Colors.grey),
-                  //         boxShadow: [
-                  //           BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                  //           BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                  //         ],
-                  //       ),
-                  //       child: Padding(
-                  //         padding: const EdgeInsets.symmetric(horizontal: 10),
-                  //         child: Center(
-                  //           child: DropdownButtonHideUnderline(
-                  //             child: DropdownButton2<dynamic>(
-                  //               iconStyleData: IconStyleData(
-                  //                 icon: Icon(Icons.keyboard_arrow_down_outlined, color: cl000000, size: width / 120),
-                  //               ),
-                  //               isExpanded: true,
-                  //               items: [
-                  //                 "Select Month",
-                  //                 "January",
-                  //                 "February",
-                  //                 "March",
-                  //                 "April",
-                  //                 "May",
-                  //                 "June",
-                  //                 "July",
-                  //                 "August",
-                  //                 "September",
-                  //                 "October",
-                  //                 "November",
-                  //                 "December"
-                  //               ].map((item) {
-                  //                 return DropdownMenuItem(
-                  //                   value: item,
-                  //                   child: Column(
-                  //                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  //                     crossAxisAlignment: CrossAxisAlignment.start,
-                  //                     children: [
-                  //                       Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
-                  //                       const Divider(color: clF2F2F2, thickness: 1),
-                  //                     ],
-                  //                   ),
-                  //                 );
-                  //               }).toList(),
-                  //               value: provider.selectedMonth,
-                  //               onChanged: (value) {
-                  //                 provider.selectMonth(value);
-                  //                 provider.monthClear();
-                  //               },
-                  //               buttonStyleData: ButtonStyleData(height: height / 5, width: width / 8),
-                  //               dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
-                  //               menuItemStyleData: const MenuItemStyleData(),
-                  //               selectedItemBuilder: (BuildContext context) {
-                  //                 return [
-                  //                   "Select Month",
-                  //                   "January",
-                  //                   "February",
-                  //                   "March",
-                  //                   "April",
-                  //                   "May",
-                  //                   "June",
-                  //                   "July",
-                  //                   "August",
-                  //                   "September",
-                  //                   "October",
-                  //                   "November",
-                  //                   "December"
-                  //                 ].map((item) {
-                  //                   return Container(
-                  //                     height: height / 18,
-                  //                     alignment: Alignment.centerLeft,
-                  //                     child: Text(
-                  //                       item,
-                  //                       style: GoogleFonts.poppins(
-                  //                         color: provider.selectedMonth == "Select Month" ? clB4B4B4 : cl000000,
-                  //                         fontWeight: FontWeight.w500,
-                  //                         fontSize: width / 125,
-                  //                       ),
-                  //                     ),
-                  //                   );
-                  //                 }).toList();
-                  //               },
-                  //               onMenuStateChange: (isOpen) {
-                  //                 if (!isOpen) {}
-                  //               },
-                  //             ),
-                  //           ),
-                  //         ),
-                  //       ),
-                  //     ),
-                  //     sizedBoxWT5,
-                  //     sizedBoxWT5,
-                  //     // Region and Route Dropdowns
-                  //     Row(
-                  //       children: [
-                  //         sizedBoxWT5,
-                  //         buildDropdownField(
-                  //           'Select region',
-                  //           provider.regionModelList.map((e) => e.regionName).toList(),
-                  //           provider.selectedPendingTaskRegion,
-                  //               (value) {
-                  //             provider.selectedPendingTaskRegion.value = value;
-                  //             WidgetsBinding.instance.addPostFrameCallback((_) {
-                  //               provider.fetchRoutesByRegion(value!);
-                  //             });
-                  //             print("Selected status: $value");
-                  //           },
-                  //           width / 9.3,
-                  //           height / 17,
-                  //           baseIconSize,
-                  //           baseFontSize,
-                  //         ),
-                  //         sizedBoxWT5,
-                  //         buildDropdownField(
-                  //           'Select Route',
-                  //           provider.routeList,
-                  //           provider.selectedPendingTaskRoute,
-                  //               (value) {
-                  //             provider.selectedPendingTaskRoute.value = value;
-                  //             print("Selected status: $value");
-                  //           },
-                  //           width / 9.3,
-                  //           height / 17,
-                  //           baseIconSize,
-                  //           baseFontSize,
-                  //         ),
-                  //       ],
-                  //     ),
-                  //     sizedBoxWT5,
-                  //     // Search Button
-                  //     ElevatedButton(
-                  //       style: ElevatedButton.styleFrom(
-                  //         elevation: 0,
-                  //         padding: EdgeInsets.zero,
-                  //         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                  //       ),
-                  //       onPressed: () {
-                  //         provider.applyInitalActivityLogs("PHONEORDER");
-                  //       },
-                  //       child: Container(
-                  //         width: width / 11.5,
-                  //         height: height / 17,
-                  //         decoration: BoxDecoration(
-                  //           color: blue3F9D,
-                  //           borderRadius: BorderRadius.circular(28),
-                  //           boxShadow: [
-                  //             BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                  //             BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                  //           ],
-                  //         ),
-                  //         child: Row(
-                  //           mainAxisAlignment: MainAxisAlignment.center,
-                  //           children: [
-                  //             Icon(Icons.search, color: whiteFFFF, size: width / 50),
-                  //             sizedBoxWT5,
-                  //             Text_Widget(text: "Search", fontSize: width / 118, fontweight: wt500, color: Colors.white),
-                  //           ],
-                  //         ),
-                  //       ),
-                  //     ),
-                  //     sizedBoxWT5,
-                  //     // Replay Button
-                  //     ElevatedButton(
-                  //       style: ElevatedButton.styleFrom(
-                  //         elevation: 0,
-                  //         padding: EdgeInsets.zero,
-                  //         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                  //       ),
-                  //       onPressed: () {
-                  //         provider.resetAndFetchActivityLogProvider("PHONEORDER");
-                  //       },
-                  //       child: Container(
-                  //         width: width / 40,
-                  //         height: height / 17,
-                  //         decoration: BoxDecoration(
-                  //           shape: BoxShape.circle,
-                  //           color: blue3F9D,
-                  //           boxShadow: [
-                  //             BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                  //             BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                  //           ],
-                  //         ),
-                  //         child: Icon(Icons.replay, color: whiteFFFF, size: width / 50),
-                  //       ),
-                  //     ),
-                  //   ],
-                  // ),
-                  // sizedBoxHT16,
-                  //
-                  //
-                  // Consumer<ActivityLogsProvider>(
-                  //   builder: (context, value, child) {
-                  //     final deliveredCount = value.activityLogsList
-                  //         .where((activity) => activity.phoneOrderDeliveryStatus != "PENDING" && activity.phoneOrderDeliveryStatus != "CANCELLED")
-                  //         .length
-                  //         .toString();
-                  //     final pendingCount = value.activityLogsList
-                  //         .where((activity) => activity.phoneOrderDeliveryStatus == "PENDING")
-                  //         .length
-                  //         .toString();
-                  //     final cancelledCount = value.activityLogsList
-                  //         .where((activity) => activity.phoneOrderDeliveryStatus == "CANCELLED")
-                  //         .length
-                  //         .toString();
-                  //     return Row(
-                  //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  //       children: [
-                  //         Container(
-                  //           height: height / 12.5,
-                  //           width: width / 5.8,
-                  //           decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                  //           child: Padding(
-                  //             padding: const EdgeInsets.all(5),
-                  //             child: Column(
-                  //               mainAxisAlignment: MainAxisAlignment.center,
-                  //               crossAxisAlignment: CrossAxisAlignment.start,
-                  //               children: [
-                  //                 Text_Widget(text: "Total Orders", fontSize: width / 138, fontweight: FontWeight.w500),
-                  //                 sizedBoxHT5,
-                  //                 Text_Widget(
-                  //                   text: value.activityLogsDocCount.toString(),
-                  //                   fontSize: width / 98,
-                  //                   fontweight: FontWeight.w700,
-                  //                   color: blue3F9D,
-                  //                 ),
-                  //               ],
-                  //             ),
-                  //           ),
-                  //         ),
-                  //         sizedBoxWT5,
-                  //         Container(
-                  //           height: height / 12.5,
-                  //           width: width / 5.8,
-                  //           decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                  //           child: Padding(
-                  //             padding: const EdgeInsets.all(5),
-                  //             child: Column(
-                  //               mainAxisAlignment: MainAxisAlignment.center,
-                  //               crossAxisAlignment: CrossAxisAlignment.start,
-                  //               children: [
-                  //                 Text_Widget(text: "Delivered Orders", fontSize: width / 138, fontweight: FontWeight.w500),
-                  //                 sizedBoxHT5,
-                  //                 Text_Widget(
-                  //                   text: deliveredCount,
-                  //                   fontSize: width / 98,
-                  //                   fontweight: FontWeight.w700,
-                  //                   color: blue3F9D,
-                  //                 ),
-                  //               ],
-                  //             ),
-                  //           ),
-                  //         ),
-                  //         sizedBoxWT5,
-                  //         Container(
-                  //           height: height / 12.5,
-                  //           width: width / 4.8,
-                  //           decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                  //           child: Padding(
-                  //             padding: const EdgeInsets.all(5),
-                  //             child: Column(
-                  //               mainAxisAlignment: MainAxisAlignment.center,
-                  //               crossAxisAlignment: CrossAxisAlignment.start,
-                  //               children: [
-                  //                 Text_Widget(text: "Pending Orders", fontSize: width / 138, fontweight: FontWeight.w500),
-                  //                 sizedBoxHT5,
-                  //                 Text_Widget(
-                  //                   text: pendingCount,
-                  //                   fontSize: width / 98,
-                  //                   fontweight: FontWeight.w700,
-                  //                   color: blue3F9D,
-                  //                 ),
-                  //               ],
-                  //             ),
-                  //           ),
-                  //         ),
-                  //         sizedBoxWT5,
-                  //         Container(
-                  //           height: height / 12.5,
-                  //           width: width / 5.8,
-                  //           decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                  //           child: Padding(
-                  //             padding: const EdgeInsets.all(5),
-                  //             child: Column(
-                  //               mainAxisAlignment: MainAxisAlignment.center,
-                  //               crossAxisAlignment: CrossAxisAlignment.start,
-                  //               children: [
-                  //                 Text_Widget(text: "Cancelled Orders", fontSize: width / 138, fontweight: FontWeight.w500),
-                  //                 sizedBoxHT5,
-                  //                 Text_Widget(
-                  //                   text: cancelledCount,
-                  //                   fontSize: width / 98,
-                  //                   fontweight: FontWeight.w700,
-                  //                   color: blue3F9D,
-                  //                 ),
-                  //               ],
-                  //             ),
-                  //           ),
-                  //         ),
-                  //         sizedBoxWT5,
-                  //         InkWell(
-                  //           onTap: () {
-                  //             value.exportActivityReportToExcel("PHONEORDER");
-                  //           },
-                  //           child: Container(
-                  //             height: height / 12.5,
-                  //             width: width / 8.5,
-                  //             decoration: BoxDecoration(
-                  //               color: blue3F9D,
-                  //               borderRadius: BorderRadius.circular(28),
-                  //               boxShadow: [
-                  //                 BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                  //                 BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                  //               ],
-                  //             ),
-                  //             child: Row(
-                  //               mainAxisAlignment: MainAxisAlignment.center,
-                  //               children: [
-                  //                 Image.asset("assets/images/excel icon.png", scale: 4.5),
-                  //                 sizedBoxWT5,
-                  //                 Text_Widget(text: "Download", fontSize: width / 108, fontweight: wt500, color: Colors.white),
-                  //               ],
-                  //             ),
-                  //           ),
-                  //         ),
-                  //       ],
-                  //     );
-                  //   },
-                  // ),
-                  sizedBoxHT20,
-                  Flexible(
-                    fit: FlexFit.tight,
-                    child: Container(
-                      height: height / 1.2,
-                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: Colors.white),
-                      child: Column(
-                        children: [
-                          Flexible(
-                            fit: FlexFit.tight,
-                            child: Consumer<ActivityLogsProvider>(
-                              builder: (context, val, child) {
-                                return SingleChildScrollView(
-                                  scrollDirection: Axis.horizontal,
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Container(
-                                        decoration: BoxDecoration(color: tableblue, borderRadius: BorderRadius.circular(8)),
-                                        height: 54,
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.start,
-                                          children: [
-                                            SizedBox(
-                                              width: width / 19,
-                                              child: Text("  SL.No", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                            ),
-                                            // SizedBox(
-                                            //   width: width / 8,
-                                            //   child: Text("Region", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                            // ),
-                                            // SizedBox(
-                                            //   width: width / 9,
-                                            //   child: Text("Route", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                            // ),
-                                            SizedBox(
-                                              width: width / 9,
-                                              child: Text("Agent Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                            ),
-                                            // SizedBox(
-                                            //   width: width / 7,
-                                            //   child: Text("Customer type", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                            // ),
-                                            // SizedBox(
-                                            //   width: width / 10,
-                                            //   child: Text("Customer Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                            // ),
-                                            // SizedBox(
-                                            //   width: width / 9,
-                                            //   child: Text("Customer ID", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                            // ),
-                                            // SizedBox(
-                                            //   width: width / 9,
-                                            //   child: Text("Mobile Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                            // ),
-                                            // SizedBox(
-                                            //   width: width / 9.5,
-                                            //   child: Text("Service Day", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                            // ),
-                                            // SizedBox(
-                                            //   width: width / 9,
-                                            //   child: Text("Building Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                            // ),
-                                            // SizedBox(
-                                            //   width: width / 8,
-                                            //   child: Text("Floor Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                            // ),
-                                            // SizedBox(
-                                            //   width: width / 9,
-                                            //   child: Text("Room Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                            // ),
-                                            SizedBox(
-                                              width: width / 6,
-                                              child: Text("Product", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                            ),
-                                            SizedBox(
-                                              width: width / 10,
-                                              child: Text("Quantity", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                            ),
-                                            // Accessories headers
-                                            // ...val.accessoriesListNew.map((product) {
-                                            //   return SizedBox(
-                                            //     width: screenWidth / 9,
-                                            //     child: Text(
-                                            //       product.productName,
-                                            //       style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: screenWidth / 120),
-                                            //       overflow: TextOverflow.ellipsis,
-                                            //     ),
-                                            //   );
-                                            // }).toList(),
-                                            // // Pet Bottles headers
-                                            // ...val.petBottlesListNew.map((product) {
-                                            //   return SizedBox(
-                                            //     width: screenWidth / 9,
-                                            //     child: Text(
-                                            //       product.productName,
-                                            //       style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: screenWidth / 120),
-                                            //       overflow: TextOverflow.ellipsis,
-                                            //     ),
-                                            //   );
-                                            // }).toList(),
-                                            // // Five Gallon headers
-                                            // ...val.fiveGallonListNew.map((product) {
-                                            //   return SizedBox(
-                                            //     width: screenWidth / 9,
-                                            //     child: Text(
-                                            //       product.productName,
-                                            //       style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: screenWidth / 120),
-                                            //       overflow: TextOverflow.ellipsis,
-                                            //     ),
-                                            //   );
-                                            // }).toList(),
-                                            // Static headers
-                                            SizedBox(
-                                              width: width / 10,
-                                              child: Text("Payment Type", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                            ),
-                                            SizedBox(
-                                              width: width / 10,
-                                              child: Text("Urgent Order", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                            ),
-                                            SizedBox(
-                                              width: width / 10,
-                                              child: Text("Date Of Order", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                            ),
-                                            SizedBox(
-                                              width: width / 10,
-                                              child: Text("Time Of Order", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                            ),
 
-                                            SizedBox(
-                                              width: width / 10,
-                                              child: Text("Assigned To", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                            ),
-                                            SizedBox(
-                                              width: width / 10,
-                                              child: Text("Date Of Delivery", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                            ),
-                                            SizedBox(
-                                              width: width / 9,
-                                              child: Text("Customer Message", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                            ),
-                                            SizedBox(
-                                              width: width / 9,
-                                              child: Row(
-                                                mainAxisAlignment: MainAxisAlignment.start,
-                                                children: [
-                                                  Text("Delivery Status", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                                  const SizedBox(width: 8),
-                                                  Image.asset("assets/images/sort icon.png", scale: height / 125),
-                                                ],
-                                              ),
-                                            ),
-                                          ],
+                  Container(
+                    height: height / 1.2,
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: Colors.white),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Flexible(
+                          fit: FlexFit.tight,
+                          child: Consumer<CustomerCareWebMainProvider>(
+                            builder: (context, val, child) {
+                              return SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Container(
+                                      decoration: BoxDecoration(color: tableblue, borderRadius: BorderRadius.circular(8)),
+                                      height: 54,
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.start,
+                                        children: [
+                                          SizedBox(
+                                            width: width / 15,
+                                            child: Text("  SL.No", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          ),
+                                          SizedBox(
+                                            width: width / 6,
+                                            child: Text("Product", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          ),
+                                          SizedBox(
+                                            width: width / 10,
+                                            child: Text("Quantity", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          ),
+
+                                          SizedBox(
+                                            width: width / 10,
+                                            child: Text("Payment Type", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          ),
+                                          SizedBox(
+                                            width: width / 10,
+                                            child: Text("Amount", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          ),
+                                          SizedBox(
+                                            width: width / 10,
+                                            child: Text("Total Amount", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          ),
+                                          SizedBox(
+                                            width: width / 10,
+                                            child: Text("Date", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          ),
+
+                                          SizedBox(
+                                            width: width / 10,
+                                            child: Text("Time", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          ),
+
+                                        ],
+                                      ),
+                                    ),
+                                    Flexible(
+                                      fit: FlexFit.tight,
+                                      child: SingleChildScrollView(
+                                        scrollDirection: Axis.vertical,
+                                        child: Consumer<CustomerCareWebMainProvider>(
+                                          builder: (context, tValue, _) {
+
+                                            if (tValue.isLoadingConsumption) {
+                                              return Container(
+                                                height: height / 2,
+                                                width: width,
+                                                alignment: Alignment.center,
+                                                child: const Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  children: [
+                                                    Center(
+                                                      child: CircularProgressIndicator(color: Colors.blue,),
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            }
+                                            else if (tValue.filterConsumptionList.isEmpty) {
+                                              return Container(
+                                                height: height / 2,
+                                                width: width,
+                                                alignment: Alignment.center,
+                                                child: Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  children: [
+                                                    Text(
+                                                      "No records found",
+                                                      style: GoogleFonts.poppins(
+                                                        color: Colors.black54,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize: width / 80,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            } else {
+                                              return Table(
+                                                columnWidths: {
+                                                  0: FixedColumnWidth(width / 15), // SL.No
+                                                  1: FixedColumnWidth(width / 6), // Product
+                                                  2: FixedColumnWidth(width / 10), // Quantity
+                                                  3 : FixedColumnWidth(width / 10), // Payment Type
+                                                  4 : FixedColumnWidth(width / 10), // Amount
+                                                  5 : FixedColumnWidth(width / 10), // Total Amount
+                                                  6 : FixedColumnWidth(width / 10), // Date
+                                                  7 : FixedColumnWidth(width / 10), // Time
+
+                                                  },
+                                                children: List.generate(tValue.filterConsumptionList.length, (index) {
+                                                  var activity = tValue.filterConsumptionList[index];
+                                                  print("khkjkjhkj ${tValue.filterConsumptionList[index].productModel.first.productName}");
+                                                  print("11111111 ${tValue.filterConsumptionList[index].productModel.first.productID}");
+
+                                                  print(tValue.petBottlesListNew);
+                                                  print(tValue.fiveGallonListNew);
+                                                  Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+
+                                                  final startIndex = tValue.consumptionCurrentPageIndex * tValue.consumptionPageSize;
+                                                  // Collect all products with non-zero quantities
+                                                  List<Map<String, dynamic>> productsList = [];
+
+                                                  // Accessories
+                                                  for (var product in tValue.accessoriesListNew) {
+                                                    var matchedProduct = activity.productModel.firstWhere(
+                                                          (p) => p.productID == product.productId,
+                                                      orElse: () => SelectedProduct(
+                                                          productID: '',
+                                                          productName: '',
+                                                          productCategory: '',
+                                                          price: '',
+                                                          quantity: 0),
+                                                    );
+                                                    if (matchedProduct.quantity > 0) {
+                                                      productsList.add({
+                                                        'name': product.productName,
+                                                        'quantity': matchedProduct.quantity.toString(),
+                                                        'price': matchedProduct.price.toString(),
+                                                      });
+                                                    }
+                                                  }
+                                                  print("ioiuhjkj $productsList");
+
+                                                  // Pet Bottles
+                                                  for (var product in tValue.petBottlesListNew) {
+                                                    var matchedProduct = activity.productModel.firstWhere(
+                                                          (p) => p.productID == product.productId,
+                                                      orElse: () => SelectedProduct(
+                                                          productID: '',
+                                                          productName: '',
+                                                          productCategory: '',
+                                                          price: '',
+                                                          quantity: 0),
+                                                    );
+                                                    if (matchedProduct.quantity > 0) {
+                                                      productsList.add({
+                                                        'name': product.productName,
+                                                        'quantity': matchedProduct.quantity.toString(),
+                                                        'price': matchedProduct.price.toString(),
+                                                      });
+                                                    }
+                                                  }
+
+                                                  // Five Gallon
+                                                  for (var product in tValue.fiveGallonListNew) {
+                                                    var matchedProduct = activity.productModel.firstWhere(
+                                                          (p) => p.productID == product.productId,
+                                                      orElse: () => SelectedProduct(
+                                                          productID: '',
+                                                          productName: '',
+                                                          productCategory: '',
+                                                          price: '',
+                                                          quantity: 0),
+                                                    );
+                                                    if (matchedProduct.quantity > 0) {
+                                                      productsList.add({
+                                                        'name': product.productName,
+                                                        'quantity': matchedProduct.quantity.toString(),
+                                                        'price': matchedProduct.price.toString(),
+                                                      });
+                                                    }
+                                                  }
+                                                  return TableRow(
+                                                    decoration: BoxDecoration(color: colorRow),
+                                                    children: [
+
+                                                      tableCellText("    ${startIndex + index + 1}", width, height, customHeight: height / 20),
+                                                      /// Products Column
+                                                      TableCell(
+                                                        child: Container(
+                                                          width: width / 6,
+                                                          alignment: Alignment.centerLeft,
+                                                          height: activity.productModel.isNotEmpty ? null : height / 15,
+                                                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                          child: activity.productModel.isNotEmpty
+                                                              ? Column(
+                                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                                            children: activity.productModel.map((product) {
+                                                              return Padding(
+                                                                padding: EdgeInsets.symmetric(vertical: 2),
+                                                                child: Text(
+                                                                  product.productName,
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                  overflow: TextOverflow.ellipsis,
+                                                                ),
+                                                              );
+                                                            }).toList(),
+                                                          )
+                                                              : Text(
+                                                            "No Products",
+                                                            style: GoogleFonts.poppins(
+                                                              color: Colors.grey,
+                                                              fontWeight: FontWeight.w400,
+                                                              fontSize: width / 140,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      /// Quantity Column
+                                                      TableCell(
+                                                        child: Container(
+                                                          width: width / 10,
+                                                          alignment: Alignment.centerLeft,
+                                                          height: activity.productModel.isNotEmpty ? null : height / 15,
+                                                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                          child: activity.productModel.isNotEmpty
+                                                              ? Column(
+                                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                                            children: activity.productModel.map((product) {
+                                                              return Padding(
+                                                                padding: EdgeInsets.symmetric(vertical: 2),
+                                                                child: Text(
+                                                                  product.quantity.toString(),
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                  textAlign: TextAlign.center,
+                                                                ),
+                                                              );
+                                                            }).toList(),
+                                                          )
+                                                              : Text(
+                                                            "—",
+                                                            style: GoogleFonts.poppins(
+                                                              color: Colors.grey,
+                                                              fontWeight: FontWeight.w400,
+                                                              fontSize: width / 140,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      tableCellText(activity.paymentType, width, height), // Payment Type
+                                                      /// Amount Column
+                                                      TableCell(
+                                                        child: Container(
+                                                          width: width / 10,
+                                                          alignment: Alignment.centerLeft,
+                                                          height: activity.productModel.isNotEmpty ? null : height / 15,
+                                                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                          child: activity.productModel.isNotEmpty
+                                                              ? Column(
+                                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                                            children: activity.productModel.map((product) {
+                                                              return Padding(
+                                                                padding: EdgeInsets.symmetric(vertical: 2),
+                                                                child: Text(
+                                                                  "${double.parse(product.quantity.toString()) * double.parse(product.price)}",
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                  textAlign: TextAlign.center,
+                                                                ),
+                                                              );
+                                                            }).toList(),
+                                                          )
+                                                              : Text(
+                                                            "—",
+                                                            style: GoogleFonts.poppins(
+                                                              color: Colors.grey,
+                                                              fontWeight: FontWeight.w400,
+                                                              fontSize: width / 140,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      tableCellText(activity.totalAmount, width, height), // Date Of Order
+                                                      tableCellText(activity.date, width, height), // Date Of Order
+                                                      tableCellText(activity.time, width, height), // Time Of Order
+
+                                                    ],
+                                                  );
+                                                }),
+                                              );
+                                            }
+
+                                          },
                                         ),
                                       ),
-                                      Flexible(
-                                        fit: FlexFit.tight,
-                                        child: SingleChildScrollView(
-                                          scrollDirection: Axis.vertical,
-                                          child: Consumer<ActivityLogsProvider>(
-                                            builder: (context, tValue, _) {
-
-                                              if (tValue.isLoadingFetchactivityLogs) {
-                                                return Container(
-                                                  height: height / 2,
-                                                  width: width,
-                                                  alignment: Alignment.center,
-                                                  child: const Column(
-                                                    mainAxisAlignment: MainAxisAlignment.center,
-                                                    children: [
-                                                      Center(
-                                                        child: CircularProgressIndicator(color: Colors.blue,),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                );
-                                              }
-                                              else if (tValue.activityLogsList.isEmpty) {
-                                                return Container(
-                                                  height: height / 2,
-                                                  width: width,
-                                                  alignment: Alignment.center,
-                                                  child: Column(
-                                                    mainAxisAlignment: MainAxisAlignment.center,
-                                                    children: [
-                                                      Text(
-                                                        "No records found",
-                                                        style: GoogleFonts.poppins(
-                                                          color: Colors.black54,
-                                                          fontWeight: FontWeight.w500,
-                                                          fontSize: width / 80,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                );
-                                              } else {
-                                                return Table(
-                                                  columnWidths: {
-                                                    0: FixedColumnWidth(width / 19), // SL.No
-                                                    // 1: FixedColumnWidth(width / 8), // Region
-                                                    // 2: FixedColumnWidth(width / 9), // Route
-                                                    1: FixedColumnWidth(width / 9), // Agent Name
-                                                    // 4: FixedColumnWidth(width / 7), // Customer type
-                                                    // 5: FixedColumnWidth(width / 10), // Customer Name
-                                                    // 6: FixedColumnWidth(width / 9), // Customer ID
-                                                    // 7: FixedColumnWidth(width / 9), // Mobile Number
-                                                    // 8: FixedColumnWidth(width / 9.5), // Service Day
-                                                    // 9: FixedColumnWidth(width / 9), // Building Name
-                                                    // 10: FixedColumnWidth(width / 8), // Floor Number
-                                                    // 11: FixedColumnWidth(width / 9), // Room Number
-                                                    2: FixedColumnWidth(width / 6), // Product
-                                                    3: FixedColumnWidth(width / 10), // Quantity
-                                                    // Dynamic widths for Accessories products
-                                                    // for (int i = 0; i < tValue.accessoriesListNew.length; i++)
-                                                    //   14 + i: FixedColumnWidth(screenWidth / 9),
-                                                    // // Dynamic widths for Pet Bottles products
-                                                    // for (int i = 0; i < tValue.petBottlesListNew.length; i++)
-                                                    //   14 + tValue.accessoriesListNew.length + i: FixedColumnWidth(screenWidth / 9),
-                                                    // // Dynamic widths for Five Gallon products
-                                                    // for (int i = 0; i < tValue.fiveGallonListNew.length; i++)
-                                                    //   14 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + i: FixedColumnWidth(screenWidth / 9),
-                                                    ///
-                                                    // Static widths for remaining columns
-                                                    4 : FixedColumnWidth(width / 10), // Payment Type
-                                                    5 : FixedColumnWidth(width / 10), // Urgent Order
-                                                    6 : FixedColumnWidth(width / 10), // Date Of Order
-                                                    7 : FixedColumnWidth(width / 10), // Time Of Order
-                                                    8 : FixedColumnWidth(width / 10), // Assigned To
-                                                    9 : FixedColumnWidth(width / 10), // Date Of Delivery
-                                                    10 : FixedColumnWidth(width / 9), // Customer Message
-                                                    11 : FixedColumnWidth(width / 9), // Delivery Status
-                                                    // 14 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Payment Type
-                                                    // 15 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Urgent Order
-                                                    // 16 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Date Of Order
-                                                    // 17 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Time Of Order
-                                                    // 18 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Assigned To
-                                                    // 19 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Date Of Delivery
-                                                    // 20 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Customer Message
-                                                    // 21 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 9), // Delivery Status
-                                                  },
-                                                  children: List.generate(tValue.activityLogsList.length, (index) {
-                                                    var activity = tValue.activityLogsList[index];
-                                                    Color colorRow = index.isEven ? Colors.white : whiteF4F4;
-                                                    // Collect all products with non-zero quantities
-                                                    List<Map<String, dynamic>> productsList = [];
-
-                                                    // Accessories
-                                                    for (var product in tValue.accessoriesListNew) {
-                                                      var matchedProduct = activity.productModel.firstWhere(
-                                                            (p) => p.productID == product.productId,
-                                                        orElse: () => SelectedProduct(
-                                                            productID: '',
-                                                            productName: '',
-                                                            productCategory: '',
-                                                            price: '',
-                                                            quantity: 0),
-                                                      );
-                                                      if (matchedProduct.quantity > 0) {
-                                                        productsList.add({
-                                                          'name': product.productName,
-                                                          'quantity': matchedProduct.quantity.toString(),
-                                                        });
-                                                      }
-                                                    }
-
-                                                    // Pet Bottles
-                                                    for (var product in tValue.petBottlesListNew) {
-                                                      var matchedProduct = activity.productModel.firstWhere(
-                                                            (p) => p.productID == product.productId,
-                                                        orElse: () => SelectedProduct(
-                                                            productID: '',
-                                                            productName: '',
-                                                            productCategory: '',
-                                                            price: '',
-                                                            quantity: 0),
-                                                      );
-                                                      if (matchedProduct.quantity > 0) {
-                                                        productsList.add({
-                                                          'name': product.productName,
-                                                          'quantity': matchedProduct.quantity.toString(),
-                                                        });
-                                                      }
-                                                    }
-
-                                                    // Five Gallon
-                                                    for (var product in tValue.fiveGallonListNew) {
-                                                      var matchedProduct = activity.productModel.firstWhere(
-                                                            (p) => p.productID == product.productId,
-                                                        orElse: () => SelectedProduct(
-                                                            productID: '',
-                                                            productName: '',
-                                                            productCategory: '',
-                                                            price: '',
-                                                            quantity: 0),
-                                                      );
-                                                      if (matchedProduct.quantity > 0) {
-                                                        productsList.add({
-                                                          'name': product.productName,
-                                                          'quantity': matchedProduct.quantity.toString(),
-                                                        });
-                                                      }
-                                                    }
-                                                    return TableRow(
-                                                      decoration: BoxDecoration(color: colorRow),
-                                                      children: [
-                                                        tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 20),
-                                                        // tableCellText(activity.customerRegion, width, height),
-                                                        // tableCellText(activity.customerRoute, width, height),
-                                                        tableCellText(activity.agentName, width, height),
-                                                        // tableCellText(activity.customerCategory, width, height),
-                                                        // tableCellText(activity.customerName, width, height),
-                                                        // tableCellText(activity.customerId, width, height),
-                                                        // tableCellText("${activity.customerPhoneNumber[0]}", width, height),
-                                                        // tableCellText(activity.customerDeliveryDay, width, height),
-                                                        // tableCellText(activity.customerBuildingName, width, height),
-                                                        // tableCellText(activity.customerFloorNo, width, height),
-                                                        // tableCellText(activity.customerRoomNo, width, height),
-                                                        /// Products Column
-                                                        TableCell(
-                                                          child: Container(
-                                                            width: width / 6,
-                                                            alignment: Alignment.centerLeft,
-                                                            height: productsList.isNotEmpty ? null : height / 15,
-                                                            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                            child: productsList.isNotEmpty
-                                                                ? Column(
-                                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                                              children: productsList.map((product) {
-                                                                return Padding(
-                                                                  padding: EdgeInsets.symmetric(vertical: 2),
-                                                                  child: Text(
-                                                                    product['name'],
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w400,
-                                                                      fontSize: width / 140,
-                                                                    ),
-                                                                    overflow: TextOverflow.ellipsis,
-                                                                  ),
-                                                                );
-                                                              }).toList(),
-                                                            )
-                                                                : Text(
-                                                              "No Products",
-                                                              style: GoogleFonts.poppins(
-                                                                color: Colors.grey,
-                                                                fontWeight: FontWeight.w400,
-                                                                fontSize: width / 140,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                        /// Quantity Column
-                                                        TableCell(
-                                                          child: Container(
-                                                            width: width / 10,
-                                                            alignment: Alignment.centerLeft,
-                                                            height: productsList.isNotEmpty ? null : height / 15,
-                                                            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                            child: productsList.isNotEmpty
-                                                                ? Column(
-                                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                                              children: productsList.map((product) {
-                                                                return Padding(
-                                                                  padding: EdgeInsets.symmetric(vertical: 2),
-                                                                  child: Text(
-                                                                    product['quantity'],
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w400,
-                                                                      fontSize: width / 140,
-                                                                    ),
-                                                                    textAlign: TextAlign.center,
-                                                                  ),
-                                                                );
-                                                              }).toList(),
-                                                            )
-                                                                : Text(
-                                                              "—",
-                                                              style: GoogleFonts.poppins(
-                                                                color: Colors.grey,
-                                                                fontWeight: FontWeight.w400,
-                                                                fontSize: width / 140,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                        // Accessories quantities
-                                                        // for (var product in tValue.accessoriesListNew)
-                                                        //   tableCellText(
-                                                        //         () {
-                                                        //       var matchedProduct = activity.productModel.firstWhere(
-                                                        //             (p) => p.productID == product.productId,
-                                                        //         orElse: () => SelectedProduct(productID: '', productName: '', productCategory: '', price: '', quantity: 0),
-                                                        //       );
-                                                        //       return matchedProduct.quantity == 0 ? "-------" : matchedProduct.quantity.toString();
-                                                        //     }(),
-                                                        //     screenWidth,
-                                                        //     screenHeight,
-                                                        //   ),
-                                                        // // Pet Bottles quantities
-                                                        // for (var product in tValue.petBottlesListNew)
-                                                        //   tableCellText(
-                                                        //         () {
-                                                        //       var matchedProduct = activity.productModel.firstWhere(
-                                                        //             (p) => p.productID == product.productId,
-                                                        //         orElse: () => SelectedProduct(productID: '', productName: '', productCategory: '', price: '', quantity: 0),
-                                                        //       );
-                                                        //       return matchedProduct.quantity == 0 ? "-------" : matchedProduct.quantity.toString();
-                                                        //     }(),
-                                                        //     screenWidth,
-                                                        //     screenHeight,
-                                                        //   ),
-                                                        // // Five Gallon quantities
-                                                        // for (var product in tValue.fiveGallonListNew)
-                                                        //   tableCellText(
-                                                        //         () {
-                                                        //       var matchedProduct = activity.productModel.firstWhere(
-                                                        //             (p) => p.productID == product.productId,
-                                                        //         orElse: () => SelectedProduct(productID: '', productName: '', productCategory: '', price: '', quantity: 0),
-                                                        //       );
-                                                        //       return matchedProduct.quantity == 0 ? "-------" : matchedProduct.quantity.toString();
-                                                        //     }(),
-                                                        //     screenWidth,
-                                                        //     screenHeight,
-                                                        //   ),
-                                                        tableCellText(activity.paymentType, width, height), // Payment Type
-                                                        tableCellText(activity.urgentOrder == true ? "Urgent Order" : "---", width, height), // Urgent Order
-                                                        tableCellText(activity.date, width, height), // Date Of Order
-                                                        tableCellText(activity.time, width, height), // Time Of Order
-
-                                                        tableCellText(activity.assignedTo, width, height), // Assigned To
-                                                        tableCellText(activity.deliveryDate, width, height), // Date Of Delivery
-                                                        tableCellText(activity.customerMessage.isEmpty ? "------" : activity.customerMessage, width, height), // Customer Message
-                                                        TableCell(
-                                                          child: Container(
-                                                            alignment: Alignment.centerLeft,
-                                                            height: height / 15,
-                                                            child: Container(
-                                                              width: width / 18,
-                                                              height: height / 26,
-                                                              decoration: BoxDecoration(
-                                                                color:activity.phoneOrderDeliveryStatus=="PENDING" ?
-
-                                                                webBC8:activity.phoneOrderDeliveryStatus=="CANCELLED"?webBC8:webFC7,
-// webBC8 : webFC7,
-                                                                borderRadius: BorderRadius.circular(12),
-                                                              ),
-                                                              child: Center(
-                                                                child: Text_Widget(
-                                                                  text: activity.phoneOrderDeliveryStatus=="PENDING"?"Pending":
-                                                                  activity.phoneOrderDeliveryStatus=="CANCELLED"?"Cancelled":"Delivered",
-                                                                  fontSize: width / 135,
-                                                                  color: Colors.black,
-                                                                  fontweight: FontWeight.w500,
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    );
-                                                  }),
-                                                );
-                                              }
-
-                                            },
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        // ---------------- PAGINATION ----------------
+                        if (!provider.isLoadingConsumption)
+                          Builder(
+                            builder: (context) {
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    IconButton(
+                                      onPressed: provider.hasPreviousPage
+                                          ? () => provider.fetchPreviousConsumptionPage(customerId,
+                                        fromDate: servPro.fromDate!,
+                                        toDate: servPro.toDate ?? servPro.fromDate!,)
+                                          : null,
+                                      icon: const Icon(Icons.arrow_back_ios),
+                                    ),
+                                    Row(
+                                      children: List.generate(
+                                        provider.totalConsumptionPages,
+                                            (index) => GestureDetector(
+                                          onTap: () {
+                                            provider.goToConsumptionPage(customerId,index + 1,
+                                              fromDate: servPro.fromDate!,
+                                              toDate: servPro.toDate ?? servPro.fromDate!, );
+                                          },
+                                          child: Container(
+                                            margin:
+                                            const EdgeInsets.symmetric(horizontal: 4.0),
+                                            padding: const EdgeInsets.all(8.0),
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: provider.consumptionCurrentPageIndex == index + 1
+                                                  ? Colors.blue
+                                                  : Colors.grey[300],
+                                            ),
+                                            child: Text(
+                                              "${index + 1}",
+                                              style: TextStyle(
+                                                color: provider.consumptionCurrentPageIndex == index + 1
+                                                    ? Colors.white
+                                                    : Colors.black,
+                                              ),
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ],
-                                  ),
-                                );
-                              },
-                            ),
+                                    ),
+                                    IconButton(
+                                      onPressed: provider.hasNextPage
+                                          ? () => provider.fetchNextConsumptionPage(customerId,
+                                        fromDate: servPro.fromDate!,
+                                        toDate: servPro.toDate ?? servPro.fromDate!,)
+                                          : null,
+                                      icon: const Icon(Icons.arrow_forward_ios),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }
                           ),
-                          // const ActivityLogPaginationWidget(callType: "PHONEORDER"),
-                        ],
-                      ),
+                      ],
                     ),
                   ),
                 ],
@@ -1492,3 +879,6 @@ class ConsumptionHistoryLog extends StatelessWidget {
     return date != null ? "${date.day}/${date.month}/${date.year}" : "From Date";
   }
 }
+
+
+

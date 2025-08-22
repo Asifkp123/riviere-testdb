@@ -5217,11 +5217,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     if (customerDetailsForExistingCustomer == null) {
       return "no customer found";
     }
-    print("key   $key");
+    // print("key   $key");
     if (customerDetailsForExistingCustomer!.containsKey(key) &&
         customerDetailsForExistingCustomer![key] != null) {
       String value = customerDetailsForExistingCustomer![key].toString();
-      print("key   $key   nnnnnnnnnn  value: $value");
+      // print("key   $key   nnnnnnnnnn  value: $value");
       return value
           .trim()
           .isNotEmpty ? value : defaultValue;
@@ -5722,7 +5722,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void setActivityAllDate(dynamic args) {
     fromDate = args.value.startDate;
-    toDate = args.value.endDate;
+    if(args.value.endDate == null)
+    {
+      toDate = args.value.startDate;
+    }
+    else{
+      toDate = args.value.endDate;
+    }
+
     notifyListeners();
   }
 
@@ -14355,14 +14362,552 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //     notifyListeners();
   //   }
   // }
-
+/// consumption history functions ////////////////
   List<ConsumptionModel> consumption3List = [];
   List<ConsumptionModel> consumptionList = [];
   List<ConsumptionModel> filterConsumptionList = [];
 
+  int consumptionPageSize = 10; // number of rows per page
+  int consumptionCurrentPageIndex = 0;
+  List<List<ConsumptionModel>> consumptionPages = [];
+  DocumentSnapshot? consumptionLastDocument;
+  int totalConsumptionDocCount = 0; // total count for pagination dots
+  int totalConsumptionPages = 0;
+
+
+  bool isLoadingConsumption = false;
+
+  DocumentSnapshot? _lastConsumptionDoc;
+  DocumentSnapshot? _firstConsumptionDoc;
+  // final int _pageSize = 10;
+  List<DocumentSnapshot> _consumptionPageDocs = [];
+
+  bool get hasNextPage => _lastConsumptionDoc != null && consumptionList.length == consumptionPageSize;
+  bool get hasPreviousPage => _firstConsumptionDoc != null && consumptionCurrentPageIndex > 0;
+
+
+  void _updatePageIndex(bool isNext) {
+    if (isNext) {
+      consumptionCurrentPageIndex++;
+    } else {
+      consumptionCurrentPageIndex--;
+    }
+  }
+
+
+  firestore.Query<Map<String, dynamic>> _buildConsumptionBaseQuery(
+      String customerId, {
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) {
+    var query = db
+        .collection("BILLS")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .where("STATUS", isEqualTo: "COMPLETED");
+
+    print("gggggggggggggg fromDate=$fromDate  toDate=$toDate");
+
+    if (fromDate != null) {
+      query = query.where("ADDED_BY_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate));
+    }
+    if (toDate != null) {
+      query = query.where("ADDED_BY_DATE", isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+    }
+
+    return query;
+  }
+
+
+  /// Initial page fetch
+  Future<void> fetchInitialConsumptionHistory(
+      String customerId, {
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
+    print("entered fetchInitialConsumptionHistory");
+    consumptionList.clear();
+    _consumptionPageDocs.clear();
+    isLoadingConsumption = true;
+    consumptionCurrentPageIndex = 0;
+    notifyListeners();
+
+    try {
+      var baseQuery = _buildConsumptionBaseQuery(
+        customerId,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      // Count total documents
+      final countSnap = await baseQuery.count().get();
+      totalConsumptionDocCount = countSnap.count ?? 0;
+      print("Total documents found with filters: $totalConsumptionDocCount");
+
+      // Get first page
+      var firstPageQuery = baseQuery
+          .orderBy("ADDED_BY_DATE", descending: true)
+          .limit(consumptionPageSize);
+
+      final querySnapshot = await firstPageQuery.get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        _lastConsumptionDoc = querySnapshot.docs.last;
+        _firstConsumptionDoc = querySnapshot.docs.first;
+        _consumptionPageDocs = querySnapshot.docs;
+        consumptionList = _mapConsumptionDocs(querySnapshot.docs);
+        filterConsumptionList = consumptionList;
+        totalConsumptionPages =
+            (totalConsumptionDocCount / consumptionPageSize).ceil();
+      }
+    } catch (e) {
+      print("Error fetching initial history: $e");
+    } finally {
+      isLoadingConsumption = false;
+      notifyListeners();
+    }
+  }
+
+
+  // Future<void> fetchInitialConsumptionHistory(String customerId) async {
+  //   print("entered fetchInitialConsumptionHistory");
+  //   consumptionList.clear();
+  //   _consumptionPageDocs.clear();
+  //   isLoadingConsumption = true;
+  //   consumptionCurrentPageIndex = 0; // reset page index
+  //   notifyListeners();
+  //
+  //   try {
+  //     var baseQuery;
+  //     baseQuery = await db
+  //         .collection("BILLS")
+  //         .where("CUSTOMER_ID", isEqualTo: customerId)
+  //         .where("STATUS", isEqualTo: "COMPLETED");
+  //         // .orderBy("ADDED_BY_DATE", descending: true)
+  //         // .limit(consumptionPageSize)
+  //         // .get();
+  //     // Count total documents
+  //     final countSnap = await baseQuery.count().get();
+  //     totalConsumptionDocCount = countSnap.count ?? 0;
+  //     print("Total documents found with filters: $totalConsumptionDocCount");
+  //
+  //     // Get first page of results
+  //     var firstPageQuery = baseQuery
+  //         .orderBy("ADDED_BY_DATE", descending: true)
+  //         .limit(consumptionPageSize);
+  //
+  //     final querySnapshot = await firstPageQuery.get();
+  //
+  //     if (querySnapshot.docs.isNotEmpty) {
+  //       _lastConsumptionDoc = querySnapshot.docs.last;
+  //       _firstConsumptionDoc = querySnapshot.docs.first;
+  //       _consumptionPageDocs = querySnapshot.docs;
+  //       consumptionList =  _mapConsumptionDocs(querySnapshot.docs);
+  //       filterConsumptionList = consumptionList;
+  //       totalConsumptionPages = (totalConsumptionDocCount / consumptionPageSize).ceil();
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching initial history: $e");
+  //     isLoadingConsumption = false;
+  //     notifyListeners();
+  //   }
+  //   finally{
+  //     isLoadingConsumption = false;
+  //     notifyListeners();
+  //   }
+  //
+  //
+  // }
+
+  /// Next page fetch
+  Future<void> fetchNextConsumptionPage(
+      String customerId, {
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
+    if (_lastConsumptionDoc == null) return;
+
+    isLoadingConsumption = true;
+    notifyListeners();
+
+    try {
+      var baseQuery = _buildConsumptionBaseQuery(
+        customerId,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      final querySnapshot = await baseQuery
+          .orderBy("ADDED_BY_DATE", descending: true)
+          .startAfterDocument(_lastConsumptionDoc!)
+          .limit(consumptionPageSize)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        _lastConsumptionDoc = querySnapshot.docs.last;
+        _firstConsumptionDoc = querySnapshot.docs.first;
+        _consumptionPageDocs = querySnapshot.docs;
+        consumptionList = _mapConsumptionDocs(querySnapshot.docs);
+        filterConsumptionList = consumptionList;
+        _updatePageIndex(true);
+      }
+    } catch (e) {
+      print("Error fetching next history page: $e");
+    } finally {
+      isLoadingConsumption = false;
+      notifyListeners();
+    }
+  }
+
+
+  // Future<void> fetchNextConsumptionPage(String customerId) async {
+  //   if (_lastConsumptionDoc == null) return;
+  //
+  //   isLoadingConsumption = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     final querySnapshot = await db
+  //         .collection("BILLS")
+  //         .where("CUSTOMER_ID", isEqualTo: customerId)
+  //         .where("STATUS", isEqualTo: "COMPLETED")
+  //         .orderBy("ADDED_BY_DATE", descending: true)
+  //         .startAfterDocument(_lastConsumptionDoc!)
+  //         .limit(consumptionPageSize)
+  //         .get();
+  //
+  //     if (querySnapshot.docs.isNotEmpty) {
+  //       _lastConsumptionDoc = querySnapshot.docs.last;
+  //       _firstConsumptionDoc = querySnapshot.docs.first;
+  //       _consumptionPageDocs = querySnapshot.docs;
+  //       consumptionList = _mapConsumptionDocs(querySnapshot.docs);
+  //       filterConsumptionList = consumptionList;
+  //       _updatePageIndex(true); // increase page index
+  //     }
+  //   } catch (e) {
+  //     isLoadingConsumption = false;
+  //     notifyListeners();
+  //     print("Error fetching next history page: $e");
+  //   }
+  //
+  //   finally{
+  //     isLoadingConsumption = false;
+  //     notifyListeners();
+  //   }
+  // }
+
+  /// Previous page fetch
+  Future<void> fetchPreviousConsumptionPage(
+      String customerId, {
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
+    if (_firstConsumptionDoc == null) return;
+
+    isLoadingConsumption = true;
+    notifyListeners();
+
+    try {
+      var baseQuery = _buildConsumptionBaseQuery(
+        customerId,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      final querySnapshot = await baseQuery
+          .orderBy("ADDED_BY_DATE", descending: true)
+          .endBeforeDocument(_firstConsumptionDoc!)
+          .limitToLast(consumptionPageSize)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        _lastConsumptionDoc = querySnapshot.docs.last;
+        _firstConsumptionDoc = querySnapshot.docs.first;
+        _consumptionPageDocs = querySnapshot.docs;
+        consumptionList = _mapConsumptionDocs(querySnapshot.docs);
+        filterConsumptionList = consumptionList;
+        _updatePageIndex(false);
+      }
+    } catch (e) {
+      print("Error fetching previous history page: $e");
+    } finally {
+      isLoadingConsumption = false;
+      notifyListeners();
+    }
+  }
+
+
+  // Future<void> fetchPreviousConsumptionPage(String customerId) async {
+  //   if (_firstConsumptionDoc == null) return;
+  //
+  //   isLoadingConsumption = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     final querySnapshot = await db
+  //         .collection("BILLS")
+  //         .where("CUSTOMER_ID", isEqualTo: customerId)
+  //         .where("STATUS", isEqualTo: "COMPLETED")
+  //         .orderBy("ADDED_BY_DATE", descending: true)
+  //         .endBeforeDocument(_firstConsumptionDoc!)
+  //         .limitToLast(consumptionPageSize)
+  //         .get();
+  //
+  //     if (querySnapshot.docs.isNotEmpty) {
+  //       _lastConsumptionDoc = querySnapshot.docs.last;
+  //       _firstConsumptionDoc = querySnapshot.docs.first;
+  //       _consumptionPageDocs = querySnapshot.docs;
+  //       consumptionList = _mapConsumptionDocs(querySnapshot.docs);
+  //       filterConsumptionList = consumptionList;
+  //       _updatePageIndex(false); // decrease page index
+  //     }
+  //   } catch (e) {
+  //     isLoadingConsumption = false;
+  //     notifyListeners();
+  //     print("Error fetching previous history page: $e");
+  //   }
+  //   finally{
+  //     isLoadingConsumption = false;
+  //     notifyListeners();
+  //   }
+  //
+  // }
+
+
+
+  List<ConsumptionModel> _mapConsumptionDocs(List<QueryDocumentSnapshot> docs) {
+    isLoadingConsumption = true;
+    notifyListeners();
+    print("entered _mapConsumptionDocs");
+    return docs.map((element) {
+      Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
+      DateTime addedDate = DateTime.now();
+      if (map['ADDED_BY_DATE'] is Timestamp) {
+        addedDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+      }
+
+      String paymentType = '';
+      if (map['PAYMENT_TYPE'] != null) {
+        paymentType = (map['PAYMENT_TYPE'] as List).join(", ");
+      }
+
+      // Handle TIME
+      String formattedTime = "-";
+      if (map["ADDED_BY_DATE"] != null && map['ADDED_BY_DATE'] is Timestamp) {
+        try {
+          // DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
+          DateTime parsedTime = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+          formattedTime = DateFormat('hh:mm a').format(parsedTime);
+        } catch (e) {
+          formattedTime = '-';
+        }
+      }
+
+      // Handle DATE
+      String formattedDate = "-";
+      if (map["ADDED_BY_DATE"] != null) {
+        if (map["ADDED_BY_DATE"] is Timestamp) {
+          formattedDate = DateFormat('dd-MM-yyyy').format((map["ADDED_BY_DATE"] as Timestamp).toDate());
+        } else if (map["ADDED_BY_DATE"] is String) {
+          try {
+            DateTime parsedDate = DateTime.parse(map["ADDED_BY_DATE"]);
+            formattedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+          } catch (e) {
+            formattedDate = '-';
+          }
+        }
+      }
+
+      List<SelectedProduct> selectedProductsForCC = [];
+      if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
+        Map<String, dynamic> productsMap = Map<String, dynamic>.from(map["PRODUCTS"]);
+        print("iiuiuiiii $productsMap");
+        productsMap.forEach((productId, productData) {
+          selectedProductsForCC.add(
+            SelectedProduct.fromMap(productId, Map<String, dynamic>.from(productData)),
+          );
+        });
+        print("oioioioioio ${selectedProductsForCC.length}");
+      }
+
+      return ConsumptionModel(
+        dsrCount: (map["DSR_BOTTLES"]?.toString()) ?? "",
+        paymentType: paymentType,
+        addedDate:addedDate,
+        date: formattedDate,
+        time: formattedTime,
+        totalAmount: (map["GRAND_TOTAL"]?.toString()) ?? "",
+        saledCount: (map["FILLED_FIVE_GALLON_BOTTLE"]) ?? 0,
+        productModel: selectedProductsForCC,
+        filledFiveGallonCount: (map['FILLED_FIVE_GALLON_BOTTLE']?.toString())??'0',
+        customerPrice: (map['CUSTOMER_PRICE']?.toString())??'0',
+      );
+    }).toList();
+  }
+
+  /// Jump to a specific page index
+  Future<void> goToConsumptionPage(
+      String customerId,
+      int pageIndex, {
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
+    if (pageIndex < 0) return;
+
+    isLoadingConsumption = true;
+    notifyListeners();
+
+    try {
+      var baseQuery = _buildConsumptionBaseQuery(
+        customerId,
+        fromDate: fromDate,
+        toDate: toDate,
+      ).orderBy("ADDED_BY_DATE", descending: true);
+
+      // Calculate how many docs to skip
+      int itemsToSkip = pageIndex * consumptionPageSize;
+      firestore.Query<Map<String, dynamic>> query = baseQuery.limit(consumptionPageSize);
+
+      if (itemsToSkip > 0) {
+        final skippedDocs = await baseQuery.limit(itemsToSkip).get();
+        if (skippedDocs.docs.isNotEmpty) {
+          query = query.startAfterDocument(skippedDocs.docs.last);
+        }
+      }
+
+      final querySnapshot = await query.get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        _lastConsumptionDoc = querySnapshot.docs.last;
+        _firstConsumptionDoc = querySnapshot.docs.first;
+        _consumptionPageDocs = querySnapshot.docs;
+        consumptionList = _mapConsumptionDocs(querySnapshot.docs);
+        filterConsumptionList = consumptionList;
+
+        consumptionCurrentPageIndex = pageIndex;
+      }
+    } catch (e) {
+      print("Error going to page $pageIndex: $e");
+    } finally {
+      isLoadingConsumption = false;
+      notifyListeners();
+    }
+  }
+
+
+  // Future<void> goToConsumptionPage(String customerId, int pageIndex) async {
+  //   if (pageIndex < 0) return;
+  //
+  //   isLoadingConsumption = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     firestore.Query query = db
+  //         .collection("BILLS")
+  //         .where("CUSTOMER_ID", isEqualTo: customerId)
+  //         .where("STATUS", isEqualTo: "COMPLETED")
+  //         .orderBy("ADDED_BY_DATE", descending: true)
+  //         .limit(consumptionPageSize);
+  //
+  //     // Skip pages using startAt
+  //     int itemsToSkip = pageIndex * consumptionPageSize;
+  //     if (itemsToSkip > 0) {
+  //       final skippedDocs = await db
+  //           .collection("BILLS")
+  //           .where("CUSTOMER_ID", isEqualTo: customerId)
+  //           .where("STATUS", isEqualTo: "COMPLETED")
+  //           .orderBy("ADDED_BY_DATE", descending: true)
+  //           .limit(itemsToSkip)
+  //           .get();
+  //
+  //       if (skippedDocs.docs.isNotEmpty) {
+  //         query = query.startAfterDocument(skippedDocs.docs.last);
+  //       }
+  //     }
+  //
+  //     final querySnapshot = await query.get();
+  //
+  //     if (querySnapshot.docs.isNotEmpty) {
+  //       _lastConsumptionDoc = querySnapshot.docs.last;
+  //       _firstConsumptionDoc = querySnapshot.docs.first;
+  //       _consumptionPageDocs = querySnapshot.docs;
+  //       consumptionList = _mapConsumptionDocs(querySnapshot.docs);
+  //       filterConsumptionList = consumptionList;
+  //
+  //       consumptionCurrentPageIndex = pageIndex;
+  //     }
+  //   } catch (e) {
+  //     isLoadingConsumption = false;
+  //     notifyListeners();
+  //     print("Error going to page $pageIndex: $e");
+  //   }
+  //   finally {
+  //     isLoadingConsumption = false;
+  //     notifyListeners();
+  //   }
+  // }
+
+
+  // Function to filter consumption history by selected date or date range
+  void filterConsumptionByDate(DateTimeRange? selectedRange) {
+    print("selectedRange $selectedRange  ${consumptionList.first.addedDate}");
+    filterConsumptionList.clear();
+
+    if (selectedRange == null) {
+      filterConsumptionList.addAll(consumptionList);
+    } else {
+      // Normalize range
+      DateTime startDate = DateTime(
+          selectedRange.start.year, selectedRange.start.month, selectedRange.start.day, 0, 0, 0);
+      DateTime endDate = DateTime(
+          selectedRange.end.year, selectedRange.end.month, selectedRange.end.day, 23, 59, 59);
+
+      print("startDate $startDate | endDate $endDate  ${startDate.subtract(const Duration(seconds: 1))}");
+      print("consumption.addedDate is Timestamp");
+
+print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runtimeType}");
+      filterConsumptionList = consumptionList.where((consumption) {
+        DateTime billDate;
+        print("consumption.addedDate ${consumption.addedDate}");
+        if (consumption.addedDate is Timestamp) {
+          billDate = (consumption.addedDate as Timestamp).toDate();
+        } else if (consumption.addedDate is String) {
+          billDate = DateTime.parse(consumption.addedDate as String);
+        } else {
+          billDate = consumption.addedDate as DateTime;
+        }
+
+        print("Checking billDate: $billDate | startDate: $startDate | endDate: $endDate");
+
+        return billDate.isAtSameMomentAs(startDate) ||
+            billDate.isAtSameMomentAs(endDate) ||
+            (billDate.isAfter(startDate) && billDate.isBefore(endDate));
+      }).toList();
+
+    }
+
+    notifyListeners();
+  }
+
+
+  void resetConsumptionHistory(String customerId) async {
+    // selectedConsumptionDateRange = null; // clear date filter
+    fromDate = null;
+    toDate = null;
+    consumptionCurrentPageIndex = 0;
+    _lastConsumptionDoc = null;
+    _firstConsumptionDoc = null;
+    _consumptionPageDocs = [];
+
+    await fetchInitialConsumptionHistory(customerId);
+  }
+
+
   /// Fetch all consumption history
   Future<void> fetchAllConsumptionHistory(String customerId) async {
     consumptionList.clear();
+    isLoadingConsumption = true;
+    notifyListeners();
 
     try {
       final querySnapshot = await db
@@ -14386,12 +14931,54 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             paymentType = (map['PAYMENT_TYPE'] as List).join(", ");
           }
 
+          // Handle TIME
+          String formattedTime = "-";
+          if (map["ADDED_BY_DATE"] != null && map['ADDED_BY_DATE'] is Timestamp) {
+            try {
+              // DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
+              DateTime parsedTime = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+              formattedTime = DateFormat('hh:mm a').format(parsedTime);
+            } catch (e) {
+              formattedTime = '-';
+            }
+          }
+
+          // Handle DATE
+          String formattedDate = "-";
+          if (map["ADDED_BY_DATE"] != null) {
+            if (map["ADDED_BY_DATE"] is Timestamp) {
+              formattedDate = DateFormat('dd-MM-yyyy').format((map["ADDED_BY_DATE"] as Timestamp).toDate());
+            } else if (map["ADDED_BY_DATE"] is String) {
+              try {
+                DateTime parsedDate = DateTime.parse(map["ADDED_BY_DATE"]);
+                formattedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+              } catch (e) {
+                formattedDate = '-';
+              }
+            }
+          }
+
+          List<SelectedProduct> selectedProductsForCC = [];
+          if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
+            Map<String, dynamic> productsMap = Map<String, dynamic>.from(map["PRODUCTS"]);
+            productsMap.forEach((productId, productData) {
+              selectedProductsForCC.add(
+                SelectedProduct.fromMap(productId, Map<String, dynamic>.from(productData)),
+              );
+            });
+          }
+
           consumptionList.add(ConsumptionModel(
             dsrCount: (map["DSR_BOTTLES"]?.toString()) ?? "",
             paymentType: paymentType,
-            date: addedDate,
+              addedDate:addedDate,
+              date: formattedDate,
+              time: formattedTime,
             totalAmount: (map["GRAND_TOTAL"]?.toString()) ?? "",
             saledCount: (map["FILLED_FIVE_GALLON_BOTTLE"]) ?? 0,
+            productModel: selectedProductsForCC,
+            filledFiveGallonCount: (map['FILLED_FIVE_GALLON_BOTTLE']?.toString())??'0',
+            customerPrice: (map['CUSTOMER_PRICE']?.toString())??'0',
           ));
         }
       }
@@ -14401,6 +14988,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } catch (e) {
       print("Error fetching all history: $e");
     }
+    isLoadingConsumption = false;
+    notifyListeners();
   }
 
   /// Fetch last 3 consumption history
@@ -14430,12 +15019,54 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             paymentType = (map['PAYMENT_TYPE'] as List).join(", ");
           }
 
+          // Handle TIME
+          String formattedTime = "-";
+          if (map["ADDED_BY_DATE"] != null && map['ADDED_BY_DATE'] is Timestamp) {
+            try {
+              // DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
+              DateTime parsedTime = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+              formattedTime = DateFormat('hh:mm a').format(parsedTime);
+            } catch (e) {
+              formattedTime = '-';
+            }
+          }
+
+          // Handle DATE
+          String formattedDate = "-";
+          if (map["ADDED_BY_DATE"] != null) {
+            if (map["ADDED_BY_DATE"] is Timestamp) {
+              formattedDate = DateFormat('dd-MM-yyyy').format((map["ADDED_BY_DATE"] as Timestamp).toDate());
+            } else if (map["ADDED_BY_DATE"] is String) {
+              try {
+                DateTime parsedDate = DateTime.parse(map["ADDED_BY_DATE"]);
+                formattedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+              } catch (e) {
+                formattedDate = '-';
+              }
+            }
+          }
+
+          List<SelectedProduct> selectedProductsForCC = [];
+          if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
+            Map<String, dynamic> productsMap = Map<String, dynamic>.from(map["PRODUCTS"]);
+            productsMap.forEach((productId, productData) {
+              selectedProductsForCC.add(
+                SelectedProduct.fromMap(productId, Map<String, dynamic>.from(productData)),
+              );
+            });
+          }
+
           consumption3List.add(ConsumptionModel(
             dsrCount: (map["DSR_BOTTLES"]?.toString()) ?? "",
             paymentType: paymentType,
-            date: addedDate,
+            addedDate:addedDate,
+            date: formattedDate,
+            time: formattedTime,
             totalAmount: (map["GRAND_TOTAL"]?.toString()) ?? "",
             saledCount: (map["FILLED_FIVE_GALLON_BOTTLE"]) ?? 0,
+            productModel: selectedProductsForCC,
+            filledFiveGallonCount: (map['FILLED_FIVE_GALLON_BOTTLE']?.toString())??'0',
+            customerPrice: (map['CUSTOMER_PRICE']?.toString())??'0',
           ));
         }
       }
@@ -14446,6 +15077,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("Error fetching last 3 history: $e");
     }
   }
+
 
 
   List<String> fetchedMobileNumbers = [];
