@@ -2840,6 +2840,7 @@ if(fromWhere == "NEW"){
     // Determine user type and query parameters
     final String docId;
     final String billField;
+    final String addedByType;
     final String billValue;
     final String transferField;
     final String transferValue;
@@ -2849,6 +2850,7 @@ if(fromWhere == "NEW"){
       docId = loginUserId;
       billField = 'ADDED_BY_ID';
       billValue = loginUserId;
+      addedByType = "Sales Executive";
       transferField = 'TRANSFER_TO_EXECUTIVE_ID';
       transferValue = loginUserId;
     } else {
@@ -2861,6 +2863,7 @@ if(fromWhere == "NEW"){
       billValue = route!;
       transferField = 'TRANSFER_TO_ROUTE_NUMBER';
       transferValue = route;
+      addedByType = "Driver";
     }
 
     try {
@@ -2875,6 +2878,37 @@ if(fromWhere == "NEW"){
       if (isSalesman) {
         baseBillQuery = baseBillQuery.where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER']);
       }
+
+
+      ///  damage queries....
+
+      var damageFilledQuery = db.collection('MARK_DAMAGE')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ADDED_BY_TYPE', isEqualTo: addedByType)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+          .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
+      if (!isSalesman) {
+        damageFilledQuery = damageFilledQuery.where('ADDED_BY', isEqualTo: loginUserId);
+      } else {
+        damageFilledQuery = damageFilledQuery.where('ROUTE_NUMBER', arrayContains: route);
+      }
+
+      var damageEmptyQuery = db.collection('MARK_DAMAGE')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ADDED_BY_TYPE', isEqualTo: addedByType)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+          .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
+
+      if (!isSalesman) {
+
+        damageEmptyQuery = damageEmptyQuery.where('ADDED_BY', isEqualTo: loginUserId);
+      } else {
+
+        damageEmptyQuery = damageEmptyQuery.where('ROUTE_NUMBER', arrayContains: route);
+      }
+
+
+
 
       // Execute all queries in parallel for maximum speed
       final futures = await Future.wait([
@@ -2907,13 +2941,14 @@ if(fromWhere == "NEW"){
         // Query 5: Aggregate five gallon bottle sales
         baseBillQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get(),
       ]);
+      final damageFilledAgg = await damageFilledQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get();
+      final damageEmptyAgg = await damageEmptyQuery.aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE')).get();
 
       final stockDoc = futures[0] as DocumentSnapshot;
       final transferQuery = futures[1] as QuerySnapshot;
       final unloadedTransferQuery = futures[2] as QuerySnapshot;
       final billDocs = futures[3] as QuerySnapshot;
       final fiveGallonResult = futures[4] as AggregateQuerySnapshot;
-
       if (!stockDoc.exists) {
         print("Stock document not found for docId: $docId");
         return;
@@ -2978,11 +3013,19 @@ if(fromWhere == "NEW"){
         }
       }
 
+
+
+      final int damageFilledSum = (damageFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0).toInt();
+      final int damageEmptySum  = (damageEmptyAgg.getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0).toInt();
+
+
       final int actualFilledGallonStock = totalFilledGallonStock - totalUnloadedFilledGallonStock;
 
       // Get aggregated sales data (already fetched in parallel)
       final int fiveGallonBottleCount = fiveGallonResult.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
-      final int updatedStock = actualFilledGallonStock - fiveGallonBottleCount;
+      // final int updatedStock = actualFilledGallonStock - fiveGallonBottleCount;
+      final int updatedStock = actualFilledGallonStock - (fiveGallonBottleCount+damageFilledSum);
+
 
       print("updatedStock Filled Gallon Stock: $updatedStock");
       print("fiveGallonBottleCountGallon Stock: $fiveGallonBottleCount");

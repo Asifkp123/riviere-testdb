@@ -7953,19 +7953,32 @@ class StoreManagerWebProvider with ChangeNotifier {
       List<Map<String, dynamic>> unloadedProducts = [];
 
       // Filter products with valid quantities
+      // List<LoadedClassStoreManager> loadedProductsWithQuantity = loadingList
+      //     .where((product) =>
+      // product.controller.text.isNotEmpty &&
+      //     int.parse(product.controller.text) > 0)
+      //     .toList();
+      //
+      // List<
+      //     UnloadedClassStoreManager> unloadedProductsWithQuantity = unloadedList
+      //     .where((product) =>
+      // product.controller.text.isNotEmpty &&
+      //     int.parse(product.controller.text) > 0)
+      //     .toList();
+
       List<LoadedClassStoreManager> loadedProductsWithQuantity = loadingList
           .where((product) =>
       product.controller.text.isNotEmpty &&
-          int.parse(product.controller.text) > 0)
+          int.parse(product.controller.text) > 0 &&
+          product.productCategory != "Five Gallon Bottle")
           .toList();
 
-      List<
-          UnloadedClassStoreManager> unloadedProductsWithQuantity = unloadedList
+      List<UnloadedClassStoreManager> unloadedProductsWithQuantity = unloadedList
           .where((product) =>
       product.controller.text.isNotEmpty &&
-          int.parse(product.controller.text) > 0)
+          int.parse(product.controller.text) > 0 &&
+          product.productCategory != "Five Gallon Bottle")
           .toList();
-
 
       // Check five gallon bottles loaded
       bool hasFiveGallonLoaded = (loadingFiveGallonBottleController.text
