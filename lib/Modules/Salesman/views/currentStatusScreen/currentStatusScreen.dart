@@ -87,7 +87,7 @@ class CurrentStatusScreen extends StatelessWidget {
                   Consumer<DriverProvider>(
                       builder: (context12,driverPro,child) {
                         final status = driverPro.driverCurrentStatus;
-                        if (status == null) {
+                        if (status == null||driverPro.istockLoading) {
                           return  Center(
                             child: Padding(
                               padding: const EdgeInsets.only(top: 110),
