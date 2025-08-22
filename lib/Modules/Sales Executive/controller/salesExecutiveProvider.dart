@@ -8001,7 +8001,7 @@ notifyListeners();
     return false;
   }
 
-  bool checkForQRRequiredCoupons(List<CouponDetailsModel>productsList) {
+  bool checkForQRRequiredCoupons(List<CouponDetailsModel>productsList,) {
     for (var product in productsList) {
       if (product.isSelected && product.couponId==couponPlusCooler) {
         return true;
@@ -8662,7 +8662,7 @@ notifyListeners();
 
   Future<void> startQRScanningProcessForCoupon({
     required List<CouponDetailsModel> productsList,
-    required BuildContext context,
+    required BuildContext context,CustomerDetailsModel? customerData
   }) async {
     _selectedCouponForQR.clear();
     _multiQRSerialData.clear(); // Clear previous multi-product data
@@ -8715,7 +8715,7 @@ notifyListeners();
         product: _selectedCouponForQR.first,
         quantity: 1, // Adjust as needed
         context: context,
-        productsList: productsList,
+        productsList: productsList,customerData: customerData
       );
     } else {
       print('No eligible coupons selected for QR scanning');
@@ -8733,6 +8733,7 @@ notifyListeners();
     required int quantity,
     required BuildContext context,
     required List<CouponDetailsModel> productsList,
+    CustomerDetailsModel? customerData
   }) {
     _singleQRProduct = product;
     _singleQRQuantity = quantity;
@@ -8740,11 +8741,11 @@ notifyListeners();
     _singleQRSerials.clear();
     _isShowingSingleQRDialog = true;
 
-    showQRScannerDialogForSingleProduct(context, productsList);
+    showQRScannerDialogForSingleProduct(context, productsList,customerData);
   }
 
 // Modified dialog for single product
-   showQRScannerDialogForSingleProduct(BuildContext context, List<CouponDetailsModel> productsList) {
+   showQRScannerDialogForSingleProduct(BuildContext context, List<CouponDetailsModel> productsList, CustomerDetailsModel? customerData) {
     final currentProduct = _singleQRProduct;
     serialNumberController.clear();
 
@@ -8902,7 +8903,7 @@ notifyListeners();
                       Expanded(
                         child: TextButton(
                           onPressed: () {
-                            _showCancelConfirmationDialogForSingleProduct(context, productsList);
+                            _showCancelConfirmationDialogForSingleProduct(context, productsList,customerData);
                           },
                           style: TextButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 12),
@@ -8928,7 +8929,7 @@ notifyListeners();
                         Expanded(
                           child: GestureDetector(
                             onTap: () {
-                              _skipCurrentItemForSingleProduct(context, productsList);
+                              _skipCurrentItemForSingleProduct(context, productsList,customerData);
                             },
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 12),
@@ -8976,7 +8977,7 @@ notifyListeners();
                               if (hasMoreItems) {
                                 notifyListeners();
                                 if (context.mounted) {
-                                  showQRScannerDialogForSingleProduct(context, productsList);
+                                  showQRScannerDialogForSingleProduct(context, productsList,customerData);
                                 }
                               } else {
                                 finishSingleProductQRProcess(context: context);
@@ -9016,7 +9017,7 @@ notifyListeners();
   }
 
 // Cancel confirmation dialog for single product
-  void _showCancelConfirmationDialogForSingleProduct(BuildContext context, List<CouponDetailsModel> productsList) {
+  void _showCancelConfirmationDialogForSingleProduct(BuildContext context, List<CouponDetailsModel> productsList, CustomerDetailsModel? customerData) {
     int scannedCount = _singleQRIndex;
     int remainingCount = _singleQRQuantity - _singleQRIndex;
 
@@ -9094,6 +9095,11 @@ notifyListeners();
                           for (var coupon in salesmanPro.couponsDataList) {
                             coupon.isSelected =false;
                           }
+                          calculateOrderTotal(context);
+                          if(customerData!=null){
+                            salesmanPro.salesDetailsGrandTotalSum(customerData);
+                          }
+
                           Navigator.of(context).pop();
                           Navigator.of(context).pop();
                           _cancelAllSingleProductQRProcess(context);
@@ -9155,7 +9161,7 @@ notifyListeners();
   }
 
 // Skip current item for single product
-  void _skipCurrentItemForSingleProduct(BuildContext context, List<CouponDetailsModel> productsList) {
+  void _skipCurrentItemForSingleProduct(BuildContext context, List<CouponDetailsModel> productsList, CustomerDetailsModel? customerData) {
     // Add empty/null serial for skipped item
     _singleQRSerials.add("SKIPPED_${_singleQRIndex}");
     _singleQRIndex++;
@@ -9169,7 +9175,7 @@ notifyListeners();
     if (hasMoreItems) {
       notifyListeners();
       if (context.mounted) {
-        showQRScannerDialogForSingleProduct(context, productsList);
+        showQRScannerDialogForSingleProduct(context, productsList,customerData);
       }
     } else {
       finishSingleProductQRProcess(context: context);
@@ -9236,7 +9242,7 @@ notifyListeners();
     }
   }
 
-  Future<void> finishSingleProductQRProcess({required BuildContext context}) async {
+  Future<void> finishSingleProductQRProcess({required BuildContext context, CustomerDetailsModel? customerData}) async {
     print("Single product QR process completed!");
     print("Total serials collected: ${_singleQRSerialData.length}");
     print("Serials: ${_singleQRSerialData.map((e) => e.serialNumber).toList()}");
@@ -9258,7 +9264,7 @@ notifyListeners();
         product: _selectedCouponForQR[_currentQRIndex],
         quantity:1, // Adjust as needed
         context: context,
-        productsList: _selectedCouponForQR,
+        productsList: _selectedCouponForQR,customerData:customerData
       );
     } else {
       // All coupons scanned
