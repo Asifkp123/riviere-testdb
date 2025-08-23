@@ -646,6 +646,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                     provider.setHomeRouteForEnquiryRoute();
                     provider.clearAddEnquiryControllers();
                     provider.fetchCouponRegionWise(region);
+                    provider.fetchSuppliers();
+
                     // provider.fetchPetBottlesAndAccessories(region);
                     provider.fetchPetBottlesAndAccessories(region);
                     provider.fetchLocation(provider.homeSelectedRoute,region);

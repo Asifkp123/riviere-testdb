@@ -1622,10 +1622,13 @@ if(fromWhere == "NEW"){
     if(!containsBuildingName){
       addNewBuildingName(route,region,regionId,userId,userName,userPhone);
     }
-    bool containsCurrentSuppliers = filteredCurrentSupplierList.any((location) => location.supplierId == enquiryCustomerCurrentSupplierIdCt.text,);
-    if(!containsCurrentSuppliers){
-      addNewCurrentSupplierName(route,region,regionId,userId,userName,userPhone);
+    if(enquiryCustomerCurrentSupplierCt.text.isNotEmpty){
+      bool containsCurrentSuppliers = filteredCurrentSupplierList.any((location) => location.supplierId == enquiryCustomerCurrentSupplierIdCt.text,);
+      if(!containsCurrentSuppliers){
+        addNewCurrentSupplierName(route,region,regionId,userId,userName,userPhone);
+      }
     }
+
     enquiryMap["CUSTOMER_NAME"]=enquiryCustomerNameCt.text;
     List<String> phoneNumbers = customerPhoneControllers
         .map((controller) => controller.text.trim()).toList();
@@ -3523,17 +3526,22 @@ editFollowUpDate(DateTime followUpDateNew,String remark){
     try {
       filteredCurrentSupplierList.clear();
       currentSupplierList.clear();
+
       final QuerySnapshot querySnapshot = await db.collection("SUPPLIERS").get();
       if (querySnapshot.docs.isNotEmpty) {
         currentSupplierList = querySnapshot.docs.map((doc) {
           final data = doc.data() as Map<String, dynamic>;
           return SupplierModel(
-              data["SUPPLIER_ID"] ?? "",
-              data["SUPPLIER_NAME"] ?? "",
+            data["SUPPLIER_ID"] ?? "",
+            data["SUPPLIER_NAME"] ?? "",
           );
         }).toList();
 
-        filteredCurrentSupplierList = List.from(currentSupplierList);
+        // filter out empty or whitespace-only names
+        filteredCurrentSupplierList = currentSupplierList
+            .where((supplier) => supplier.supplierName.trim().isNotEmpty)
+            .toList();
+
         notifyListeners();
       }
     } catch (error) {
@@ -3541,7 +3549,8 @@ editFollowUpDate(DateTime followUpDateNew,String remark){
     }
   }
 
-addNewLocation(String route,String region,String userId,String userName,String userPhone) async {
+
+  addNewLocation(String route,String region,String userId,String userName,String userPhone) async {
   HashMap<String, Object> addMap = HashMap();
   String key = DateTime.now().microsecondsSinceEpoch.toString();
   locationList.add(LocationModel(key, enquiryCustomerLocationCt.text, region, route));
