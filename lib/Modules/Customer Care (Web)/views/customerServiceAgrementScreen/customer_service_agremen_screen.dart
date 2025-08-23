@@ -9,11 +9,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/customerServiceAgr
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/customerServiceAgrementScreen/views/lost_customer_service_agreement_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/customerServiceAgrementScreen/views/new_customer_service_agreement_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/customerServiceAgrementScreen/views/return_customer_service_agreement_screen.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/cancel_service_agreement_screen.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/extra_service_agreement_screen.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/lost_service_agreement_screen.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/new_service_agreement_screen.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/return_service_agreement_screen.dart';
+
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/widgets/serviceAgrementScreenTabBar.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';

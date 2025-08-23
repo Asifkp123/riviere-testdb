@@ -1856,6 +1856,7 @@ print("pro.selectedComplaintType");
       List<SelectedProduct> selectedProductsForCC = [];
       if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
         Map<String, dynamic> productsMap = Map<String, dynamic>.from(map["PRODUCTS"]);
+        print("iiuiuiiii $productsMap");
         productsMap.forEach((productId, productData) {
           selectedProductsForCC.add(
             SelectedProduct.fromMap(productId, Map<String, dynamic>.from(productData)),
@@ -4047,7 +4048,6 @@ finish(context);
         .where("CALL_TYPE", isEqualTo: 'TICKET')
         .count()
         .get();
-
 
 
     final attendingCountFuture = collection

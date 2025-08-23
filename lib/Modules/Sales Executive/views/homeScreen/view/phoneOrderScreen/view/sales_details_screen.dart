@@ -1028,7 +1028,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                     if (hasQRProducts) {
                                       salesExecutivePro.startQRScanningProcessForCoupon(
                                         productsList: salesManPro.couponsDataList,
-                                        context: context,
+                                        context: context,customerData: customerData
                                       );
                                     }
                                     salesManPro.salesDetailsGrandTotalSum(customerData);

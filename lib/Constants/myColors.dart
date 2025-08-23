@@ -92,6 +92,7 @@ const blueF0FA = Color(0xffDBF0FA);
 const blueDBF3FF = Color(0xffDBF3FF);
 const blueCEF3 = Color(0xff76CEF3);
 const blue7BD7 = Color(0xff267BD7);
+const blue7BD9 = Color(0xff2C3F9D);
 
 const green7100 = Color(0xff3B7100);
 const greenE100 = Color(0xff1EE100);

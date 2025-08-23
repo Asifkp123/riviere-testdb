@@ -1262,7 +1262,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                   onTap: () {
                                     salesExPro.salesPaymentType.clear();
                                     salesManPro.selectCoupon(item.couponId);
-                                    bool hasQRProducts = salesExPro.checkForQRRequiredCoupons(salesManPro.couponsDataList);
+                                    bool hasQRProducts = salesExPro.checkForQRRequiredCoupons(salesManPro.couponsDataList,);
                                     if (hasQRProducts) {
                                       salesExPro.startQRScanningProcessForCoupon(
                                         productsList: salesManPro.couponsDataList,
