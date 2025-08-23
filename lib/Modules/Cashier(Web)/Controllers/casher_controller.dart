@@ -638,7 +638,8 @@ print("route  "+route );
   int totalSalesByCorporateCustomersCount = 0;
   double totalPenalty = 0;
   int totalPenaltyCount = 0;
-
+  double totalSaleCreditAmount = 0;
+  int totalSaleCreditCount = 0;
   List<double> cashierSalesReportAmountList = [];
   List<int> cashierSalesReportCountList = [];
 
@@ -790,10 +791,14 @@ print("route  "+route );
   // }
 
   Future<void> fetchSeOrRouteSalesReport(
-      String userId, DateTime startDate, DateTime endDate,{bool isSalesmenRequired=false}) async {if (isFetchingSalesReport) {
+      String userId, DateTime startDate, DateTime endDate,{bool isSalesmenRequired=false}) async {
+
+    if (isFetchingSalesReport) {
       return;
     }
+    print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
     try {
+
       cashierSalesReportAmountList.clear();
       cashierSalesReportCountList.clear();
       isFetchingSalesReport = true;
@@ -806,7 +811,9 @@ print("route  "+route );
       totalSalesByCorporateCustomersCount = 0;
       totalPenalty = 0;
       totalPenaltyCount = 0;
-
+      totalSaleCreditAmount = 0;
+      totalSaleCreditCount = 0;
+      print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
       final results = await Future.wait([
         // Total Sales Amount
         db
@@ -869,8 +876,29 @@ print("route  "+route );
             .where("CASH", isGreaterThan: 0)
             .count()
             .get(),
+
+
+        // Credit Payments Amount
         db
             .collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("PAYMENT_TYPE", arrayContains: "CREDIT")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('CREDIT'))
+            .get(),
+        // Credit Payments Count
+        db
+            .collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("CREDIT", isGreaterThan: 0)
+            .count()
+            .get(),
+
+
+        db.collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -894,17 +922,21 @@ print("route  "+route );
       totalSalesByCorporateCustomersCount = results[4].count ?? 0;
       totalSalesByCashAmount = results[5].getSum('CASH') ?? 0;
       totalSalesByCashAmountCount = results[6].count ?? 0;
-      totalPenalty = results[7].getSum('TOTAL_PRICE') ?? 0;
-      totalPenaltyCount = results[8].count ?? 0;
+      totalSaleCreditAmount = results[5].getSum('CREDIT') ?? 0;
+      totalSaleCreditCount = results[6].count ?? 0;
+      totalPenalty = results[9].getSum('TOTAL_PRICE') ?? 0;
+      totalPenaltyCount = results[10].count ?? 0;
 
-
+      print("fffffffffffffff  : $isSalesmenRequired");
       if (isSalesmenRequired) {
+        print("nvmmmmmmmmmmmmmmmf  : $isSalesmenRequired");
         cashierSalesReportAmountList = [
           totalSalesAmount, // index 0
           totalSalesByCashAmount + totalSalesByCardAmount, // index 1
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
-          totalSalesByCorporateCustomers, // index 4 (Corporate Customers)
+          totalSalesByCorporateCustomers,
+          totalSaleCreditAmount,// index 4 (Corporate Customers)
           totalPenalty, // index 5 (Penalty)
         ];
         cashierSalesReportCountList = [
@@ -912,7 +944,8 @@ print("route  "+route );
           0, // index 1
           totalSalesByCashAmountCount, // index 2
           totalCountByCard, // index 3
-          totalSalesByCorporateCustomersCount, // index 4 (Corporate Customers)
+          totalSalesByCorporateCustomersCount,
+          totalSaleCreditCount,
           totalPenaltyCount, // index 5 (Penalty)
         ];
       } else {

@@ -1546,19 +1546,18 @@ DateTime selectedDateForCashier=DateTime.now();
       notifyListeners();
 
       final snapshot = await db
-          .collection("CUSTOMERS")
+          .collection("ENQUIRIES")
           .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
-          .where('CREDIT_CUSTOMER', isEqualTo: "YES")
+          .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
           .where('REGION_ID', isEqualTo: savedRegionId)
-          .where('ENQUIRY_STATUS', isEqualTo: 'SALE')
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
-          .where('ADDED_BY_DATE', isLessThan:  end)
-          .orderBy('ADDED_BY_DATE', descending: true)
+          // .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
+          // .where('ADDED_BY_DATE', isLessThan:  end)
+          .orderBy('UPDATED_DATE', descending: true)
           .get();
 
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
-          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          Map<String, dynamic> map = element.data();
           List<String> customerIds = [];
           for (var element in snapshot.docs) {
             Map<String, dynamic> map = element.data() as Map<String, dynamic>;
@@ -2106,6 +2105,7 @@ DateTime selectedDateForCashier=DateTime.now();
           .where('HEAD_CASHIER_APPROVAL', isEqualTo: 'PENDING')
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
           .where('ADDED_BY_DATE', isLessThan: end)
+          .orderBy('ADDED_BY_DATE', descending: true)
           .get();
 
       for (var doc in snapshot.docs) {
@@ -2849,21 +2849,33 @@ DateTime selectedDateForCashier=DateTime.now();
         notifyListeners();
         throw Exception("Customer record not found");
       }
-
+Map<dynamic,dynamic>map=querySnapshot.docs.first.data() as Map<dynamic,dynamic>;
       // print('Found ${querySnapshot.docs.length} documents with CUSTOMER_ID: $customerId');
       WriteBatch batch = db.batch();
 
-      for (QueryDocumentSnapshot doc in querySnapshot.docs) {
-        print('Updating document with ID: ${doc.id}');
+      DocumentReference docRef = db.collection("ENQUIRIES").doc(querySnapshot.docs.first.id);
 
-        DocumentReference docRef = db.collection("ENQUIRIES").doc(doc.id);
+      batch.set(docRef, {
+        "APPROVED_CREDIT_CUSTOMER": "YES",
+        "CREDIT_CUSTOMER": "YES",
+        "HEAD_CASHIER_APPROVAL": "APPROVED",
+        "HEAD_CASHIER_APPROVAL_TYPE": staffJobRole,
+        "HEAD_CASHIER_APPROVAL_TYPE_ID": staffId,
+        "HEAD_CASHIER_APPROVAL_NAME": staffName,
+        "HEAD_CASHIER_APPROVAL_DATE": DateTime.now(),
+      }, SetOptions(merge: true));
 
-        batch.set(docRef, {
+      final customerQuery=await db.collection("CUSTOMERS").doc(querySnapshot.docs.first.id).get();
+      if(customerQuery.exists){
+
+        batch.set(customerQuery.reference, {
+          "CREDIT_CUSTOMER": "YES",
+          "APPROVED_CREDIT_CUSTOMER": "YES",
           "HEAD_CASHIER_APPROVAL": "APPROVED",
-          "HEAD_CASHIER_APPROVAL_TYPE": staffJobRole,
-          "HEAD_CASHIER_APPROVAL_TYPE_ID": staffId,
-          "HEAD_CASHIER_APPROVAL_NAME": staffName,
-          "HEAD_CASHIER_APPROVAL_DATE": DateTime.now(),
+          "CUSTOMER_CATEGORY": "Corporate Customer",
+          "UPDATED_BY": staffName,
+          "UPDATED_BY_ID": staffId,
+          "UPDATED_DATE": DateTime.now(),
         }, SetOptions(merge: true));
       }
 

@@ -297,6 +297,7 @@ class AuthProviderForCashier with ChangeNotifier {
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
         .where("STAFF_JOB_ROLE", isEqualTo: "Cashier")
+        .where("STATUS", isEqualTo: "ACTIVE")
         .get();
     if (staffSnapshot.docs.isNotEmpty) {
       Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
@@ -329,6 +330,13 @@ class AuthProviderForCashier with ChangeNotifier {
 
 
 
+    }else{
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          backgroundColor: Colors.red,
+          content: Text("You are not authorized to access this app"),
+        ),
+      );
     }
 
   }

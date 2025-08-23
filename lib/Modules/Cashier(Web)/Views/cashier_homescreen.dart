@@ -128,6 +128,7 @@ class CashierHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print("dddddddddddddddddd : $isSalesmenRequired");
     final rrrrrrrrrr = Provider.of<CashierProvider>(context, listen: false);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -239,7 +240,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                     await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber.first);
                                                     if (cashierPro.searchedSalesMansList.isNotEmpty) {
                                                       final firstDoc = cashierPro.searchedSalesMansList.first.docId;
-                                                      await cashierPro.fetchSeOrRouteSalesReport(firstDoc, firstDate, endDate);
+                                                      await cashierPro.fetchSeOrRouteSalesReport(firstDoc, firstDate, endDate,isSalesmenRequired: true);
                                                       await cashierPro.fetchStoreStatusForCashier(
                                                         item.regionId, item.routeNumber.first,item.staffId, 'ROUTE', firstDate, endDate,
                                                       );
@@ -377,7 +378,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                                 await cashierPro.checkSalesmanExistOrNotInRoute(newItem.regionId, newItem.routeNumber.first);
                                                                 if (cashierPro.searchedSalesMansList.isNotEmpty) {
                                                                   final firstDoc = cashierPro.searchedSalesMansList.first.docId;
-                                                                  await cashierPro.fetchSeOrRouteSalesReport(firstDoc, firstDate, endDate);
+                                                                  await cashierPro.fetchSeOrRouteSalesReport(firstDoc, firstDate, endDate,isSalesmenRequired: true);
                                                                   await cashierPro.fetchStoreStatusForCashier(
                                                                     newItem.regionId, newItem.routeNumber.first, newItem.staffId, 'ROUTE', firstDate, endDate,
                                                                   );
@@ -627,7 +628,7 @@ class CashierHomeScreen extends StatelessWidget {
                                             cashierPro.setSearchStaffDetails(
                                                 item.staffJobRole,item.staffName,item.staffId, item.staffPhone,"ROUTE",
                                                 item.routeNumber, item.creditLimit);
-                                            await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
+                                            await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate,isSalesmenRequired: true);
                                             cashierPro.setSearchFocused(false);
                                             FocusScope.of(context).unfocus();
                                           },
@@ -823,7 +824,7 @@ class CashierHomeScreen extends StatelessWidget {
                                               String staffIdToUse = currentlySelectedStaffId ?? cashierPro.searchedSalesMansList.first.staffId;
                                               String docIdToUse = selectedDocId ?? cashierPro.searchedSalesMansList.first.docId;
 
-                                              await cashierPro.fetchSeOrRouteSalesReport(staffIdToUse, firstDate, endDate);
+                                              await cashierPro.fetchSeOrRouteSalesReport(staffIdToUse, firstDate, endDate,isSalesmenRequired: true);
                                               cashierPro.fetchStoreStatusForCashier(regionId, routeNumber, 'ROUTE', docIdToUse, firstDate, endDate);
                                             }
                                           }
@@ -1047,9 +1048,10 @@ class CashierHomeScreen extends StatelessWidget {
                                                 Consumer<CashierProvider>(
                                                   builder: (context32, cashierPro, child) {
                                                     return Text_Widget(
-                                                      text: index == 5
-                                                          ? "${cashierPro.totalSalesByCreditAmount}"
-                                                          : "${cashierPro.cashierSalesReportAmountList[index]}",
+                                                      text:
+                                                      index == 5 ? "${cashierPro.totalSalesByCreditAmount}"
+                                                          :
+                                                      "${cashierPro.cashierSalesReportAmountList[index]}",
 
                                                       fontSize: 24,
                                                       fontweight: wt600,
