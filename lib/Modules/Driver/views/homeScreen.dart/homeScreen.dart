@@ -921,36 +921,50 @@ class HomeScreen_Driver extends StatelessWidget {
                       const SizedBox(
                         height: 13,
                       ),
-                      InkWell(
-                        onTap: () {
-                          showDialog(
-                            context: context,
-                            builder: (BuildContext context) {
-                              return Dialog(
-                                insetPadding: const EdgeInsets.symmetric(
-                                    horizontal: 20, vertical: 24),
-                                child: Container(
-                                  height: 300,
-                                  decoration: BoxDecoration(
-                                    color: whiteF7F7,
-                                    borderRadius: BorderRadius.circular(12),
+                        InkWell(
+                          onTap: () async {
+                            print("Driver has today damage data: ${driver.hasTodayDamageData}");
+                            if (driver.hasTodayDamageData) {
+                              final damageData = await Provider.of<DriverProvider>(context, listen: false).fetchTodayDamage();
+                              if (damageData != null) {
+                                final provider = Provider.of<DriverProvider>(context, listen: false);
+                                provider.loadingFiveGallonBottleController.text = damageData.filledCount.toString();
+                                provider.loadedEmptyFiveGallonBottleController.text = damageData.emptyCount.toString();
+                              }
+                            } else {
+                              final provider = Provider.of<DriverProvider>(context, listen: false);
+                              provider.loadingFiveGallonBottleController.clear();
+                              provider.loadedEmptyFiveGallonBottleController.clear();
+                            }
+
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext context) {
+                                return Dialog(
+                                  insetPadding: const EdgeInsets.symmetric(
+                                      horizontal: 20, vertical: 24),
+                                  child: Container(
+                                    height: 300,
+                                    decoration: BoxDecoration(
+                                      color: whiteF7F7,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(12),
+                                      child: const MarckDamage(),
+                                    ),
                                   ),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: const MarckDamage(),
-                                  ),
-                                ),
-                              );
-                            },
-                          );
-                        },
-                        child: ButtonContainer(
-                          ButtonName: driver.hasTodayDamageData || driver.hasTodayClosingData
-                              ? "Edit Damage"
-                              : "Mark Damage",
+                                );
+                              },
+                            );
+                          },
+                          child: ButtonContainer(
+                            ButtonName: driver.hasTodayDamageData || driver.hasTodayClosingData
+                                ? "Edit Damage"
+                                : "Mark Damage",
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
                   ),
                 ),
               );
