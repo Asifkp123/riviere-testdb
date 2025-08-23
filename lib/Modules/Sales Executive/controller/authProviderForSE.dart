@@ -188,7 +188,7 @@ class AuthProviderForSE with ChangeNotifier {
       notifyListeners();
       return;
     }
-
+     print("mobail number..........."+mobileNumber);
     final QuerySnapshot adminSnapshot = await db
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: mobileNumber)

@@ -6611,7 +6611,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         if (routeId != null && routeId.isNotEmpty) {
           await db.collection("ROUTES").doc(routeId).set({
             "DAILY_CLOSING": "YES",
-            "STATUS": "Closed",
+            "CLOSING_STATUS": "Closed",
             "CLOSING_TIME": DateTime.now(),
           }, SetOptions(merge: true));
         }
@@ -6619,7 +6619,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         if (executiveId != null && executiveId.isNotEmpty) {
           await db.collection("STAFF_DETAILS").doc(executiveId).set({
             "DAILY_CLOSING": "YES",
-            "STATUS": "Closed",
+            "CLOSING_STATUS": "Closed",
             "CLOSING_TIME": DateTime.now(),
           }, SetOptions(merge: true));
         }
@@ -6627,14 +6627,14 @@ class DbProviderForStoreOperator with ChangeNotifier {
         if (routeId != null && routeId.isNotEmpty) {
           await db.collection("ROUTES").doc(routeId).set({
             "DAILY_CLOSING": "NO",
-            "STATUS": "Pending",
+            "CLOSING_STATUS": "Pending",
           }, SetOptions(merge: true));
         }
 
         if (executiveId != null && executiveId.isNotEmpty) {
           await db.collection("STAFF_DETAILS").doc(executiveId).set({
             "DAILY_CLOSING": "NO",
-            "STATUS": "Pending",
+            "CLOSING_STATUS": "Pending",
           }, SetOptions(merge: true));
         }
       }
