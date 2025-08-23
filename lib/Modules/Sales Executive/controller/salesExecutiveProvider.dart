@@ -1113,6 +1113,7 @@ if(addedType=="Continue"){
     enquiryMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
     if(isCreditCustomer){
       enquiryMap["CREDIT_CUSTOMER_STATUS"] ="PENDING";
+      enquiryMap["HEAD_CASHIER_APPROVAL"]="PENDING";
     }
     enquiryMap["SAME_AS_MOBILE"]=isSameAsMobile;
     enquiryMap['SEARCHABLE_FIELD']= [
@@ -1200,7 +1201,7 @@ if(addedType=="Continue"){
         enquiryMap["CREDIT_LIMIT"]=enquiryCustomerCreditLimitCt.text;
         enquiryMap["PAYMENT_MODE"]=paymentMode;
         enquiryMap["PAYMENT_TERM"]=paymentTerm;
-        enquiryMap["HEAD_CASHIER_APPROVAL"]="PENDING";
+
         break;
       case "Shop":
         enquiryMap["AUTHORITY_NAME"]=enquiryCustomerAuthorityNameCt.text;
@@ -1240,6 +1241,7 @@ if(addedType=="Continue"){
       customerMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
       if(isCreditCustomer){
         customerMap["CREDIT_CUSTOMER_STATUS"] ="PENDING";
+        customerMap["HEAD_CASHIER_APPROVAL"]="PENDING";
       }
       customerMap["SAME_AS_MOBILE"] = isSameAsMobile;
       if(isSameAsMobile){
@@ -1472,6 +1474,7 @@ if(fromWhere == "NEW"){
       customerMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
       if(isCreditCustomer){
         customerMap["CREDIT_CUSTOMER_STATUS"] ="PENDING";
+        customerMap["HEAD_CASHIER_APPROVAL"]="PENDING";
       }
       customerMap["SAME_AS_MOBILE"] = isSameAsMobile;
       if(isSameAsMobile){
@@ -1644,6 +1647,7 @@ if(fromWhere == "NEW"){
     enquiryMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
     if(isCreditCustomer){
       enquiryMap["CREDIT_CUSTOMER_STATUS"] ="PENDING";
+      enquiryMap["HEAD_CASHIER_APPROVAL"]="PENDING";
     }
     enquiryMap["SAME_AS_MOBILE"]=isSameAsMobile;
     if(isSameAsMobile){
@@ -1763,6 +1767,7 @@ if(fromWhere == "NEW"){
       customerMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
       if(isCreditCustomer){
         customerMap["CREDIT_CUSTOMER_STATUS"] ="PENDING";
+        customerMap["HEAD_CASHIER_APPROVAL"]="PENDING";
       }
       customerMap["SAME_AS_MOBILE"] = isSameAsMobile;
       if(isSameAsMobile){

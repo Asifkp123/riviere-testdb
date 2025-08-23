@@ -363,7 +363,7 @@ String userId;
                                     cashierPro.fetchCreditAmount(cashierPro.searchedSalesMansList.first.staffId);
                                     cashierPro.checkSettlementStatus(cashierPro.searchedSalesMansList.first.staffId,firstDate,endDate);
                                     final firstDoc = cashierPro.searchedSalesMansList.first.docId;
-                                    await cashierPro.fetchSeOrRouteSalesReport(firstDoc, firstDate, endDate);
+                                    await cashierPro.fetchSeOrRouteSalesReport(firstDoc, firstDate, endDate,isSalesmenRequired: true);
                                     cashierPro.setSearchFocused(false);
                                     cashierPro.setSalesmanSelection();
                                     FocusScope.of(context).unfocus();
