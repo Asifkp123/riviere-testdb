@@ -178,16 +178,17 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                             );
                             print("clicked.......");
                             if (executive == true) {
-                              if (executiveName != null && executiveId != null) {
+                              if (executiveId != null) {
+                                value.statusSetting(from: "closing",executiveId: executiveId);
                                 await storeProvider.closedStockTranferExecutive(executiveId!);
                                 await storeProvider.dailyClosingExecutive(executiveId: executiveId!);
-                                print("Executive closed for name: $executiveName");
                                 print("Executive closed for ID: $executiveId");
                               } else {
                                 print("Error: Executive data is null");
                               }
                             } else {
                               if (routenumber != null) {
+                                value.statusSetting(from: "closing",routeId: routeID);
                                 await storeProvider.closedStockTranferRoute(routenumber!);
                                 await storeProvider.dailyClosingRoute(routeNumber: routenumber!);
                                 print("Route closed for number: $routenumber");

@@ -101,7 +101,7 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
         } else if (sidebarProvider.showRouteBottleStoreWeb == true) {
           return RouteDetailsPageSM(
             routeNumber: sidebarProvider.routeNo,
-            executiveName: otherProvider.selectedExecutiveName?.executiveName,
+            executiveName: sidebarProvider.selectedExecutiveName,
             executive: sidebarProvider.isExecutive,
             regionId: otherProvider.currentStaffDetails?.staffRegionId,
             executiveId: sidebarProvider.executiveId,

@@ -9435,6 +9435,10 @@ bool isShortageLoading = false;
   List<Map<String, dynamic>> excessItemsForReport = [];
   String shortageStatus = 'not Approved yet';
   Future<void> getExcessShortageDataForSalesReport() async {
+    if(isLoadingExcessShortage){
+      print("Already loading... prevent double call");
+      return;
+    }
     try {
       isLoadingExcessShortage = true;
       notifyListeners();

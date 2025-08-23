@@ -884,6 +884,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       final snapshot = await FirebaseFirestore.instance
           .collection('BILLS')
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
           .where('REGION_ID', isEqualTo: operatorRegionId)
           .where('BILL_TYPE', isEqualTo: 'SALE')
           .where('STATUS', isEqualTo: 'COMPLETED')
