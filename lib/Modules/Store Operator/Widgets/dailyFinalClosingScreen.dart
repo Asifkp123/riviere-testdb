@@ -72,9 +72,11 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
                 ),
               ),
 
-              bottomNavigationBar: isApprovalPending
-                  ? null
-                  :Padding(
+              bottomNavigationBar:
+              // isApprovalPending
+              //     ? null
+              //     :
+              Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 23),
                 child: PrimaryButton_Widget(
                   text: "Daily Final Closing",
@@ -108,6 +110,7 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
                               for (String id in allTransferIds) {
                                 print("ID: $id");
                               }
+                              value.statusSetting(from: "closing",routeId: routeid);
                               await value.updateRouteStatus(routeName??'');
                               await value.addApprovalStatusForRoute(routeid,routeName??'',);
 

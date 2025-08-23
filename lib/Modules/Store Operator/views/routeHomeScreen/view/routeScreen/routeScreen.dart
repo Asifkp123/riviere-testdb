@@ -596,8 +596,9 @@ class RoutePendingScreen extends StatelessWidget {
                       }),
                 ),
 
-                value.isApprovedByNull
-                    ? Padding(
+                // value.isApprovedByNull
+                //     ?
+                Padding(
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         child: PrimaryButton_Widget(
                           text: 'Daily Final Closing',
@@ -699,8 +700,8 @@ class RoutePendingScreen extends StatelessWidget {
                                 ));
                           },
                         ),
-                      )
-                    : SizedBox(),
+                      ),
+                    // : SizedBox(),
                 sizedBoxHT20,
                 // Consumer<DbProviderForStoreOperator>(
                 //   builder: (context, provider, child) {

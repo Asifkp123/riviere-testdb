@@ -718,7 +718,10 @@ class _RouteListWidgetState extends State<RouteListWidget> {
     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
     String? userRegion = widget.currentStaffDetails?.staffRegion;
 
-
+    Map<String, int> counts = {
+      provider.pendingStatus: 0,
+      provider.closedStatus: 0
+    };
 
     if (userRegion != null) {
       final routes = await provider.getRouteNumbersByRegion(userRegion);
@@ -727,13 +730,18 @@ class _RouteListWidgetState extends State<RouteListWidget> {
       List<StreamSubscription> subscriptions = [];
 
       for (var route in uniqueRoutes) {
-        var subscription = provider.getRouteStatus(route.routeNo).listen((status) {
+        var subscription = provider.dailyClosingStatusChange(routeNo: route.routeNo).listen((status) {
           if (mounted) {
             setState(() {
               routeStatusMap[route.routeNo] = status;
-              counts = {'Pending': 0, 'Approval Pending': 0, 'Closed': 0};
+              counts = {
+                provider.pendingStatus: 0,
+                provider.closedStatus: 0
+              };
               routeStatusMap.forEach((_, s) {
-                if (counts.containsKey(s)) counts[s] = (counts[s] ?? 0) + 1;
+                if (counts.containsKey(s)) {
+                  counts[s] = (counts[s] ?? 0) + 1;
+                }
               });
               statusCounts = counts;
               isStatusLoading = false;
@@ -783,7 +791,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
           provider.getOperatorSpecialOrders(routeName),
           provider.fetchDamageDataForOperator(routeName),
           provider.getExcessShortageData(routeName),
-          provider.checkApprovedByStatus(routeId),
+          // provider.checkApprovedByStatus(routeId),
           provider.getDriverAndSalesmanByRoute(routeName),
         ]);
       }
@@ -791,17 +799,11 @@ class _RouteListWidgetState extends State<RouteListWidget> {
       //   await provider.getStockTransferForRouteStockFromStocks(routeName, widget.regionId);
       //
       // }
-      else if (status == "Approval Pending" || status == "Closed") {
+      else if (status == "Closed") {
         await Future.wait([
         provider.fetchAllStockTransferData(routeNumber: routeName),
            provider.fetchDailyFinalClosingCounts(routeNumber: routeName),
            provider.fetchDailyFinalProductsDetails(routeNumber: routeName, regionId: widget.regionId),
-          provider.fetchRouteStocks(routeId,routeName),
-          provider.getOperatorSpecialOrders(routeName),
-          provider.fetchDamageDataForOperator(routeName),
-          provider.getExcessShortageData(routeName),
-          provider.checkApprovedByStatus(routeName),
-          provider.getDriverAndSalesmanByRoute(routeName),
         ]);
 
       }
@@ -879,243 +881,249 @@ class _RouteListWidgetState extends State<RouteListWidget> {
           filteredRoutesNotifier.value = allRoutes;
         }
 
-        return SingleChildScrollView(
-          child: Column(
-            children: [
-              sizedBoxHT10,
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    gradient: LinearGradient(
-                      colors: [
-                        Color.fromRGBO(44, 63, 157, 1),
-                        Color.fromRGBO(0, 127, 230, 1),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        "Status",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w500,
+        return  Consumer<DbProviderForStoreOperator>(
+            builder: (context, provider, child) {
+            return SingleChildScrollView(
+              child: Column(
+                children: [
+                  sizedBoxHT10,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        gradient: LinearGradient(
+                          colors: [
+                            Color.fromRGBO(44, 63, 157, 1),
+                            Color.fromRGBO(0, 127, 230, 1),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
                         ),
                       ),
-                      Container(
-                        height: 0.5,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Color.fromRGBO(255, 255, 255, 0),
-                              Color.fromRGBO(245, 245, 245, 1),
-                              Color.fromRGBO(235, 235, 235, 0),
-                            ],
-                            stops: [0.0, 0.5, 1.0],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 10),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      child: Column(
                         children: [
-                          _buildStatusContainer(
-                            context,
-                            value: filteredRoutesNotifier.value.length,
-                            label: "Total Routes",
-                            colors: [
-                              Color.fromARGB(255, 5, 150, 253),
-                              Color.fromARGB(255, 0, 127, 230),
-                            ],
-                            onTap: () => filterRoutesByStatus("All"),
-                            statusType: "All",
+                          Text(
+                            "Status",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                          sizedBoxWT5,
-                          _buildStatusContainer(
-                            context,
-                            value: statusCounts['Closed'] ?? 0,
-                            label: "Closed",
-                            colors: [
-                              Color.fromARGB(255, 0, 207, 117),
-                              Color.fromARGB(255, 0, 188, 94),
-                            ],
-                            onTap: () => filterRoutesByStatus("Closed"),
-                            statusType: "Closed",
+                          Container(
+                            height: 0.5,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  Color.fromRGBO(255, 255, 255, 0),
+                                  Color.fromRGBO(245, 245, 245, 1),
+                                  Color.fromRGBO(235, 235, 235, 0),
+                                ],
+                                stops: [0.0, 0.5, 1.0],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                            ),
                           ),
-                          sizedBoxWT5,
-                          _buildStatusContainer(
-                            context,
-                            value: statusCounts['Pending'] ?? 0,
-                            label: "Pending",
-                            colors: [
-                              Color.fromARGB(255, 255, 0, 0),
-                              Color.fromARGB(255, 220, 0, 0),
+                          SizedBox(height: 10),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            children: [
+                              _buildStatusContainer(
+                                context,
+                                value: filteredRoutesNotifier.value.length,
+                                label: "Total Routes",
+                                colors: [
+                                  Color.fromARGB(255, 5, 150, 253),
+                                  Color.fromARGB(255, 0, 127, 230),
+                                ],
+                                onTap: () => filterRoutesByStatus("All"),
+                                statusType: "All",
+                              ),
+                              sizedBoxWT5,
+                              _buildStatusContainer(
+                                context,
+                                value: statusCounts[provider.closedStatus] ?? 0,
+                                label: "Closed",
+                                colors: [
+                                  Color.fromARGB(255, 0, 207, 117),
+                                  Color.fromARGB(255, 0, 188, 94),
+                                ],
+                                onTap: () => filterRoutesByStatus(provider.closedStatus),
+                                statusType: "Closed",
+                              ),
+                              sizedBoxWT5,
+                              _buildStatusContainer(
+                                context,
+                                value: statusCounts[provider.pendingStatus] ?? 0,
+                                label: "Pending",
+                                colors: [
+                                  Color.fromARGB(255, 255, 0, 0),
+                                  Color.fromARGB(255, 220, 0, 0),
+                                ],
+                                onTap: () => filterRoutesByStatus(provider.pendingStatus),
+                                statusType: "Pending",
+                              ),
+                              // sizedBoxWT5,
+                              // _buildStatusContainer(
+                              //   context,
+                              //   value: statusCounts['Approval Pending'] ?? 0,
+                              //   label: "Approval Pending",
+                              //   colors: [
+                              //     Color.fromARGB(255, 248, 186, 0),
+                              //     Color.fromARGB(255, 246, 169, 0),
+                              //   ],
+                              //   onTap: () => filterRoutesByStatus("Approval Pending"),
+                              //   statusType: "Approval Pending",
+                              // ),
                             ],
-                            onTap: () => filterRoutesByStatus("Pending"),
-                            statusType: "Pending",
                           ),
-                          // sizedBoxWT5,
-                          // _buildStatusContainer(
-                          //   context,
-                          //   value: statusCounts['Approval Pending'] ?? 0,
-                          //   label: "Approval Pending",
-                          //   colors: [
-                          //     Color.fromARGB(255, 248, 186, 0),
-                          //     Color.fromARGB(255, 246, 169, 0),
-                          //   ],
-                          //   onTap: () => filterRoutesByStatus("Approval Pending"),
-                          //   statusType: "Approval Pending",
-                          // ),
                         ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-              SizedBox(height: 10),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Container(
-                  height: 50,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey.withOpacity(0.34)),
-                  ),
-                  child: TextField(
-                    controller: pro.routesearchController,
-                    decoration: InputDecoration(
-                      hintText: "Search Routes",
-                      prefixIcon: Icon(Icons.search),
-                      suffixIcon: ValueListenableBuilder<TextEditingValue>(
-                        valueListenable: pro.routesearchController,
-                        builder: (context, value, child) {
-                          return value.text.isNotEmpty
-                              ? IconButton(
-                            icon: Icon(Icons.close, color: Colors.grey),
-                            onPressed: () {
-                              pro.routesearchController.clear();
-                              FocusScope.of(context).unfocus();
-                              filteredRoutesNotifier.value = allRoutes;
+                  SizedBox(height: 10),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Container(
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.grey.withOpacity(0.34)),
+                      ),
+                      child: TextField(
+                        controller: pro.routesearchController,
+                        decoration: InputDecoration(
+                          hintText: "Search Routes",
+                          prefixIcon: Icon(Icons.search),
+                          suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                            valueListenable: pro.routesearchController,
+                            builder: (context, value, child) {
+                              return value.text.isNotEmpty
+                                  ? IconButton(
+                                icon: Icon(Icons.close, color: Colors.grey),
+                                onPressed: () {
+                                  pro.routesearchController.clear();
+                                  FocusScope.of(context).unfocus();
+                                  filteredRoutesNotifier.value = allRoutes;
+                                },
+                              )
+                                  : SizedBox();
                             },
-                          )
-                              : SizedBox();
+                          ),
+                          border: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        onChanged: (searchText) {
+                          filteredRoutesNotifier.value = searchText.isEmpty
+                              ? allRoutes
+                              : allRoutes
+                              .where((route) =>
+                              route.routeNo.toLowerCase().contains(searchText.toLowerCase()))
+                              .toList();
                         },
                       ),
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(vertical: 12),
                     ),
-                    onChanged: (searchText) {
-                      filteredRoutesNotifier.value = searchText.isEmpty
-                          ? allRoutes
-                          : allRoutes
-                          .where((route) =>
-                          route.routeNo.toLowerCase().contains(searchText.toLowerCase()))
-                          .toList();
-                    },
                   ),
-                ),
-              ),
-              sizedBoxHT10,
-              ValueListenableBuilder<List<RouteModel>>(
-                valueListenable: filteredRoutesNotifier,
-                builder: (context, filteredRoutes, _) {
-                  // print("ValueListenableBuilder: Filtered Routes Count: ${filteredRoutes.length}");
-                return  filteredRoutes.isEmpty
-                  ? Center(child: Text("No routes found")):
-                   ListView.builder(
-                    shrinkWrap: true,
-                    physics: NeverScrollableScrollPhysics(),
-                    itemCount: filteredRoutes.length,
-                    padding: EdgeInsets.zero,
-                    itemBuilder: (context, index) {
-                      final route = filteredRoutes[index];
-                      String status = routeStatusMap[route.routeNo] ?? '';
-                      if (status.isEmpty) status = "";
+                  sizedBoxHT10,
+                  ValueListenableBuilder<List<RouteModel>>(
+                    valueListenable: filteredRoutesNotifier,
+                    builder: (context, filteredRoutes, _) {
+                      // print("ValueListenableBuilder: Filtered Routes Count: ${filteredRoutes.length}");
+                    return  filteredRoutes.isEmpty
+                      ? Center(child: Text("No routes found")):
+                       ListView.builder(
+                        shrinkWrap: true,
+                        physics: NeverScrollableScrollPhysics(),
+                        itemCount: filteredRoutes.length,
+                        padding: EdgeInsets.zero,
+                        itemBuilder: (context, index) {
+                          final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+                          final route = filteredRoutes[index];
+                          String status = routeStatusMap[route.routeNo] ?? '';
+                          if (status.isEmpty) status = "";
 
-                      Color statusColor = Colors.red;
-                      if (status == "Approval Pending") {
-                        statusColor = Colors.orange;
-                      } else if (status == "Closed") {
-                        statusColor = Colors.green;
-                      }
+                          Color statusColor = Colors.red;
+                          if (status == provider.closedStatus) {
+                            statusColor = Colors.green;
+                          } else if (status == provider.pendingStatus) {
+                            statusColor = Colors.red;
+                          }
 
-                      return Padding(
-                        padding: EdgeInsets.only(bottom: 10),
-                        child: InkWell(
-                          onTap: () {
-                            print("selected route........."+route.routeNo);
-                            _navigateToScreen(context, route.routeNo, status, route.routeId);
-                          },
-                          child: Container(
-                            margin: EdgeInsets.symmetric(horizontal: 12),
-                            width: double.infinity,
-                            height: 53,
-                            padding: EdgeInsets.symmetric(horizontal: 16),
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.grey.withOpacity(0.10),
-                                  blurRadius: 2,
-                                  offset: Offset(2, 4),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  children: [
-                                    CircleAvatar(
-                                      radius: 14,
-                                      backgroundColor: const Color(0x26008ED0),
-                                      child: Image.asset(
-                                        "assets/icons/route-03New.png",
-                                        scale: 4,
-                                        color: black0000,
-                                      ),
+
+                          return Padding(
+                            padding: EdgeInsets.only(bottom: 10),
+                            child: InkWell(
+                              onTap: () {
+                                print("selected route........."+route.routeNo);
+                                _navigateToScreen(context, route.routeNo, status, route.routeId);
+                              },
+                              child: Container(
+                                margin: EdgeInsets.symmetric(horizontal: 12),
+                                width: double.infinity,
+                                height: 53,
+                                padding: EdgeInsets.symmetric(horizontal: 16),
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(12),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.grey.withOpacity(0.10),
+                                      blurRadius: 2,
+                                      offset: Offset(2, 4),
                                     ),
-                                    SizedBox(width: 8),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        CircleAvatar(
+                                          radius: 14,
+                                          backgroundColor: const Color(0x26008ED0),
+                                          child: Image.asset(
+                                            "assets/icons/route-03New.png",
+                                            scale: 4,
+                                            color: black0000,
+                                          ),
+                                        ),
+                                        SizedBox(width: 8),
+                                        FittedBox(
+                                          child: Text_Widget(
+                                            text: route.routeNo,
+                                            fontSize: font14,
+                                            fontweight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                     FittedBox(
-                                      child: Text_Widget(
-                                        text: route.routeNo,
+                                      child: status.isEmpty
+                                          ? SizedBox()
+                                          : Text_Widget(
+                                        text: status,
                                         fontSize: font14,
-                                        fontweight: FontWeight.w500,
+                                        fontweight: FontWeight.w600,
+                                        color: statusColor,
                                       ),
                                     ),
                                   ],
                                 ),
-                                FittedBox(
-                                  child: status.isEmpty
-                                      ? SizedBox()
-                                      : Text_Widget(
-                                    text: status,
-                                    fontSize: font14,
-                                    fontweight: FontWeight.w600,
-                                    color: statusColor,
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
-                          ),
-                        ),
+                          );
+                        },
                       );
                     },
-                  );
-                },
+                  ),
+                ],
               ),
-            ],
-          ),
+            );
+          }
         );
       },
     );
@@ -1162,7 +1170,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
       print('Showing all executives: ${allExecutives.length}');
     } else {
       List<StaffDetailsClass> filteredExecutives = allExecutives.where((executive) {
-        String executiveStatus = executiveStatusMap[executive.staffName] ?? '';
+        String executiveStatus = executiveStatusMap[executive.staffId] ?? '';
         bool matches = executiveStatus == status;
         print('Executive: ${executive.staffName}, Status: $executiveStatus, Matches: $matches');
         return matches;
@@ -1183,10 +1191,10 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
 
     if (regionExecutives.isNotEmpty) {
       for (var executive in regionExecutives) {
-        provider.getRouteStatus(executive.staffName, isExecutive: true).listen((status) {
+        provider.dailyClosingStatusChange(executiveId: executive.staffId,).listen((status) {
           if (mounted) {
             setState(() {
-              executiveStatusMap[executive.staffName] = status;
+              executiveStatusMap[executive.staffId] = status;
               statusCounts = _getFilteredStatusCounts(filteredExecutivesNotifier.value);
             });
           }
@@ -1202,25 +1210,24 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
     }
   }
   Map<String, int> _getFilteredStatusCounts(List<StaffDetailsClass> executives) {
-    Map<String, int> statusCounts = {
+    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+    Map<String, int> counts = {
       'Total': allExecutives.length,
-      'Closed': 0,
-      'Pending': 0,
-      'Approval Pending': 0,
+      provider.closedStatus: 0,
+      provider.pendingStatus: 0,
     };
 
     for (var executive in allExecutives) {
-      String status = executiveStatusMap[executive.staffName] ?? "";
-      if (status == "Closed") {
-        statusCounts['Closed'] = (statusCounts['Closed'] ?? 0) + 1;
-      } else if (status == "Pending") {
-        statusCounts['Pending'] = (statusCounts['Pending'] ?? 0) + 1;
-      } else if (status == "Approval Pending") {
-        statusCounts['Approval Pending'] = (statusCounts['Approval Pending'] ?? 0) + 1;
+      String status = executiveStatusMap[executive.staffId] ?? "";
+
+      if (status == provider.closedStatus) {
+        counts[provider.closedStatus] = (counts[provider.closedStatus] ?? 0) + 1;
+      } else if (status == provider.pendingStatus) {
+        counts[provider.pendingStatus] = (counts[provider.pendingStatus] ?? 0) + 1;
       }
     }
 
-    return statusCounts;
+    return counts;
   }
 
   void _navigateToScreen(BuildContext context, String status, String executiveName,String staffId,String staffRegion) async {
@@ -1258,20 +1265,6 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
             settings: RouteSettings(arguments: executiveName),
           ),
         );
-      } else if (status == "Approval Pending") {
-        // await provider.getStockTransferForExecutive(executiveName);
-        await provider.fetchDailyFinalClosingCountsExecutive(executiveId:staffId);
-        await provider.fetchDailyFinalProductsDetailsExecutive(executiveId: staffId,regionId: widget.regionId);
-        // print("region.................."+widget.regionId);
-        await provider.fetchExecutiveStocks(widget.regionId, widget.addedById);
-        Navigator.pop(context);
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => AprovalForPendingSalesExecutive(salesExecutiveName: executiveName),
-            settings: RouteSettings(arguments: executiveName),
-          ),
-        );
       } else if (status == "Closed") {
         provider.fetchAllStockTransferData(executiveId: staffId,);
         provider.fetchDailyFinalClosingCountsExecutive(executiveId: staffId);
@@ -1302,7 +1295,11 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
         if (pro.selectedTabIndex == 1 && pro.execsearchController.text.isEmpty && selectedStatus == 'All') {
           filteredExecutivesNotifier.value = regionExecutives;
         }
-
+        Map<String, int> statusCounts = {
+          'Total': 0,
+          value.closedStatus: 0,
+          value.pendingStatus: 0
+        };
         return FutureBuilder<Map<String, int>>(
           future: value.getStatusCounts(isExecutiveView: true),
           builder: (context, filteredExecutives) {
@@ -1377,7 +1374,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                               sizedBoxWT5,
                               _buildStatusContainer(
                                 context,
-                                value: statusCounts['Closed'] ?? 0,
+                                value: statusCounts[value.closedStatus] ?? 0,
                                 label: "Closed",
                                 colors: [
                                   Color.fromARGB(255, 0, 207, 117),
@@ -1385,19 +1382,19 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                                 ],
                                 onTap: () {
                                   print('Closed container clicked');
-                                  filterExecutivesByStatus("Closed");
+                                  filterExecutivesByStatus(value.closedStatus);
                                 },
                               ),
                               sizedBoxWT5,
                               _buildStatusContainer(
                                 context,
-                                value: statusCounts['Pending'] ?? 0,
+                                value: statusCounts[value.pendingStatus] ?? 0,
                                 label: "Pending",
                                 colors: [
                                   Color.fromARGB(255, 255, 0, 0),
                                   Color.fromARGB(255, 220, 0, 0),
                                 ],
-                                onTap: () => filterExecutivesByStatus("Pending"),
+                                onTap: () => filterExecutivesByStatus(value.pendingStatus),
                                 statusType: "Pending",
                               ),
                               // sizedBoxWT5,
@@ -1472,7 +1469,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                         itemBuilder: (context, index) {
                           final executive = filteredExecutives[index];
                           return StreamBuilder<String>(
-                            stream: value.getRouteStatus(executive.staffName, isExecutive: true),
+                            stream: value.dailyClosingStatusChange(executiveId: executive.staffId,),
                             builder: (context, snapshot) {
                               String status = snapshot.hasData ? snapshot.data! : "";
                               // print("=== DEBUG INFO ===");

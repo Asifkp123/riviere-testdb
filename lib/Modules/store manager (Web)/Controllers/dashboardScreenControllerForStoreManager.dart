@@ -93,6 +93,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       print("Debug: set selectedExecutiveId = $exeId");
     }
     routeNo = routeNumber;
+    print("Debug: set routeNo = $routeNumber");
     executiveId = exeId;
     notifyListeners();
   }
@@ -120,9 +121,25 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   }
 
 
-  void showTransferStatusScreenForRoute({bool executive = false}) {
+  // void showTransferStatusScreenForRoute({bool executive = false}) {
+  //   showTransferStatusForRoute = true;
+  //   routeVisible = executive;
+  //   notifyListeners();
+  // }
+  String? currentRouteNumber;
+  String? currentExecutiveName;
+  void showTransferStatusScreenForRoute({
+    bool executive = false,
+    String? routeNumber,
+    String? executiveName,
+  }) {
     showTransferStatusForRoute = true;
     routeVisible = executive;
+
+
+    this.currentRouteNumber = routeNumber;
+    this.currentExecutiveName = executiveName;
+
     notifyListeners();
   }
 

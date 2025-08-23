@@ -8640,7 +8640,7 @@ class DriverProvider with ChangeNotifier {
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);
 
 
-      await decrementDamageStock(filledFiveGallonCount, emptyFiveGallonCount);
+      await calculateCurrentStock();
       String routeId = (currentStaffDetails?.staffRouteId ?? []).join();
       await getDamageDataHome();
       await fetchDriverStatus(routeId);
@@ -8653,6 +8653,141 @@ class DriverProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  Future<void> calculateCurrentStock() async {
+    try {
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('regionId');
+      List<String> routeIdList = prefs.getStringList('routeId') ?? [];
+      String? routeNumber = prefs.getString('route');
+      String routeId = routeIdList.first;
+      print("Calculating stock for routeId: $routeId, routeNumber: $routeNumber, regionId: $regionId");
+      DateTime now = DateTime.now();
+      DateTime startOfToday = DateTime(now.year, now.month, now.day);
+      DateTime startOfTomorrow = startOfToday.add(Duration(days: 1));
+
+      Timestamp startDate = Timestamp.fromDate(startOfToday);
+      Timestamp endDate = Timestamp.fromDate(startOfTomorrow);
+
+      print("Fetching damage data...");
+      var damageFilledQuery = db.collection('MARK_DAMAGE')
+          .where('ADDED_BY_TYPE', isEqualTo: "Driver")
+          .where('ROUTE_ID', arrayContains: routeId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThan: endDate);
+
+      final damageFilledAgg = await damageFilledQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get();
+      final damageEmptyAgg = await damageFilledQuery.aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE')).get();
+
+      int totalDamagedFilled = damageFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+      int totalDamagedEmpty = damageEmptyAgg.getSum('EMPTY_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+
+
+      var loadedQuery = FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+          .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+          .where('TRANSFER_TO_ROUTE_ID', isEqualTo: routeId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
+
+      final loadedFilledAgg = await loadedQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get();
+      final loadedEmptyAgg = await loadedQuery.aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE')).get();
+
+      int totalLoadedFilled = loadedFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+      int totalLoadedEmpty = loadedEmptyAgg.getSum('EMPTY_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+
+
+      var unloadedQuery = FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+          .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+          .where('TRANSFER_TO_ROUTE_ID', isEqualTo: routeId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
+
+      final unloadedFilledAgg = await unloadedQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get();
+      final unloadedEmptyAgg = await unloadedQuery.aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE')).get();
+
+      int totalUnloadedFilled = unloadedFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+      int totalUnloadedEmpty = unloadedEmptyAgg.getSum('EMPTY_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+
+
+      var salesQuery = FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate);
+
+      final salesFilledAgg = await salesQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get();
+      final salesReturnAgg = await salesQuery.aggregate(sum('RETURN_BOTTLES')).get();
+
+      int totalSoldFilled = salesFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+      int totalReturnedEmpty = salesReturnAgg.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
+
+      int finalFilledStock = totalLoadedFilled - totalUnloadedFilled - totalSoldFilled - totalDamagedFilled;
+      int finalEmptyStock = totalLoadedEmpty - totalUnloadedEmpty + totalReturnedEmpty - totalDamagedEmpty;
+
+
+
+
+      final stockDoc = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .where('TYPE_ID', isEqualTo: routeId)
+          .get();
+
+      if (stockDoc.docs.isEmpty) {
+        print("No STOCK document found for route $routeId");
+        return;
+      }
+
+      final stockDocId = stockDoc.docs.first.id;
+      final batch = FirebaseFirestore.instance.batch();
+      final mainDocUpdate = <String, dynamic>{};
+
+      // ---- main doc update ----
+      mainDocUpdate['FILLED_FIVE_GALLON_BOTTLE_STOCK'] = finalFilledStock;
+      mainDocUpdate['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] = finalEmptyStock;
+
+      batch.update(FirebaseFirestore.instance.collection('STOCKS').doc(stockDocId), mainDocUpdate);
+
+      final Map<String, int> finalStock = {
+        "FILLED_FIVE_GALLON_BOTTLE": finalFilledStock,
+        "EMPTY_FIVE_GALLON_BOTTLE": finalEmptyStock,
+      };
+
+      for (final entry in finalStock.entries) {
+        final productId = entry.key;
+        final stockValue = entry.value;
+
+        final productQuery = await FirebaseFirestore.instance
+            .collection('STOCKS')
+            .doc(stockDocId)
+            .collection('PRODUCTS')
+            .where('PRODUCT_ID', isEqualTo: productId)
+            .get();
+
+        if (productQuery.docs.isNotEmpty) {
+          batch.update(productQuery.docs.first.reference, {
+            'STOCK': stockValue,
+            'LAST_UPDATE': Timestamp.now(),
+          });
+        }
+      }
+      print("Final Stock => Filled: $finalFilledStock, Empty: $finalEmptyStock, DamageFilled: $totalDamagedFilled, DamageEmpty: $totalDamagedEmpty");
+      await batch.commit();
+      print("STOCKS updated successfully");
+
+    } catch (e) {
+      print("Error calculating stock: $e");
+    }
+  }
+
+
+
   bool hasTodayDamageData = false;
   bool hasTodayClosingData = false;
   String damageButtonText = "Mark Damage";
