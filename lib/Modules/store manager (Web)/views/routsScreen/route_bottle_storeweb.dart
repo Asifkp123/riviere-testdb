@@ -29,6 +29,7 @@ class RouteDetailsPageSM extends StatelessWidget {
   RouteDetailsPageSM({super.key, this.routeNumber, this.executive = false, this.executiveName,this.regionId,this.executiveId}) {
     // print("RouteDetailsPageSM created with routeNumber: $routeNumber");
     print("Executive: $executive, ExecutiveName: $executiveName, ExecutiveId: $executiveId");
+    print("route: $routeNumber");
   }
 
   final List<Map<String, dynamic>> petBottlesData = [
@@ -542,7 +543,7 @@ class RouteDetailsPageSM extends StatelessWidget {
                                       executive == true?
                                       providerrr.setSelectedRouteee(StockTransferClass(id: routeNumber)):
                                       providerrr.setSelectedRouteee(StockTransferClass(id: executiveName));
-                                       provider.showTransferStatusScreenForRoute(executive: true);
+                                       provider.showTransferStatusScreenForRoute(executive: true, routeNumber: routeNumber, executiveName: executiveName,);
                                     }
                                     ),
                               ),

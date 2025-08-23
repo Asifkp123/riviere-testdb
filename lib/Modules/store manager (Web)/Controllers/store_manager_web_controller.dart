@@ -152,7 +152,58 @@ class StoreManagerWebProvider with ChangeNotifier {
       _finalDamagedCount = _totalDamagedCount;
     }
   }
+  Future<void> getStockTransferDamageSumExe(String exeId) async {
+    try {
+      _stockTransferDamageSum = 0;
 
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('staffRegionId');
+
+      QuerySnapshot querySnapshot = await db.collection("STOCK_TRANSFER")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("TRANSFER_TYPE", isEqualTo: "UNLOADED")
+          .where("TRANSFER_STATUS", isEqualTo: "Approved")
+          .where("TRANSFER_TO_EXECUTIVE_ID", isEqualTo: exeId)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          if (data['OTHER_PRODUCTS'] != null) {
+            List<dynamic> otherProducts = data['OTHER_PRODUCTS'];
+
+            for (var product in otherProducts) {
+              Map<String, dynamic> productData = product as Map<String, dynamic>;
+
+              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle") {
+                if (productData['quantity'] != null) {
+                  _stockTransferDamageSum += (productData['quantity'] as num).toInt();
+                }
+              }
+            }
+          }
+        }
+        _finalDamagedCount = _totalDamagedCount - _stockTransferDamageSum;
+      } else {
+        _finalDamagedCount = _totalDamagedCount;
+        print("No STOCK_TRANSFER data found. Using original damage count: $_totalDamagedCount");
+      }
+
+      print("Stock Transfer Damage Sum: $_stockTransferDamageSum");
+      print("Original Damage Count: $_totalDamagedCount");
+      print("Final Damage Count: $_finalDamagedCount");
+
+    } catch (e) {
+      print("Error fetching stock transfer damage data: $e");
+      _finalDamagedCount = _totalDamagedCount;
+    }
+  }
 
 
 
@@ -194,12 +245,17 @@ class StoreManagerWebProvider with ChangeNotifier {
       _totalFilledDamage = totalFilledDamage;
       _totalEmptyDamage = totalEmptyDamage;
       _totalDamagedCount = totalDamagedBottles;
-
+      await getStockTransferDamageSumExe(exeId);
       notifyListeners();
     } catch (e) {
       print("Error fetching damage data for operator: $e");
     }
   }
+
+
+
+
+
   Map<String, String> _routeIdMap = {};
   /// get routes ...
   Future<void> getRoutes(String regionId) async {
@@ -3695,15 +3751,6 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
   void setSelectedRouteee(StockTransferClass route) async {
-    // print("=== DEBUGGING setSelectedRouteee ===");
-    // print("Route Object Details:");
-    // print("- transferId: ${route.transferId}");
-    // print("- regionId: ${route.regionId}");
-    // print("- routeNumber: ${route.routeNumber}");
-    // print("- regionName: ${route.regionName}");
-    // print("- addedBy: ${route.addedBy}");
-    // print("- transferType: ${route.transferType}");
-
     isLoadingRoute = true;
     selectedRoutee = route;
     originalLoadedData = null;
@@ -11570,6 +11617,13 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   void onCurrentStockButtonPressedForManager(BuildContext context) async {
+    print("=== DEBUG INFO ===");
+    print("staffType: $staffType");
+    print("selectedRoute: $selectedRoute");
+    print("selectedExecutive: $selectedExecutive");
+    print("selectedExecutiveId: $selectedExecutiveId");
+    print("==================");
+
     if (staffType.isEmpty) {
       print("Please select staff type first");
       ScaffoldMessenger.of(context).showSnackBar(
@@ -11650,10 +11704,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     String typeName = '';
 
     if (staffType == 'Route') {
-
-      String routeToUse = selectedRouteForCurrentReport?.isNotEmpty == true
-          ? selectedRouteForCurrentReport!
-          : selectedRoute;
+      String routeToUse = selectedRoute ?? '';
 
       if (routeToUse.isEmpty) {
         print("Error: Route not selected");
@@ -11789,7 +11840,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           continue;
         }
       }
-
+      await fetchAndApplyDamageDataForManager(typeId, typeName, staffType);
       notifyListeners();
 
       if (!hasNonZeroStock && totalProductsProcessed > 0) {
@@ -11816,7 +11867,61 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
+  Future<void> fetchAndApplyDamageDataForManager(String typeId, String typeName, String staffType) async {
+    try {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('staffRegionId');
+
+      Query query = db.collection("MARK_DAMAGE")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId);
+
+      if (staffType == "Route") {
+        query = query.where("ROUTE_NUMBER", arrayContains: typeName);
+      } else if (staffType == "Sales Executive") {
+        query = query.where("ADDED_BY", isEqualTo: typeId);
+      }
+
+      QuerySnapshot querySnapshot = await query.get();
+
+      int totalFilledDamage = 0;
+      int totalEmptyDamage = 0;
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+          totalFilledDamage += (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
+        }
+
+        if (data['EMPTY_FIVE_GALLON_BOTTLE'] != null) {
+          totalEmptyDamage += (data['EMPTY_FIVE_GALLON_BOTTLE'] as num).toInt();
+        }
+      }
+
+
+      for (var item in unloadedList) {
+        if (item.productCategory == "Five Gallon Filled Damage Bottle") {
+          if (item.productName == "Bottle Leak") {
+            item.controller.text = totalFilledDamage.toString();
+          } else if (item.productName == "Empty Damaged Bottle") {
+            item.controller.text = totalEmptyDamage.toString();
+          }
+        }
+      }
+
+      print("Manager - Filled Damage applied to Bottle Leak: $totalFilledDamage");
+      print("Manager - Empty Damage applied to Empty Damage Bottle: $totalEmptyDamage");
+
+    } catch (e) {
+      print("Manager - Error fetching damage data: $e");
+    }
+  }
   void _populateUnloadedFields(ProductStock product, String categoryName, String subCategoryName) {
     for (var unloadedItem in unloadedList) {
       if (unloadedItem.productId == product.productId) {
