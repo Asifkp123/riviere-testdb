@@ -247,6 +247,8 @@ print(selectedSalesmanId);
       if (creditSearchController.text.isNotEmpty) {
         String searchTerm = creditSearchController.text.toLowerCase();
         matchesSearch =
+            settlement.addedByName.toLowerCase().contains(searchTerm) ||
+            settlement.cashierPhone.toLowerCase().contains(searchTerm) ||
             settlement.salesmanName.toLowerCase().contains(searchTerm) ||
                 settlement.salesmanRoute.toLowerCase().contains(searchTerm) ||
                 settlement.employeeId.toLowerCase().contains(searchTerm);

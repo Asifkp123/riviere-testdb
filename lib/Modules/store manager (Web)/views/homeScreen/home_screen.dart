@@ -82,7 +82,8 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
         if (sidebarProvider.showTransferPreviewForRoute == true) {
           return TransferPreviewStoreweb();
         } else if (sidebarProvider.showTransferStatusForRoute == true) {
-          return StockTransferPageStoreManagerWeb();
+          return StockTransferPageStoreManagerWeb(routeNumber: sidebarProvider.currentRouteNumber,
+            executiveVisible: sidebarProvider.routeVisible,);
         }
         else if (sidebarProvider.showDailyClosingSecond == true) {
           return DailyClosingPageSecond(
@@ -100,7 +101,7 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
         } else if (sidebarProvider.showRouteBottleStoreWeb == true) {
           return RouteDetailsPageSM(
             routeNumber: sidebarProvider.routeNo,
-            executiveName: otherProvider.selectedExecutiveName?.executiveName,
+            executiveName: sidebarProvider.selectedExecutiveName,
             executive: sidebarProvider.isExecutive,
             regionId: otherProvider.currentStaffDetails?.staffRegionId,
             executiveId: sidebarProvider.executiveId,

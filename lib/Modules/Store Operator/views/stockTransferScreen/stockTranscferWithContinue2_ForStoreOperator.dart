@@ -2136,15 +2136,15 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
               );
             },
             onSelected: (String selection) async {
-              bool isClosed = await provider.isRouteClosedToday(selection);
-
-              if (isClosed) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text("Route already closed today"),backgroundColor: Colors.red,)
-                );
-                provider.resetSelections();
-                return;
-              }
+              // bool isClosed = await provider.isRouteClosedToday(selection);
+              //
+              // if (isClosed) {
+              //   ScaffoldMessenger.of(context).showSnackBar(
+              //       SnackBar(content: Text("Route already closed today"),backgroundColor: Colors.red,)
+              //   );
+              //   provider.resetSelections();
+              //   return;
+              // }
 
               provider.selectType(selection);
               FocusScope.of(context).unfocus();
@@ -2297,16 +2297,16 @@ class SalesExecutiveDropdown extends StatelessWidget {
             },
             onSelected: (String selection) async {
               provider.selectExecutive(selection);
-              if (provider.selectedExecutiveDetails?.staffId != null) {
-                bool isClosed = await provider.isExecutiveClosedToday(provider.selectedExecutiveDetails!.staffId);
-                if (isClosed) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text("Executive already closed today"),backgroundColor: Colors.red,)
-                  );
-                  provider.resetSelectionsExe();
-                  return;
-                }
-              }
+              // if (provider.selectedExecutiveDetails?.staffId != null) {
+              //   bool isClosed = await provider.isExecutiveClosedToday(provider.selectedExecutiveDetails!.staffId);
+              //   if (isClosed) {
+              //     ScaffoldMessenger.of(context).showSnackBar(
+              //         SnackBar(content: Text("Executive already closed today"),backgroundColor: Colors.red,)
+              //     );
+              //     provider.resetSelectionsExe();
+              //     return;
+              //   }
+              // }
 
               FocusScope.of(context).unfocus();
             },

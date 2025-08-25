@@ -63,7 +63,8 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
+    print('routeNumber in StockTransferPageStoreManagerWeb: $routeNumber');
+    print('executiveVisible in StockTransferPageStoreManagerWeb: $executiveVisible');
     final dashPro = Provider.of<DashboardScreenProviderForStoreManager>(context);
     final storeManagerProvider = Provider.of<StoreManagerWebProvider>(context);
     final size = MediaQuery.of(context).size;
@@ -2460,15 +2461,15 @@ class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
           },
           onSelected: (String selection) async{
             provider.selectExecutive(selection);
-              bool isClosed = await provider.isExecutiveClosedToday(provider.selectedExecutiveId);
-              if (isClosed) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text("Executive already closed today"),backgroundColor: Colors.red,)
-                );
-                provider.clearExe();
-                _fieldController?.clear();
-                return;
-              }
+              // bool isClosed = await provider.isExecutiveClosedToday(provider.selectedExecutiveId);
+              // if (isClosed) {
+              //   ScaffoldMessenger.of(context).showSnackBar(
+              //       SnackBar(content: Text("Executive already closed today"),backgroundColor: Colors.red,)
+              //   );
+              //   provider.clearExe();
+              //   _fieldController?.clear();
+              //   return;
+              // }
             FocusScope.of(context).unfocus();
           },
           optionsViewBuilder: (BuildContext context,
@@ -2638,15 +2639,15 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
               );
             },
             onSelected: (String selection) async {
-              bool isClosed = await provider.isRouteClosedToday(selection);
-
-              if (isClosed) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text("Route already closed today"),backgroundColor: Colors.red,)
-                );
-                provider.clearSelection();
-                return;
-              }
+              // bool isClosed = await provider.isRouteClosedToday(selection);
+              //
+              // if (isClosed) {
+              //   ScaffoldMessenger.of(context).showSnackBar(
+              //       SnackBar(content: Text("Route already closed today"),backgroundColor: Colors.red,)
+              //   );
+              //   provider.clearSelection();
+              //   return;
+              // }
               provider.selectType(selection);
               FocusScope.of(context).unfocus();
             },

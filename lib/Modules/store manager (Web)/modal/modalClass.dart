@@ -222,3 +222,22 @@ class RegionPriceExe {
     required this.offPrice,
   });
 }
+class DamageModel {
+  final String id;
+  final int filledCount;
+  final int emptyCount;
+
+  DamageModel({
+    required this.id,
+    required this.filledCount,
+    required this.emptyCount,
+  });
+
+  factory DamageModel.fromMap(Map<String, dynamic> map) {
+    return DamageModel(
+      id: map["ID"] ?? "",
+      filledCount: map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
+      emptyCount: map["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
+    );
+  }
+}

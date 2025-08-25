@@ -114,12 +114,10 @@ class RouteListManager extends StatelessWidget {
         int pendingCount = 0;
         int approvalPendingCount = 0;
         for (var item in value3.storeManagerAprovePendingListRoute) {
-          if (item.dailyClosingStatus == "Closed") {
+          if (item.dailyClosingStatus == "YES") {
             closedCount++;
-          } else if (item.dailyClosingStatus == "Pending") {
+          } else if (item.dailyClosingStatus == "NO") {
             pendingCount++;
-          } else if (item.dailyClosingStatus == "Approval Pending") {
-            approvalPendingCount++;
           }
         }
             return Column(
@@ -414,88 +412,7 @@ class RouteListManager extends StatelessWidget {
                               ),
                             ),
                             sizedBoxWT5,
-                            // Expanded(
-                            //   child: Container(
-                            //     padding: EdgeInsets.symmetric(
-                            //         vertical: 8, horizontal: 4),
-                            //     decoration: BoxDecoration(
-                            //         color: whiteFFFF,
-                            //         borderRadius: BorderRadius.circular(12)),
-                            //     child: Column(
-                            //       children: [
-                            //         ShaderMask(
-                            //           shaderCallback: (bounds) => LinearGradient(
-                            //             colors: [
-                            //               Color.fromARGB(
-                            //                   255, 248, 186, 0), // First color
-                            //               Color.fromARGB(
-                            //                   255, 246, 169, 0), // Second color
-                            //               Color.fromARGB(
-                            //                   255, 242, 146, 0), // Third color
-                            //             ],
-                            //             begin: Alignment.topLeft,
-                            //             end: Alignment.bottomRight,
-                            //           ).createShader(Rect.fromLTWH(
-                            //               0.0, 0.0, bounds.width, bounds.height)),
-                            //           blendMode: BlendMode.srcIn,
-                            //           child: FittedBox(
-                            //             child: Text_Widget(
-                            //               text: approvalPendingCount.toString(),
-                            //               fontSize: font24,
-                            //               fontweight: FontWeight.w800,
-                            //             ),
-                            //           ),
-                            //         ),
-                            //         Container(
-                            //           width: double.infinity,
-                            //           height: 0.5,
-                            //           decoration: BoxDecoration(
-                            //             gradient: LinearGradient(
-                            //               colors: [
-                            //                 Colors.white,
-                            //                 Colors.grey[300]!,
-                            //                 Colors.white
-                            //               ],
-                            //               stops: [
-                            //                 0.0,
-                            //                 0.5,
-                            //                 1.0
-                            //               ], // Color stops for equal distribution
-                            //               begin: Alignment
-                            //                   .topLeft, // Gradient starts here
-                            //               end: Alignment
-                            //                   .bottomRight, // Gradient ends here
-                            //             ),
-                            //           ),
-                            //         ),
-                            //         ShaderMask(
-                            //           shaderCallback: (bounds) => LinearGradient(
-                            //             colors: [
-                            //               Color.fromARGB(
-                            //                   255, 248, 186, 0), // First color
-                            //               Color.fromARGB(
-                            //                   255, 246, 169, 0), // Second color
-                            //               Color.fromARGB(
-                            //                   255, 242, 146, 0), // Third color
-                            //               // Light green
-                            //             ],
-                            //             begin: Alignment.topLeft,
-                            //             end: Alignment.bottomRight,
-                            //           ).createShader(Rect.fromLTWH(
-                            //               0.0, 0.0, bounds.width, bounds.height)),
-                            //           blendMode: BlendMode.srcIn,
-                            //           child: FittedBox(
-                            //             child: Text_Widget(
-                            //               text: "Approval Pending",
-                            //               fontSize: font10,
-                            //               fontweight: FontWeight.w500,
-                            //             ),
-                            //           ),
-                            //         ),
-                            //       ],
-                            //     ),
-                            //   ),
-                            // ),
+
                           ],
                         ),
                       ],
@@ -527,13 +444,13 @@ class RouteListManager extends StatelessWidget {
                               onPressed: () {
                                 searchController.clear();
                                 FocusScope.of(context).unfocus();
-                                // filteredRoutesNotifier.value =
-                                //     currentStaffDetails?.staffRoute ?? [];
+                                filteredListNotifier.value = value3.storeManagerAprovePendingListRoute;
                               },
                             )
                                 : SizedBox();
                           },
                         ),
+
                         border: InputBorder.none,
                         contentPadding: EdgeInsets.symmetric(vertical: 12),
                       ),
@@ -557,107 +474,143 @@ class RouteListManager extends StatelessWidget {
                     valueListenable: filteredListNotifier,
                     builder: (context, filteredList, child) {
                       return value3.isClickedLoading
-                          ? const Center(child: CircularProgressIndicator()) // Show indicator
-                          :
-                       ListView.builder(
-                        shrinkWrap: true,
-                        itemCount: filteredList.length,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemBuilder: (context, index) {
-
-                        final item = value3.storeManagerAprovePendingListRoute[index];
-                        final String status = item.dailyClosingStatus ?? "";
-
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: Consumer<DbProviderForStoreOperator>(
-                            builder: (context2,value4,child) {
-                              return InkWell(
-                                onTap: ()async {
-                                  final provider = Provider.of<DashboardScreenProviderForStoreManager>(context, listen: false);
-                                  value3.setSelectedRouteee(item);
-
-                                  print("Route selected in ListView: ${item.routeNumber}");
-                                  print("what youndo : ${item.regionId}");
-
-                                  value3.setSelectedRoute(item.routeNumber ?? "",);
-
-                                  if (item.routeNumber != null) {
-
-                                    value3.fetchRouteStocks(item.routeNumber ?? "");
-                                    value3. fetchDamageData(item.routeNumber ?? "");
-                                    value4.getOperatorSpecialOrders(item.routeNumber ?? "");
-                                    value4.getExcessShortageData(item.routeNumber ?? "");
-
-                                  } else {
-
-                                  }
-
-                                  if (status == "Closed") {
-
-                                    provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: item.routeNumber??'');
-                                    provider.fetchAllStockTransferData(routeNumber: item.routeNumber??'');
-
-                                    // provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: item.routeNumber??'');
-                                    // provider.fetchDailyFinalProductsDetailsStoreManager(routeNumber: item.routeNumber??'');
-                                    value2.showDailyClosingPageSecond(regionId: regionId,route: item.routeNumber ?? "");
-                                  } else {
-                                    value2.showRouteBottleStoreWebScreen(executive: false,routeNumber: item.routeNumber ?? "",);
-                                  }
-                                },
-                                child: Container(
-                                  margin: const EdgeInsets.only(bottom: 5, left: 2, right: 2),
-                                  height: 48,
-                                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                                  decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    boxShadow: const [
-                                      BoxShadow(
-                                        color: Color(0x0F000000),
-                                        offset: Offset(0, 1),
-                                        blurRadius: 16,
-                                        spreadRadius: 0,
-                                      ),
-                                    ],
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      CircleAvatar(
-                                        radius: 14,
-                                        backgroundColor: const Color(0x26008ED0),
-                                        child: Image.asset(
-                                          "assets/icons/route-03New.png",
-                                          scale: 4,
-                                          color: black0000,
+                          ? const Center(child: CircularProgressIndicator())
+                          : Expanded(
+                         child: Column(
+                           children: [
+                             Expanded(
+                               child: ListView.builder(
+                                shrinkWrap: true,
+                                 itemCount: (filteredList.length > (value3.routeCurrentPage + 1) * value3.routePaginationLimit)
+                                     ? (value3.routeCurrentPage + 1) * value3.routePaginationLimit
+                                     : filteredList.length,
+                                 physics: const BouncingScrollPhysics(),
+                                 itemBuilder: (context, index) {
+                               
+                                final item = filteredList[index];
+                                final String status = item.dailyClosingStatus ?? "";
+                               
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: Consumer<DbProviderForStoreOperator>(
+                                    builder: (context2,value4,child) {
+                                      return InkWell(
+                                        onTap: ()async {
+                                          final provider = Provider.of<DashboardScreenProviderForStoreManager>(context, listen: false);
+                                          value3.setSelectedRouteee(item);
+                               
+                                          print("Route selected in ListView: ${item.routeNumber}");
+                                          print("what youndo : ${item.regionId}");
+                               
+                                          value3.setSelectedRoute(item.routeNumber ?? "",);
+                               
+                                          if (item.routeNumber != null) {
+                               
+                                            value3.fetchRouteStocks(item.routeNumber ?? "");
+                                            value3. fetchDamageData(item.routeNumber ?? "");
+                                            value4.getOperatorSpecialOrders(item.routeNumber ?? "");
+                                            value4.getExcessShortageData(item.routeNumber ?? "");
+                               
+                                          }
+                               
+                                          if (status == "YES") {
+                               
+                                            provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: item.routeNumber??'');
+                                            provider.fetchAllStockTransferData(routeNumber: item.routeNumber??'');
+                               
+                                            // provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: item.routeNumber??'');
+                                            // provider.fetchDailyFinalProductsDetailsStoreManager(routeNumber: item.routeNumber??'');
+                                            value2.showDailyClosingPageSecond(regionId: regionId,route: item.routeNumber ?? "");
+                                          } else {
+                                            value2.showRouteBottleStoreWebScreen(executive: false,routeNumber: item.routeNumber ?? "",);
+                                          }
+                                        },
+                                        child: Container(
+                                          margin: const EdgeInsets.only(bottom: 5, left: 2, right: 2),
+                                          height: 48,
+                                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                                          decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            boxShadow: const [
+                                              BoxShadow(
+                                                color: Color(0x0F000000),
+                                                offset: Offset(0, 1),
+                                                blurRadius: 16,
+                                                spreadRadius: 0,
+                                              ),
+                                            ],
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              CircleAvatar(
+                                                radius: 14,
+                                                backgroundColor: const Color(0x26008ED0),
+                                                child: Image.asset(
+                                                  "assets/icons/route-03New.png",
+                                                  scale: 4,
+                                                  color: black0000,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Text_Widget(
+                                                text: item.routeNumber.toString(),
+                                                fontSize: font14,
+                                                fontweight: FontWeight.w500,
+                                              ),
+                                              const Spacer(),
+                                              Text_Widget(
+                                                text: item.dailyClosingStatus ==
+                                                    "YES"?"Closed":item.dailyClosingStatus== "NO"?"Pending":item.dailyClosingStatus.toString(),
+                                                fontSize: font12,
+                                                fontweight: FontWeight.w600,
+                                                color: item.dailyClosingStatus == "YES"
+                                                    ? Colors.green
+                                                    : Colors.red
+                                              ),
+                                            ],
+                                          ),
                                         ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Text_Widget(
-                                        text: item.routeNumber.toString(),
-                                        fontSize: font14,
-                                        fontweight: FontWeight.w500,
-                                      ),
-                                      const Spacer(),
-                                      Text_Widget(
-                                        text: item.dailyClosingStatus.toString(),
-                                        fontSize: font12,
-                                        fontweight: FontWeight.w600,
-                                        color: item.dailyClosingStatus == "Closed"
-                                            ? const Color(0xFF00B315)
-                                            : const Color(0xFFFF9500),
-                                      ),
-                                    ],
+                                      );
+                                    }
                                   ),
-                                ),
-                              );
-                            }
-                          ),
-                        );
-                      },
-                    );
+                                );
+                                },
+                               ),
+                             ),
+                             if (filteredList.length > (value3.routeCurrentPage + 1) * value3.routePaginationLimit)
+                               Padding(
+                                 padding: const EdgeInsets.all(16.0),
+                                 child: Center(
+                                   child: value3.isLoadingMoreRoutes
+                                       ? CircularProgressIndicator()
+                                       : InkWell(
+                                     onTap: () {
+                                       value3.loadMoreRoutes();
+                                     },
+                                     child: Container(
+                                       padding: EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+                                       decoration: BoxDecoration(
+                                         color:blue3598,
+                                         borderRadius: BorderRadius.circular(12),
+                                       ),
+                                       child: Text_Widget(
+                                         text: "Load More",
+                                         color: Colors.white,
+                                         fontSize: font13,
+                                         fontweight: FontWeight.w500,
+                                       ),
+                                     ),
+                                   ),
+                                 ),
+                               ),
+                           ],
+                         ),
+                       );
                   }
+
                 ),
+
               ],
             );
           },
@@ -688,12 +641,10 @@ class ExecutiveListManager extends StatelessWidget {
               int pendingCount = 0;
               int approvalPendingCount = 0;
               for (var item in value3.storeManagerAprovePendingListExecutive) {
-                if (item.dailyClosingStatus == "Closed") {
+                if (item.dailyClosingStatus == "YES") {
                   closedCount++;
-                } else if (item.dailyClosingStatus == "Pending") {
+                } else if (item.dailyClosingStatus == "NO") {
                   pendingCount++;
-                } else if (item.dailyClosingStatus == "Approval Pending") {
-                  approvalPendingCount++;
                 }
               }
               return Column(
@@ -988,88 +939,6 @@ class ExecutiveListManager extends StatelessWidget {
                                 ),
                               ),
                               sizedBoxWT5,
-                              // Expanded(
-                              //   child: Container(
-                              //     padding: EdgeInsets.symmetric(
-                              //         vertical: 8, horizontal: 4),
-                              //     decoration: BoxDecoration(
-                              //         color: whiteFFFF,
-                              //         borderRadius: BorderRadius.circular(12)),
-                              //     child: Column(
-                              //       children: [
-                              //         ShaderMask(
-                              //           shaderCallback: (bounds) => LinearGradient(
-                              //             colors: [
-                              //               Color.fromARGB(
-                              //                   255, 248, 186, 0), // First color
-                              //               Color.fromARGB(
-                              //                   255, 246, 169, 0), // Second color
-                              //               Color.fromARGB(
-                              //                   255, 242, 146, 0), // Third color
-                              //             ],
-                              //             begin: Alignment.topLeft,
-                              //             end: Alignment.bottomRight,
-                              //           ).createShader(Rect.fromLTWH(
-                              //               0.0, 0.0, bounds.width, bounds.height)),
-                              //           blendMode: BlendMode.srcIn,
-                              //           child: FittedBox(
-                              //             child: Text_Widget(
-                              //               text: approvalPendingCount.toString(),
-                              //               fontSize: font24,
-                              //               fontweight: FontWeight.w800,
-                              //             ),
-                              //           ),
-                              //         ),
-                              //         Container(
-                              //           width: double.infinity,
-                              //           height: 0.5,
-                              //           decoration: BoxDecoration(
-                              //             gradient: LinearGradient(
-                              //               colors: [
-                              //                 Colors.white,
-                              //                 Colors.grey[300]!,
-                              //                 Colors.white
-                              //               ],
-                              //               stops: [
-                              //                 0.0,
-                              //                 0.5,
-                              //                 1.0
-                              //               ], // Color stops for equal distribution
-                              //               begin: Alignment
-                              //                   .topLeft, // Gradient starts here
-                              //               end: Alignment
-                              //                   .bottomRight, // Gradient ends here
-                              //             ),
-                              //           ),
-                              //         ),
-                              //         ShaderMask(
-                              //           shaderCallback: (bounds) => LinearGradient(
-                              //             colors: [
-                              //               Color.fromARGB(
-                              //                   255, 248, 186, 0), // First color
-                              //               Color.fromARGB(
-                              //                   255, 246, 169, 0), // Second color
-                              //               Color.fromARGB(
-                              //                   255, 242, 146, 0), // Third color
-                              //               // Light green
-                              //             ],
-                              //             begin: Alignment.topLeft,
-                              //             end: Alignment.bottomRight,
-                              //           ).createShader(Rect.fromLTWH(
-                              //               0.0, 0.0, bounds.width, bounds.height)),
-                              //           blendMode: BlendMode.srcIn,
-                              //           child: FittedBox(
-                              //             child: Text_Widget(
-                              //               text: "Approval Pending",
-                              //               fontSize: font10,
-                              //               fontweight: FontWeight.w500,
-                              //             ),
-                              //           ),
-                              //         ),
-                              //       ],
-                              //     ),
-                              //   ),
-                              // ),
                             ],
                           ),
                         ],
@@ -1135,90 +1004,127 @@ class ExecutiveListManager extends StatelessWidget {
                         return value3.isClickedLoading
                             ? const Center(child: CircularProgressIndicator()) // Show indicator
                             :
-                       ListView.builder(
-                        shrinkWrap: true,
-                        itemCount: filteredList.length,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemBuilder: (context, index) {
-                          final item = value3.storeManagerAprovePendingListExecutive[index];
-                          final String status = item.dailyClosingStatus ?? "";
-                          print("Building item at index $index: ${item.executiveName}");
+                       Expanded(
+                         child: Column(
+                           children: [
+                             Expanded(
+                               child: ListView.builder(
+                                shrinkWrap: true,
+                                 itemCount: (filteredList.length > (value3.executiveCurrentPage + 1) * value3.executivePaginationLimit)
+                                     ? (value3.executiveCurrentPage + 1) * value3.executivePaginationLimit
+                                     : filteredList.length,
+                                 physics: const BouncingScrollPhysics(),
+                                itemBuilder: (context, index) {
+                                  final item = filteredList[index];
+                                  final String status = item.dailyClosingStatus ?? "";
+                                  print("Building item at index $index: ${item.executiveName}");
 
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: InkWell(
-                              onTap: () async{
-                                final provider = Provider.of<DashboardScreenProviderForStoreManager>(context, listen: false);
-                                final store = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-                                // print("Selected Executive ID: ${item.transferToExecutiveId}");
-                                value3.fetchDamageDataExe( item.transferToExecutiveId ?? "");
-                                value3.setSelectedExecutiveName(item);
-                                final String executiveName = item.executiveName ?? "";
-                                final String executiveId = item.transferToExecutiveId ?? "";
-                                await value3.fetchExecutiveStocks(executiveId);
-                                print("Selected Executive Name: $executiveName");
-                                print("Selected Executive Id: $executiveId");
-                                if (status == "Closed") {
-                                  provider.fetchDailyFinalClosingCountsExecutive(executive:item.transferToExecutiveId ?? "",);
-                                  provider.fetchAllStockTransferDataExe(executiveId: item.transferToExecutiveId ?? "",);
-                                  value2.showDailyClosingPageSecond(executiveName:executiveName ,regionId: regionId,executive: true,);
-                                } else {
-                                  store.getExcessShortageDataExe(item.transferToExecutiveId ?? "");
-                                  value2.showRouteBottleStoreWebScreen(
-                                    executive: true,
-                                    executiveName: executiveName,
-                                    exeId:item.transferToExecutiveId ?? "", );
-                                }
-                              },
-                              child: Container(
-                                margin: const EdgeInsets.only(bottom: 5, left: 2, right: 2),
-                                height: 48,
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
-                                decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: Color(0x0F000000),
-                                      offset: Offset(0, 1),
-                                      blurRadius: 16,
-                                      spreadRadius: 0,
-                                    ),
-                                  ],
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Row(
-                                  children: [
-                                    CircleAvatar(
-                                      radius: 14,
-                                      backgroundColor: const Color(0x26008ED0),
-                                      child: Image.asset(
-                                        "assets/icons/route-03New.png",
-                                        scale: 4,
-                                        color: black0000,
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 10),
+                                    child: InkWell(
+                                      onTap: () async{
+                                        final provider = Provider.of<DashboardScreenProviderForStoreManager>(context, listen: false);
+                                        final store = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+                                        // print("Selected Executive ID: ${item.transferToExecutiveId}");
+                                        value3.fetchDamageDataExe( item.transferToExecutiveId ?? "");
+                                        value3.setSelectedExecutiveName(item);
+                                        final String executiveName = item.executiveName ?? "";
+                                        final String executiveId = item.transferToExecutiveId ?? "";
+                                        await value3.fetchExecutiveStocks(executiveId);
+                                        print("Selected Executive Name: $executiveName");
+                                        print("Selected Executive Id: $executiveId");
+                                        if (status == "YES") {
+                                          provider.fetchDailyFinalClosingCountsExecutive(executive:item.transferToExecutiveId ?? "",);
+                                          provider.fetchAllStockTransferDataExe(executiveId: item.transferToExecutiveId ?? "",);
+                                          value2.showDailyClosingPageSecond(executiveName:executiveName ,regionId: regionId,executive: true,);
+                                        } else {
+                                          store.getExcessShortageDataExe(item.transferToExecutiveId ?? "");
+                                          value2.showRouteBottleStoreWebScreen(
+                                            executive: true,
+                                            executiveName: executiveName,
+                                            exeId:item.transferToExecutiveId ?? "", );
+                                        }
+                                      },
+                                      child: Container(
+                                        margin: const EdgeInsets.only(bottom: 5, left: 2, right: 2),
+                                        height: 48,
+                                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                                        decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          boxShadow: const [
+                                            BoxShadow(
+                                              color: Color(0x0F000000),
+                                              offset: Offset(0, 1),
+                                              blurRadius: 10,
+                                              spreadRadius: 0,
+                                            ),
+                                          ],
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            CircleAvatar(
+                                              radius: 14,
+                                              backgroundColor: const Color(0x26008ED0),
+                                              child: Image.asset(
+                                                "assets/icons/route-03New.png",
+                                                scale: 4,
+                                                color: black0000,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Text_Widget(
+                                              text: item.executiveName?? "noName",
+                                              fontSize: font14,
+                                              fontweight: FontWeight.w500,
+                                            ),
+                                            const Spacer(),
+                                            Text_Widget(
+                                              text: item.dailyClosingStatus ==
+                                                  "YES"?"Closed":item.dailyClosingStatus== "NO"?"Pending":item.dailyClosingStatus.toString(),
+                                              fontSize: font12,
+                                              fontweight: FontWeight.w600,
+                                              color: item.dailyClosingStatus == "YES"
+                                                  ? Colors.green
+                                                  : Colors.red
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
-                                    Text_Widget(
-                                      text: item.executiveName?? "noName",
-                                      fontSize: font14,
-                                      fontweight: FontWeight.w500,
+                                  );
+                                },
+                                                     ),
+                             ),
+                              if (filteredList.length > (value3.executiveCurrentPage + 1) * value3.executivePaginationLimit)
+                                Padding(
+                                  padding: const EdgeInsets.all(16.0),
+                                  child: Center(
+                                    child: value3.isLoadingMoreExecutives
+                                        ? CircularProgressIndicator()
+                                        : InkWell(
+                                      onTap: () {
+                                        value3.loadMoreExecutives();
+                                      },
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+                                        decoration: BoxDecoration(
+                                          color:blue3598,
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: Text_Widget(
+                                          text: "Load More",
+                                          color: Colors.white,
+                                          fontSize: font13,
+                                          fontweight: FontWeight.w500,
+                                        ),
+                                      ),
                                     ),
-                                    const Spacer(),
-                                    Text_Widget(
-                                      text: item.dailyClosingStatus.toString(),
-                                      fontSize: font12,
-                                      fontweight: FontWeight.w600,
-                                      color: item.dailyClosingStatus == "Closed"
-                                          ? const Color(0xFF00B315)
-                                          : const Color(0xFFFF9500),
-                                    ),
-                                  ],
+                                  ),
                                 ),
-                              ),
-                            ),
-                          );
-                        },
-                      );
+                           ],
+                         ),
+                       );
                     }
                   ),
                 ],

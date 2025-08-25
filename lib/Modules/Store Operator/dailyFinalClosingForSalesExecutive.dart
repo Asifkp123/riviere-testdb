@@ -78,9 +78,6 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                                   onCancel: () async{
 
                                     back(context);
-                                    SharedPreferences prefs = await SharedPreferences.getInstance();
-
-                                    String? operatorRegionId = prefs.getString('operatorRegionId');
 
                                     // callNext(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,regionId: operatorRegionId??"",), context);
                                   },
@@ -100,6 +97,7 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                                       for (String id in allTransferIds) {
                                         print("ID: $id");
                                       }
+                                      value.statusSetting(from: "closing",executiveId: salesExecutiveid);
                                       await value.updateExecutiveStatus(salesExecutiveName??'');
                                       await value.addApprovalStatusForExe(salesExecutiveid??'',salesExecutiveName??'');
 
