@@ -57,7 +57,7 @@ class ActivitiesReturnProductTabScreenForCare extends StatelessWidget {
                       children: [
                         CountCard2(
                           title: "Total",
-                          value: value.activityDocCount.toString(),
+                          value: value.returnProduct_AllCount.toString(),
 
                         ),
                         CountCard2(

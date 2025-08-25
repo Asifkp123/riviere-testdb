@@ -219,7 +219,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                         children: [
 
                           Container(
-                            height: height/1.65,
+                            height: height / 1.4,
                             // color: Colors.green,
                             child: Consumer3<PendingTasksProvider, CustomerCareWebMainProvider, ActivityLogsProvider>(
                               builder: (context, val, val2, val3, child) {

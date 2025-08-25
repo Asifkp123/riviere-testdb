@@ -12258,7 +12258,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         .microsecondsSinceEpoch
         .toString();
 
-    try {
+    // try {
       // Fetch customer details from Firestore
       DocumentSnapshot customerDoc =
       await db.collection("CUSTOMERS").doc(pro.selectedCustomerID).get();
@@ -12353,22 +12353,30 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       ticketData["PRODUCTS"] = productsMap;
 
 // Add only non-empty values
-      if (streetNameForShiftCustomerController.text.isNotEmpty) {
-        ticketData['SHIFTED_STREET_NAME'] =
-            streetNameForShiftCustomerController.text;
+    ///asif 111
+
+    if (streetNameForShiftCustomerController.text.isNotEmpty) {
+      print("here 0000000000000");
+
+      ticketData['SHIFTED_STREET_NAME'] = streetNameForShiftCustomerController.text;
       }
-      if (mapPro.selectedLocation!.latitude != 0.0 &&
-          mapPro.selectedLocation!.longitude != 0.0) {
-        ticketData['SHIFTED_STREET_LAT'] = mapPro.selectedLocation!.latitude;
-      }
-      if (mapPro.selectedLocation!.latitude != 0.0 &&
-          mapPro.selectedLocation!.longitude != 0.0) {
-        ticketData['SHIFTED_STREET_LONG'] = mapPro.selectedLocation!.longitude;
-      }
+
+
+
+
+    final loc = mapPro.selectedLocation;
+    if (loc != null && loc.latitude != 0.0 && loc.longitude != 0.0) {
+      ticketData['SHIFTED_STREET_LAT'] = loc.latitude;
+      ticketData['SHIFTED_STREET_LONG'] = loc.longitude;
+    }
+
+
       if (mapPro.address.isNotEmpty) {
+        print("here 1111111");
         ticketData['SHIFTING_LOCATION'] = mapPro.address;
       }
-      if (landmarkShiftCustomerController.text.isNotEmpty) {
+
+    if (landmarkShiftCustomerController.text.isNotEmpty) {
         ticketData['SHIFTED_LAND_MARK'] = landmarkShiftCustomerController.text;
       }
       if (buildingNameShiftCustomerController.text.isNotEmpty) {
@@ -12382,7 +12390,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (floorNumberShiftCustomerController.text.isNotEmpty) {
         ticketData['SHIFTED_FLOOR'] = floorNumberShiftCustomerController.text;
       }
-      if (roomNumberShiftCustomerController.text.isNotEmpty) {
+
+    if (roomNumberShiftCustomerController.text.isNotEmpty) {
         ticketData['SHIFTED_ROOM_NUMBER'] =
             roomNumberShiftCustomerController.text;
       }
@@ -12400,6 +12409,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (routeNo != null) {
         ticketData['SHIFTED_ROUTE'] = routeNo;
       }
+    ///asif 111
 
       // Handle image upload to Firebase Storage
       if (compressedImage != null) {
@@ -12432,10 +12442,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
       clearCustomerMessage();
       return TicketResult(success: true, message: 'Added successfully');
-    } catch (e) {
-      return TicketResult(
-          success: false, message: 'Failed to raise ticket: $e');
-    }
+    // }
+    // catch (e) {
+    //   return TicketResult(
+    //       success: false, message: 'Failed to add shift location: $e');
+    // }
   }
 
   bool isEditing = false;
@@ -16083,6 +16094,7 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
   int phoneOrders_DeliveredCount = 0;
   int phoneOrders_PendingCount = 0;
   int phoneOrders_CancelledCount = 0;
+  int phoneOrders_RecheduledCount = 0;
 
   ///activities location shifted counts
   int locationShifted_VerifiedCount = 0;
@@ -16095,10 +16107,12 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
   ///activities service request counts
   int serviceRequest_ResolvedCount = 0;
   int serviceRequest_PendingCount = 0;
+  int serviceRequest_TotalCount = 0;
 
   ///activities return product counts
   int returnProduct_CompletedCount = 0;
   int returnProduct_PendingCount = 0;
+  int returnProduct_AllCount = 0;
 
   Future<void> fetchAllActivitiesTicketRaisedCount() async {
     ticketRaised_ResolvedCount = 0;
@@ -16131,6 +16145,8 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
     phoneOrders_DeliveredCount = 0;
     phoneOrders_PendingCount = 0;
     phoneOrders_CancelledCount = 0;
+    phoneOrders_RecheduledCount = 0;
+
 
     final collection =
     FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
@@ -16151,11 +16167,17 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
           .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
           .count()
           .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
+          .count()
+          .get(),
     ]);
 
     phoneOrders_DeliveredCount = results[0].count ?? 0;
     phoneOrders_PendingCount = results[1].count ?? 0;
     phoneOrders_CancelledCount = results[2].count ?? 0;
+    phoneOrders_RecheduledCount = results[3].count ?? 0;
     notifyListeners();
   }
 
@@ -16169,7 +16191,7 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
     final results = await Future.wait([
       collection
           .where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
-          .where("SHIFTED_STATUS", isEqualTo: 'VERIFIED')
+          .where("SHIFTED_STATUS", isEqualTo: 'COMPLETED')
           .count()
           .get(),
       collection
@@ -16245,11 +16267,15 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
   Future<void> fetchAllActivitiesReturnProductCount() async {
     returnProduct_CompletedCount = 0;
     returnProduct_PendingCount = 0;
+    returnProduct_AllCount  = 0;
 
     final collection =
     FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final results = await Future.wait([
+
+
+
       collection
           .where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
           .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED')
@@ -16260,10 +16286,16 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
           .where("CUSTOMER_STATUS", isEqualTo: 'PENDING')
           .count()
           .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
+          .count()
+          .get(),
+
     ]);
 
     returnProduct_CompletedCount = results[0].count ?? 0;
     returnProduct_PendingCount = results[1].count ?? 0;
+    returnProduct_AllCount = results[2].count ?? 0;
 
     notifyListeners();
   }
@@ -16518,7 +16550,7 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
         }
       }else{
         await db
-            .collection("CUSTOMER_CARE_LOGS")
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
             .doc(key)
             .set(ticketData, SetOptions(merge: true));
       }

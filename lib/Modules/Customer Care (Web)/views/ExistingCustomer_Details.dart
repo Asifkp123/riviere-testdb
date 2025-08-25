@@ -618,6 +618,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       ///shiftLocation
                                       InkWell(
                                         onTap: () {
+                                          value.clearShiftCustomer();
+
                                           value. selectedAgents.clear();
                                           value. selectedAll = false;
                                           // value. regionName = 'Dubai'; // Reses='Dubai';
