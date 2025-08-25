@@ -72,6 +72,10 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                           value: value.phoneOrders_PendingCount.toString(),
                         ),
                         CountCard2(
+                          title: "Rescheduled Orders",
+                          value: value.phoneOrders_RecheduledCount.toString(),
+                        ),
+                        CountCard2(
                           title: "Cancelled Orders",
                           value: value.phoneOrders_CancelledCount.toString(),
                         ),

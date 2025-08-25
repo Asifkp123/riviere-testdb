@@ -459,24 +459,24 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                       Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
-                                          RichText(
-                                            text: TextSpan(
-                                              text: 'DSR',
-                                              style: TextStyle(
-                                                fontSize: font10,
-                                                fontWeight: wt400,
-                                                color: grey9B9B,
-                                              ),
-                                              children: const [
-                                                TextSpan(
-                                                  text: ' *',
-                                                  style: TextStyle(
-                                                    color: Colors.red,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
+                                          // RichText(
+                                          //   text: TextSpan(
+                                          //     text: 'DSR',
+                                          //     style: TextStyle(
+                                          //       fontSize: font10,
+                                          //       fontWeight: wt400,
+                                          //       color: grey9B9B,
+                                          //     ),
+                                          //     children: const [
+                                          //       TextSpan(
+                                          //         text: ' *',
+                                          //         style: TextStyle(
+                                          //           color: Colors.red,
+                                          //         ),
+                                          //       ),
+                                          //     ],
+                                          //   ),
+                                          // ),
                                           RichText(
                                             text: TextSpan(
                                               text: 'Bottles carried during shift',
@@ -501,30 +501,30 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                       sizedBoxHT5,
                                       Row(
                                         children: [
-                                          Expanded(
-                                            child: Container(
-                                              padding: const EdgeInsets.symmetric(vertical: 10),
-                                              height: height / 22,
-                                              decoration: BoxDecoration(
-                                                color: whiteFFFF,
-                                                borderRadius: BorderRadius.circular(12),
-                                              ),
-                                              child: TextFormField(
-                                                validator: (value) {
-                                                  if (value == null || value.trim().isEmpty) {
-                                                    return 'This cannot be empty';
-                                                  }
-
-                                                  return null;
-                                                },
-                                                enabled: false,
-                                                initialValue: provider.dsrBottle,
-                                                decoration: textFieldDecoration,
-                                                style: textFieldStyle,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 10),
+                                          // Expanded(
+                                          //   child: Container(
+                                          //     padding: const EdgeInsets.symmetric(vertical: 10),
+                                          //     height: height / 22,
+                                          //     decoration: BoxDecoration(
+                                          //       color: whiteFFFF,
+                                          //       borderRadius: BorderRadius.circular(12),
+                                          //     ),
+                                          //     child: TextFormField(
+                                          //       validator: (value) {
+                                          //         if (value == null || value.trim().isEmpty) {
+                                          //           return 'This cannot be empty';
+                                          //         }
+                                          //
+                                          //         return null;
+                                          //       },
+                                          //       enabled: false,
+                                          //       initialValue: provider.dsrBottle,
+                                          //       decoration: textFieldDecoration,
+                                          //       style: textFieldStyle,
+                                          //     ),
+                                          //   ),
+                                          // ),
+                                          // const SizedBox(width: 10),
                                           Expanded(
                                             child: Container(
                                               padding: const EdgeInsets.symmetric(vertical: 10),

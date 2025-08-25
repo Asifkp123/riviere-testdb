@@ -532,12 +532,13 @@ class ActivityLogs_Widget extends StatelessWidget {
                   height: height / 35,
                   width: width / 15,
                   decoration: BoxDecoration(
-                    color: log.phoneOrderDeliveryStatus.trim().toLowerCase() == "completed" ? Color(0XFFB4FFC7) :
-                    log.phoneOrderDeliveryStatus.trim().toLowerCase() == "pending" ? Color(0XFFFFC471) :
-                    log.phoneOrderDeliveryStatus.trim().toLowerCase() == "cancelled" ? Color(0XFFFFCBC8):
-                    log.phoneOrderDeliveryStatus.trim().toLowerCase() == "delivered" ?   Color(0XFFB4FFC7) :
-                    log.phoneOrderDeliveryStatus.trim().toLowerCase() == "rescheduled" ? Color(0xffFFAFDDF3) :
-                    Color(0xffC3ECFF),                    borderRadius: BorderRadius.circular(18),
+                    color: log.returnStatus.trim().toLowerCase() == "completed" ? Color(0XFFB4FFC7) :
+                    log.returnStatus.trim().toLowerCase() == "pending" ? Color(0XFFFFC471) :
+                    log.returnStatus.trim().toLowerCase() == "cancelled" ? Color(0XFFFFCBC8):
+                    log.returnStatus.trim().toLowerCase() == "delivered" ?   Color(0XFFB4FFC7) :
+                    log.returnStatus.trim().toLowerCase() == "rescheduled" ? Color(0xffFFAFDDF3) :
+                    Color(0xffC3ECFF),
+                    borderRadius: BorderRadius.circular(18),
                   ),
                   child: Center(
                     child: Text_Widget(

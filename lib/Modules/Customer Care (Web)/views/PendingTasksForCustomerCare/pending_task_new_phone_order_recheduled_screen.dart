@@ -89,7 +89,7 @@ class _PendingTaskCancelledOrdersForCCState extends State<PendingTaskNewPhoneOrd
                               child: Consumer<PendingTasksProvider>(
                                   builder: (context, val, child) {
                                     return SingleChildScrollView(
-                                      child: Row(
+                                      child: Row(crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           // Scrollable content area
                                           Expanded(flex: 5,
