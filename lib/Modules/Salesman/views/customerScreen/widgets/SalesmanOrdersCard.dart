@@ -84,7 +84,7 @@ class SalesmanOrderCard extends StatelessWidget {
               ),
                 const Spacer(),
                 customerData.dndStatus=="YES"?
-                Row(
+                const Row(
                  children: [
                    Icon(
                     Icons.remove_circle,
