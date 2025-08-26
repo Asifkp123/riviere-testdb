@@ -8994,6 +8994,7 @@ class DriverProvider with ChangeNotifier {
   int get totalDamagedCountHome => _totalDamagedCountHome;
 
   Future<void> getDamageDataHome() async {
+    print("cndvdufvbdubu $istockLoading");
     if (istockLoading) {
       print("Already loading... prevent double call");
       return;

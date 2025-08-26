@@ -414,8 +414,6 @@ notifyListeners();
    int cancelledBuildingCustomersCount = 0;
 
 
-
-
    Future<void> fetchSaleBuildings(
        String type, // "cancelled", "completed", "pending"
        var startDate,
@@ -424,8 +422,7 @@ notifyListeners();
        String regionId,
        String section,
        ) async {
-     // Increment request ID each time a new request starts
-     // final int requestId = ++_currentRequestId;
+
      isBuildingLoad=true;
      clearHomeCts();
 
@@ -491,7 +488,8 @@ notifyListeners();
        String routeNumber,
        String regionId,
        String section
-       ) async {
+       )
+   async {
      isBuildingLoad = true;
      filterSalesBuildingsData = null;
      salesBuildingsData = null;
