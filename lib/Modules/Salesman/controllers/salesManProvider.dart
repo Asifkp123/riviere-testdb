@@ -3225,7 +3225,8 @@ notifyAgreementPdf(bool value){
      salesMap.addAll({
        // "PRODUCTS": productsMap,
        "PRODUCTS": productsMapToBills,
-       "FIVE_GALLON_BOTTLE": fiveGallonData,
+       if(agreementType=="EXTRA"||agreementType=="NEW")
+      "FIVE_GALLON_BOTTLE": fiveGallonData,
        "BILL_ID": "${customerData.route}_$key",
        "TOTAL_PRICE": totalPrice,
        "AGREEMENT_TYPE": agreementType=="LOST_AND_CANCEL"?"CANCEL":agreementType,
@@ -4994,6 +4995,15 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
              .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
              .get(),
 
+         db.collection('STOCK_TRANSFER')
+             .where('ROUTE_ID', arrayContains: routeId)
+             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .get(),
+
          // Query 4: Bills for today
          db.collection('BILLS')
              .where('REGION_ID', isEqualTo: regionId)
@@ -5046,11 +5056,12 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        final stockDoc = futures[0] as DocumentSnapshot;
        final transferQuery = futures[1] as QuerySnapshot;
        final unloadedTransferQuery = futures[2] as QuerySnapshot;
-       final billsSnapshot = futures[3] as QuerySnapshot;
-       final filledBottleQuery = futures[4] as AggregateQuerySnapshot;
-       final returnQuery = futures[5] as AggregateQuerySnapshot;
-       final damageFilledQuery = futures[6] as AggregateQuerySnapshot;
-       final damageEmptyQuery = futures[7] as AggregateQuerySnapshot;
+       final sentTransferQuery = futures[3] as QuerySnapshot;
+       final billsSnapshot = futures[4] as QuerySnapshot;
+       final filledBottleQuery = futures[5] as AggregateQuerySnapshot;
+       final returnQuery = futures[6] as AggregateQuerySnapshot;
+       final damageFilledQuery = futures[7] as AggregateQuerySnapshot;
+       final damageEmptyQuery = futures[8] as AggregateQuerySnapshot;
 
        if (!stockDoc.exists) {
          print("Stock document not found for route: $routeId");
@@ -5116,8 +5127,34 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
          }
        }
 
-       final int actualFilledGallonStock = totalFilledGallonStock - totalUnloadedFilledGallonStock;
-       final int actualEmptyGallonStock = totalEmptyGallonStock - totalUnloadedEmptyGallonStock;
+
+       Map<String, int> sentProductStockMap = {};
+       int totalSentFilledGallonStock = 0;
+       int totalSentEmptyGallonStock = 0;
+
+       for (var doc in sentTransferQuery.docs) {
+         final data = doc.data() as Map<String, dynamic>;
+
+         totalSentFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+         totalSentEmptyGallonStock += (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+
+         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+         if (otherProducts != null) {
+           for (var productData in otherProducts) {
+             final productMap = productData as Map<String, dynamic>;
+             final String productId = productMap['productId'] ?? '';
+             final int quantity = productMap['quantity'] ?? 0;
+
+             if (productId.isNotEmpty) {
+               sentProductStockMap[productId] = (sentProductStockMap[productId] ?? 0) + quantity;
+             }
+           }
+         }
+       }
+
+
+       final int actualFilledGallonStock = totalFilledGallonStock - totalUnloadedFilledGallonStock-totalSentFilledGallonStock;
+       final int actualEmptyGallonStock = totalEmptyGallonStock - totalUnloadedEmptyGallonStock-totalSentEmptyGallonStock;
 
        if (kDebugMode) {
          print("filled..................$totalFilledGallonStock");
@@ -5231,7 +5268,8 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        for (String productId in allBillProducts.keys) {
          final int totalLoadedQuantity = productStockMap[productId] ?? 0;
          final int totalUnloadedQuantity = unloadedProductStockMap[productId] ?? 0;
-         final int actualTransferQuantity = totalLoadedQuantity - totalUnloadedQuantity;
+         final int totalSentQuantity = sentProductStockMap[productId] ?? 0;
+         final int actualTransferQuantity = totalLoadedQuantity - totalUnloadedQuantity-totalSentQuantity;
          final int totalSoldQuantity = productSalesMap[productId] ?? 0;
          final int remainingStock = actualTransferQuantity - totalSoldQuantity;
 

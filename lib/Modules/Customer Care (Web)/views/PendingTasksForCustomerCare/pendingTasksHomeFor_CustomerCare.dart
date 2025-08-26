@@ -239,6 +239,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                                                   }
                                                                 },
                                                                 initialSelectedRange: PickerDateRange(pendPro.fromDate, pendPro.toDate),
+                                                                maxDate: DateTime.now(),
                                                               ),
                                                             ),
                                                             actions: [

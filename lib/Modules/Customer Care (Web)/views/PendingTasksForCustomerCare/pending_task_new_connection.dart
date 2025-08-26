@@ -69,7 +69,7 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                             children: [
                               Container(
                                 height: height / 16.5,
-                                width: width /2.3,
+                                width: width /4,
                                 decoration: BoxDecoration(
                                     color: blueF3FF,
                                     borderRadius: BorderRadius.circular(8)
@@ -88,7 +88,7 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                               ),
                               sizedBoxWT5,    Container(
                                 height: height / 16.5,
-                                width: width /2.3,
+                                width: width /4,
                                 decoration: BoxDecoration(
                                     color: blueF3FF,
                                     borderRadius: BorderRadius.circular(8)
@@ -108,7 +108,7 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                               sizedBoxWT5,
                               Container(
                                 height: height / 16.5,
-                                width: width /2.3,
+                                width: width /4,
                                 decoration: BoxDecoration(
                                     color: blueF3FF,
                                     borderRadius: BorderRadius.circular(8)
@@ -551,19 +551,26 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                                                                 ),
                                                                 children: [
                                                                   tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 20),
-                                                                  tableCellText(activity.customerRegion, width, height),
-                                                                  tableCellText(activity.customerRoute, width, height),
-                                                                  tableCellText(activity.agentName, width, height),
-                                                                  tableCellText(activity.customerCategory, width, height),
-                                                                  tableCellText(activity.customerName, width, height),
-                                                                  tableCellText(activity.customerId, width, height),
-                                                                  tableCellText("${activity.customerPhoneNumber[0]}", width, height),
                                                                   tableCellText(activity.addedByRegion, width, height),
+
                                                                   tableCellText(activity.addedByRoute, width, height),
+
+                                                                  tableCellText(activity.agentName, width, height),
                                                                   tableCellText(activity.addedByCustomerType, width, height),
                                                                   tableCellText(activity.addedByCustomerName, width, height),
+
+                                                                  tableCellText(activity.customerId, width, height),
+                                                                  tableCellText("${activity.customerPhoneNumber[0]}", width, height),
+                                                                  tableCellText(activity.customerRegion, width, height),
+
+                                                                  tableCellText(activity.customerRoute, width, height),
+                                                                  tableCellText(activity.customerCategory, width, height),
+
+                                                                  // tableCellText(activity.addedByCustomerName, width, height),
+                                                                  tableCellText(activity.customerName, width, height),
+
                                                                   tableCellText(activity.deliveryDay, width, height),
-                                                                  tableCellText(activity.addedByBuildingName, width, height),
+                                                                  tableCellText(activity.customerBuildingName, width, height),
                                                                   tableCellText(activity.customerFloorNo, width, height),
                                                                   tableCellText(activity.customerRoomNo, width, height),
                                                                   tableCellText(activity.date, width, height),

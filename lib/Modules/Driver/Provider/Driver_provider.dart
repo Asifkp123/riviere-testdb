@@ -1943,6 +1943,7 @@ class DriverProvider with ChangeNotifier {
 
       ///SALES DATA INTEGRATION =====
       print("Fetching sales data for stock calculation...");
+
       final salesSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
@@ -1958,7 +1959,7 @@ class DriverProvider with ChangeNotifier {
 
       for (final salesDoc in salesSnapshot.docs) {
         final salesData = salesDoc.data() as Map<String, dynamic>;
-
+        print("route number sale ........."+routeNumber!);
         print("Processing sales document: ${salesDoc.id}");
 
         /// FILLED bottles -decrement
@@ -2471,7 +2472,7 @@ class DriverProvider with ChangeNotifier {
       print("Error in decrementSenderStock: $e");
     }
   }
-  Future<void> decrementSenderStockExecutive(String executiveId) async {
+  Future<void> decrementSenderStockExecutive(String executiveId) async{
     try {
       print("decrementSenderStock called with, executiveId: $executiveId");
 
@@ -2562,8 +2563,8 @@ class DriverProvider with ChangeNotifier {
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
           .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
           .where('ADDED_BY', isEqualTo: executiveId)
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
       for (final doc in sentSnapshot.docs) {

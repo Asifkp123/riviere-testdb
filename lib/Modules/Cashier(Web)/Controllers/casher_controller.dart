@@ -166,6 +166,7 @@ class CashierProvider with ChangeNotifier {
   // }
   /// for headCash total fetch home page
   Future<void> fetchTotalProductsFromTotalSalesForHC(String regionId,BuildContext context) async {
+    print("fetchTotalProductsFromTotalSalesForHC called with regionId: $regionId");
     final Map<String, Map<String, dynamic>> productMap = {};
     double totalDeposit = 0.0;
     double totalDepositPrice = 0.0;
@@ -189,8 +190,8 @@ class CashierProvider with ChangeNotifier {
       final data = doc.data();
       actualGrandTotal += (data["GRAND_TOTAL"] ?? 0).toDouble();
 
-      totalDsrBottles+= (data["DSR_BOTTLES"] ?? 0).toDouble();
-      totalDsrBottlesAmount+=(data["DSR_BOTTLES"] ?? 0).toDouble()*(data["CUSTOMER_PRICE"] ?? 0).toDouble();
+      totalDsrBottles+= (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
+      totalDsrBottlesAmount+=(data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble()*(data["CUSTOMER_PRICE"] ?? 0).toDouble();
 
       if (data['PRODUCTS'] is Map<String, dynamic>) {
         final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
@@ -224,6 +225,8 @@ class CashierProvider with ChangeNotifier {
         totalDeposit += (bottleData["DEPOSIT"] ?? 0).toDouble();
         totalDepositPrice = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
         totalFacility += (bottleData["FACILITY"] ?? 0).toDouble();
+        print("DocID: ${doc.id}, Deposit: $totalDeposit, DepositPrice: $totalDepositPrice");
+        print("RunningTotalDeposit: $totalDeposit, CurrentDepositPrice: $totalDepositPrice");
       }
     }
 
