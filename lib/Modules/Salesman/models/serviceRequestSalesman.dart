@@ -428,3 +428,162 @@ class SalesExtraTableItem {
 }
 
 
+/// return product
+
+
+class ReturnProductTaskModel {
+  final String taskId;
+  final String customerCategory;
+  final String customerId;
+  final String customerName;
+  final String customerPhone;
+  final String region;
+  final String regionId;
+  final String route;
+  final String floor;
+  final String roomNo;
+  final String buildingName;
+  final String buildingNo;
+  final String status;
+  final int dsrBottles;
+  final Timestamp createdDate;
+
+  ReturnProductTaskModel({
+    required this.taskId,
+    required this.customerCategory,
+    required this.customerId,
+    required this.customerName,
+    required this.customerPhone,
+    required this.region,
+    required this.regionId,
+    required this.route,
+    required this.floor,
+    required this.roomNo,
+    required this.buildingName,
+    required this.buildingNo,
+    required this.status,
+    required this.dsrBottles,
+    required this.createdDate,
+  });
+
+
+
+  // Create model from Firestore Map
+  factory ReturnProductTaskModel.fromMap(Map<String, dynamic> map, String documentId) {
+    return ReturnProductTaskModel(
+      taskId: documentId,
+      customerCategory: map['CUSTOMER_CATEGORY'] ?? '',
+      customerId: map['CUSTOMER_ID'] ?? '',
+      customerName: map['CUSTOMER_NAME'] ?? '',
+      customerPhone: map['CUSTOMER_PHONE'] ?? '',
+      region: map['REGION'] ?? '',
+      regionId: map['REGION_ID'] ?? '',
+      route: map['ROUTE_NUMBER'] ?? '',
+      floor: map['FLOOR'] ?? '',
+      roomNo: map['ROOM_NUMBER'] ?? '',
+      buildingName: map['BUILDING_NAME'] ?? '',
+      buildingNo: map['BUILDING_NUMBER'] ?? '',
+      status: map['RETURN_STATUS'] ?? '',
+      dsrBottles: map['DSR_BOTTLES'] ?? 0,
+      createdDate: map['CREATED_AT'] ?? Timestamp.now(),
+    );
+  }
+
+  // Create model from Firestore DocumentSnapshot
+  factory ReturnProductTaskModel.fromSnapshot(DocumentSnapshot snapshot) {
+    final data = snapshot.data() as Map<String, dynamic>;
+    return ReturnProductTaskModel.fromMap(data, snapshot.id);
+  }
+
+  static ReturnProductTaskModel dummy() {
+    return ReturnProductTaskModel(
+      taskId: "dummy_task_id",
+      customerCategory: "Residence Customer",
+      customerId: "dummy_customer_id",
+      customerName: "Sample Customer",
+      customerPhone: "+91 9876543210",
+      region: "Sample Region",
+      regionId: "region_001",
+      route: "Route 01",
+      floor: "Ground Floor",
+      roomNo: "101",
+      buildingName: "101",
+      buildingNo: "544",
+      status: "PENDING",
+      dsrBottles:3,
+      createdDate: Timestamp.now(),
+    );
+  }
+  // CopyWith method for updating specific fields
+  ReturnProductTaskModel copyWith({
+    String? taskId,
+    String? customerCategory,
+    String? customerId,
+    String? customerName,
+    String? customerPhone,
+    String? region,
+    String? regionId,
+    String? route,
+    String? floor,
+    String? roomNo,
+    String? status,
+    int? dsrBottles,
+    Timestamp? createdDate,
+  }) {
+    return ReturnProductTaskModel(
+      taskId: taskId ?? this.taskId,
+      customerCategory: customerCategory ?? this.customerCategory,
+      customerId: customerId ?? this.customerId,
+      customerName: customerName ?? this.customerName,
+      customerPhone: customerPhone ?? this.customerPhone,
+      region: region ?? this.region,
+      regionId: regionId ?? this.regionId,
+      route: route ?? this.route,
+      floor: floor ?? this.floor,
+      roomNo: roomNo ?? this.roomNo,
+      buildingName: buildingName ,
+      status: status ?? this.status,
+      dsrBottles: dsrBottles ?? this.dsrBottles,
+      createdDate: createdDate ?? this.createdDate, buildingNo:  buildingNo,
+    );
+  }
+
+  @override
+  String toString() {
+    return 'ReturnProductTaskModel(taskId: $taskId, customerCategory: $customerCategory, customerId: $customerId, customerName: $customerName, customerPhone: $customerPhone, region: $region, regionId: $regionId, route: $route, floor: $floor, roomNo: $roomNo, status: $status, createdDate: $createdDate)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is ReturnProductTaskModel &&
+        other.taskId == taskId &&
+        other.customerCategory == customerCategory &&
+        other.customerId == customerId &&
+        other.customerName == customerName &&
+        other.customerPhone == customerPhone &&
+        other.region == region &&
+        other.regionId == regionId &&
+        other.route == route &&
+        other.floor == floor &&
+        other.roomNo == roomNo &&
+        other.status == status &&
+        other.createdDate == createdDate;
+  }
+
+  @override
+  int get hashCode {
+    return taskId.hashCode ^
+    customerCategory.hashCode ^
+    customerId.hashCode ^
+    customerName.hashCode ^
+    customerPhone.hashCode ^
+    region.hashCode ^
+    regionId.hashCode ^
+    route.hashCode ^
+    floor.hashCode ^
+    roomNo.hashCode ^
+    status.hashCode ^
+    createdDate.hashCode;
+  }
+}

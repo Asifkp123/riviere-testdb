@@ -617,6 +617,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       ///shiftLocation
                                       InkWell(
                                         onTap: () {
+                                          value.clearShiftCustomer();
+
                                           value. selectedAgents.clear();
                                           value. selectedAll = false;
                                           // value. regionName = 'Dubai'; // Reses='Dubai';
@@ -693,6 +695,10 @@ class ExistingCustomer_Details extends StatelessWidget {
                                               onTap: () async {
                                                 custDetailsPro.clearReturnProduct(context);
                                                 custDetailsPro.loadInHandProductData(value123.selectedCustomerID);
+                                                print(value123.selectedCustomerID);
+                                                print(value123.selectedCustomerRouteId);
+                                                print("value123.selectedCustomerID");
+                                                print("value123.selectedCustomerID");
                                                 showDialog(
                                                   context: context,
                                                   barrierDismissible: false,
