@@ -75,11 +75,11 @@ class NavBarScreen_Driver extends StatelessWidget {
       return WillPopScope(
           onWillPop: () async {
             final smData = await salesManPro.fetchSMSharedPrefs();
-            print("uuuuuuuuuuuu : ${smData['SM_userId']}");
+            print("C : ${smData['SM_userId']}");
             if(smData['SM_userId']!=null){
-              salesManPro.switchToSalesman();
+              // salesManPro.switchToSalesman();
               print("entered to :");
-              return true;
+              return false;
             }else{
               return showExitPopup(context);
             }
