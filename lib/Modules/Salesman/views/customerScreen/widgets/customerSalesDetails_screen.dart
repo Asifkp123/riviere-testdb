@@ -556,6 +556,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                                     onPressed: () {
                                                       provider.unselectPetBottles(item.productName);
                                                       provider.calculateOrderTotal(context);
+
                                                     },
                                                     icon: const Icon(Icons.close,))
                                               ],
@@ -766,6 +767,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                                 IconButton(
                                                     onPressed: () {
                                                       provider.unselectAccessories(item.productName,provider.accessoriesList);
+                                                      provider.calculateOrderTotal(context);
                                                     },
                                                     icon: const Icon(Icons.close))
                                               ],
