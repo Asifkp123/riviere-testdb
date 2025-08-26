@@ -94,6 +94,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   TextEditingController watchmanFocRemarkCt = TextEditingController();
 clearSalesDetailsControllers(BuildContext context){
   SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
+  approvedFocBottles = 0;
+  focRequestStatus = "";
   checkGrandAmountEqual=false;
   isContinueEnquiry=false;
   isExpanded = false;
