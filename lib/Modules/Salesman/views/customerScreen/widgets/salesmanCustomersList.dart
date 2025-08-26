@@ -80,12 +80,9 @@ class SalesmanCustomersList extends StatelessWidget {
                           saleExProvider.showSearchFilters();
                         },
                         onChanged: (text) {
-                          if(saleExProvider.searchController.text.isNotEmpty) {
-                            saleExProvider.fetchAllCustomers(saleExProvider.selectedContainer,userId,regionId,route,text);
-                          }else{
-                            saleExProvider.clearAllCustomerSearch();
-                          }
 
+                          saleExProvider.searchCustomers(
+                              saleExProvider.selectedContainer,userId,regionId,route,text);
                         },
                         suffixIcon: saleExProvider.isSearching
                             ? IconButton(

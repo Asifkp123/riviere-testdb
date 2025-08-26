@@ -1254,6 +1254,7 @@ const SizedBox(height: 10,),
                                       customerId= "CT$newCode";
                                     }
                                     value3.clearCouponQRVariables();
+
                                     callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '',), context);
 
                                   }else{

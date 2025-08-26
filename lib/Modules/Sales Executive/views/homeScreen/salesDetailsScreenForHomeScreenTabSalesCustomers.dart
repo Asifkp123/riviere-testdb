@@ -814,7 +814,16 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                               'rate': '6.5',
                                               'amount': totalWaterPrice.toString(),
                                             });
-                                        
+                                            if(customerData.approvedFocBottles>0){
+                                              items.add({
+                                                'name': 'FOC Water',
+                                                'type': 'Facility',
+                                                'quantity': customerData.approvedFocBottles,
+                                                // 'rate': '6.5',
+                                                'rate':'0.0',
+                                                'amount': '0.0',
+                                              });
+                                            }
                                         
                                             if(customerData.products.isNotEmpty){
                                               customerData.products.forEach((key, value) {
@@ -930,9 +939,21 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                               'name': 'Water',
                                               'type': 'Sale',
                                               'quantity': totalCount,
-                                              'rate': '6.5',
+                                              // 'rate': '6.5',
+                                              'rate':customerData.customerPrice,
                                               'amount': totalWaterPrice.toString(),
                                             });
+                                            if(customerData.approvedFocBottles>0){
+                                              items.add({
+                                                'name': 'FOC Water',
+                                                'type': 'Facility',
+                                                'quantity': customerData.approvedFocBottles,
+                                                // 'rate': '6.5',
+                                                'rate':'0.0',
+                                                'amount': '0.0',
+                                              });
+                                            }
+
 
                                             if (customerData.products.isNotEmpty) {
                                               customerData.products.forEach((key, value) {
@@ -1103,19 +1124,19 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                       ),
                                       Text_Widget(
                                         text:
-                                        "${provider.waterPrice*(deposit+facility)} AED",
+                                        "${customerData.customerPrice*(deposit+facility)} AED",
+                                        // "${provider.waterPrice*(deposit+facility)} AED",
                                         fontSize: font14,
                                       ),
                                     ],
                                   ),
                                 ),
-
                                 if (deposit != 0)
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text_Widget(
-                                        text: 'Five Gallon - Deposit (${deposit})',
+                                        text: 'Five Gallon - Deposit ($deposit)',
                                         fontSize: font14,
                                       ),
                                       Text_Widget(
@@ -1124,9 +1145,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                       ),
                                     ],
                                   ),
-
                                 sizedBoxHT5,
-
                                 if (facility != 0)
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1146,6 +1165,25 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                           },
                         ),
 
+                        if(customerData.approvedFocBottles>0)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: 'FOC Water (${customerData.approvedFocBottles} Item)',
+                                  fontSize: font14,
+                                ),
+                                Text_Widget(
+                                  text:
+                                  "0.0 AED",
+                                  // "${provider.waterPrice*(deposit+facility)} AED",
+                                  fontSize: font14,
+                                ),
+                              ],
+                            ),
+                          ),
                         sizedBoxHT5,
                         customerData.products.isNotEmpty? Row(
                           children: [
@@ -1161,6 +1199,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                             ),
                           ],
                         ):const SizedBox.shrink(),
+
                         sizedBoxHT5,
                         ListView.builder(
                             shrinkWrap: true,
@@ -1192,6 +1231,25 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                               );
                             }
                         ),
+                        if(customerData.approvedFocBottles>0)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: 'FOC Bottle (${customerData.approvedFocBottles} Item)',
+                                  fontSize: font14,
+                                ),
+                                Text_Widget(
+                                  text:
+                                  "0.0 AED",
+                                  // "${provider.waterPrice*(deposit+facility)} AED",
+                                  fontSize: font14,
+                                ),
+                              ],
+                            ),
+                          ),
                         sizedBoxHT3,
                         ListView.builder(
                             shrinkWrap: true,
@@ -1269,7 +1327,16 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
       // Build items list
       List<Map<String, dynamic>> items = [];
       final bottle = customerData.fiveGallonBottle;
-
+      if(customerData.approvedFocBottles>0){
+        items.add({
+          'name': 'FOC Bottle',
+          'type': 'Facility',
+          'quantity': customerData.approvedFocBottles,
+          // 'rate': '6.5',
+          'rate':'0.0',
+          'amount': '0.0',
+        });
+      }
       // Five Gallon Bottle Deposit
       if (bottle.deposit != 0) {
         final depositAmount = bottle.deposit * provider.fiveGallonBottlePrice;
@@ -1365,7 +1432,16 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
       // Build items list
       List<Map<String, dynamic>> items = [];
       final bottle = customerData.fiveGallonBottle;
-
+      if(customerData.approvedFocBottles>0){
+        items.add({
+          'name': 'FOC Bottle',
+          'type': 'Facility',
+          'quantity': customerData.approvedFocBottles,
+          // 'rate': '6.5',
+          'rate':'0.0',
+          'amount': '0.0',
+        });
+      }
       // Five Gallon Bottle Deposit
       if (bottle.deposit != 0) {
         final depositAmount = bottle.deposit * provider.fiveGallonBottlePrice;
