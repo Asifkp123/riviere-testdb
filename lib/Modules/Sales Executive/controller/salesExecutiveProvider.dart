@@ -429,6 +429,7 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
   @override
   void dispose() {
     _debounceTimer?.cancel();
+    focSubscription?.cancel();
     _fiveGallonSubscription?.cancel();
     stockTransferSubscription?.cancel();
     super.dispose();
@@ -4341,33 +4342,40 @@ homeListLoaderOn(){
   /// fetch foc request status
   String focRequestStatus = "";
   int approvedFocBottles = 0;
+  StreamSubscription? focSubscription;
 
-  Future<void> fetchFocRequestStatus(String customerId) async {
-    try {
-      final querySnapshot = await db.collection("FOC_REQUESTS")
-          .where("CUSTOMER_ID", isEqualTo: customerId)
-          .get();
+  void fetchFocRequestStatus(String customerId) {
+    // Cancel previous subscription if exists
+    focSubscription?.cancel();
+
+    focSubscription = db
+        .collection("FOC_REQUESTS")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .snapshots()
+        .listen((querySnapshot) {
       if (querySnapshot.docs.isNotEmpty) {
-        final Map<String, dynamic> map = querySnapshot.docs.first.data();
+        final Map<String, dynamic> map =
+        querySnapshot.docs.first.data();
+
         approvedFocBottles = map["NUMBER_OF_BOTTLES"] ?? 0;
         focRequestStatus = map["STATUS"] ?? "";
-        print("dcnjsuycyusbvuy $focRequestStatus");
-        notifyListeners();
-      }
-      else {
-        // Handle the case where no documents are found
+        print("FOC Status Updated: $focRequestStatus");
+      } else {
         approvedFocBottles = 0;
         focRequestStatus = "";
-        notifyListeners();
       }
-    } catch (e) {
-      // Handle any errors that occur during the fetch
-      print("Error fetching FOC request status: $e");
+      notifyListeners();
+    }, onError: (e) {
+      print("Error listening to FOC request status: $e");
       approvedFocBottles = 0;
       focRequestStatus = "";
       notifyListeners();
-    }
+    });
   }
+
+// Don't forget to cancel when not needed (like in dispose)
+
+
 
 
   updateNotRequiredFollowup(CustomerDetailsModel enquiryData) async {
