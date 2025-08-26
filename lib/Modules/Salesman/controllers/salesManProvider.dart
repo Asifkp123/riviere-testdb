@@ -4998,6 +4998,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
          db.collection('STOCK_TRANSFER')
              .where('ROUTE_ID', arrayContains: routeId)
              .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+             .where('ADDED_BY_TYPE', isEqualTo:"Driver")
              .where('REGION_ID', isEqualTo: regionId)
              .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
              .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
