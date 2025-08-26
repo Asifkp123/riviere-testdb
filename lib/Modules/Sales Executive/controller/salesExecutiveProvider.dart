@@ -2834,7 +2834,8 @@ if(fromWhere == "NEW"){
   Future<void> updateFiveGallonStock({
     required String loginUserId,
     required String billId,
-  }) async {
+  })
+  async {
     final now = DateTime.now();
     final startOfToday = DateTime(now.year, now.month, now.day);
     final startOfTomorrow = startOfToday.add(const Duration(days: 1));
@@ -2946,11 +2947,21 @@ if(fromWhere == "NEW"){
             .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
             .get(),
 
+        db.collection('STOCK_TRANSFER')
+            .where('ADDED_BY', isEqualTo: loginUserId)
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .get(),
+
         // Query 4: All bills for processing
         baseBillQuery.get(),
 
         // Query 5: Aggregate five gallon bottle sales
         baseBillQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get(),
+        baseBillQuery.aggregate(sum('RETURN_BOTTLES')).get(),
       ]);
       final damageFilledAgg = await damageFilledQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get();
       final damageEmptyAgg = await damageEmptyQuery.aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE')).get();
@@ -2958,8 +2969,10 @@ if(fromWhere == "NEW"){
       final stockDoc = futures[0] as DocumentSnapshot;
       final transferQuery = futures[1] as QuerySnapshot;
       final unloadedTransferQuery = futures[2] as QuerySnapshot;
-      final billDocs = futures[3] as QuerySnapshot;
-      final fiveGallonResult = futures[4] as AggregateQuerySnapshot;
+      final sentTransferQuery = futures[3] as QuerySnapshot;
+      final billDocs = futures[4] as QuerySnapshot;
+      final fiveGallonResult = futures[5] as AggregateQuerySnapshot;
+      final emptyGallonResult = futures[6] as AggregateQuerySnapshot;
       if (!stockDoc.exists) {
         print("Stock document not found for docId: $docId");
         return;
@@ -2967,7 +2980,7 @@ if(fromWhere == "NEW"){
 
       final stockData = stockDoc.data()! as Map<String, dynamic>;
       final String filledFiveGallonId = stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
-
+      final String emptyFiveGallonId = stockData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? "";
       if (filledFiveGallonId.isEmpty) {
         print("Error: Filled gallon ID not found in stock document");
         return;
@@ -2979,11 +2992,13 @@ if(fromWhere == "NEW"){
       // Process loaded transfers - single loop
       Map<String, int> productStockMap = {};
       int totalFilledGallonStock = 0;
+      int totalEmptyGallonStock = 0;
 
       for (var doc in transferQuery.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
         totalFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+        totalEmptyGallonStock += (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
 
         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
         if (otherProducts != null) {
@@ -3004,11 +3019,13 @@ if(fromWhere == "NEW"){
       // Process unloaded transfers - single loop
       Map<String, int> unloadedProductStockMap = {};
       int totalUnloadedFilledGallonStock = 0;
+      int totalUnloadedEmptyGallonStock = 0;
 
       for (var doc in unloadedTransferQuery.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
         totalUnloadedFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+        totalUnloadedEmptyGallonStock += (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
 
         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
         if (otherProducts != null) {
@@ -3025,17 +3042,43 @@ if(fromWhere == "NEW"){
       }
 
 
+      Map<String, int> sentProductStockMap = {};
+      int totalSentFilledGallonStock = 0;
+      int totalSentEmptyGallonStock = 0;
+
+      for (var doc in sentTransferQuery.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        totalSentFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+        totalSentEmptyGallonStock += (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+
+        final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+        if (otherProducts != null) {
+          for (var productData in otherProducts) {
+            final productMap = productData as Map<String, dynamic>;
+            final String productId = productMap['productId'] ?? '';
+            final int quantity = productMap['quantity'] ?? 0;
+
+            if (productId.isNotEmpty) {
+              sentProductStockMap[productId] = (sentProductStockMap[productId] ?? 0) + quantity;
+            }
+          }
+        }
+      }
+
 
       final int damageFilledSum = (damageFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0).toInt();
       final int damageEmptySum  = (damageEmptyAgg.getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0).toInt();
 
+      final int actualFilledGallonStock = totalFilledGallonStock - totalUnloadedFilledGallonStock-totalSentFilledGallonStock;
+      final int actualEmptyGallonStock = totalEmptyGallonStock - totalUnloadedEmptyGallonStock-totalSentEmptyGallonStock;
 
-      final int actualFilledGallonStock = totalFilledGallonStock - totalUnloadedFilledGallonStock;
 
-      // Get aggregated sales data (already fetched in parallel)
       final int fiveGallonBottleCount = fiveGallonResult.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
-      // final int updatedStock = actualFilledGallonStock - fiveGallonBottleCount;
+      final int emptyGallonBottleCount = emptyGallonResult.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
+
+
       final int updatedStock = actualFilledGallonStock - (fiveGallonBottleCount+damageFilledSum);
+      final int updatedEmptyStock = actualEmptyGallonStock - (emptyGallonBottleCount + damageEmptySum);
 
 
       print("updatedStock Filled Gallon Stock: $updatedStock");
@@ -3120,11 +3163,26 @@ if(fromWhere == "NEW"){
           SetOptions(merge: true)
       );
 
+
+        batch.set(
+            db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(emptyFiveGallonId),
+            {"STOCK": updatedEmptyStock},
+            SetOptions(merge: true)
+        );
+
+        batch.set(
+            db.collection("STOCKS").doc(docId),
+            {"EMPTY_FIVE_GALLON_BOTTLE_STOCK": updatedEmptyStock},
+            SetOptions(merge: true)
+        );
+
+
       // Update other products
       for (String productId in allBillProducts.keys) {
         final int totalLoadedQuantity = productStockMap[productId] ?? 0;
         final int totalUnloadedQuantity = unloadedProductStockMap[productId] ?? 0;
-        final int actualTransferQuantity = totalLoadedQuantity - totalUnloadedQuantity;
+        final int totalSentQuantity = sentProductStockMap[productId] ?? 0;
+        final int actualTransferQuantity = totalLoadedQuantity - totalUnloadedQuantity-totalSentQuantity;
         final int totalSoldQuantity = productSalesMap[productId] ?? 0;
         final int remainingStock = actualTransferQuantity - totalSoldQuantity;
 
@@ -9912,7 +9970,7 @@ notifyListeners();
       final Map<String, int> damageStock = {};
       final damageSnapshot = await FirebaseFirestore.instance
           .collection('MARK_DAMAGE')
-          .where('ADDED_BY', isEqualTo: executiveId)
+          .where('ADDED_BY', isEqualTo: userId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();

@@ -2589,7 +2589,8 @@ DateTime selectedDateForCashier=DateTime.now();
   List<int> cashierSalesReportCountList = [];
 
   Future<void> fetchSeOrRouteSalesReportForHeadCashier(
-      String regionId,DateTime startDate, DateTime endDate) async {
+      String regionId,DateTime startDate, DateTime endDate)
+  async {
     if (isFetchingSalesReport) {
       return;
     }
@@ -2608,7 +2609,21 @@ DateTime selectedDateForCashier=DateTime.now();
       totalPenaltyCount = 0;
       totalStaffCount = 0;
       totalCompletedStaffCount = 0;
+      QuerySnapshot<Map<String, dynamic>> allBillsDebug = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
 
+      print("🔍 DEBUG: Total Bills Count: ${allBillsDebug.docs.length}");
+      double debugGrandTotalSum = 0;
+      for (var doc in allBillsDebug.docs) {
+        double grandTotal = (doc.data()['GRAND_TOTAL'] ?? 0).toDouble();
+        debugGrandTotalSum += grandTotal;
+        print("🔍 DEBUG: Bill ID: ${doc.data()['BILL_ID']}, GRAND_TOTAL: $grandTotal");
+      }
+      print("🔍 DEBUG: Manual GRAND_TOTAL Sum: $debugGrandTotalSum");
       final results = await Future.wait([
         db
             .collection("BILLS")
@@ -2617,6 +2632,7 @@ DateTime selectedDateForCashier=DateTime.now();
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('GRAND_TOTAL'))
             .get(),
+
         db.collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
             .where("PAYMENT_TYPE", arrayContains: "CARD")
@@ -2669,7 +2685,7 @@ DateTime selectedDateForCashier=DateTime.now();
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('TOTAL_PRICE'))
+            .aggregate(sum('LOST_AMOUNT'))
             .get(),
         db.collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
@@ -2701,7 +2717,7 @@ DateTime selectedDateForCashier=DateTime.now();
       totalSalesByCorporateCustomersCount = results[4].count ?? 0;
       totalSalesByCashAmount = results[5].getSum('CASH') ?? 0;
       totalSalesByCashAmountCount = results[6].count ?? 0;
-      totalPenalty = results[7].getSum('TOTAL_PRICE') ?? 0;
+      totalPenalty = results[7].getSum('LOST_AMOUNT') ?? 0;
       totalPenaltyCount = results[8].count ?? 0;
       totalStaffCount = results[9].count ?? 0;
       totalCompletedStaffCount = results[10].count ?? 0;

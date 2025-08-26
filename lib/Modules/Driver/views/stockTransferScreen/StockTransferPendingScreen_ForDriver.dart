@@ -791,7 +791,7 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                         await driverProv.incrementReceiverStockDriver(regionId: item.regionId,transferToRouteId: item.transferToRouteId,from:"region",routeNumber: item.transferToRouteNumber);
                       } else if (item.addedByType == "Sales Executive") {
                         await driverProv.approveTransfer(item);
-                        await driverProv.incrementReceiverStockDriver(executiveId: item.addedBy,from:"executive");
+                        await driverProv.incrementReceiverStockDriver(executiveId: item.addedBy,from:"executive",routeNumber: item.transferToRouteNumber);
                       }
                       Navigator.pop(context);
                     },

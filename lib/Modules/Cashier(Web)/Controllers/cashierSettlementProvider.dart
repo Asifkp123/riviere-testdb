@@ -293,7 +293,7 @@ class CashierSettlementProvider with ChangeNotifier {
       print("No settlements data to export");
       return;
     }
-
+    await _fetchAllSettlementsForExport();
     final excel = Excel.createExcel();
     final sheet = excel['Settlements'];
 
@@ -402,7 +402,56 @@ class CashierSettlementProvider with ChangeNotifier {
       print('Error downloading Excel: $e');
     }
   }
+  Future<void> _fetchAllSettlementsForExport() async {
+    print("Fetching all settlements for export...");
 
+    try {
+      Query query = _settlementReports;
+
+      if (_filterDate != null && _filterDate!.isNotEmpty) {
+        try {
+          List<String> dateParts = _filterDate!.split('/');
+          if (dateParts.length == 3) {
+            int day = int.parse(dateParts[0]);
+            int month = int.parse(dateParts[1]);
+            int year = int.parse(dateParts[2]);
+            DateTime startDate = DateTime(year, month, day);
+            DateTime endDate = DateTime(year, month, day, 23, 59, 59, 999);
+            Timestamp startTimestamp = Timestamp.fromDate(startDate);
+            Timestamp endTimestamp = Timestamp.fromDate(endDate);
+            query = query.orderBy('ADDED_DATE');
+            query = query
+                .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+                .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
+          }
+        } catch (e) {
+          print("Error parsing filterDate: $e");
+        }
+      }
+
+      if (_searchQuery.isNotEmpty) {
+        query = query.orderBy('CASHIER');
+        query = query
+            .where('CASHIER', isGreaterThanOrEqualTo: _searchQuery)
+            .where('CASHIER', isLessThanOrEqualTo: '$_searchQuery\uf8ff');
+      } else if (_filterDate == null || _filterDate!.isEmpty) {
+        query = query.orderBy(FieldPath.documentId, descending: true);
+      }
+
+      if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
+        query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
+      }
+      QuerySnapshot snapshot = await query.get();
+
+      _settlements.clear();
+      _processFetchedSettlements(snapshot.docs);
+
+      print("Fetched ${snapshot.docs.length} documents for export");
+
+    } catch (e) {
+      print("Error fetching all settlements for export: $e");
+    }
+  }
   void resetAndFetchPendingTaskProvider() {
     resetPendingFilters();
     fetchSettlements(isRefresh: true,);

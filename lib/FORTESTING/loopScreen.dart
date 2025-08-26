@@ -739,9 +739,9 @@ class _LoopScreenState extends State<LoopScreen> {
                       // resetAllStockValues();
                       // clearStockById("Route1755322966011");
                       // clearStockById("Route1755087108191");
-                      clearStockById("Route1750674302724");
-                      // deleteProduct("1747830226792");
-                      // deleteBillsByRoute("6236");
+                      // clearStockById("1755414489688");
+                      // deleteProduct("Route1755322954723");
+                      deleteBillsByRoute("testExe");
 
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
@@ -894,24 +894,26 @@ Future<void> clearStockById(String documentId) async {
   }
 }
 
-
 Future<void> deleteBillsByRoute(String routeNumber) async {
   try {
     final querySnapshot = await FirebaseFirestore.instance
-        // .collection('BILLS')
-        // .collection('SERVICE_AGREEMENTS')
-         .collection('STOCK_TRANSFER')
-        .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
-        // .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-        // .where('DELIVERY_DAY', isEqualTo: "Tuesday")
-        // .where('CUSTOMER_NAME', isEqualTo: "Numath")
+    // .collection('BILLS')
+    //     .collection('CUSTOMERS')
+    // .collection('SERVICE_AGREEMENTS')
+     .collection('STOCK_TRANSFER')
+    // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+    .where('SALES_EXECUTIVE_NAME', isEqualTo: routeNumber)
+    //     .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+    // .where('DELIVERY_DAY', isEqualTo: "Tuesday")
+    // .where('CUSTOMER_NAME', isEqualTo: "Numath")
         .get();
 
     for (final doc in querySnapshot.docs) {
       await FirebaseFirestore.instance
-          // .collection('BILLS')
-          .collection('STOCK_TRANSFER')
-          // .collection('SERVICE_AGREEMENTS')
+      // .collection('BILLS')
+      // .collection('CUSTOMERS')
+      .collection('STOCK_TRANSFER')
+      // .collection('SERVICE_AGREEMENTS')
           .doc(doc.id)
           .delete();
 
@@ -923,6 +925,128 @@ Future<void> deleteBillsByRoute(String routeNumber) async {
     debugPrint('❌ Error deleting bills for route $routeNumber: $e');
   }
 }
+// Future<void> deleteBillsByRoute(String routeNumber) async {
+//   try {
+//     final querySnapshot = await FirebaseFirestore.instance
+//         .collection('CUSTOMERS')
+//         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+//         .get();
+//
+//     if (querySnapshot.docs.isEmpty) {
+//       debugPrint('🔍 No documents found for route $routeNumber');
+//       return;
+//     }
+//
+//     // Method 1: Batch Delete (Most Efficient - up to 500 operations per batch)
+//     WriteBatch batch = FirebaseFirestore.instance.batch();
+//     int operationCount = 0;
+//     int totalDeleted = 0;
+//
+//     for (final doc in querySnapshot.docs) {
+//       batch.delete(doc.reference);
+//       operationCount++;
+//       totalDeleted++;
+//
+//       // Execute batch when it reaches 500 operations (Firestore limit)
+//       if (operationCount == 500) {
+//         await batch.commit();
+//         debugPrint('🗑️ Batch deleted $operationCount documents');
+//
+//         // Create NEW batch for remaining operations
+//         batch = FirebaseFirestore.instance.batch(); // Fixed: assign to same variable
+//         operationCount = 0;
+//       }
+//     }
+//
+//     // Execute remaining operations in the batch
+//     if (operationCount > 0) {
+//       await batch.commit();
+//       debugPrint('🗑️ Final batch deleted $operationCount documents');
+//     }
+//
+//     debugPrint('✅ Successfully deleted $totalDeleted documents for route $routeNumber');
+//
+//   } catch (e) {
+//     debugPrint('❌ Error deleting documents for route $routeNumber: $e');
+//     rethrow; // Re-throw to handle error in calling function if needed
+//   }
+// }
+//
+// // Alternative Method 2: Parallel Delete (Use only for smaller datasets < 100 docs)
+// Future<void> deleteBillsByRouteParallel(String routeNumber) async {
+//   try {
+//     final querySnapshot = await FirebaseFirestore.instance
+//         .collection('CUSTOMERS')
+//         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+//         .get();
+//
+//     if (querySnapshot.docs.isEmpty) {
+//       debugPrint('🔍 No documents found for route $routeNumber');
+//       return;
+//     }
+//
+//     // Create list of delete futures
+//     final deleteFutures = querySnapshot.docs.map((doc) =>
+//         FirebaseFirestore.instance
+//             .collection('CUSTOMERS')
+//             .doc(doc.id)
+//             .delete()
+//     ).toList();
+//
+//     // Execute all deletes in parallel
+//     await Future.wait(deleteFutures);
+//
+//     debugPrint('✅ Parallel deleted ${querySnapshot.docs.length} documents for route $routeNumber');
+//
+//   } catch (e) {
+//     debugPrint('❌ Error in parallel delete for route $routeNumber: $e');
+//     rethrow;
+//   }
+// }
+//
+// // Method 3: Chunked Batch Delete (Best for very large datasets)
+// Future<void> deleteBillsByRouteChunked(String routeNumber, {int chunkSize = 500}) async {
+//   try {
+//     bool hasMore = true;
+//     int totalDeleted = 0;
+//
+//     while (hasMore) {
+//       // Get documents in chunks
+//       final querySnapshot = await FirebaseFirestore.instance
+//           .collection('CUSTOMERS')
+//           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+//           .limit(chunkSize)
+//           .get();
+//
+//       if (querySnapshot.docs.isEmpty) {
+//         hasMore = false;
+//         break;
+//       }
+//
+//       // Batch delete current chunk
+//       final batch = FirebaseFirestore.instance.batch();
+//       for (final doc in querySnapshot.docs) {
+//         batch.delete(doc.reference);
+//       }
+//
+//       await batch.commit();
+//       totalDeleted += querySnapshot.docs.length;
+//
+//       debugPrint('🗑️ Deleted chunk of ${querySnapshot.docs.length} documents');
+//
+//       // If we got less than chunk size, we're done
+//       if (querySnapshot.docs.length < chunkSize) {
+//         hasMore = false;
+//       }
+//     }
+//
+//     debugPrint('✅ Total deleted $totalDeleted documents for route $routeNumber');
+//
+//   } catch (e) {
+//     debugPrint('❌ Error in chunked delete for route $routeNumber: $e');
+//     rethrow;
+//   }
+// }
 
 
 Future<void> handleSubCollectionProductsById(DocumentReference parentDoc, WriteBatch batch) async {
