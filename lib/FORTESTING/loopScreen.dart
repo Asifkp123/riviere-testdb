@@ -280,8 +280,9 @@ class _LoopScreenState extends State<LoopScreen> {
   }
   void deleteCustomers1() async {
     FirebaseFirestore firestore = FirebaseFirestore.instance;
-    await firestore.collection('CUSTOMERS').where("CUSTOMER_ID", isGreaterThanOrEqualTo: "CT1744779292374").
-    where("CUSTOMER_ID", isLessThanOrEqualTo: "CT1745056049949").get().then((value) async {
+    await firestore.collection('CUSTOMERS').where("LOOP_NUMBER", isEqualTo:13).
+    // where("CUSTOMER_ID", isLessThanOrEqualTo: "CT1745056049949")
+        get().then((value) async {
       if(value.docs.isNotEmpty){
         for(var element in value.docs){
           print('element docs count');
@@ -739,9 +740,9 @@ class _LoopScreenState extends State<LoopScreen> {
                       // resetAllStockValues();
                       // clearStockById("Route1755322966011");
                       // clearStockById("Route1755087108191");
-                      clearStockById("1754367004213");
+                      // clearStockById("Route1754046133456");
                       // deleteProduct("1747830226792");
-                      // deleteBillsByRoute("6236");
+                      deleteBillsByRoute("6237");
 
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
@@ -901,9 +902,9 @@ Future<void> deleteBillsByRoute(String routeNumber) async {
         // .collection('BILLS')
         // .collection('SERVICE_AGREEMENTS')
          .collection('STOCK_TRANSFER')
-        .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
-        // .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-        // .where('DELIVERY_DAY', isEqualTo: "Tuesday")
+        // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+        // .where('DELIVERY_DAY', isEqualTo: "Monday")
         // .where('CUSTOMER_NAME', isEqualTo: "Numath")
         .get();
 

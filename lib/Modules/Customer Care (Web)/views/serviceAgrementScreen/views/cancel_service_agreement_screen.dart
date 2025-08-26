@@ -21,9 +21,9 @@ import '../../PendingTasksForCustomerCare/pending_task_location_task_widget.dart
 import 'PaginationForServiceAgrement.dart';
 import 'package:flutter/foundation.dart';
 import 'dart:ui' as ui;
-import 'package:web/web.dart' as web;
+// import 'package:web/web.dart' as web;
 import 'dart:typed_data';
-import 'dart:js_interop'; // needed for .toJS
+// import 'dart:js_interop'; // needed for .toJS
 
 class CancelServiceAgreementScreen extends StatelessWidget {
   String fromWhere;
@@ -993,34 +993,37 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
                 final Uint8List pdfBytes = await ServiceAgreementServiceAgreementPDF
                     .createAndDownloadServiceAgreementPdf(agreement: agreement);
 
-                if (kIsWeb) {
-                  final jsArray = pdfBytes.toJS;
-                  final blob = web.Blob([jsArray].toJS, web.BlobPropertyBag(type: 'application/pdf'));
-                  final url = web.URL.createObjectURL(blob);
+                // if (kIsWeb) {
+                //   final jsArray = pdfBytes.toJS;
+                //   final blob = web.Blob([jsArray].toJS, web.BlobPropertyBag(type: 'application/pdf'));
+                //   final url = web.URL.createObjectURL(blob);
+                //
+                //   final viewType = 'pdf-view-${agreement.agreementId}';
+                //   // ignore: undefined_prefixed_name
+                //   ///friday asif commented
+                //   // ui.platformViewRegistry.registerViewFactory(
+                //   //   viewType,
+                //   //       (int viewId) => web.HTMLIFrameElement()
+                //   //     ..src = url
+                //   //     ..style.border = 'none'
+                //   //     ..style.width = '100%'
+                //   //     ..style.height = '100%',
+                //   // );
+                //
+                //   showDialog(
+                //     context: context,
+                //     builder: (_) => AlertDialog(
+                //       contentPadding: EdgeInsets.zero,
+                //       content: SizedBox(
+                //         width: 600,
+                //         height: 800,
+                //         child: HtmlElementView(viewType: viewType),
+                //       ),
+                //     ),
+                //   );
+                // }
 
-                  final viewType = 'pdf-view-${agreement.agreementId}';
-                  // ignore: undefined_prefixed_name
-                  ui.platformViewRegistry.registerViewFactory(
-                    viewType,
-                        (int viewId) => web.HTMLIFrameElement()
-                      ..src = url
-                      ..style.border = 'none'
-                      ..style.width = '100%'
-                      ..style.height = '100%',
-                  );
 
-                  showDialog(
-                    context: context,
-                    builder: (_) => AlertDialog(
-                      contentPadding: EdgeInsets.zero,
-                      content: SizedBox(
-                        width: 600,
-                        height: 800,
-                        child: HtmlElementView(viewType: viewType),
-                      ),
-                    ),
-                  );
-                }
               } catch (e) {
                 print("Error generating PDF: $e");
               } finally {

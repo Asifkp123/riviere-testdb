@@ -548,9 +548,9 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                   );
                                 }),
                           ),
-                          value.transferData?['APPROVED_BY'] != null &&
-                              value.transferData!['APPROVED_BY'].toString().isNotEmpty
-                              ?
+                          // value.transferData?['APPROVED_BY'] != null &&
+                          //     value.transferData!['APPROVED_BY'].toString().isNotEmpty
+                          //     ?
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             child: PrimaryButton_Widget(
@@ -643,7 +643,8 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                 );
                               },
                             ),
-                          ):SizedBox(),
+                          ),
+                              // :SizedBox(),
                           sizedBoxHT20,
                         ],
                       ),

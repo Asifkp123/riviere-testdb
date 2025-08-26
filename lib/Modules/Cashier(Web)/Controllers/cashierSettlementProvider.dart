@@ -412,6 +412,7 @@ class CashierSettlementProvider with ChangeNotifier {
   final TextEditingController searchController = TextEditingController();
 
   void resetPendingFilters() {
+
     _searchQuery = '';
     _filterDate = null;
     _filterCashier = null;

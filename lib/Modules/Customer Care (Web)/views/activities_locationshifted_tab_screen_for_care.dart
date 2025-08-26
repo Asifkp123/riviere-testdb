@@ -467,17 +467,13 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
 
                         ),
                         CountCard2(
-                          title: "Verified",
+                          title: "Completed",
                           // value: provider.resolvedCount.toString(),
                           value: val.locationShifted_VerifiedCount.toString(),
                         ),
                         CountCard2(
                           title: "Pending",
                           value: val.locationShifted_PendingCount.toString(),
-                        ),
-                        CountCard2(
-                          title: "Pending",
-                          value: provider.ticketRaised_PendingCount.toString(),
                         ),
 
                         InkWell(

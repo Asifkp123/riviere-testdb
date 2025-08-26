@@ -72,6 +72,10 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                           value: value.phoneOrders_PendingCount.toString(),
                         ),
                         CountCard2(
+                          title: "Rescheduled Orders",
+                          value: value.phoneOrders_RecheduledCount.toString(),
+                        ),
+                        CountCard2(
                           title: "Cancelled Orders",
                           value: value.phoneOrders_CancelledCount.toString(),
                         ),
@@ -672,7 +676,12 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                         width: width / 18,
                                                         height: height / 26,
                                                         decoration: BoxDecoration(
-                                                          color: activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "completed" ? webFC7 : webBC8,
+                                                          color: activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "completed" ? Color(0XFFB4FFC7) :
+                                                          activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "pending" ? Color(0XFFFFC471) :
+                                                          activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "cancelled" ? Color(0XFFFFCBC8):
+                                                          activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "delivered" ?   Color(0XFFB4FFC7) :
+                                                          activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "rescheduled" ? Color(0xffFFAFDDF3) :
+                                                              Color(0xffC3ECFF),
                                                           borderRadius: BorderRadius.circular(12),
                                                         ),
                                                         child: Center(

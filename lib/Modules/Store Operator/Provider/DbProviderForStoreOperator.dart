@@ -1244,7 +1244,16 @@ class DbProviderForStoreOperator with ChangeNotifier {
         } else {
           await pendingStatusAddRoute(selectedRouteId, currentRoute);
         }
-        // await clearSelectedRoute();
+
+        if (_selectedExecutiveDetails == null ||
+            _selectedExecutiveDetails!.staffId.isEmpty) {
+          if (selectedRouteId != null && selectedRouteId.isNotEmpty) {
+            await statusSetting(routeId: selectedRouteId);
+          }
+        } else {
+          await statusSetting(executiveId: _selectedExecutiveDetails!.staffId);
+        }
+
         await resetSelections();
         clearControllers();
 
@@ -6332,7 +6341,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           continue;
         }
       }
-
+      await fetchAndApplyDamageData(typeId, typeName, staffType);
       notifyListeners();
 
       if (!hasNonZeroStock && totalProductsProcessed > 0) {
@@ -6358,6 +6367,63 @@ class DbProviderForStoreOperator with ChangeNotifier {
       return false;
     }
   }
+
+  Future<void> fetchAndApplyDamageData(String typeId, String typeName, String staffType) async {
+    try {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('operatorRegionId');
+
+      Query query = db.collection("MARK_DAMAGE")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId);
+
+      if (staffType == "Route") {
+        query = query.where("ROUTE_NUMBER", arrayContains: typeName);
+      } else if (staffType == "Sales Executive") {
+        query = query.where("ADDED_BY", isEqualTo: typeId);
+      }
+
+      QuerySnapshot querySnapshot = await query.get();
+
+      int totalFilledDamage = 0;
+      int totalEmptyDamage = 0;
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+          totalFilledDamage += (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
+        }
+
+        if (data['EMPTY_FIVE_GALLON_BOTTLE'] != null) {
+          totalEmptyDamage += (data['EMPTY_FIVE_GALLON_BOTTLE'] as num).toInt();
+        }
+      }
+
+      for (var item in unloadedList) {
+        if (item.productCategory == "Five Gallon Filled Damage Bottle") {
+          if (item.productName == "Bottle Leak") {
+            item.controller.text = totalFilledDamage.toString();
+          } else if (item.productName == "Empty Damaged Bottle") {
+            item.controller.text = totalEmptyDamage.toString();
+          }
+        }
+      }
+
+      notifyListeners();
+      print("Filled Damage applied: $totalFilledDamage");
+      print("Empty Damage applied: $totalEmptyDamage");
+
+    } catch (e) {
+      print("Error fetching damage data: $e");
+    }
+  }
+
 
 
   void _populateUnloadedFields(ProductStock product, String categoryName, String subCategoryName) {
@@ -6485,6 +6551,97 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 
+/// on of closing logic ...............
+
+  String closedStatus = "Closed";
+  String pendingStatus = "Pending";
+  String noStatus = "";
+
+  Stream<String> dailyClosingStatusChange({String? routeNo, String? executiveId}) {
+    try {
+      if (routeNo != null) {
+        return FirebaseFirestore.instance
+            .collection("ROUTES")
+            .where("ROUTE_NO", isEqualTo: routeNo)
+            .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+            .snapshots()
+            .map((snapshot) {
+          if (snapshot.docs.isNotEmpty) {
+            final data = snapshot.docs.first.data() as Map<String, dynamic>;
+            if (data.containsKey("DAILY_CLOSING")) {
+              final String dailyClosing = data["DAILY_CLOSING"] ?? "NO";
+              return dailyClosing == "YES" ? closedStatus : pendingStatus;
+            } else {
+              return noStatus;
+            }
+          }
+          return noStatus;
+        });
+      } else if (executiveId != null) {
+        return FirebaseFirestore.instance
+            .collection("STAFF_DETAILS")
+            .where("STAFF_ID", isEqualTo: executiveId)
+            .snapshots()
+            .map((snapshot) {
+          if (snapshot.docs.isNotEmpty) {
+            final data = snapshot.docs.first.data() as Map<String, dynamic>;
+
+            if (data.containsKey("DAILY_CLOSING")) {
+              final String dailyClosing = data["DAILY_CLOSING"] ?? "NO";
+              return dailyClosing == "YES" ? closedStatus : pendingStatus;
+            } else {
+              return noStatus;
+            }
+          }
+          return noStatus;
+        });
+      } else {
+        return Stream.value(noStatus);
+      }
+    } catch (e) {
+      print("Error in dailyClosingStatusChange: $e");
+      return Stream.value(noStatus);
+    }
+  }
+
+  Future<void> statusSetting({String? routeId, String? executiveId, String from = "default",}) async {
+    try {
+      print("Updating status for routeId: $routeId, executiveId: $executiveId, from: $from");
+      if (from == "closing") {
+        if (routeId != null && routeId.isNotEmpty) {
+          await db.collection("ROUTES").doc(routeId).set({
+            "DAILY_CLOSING": "YES",
+            "CLOSING_STATUS": "Closed",
+            "CLOSING_TIME": DateTime.now(),
+          }, SetOptions(merge: true));
+        }
+
+        if (executiveId != null && executiveId.isNotEmpty) {
+          await db.collection("STAFF_DETAILS").doc(executiveId).set({
+            "DAILY_CLOSING": "YES",
+            "CLOSING_STATUS": "Closed",
+            "CLOSING_TIME": DateTime.now(),
+          }, SetOptions(merge: true));
+        }
+      } else {
+        if (routeId != null && routeId.isNotEmpty) {
+          await db.collection("ROUTES").doc(routeId).set({
+            "DAILY_CLOSING": "NO",
+            "CLOSING_STATUS": "Pending",
+          }, SetOptions(merge: true));
+        }
+
+        if (executiveId != null && executiveId.isNotEmpty) {
+          await db.collection("STAFF_DETAILS").doc(executiveId).set({
+            "DAILY_CLOSING": "NO",
+            "CLOSING_STATUS": "Pending",
+          }, SetOptions(merge: true));
+        }
+      }
+    } catch (e) {
+      print("Error updating status: $e");
+    }
+  }
 
 
 

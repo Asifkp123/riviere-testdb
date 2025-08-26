@@ -22,9 +22,9 @@ import '../../PendingTasksForCustomerCare/pending_task_location_task_widget.dart
 import 'PaginationForServiceAgrement.dart';
 import 'package:flutter/foundation.dart';
 import 'dart:ui' as ui;
-import 'package:web/web.dart' as web;
+// import 'package:web/web.dart' as web;
 import 'dart:typed_data';
-import 'dart:js_interop'; // needed for .toJS
+// import 'dart:js_interop'; // needed for .toJS
 
 class ExtraServiceAgreementScreen extends StatelessWidget {
   String fromWhere;
@@ -989,34 +989,36 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
                 final Uint8List pdfBytes = await ServiceAgreementServiceAgreementPDF
                     .createAndDownloadServiceAgreementPdf(agreement: agreement);
 
-                if (kIsWeb) {
-                  final jsArray = pdfBytes.toJS;
-                  final blob = web.Blob([jsArray].toJS, web.BlobPropertyBag(type: 'application/pdf'));
-                  final url = web.URL.createObjectURL(blob);
-
-                  final viewType = 'pdf-view-${agreement.agreementId}';
-                  // ignore: undefined_prefixed_name
-                  ui.platformViewRegistry.registerViewFactory(
-                    viewType,
-                        (int viewId) => web.HTMLIFrameElement()
-                      ..src = url
-                      ..style.border = 'none'
-                      ..style.width = '100%'
-                      ..style.height = '100%',
-                  );
-
-                  showDialog(
-                    context: context,
-                    builder: (_) => AlertDialog(
-                      contentPadding: EdgeInsets.zero,
-                      content: SizedBox(
-                        width: 600,
-                        height: 800,
-                        child: HtmlElementView(viewType: viewType),
-                      ),
-                    ),
-                  );
-                }
+                // if (kIsWeb) {
+                //   final jsArray = pdfBytes.toJS;
+                //   final blob = web.Blob([jsArray].toJS, web.BlobPropertyBag(type: 'application/pdf'));
+                //   final url = web.URL.createObjectURL(blob);
+                //
+                //   final viewType = 'pdf-view-${agreement.agreementId}';
+                //   ///friday asif commented
+                //
+                //   // ignore: undefined_prefixed_name
+                //   // ui.platformViewRegistry.registerViewFactory(
+                //   //   viewType,
+                //   //       (int viewId) => web.HTMLIFrameElement()
+                //   //     ..src = url
+                //   //     ..style.border = 'none'
+                //   //     ..style.width = '100%'
+                //   //     ..style.height = '100%',
+                //   // );
+                //
+                //   showDialog(
+                //     context: context,
+                //     builder: (_) => AlertDialog(
+                //       contentPadding: EdgeInsets.zero,
+                //       content: SizedBox(
+                //         width: 600,
+                //         height: 800,
+                //         child: HtmlElementView(viewType: viewType),
+                //       ),
+                //     ),
+                //   );
+                // }
               } catch (e) {
                 print("Error generating PDF: $e");
               } finally {

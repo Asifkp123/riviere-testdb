@@ -834,7 +834,20 @@ class VehicleStatusScreen extends StatelessWidget {
                   height: 13,
                 ),
                 InkWell(
-                  onTap: () {
+                  onTap: () async {
+                    if (value.hasTodayDamageData) {
+                      final damageData = await Provider.of<SalesExecutiveProvider>(context, listen: false).fetchTodayDamage();
+                      if (damageData != null) {
+                        final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                        provider.loadingFiveGallonBottleController.text = damageData.filledCount.toString();
+                        provider.loadedEmptyFiveGallonBottleController.text = damageData.emptyCount.toString();
+                      }
+                    } else {
+                      final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                      provider.loadingFiveGallonBottleController.clear();
+                      provider.loadedEmptyFiveGallonBottleController.clear();
+                    }
+
                     showDialog(
                       context: context,
                       builder: (BuildContext context) {
@@ -856,7 +869,11 @@ class VehicleStatusScreen extends StatelessWidget {
                       },
                     );
                   },
-                  child: const ButtonContainer(ButtonName: 'Mark Damage'),
+                  child: ButtonContainer(
+                    ButtonName: value.hasTodayDamageData || value.hasTodayClosingData
+                        ? "Edit Damage"
+                        : "Mark Damage",
+                  ),
                 ),
 
 

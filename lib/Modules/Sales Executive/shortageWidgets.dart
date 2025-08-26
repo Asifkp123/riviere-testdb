@@ -546,13 +546,6 @@ class damageDialog extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Consumer<SalesExecutiveProvider>(
         builder: (context1,value,child) {
-          List<LoadedClass> petBottlesLoadingList = value.productList
-              .where((item) => item.productCategory == "Pet Bottles")
-              .toList();
-
-          List<LoadedClass> accessoriesLoadingList = value.productList
-              .where((item) => item.productCategory == "Accessories")
-              .toList();
           return SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -602,10 +595,54 @@ class damageDialog extends StatelessWidget {
                       ),
                     ),
                     sizedBoxWT10,
+                    // Expanded(
+                    //   child: PrimaryButton_Widget(
+                    //     text: "Submit",
+                    //     onPressed: () {
+                    //       bool hasValue = false;
+                    //
+                    //       if (value.loadingFiveGallonBottleController.text.isNotEmpty ||
+                    //           (value.loadedEmptyFiveGallonBottleController.text.isNotEmpty &&
+                    //               value.loadedEmptyFiveGallonBottleController.text != '0')) {
+                    //         hasValue = true;
+                    //       }
+                    //
+                    //
+                    //       for (var item in value.loadingList) {
+                    //         if (item.controller.text.isNotEmpty &&
+                    //             item.controller.text != '0') {
+                    //           hasValue = true;
+                    //           break;
+                    //         }
+                    //       }
+                    //
+                    //       if (hasValue) {
+                    //
+                    //         onSubmit();
+                    //         value.addDamageExe();
+                    //
+                    //       } else {
+                    //
+                    //         ScaffoldMessenger.of(context).showSnackBar(
+                    //           SnackBar(
+                    //             content: Text("Please enter at least one product quantity"),
+                    //             backgroundColor: Colors.red,
+                    //             behavior: SnackBarBehavior.floating,
+                    //             duration: Duration(seconds: 2),
+                    //           ),
+                    //         );
+                    //       }
+                    //     },
+                    //     textColor: whiteFFFF,
+                    //     backgroundColor: blue3F9D,
+                    //     fontSize: 13,
+                    //     fontweight: FontWeight.w600,
+                    //   ),
+                    // )
                     Expanded(
                       child: PrimaryButton_Widget(
                         text: "Submit",
-                        onPressed: () {
+                        onPressed: () async {
                           bool hasValue = false;
 
                           if (value.loadingFiveGallonBottleController.text.isNotEmpty ||
@@ -613,7 +650,6 @@ class damageDialog extends StatelessWidget {
                                   value.loadedEmptyFiveGallonBottleController.text != '0')) {
                             hasValue = true;
                           }
-
 
                           for (var item in value.loadingList) {
                             if (item.controller.text.isNotEmpty &&
@@ -624,12 +660,19 @@ class damageDialog extends StatelessWidget {
                           }
 
                           if (hasValue) {
-
                             onSubmit();
-                            value.addDamageExe();
 
+                            if (value.hasTodayDamageData) {
+                              final damageData = await value.fetchTodayDamage();
+                              if (damageData != null) {
+                                await value.updateDamage(damageData.id);
+                              }
+                            } else {
+                              await value.addDamageExe();
+                            }
+
+                            value.checkTodayDamageData();
                           } else {
-
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text("Please enter at least one product quantity"),
@@ -645,7 +688,7 @@ class damageDialog extends StatelessWidget {
                         fontSize: 13,
                         fontweight: FontWeight.w600,
                       ),
-                    )
+                    ),
                   ],
                 ),
               ],

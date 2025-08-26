@@ -280,3 +280,5 @@ class RegionPrice {
     required this.offPrice,
   });
 }
+
+

@@ -928,10 +928,55 @@ sizedBoxHT15,
                     ),
                   ),
                   sizedBoxWT10,
+                  // Expanded(
+                  //   child: PrimaryButton_Widget(
+                  //     text: "Submit",
+                  //     onPressed: () {
+                  //       bool hasValue = false;
+                  //
+                  //       if (value.loadingFiveGallonBottleController.text.isNotEmpty ||
+                  //           (value.loadedEmptyFiveGallonBottleController.text.isNotEmpty &&
+                  //               value.loadedEmptyFiveGallonBottleController.text != '0')) {
+                  //         hasValue = true;
+                  //       }
+                  //
+                  //
+                  //       for (var item in value.loadingList) {
+                  //         if (item.controller.text.isNotEmpty &&
+                  //             item.controller.text != '0') {
+                  //           hasValue = true;
+                  //           break;
+                  //         }
+                  //       }
+                  //
+                  //       if (hasValue) {
+                  //
+                  //         onSubmit();
+                  //         value.addDamage();
+                  //         value.checkTodayDamageData();
+                  //
+                  //       } else {
+                  //
+                  //         ScaffoldMessenger.of(context).showSnackBar(
+                  //           SnackBar(
+                  //             content: Text("Please enter at least one product quantity"),
+                  //             backgroundColor: Colors.red,
+                  //             behavior: SnackBarBehavior.floating,
+                  //             duration: Duration(seconds: 2),
+                  //           ),
+                  //         );
+                  //       }
+                  //     },
+                  //     textColor: whiteFFFF,
+                  //     backgroundColor: blue3F9D,
+                  //     fontSize: 13,
+                  //     fontweight: FontWeight.w600,
+                  //   ),
+                  // )
                   Expanded(
                     child: PrimaryButton_Widget(
                       text: "Submit",
-                      onPressed: () {
+                      onPressed: () async {
                         bool hasValue = false;
 
                         if (value.loadingFiveGallonBottleController.text.isNotEmpty ||
@@ -939,7 +984,6 @@ sizedBoxHT15,
                                 value.loadedEmptyFiveGallonBottleController.text != '0')) {
                           hasValue = true;
                         }
-
 
                         for (var item in value.loadingList) {
                           if (item.controller.text.isNotEmpty &&
@@ -950,13 +994,19 @@ sizedBoxHT15,
                         }
 
                         if (hasValue) {
-
                           onSubmit();
-                          value.addDamage();
+
+                          if (value.hasTodayDamageData) {
+                            final damageData = await value.fetchTodayDamage();
+                            if (damageData != null) {
+                              await value.updateDamage(damageData.id);
+                            }
+                          } else {
+                            await value.addDamage();
+                          }
+
                           value.checkTodayDamageData();
-
                         } else {
-
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text("Please enter at least one product quantity"),
@@ -972,7 +1022,8 @@ sizedBoxHT15,
                       fontSize: 13,
                       fontweight: FontWeight.w600,
                     ),
-                  )
+                  ),
+
                 ],
               ),
             ],

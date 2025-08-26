@@ -322,9 +322,13 @@ Widget CreditSettlementReport(BuildContext context) {
                                     child: Consumer2<HeadCashierProvider, PaginationProvider>(
                                       builder: (context, provider, paginationProvider, _) {
                                         if (provider.isLoadingSettlements) {
-                                          return Center(
-                                            child: CircularProgressIndicator(
-                                              color: blue3F9D,
+                                          return SizedBox(
+                                            height: height/2,
+                                            width: width/1.5,
+                                            child: const Center(
+                                              child: CircularProgressIndicator(
+                                                color: blue3F9D,
+                                              ),
                                             ),
                                           );
                                         }

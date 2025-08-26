@@ -175,18 +175,24 @@ class ActivityLogs_Widget extends StatelessWidget {
                   height: height / 35,
                   width: width / 15,
                   decoration: BoxDecoration(
-                    color: orange9500.withAlpha(15),
+
+                    color: log.phoneOrderDeliveryStatus.trim().toLowerCase() == "completed" ? Color(0XFFB4FFC7) :
+                    log.phoneOrderDeliveryStatus.trim().toLowerCase() == "pending" ? Color(0XFFFFC471) :
+                    log.phoneOrderDeliveryStatus.trim().toLowerCase() == "cancelled" ? Color(0XFFFFCBC8):
+                    log.phoneOrderDeliveryStatus.trim().toLowerCase() == "delivered" ?   Color(0XFFB4FFC7) :
+                    log.phoneOrderDeliveryStatus.trim().toLowerCase() == "rescheduled" ? Color(0xffFFAFDDF3) :
+                    Color(0xffC3ECFF),
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: Center(
                     child: Text_Widget(
                       text: log.phoneOrderDeliveryStatus == "-"
-                          ? "Pending"
+                          ? "Pending".toUpperCase()
                           : log.phoneOrderDeliveryStatus == "CANCELLED"
-                          ? "Cancelled"
-                          : log.phoneOrderDeliveryStatus,
+                          ? "Cancelled".toUpperCase()
+                          : log.phoneOrderDeliveryStatus.toUpperCase(),
                       fontSize: font10,
-                      color: orange9500,
+                      color: Colors.black,
                       fontweight: wt600,
                     ),
                   ),
@@ -526,14 +532,19 @@ class ActivityLogs_Widget extends StatelessWidget {
                   height: height / 35,
                   width: width / 15,
                   decoration: BoxDecoration(
-                    color: orange9500.withAlpha(15),
+                    color: log.returnStatus.trim().toLowerCase() == "completed" ? Color(0XFFB4FFC7) :
+                    log.returnStatus.trim().toLowerCase() == "pending" ? Color(0XFFFFC471) :
+                    log.returnStatus.trim().toLowerCase() == "cancelled" ? Color(0XFFFFCBC8):
+                    log.returnStatus.trim().toLowerCase() == "delivered" ?   Color(0XFFB4FFC7) :
+                    log.returnStatus.trim().toLowerCase() == "rescheduled" ? Color(0xffFFAFDDF3) :
+                    Color(0xffC3ECFF),
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: Center(
                     child: Text_Widget(
                       text:  log.returnStatus,
                       fontSize: font10,
-                      color: orange9500,
+                      color: Colors.black,
                       fontweight: wt600,
                     ),
                   ),
@@ -688,7 +699,13 @@ class ActivityLogs_Widget extends StatelessWidget {
         height: height / 35,
         width: width / 15,
         decoration: BoxDecoration(
-          color: greenC759.withAlpha(15),
+          // color: greenC759.withAlpha(15),
+          color: log.phoneOrderDeliveryStatus.trim().toLowerCase() == "completed" ? Color(0XFFB4FFC7) :
+          log.phoneOrderDeliveryStatus.trim().toLowerCase() == "pending" ? Color(0XFFFFC471) :
+          log.phoneOrderDeliveryStatus.trim().toLowerCase() == "cancelled" ? Color(0XFFFFCBC8):
+          log.phoneOrderDeliveryStatus.trim().toLowerCase() == "delivered" ?   Color(0XFFB4FFC7) :
+          log.phoneOrderDeliveryStatus.trim().toLowerCase() == "rescheduled" ? Color(0xffFFAFDDF3) :
+          Color(0xffC3ECFF),
           borderRadius: BorderRadius.circular(18),
         ),
         child: Center(
@@ -836,7 +853,13 @@ class ActivityLogs_Widget extends StatelessWidget {
         height: height / 35,
         width: width / 15,
         decoration: BoxDecoration(
-          color: greenC759.withAlpha(15),
+          // color: greenC759.withAlpha(15),
+          color: log.phoneOrderDeliveryStatus.trim().toLowerCase() == "completed" ? Color(0XFFB4FFC7) :
+          log.phoneOrderDeliveryStatus.trim().toLowerCase() == "pending" ? Color(0XFFFFC471) :
+          log.phoneOrderDeliveryStatus.trim().toLowerCase() == "cancelled" ? Color(0XFFFFCBC8):
+          log.phoneOrderDeliveryStatus.trim().toLowerCase() == "delivered" ?   Color(0XFFB4FFC7) :
+          log.phoneOrderDeliveryStatus.trim().toLowerCase() == "rescheduled" ? Color(0xffFFAFDDF3) :
+          Color(0xffC3ECFF),
           borderRadius: BorderRadius.circular(18),
         ),
         child: Center(
@@ -848,7 +871,7 @@ class ActivityLogs_Widget extends StatelessWidget {
             title=="Product Return"?
             log.returnStatus:log.customerStatus == "Resolved" ? "Resolved" : log.customerStatus,
             fontSize: font10,
-            color: greenC759,
+            color: Colors.black,
             fontweight: wt600,
           ),
         ),

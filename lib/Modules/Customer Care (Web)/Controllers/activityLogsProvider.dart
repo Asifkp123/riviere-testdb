@@ -1564,7 +1564,9 @@ notifyListeners();
       db.collection('CUSTOMER_LOGS').doc(logId).set(map, SetOptions(merge: true));
       db.collection('CUSTOMER_CARE_LOGS').doc(logId).set(map, SetOptions(merge: true));
       db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(logId).set(map, SetOptions(merge: true));
+      db.collection('PHONE_ORDERS').doc(logId).set(map, SetOptions(merge: true));
         ThreeitemfilteractivityLogsList[index].deliveryDate= newDate ;
+        ThreeitemfilteractivityLogsList[index].phoneOrderDeliveryStatus= "Rescheduled" ;
       finish(context);
       print("Rescheduled log $logId to $newDate with message $message");
     } catch (e) {

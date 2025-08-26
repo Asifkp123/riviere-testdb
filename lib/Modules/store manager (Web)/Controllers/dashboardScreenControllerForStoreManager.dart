@@ -93,6 +93,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       print("Debug: set selectedExecutiveId = $exeId");
     }
     routeNo = routeNumber;
+    print("Debug: set routeNo = $routeNumber");
     executiveId = exeId;
     notifyListeners();
   }
@@ -120,9 +121,25 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   }
 
 
-  void showTransferStatusScreenForRoute({bool executive = false}) {
+  // void showTransferStatusScreenForRoute({bool executive = false}) {
+  //   showTransferStatusForRoute = true;
+  //   routeVisible = executive;
+  //   notifyListeners();
+  // }
+  String? currentRouteNumber;
+  String? currentExecutiveName;
+  void showTransferStatusScreenForRoute({
+    bool executive = false,
+    String? routeNumber,
+    String? executiveName,
+  }) {
     showTransferStatusForRoute = true;
     routeVisible = executive;
+
+
+    this.currentRouteNumber = routeNumber;
+    this.currentExecutiveName = executiveName;
+
     notifyListeners();
   }
 
@@ -867,6 +884,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       final snapshot = await FirebaseFirestore.instance
           .collection('BILLS')
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
           .where('REGION_ID', isEqualTo: operatorRegionId)
           .where('BILL_TYPE', isEqualTo: 'SALE')
           .where('STATUS', isEqualTo: 'COMPLETED')

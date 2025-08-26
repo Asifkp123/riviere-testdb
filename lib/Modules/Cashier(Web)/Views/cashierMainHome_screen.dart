@@ -451,7 +451,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                           await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate,isSalesmenRequired: false);
                                           cashierPro.setSearchFocused(false);
                                           FocusScope.of(context).unfocus();
-                                          await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
+
                                           cashierPro.fetchCreditAmount(item.staffId);
 
                                           await cashierPro.fetchStoreStatusForCashier(
@@ -613,6 +613,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                                 child: Text(
                                                   item.staffJobRole=="Sales Executive"?item.staffName:
                                                   "${item.staffJobRole }: ${item.staffNameList.join(", ")}",
+                                                  maxLines: 2,
                                                   style: TextStyle(
                                                       fontSize: width / 110,
                                                       fontWeight: FontWeight.w400,
