@@ -77,11 +77,13 @@ class AllCustomersScreen extends StatelessWidget {
                     saleExProvider.showSearchFilters();
                   },
                   onChanged: (text) {
-                    if(text.isNotEmpty){
-                      saleExProvider.fetchAllCustomers(saleExProvider.selectedContainer,userId,regionId,saleExProvider.selectedRoute,text);
-                    }else{
-                      saleExProvider.fetchAllCustomers(saleExProvider.selectedContainer,userId,regionId,saleExProvider.selectedRoute,"");
-                    }
+                    saleExProvider.searchCustomers(
+                        saleExProvider.selectedContainer,
+                        userId,
+                        regionId,
+                        saleExProvider.selectedRoute,
+                        text
+                    );
                   },
                   suffixIcon: saleExProvider.isSearching
                       ? IconButton(
