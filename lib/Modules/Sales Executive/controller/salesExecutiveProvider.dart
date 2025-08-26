@@ -2965,6 +2965,7 @@ if(fromWhere == "NEW"){
         // Query 5: Aggregate five gallon bottle sales
         baseBillQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get(),
         baseBillQuery.aggregate(sum('RETURN_BOTTLES')).get(),
+        baseBillQuery.aggregate(sum('FOC_BOTTLES')).get(),
       ]);
       final damageFilledAgg = await damageFilledQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get();
       final damageEmptyAgg = await damageEmptyQuery.aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE')).get();
@@ -2976,6 +2977,7 @@ if(fromWhere == "NEW"){
       final billDocs = futures[4] as QuerySnapshot;
       final fiveGallonResult = futures[5] as AggregateQuerySnapshot;
       final emptyGallonResult = futures[6] as AggregateQuerySnapshot;
+      final  focBottleResult  = futures[7] as AggregateQuerySnapshot;
       if (!stockDoc.exists) {
         print("Stock document not found for docId: $docId");
         return;
@@ -3072,15 +3074,16 @@ if(fromWhere == "NEW"){
       final int damageFilledSum = (damageFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0).toInt();
       final int damageEmptySum  = (damageEmptyAgg.getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0).toInt();
 
-      final int actualFilledGallonStock = totalFilledGallonStock - totalUnloadedFilledGallonStock-totalSentFilledGallonStock;
-      final int actualEmptyGallonStock = totalEmptyGallonStock - totalUnloadedEmptyGallonStock-totalSentEmptyGallonStock;
+      final int actualFilledGallonStock = totalFilledGallonStock - (totalUnloadedFilledGallonStock-totalSentFilledGallonStock);
+      final int actualEmptyGallonStock = totalEmptyGallonStock - (totalUnloadedEmptyGallonStock-totalSentEmptyGallonStock);
 
 
       final int fiveGallonBottleCount = fiveGallonResult.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       final int emptyGallonBottleCount = emptyGallonResult.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
+      final int focBottleCount = focBottleResult.getSum('FOC_BOTTLES')?.toInt() ?? 0;
 
 
-      final int updatedStock = actualFilledGallonStock - (fiveGallonBottleCount+damageFilledSum);
+      final int updatedStock = actualFilledGallonStock - (fiveGallonBottleCount+damageFilledSum+focBottleCount);
       final int updatedEmptyStock = actualEmptyGallonStock - (emptyGallonBottleCount + damageEmptySum);
 
 
