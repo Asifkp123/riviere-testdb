@@ -89,34 +89,28 @@ class BasicButton_Widget extends StatelessWidget {
     );
   }
 }
+
 class SalesManHomeButton extends StatelessWidget {
   final String currentItem;
   final String text;
   final String text1;
-  final String? numberText;
   final VoidCallback onPressed;
   final Color? backgroundColor;
-  //final OutlinedBorder? shapeBorder;
   final FontWeight? fontweight;
   final Color? textColor;
+  final double? height;
+  final double? fontSize;
+  final double? radius;
 
-  double? width;
-  double? height;
-  double? fontSize;
-  double? radius;
-
-  SalesManHomeButton({
+  const SalesManHomeButton({
     super.key,
     required this.currentItem,
     required this.text,
     required this.text1,
-    this.numberText,
     required this.onPressed,
     this.backgroundColor,
-    // this.shapeBorder,
     this.fontweight,
     this.textColor,
-    this.width,
     this.height,
     this.fontSize,
     this.radius,
@@ -124,53 +118,57 @@ class SalesManHomeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isSelected = currentItem == text;
+
     return InkWell(
+      borderRadius: BorderRadius.circular(8),
       onTap: onPressed,
       child: Container(
-        padding: const EdgeInsets.only(left: 10,right: 5),
-        height: height ?? 30,
+        height: height ?? 36,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
           color: backgroundColor,
         ),
-        child:Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            currentItem == text
-                ? Row(
-              children: [
-                Text_Widget(
-                  text: text,
-                  fontSize: fontSize ?? font13,
-                  fontweight: fontweight,
-                  color: textColor,
+        child: Center(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  text,
+                  style: TextStyle(
+                    fontSize: fontSize ?? 13,
+                    fontWeight: fontweight ?? FontWeight.w500,
+                    color: textColor,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(3),
-                  child: CircleAvatar(
-                    backgroundColor: white24,
-                    radius: radius,
-                    child: Text_Widget(
-                      text: text1,
-                      fontSize: fontSize ?? font12,
+              ),
+              if (isSelected) ...[
+                const SizedBox(width: 6),
+                CircleAvatar(
+                  backgroundColor: Colors.white24,
+                  radius: radius ?? 10,
+                  child: Text(
+                    text1,
+                    style: TextStyle(
+                      fontSize: fontSize != null ? fontSize! - 1 : 12,
                       color: textColor,
                     ),
                   ),
-                )
-              ],
-            )
-                : Text_Widget(
-              text: text,
-              fontSize: fontSize ?? font13,
-              fontweight: fontweight,
-              color: textColor,
-            ),
-          ],
+                ),
+              ]
+            ],
+          ),
         ),
       ),
     );
   }
 }
+
 
 class BasicButton_WidgetWithIcon extends StatelessWidget {
   final String text;

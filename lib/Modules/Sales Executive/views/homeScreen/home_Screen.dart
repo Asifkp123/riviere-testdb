@@ -330,8 +330,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
 
                                       DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                       salesExPro.setHomeToDate(selectedDate);
-                                      print(endDate);
-                                      print("endDateendDateendDate");
+
                                       salesExPro.fetchEnquiries(userId,salesExPro.enquiryStatusName(mainPro.currentTabHome),regionId,salesExPro.homeSelectedRoute,salesExPro.homeFromDateTime,endDate);
                                     // }else{
                                     //   showSnackbar(context,"Please select a To Date that is after the From Date");
