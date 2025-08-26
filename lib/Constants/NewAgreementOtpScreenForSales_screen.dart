@@ -221,8 +221,8 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             'name': 'Water',
                             'type': 'Sale',
                             'quantity': totalCount,
-                            // 'rate': '6.5',
-                            'rate': customerDetailsModel.currentPrice.toString(),
+                            'rate': '6.5',
+                            // 'rate': customerDetailsModel.currentPrice.toString(),
                             'amount': totalWaterPrice.toString(),
                           });
                           /// foc bottles
