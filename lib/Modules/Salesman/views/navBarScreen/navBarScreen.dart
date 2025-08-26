@@ -264,6 +264,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                   return  IconButton(
                     onPressed: () {
                       provider.fetchPendingServiceRequests(widget.route);
+                      provider.fetchReturnProductTask(widget.regionId,widget.route);
                       callNext(Servicerequestlistscreen(
                         addedById: widget.userId,
                         addedbyName: widget.userName,

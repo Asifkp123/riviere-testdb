@@ -1296,13 +1296,12 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
   Future<void> fetchPendingServiceRequests(String servicetechroute) async {
-    print(servicetechroute + "dddddddddd");
+    print("${servicetechroute}dddddddddd");
     try {
       _isLoading = true;
       _error = null;
       notifyListeners();
 
-      final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
           .where('REQUEST_STATUS',
@@ -3321,8 +3320,29 @@ class Servicerequestcontrollers extends ChangeNotifier {
     });
   }
 
+List<ReturnProductTaskModel>returnProductTaskList=[];
+fetchReturnProductTask(String regionId,String routeNumber) async {
+  returnProductTaskList.clear();
+   final querySnapshot=await db.collection("CUSTOMER_CARE_LOGS")
+       .where("CALL_TYPE",isEqualTo: "PRODUCT RETURN")
+       .where("REGION_ID",isEqualTo: regionId)
+       .where("ROUTE_NUMBER",isEqualTo: routeNumber)
+       .where("RETURN_STATUS",isEqualTo: "PENDING").get();
+   if(querySnapshot.docs.isNotEmpty){
+     returnProductTaskList.clear();
+     for(var element in querySnapshot.docs){
+       Map<String,dynamic>data=element.data();
+       final productReturnModel = ReturnProductTaskModel.fromMap(data,element.id);
+       returnProductTaskList.add(productReturnModel);
+     }
+     print("dnsdnduvuyd : ${returnProductTaskList.length}");
+     notifyListeners();
 
-
+   }
+    
+}
+  
+  
 
 
 }
