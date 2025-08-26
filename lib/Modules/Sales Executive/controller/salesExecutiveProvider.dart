@@ -4205,7 +4205,8 @@ homeListLoaderOn(){
   DateTime? homeFromDateTime=DateTime.now();
   setHomeFromDate(DateTime date){
     homeToDate="";
-    homeFromDateTime=date;
+    // homeFromDateTime=date;
+    homeFromDateTime= DateTime(date.year, date.month, date.day);
     homeFromDate=DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
   }
@@ -9723,8 +9724,15 @@ notifyListeners();
     return true;
   }
   DriverStock? driverCurrentStatus;
+  bool currentStatusLoader=false;
   fetchVehicleStatus(String executiveId) async {
-    driverCurrentStatus=await getExecutiveStock(executiveId);
+    currentStatusLoader = true;
+    notifyListeners();
+    final result = await getExecutiveStock(executiveId);
+    if (result != null) {
+      driverCurrentStatus = result;
+    }
+    currentStatusLoader = false;
     notifyListeners();
   }
   Future<DriverStock?> getExecutiveStock(String executiveId) async {
