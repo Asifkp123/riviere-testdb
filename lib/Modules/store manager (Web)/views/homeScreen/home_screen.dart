@@ -82,8 +82,11 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
         if (sidebarProvider.showTransferPreviewForRoute == true) {
           return TransferPreviewStoreweb();
         } else if (sidebarProvider.showTransferStatusForRoute == true) {
-          return StockTransferPageStoreManagerWeb(routeNumber: sidebarProvider.currentRouteNumber,
-            executiveVisible: sidebarProvider.routeVisible,);
+          return StockTransferPageStoreManagerWeb(
+            routeNumber: sidebarProvider.currentRouteNumber,
+            executiveVisible: sidebarProvider.routeVisible,
+            executiveName: sidebarProvider.currentExecutiveName,
+          );
         }
         else if (sidebarProvider.showDailyClosingSecond == true) {
           return DailyClosingPageSecond(

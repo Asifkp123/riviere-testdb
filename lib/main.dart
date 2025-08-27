@@ -141,7 +141,6 @@ import 'Modules/store manager (Web)/views/web_splashscreen.dart';
 // import 'dart:html' as html;
 
 // const String moduleName = String.fromEnvironment('MODULE_NAME');
-
 void main() async {
   // html.window.history.pushState(null, '', html.window.location.href);
   // html.window.onPopState.listen((event) {
@@ -514,18 +513,15 @@ void main() async {
   ], child: const MyApp()));
 }
 
-final GlobalKey<ScaffoldMessengerState> messengerKey = GlobalKey<ScaffoldMessengerState>();
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-
     return ScreenUtilInit(
         designSize: const Size(360, 690),
         builder: (context, child) {
           return MaterialApp(
-            scaffoldMessengerKey: messengerKey,
             scrollBehavior: kIsWeb ? PreventHistoryScrollingBehavior() : null,
             debugShowCheckedModeBanner: false,
             builder: (context, child) {
@@ -548,13 +544,12 @@ class MyApp extends StatelessWidget {
             //
             // home:SplashScreenForStoreOperator(),
             // home: SplashScreenForStoreManager(),
-            // home: SplashScreenForDriver(),
+            home: SplashScreenForDriver(),
             // home: const SplashScreenForSE(),
             // home: SplashScreenForSalesMan(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
             // home: SplashScreenForSalesMan(),
-            home: SplashScreenForCashier(),
             // home: SplashScreenForSalesManager(), home:
             // SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
