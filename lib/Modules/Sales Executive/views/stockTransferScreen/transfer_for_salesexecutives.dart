@@ -798,9 +798,9 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
 
               return stringRoutes
                   .where((String route) =>
-              route.toLowerCase().contains(textEditingValue.text.toLowerCase()) &&
-                  route != _currentUserRoute)
+                  route.toLowerCase().contains(textEditingValue.text.toLowerCase()))
                   .toList();
+
             },
             displayStringForOption: (String option) => option,
             fieldViewBuilder: (BuildContext context,

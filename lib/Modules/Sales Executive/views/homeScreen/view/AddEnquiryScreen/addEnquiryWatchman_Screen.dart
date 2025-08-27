@@ -1246,6 +1246,7 @@ const SizedBox(height: 10,),
                                       customerId= "CT$newCode";
                                     }
                                     value3.clearCouponQRVariables();
+                                    value3.fetchFocRequestStatus(customerId);
                                     callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '',), context);
 
                                   }else{
@@ -1267,6 +1268,7 @@ const SizedBox(height: 10,),
                                         customerId= "CT$newCode";
                                       }
                                       value3.clearCouponQRVariables();
+                                      value3.fetchFocRequestStatus(customerId);
                                       callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId, fromAddedEnquiry: '',), context);
                                     }else{
                                       value3.showSnackbar(context, "Please select customer category");
