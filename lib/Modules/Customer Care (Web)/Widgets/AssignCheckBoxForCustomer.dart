@@ -12,7 +12,8 @@ import '../Controllers/CustomerCareWebMainProvider.dart';
 import '../Controllers/activityLogsProvider.dart';
 
 class Assigncheckboxforcustomer extends StatelessWidget {
-  const Assigncheckboxforcustomer({super.key});
+
+   Assigncheckboxforcustomer({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +75,7 @@ class Assigncheckboxforcustomer extends StatelessWidget {
 
                     else if(provider.jobRollsList[index].jobRollName=='Sales Executive'){
                       print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
+                      print(value.selectedCustomerRouteName+"dhdkfkhdfjk");
                       await provider.fetchSalesExecitiveData('',context,value.selectedCustomerRouteId,value.selectedCustomerRouteNO,);
                       print("im seletceddddddd1111111111 ");
 

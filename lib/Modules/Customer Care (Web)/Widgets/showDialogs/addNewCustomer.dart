@@ -619,10 +619,10 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   // CustomerCareWebMainProvider log=Provider.of<CustomerCareWebMainProvider>(context,listen:false);
 
   Widget _buildAssignmentSection(CustomerCareWebMainProvider provider) {
-    return const Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
+        const Padding(
           padding: EdgeInsets.only(left: 4, bottom: 8),
           child: Text(
             "Assign to",
@@ -647,7 +647,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
         //     },
         //   ),
         // ),
-        SizedBox(height: 16),
+        const SizedBox(height: 16),
       ],
     );
   }

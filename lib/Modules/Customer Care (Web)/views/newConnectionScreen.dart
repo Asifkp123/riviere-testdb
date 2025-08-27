@@ -338,10 +338,10 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
   // CustomerCareWebMainProvider log=Provider.of<CustomerCareWebMainProvider>(context,listen:false);
 
   Widget _buildAssignmentSection() {
-    return const Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
+        const Padding(
           padding: EdgeInsets.only(left: 4, bottom: 8),
           child: Text(
             "Assign to",
@@ -354,7 +354,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
         ),
         Assigncheckboxforcustomer(),
 
-        SizedBox(height: 16),
+        const SizedBox(height: 16),
       ],
     );
   }
