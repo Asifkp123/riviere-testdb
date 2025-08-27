@@ -197,6 +197,8 @@ class ActiveCustomersScreen extends StatelessWidget {
                                            }
                                          },
                                          initialSelectedRange: PickerDateRange(provider.selectedFromDate, provider.selectedToDate),
+                                         maxDate: DateTime.now(),
+
                                        ),
                                      ),
                                      actions: [
