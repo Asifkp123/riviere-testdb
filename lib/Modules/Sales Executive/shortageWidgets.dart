@@ -12,6 +12,7 @@ import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOper
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../Driver/Provider/Driver_provider.dart';
 import '../Driver/Transfer.dart';
 import '../Store Operator/modals/class.dart';
 import 'controller/salesExecutiveProvider.dart';
@@ -391,7 +392,7 @@ class shortageOrExcess extends StatelessWidget {
                                             )
                                           else
                                             Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              mainAxisAlignment: MainAxisAlignment.end,
                                               children: [
                                                 // Cancel Button
                                                 InkWell(
@@ -415,6 +416,7 @@ class shortageOrExcess extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
+                                                sizedBoxWT15,
 
                                                 // Submit Button
                                                 InkWell(
@@ -563,6 +565,14 @@ class damageDialog extends StatelessWidget {
                       ? value.fiveGallonList.first.productName
                       : 'loading.....',
                   packageImagePath: 'assets/icons/package-received.png',
+                  onChanged: (value){
+                    if(value.isEmpty){
+                      return;
+                    }
+                    final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                    provider.checkBottleStock('FILLED', value, context);
+
+                  },
                   // productId:value.fiveGallonList.first.productId  ,
                 ),
                 sizedBoxHT10,
@@ -573,6 +583,14 @@ class damageDialog extends StatelessWidget {
                   quantityBoxColor: greyF4F5,
                   bottleText: "Empty Five Gallon Bottle",
                   packageImagePath: 'assets/icons/package-received.png',
+                  onChanged: (value){
+                    if(value.isEmpty){
+                      return;
+                    }
+                    final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                    provider.checkBottleStock('EMPTY', value, context);
+
+                  },
                   // productId:value.fiveGallonList.first.productId  ,
                 ),
 
@@ -931,6 +949,7 @@ class BottleInputWidget extends StatelessWidget {
                     ),
                     child: TextField(
                       controller: controller,
+                      onChanged: onChanged,
                       // onChanged: (value) async {
                       //   // Check if quantity exceeds available stock
                       //   if (value.isNotEmpty) {

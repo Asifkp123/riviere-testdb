@@ -528,7 +528,26 @@ class RouteDetailsPageSM extends StatelessWidget {
                           Row(
                             children: [
                               Expanded(
-                                child: SecondaryButton_Widget(
+                                child:
+                                // SecondaryButton_Widget(
+                                //     text: 'Stock Transfer',
+                                //     height: height / 16,
+                                //     onPressed: () {
+                                //       final providerrr = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                                //       print("Stock Transfer button clicked");
+                                //       print("Route Number passed: $routeNumber");
+                                //       print("Executive Name passed: $executiveName");
+                                //       print("Executive flag: $executive");
+                                //
+                                //       executive == true? providerrr.selectStaffType("Sales Executive"):
+                                //      providerrr.selectStaffType("Route");
+                                //       executive == true?
+                                //       providerrr.setSelectedRouteee(StockTransferClass(id: routeNumber)):
+                                //       providerrr.setSelectedRouteee(StockTransferClass(id: executiveName));
+                                //        provider.showTransferStatusScreenForRoute(executive: true, routeNumber: routeNumber, executiveName: executiveName,);
+                                //     }
+                                //     ),
+                                SecondaryButton_Widget(
                                     text: 'Stock Transfer',
                                     height: height / 16,
                                     onPressed: () {
@@ -538,14 +557,28 @@ class RouteDetailsPageSM extends StatelessWidget {
                                       print("Executive Name passed: $executiveName");
                                       print("Executive flag: $executive");
 
-                                      executive == true? providerrr.selectStaffType("Sales Executive"):
-                                     providerrr.selectStaffType("Route");
-                                      executive == true?
-                                      providerrr.setSelectedRouteee(StockTransferClass(id: routeNumber)):
-                                      providerrr.setSelectedRouteee(StockTransferClass(id: executiveName));
-                                       provider.showTransferStatusScreenForRoute(executive: true, routeNumber: routeNumber, executiveName: executiveName,);
+                                      if (executive == true) {
+                                        // Executive case
+                                        providerrr.selectStaffType("Sales Executive");
+                                        providerrr.selectExecutive(executiveName ?? "");
+                                        provider.showTransferStatusScreenForRoute(
+                                          executive: true,
+                                          routeNumber: routeNumber,
+                                          executiveName: executiveName,
+                                        );
+                                      } else {
+                                        // Route case
+                                        providerrr.selectStaffType("Route");
+                                        providerrr.selectType(routeNumber ?? "");
+                                        providerrr.selectedRouteForCurrentReport = routeNumber;
+                                        provider.showTransferStatusScreenForRoute(
+                                          executive: false,
+                                          routeNumber: routeNumber,
+                                          executiveName: executiveName,
+                                        );
+                                      }
                                     }
-                                    ),
+                                ),
                               ),
                               sizedBoxWT15,
                               Expanded(

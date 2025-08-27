@@ -5004,7 +5004,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
              .get(),
 
          // Query 4: Bills for today
-         db.collection('BILLS')
+         db.collection('STOCK_TRANSFER')
              .where('REGION_ID', isEqualTo: regionId)
              .where('ROUTE_NUMBER', isEqualTo: routeNumber)
              .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
@@ -5013,7 +5013,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
              .get(),
 
          // Query 5: Aggregate filled bottle sales
-         db.collection('BILLS')
+         db.collection('STOCK_TRANSFER')
              .where('REGION_ID', isEqualTo: regionId)
              .where('ROUTE_NUMBER', isEqualTo: routeNumber)
              .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
@@ -5023,7 +5023,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
              .get(),
 
          // Query 6: Aggregate return bottles
-         db.collection('BILLS')
+         db.collection('STOCK_TRANSFER')
              .where('REGION_ID', isEqualTo: regionId)
              .where('ROUTE_NUMBER', isEqualTo: routeNumber)
              .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
@@ -5050,6 +5050,15 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
              .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
              .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
              .get(),
+
+         db.collection('STOCK_TRANSFER')
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .aggregate(sum('FOC_BOTTLES'))
+             .get(),
        ]);
 
        final stockDoc = futures[0] as DocumentSnapshot;
@@ -5061,6 +5070,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        final returnQuery = futures[6] as AggregateQuerySnapshot;
        final damageFilledQuery = futures[7] as AggregateQuerySnapshot;
        final damageEmptyQuery = futures[8] as AggregateQuerySnapshot;
+       final focBottleQuery = futures[9] as AggregateQuerySnapshot;
 
        if (!stockDoc.exists) {
          print("Stock document not found for route: $routeId");
@@ -5166,10 +5176,11 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        // Get aggregated sales data (already fetched in parallel)
        final int filledSoldCount = filledBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
        final int returnBottleCount = returnQuery.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
+       final int focBottleCount = focBottleQuery.getSum('FOC_BOTTLES')?.toInt() ?? 0;
 
        final int filledDamage = damageFilledQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
        final int emptyDamage = damageEmptyQuery.getSum('EMPTY_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
-       final int updatedFilledStock = actualFilledGallonStock -(filledSoldCount+filledDamage);
+       final int updatedFilledStock = actualFilledGallonStock -(filledSoldCount+filledDamage+focBottleCount);
        final int updatedEmptyStock = actualEmptyGallonStock + (returnBottleCount-emptyDamage);
 
        // Process all products from bills in single loop
@@ -5419,7 +5430,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        int actualEmptyGallonStock = totalEmptyGallonStock - totalUnloadedEmptyGallonStock;
 
        final serviceAgreementQuery = await db
-           .collection('SERVICE_AGREEMENTS')
+           .collection('STOCK_TRANSFER')
            .where('BILL_ID', isEqualTo: billId)
            .where('AGREEMENT_TYPE', whereIn: ['RETURN', 'CANCEL'])
            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))

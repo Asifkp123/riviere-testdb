@@ -971,6 +971,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   TextEditingController emailController = TextEditingController();
   TextEditingController remarkController = TextEditingController();
   TextEditingController customerBuildingLocation = TextEditingController();
+  TextEditingController previousAmountController = TextEditingController();
+
   TextEditingController customerServiceDayController = TextEditingController();
 
   // bool _isDoNotDistrub = false;
@@ -1421,6 +1423,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     noOfDispenserController.clear();
     remarkController.clear();
     weeklyConsumptionController.clear();
+    previousAmountController.clear();
     emailController.clear();
     floorController.clear();
     roomController.clear();
@@ -3356,6 +3359,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["CURRENT_WEEKLY_CONSUMPTION"] =
             currentWeeklyConsumptionAmountController.text.trim();
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
+        map["CURRENT_PRICE"] = previousAmountController.text.trim();
         map["BOTTLE_PRIZE"] = bottlePriceController.text.trim();
         map["NUMBER_OF_DISPENSER"] = noOfDispenserController.text.trim();
 
@@ -3384,6 +3388,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "EXISTING CUSTOMER";
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
+        map["CURRENT_PRICE"] = previousAmountController.text.trim();
         map["CUSTOMER_PRICE"] = bottlePriceController.text.trim();
         map["CUSTOMER_STATUS"] = "ACTIVE";
         map["TIME"] = formattedTime;
@@ -3441,6 +3446,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "NEW_CONNECTION";
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
+        map["CURRENT_PRICE"] = previousAmountController.text.trim();
         map["CUSTOMER_PRICE"] = bottlePriceController.text.trim();
         map["CUSTOMER_STATUS"] = "PENDING";
         map["TIME"] = formattedTime;
@@ -3758,6 +3764,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       currentSupplierController.clear();
       currentWeeklyConsumptionAmountController.clear();
       weeklyConsumptionController.clear();
+      previousAmountController.clear();
+      previousAmountController.clear();
       bottlePriceController.clear();
       noOfDispenserController.clear();
       selectedProductsForCC.clear();
@@ -3765,6 +3773,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } else {
       // Existing customer
       weeklyConsumptionController.clear();
+      previousAmountController.clear();
       bottlePriceController.clear();
       miniDispenserSaleController.clear();
       miniDispenserFacilityController.clear();
@@ -16302,7 +16311,7 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
     returnProduct_CompletedCount = results[0].count ?? 0;
     returnProduct_PendingCount = results[1].count ?? 0;
     returnProduct_AllCount = results[2].count ?? 0;
-  
+
     notifyListeners();
   }
 
