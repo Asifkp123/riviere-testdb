@@ -2887,7 +2887,7 @@ if(fromWhere == "NEW"){
     try {
       // Build base bill query
       var baseBillQuery = db
-          .collection('BILLS')
+          .collection('STOCK_TRANSFER')
           .where('REGION_ID', isEqualTo: regionId)
           .where(billField, isEqualTo: billValue)
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
@@ -3072,7 +3072,6 @@ if(fromWhere == "NEW"){
           }
         }
       }
-
 
       final int damageFilledSum = (damageFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0).toInt();
       final int damageEmptySum  = (damageEmptyAgg.getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0).toInt();
@@ -10949,6 +10948,7 @@ notifyListeners();
 
       int salesFilledBottles = 0;
       int salesReturnBottles = 0;
+      int focBottles = 0;
       final Map<String, int> salesProducts = {};
 
       for (final salesDoc in salesSnapshot.docs) {
@@ -10960,7 +10960,8 @@ notifyListeners();
         final filledQty = (salesData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         salesFilledBottles += filledQty;
         print("Sales filled bottles: $filledQty");
-
+        final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
+        focBottles += focQty;
         /// RETURN bottles - increment
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
         salesReturnBottles += returnQty;
@@ -11036,7 +11037,7 @@ notifyListeners();
 
       // FILLED bottles: decrement
       if (filledBottleId != null) {
-        finalStock[filledBottleId] = (finalStock[filledBottleId] ?? 0) - salesFilledBottles;
+        finalStock[filledBottleId] =  (finalStock[filledBottleId] ?? 0) - (salesFilledBottles + focBottles);
         print("Final filled bottle stock for $filledBottleId: ${finalStock[filledBottleId]} (after deducting $salesFilledBottles sales)");
       }
 
