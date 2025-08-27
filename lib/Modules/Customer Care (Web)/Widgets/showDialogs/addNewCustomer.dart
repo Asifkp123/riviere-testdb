@@ -619,10 +619,10 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   // CustomerCareWebMainProvider log=Provider.of<CustomerCareWebMainProvider>(context,listen:false);
 
   Widget _buildAssignmentSection(CustomerCareWebMainProvider provider) {
-    return const Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
+        const Padding(
           padding: EdgeInsets.only(left: 4, bottom: 8),
           child: Text(
             "Assign to",
@@ -647,7 +647,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
         //     },
         //   ),
         // ),
-        SizedBox(height: 16),
+        const SizedBox(height: 16),
       ],
     );
   }
@@ -1924,56 +1924,62 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               const SizedBox(
                                 height: 17,
                               ),
-                              Container(
-                                height: 50,
-                                margin:
-                                    const EdgeInsets.symmetric(vertical: 16),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 16, vertical: 12),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                  // boxShadow: [
-                                  //   BoxShadow(
-                                  //     color: Colors.black.withOpacity(0.04),
-                                  //     blurRadius: 4,
-                                  //     offset: const Offset(0, 2),
-                                  //   ),
-                                  // ],
-                                ),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    const Row(
+                              Row(
+                                children: [
+                                  Container(
+                                    height: 50,
+                                    margin:
+                                        const EdgeInsets.symmetric(vertical: 16),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 16, vertical: 12),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(12),
+                                      // boxShadow: [
+                                      //   BoxShadow(
+                                      //     color: Colors.black.withOpacity(0.04),
+                                      //     blurRadius: 4,
+                                      //     offset: const Offset(0, 2),
+                                      //   ),
+                                      // ],
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Icon(
-                                          Icons.remove_circle,
-                                          color: Color(0xFFFF3030),
-                                          size: 18,
+                                        const Row(
+                                          children: [
+                                            Icon(
+                                              Icons.remove_circle,
+                                              color: Color(0xFFFF3030),
+                                              size: 18,
+                                            ),
+                                            SizedBox(width: 8),
+                                            Text(
+                                              "Do Not Disturb",
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
                                         ),
-                                        SizedBox(width: 8),
-                                        Text(
-                                          "Do Not Disturb",
-                                          style: TextStyle(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
+                                        Consumer<CustomerCareWebMainProvider>(
+                                            builder: (context, val, child) {
+                                          return Switch(
+                                            value: val.isDoNotDisturb == "yes",
+                                            onChanged: (value) {
+                                              val.toggleDND(value ? "yes" : "no");
+                                            },
+                                            activeColor: const Color(0xFF3F9DD1),
+                                          );
+                                        }),
                                       ],
                                     ),
-                                    Consumer<CustomerCareWebMainProvider>(
-                                        builder: (context, val, child) {
-                                      return Switch(
-                                        value: val.isDoNotDisturb == "yes",
-                                        onChanged: (value) {
-                                          val.toggleDND(value ? "yes" : "no");
-                                        },
-                                        activeColor: const Color(0xFF3F9DD1),
-                                      );
-                                    }),
-                                  ],
-                                ),
+                                  ),
+                                  buildDeliveryDayDropdown(context, log.customerServiceDayController),
+
+                                ],
                               ),
                             ],
                           ),
@@ -3571,5 +3577,141 @@ Widget _buildCategory(
         ],
       );
     },
+  );
+}
+Widget buildDeliveryDayDropdown(
+    BuildContext context, TextEditingController serviceDayController) {
+  List<String> defaultDays = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Saturday',
+    'Sunday',
+  ];
+
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 4),
+          child: Row(
+            children: [
+              Text(
+                'Select Day',
+                style: GoogleFonts.poppins(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: const Color(0xFF545454),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Row(
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFFFF4F4F4),
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.04),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Consumer<CustomerCareWebMainProvider>(
+                builder: (context, provider, child) {
+                  // Ensure selectedDay is valid; if not, reset to null
+                  if (provider.selectedDeliveryDay != null &&
+                      !defaultDays.contains(provider.selectedDeliveryDay)) {
+                    provider.setDeliveryDayName(
+                        null, -1); // Reset to null to show hint
+                  }
+
+                  return DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: provider.selectedDeliveryDay,
+                      isExpanded: true,
+                      hint: Text(
+                        'Select Delivery Day',
+                        style: GoogleFonts.poppins(
+                          fontSize: 13,
+                          color: Colors.grey[400],
+                        ),
+                      ),
+                      icon: const Icon(Icons.keyboard_arrow_down),
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: const Color(0xFF545454),
+                      ),
+                      items: defaultDays.map((String day) {
+                        return DropdownMenuItem<String>(
+                          value: day,
+                          child: Text(
+                            day,
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (String? newValue) {
+                        if (newValue != null) {
+                          int index = defaultDays.indexOf(newValue);
+                          provider.setDeliveryDayName(newValue, index);
+                          serviceDayController.text =
+                              newValue; // Update the controller
+                        }
+                      },
+                    ),
+                  );
+                },
+              ),
+            ),
+            Expanded(
+              flex: 1,
+              child: Container(
+                height: 48,
+                width: 48,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.15),
+                      offset: const Offset(0, 3),
+                      blurRadius: 6,
+                    ),
+                  ],
+                ),
+                child: IconButton(
+                  icon: const Icon(
+                    Icons.close,
+                    color: Colors.black,
+                    size: 20,
+                  ),
+                  onPressed: () {
+                    // Access the provider and clear the selected day
+                    final provider = Provider.of<CustomerCareWebMainProvider>(
+                        context,
+                        listen: false);
+                    provider.setDeliveryDayName(
+                        null, -1); // Reset to null to show hint
+                    serviceDayController.clear(); // Clear the controller text
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
   );
 }

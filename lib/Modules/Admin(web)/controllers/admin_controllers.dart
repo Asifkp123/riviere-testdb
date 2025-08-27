@@ -8193,7 +8193,10 @@ class AdminProvider with ChangeNotifier {
   }
 
   List<String> getSupplierNames() {
+
     return _suppliersList.map((supplier) => supplier.SupplierName).toList();
+
+
   }
 
   Future<void> deleteRoute(String routeId) async {

@@ -45,6 +45,7 @@ class CustomerFormData {
   final FocusNode roomNumberFocus = FocusNode();
   final FocusNode currentSupplierFocus = FocusNode();
   final FocusNode currentWeeklyConsumptionFocus = FocusNode();
+  final FocusNode currentAmountFocus = FocusNode();
   final FocusNode weeklyConsumptionFocus = FocusNode();
   final FocusNode bottlePrizeFocus = FocusNode();
   final FocusNode numberofDispenserFocus = FocusNode();
