@@ -674,6 +674,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                               if(carePro.regionList.isNotEmpty) {
 
                                                 salesProvider.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
+                                                carePro.getCoupenProducts(carePro.regionList[0].regionName);
+
                                               }
                                               final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
                                               mobPro.clearAll();

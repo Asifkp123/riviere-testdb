@@ -127,7 +127,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
                         List<String> regionRoutes = await rValue
                             .getRoutesByRegionCC(context, region.regionName);
-                        rValue.fetchCoupons();
+                        rValue.getCoupenProducts(region.regionName);
+
                         rValue.updateProductPricesForRegion(
                             region.regionName, adminProvider);
                         rValue.addDefaultFiveGallonBottle(
@@ -2107,81 +2108,81 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   children: [
                                     const Divider(),
 
-                                    Padding(
-                                      padding: const EdgeInsets.only(
-                                          top: 8, bottom: 16),
-                                      child: Container(
-                                        width: 200,
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            const Text(
-                                              "Delivery Date",
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w500,
-                                                color: Color(0xFF9B9B9B),
-                                              ),
-                                            ),
-                                            const SizedBox(height: 8),
-                                            InkWell(
-                                              onTap: () async {
-                                                final pickedDate =
-                                                    await showDatePicker(
-                                                  context: context,
-                                                  initialDate: log
-                                                      .selectedDeliveryDate, // Use provider value
-                                                  firstDate: DateTime.now()
-                                                      .subtract(const Duration(
-                                                          days: 30)),
-                                                  lastDate: DateTime.now().add(
-                                                      const Duration(
-                                                          days: 365)),
-                                                );
-                                                if (pickedDate != null) {
-                                                  log.setDeliveryDate(
-                                                      pickedDate); // Use provider method
-                                                }
-                                              },
-                                              child: Container(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        horizontal: 16,
-                                                        vertical: 12),
-                                                decoration: BoxDecoration(
-                                                  color: Colors.white,
-                                                  borderRadius:
-                                                      BorderRadius.circular(12),
-                                                  border: Border.all(
-                                                      color: greyF4F4),
-                                                ),
-                                                child: Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceBetween,
-                                                  children: [
-                                                    Text(
-                                                      "${log.selectedDeliveryDate.day}-${log.selectedDeliveryDate.month}-${log.selectedDeliveryDate.year}", // Use provider value
-                                                      style: const TextStyle(
-                                                        fontSize: 14,
-                                                        fontWeight:
-                                                            FontWeight.w400,
-                                                      ),
-                                                    ),
-                                                    const Icon(
-                                                      Icons.calendar_month,
-                                                      color: Color(0xFF3F9DD1),
-                                                      size: 18,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
+                                    // Padding(
+                                    //   padding: const EdgeInsets.only(
+                                    //       top: 8, bottom: 16),
+                                    //   child: Container(
+                                    //     width: 200,
+                                    //     child: Column(
+                                    //       crossAxisAlignment:
+                                    //           CrossAxisAlignment.start,
+                                    //       children: [
+                                    //         const Text(
+                                    //           "Delivery Date",
+                                    //           style: TextStyle(
+                                    //             fontSize: 12,
+                                    //             fontWeight: FontWeight.w500,
+                                    //             color: Color(0xFF9B9B9B),
+                                    //           ),
+                                    //         ),
+                                    //         const SizedBox(height: 8),
+                                    //         InkWell(
+                                    //           onTap: () async {
+                                    //             final pickedDate =
+                                    //                 await showDatePicker(
+                                    //               context: context,
+                                    //               initialDate: log
+                                    //                   .selectedDeliveryDate, // Use provider value
+                                    //               firstDate: DateTime.now()
+                                    //                   .subtract(const Duration(
+                                    //                       days: 30)),
+                                    //               lastDate: DateTime.now().add(
+                                    //                   const Duration(
+                                    //                       days: 365)),
+                                    //             );
+                                    //             if (pickedDate != null) {
+                                    //               log.setDeliveryDate(
+                                    //                   pickedDate); // Use provider method
+                                    //             }
+                                    //           },
+                                    //           child: Container(
+                                    //             padding:
+                                    //                 const EdgeInsets.symmetric(
+                                    //                     horizontal: 16,
+                                    //                     vertical: 12),
+                                    //             decoration: BoxDecoration(
+                                    //               color: Colors.white,
+                                    //               borderRadius:
+                                    //                   BorderRadius.circular(12),
+                                    //               border: Border.all(
+                                    //                   color: greyF4F4),
+                                    //             ),
+                                    //             child: Row(
+                                    //               mainAxisAlignment:
+                                    //                   MainAxisAlignment
+                                    //                       .spaceBetween,
+                                    //               children: [
+                                    //                 Text(
+                                    //                   "${log.selectedDeliveryDate.day}-${log.selectedDeliveryDate.month}-${log.selectedDeliveryDate.year}", // Use provider value
+                                    //                   style: const TextStyle(
+                                    //                     fontSize: 14,
+                                    //                     fontWeight:
+                                    //                         FontWeight.w400,
+                                    //                   ),
+                                    //                 ),
+                                    //                 const Icon(
+                                    //                   Icons.calendar_month,
+                                    //                   color: Color(0xFF3F9DD1),
+                                    //                   size: 18,
+                                    //                 ),
+                                    //               ],
+                                    //             ),
+                                    //           ),
+                                    //         ),
+                                    //       ],
+                                    //     ),
+                                    //   ),
+                                    // ),
                                     // // Bottle counter
                                     // _buildCounter(
                                     //   label: "Five Gallon Bottle",
@@ -2362,8 +2363,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                               final product = value
                                                   .selectedProductsForCC[index];
 
-                                              if (product.productName ==
-                                                  "Empty Five Gallon Bottle")
+                                              if (product.productName == "Empty Five Gallon Bottle")
                                                 return const SizedBox();
 
                                               return Container(
@@ -2619,6 +2619,16 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                 width * 2,
                                                 height,
                                                 context),
+                                            const SizedBox(
+                                              height: 24,
+                                            ),
+
+                                            _buildCategoryForPhoneOrder(
+                                                "Coupons",
+                                                log.couponsListNewForPhoneOrder,
+                                                width,
+                                                height,
+                                                context),
                                           ],
                                         ),
                                       ),
@@ -2808,8 +2818,114 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
         ),
       ),
     );
-  }
 
+  }
+  Widget _buildCategoryForPhoneOrder(
+      String title,
+      List<CouponModelNew> items,
+      double width,
+      double height,
+      BuildContext context,
+      ) {
+    return Consumer<CustomerCareWebMainProvider>(
+      builder: (context, provider, child) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text_Widget(
+              text: title,
+              fontSize: font12,
+              color: black1111,
+              fontweight: wt400,
+            ),
+            sizedBoxHT3,
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: items.map((item) {
+                bool isSelected =
+                provider.isCoupenProductSelected(item.couponId);
+
+                // // Get price based on region
+                // final priceData = item.productPrices[region] ?? ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
+                // final price =  priceData.price;
+
+                return InkWell(
+                  onTap: () {
+                    print("hksjkd");
+                    final adminProvider =
+                    Provider.of<AdminProvider>(context, listen: false);
+
+                    provider.addCoupenProductForCC(
+                      item.couponId,
+                      item.name,
+                      "coupons",
+                      adminProvider,
+                    );
+
+                    provider.toggleDropdown();
+                  },
+                  child: Container(
+                    height: 50,
+                    width: 270,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      color:
+                      isSelected ? const Color(0xFFE9F6FF) : Colors.white,
+                      border: Border.all(
+                        color: isSelected
+                            ? const Color(0xFF0A84FF)
+                            : Colors.grey.shade300,
+                        width: 1.5,
+                      ),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
+                            height: 36,
+                            width: 36,
+                            decoration: BoxDecoration(
+                                boxShadow: [
+                                  BoxShadow(
+                                      color: Colors.grey,
+                                      blurRadius: 2,
+                                      blurStyle: BlurStyle.outer)
+                                ],
+                                color: Colors.white,
+                                border: Border.all(color: Colors.black26),
+                                borderRadius: BorderRadius.circular(15)),
+                            child: Image.network(
+                                "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${item.couponImage}",
+                                width: 30,
+                                height: 30)),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text_Widget(
+                            text: item.name,
+                            fontSize: font12,
+                            fontweight: wt500,
+                            color: black1111,
+                          ),
+                        ),
+                        Text_Widget(
+                          text: '${item.couponPrice.toStringAsFixed(0)} AED',
+                          fontSize: font12,
+                          fontweight: wt500,
+                          color: black1111,
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
+        );
+      },
+    );
+  }
   Widget _buildTabItem({
     required String text,
     required int index,
@@ -3667,3 +3783,5 @@ Widget buildDeliveryDayDropdown(
     ],
   );
 }
+
+
