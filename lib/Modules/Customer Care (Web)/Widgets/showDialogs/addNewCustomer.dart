@@ -1669,52 +1669,52 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     ),
                                   ),
                                   sizedBoxWT14,
-                                  Expanded(
-                                    child: Padding(
-                                      padding:
-                                      const EdgeInsets.only(left: 20.0),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                        children: [
-                                          const SizedBox(height: 1),
-                                          // Consumer<CustomerCareWebMainProvider>(
-                                          //   builder: (context, pro, child) {
-                                          //     return Text(
-                                          //       "Bottle Price ",
-                                          //       style: GoogleFonts.poppins(
-                                          //         textStyle: const TextStyle(
-                                          //           color: Color(
-                                          //               0xFF545454), // grey5454
-                                          //           fontSize: 12, // font13
-                                          //           fontWeight: FontWeight
-                                          //               .w400, // wt400
-                                          //         ),
-                                          //       ),
-                                          //     );
-                                          //   },
-                                          // ),
-                                          sizedBoxHT8,
-                                          Consumer<CustomerCareWebMainProvider>(
-                                            builder: (context, pro, child) {
-                                              return Text(
-                                                '${pro.enquiryBottlePrice == 0 ? pro.waterPrice : pro.bottlePriceController.text.toString()} AED',
-                                                style: GoogleFonts.poppins(
-                                                  textStyle: const TextStyle(
-                                                    color: Color(
-                                                        0xFF000000), // black0000
-                                                    fontSize: 14.5, // font13
-                                                    fontWeight: FontWeight
-                                                        .w400, // wt400
-                                                  ),
-                                                ),
-                                              );
-                                            },
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
+                                  // Expanded(
+                                  //   child: Padding(
+                                  //     padding:
+                                  //     const EdgeInsets.only(left: 20.0),
+                                  //     child: Column(
+                                  //       crossAxisAlignment:
+                                  //       CrossAxisAlignment.start,
+                                  //       children: [
+                                  //         const SizedBox(height: 1),
+                                  //         // Consumer<CustomerCareWebMainProvider>(
+                                  //         //   builder: (context, pro, child) {
+                                  //         //     return Text(
+                                  //         //       "Bottle Price ",
+                                  //         //       style: GoogleFonts.poppins(
+                                  //         //         textStyle: const TextStyle(
+                                  //         //           color: Color(
+                                  //         //               0xFF545454), // grey5454
+                                  //         //           fontSize: 12, // font13
+                                  //         //           fontWeight: FontWeight
+                                  //         //               .w400, // wt400
+                                  //         //         ),
+                                  //         //       ),
+                                  //         //     );
+                                  //         //   },
+                                  //         // ),
+                                  //         sizedBoxHT8,
+                                  //         Consumer<CustomerCareWebMainProvider>(
+                                  //           builder: (context, pro, child) {
+                                  //             return Text(
+                                  //               '${pro.enquiryBottlePrice == 0 ? pro.waterPrice : pro.bottlePriceController.text.toString()} AED',
+                                  //               style: GoogleFonts.poppins(
+                                  //                 textStyle: const TextStyle(
+                                  //                   color: Color(
+                                  //                       0xFF000000), // black0000
+                                  //                   fontSize: 14.5, // font13
+                                  //                   fontWeight: FontWeight
+                                  //                       .w400, // wt400
+                                  //                 ),
+                                  //               ),
+                                  //             );
+                                  //           },
+                                  //         ),
+                                  //       ],
+                                  //     ),
+                                  //   ),
+                                  // ),
                                 ],
                               ),
                               // Consumer<CustomerCareWebMainProvider>(
