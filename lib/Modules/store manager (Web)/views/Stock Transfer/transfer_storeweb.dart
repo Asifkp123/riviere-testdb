@@ -20,12 +20,14 @@ import '../../Controllers/store_manager_web_controller.dart';
 
 class StockTransferPageStoreManagerWeb extends StatelessWidget {
   final String? routeNumber;
+  final String? executiveName;
   // final bool routeVisible;
   final bool executiveVisible;
 
   const StockTransferPageStoreManagerWeb({
     super.key,
     this.routeNumber,
+    this.executiveName,
     //this.routeVisible = false,
     this.executiveVisible = false,
   });
@@ -2384,7 +2386,6 @@ class SalesExecutiveDropdown extends StatefulWidget {
   @override
   State<SalesExecutiveDropdown> createState() => _SalesExecutiveDropdownState();
 }
-
 class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
   final TextEditingController controller = TextEditingController();
   TextEditingController? _fieldController;
@@ -2528,8 +2529,6 @@ class RouteSelectionWidget extends StatefulWidget {
   @override
   State<RouteSelectionWidget> createState() => _RouteSelectionWidgetState();
 }
-
-
 class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
   bool _routesLoaded = false;
   bool isDropdownVisible = false;
