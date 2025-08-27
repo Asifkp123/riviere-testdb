@@ -453,11 +453,14 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                                           ),
                                                           children: [
                                                             tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 20),
-                                                            tableCellText(activity.customerRegion, width, height),
-                                                            tableCellText(activity.customerRoute, width, height),
+                                                            tableCellText(activity.addedByRegion, width, height),
+
+                                                            tableCellText(activity.addedByRoute, width, height),
                                                             tableCellText(activity.agentName, width, height),
-                                                            tableCellText(activity.customerCategory, width, height),
-                                                            tableCellText(activity.customerName, width, height),
+                                                            tableCellText(activity.addedByCustomerType, width, height),
+
+                                                            tableCellText(activity.addedByCustomerName, width, height),
+
                                                             tableCellText(activity.customerId, width, height),
                                                             // tableCellText("${activity.customerPhoneNumber[0]}", width, height),
                                                             tableCellText(
@@ -467,12 +470,13 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                                                 width,
                                                                 height
                                                             ),
-                                                            tableCellText(activity.addedByRegion, width, height),
-                                                            tableCellText(activity.addedByRoute, width, height),
-                                                            tableCellText(activity.addedByCustomerType, width, height),
-                                                            tableCellText(activity.addedByCustomerName, width, height),
+                                                            tableCellText(activity.customerRegion, width, height),
+                                                            tableCellText(activity.customerRoute, width, height),
+
+                                                            tableCellText(activity.customerCategory, width, height),
+                                                            tableCellText(activity.customerName, width, height),
                                                             tableCellText(activity.deliveryDay, width, height),
-                                                            tableCellText(activity.newBuildingName, width, height),
+                                                            tableCellText(activity.customerBuildingName, width, height),
                                                             tableCellText(activity.customerFloorNo, width, height),
                                                             tableCellText(activity.customerRoomNo, width, height),
                                                             tableCellText(activity.date, width, height),

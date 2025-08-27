@@ -5,6 +5,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/activityLogsProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ActivityLogs_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ConsumptionHistory_Widget.dart';
@@ -830,8 +831,9 @@ class ExistingCustomer_Details extends StatelessWidget {
 
                                     ///newConnection
                                     InkWell(
-                                      onTap: () {
+                                      onTap: ()  {
                                         final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
+                                        final adPro = Provider.of<AdminProvider>(context, listen: false);
                                         mobPro.clearAll();
                                         value.customerMsgController.text=value.messageController.text;
                                         value.setSelectedIndex();
@@ -840,6 +842,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         value.fetchRoutes(context,value.regionList.first.regionName);
                                         value. fetchFiveGallonBottlePrice(value.regionList.first.regionName);
                                         value. fetchBottlePriceCalculation("0");
+                                        adPro.getSuppliers();
                                         callNext(
                                             const NewConnectionScreen(), context);
                                       },

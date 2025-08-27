@@ -216,7 +216,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
                   fontweight: wt400,
                 ),
                 sizedBoxHT5,
-                const Assigncheckboxforcustomer(),
+                 Assigncheckboxforcustomer(),
                 Consumer<CustomerCareWebMainProvider>(
                     builder: (context1, provider, child) {
                       return Align(

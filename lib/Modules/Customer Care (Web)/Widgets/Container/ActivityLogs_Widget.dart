@@ -104,6 +104,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                       itemBuilder: (context, index) {
                         final log = value.ThreeitemfilteractivityLogsList[index];
                         print(log.callType+"calltype manager");
+                        print(log.calledStatus+"calltype manager");
                         print(log.id+" log id");
                         switch (log.callType) {
                           case "PHONEORDER":
@@ -817,6 +818,9 @@ class ActivityLogs_Widget extends StatelessWidget {
   }
 
   Widget _buildLogCard(BuildContext context, ActivityModel log, String title, double height, double width) {
+    print(title);
+    print(log.calledStatus);
+    print("titletitletitletitle");
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 33),
@@ -865,8 +869,9 @@ class ActivityLogs_Widget extends StatelessWidget {
         child: Center(
           child: Text_Widget(
             text: title=="Shift - Location"?log.shiftedStatus:title=="Mark Vacation"?log.vacationStatus:
-            title=="Call Back"?log.calledStatus:
-            title=="Ticket Raised"?log.calledStatus=="-"? "Pending" :log.calledStatus:
+            title=="Call Back"?log.calledStatus =="Pending"?"PENDING":log.calledStatus:
+            title=="Other Call"?log.calledStatus =="Pending"?"PENDING":log.calledStatus:
+            title=="Ticket Raised"?log.calledStatus=="-"? "PENDING" :log.calledStatus:
 
             title=="Product Return"?
             log.returnStatus:log.customerStatus == "Resolved" ? "Resolved" : log.customerStatus,

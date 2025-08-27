@@ -628,6 +628,11 @@ class ActivityModel {
     String cancelledOrderStatus = map["CANCELLED_ORDER_STATUS"]?.toString() ?? "-";
 
     print(phoneOrderTransactionStatus+"asdadwdq2e1q2e12e12");
+    print(calledStatus);
+    print("calledStatus12131323123");
+    print(idValue);
+    print(addedByRoute);
+
 
     return ActivityModel(
       sl,
@@ -676,7 +681,6 @@ class ActivityModel {
       bottleRack.toString(),
       hotcoolDispenser.toString(),
       deliveryDate,
-
       map["CUSTOMER_STATUS"]?.toString() ?? "-",
       formattedNextDeliveryDate,
       imageBytes,

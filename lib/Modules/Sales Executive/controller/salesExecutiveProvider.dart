@@ -2888,7 +2888,7 @@ if(fromWhere == "NEW"){
     try {
       // Build base bill query
       var baseBillQuery = db
-          .collection('BILLS')
+          .collection('STOCK_TRANSFER')
           .where('REGION_ID', isEqualTo: regionId)
           .where(billField, isEqualTo: billValue)
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
@@ -3073,7 +3073,6 @@ if(fromWhere == "NEW"){
           }
         }
       }
-
 
       final int damageFilledSum = (damageFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0).toInt();
       final int damageEmptySum  = (damageEmptyAgg.getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0).toInt();
@@ -10232,6 +10231,7 @@ notifyListeners();
 
       int salesFilledBottles = 0;
       int salesReturnBottles = 0;
+      int focBottles = 0;
       final Map<String, int> salesProducts = {};
 
       for (final salesDoc in salesSnapshot.docs) {
@@ -10243,6 +10243,9 @@ notifyListeners();
         final filledQty = (salesData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         salesFilledBottles += filledQty;
         print("Sales filled bottles: $filledQty");
+
+        final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
+        focBottles += focQty;
 
         /// RETURN bottles - increment
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
@@ -10319,7 +10322,7 @@ notifyListeners();
 
       // FILLED bottles: decrement
       if (filledBottleId != null) {
-        finalStock[filledBottleId] = (finalStock[filledBottleId] ?? 0) - salesFilledBottles;
+        finalStock[filledBottleId] = (finalStock[filledBottleId] ?? 0) - (salesFilledBottles + focBottles);
         print("Final filled bottle stock for $filledBottleId: ${finalStock[filledBottleId]} (after deducting $salesFilledBottles sales)");
       }
 
@@ -10593,6 +10596,7 @@ notifyListeners();
 
       int salesFilledBottles = 0;
       int salesReturnBottles = 0;
+      int focBottles = 0;
       final Map<String, int> salesProducts = {};
 
       for (final salesDoc in salesSnapshot.docs) {
@@ -10604,7 +10608,8 @@ notifyListeners();
         final filledQty = (salesData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         salesFilledBottles += filledQty;
         print("Sales filled bottles: $filledQty");
-
+        final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
+        focBottles += focQty;
         /// RETURN bottles - increment
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
         salesReturnBottles += returnQty;
@@ -10680,7 +10685,7 @@ notifyListeners();
 
       // FILLED bottles: decrement
       if (filledBottleId != null) {
-        finalStock[filledBottleId] = (finalStock[filledBottleId] ?? 0) - salesFilledBottles;
+        finalStock[filledBottleId] = (finalStock[filledBottleId] ?? 0) - (salesFilledBottles + focBottles);
         print("Final filled bottle stock for $filledBottleId: ${finalStock[filledBottleId]} (after deducting $salesFilledBottles sales)");
       }
 
@@ -10944,6 +10949,7 @@ notifyListeners();
 
       int salesFilledBottles = 0;
       int salesReturnBottles = 0;
+      int focBottles = 0;
       final Map<String, int> salesProducts = {};
 
       for (final salesDoc in salesSnapshot.docs) {
@@ -10955,7 +10961,8 @@ notifyListeners();
         final filledQty = (salesData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         salesFilledBottles += filledQty;
         print("Sales filled bottles: $filledQty");
-
+        final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
+        focBottles += focQty;
         /// RETURN bottles - increment
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
         salesReturnBottles += returnQty;
@@ -11031,7 +11038,7 @@ notifyListeners();
 
       // FILLED bottles: decrement
       if (filledBottleId != null) {
-        finalStock[filledBottleId] = (finalStock[filledBottleId] ?? 0) - salesFilledBottles;
+        finalStock[filledBottleId] =  (finalStock[filledBottleId] ?? 0) - (salesFilledBottles + focBottles);
         print("Final filled bottle stock for $filledBottleId: ${finalStock[filledBottleId]} (after deducting $salesFilledBottles sales)");
       }
 
@@ -13303,6 +13310,7 @@ List<AllProductDetailsModel>allProductDetailsList=[];
         sentQuery.aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE')).get(),
         salesQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get(),
         salesQuery.aggregate(sum('RETURN_BOTTLES')).get(),
+        salesQuery.aggregate(sum('FOC_BOTTLES')).get(),
       ]);
 
       int totalDamagedFilled = results[0].getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
@@ -13319,8 +13327,10 @@ List<AllProductDetailsModel>allProductDetailsList=[];
 
       int totalSoldFilled = results[8].getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       int totalReturnedEmpty = results[9].getSum('RETURN_BOTTLES')?.toInt() ?? 0;
+      int totalFOCFilled = results[10].getSum('FOC_BOTTLES')?.toInt() ?? 0;
 
-      int finalFilledStock = totalLoadedFilled - totalUnloadedFilled - totalSoldFilled - totalDamagedFilled - totalSentFilled;
+
+      int finalFilledStock = totalLoadedFilled - totalUnloadedFilled - totalSoldFilled - totalDamagedFilled - totalSentFilled - totalFOCFilled;
       int finalEmptyStock = totalLoadedEmpty - totalUnloadedEmpty + totalReturnedEmpty - totalDamagedEmpty - totalSentEmpty;
 
       final stockDoc = await FirebaseFirestore.instance
