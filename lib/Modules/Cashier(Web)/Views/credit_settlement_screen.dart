@@ -2454,8 +2454,8 @@ class CreditSettlementScreen extends StatelessWidget {
                     );
                   }),
                   sizedBoxHT12,
-                  Text_Widget(
-                    text: "Credit Payment",
+                  const Text_Widget(
+                    text: "Credit Payment fromhome",
                     fontSize: 20,
                     fontweight: FontWeight.w500,
                   ),
@@ -2464,7 +2464,7 @@ class CreditSettlementScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Consumer<CashierProvider>(
-                          builder: (context, provider, _) {
+                          builder: (context59, provider, _) {
                         return Container(
                           padding: EdgeInsets.symmetric(
                               horizontal: 13, vertical: 8),
