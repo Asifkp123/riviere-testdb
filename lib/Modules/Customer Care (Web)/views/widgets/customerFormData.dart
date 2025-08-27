@@ -13,8 +13,10 @@ class CustomerFormData {
   final TextEditingController floorController = TextEditingController();
   final TextEditingController roomNumberController = TextEditingController();
   final TextEditingController currentSupplierController = TextEditingController();
+  final TextEditingController currentSupplierNewController = TextEditingController();
   final TextEditingController currentWeeklyConsumptionController = TextEditingController();
   final TextEditingController weeklyConsumptionController = TextEditingController();
+  final TextEditingController previousAmountController = TextEditingController();
   final TextEditingController bottlePrizeController = TextEditingController();
   final TextEditingController numberOfDispenseController = TextEditingController();
   final TextEditingController remarkController = TextEditingController();
@@ -45,8 +47,10 @@ class CustomerFormData {
   final FocusNode roomNumberFocus = FocusNode();
   final FocusNode currentSupplierFocus = FocusNode();
   final FocusNode currentWeeklyConsumptionFocus = FocusNode();
+  final FocusNode currentAmountFocus = FocusNode();
   final FocusNode weeklyConsumptionFocus = FocusNode();
   final FocusNode bottlePrizeFocus = FocusNode();
+  final FocusNode previousPrizeFocus = FocusNode();
   final FocusNode numberofDispenserFocus = FocusNode();
   final FocusNode remarkFocus = FocusNode();
   final FocusNode buildingLocationFocus = FocusNode();

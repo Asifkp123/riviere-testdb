@@ -112,7 +112,7 @@ class VehicleStatusScreen extends StatelessWidget {
                         height: 13,
                       ),
                       executive.shortageItemsForReport.isEmpty?
-                      SizedBox.shrink():
+                      const SizedBox.shrink():
                       Container(
                         margin: const EdgeInsets.symmetric(vertical: 8),
                         decoration: BoxDecoration(

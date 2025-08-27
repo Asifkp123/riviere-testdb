@@ -82,9 +82,26 @@ class MobileNumberProvider extends ChangeNotifier {
   //   }
   // }
 
+
+
   int? _selectedIndex;
 
   int? get selectedIndex => _selectedIndex;
+  bool _isPrimaryWhatsapp = false;
+  bool get isPrimaryWhatsapp => _isPrimaryWhatsapp;
+
+  void selectPrimaryAsWhatsapp(String primaryNumber) {
+    _isPrimaryWhatsapp = true;
+    _selectedIndex = null; // clear secondary selection
+    _lastSelectedWhatsappNumber = primaryNumber;
+    notifyListeners();
+  }
+
+  void unselectPrimaryAsWhatsapp() {
+    _isPrimaryWhatsapp = false;
+    _lastSelectedWhatsappNumber = null;
+    notifyListeners();
+  }
 
   void selectWhatsAppIndex(int index) {
     print("oooooooooooooooooop $_selectedWhatsAppIndexes");

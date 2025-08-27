@@ -449,6 +449,38 @@ void showRoomAlreadyEnquiredAlert(BuildContext context,) {
     ),
   );
 }
+void showOverlayNotification(BuildContext context, String message,Color color) {
+  final overlay = Overlay.of(context);
+  final overlayEntry = OverlayEntry(
+    builder: (ctx) => Positioned(
+      top: 50, // distance from top of screen
+      left: 20,
+      right: 20,
+      child: Material(
+        elevation: 8,
+        borderRadius: BorderRadius.circular(12),
+        color: color,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Text(
+            message,
+            style: const TextStyle(color: Colors.white, fontSize: 14),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  // Insert into overlay
+  overlay.insert(overlayEntry);
+
+  // Remove after 3 seconds
+  Future.delayed(const Duration(seconds: 3), () {
+    overlayEntry.remove();
+  });
+}
+
+
 extension MediaQueryValues on BuildContext {
   double get width => MediaQuery.of(this).size.width;
   double get height => MediaQuery.of(this).size.height;
