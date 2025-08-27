@@ -6199,7 +6199,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
-  /// current stock automaticaly fetcing ............\
+  /// current stock automaticaly fetcing ............
 
   Future<bool> fetchCurrentStocks(BuildContext context) async {
     if (staffType.isEmpty) {
@@ -6383,9 +6383,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .where("REGION_ID", isEqualTo: regionId);
 
       if (staffType == "Route") {
-        query = query.where("ROUTE_NUMBER", arrayContains: typeName);
+        query = query
+            .where("ROUTE_NUMBER", arrayContains: typeName)
+            .where("ADDED_BY_TYPE", isEqualTo: "Driver");
       } else if (staffType == "Sales Executive") {
-        query = query.where("ADDED_BY", isEqualTo: typeId);
+        query = query
+            .where("ADDED_BY", isEqualTo: typeId)
+            .where("ADDED_BY_TYPE", isEqualTo: "Sales Executive");
       }
 
       QuerySnapshot querySnapshot = await query.get();

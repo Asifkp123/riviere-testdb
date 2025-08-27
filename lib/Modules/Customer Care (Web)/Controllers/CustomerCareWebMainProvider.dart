@@ -973,6 +973,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   TextEditingController customerBuildingLocation = TextEditingController();
   TextEditingController previousAmountController = TextEditingController();
   TextEditingController currentSupplierNewController = TextEditingController();
+  TextEditingController CustomerPriceController = TextEditingController();
 
   TextEditingController customerServiceDayController = TextEditingController();
 
@@ -1982,7 +1983,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void addCoupenProductForCC(String productId,
       String productName,
       String category,
-      String region,
       AdminProvider adminProvider,) {
     final selectedProduct = couponsListNewForPhoneOrder.firstWhere(
           (coupon) => coupon.couponId == productId,
@@ -10645,8 +10645,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           if (data['JOBROLL_TITLE'] != null) {
             String jobRollTitle = data['JOBROLL_TITLE'].toString();
             // Filter for only Sales Manager and Customer Care
-            if (jobRollTitle == "Sales Manager" ||
-                jobRollTitle == "Customer Care") {
+            if (jobRollTitle == "Sales Manager" || jobRollTitle == "Customer Care") {
               JobRolls jobRoll = JobRolls(
                 isJobRollSelected: false,
                 jobRollID: data['JOBROLL_ID'].toString(),

@@ -11175,8 +11175,6 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     }
   }
-
-
   Future<bool> fetchCurrentStocks(BuildContext context) async {
     if (staffType.isEmpty) {
       print("Error: Staff type not selected");
@@ -11364,19 +11362,35 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("REGION_ID", isEqualTo: regionId);
 
+
       if (staffType == "Route") {
-        query = query.where("ROUTE_NUMBER", arrayContains: typeName);
+        query = query
+            .where("ROUTE_NUMBER", arrayContains: typeName)
+            .where("ADDED_BY_TYPE", isEqualTo: "Driver");
       } else if (staffType == "Sales Executive") {
-        query = query.where("ADDED_BY", isEqualTo: typeId);
+        query = query
+            .where("ADDED_BY", isEqualTo: typeId)
+            .where("ADDED_BY_TYPE", isEqualTo: "Sales Executive");
       }
 
+      print("Fetching damage data for $staffType: $typeName");
+      print("Query filters - ADDED_BY_TYPE: ${staffType == "Route" ? "Driver" : "Sales Executive"}");
+
       QuerySnapshot querySnapshot = await query.get();
+
+      print("Found ${querySnapshot.docs.length} damage records");
 
       int totalFilledDamage = 0;
       int totalEmptyDamage = 0;
 
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        print("Processing damage record:");
+        print("  - ADDED_BY_TYPE: ${data['ADDED_BY_TYPE']}");
+        print("  - ROUTE_NUMBER: ${data['ROUTE_NUMBER']}");
+        print("  - FILLED_DAMAGE: ${data['FILLED_FIVE_GALLON_BOTTLE']}");
+        print("  - EMPTY_DAMAGE: ${data['EMPTY_FIVE_GALLON_BOTTLE']}");
 
         if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
           totalFilledDamage += (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
@@ -11387,7 +11401,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-
+      // Apply damage to unloaded list
       for (var item in unloadedList) {
         if (item.productCategory == "Five Gallon Filled Damage Bottle") {
           if (item.productName == "Bottle Leak") {
@@ -11398,8 +11412,9 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      print("Manager - Filled Damage applied to Bottle Leak: $totalFilledDamage");
-      print("Manager - Empty Damage applied to Empty Damage Bottle: $totalEmptyDamage");
+      print("Manager - Total Filled Damage for $staffType '$typeName': $totalFilledDamage");
+      print("Manager - Total Empty Damage for $staffType '$typeName': $totalEmptyDamage");
+      print("Note: Route damage shows only Driver damages, Executive damage shows only Executive damages");
 
     } catch (e) {
       print("Manager - Error fetching damage data: $e");

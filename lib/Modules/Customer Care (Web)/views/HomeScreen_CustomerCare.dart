@@ -676,6 +676,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                               if(carePro.regionList.isNotEmpty) {
 
                                                 salesProvider.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
+                                                carePro.getCoupenProducts(carePro.regionList[0].regionName);
+
                                               }
                                               final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
                                               final adminPro = Provider.of<AdminProvider>(context, listen: false);
@@ -690,6 +692,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                               carePro.fetchRoutes(context,carePro.regionList.first.regionName);
                                               carePro. fetchFiveGallonBottlePrice(carePro.regionList.first.regionName);
                                               carePro. fetchBottlePriceCalculation("0");
+                                              carePro. fetchJobRolesForNewConnection();
                                               adminPro.getSuppliers();
                                               mobPro.isPrimaryWhatsapp==false;
 
