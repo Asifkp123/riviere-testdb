@@ -30,13 +30,12 @@ class CustomTabBar extends StatelessWidget {
         borderRadius: BorderRadius.circular(10.91),
         color: whiteFFFF,
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            Consumer<SalesmenHomescreenProvider>(
-                builder: (context3,homeProvider,child) {
-                return SalesManHomeButton(
+      child: Row(
+        children: [
+          Consumer<SalesmenHomescreenProvider>(
+              builder: (context3,homeProvider,child) {
+              return Expanded(
+                child: SalesManHomeButton(
                   currentItem: homeProvider.selectedStatusCategory,
                   text: "Pending",
                   fontSize: font12,
@@ -59,14 +58,14 @@ class CustomTabBar extends StatelessWidget {
                     if (homeProvider.selectedMode != "Expand") {
                       homeProvider.toggleModeBuildingList();
                       salesmanPro.fetchSaleBuildings("pending",firstDate, endDate, route!,regionId!, section!);
-
+                
                       // salesmanPro.expandAllBuildings();
                     } else {
                       salesmanPro.fetchSaleBuildings("pending",firstDate, endDate, route!,regionId!, section!);
                       salesmanPro.expandAllBuildings();
                     }
                     // homeProvider.toggleModeBuildingList();
-
+                
                     salesmanPro.updateHomeDate(formattedDate,day);
                     // salesmanPro.fetchPendingSaleBuildings(firstDate,endDate,route!,section!);
                   }),
@@ -75,13 +74,15 @@ class CustomTabBar extends StatelessWidget {
                       : const Color.fromRGBO(243, 243, 243, 1),
                   textColor:
                   homeProvider.selectedStatusCategory == "Pending" ? Colors.white : Colors.black,
-                );
-              }
-            ),
-            sizedBoxWT10,
-            Consumer<SalesmenHomescreenProvider>(
-              builder: (context3,homeProvider,child) {
-                return SalesManHomeButton(
+                ),
+              );
+            }
+          ),
+          sizedBoxWT8,
+          Consumer<SalesmenHomescreenProvider>(
+            builder: (context3,homeProvider,child) {
+              return Expanded(
+                child: SalesManHomeButton(
                   currentItem: homeProvider.selectedStatusCategory,
                   text: "Completed",
                   fontSize: font12,
@@ -116,13 +117,15 @@ class CustomTabBar extends StatelessWidget {
                       : const Color.fromRGBO(243, 243, 243, 1),
                   textColor:
                   homeProvider.selectedStatusCategory == "Completed" ? Colors.white : Colors.black,
-                );
-              }
-            ),
-            sizedBoxWT10,
-            Consumer<SalesmenHomescreenProvider>(
-                builder: (context3,homeProvider,child) {
-                return SalesManHomeButton(
+                ),
+              );
+            }
+          ),
+          sizedBoxWT8,
+          Consumer<SalesmenHomescreenProvider>(
+              builder: (context3,homeProvider,child) {
+              return Expanded(
+                child: SalesManHomeButton(
                   currentItem: homeProvider.selectedStatusCategory,
                   text: "Cancelled",
                   fontSize: font12,
@@ -151,17 +154,17 @@ class CustomTabBar extends StatelessWidget {
                     }
                     salesmanPro.updateHomeDate(formattedDate,day);
                     // await salesmanPro.fetchCancelledSaleBuilding(firstDate, endDate,route!,section!);
-
+                
                   }),
                   backgroundColor: homeProvider.selectedStatusCategory == "Cancelled"
                       ? blue3F9D
                       : const Color.fromRGBO(243, 243, 243, 1),
                   textColor: homeProvider.selectedStatusCategory == "Cancelled" ? Colors.white : Colors.black,
-                );
-              }
-            ),
-          ],
-        ),
+                ),
+              );
+            }
+          ),
+        ],
       ),
     );
   }

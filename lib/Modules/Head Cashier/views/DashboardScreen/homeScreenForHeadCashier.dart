@@ -170,10 +170,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                           ],
                         ),
 
-                        child:
-
-
-                        sidebarProvider.selectedIndex == 1 && sidebarProvider.showHeadCashierInfoScreen == true
+                        child: sidebarProvider.selectedIndex == 1 && sidebarProvider.showHeadCashierInfoScreen == true
                             ? Container(color: Colors.transparent,)
                             : TextField(
                             controller: () {
@@ -258,6 +255,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                         padding: const EdgeInsets.only(left: 12.0),
                         child: StatusDropDown(),
                       ),
+
                       sidebarProvider.selectedIndex == 1
                           ? SizedBox.shrink()
                           :      sidebarProvider.selectedIndex!=3&&
@@ -414,7 +412,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                   break;
                                 case 2:
                                   print("Calling downloadpdf");
-                                  sidebarProvider.downloadRoutePDF(); // Call the function to fetch route details
+                                  sidebarProvider.downloadRoutePDF();
                                   break;
 
                                 default:
@@ -504,6 +502,37 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                           ),
                         ],
                       ):SizedBox(),
+                      sidebarProvider.selectedIndex == 4
+                          ? Padding(
+                        padding: const EdgeInsets.only(left: 12.0),
+                        child: InkWell(
+                          onTap: () {
+                            provider.getCreditSettlementReport(adminRegionId);
+                            provider.clearFilters();
+                          },
+                          borderRadius: BorderRadius.circular(30),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.blue,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.blue.withOpacity(0.12),
+                                  spreadRadius: 2,
+                                  blurRadius: 15,
+                                ),
+                              ],
+                            ),
+                            padding: const EdgeInsets.all(10),
+                            child: const Icon(
+                              Icons.replay,
+                              color: Colors.white,
+                              size: 28,
+                            ),
+                          ),
+                        ),
+                      )
+                          : const SizedBox(),
                     ],
                   ),
                   sizedBoxHT10,

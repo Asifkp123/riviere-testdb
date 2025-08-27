@@ -264,6 +264,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                   return  IconButton(
                     onPressed: () {
                       provider.fetchPendingServiceRequests(widget.route);
+                      provider.fetchReturnProductTask(widget.regionId,widget.route);
                       callNext(Servicerequestlistscreen(
                         addedById: widget.userId,
                         addedbyName: widget.userName,
@@ -426,8 +427,9 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                       salesManPro.fetchCreditAmount(widget.userId);
                       break;
                     case 2:
-                      driverProvider.fetchDriverStatus(widget.routeId);
                       driverProvider.getDamageDataHome();
+                      driverProvider.fetchDriverStatus(widget.routeId);
+
                       salesManPro.fetchDailyClosingStatus(widget.regionId,widget.route);
                       break;
                     case 3:

@@ -1483,7 +1483,7 @@ class CashiersDetailsScreen extends StatelessWidget {
                             if (value.staffList.isEmpty) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
-                                  content: Text("No Staff"),
+                                  content: Text("Your staff did not close the account today."),
                                   duration: Duration(seconds: 2),
                                 ),
                               );

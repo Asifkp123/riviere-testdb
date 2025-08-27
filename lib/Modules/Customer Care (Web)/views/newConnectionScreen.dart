@@ -1048,8 +1048,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                               ),
                               Consumer<CustomerCareWebMainProvider>(
                                 builder: (context, nValue, child) {
-                                  bool isLocationSelected =
-                                      nValue.locationController.text.isNotEmpty;
+                                  bool isLocationSelected = nValue.locationController.text.isNotEmpty;
 
                                   return KeyboardAutocompleteTextFieldNewForBuildingLocation(
                                     hint: 'Select Building Name',
@@ -2972,6 +2971,8 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                               child: PrimaryButton_Widget(
                                                   text: 'Submit',
                                                   onPressed: () async {
+                                                    print(  value100.selectedCustomerID);
+                                                    print(  "value100.selectedCustomerID");
 
                                                     final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
                                                     if(log.mobileNumberController.text.isNotEmpty && !mobPro.mobileNumbers.contains(log.mobileNumberController.text)){

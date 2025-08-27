@@ -255,6 +255,39 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                           ),
                         ],
                       ),
+
+                      if(salesExecutiveProvider.approvedFocBottles>0)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 18),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: <Widget>[
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Icon(
+                                  CupertinoIcons.tag,
+                                  size: 24,
+                                  color: black0000,
+                                ),
+                                sizedBoxWT10,
+                                Text_Widget(
+                                  text: 'FOC',
+                                  fontSize: font16,
+                                  fontweight: wt600,
+                                ),
+                              ],
+                            ),
+                            Consumer<SalesExecutiveProvider>(
+                                builder: (context3,provider,child) {
+                                  return SizedBox(
+                                      width: width*.228,
+                                      child: Text_Widget(text: provider.approvedFocBottles.toString(),fontweight: FontWeight.w500, fontSize: 16));
+                                }
+                            ),
+                          ],
+                        ),
+                      ),
                       sizedBoxHT20,
                       const Divider(
                         color: grey9B9B,
@@ -1530,6 +1563,24 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                   ],
                                 ),
                               ),
+                            if (provider.approvedFocBottles>0)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 4),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'FOC Water (${provider.approvedFocBottles})',
+                                      fontSize: font14,
+                                    ),
+                                    Text_Widget(
+                                      text:
+                                      "0.0 AED",
+                                      fontSize: font14,
+                                    ),
+                                  ],
+                                ),
+                              ),
                             if (provider.depositQuantity != 0)
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1685,7 +1736,24 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                           );
                         }
                       ),
-
+                      if (salesExecutiveProvider.approvedFocBottles>0)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                text: 'FOC Bottle (${salesExecutiveProvider.approvedFocBottles})',
+                                fontSize: font14,
+                              ),
+                              Text_Widget(
+                                text:
+                                "0.0 AED",
+                                fontSize: font14,
+                              ),
+                            ],
+                          ),
+                        ),
                       sizedBoxHT5,
                       Consumer<SalesManProvider>(
                           builder: (context33,salesmanPro,child) {

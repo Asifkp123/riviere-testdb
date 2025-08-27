@@ -411,6 +411,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'tab': 'NEW_CONNECTION',
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
+        carePro.fetchAllNewConnectionCount();
+
         carePro.fetchInitalActivities("NEW_CONNECTION");
       },
     },
@@ -971,6 +973,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   TextEditingController customerBuildingLocation = TextEditingController();
   TextEditingController previousAmountController = TextEditingController();
 
+  TextEditingController customerServiceDayController = TextEditingController();
 
   // bool _isDoNotDistrub = false;
   // bool get isDoNotDistrub => _isDoNotDistrub;
@@ -1227,6 +1230,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void setBuildingNAme(BuildingModel building) {
     _buildingName = building.buildingName;
+    buildingNumberController.text = building.buildingNumber;
     notifyListeners();
   }
 
@@ -1426,6 +1430,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     buildingNumberController.clear();
     locationController.clear();
     buildingNameController.clear();
+    buildingNumberController.clear();
     fiveGallonDepositController.clear();
     fiveGallonFacilityController.clear();
     customerBuildingLocation.clear();
@@ -3287,6 +3292,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("products");
       Map<String, Map<String, dynamic>> productsMap = {};
       if (fromWhere == "New Connection") {
+
         if (connectionAddedBy == null || connectionAddedBy.isEmpty) {
           throw Exception("connectionAddedBy is null or empty");
         }
@@ -3298,16 +3304,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               "Customer document for $connectionAddedBy does not exist");
         }
 
-        Map<String, dynamic> customerData =
-        customerDoc.data() as Map<String, dynamic>;
+        Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
         map["CALL_TYPE"] = "NEW_CONNECTION";
 
         map["NEW_CONNECTION_ADDED_TO"] = id;
         map["NEW_CONNECTION_ADDED_BY"] = connectionAddedBy;
         map["ADDED_BY_REGION"] = customerData["REGION"] ?? "";
         map["ADDED_BY_ROUTE_NUMBER"] = customerData["ROUTE_NUMBER"] ?? "";
-        map["ADDED_BY_CUSTOMER_CATEGORY"] =
-            customerData["CUSTOMER_CATEGORY"] ?? "";
+        map["ADDED_BY_CUSTOMER_CATEGORY"] = customerData["CUSTOMER_CATEGORY"] ?? "";
         map["ADDED_BY_CUSTOMER_NAME"] = customerData["CUSTOMER_NAME"] ?? "";
         map["ADDED_BY_BUILDING_NAME"] = customerData["BUILDING_NAME"] ?? "";
         map['CALL_TYPE_STATUS'] = 'PENDING';
@@ -7617,9 +7621,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
 
         String addedByRegion = map["ADDED_BY_REGION"]?.toString() ?? "-";
-        String addedByRoute = map["ADDED_BY_ROUTE"]?.toString() ?? "-";
-        String addedByCustomerType =
-            map["ADDED_BY_CUSTOMER_TYPE"]?.toString() ?? "-";
+        String addedByRoute = (map["ADDED_BY_ROUTE"]?.toString().isEmpty ?? true)
+            ? (map["ADDED_BY_ROUTE_NUMBER"]?.toString() ?? "-")
+            : (map["ADDED_BY_ROUTE"]?.toString() ?? "-");
+
+        String addedByCustomerType = (map["ADDED_BY_CUSTOMER_TYPE"]?.toString().isEmpty ?? true)
+            ? (map["ADDED_BY_CUSTOMER_CATEGORY"]?.toString() ?? "-")
+            : (map["ADDED_BY_CUSTOMER_TYPE"]?.toString() ?? "-");
+
         String addedByCustomerName =
             map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
         String addedByBuildingName =
@@ -16114,6 +16123,12 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
   int returnProduct_PendingCount = 0;
   int returnProduct_AllCount = 0;
 
+
+  ///activities new connection counts
+  int newConnection_CompletedCount = 0;
+  int newConnection_PendingCount = 0;
+  int newConnection_AllCount = 0;
+
   Future<void> fetchAllActivitiesTicketRaisedCount() async {
     ticketRaised_ResolvedCount = 0;
     ticketRaised_PendingCount = 0;
@@ -16300,6 +16315,43 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
     notifyListeners();
   }
 
+
+  Future<void> fetchAllNewConnectionCount() async {
+    newConnection_CompletedCount = 0;
+    newConnection_PendingCount = 0;
+    newConnection_AllCount  = 0;
+
+    final collection =
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+
+    final results = await Future.wait([
+
+
+
+      collection
+          .where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION')
+          .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION')
+          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION')
+          .count()
+          .get(),
+
+    ]);
+
+
+    newConnection_CompletedCount =  results[0].count ?? 0;
+    newConnection_PendingCount = results[1].count ?? 0;
+    newConnection_AllCount  = results[2].count ?? 0;
+    notifyListeners();
+  }
+
   List<NotificationModelCustCare> notificationModelList = [];
   bool loadNotifications = false;
 
@@ -16401,11 +16453,15 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
   }
 
   Future<bool> submitReturnRequest(String customerId,
-      String routeId, {
+      String routeId,
+      String routeNo,
+
+      {
         required Map<String, dynamic> returnData,
         String? docId,
         required BuildContext context,
-      }) async {
+      })
+  async {
     try {
       markLoadingFun(true);
       if (returnData == null) {
@@ -16444,6 +16500,7 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
           String,
           dynamic>;
       print("called3333");
+      print(routeId);
 
       // -- Prefixes for search
       Set<String> prefixes = {};
@@ -16461,6 +16518,8 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
       final ticketData = {
         'CUSTOMER_ID': customerId,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
+        'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
@@ -16482,6 +16541,7 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
         'ROLE': selectedJobRoll.jobRollID,
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
         'ASSIGNED_ROUTE': routeId,
+        'ASSIGNED_ROUTE_NO': routeNo,
         'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
         'COMPLAINT_BRIEF': returnData['customerMessage'] ?? '',
         'CUSTOMER_MESSAGE': returnData['customerMessage'] ?? '',

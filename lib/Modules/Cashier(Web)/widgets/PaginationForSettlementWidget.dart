@@ -116,6 +116,29 @@ class PaginationForSettlementWidget extends StatelessWidget {
     );
   }
 
+  // Widget _buildPageNumber(BuildContext context, int pageNum, int currentPage, CashierSettlementProvider provider) {
+  //   print(pageNum+currentPage);
+  //   bool isSelected = pageNum == currentPage;
+  //
+  //   return Padding(
+  //     padding: const EdgeInsets.symmetric(horizontal: 4.0),
+  //     child: InkWell(
+  //       onTap: () {
+  //         if (pageNum != currentPage && !provider.isLoading) {
+  //           provider.fetchSettlements(pageNumber: pageNum);
+  //         }
+  //       },
+  //       child: Text(
+  //         pageNum.toString(),
+  //         style: TextStyle(
+  //           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+  //           color: isSelected ? const Color(0xffEE2724) : Colors.black,
+  //           fontSize: 14,
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
   Widget _buildPageNumber(BuildContext context, int pageNum, int currentPage, CashierSettlementProvider provider) {
     print(pageNum+currentPage);
     bool isSelected = pageNum == currentPage;
@@ -125,7 +148,13 @@ class PaginationForSettlementWidget extends StatelessWidget {
       child: InkWell(
         onTap: () {
           if (pageNum != currentPage && !provider.isLoading) {
-            provider.fetchSettlements(pageNumber: pageNum);
+            if (pageNum == currentPage - 1) {
+              provider.fetchPreviousPage();
+            } else if (pageNum == currentPage + 1) {
+              provider.fetchNextPage();
+            } else {
+              provider.fetchSettlements(isRefresh: true, pageNumber: pageNum);
+            }
           }
         },
         child: Text(
@@ -139,7 +168,6 @@ class PaginationForSettlementWidget extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildEllipsis() {
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: 4.0),
