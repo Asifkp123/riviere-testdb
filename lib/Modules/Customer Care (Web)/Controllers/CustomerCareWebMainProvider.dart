@@ -971,6 +971,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   TextEditingController emailController = TextEditingController();
   TextEditingController remarkController = TextEditingController();
   TextEditingController customerBuildingLocation = TextEditingController();
+  TextEditingController customerServiceDayController = TextEditingController();
 
   // bool _isDoNotDistrub = false;
   // bool get isDoNotDistrub => _isDoNotDistrub;
@@ -1227,6 +1228,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void setBuildingNAme(BuildingModel building) {
     _buildingName = building.buildingName;
+    buildingNumberController.text = building.buildingNumber;
     notifyListeners();
   }
 
@@ -1425,6 +1427,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     buildingNumberController.clear();
     locationController.clear();
     buildingNameController.clear();
+    buildingNumberController.clear();
     fiveGallonDepositController.clear();
     fiveGallonFacilityController.clear();
     customerBuildingLocation.clear();
@@ -3286,6 +3289,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("products");
       Map<String, Map<String, dynamic>> productsMap = {};
       if (fromWhere == "New Connection") {
+
         if (connectionAddedBy == null || connectionAddedBy.isEmpty) {
           throw Exception("connectionAddedBy is null or empty");
         }
@@ -3297,16 +3301,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               "Customer document for $connectionAddedBy does not exist");
         }
 
-        Map<String, dynamic> customerData =
-        customerDoc.data() as Map<String, dynamic>;
+        Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
         map["CALL_TYPE"] = "NEW_CONNECTION";
 
         map["NEW_CONNECTION_ADDED_TO"] = id;
         map["NEW_CONNECTION_ADDED_BY"] = connectionAddedBy;
         map["ADDED_BY_REGION"] = customerData["REGION"] ?? "";
         map["ADDED_BY_ROUTE_NUMBER"] = customerData["ROUTE_NUMBER"] ?? "";
-        map["ADDED_BY_CUSTOMER_CATEGORY"] =
-            customerData["CUSTOMER_CATEGORY"] ?? "";
+        map["ADDED_BY_CUSTOMER_CATEGORY"] = customerData["CUSTOMER_CATEGORY"] ?? "";
         map["ADDED_BY_CUSTOMER_NAME"] = customerData["CUSTOMER_NAME"] ?? "";
         map["ADDED_BY_BUILDING_NAME"] = customerData["BUILDING_NAME"] ?? "";
         map['CALL_TYPE_STATUS'] = 'PENDING';
@@ -7610,9 +7612,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
 
         String addedByRegion = map["ADDED_BY_REGION"]?.toString() ?? "-";
-        String addedByRoute = map["ADDED_BY_ROUTE"]?.toString() ?? "-";
-        String addedByCustomerType =
-            map["ADDED_BY_CUSTOMER_TYPE"]?.toString() ?? "-";
+        String addedByRoute = (map["ADDED_BY_ROUTE"]?.toString().isEmpty ?? true)
+            ? (map["ADDED_BY_ROUTE_NUMBER"]?.toString() ?? "-")
+            : (map["ADDED_BY_ROUTE"]?.toString() ?? "-");
+
+        String addedByCustomerType = (map["ADDED_BY_CUSTOMER_TYPE"]?.toString().isEmpty ?? true)
+            ? (map["ADDED_BY_CUSTOMER_CATEGORY"]?.toString() ?? "-")
+            : (map["ADDED_BY_CUSTOMER_TYPE"]?.toString() ?? "-");
+
         String addedByCustomerName =
             map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
         String addedByBuildingName =

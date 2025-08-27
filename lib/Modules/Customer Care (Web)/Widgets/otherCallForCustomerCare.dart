@@ -98,7 +98,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 10),
-                    height: 50,
+                    height: height /3,
                     width: 500,
                     decoration: BoxDecoration(
                       color: Colors.white,
