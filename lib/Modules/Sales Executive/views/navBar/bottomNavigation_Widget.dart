@@ -282,7 +282,7 @@ class BottomNavigation extends StatelessWidget {
                 builder: (context12,mainPro,saleExPro,saleExHomePro,child) {
                   return BottomNavigationBar(
                     currentIndex: mainPro.selectedIndex,
-                    onTap: (index){
+                    onTap: (index)=>runOnce(() {
                       mainPro.onItemTapped(index);
                       switch(index){
                         case 0:
@@ -335,7 +335,7 @@ class BottomNavigation extends StatelessWidget {
                         default:
                           break;
                       }
-                    },
+                    }),
                     backgroundColor: blue3F9D,
                     selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
                     unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
