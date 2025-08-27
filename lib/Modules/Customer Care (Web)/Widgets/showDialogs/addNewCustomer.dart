@@ -1164,7 +1164,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     return buildFormField(
                                         controller: log.noOfDispenserController,
                                         // _customerFormData  .numberOfDispenseController,
-                                        label: "Required Bottles",
+                                        label: "Dsr Bottles",
                                         hint: "Enter number of bottles",
                                         focusNode: _customerFormData
                                             .numberofDispenserFocus,
@@ -1562,14 +1562,17 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               ),
                               Row(
                                 children: [
+
+
+
                                   Expanded(
                                     child:
                                     Consumer<CustomerCareWebMainProvider>(
                                       builder: (context, pro, child) {
                                         // Ensure controller is initialized
-                                        if (log.weeklyConsumptionController ==
+                                        if (log.CustomerPriceController ==
                                             null) {
-                                          log.weeklyConsumptionController =
+                                          log.CustomerPriceController =
                                               TextEditingController();
                                         }
                                         return Padding(
@@ -1585,7 +1588,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                 child: Row(
                                                   children: [
                                                     Text(
-                                                      'Previous Weekly Consumption',
+                                                      'Current Customer Price',
                                                       style: TextStyle(
                                                         fontSize: 12,
                                                         fontWeight:
@@ -1605,7 +1608,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                 ),
                                                 child: TextFormField(
                                                   controller: log
-                                                      .weeklyConsumptionController,
+                                                      .CustomerPriceController,
                                                   focusNode: _customerFormData
                                                       .weeklyConsumptionFocus,
                                                   keyboardType:
@@ -1616,7 +1619,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   ],
                                                   enabled: true,
                                                   decoration: InputDecoration(
-                                                    hintText: 'Enter amount',
+                                                    hintText: 'Enter Customer Price',
                                                     hintStyle: TextStyle(
                                                       fontSize: 13,
                                                       color: Colors.grey[400],
@@ -1637,7 +1640,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   validator: (value) {
                                                     if (value == null ||
                                                         value.isEmpty) {
-                                                      return 'Please enter Bottle Count';
+                                                      return 'Please enter customer price';
                                                     }
                                                     int? bottleCount =
                                                     int.tryParse(value);
@@ -1648,8 +1651,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                     return null;
                                                   },
                                                   onFieldSubmitted: (_) {
-                                                    if (_customerFormData
-                                                        .bottlePrizeFocus !=
+                                                    if (_customerFormData.bottlePrizeFocus !=
                                                         null) {
                                                       FocusScope.of(context)
                                                           .requestFocus(
@@ -1676,22 +1678,22 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         CrossAxisAlignment.start,
                                         children: [
                                           const SizedBox(height: 1),
-                                          Consumer<CustomerCareWebMainProvider>(
-                                            builder: (context, pro, child) {
-                                              return Text(
-                                                "Bottle Price ",
-                                                style: GoogleFonts.poppins(
-                                                  textStyle: const TextStyle(
-                                                    color: Color(
-                                                        0xFF545454), // grey5454
-                                                    fontSize: 12, // font13
-                                                    fontWeight: FontWeight
-                                                        .w400, // wt400
-                                                  ),
-                                                ),
-                                              );
-                                            },
-                                          ),
+                                          // Consumer<CustomerCareWebMainProvider>(
+                                          //   builder: (context, pro, child) {
+                                          //     return Text(
+                                          //       "Bottle Price ",
+                                          //       style: GoogleFonts.poppins(
+                                          //         textStyle: const TextStyle(
+                                          //           color: Color(
+                                          //               0xFF545454), // grey5454
+                                          //           fontSize: 12, // font13
+                                          //           fontWeight: FontWeight
+                                          //               .w400, // wt400
+                                          //         ),
+                                          //       ),
+                                          //     );
+                                          //   },
+                                          // ),
                                           sizedBoxHT8,
                                           Consumer<CustomerCareWebMainProvider>(
                                             builder: (context, pro, child) {
@@ -1931,6 +1933,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 children: [
 
                                   Expanded(
+                                    flex: 2,
+
                                     child: Container(
                                       height: 50,
                                       margin:
@@ -1983,8 +1987,15 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       ),
                                     ),
                                   ),
-                                  SizedBox(width: 8,),
-                                  Expanded(child: buildDeliveryDayDropdown(context, log.customerServiceDayController))
+
+                                  log.selectedIndex ==1?
+                                  Expanded(
+                                    flex: 2,
+                                      child: buildDeliveryDayDropdown(context, log.customerServiceDayController))
+                                  :SizedBox(),
+
+
+
                                 ],
                               ),
 
@@ -3720,7 +3731,7 @@ Widget buildDeliveryDayDropdown(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Select Day',
+              'Select Service Day',
               style: GoogleFonts.poppins(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,

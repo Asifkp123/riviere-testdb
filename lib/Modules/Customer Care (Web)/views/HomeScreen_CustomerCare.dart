@@ -689,6 +689,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                               carePro.fetchRoutes(context,carePro.regionList.first.regionName);
                                               carePro. fetchFiveGallonBottlePrice(carePro.regionList.first.regionName);
                                               carePro. fetchBottlePriceCalculation("0");
+                                              carePro. fetchJobRolesForNewConnection();
 
 
                                               callNext(const AddNewCustomerScreen(), context);
