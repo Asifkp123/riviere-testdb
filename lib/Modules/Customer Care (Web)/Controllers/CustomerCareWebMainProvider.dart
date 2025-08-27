@@ -1425,6 +1425,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     remarkController.clear();
     weeklyConsumptionController.clear();
     previousAmountController.clear();
+    whatsAppNumberController.clear();
     currentSupplierNewController.clear();
     emailController.clear();
     floorController.clear();

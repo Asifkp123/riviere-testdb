@@ -7,6 +7,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/activityLogsProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTasksProvider.dart';
@@ -58,6 +59,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
       // Start listening for assigned tasks
       final alertProvider = Provider.of<CallbackAlertProvider>(context, listen: false);
       final homeProvider = Provider.of<HomeScreenProviderForCC>(context, listen: false);
+      final adminProvider = Provider.of<AdminProvider>(context, listen: false);
       print(homeProvider.agentId);
       print("c");
       alertProvider.callbackAssignedListenAlert(homeProvider.agentId, context);
@@ -676,6 +678,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                 salesProvider.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
                                               }
                                               final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
+                                              final adminPro = Provider.of<AdminProvider>(context, listen: false);
                                               mobPro.clearAll();
                                               carePro.fetchAllProducts();
                                               carePro.fetchCoupons();
@@ -687,6 +690,10 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                               carePro.fetchRoutes(context,carePro.regionList.first.regionName);
                                               carePro. fetchFiveGallonBottlePrice(carePro.regionList.first.regionName);
                                               carePro. fetchBottlePriceCalculation("0");
+                                              adminPro.getSuppliers();
+                                              mobPro.isPrimaryWhatsapp==false;
+
+
 
 
                                               callNext(const AddNewCustomerScreen(), context);
