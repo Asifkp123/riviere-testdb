@@ -831,7 +831,7 @@ class ExistingCustomer_Details extends StatelessWidget {
 
                                     ///newConnection
                                     InkWell(
-                                      onTap: () async {
+                                      onTap: ()  {
                                         final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
                                         final adPro = Provider.of<AdminProvider>(context, listen: false);
                                         mobPro.clearAll();
@@ -842,7 +842,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         value.fetchRoutes(context,value.regionList.first.regionName);
                                         value. fetchFiveGallonBottlePrice(value.regionList.first.regionName);
                                         value. fetchBottlePriceCalculation("0");
-                                        await adPro.getSuppliers();
+                                        adPro.getSuppliers();
                                         callNext(
                                             const NewConnectionScreen(), context);
                                       },
