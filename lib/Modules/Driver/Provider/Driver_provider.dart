@@ -2662,6 +2662,7 @@ class DriverProvider with ChangeNotifier {
 
       int salesFilledBottles = 0;
       int salesReturnBottles = 0;
+      int focBottles = 0;
       final Map<String, int> salesProducts = {};
 
       for (final salesDoc in salesSnapshot.docs) {
@@ -2673,7 +2674,8 @@ class DriverProvider with ChangeNotifier {
         final filledQty = (salesData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         salesFilledBottles += filledQty;
         print("Sales filled bottles: $filledQty");
-
+        final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
+        focBottles += focQty;
         /// RETURN bottles - increment
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
         salesReturnBottles += returnQty;
@@ -2750,7 +2752,7 @@ class DriverProvider with ChangeNotifier {
 
       // FILLED bottles: decrement
       if (filledBottleId != null) {
-        finalStock[filledBottleId] = (finalStock[filledBottleId] ?? 0) - salesFilledBottles;
+        finalStock[filledBottleId] = (finalStock[filledBottleId] ?? 0) - (salesFilledBottles + focBottles);
         print("Final filled bottle stock for $filledBottleId: ${finalStock[filledBottleId]} (after deducting $salesFilledBottles sales)");
       }
 
@@ -9147,7 +9149,6 @@ class DriverProvider with ChangeNotifier {
   }
 
   String _selectedExcessShortageTab = "Shortage";
-
   List<Map<String, dynamic>> shortageItems = [];
   List<Map<String, dynamic>> excessItems = [];
   bool isLoadingExcessShortage = false;
