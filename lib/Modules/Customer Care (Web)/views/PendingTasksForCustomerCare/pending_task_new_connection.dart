@@ -69,7 +69,7 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                             children: [
                               Container(
                                 height: height / 16.5,
-                                width: width /2.3,
+                                width: width /4.3,
                                 decoration: BoxDecoration(
                                     color: blueF3FF,
                                     borderRadius: BorderRadius.circular(8)
@@ -86,9 +86,10 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                                   ),
                                 ),
                               ),
-                              sizedBoxWT5,    Container(
+                              sizedBoxWT5,
+                              Container(
                                 height: height / 16.5,
-                                width: width /2.3,
+                                width: width /4.3,
                                 decoration: BoxDecoration(
                                     color: blueF3FF,
                                     borderRadius: BorderRadius.circular(8)
@@ -108,7 +109,7 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                               sizedBoxWT5,
                               Container(
                                 height: height / 16.5,
-                                width: width /2.3,
+                                width: width /4.3,
                                 decoration: BoxDecoration(
                                     color: blueF3FF,
                                     borderRadius: BorderRadius.circular(8)

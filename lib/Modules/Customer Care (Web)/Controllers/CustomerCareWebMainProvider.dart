@@ -25,6 +25,7 @@ import '../../../Models/ComplaintTypeModel.dart';
 import '../../../Models/callBackModel.dart';
 import '../../../Models/newProductModel.dart';
 import '../../../Models/productModel.dart';
+import '../../../add_customer.dart';
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
@@ -3127,7 +3128,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 //   }
 //
 
-  Future<void> addNewCustomerForCC(BuildContext context,
+  Future<void> addNewCustomerForCC(
+      BuildContext context,
       String? connectionAddedBy,
       String fromWhere,
       List<ExistingProductModel> existingAccessoriesList) async {
@@ -3138,6 +3140,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print('..........................');
     print("${mobileNumberController.text}");
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
+    final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
     try {
       addNewCustomerForCCloader = true;
       notifyListeners();
@@ -3584,6 +3587,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       showGreenSnackbar(context, "Successfully added customer.");
       _resetFormValues();
       clearCustomerMessage();
+      mobPro.clearAll();
       back(context);
       notifyListeners();
     } catch (e) {
@@ -3636,7 +3640,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   StreamSubscription? _fiveGallonSubscription;
 
-  void fetchFiveGallonBottlePrice(String region) {
+  Future<void> fetchFiveGallonBottlePrice(String region) async {
     print(region);
     _fiveGallonSubscription?.cancel(); // Cancel previous subscription if any
 
@@ -3647,7 +3651,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         .listen((docSnapshot) {
       if (docSnapshot.exists) {
         Map<String, dynamic> map = docSnapshot.data() ?? {};
-
+print("5555555555555555555555555555555555555555555555555555555555555555555555dfs");
         fiveGallonBottlePrice = (map["BOTTLE_PRICE"] as num? ?? 0).toDouble();
         waterPrice = (map["WATER_PRICE"] as num? ?? 0).toDouble();
 
@@ -15376,10 +15380,9 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
   Future<void> fetchDataForEdit(BuildContext context, String documentId) async {
     print(
         "Fetching data for edit111111111111111111111111111111111: $documentId");
-    final provider =
-    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-    final salesProvider =
-    Provider.of<SalesExecutiveProvider>(context, listen: false);
+    final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
+    final salesProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
     provider.fetchedMobileNumbers.clear();
     provider.fetchedWhatsAppNumbers.clear();
     provider.selectedProductsForCC.clear();
@@ -15407,6 +15410,7 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
           provider.fetchedWhatsAppNumbers = [data["CUSTOMER_WHATSAP"]];
         }
         provider.selectedWhatsAppIndexes.clear();
+
         for (int i = 0; i < provider.fetchedMobileNumbers.length; i++) {
           if (provider.fetchedWhatsAppNumbers
               .contains(provider.fetchedMobileNumbers[i])) {
@@ -15434,8 +15438,11 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
         provider.buildingNumberController.text = data["BUILDING_NUMBER"] ?? "";
         provider.floorController.text = data["FLOOR"] ?? "";
         provider.roomController.text = data["ROOM_NUMBER"] ?? "";
-        provider.mobileNumberController.text = data["CUSTOMER_PHONE"] ?? "";
-        provider.whatsAppNumberController.text = data["CUSTOMER_WHATSAP"] ?? "";
+        // provider.mobileNumberController.text = data["CUSTOMER_PHONE"] ?? "";
+        provider.mobileNumberController.text = fetchedMobileNumbers.isNotEmpty?fetchedMobileNumbers[0]:"";
+        mobPro.mobileController.text = fetchedMobileNumbers.isNotEmpty?fetchedMobileNumbers[0]:"";
+        provider.whatsAppNumberController.text = fetchedWhatsAppNumbers.isNotEmpty?fetchedWhatsAppNumbers[0]:"";
+        // provider.whatsAppNumberController.text = data["CUSTOMER_WHATSAP"] ?? "";
         provider.emailController.text = data["EMAIL_ID"] ?? "";
         provider.customerfocController.text =
             data["NUMBER_OF_BOTTLES"]?.toString() ?? "";
@@ -15445,6 +15452,16 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
             data["CURRENT_SUPPLIER"] ?? "";
         provider.currentWeeklyConsumptionAmountController.text =
             data["CURRENT_WEEKLY_CONSUMPTION"] ?? "";
+        provider.weeklyConsumptionController.text =
+            data["WEEKLY_CONSUMPTION"] ?? "";
+        provider.bottlePriceController.text =
+            data["BOTTLE_PRIZE"] ?? "0";
+        toggleDND(data["DND_STATUS"]??"yes");
+        toggleUrgency(data['URGENT_ORDER'] ?? false);
+        selectJobRole(data['ASSIGNED_TO'] ?? "Customer Care");
+        // provider.isUrgent = data['URGENT_ORDER'] ?? false;
+        // isDoNotDisturb = data["DND_STATUS"].toString() ?? "yes";
+        print("dsdfsdfookok ${bottlePriceController.text}");
         provider.updateCustomerType(data["CUSTOMER_CATEGORY"] ?? "Normal");
 
         if (data["ROUTE_NUMBER"] != null && data["ROUTE_NUMBER"] is String) {
@@ -15459,7 +15476,11 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
               provider.buildingIdMap[data["BUILDING_NAME"]] ?? "";
           provider.setBuildingId(buildingId);
         }
-
+        if (data["REGION"] != null && data["REGION"] is String) {
+          provider.regionName = data["REGION"];
+        }
+        print("44444444444444444444444444444444444444444444444444444444444444444444444444444444");
+        fetchFiveGallonBottlePrice(provider.regionName);
         // Populate Five Gallon Bottle data
         final bottleMap = data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>?;
         if (bottleMap != null) {
@@ -15525,6 +15546,7 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
                   TextEditingController(),
                 );
               }).toList();
+
 
           print(
               "Initial existingAccessoriesList: ${salesProvider
@@ -15672,6 +15694,7 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
           print("⚠️ No PRODUCTS data found or accessoriesListNew is empty");
           salesProvider.existingAccessoriesList = [];
         }
+
 
         salesProvider.notifyListeners();
         print("✅ Data fetched successfully for edit");
@@ -16617,8 +16640,11 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
     return DateFormat("dd-MM-yyyy").format(nextDate);
   }
 
-
-
+  void selectJobRole(String roleName) {
+    for (var role in jobRollsList) {
+      role.isJobRollSelected = (role.jobRollName == roleName);
+    }
+  }
 
 
 }

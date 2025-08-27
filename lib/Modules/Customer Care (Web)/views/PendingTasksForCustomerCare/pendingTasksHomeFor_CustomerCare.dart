@@ -232,6 +232,8 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                                               height: 300,
                                                               width: 300,
                                                               child: SfDateRangePicker(
+
+                                                                maxDate: mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" && mProvider.selectedSecondNotifier.value=="New Customer"?DateTime.now():DateTime(2100),
                                                                 selectionMode: DateRangePickerSelectionMode.range,
                                                                 onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
                                                                   if (args.value is PickerDateRange) {

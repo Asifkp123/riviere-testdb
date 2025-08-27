@@ -924,13 +924,13 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 builder: (context, value, child) {
                                   if (!value.mobilenumer1 &&
                                       value.mobileNumbers.isEmpty) {
-                                    return const SizedBox();
+                                    return const SizedBox(height: 2,);
                                   } else {
                                     return value.mobilenumer1 &&
                                             !value.mobilenumer2
                                         ? Column(
                                             children: [
-                                              sizedBoxHT10,
+                                              sizedBoxHT22,
                                               buildFormField(
                                                   controller: log
                                                       .whatsAppNumberController,
@@ -946,7 +946,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           )
                                         : Column(
                                             children: [
-                                              sizedBoxHT10,
+                                              sizedBoxHT20,
                                               mobileNumber(
                                                 // number: "1234567891",
                                                 number: value.mobileNumbers[1],
@@ -968,7 +968,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               //   },
                               // ),
 
-                              sizedBoxHT10,
+                              // sizedBoxHT10,
                               Column(
                                 children: [
                                   const Padding(
@@ -1179,6 +1179,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: buildFormField(
+                                      isRequired: true,
                                       controller: log.floorController,
                                       // _customerFormData.floorController,
                                       label: "Floor Number",
@@ -1194,6 +1195,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         Consumer<CustomerCareWebMainProvider>(
                                             builder: (context, pro, child) {
                                       return buildFormField(
+                                        isRequired: true,
                                         controller: log.roomController,
                                         // _customerFormData.roomNumberController,
                                         label: "Room Number",
@@ -1247,6 +1249,10 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       value.mobileNumbers.isNotEmpty) {
                                     return const SizedBox();
                                   }
+                                  if(value.mobilenumer1 &&
+                                      !value.mobilenumer2 ){
+                                    return const SizedBox(height: 20,);
+                                  }
 
                                   // Show WhatsApp field if 1 and 2 are true and 3 is false
                                   if (value.mobilenumer1 &&
@@ -1254,7 +1260,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       !value.mobilenumer3) {
                                     return Column(
                                       children: [
-                                        sizedBoxHT10,
+                                        sizedBoxHT18,
                                         buildFormField(
                                           controller:
                                               log.whatsAppNumberController,
@@ -1265,6 +1271,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           isRequired: true,
                                             onChanged: (number)=>value.setManualWhatsApp(number)
                                         ),
+                                        sizedBoxHT17,
                                       ],
                                     );
                                   }
@@ -1273,7 +1280,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   if (value.mobilenumer3) {
                                     return Column(
                                       children: [
-                                        sizedBoxHT10,
+                                        sizedBoxHT15,
                                          mobileNumber(
                                           // number: "1234567891",
                                           number: value.mobileNumbers[2],
@@ -1317,13 +1324,25 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               // ),
 
                               // sizedBoxHT10,
-                              const Text(
-                                "Route",
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: Color(0xFF545454),
-                                ),
+                              const Row(
+                                children: [
+                                  Text(
+                                    "Route",
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: Color(0xFF545454),
+                                    ),
+                                  ),
+                                  Text(
+                                    ' *',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.red,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
                               ),
                               const SizedBox(
                                 height: 3,
@@ -1451,13 +1470,25 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               //             );
                               //           });
                               //     }),
-                              const Text(
-                                "Building Name",
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: Color(0xFF545454),
-                                ),
+                              const Row(
+                                children: [
+                                  Text(
+                                    "Building Name",
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: Color(0xFF545454),
+                                    ),
+                                  ),
+                                  Text(
+                                    ' *',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.red,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
                               ),
                               const SizedBox(
                                 height: 3,
@@ -1567,8 +1598,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         Consumer<CustomerCareWebMainProvider>(
                                       builder: (context, pro, child) {
                                         // Ensure controller is initialized
-                                        if (log.weeklyConsumptionController ==
-                                            null) {
+                                        if (log.weeklyConsumptionController == null) {
                                           log.weeklyConsumptionController =
                                               TextEditingController();
                                         }
@@ -1812,12 +1842,10 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           isRequired: true,
                                       onChanged: (number)=>value.setManualWhatsApp(number)
                                         )
-                                      : const SizedBox(); // Or your placeholder
+                                      : const SizedBox(height: 4,); // Or your placeholder
                                 },
                               ),
-                              const SizedBox(
-                                height: 1,
-                              ),
+               //
                               const Text(
                                 "Location",
                                 style: TextStyle(
@@ -2998,7 +3026,9 @@ class mobileNumber extends StatelessWidget {
                 color: Color(0xFF545454),
               ),
             ),
-            sizedBoxHT10,
+            const SizedBox(
+              height: 3,
+            ),
             Container(
               height: 50,
               decoration: BoxDecoration(

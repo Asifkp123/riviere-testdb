@@ -151,6 +151,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                           .updateCustomerType(selected);
                                     }
                                   },
+                                  initialValue: databaseProvider.selectedCustomerType,
                                 );
                               }),
                             ],
@@ -297,6 +298,26 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                   );
                           }),
                           sizedBoxHT15,
+                          const Row(
+                            children: [
+                              Text(
+                                "Building Name",
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  color: Color(0xFF545454),
+                                ),
+                              ),
+                              Text(
+                                ' *',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.red,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
                           Consumer<CustomerCareWebMainProvider>(
                             builder: (context, nValue, child) {
                               bool isLocationSelected =
@@ -368,7 +389,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                               focusNode:
                                   _customerFormData.buildingLocationFocus,
                               nextFocus: _customerFormData.streetNameFocus,
-                              isRequired: true,
+                              // isRequired: true,
                               onTap: () async {
                                 await mapPro.clearMapControllers();
                                 callNext(
@@ -401,8 +422,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                 child: Consumer<CustomerCareWebMainProvider>(
                                   builder: (context, pro, child) {
                                     // Ensure controller is initialized
-                                    if (log.weeklyConsumptionController ==
-                                        null) {
+                                    if (log.weeklyConsumptionController == null) {
                                       print(
                                           "Warning: weeklyConsumptionController is null");
                                       log.weeklyConsumptionController =
@@ -438,8 +458,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                                   BorderRadius.circular(12),
                                             ),
                                             child: TextFormField(
-                                              controller: log
-                                                  .weeklyConsumptionController,
+                                              controller: log.weeklyConsumptionController,
                                               focusNode: _customerFormData
                                                   .weeklyConsumptionFocus,
                                               keyboardType:
@@ -533,9 +552,11 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                       Consumer<CustomerCareWebMainProvider>(
                                         builder: (context, pro, child) {
                                           print(
-                                              "Bottle Price updated: ${pro.bottlePriceController.text}");
+                                              "Bottle Price updated: ${pro.weeklyConsumptionController.text}     pro.bottlePriceController.text= ${pro.bottlePriceController.text}");
                                           return Text(
-                                            '${pro.enquiryBottlePrice == 0 ? pro.waterPrice : pro.bottlePriceController.text.toString()} AED',
+                                            '${pro.weeklyConsumptionController.text == "0" ? pro.waterPrice :
+                                            pro.bottlePriceController.text == '0' ? (double.parse(pro.weeklyConsumptionController.text)*pro.waterPrice)
+                                            :pro.bottlePriceController.text.toString()} AED',
                                             style: GoogleFonts.poppins(
                                               textStyle: TextStyle(
                                                 color: Color(
