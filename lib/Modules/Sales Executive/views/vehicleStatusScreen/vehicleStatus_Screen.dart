@@ -466,7 +466,8 @@ class VehicleStatusScreen extends StatelessWidget {
                 Consumer<SalesExecutiveProvider>(
                     builder: (context12,salesExPro,child) {
                       final status = salesExPro.driverCurrentStatus;
-                      if (status == null) {
+
+                      if (status == null||salesExPro.currentStatusLoader) {
                         return const Padding(
                           padding: EdgeInsets.only(top:55),
                           child: Center(

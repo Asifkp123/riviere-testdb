@@ -815,8 +815,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                     ),
                                   ],
                                 ),
-                                buildDeliveryDayDropdown(context,
-                                    _customerFormData.serviceDayController),
+                                buildDeliveryDayDropdown(context, _customerFormData.serviceDayController),
 
                                 _buildFormField(
                                   controller:

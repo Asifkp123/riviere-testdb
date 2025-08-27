@@ -184,6 +184,7 @@ class _ActivitiesCustomTabCareWebState
                                               }
                                             },
                                             initialSelectedRange: PickerDateRange(carePro.fromDate, carePro.toDate),
+                                              maxDate: DateTime.now()
                                           ),
                                         ),
                                         actions: [

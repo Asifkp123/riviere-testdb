@@ -255,8 +255,7 @@ for(var element in filterSalesByCardList){
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(
-          const Duration(hours: 23, minutes: 59, seconds: 59));
+      DateTime endDate = firstDate.add(Duration(hours: 23, minutes: 59, seconds: 59));
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       List<String> routeIdList = prefs.getStringList('routeId') ?? [];

@@ -214,8 +214,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           List<Map<String, dynamic>> items = [];
                           List<Map<String, dynamic>> agreementItems = [];
 
-                          final totalCount = provider.depositQuantity +
-                              provider.facilityQuantity;
+                          final totalCount = provider.depositQuantity + provider.facilityQuantity;
                           final totalWaterPrice = provider.waterPrice * totalCount;
 
                           items.add({
@@ -223,8 +222,19 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             'type': 'Sale',
                             'quantity': totalCount,
                             'rate': '6.5',
+                            // 'rate': customerDetailsModel.currentPrice.toString(),
                             'amount': totalWaterPrice.toString(),
                           });
+                          /// foc bottles
+                          if(provider.approvedFocBottles>0){
+                            items.add({
+                              'name': 'FOC Water',
+                              'type': 'Facility',
+                              'quantity': provider.approvedFocBottles,
+                              'rate': '0.0',
+                              'amount': '0.0',
+                            });
+                          }
 
 // -- Five Gallon Bottle Deposit --
                           final bottle = customerDetailsModel.fiveGallonBottle;
@@ -260,6 +270,17 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             // items.add(facilityItem);
                             agreementItems
                                 .add(facilityItem); // Add to agreementItems
+                          }
+                          /// foc bottle
+
+                          if(provider.approvedFocBottles>0){
+                            agreementItems.add({
+                              'name': 'FOC Bottle',
+                              'type': 'Facility',
+                              'quantity': provider.approvedFocBottles,
+                              'rate': '0.0',
+                              'amount': '0.0',
+                            });
                           }
 
 // -- Other Products -

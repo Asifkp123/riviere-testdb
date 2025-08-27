@@ -850,6 +850,7 @@ notifyDateCt(){
   double totalCreditPaidAmount = 0.0;
 
   Future<void> fetchCreditAmount() async {
+
     isLoadingCreditAmount = true;
     notifyListeners();
 
@@ -858,21 +859,20 @@ notifyDateCt(){
     String? staffId = prefs.getString('userId');
 
     totalCreditAmount = 0.0;
-
+print("regionId : $regionId");
+print("staffId : $staffId");
     try {
-      final creditSnapshot = await db
+      // Firestore aggregation query
+      final aggregateQuery = await db
           .collection('CASHIER_SETTLEMENT')
           .where('REGION_ID', isEqualTo: regionId)
           .where('STAFF_ID', isEqualTo: staffId)
+          .aggregate(sum('PENDING_AMOUNT'))
           .get();
 
-      for (var doc in creditSnapshot.docs) {
-        final data = doc.data();
-        final pendingAmount = double.tryParse(data['PENDING_AMOUNT'].toString()) ?? 0.0;
-        totalCreditAmount += pendingAmount;
-      }
+      totalCreditAmount = (aggregateQuery.getSum('PENDING_AMOUNT') ?? 0).toDouble();
 
-      print("Total Credit Amount: $totalCreditAmount");
+      print("Total Credit Amount (Aggregation): $totalCreditAmount");
 
     } catch (e) {
       print("Error fetching credit amount: $e");
@@ -896,11 +896,11 @@ notifyDateCt(){
           .where('REGION_ID', isEqualTo: regionId)
           .where('STAFF_ID', isEqualTo: staffId);
 
-      final aggregateQuery = totalBottleQuery.aggregate(sum('PENDING_AMOUNT')); // Correct aggregation syntax
+      final aggregateQuery = totalBottleQuery.aggregate(sum('RECEIVED_AMOUNT')); // Correct aggregation syntax
 
       final snapshot = await aggregateQuery.get(); // Get the AggregateQuerySnapshot
 
-      totalCreditPaidAmount = snapshot.getSum('PENDING_AMOUNT') ?? 0.0; // Use getSum to retrieve the sum
+      totalCreditPaidAmount = snapshot.getSum('RECEIVED_AMOUNT') ?? 0.0; // Use getSum to retrieve the sum
 
       print("Total Credit Amount: $totalCreditPaidAmount");
 
