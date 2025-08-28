@@ -1238,7 +1238,7 @@ String searchFieldName(String fieldName){
   Future<void> addCreditsettlementReport(String staffJobRole) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-print(selectedSalesmanId);
+       print(selectedSalesmanId);
       // Ensure selectedSalesmanId exists in salesmanList
       final salesman = salesmanList.firstWhere(
         (element) => element['id'] == selectedSalesmanId,
@@ -1248,6 +1248,13 @@ print(selectedSalesmanId);
       if (salesman == null) {
         print('Error: Salesman not found in the list.');
         return;
+      }
+      String salesmanRouteString = '';
+      var routeData = salesmanList.firstWhere((element) => element['id'] == selectedSalesmanId)['route'];
+      if (routeData is List<dynamic>) {
+        salesmanRouteString = routeData.join(', ');
+      } else if (routeData is String) {
+        salesmanRouteString = routeData;
       }
 
       final settlement = CreditSettlementModel(
@@ -1264,10 +1271,8 @@ print(selectedSalesmanId);
         cashierPhone: prefs.getString('phoneNumber') ?? '',
         region: prefs.getString('region') ?? '',
         regionId: prefs.getString('regionId') ?? '',
-                salesmanName: salesmanList.firstWhere(
-            (element) => element['id'] == selectedSalesmanId)['name'],
-        salesmanRoute: (salesmanList.firstWhere(
-            (element) => element['id'] == selectedSalesmanId)['route'] as List<dynamic>).join(', '), // Ensure route is stored as a string
+        salesmanName: salesmanList.firstWhere((element) => element['id'] == selectedSalesmanId)['name'],
+        salesmanRoute: salesmanRouteString,
 
       );
 
