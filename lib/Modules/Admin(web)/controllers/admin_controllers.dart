@@ -5038,6 +5038,7 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
   Future<void> addProduct(BuildContext context, String addedBy,
       String addedById)
   async {
@@ -5063,6 +5064,29 @@ class AdminProvider with ChangeNotifier {
         if (category.productCategoryName == _selectedCategoryForProducts) {
           selectedCategoryId = category.productCategoryId;
           break;
+        }
+      }
+
+      // Fetch subcategory ID and name
+      String selectedSubCategoryId = '';
+      String selectedSubCategoryName = '';
+      if (selectedSubCategory != null && selectedSubCategory!.isNotEmpty) {
+        try {
+          final subcategorySnapshot = await db
+              .collection("SUB_CATEGORY")
+              .where("SUB_CATEGORY_NAME", isEqualTo: selectedSubCategory)
+              .where("MAIN_CATEGORY_ID", isEqualTo: selectedCategoryId)
+              .limit(1)
+              .get();
+
+          if (subcategorySnapshot.docs.isNotEmpty) {
+            selectedSubCategoryId =
+                subcategorySnapshot.docs.first.get("SUB_CATEGORY_ID");
+            selectedSubCategoryName =
+                subcategorySnapshot.docs.first.get("SUB_CATEGORY_NAME");
+          }
+        } catch (e) {
+          print("Error fetching subcategory: $e");
         }
       }
 
@@ -5092,8 +5116,10 @@ class AdminProvider with ChangeNotifier {
         "PRODUCT_NAME": productNameController.text,
         "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
         "PRODUCT_CATEGORY_ID": selectedCategoryId,
+        "SUB_CATEGORY_ID": selectedSubCategoryId,
+        "SUB_CATEGORY_NAME": selectedSubCategoryName,
         "PRODUCT_IMAGE": productImageUrl,
-        "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
+        // "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
         "ADDED_BY": addedById,
         "ADDED_BY_NAME": addedBy,
@@ -5101,43 +5127,50 @@ class AdminProvider with ChangeNotifier {
         "PRODUCT_PRICE": productPrices,
       };
 
-      // Save to PRODUCTS collection
-      await db
-          .collection("PRODUCTS")
-          .doc(productId)
-          .set(addProduct, SetOptions(merge: true));
+      // Save product data based on subcategory presence
+      if (selectedSubCategory == null || selectedSubCategory!.isEmpty) {
+        // Save to PRODUCTS collection
+        await db
+            .collection("PRODUCTS")
+            .doc(productId)
+            .set(addProduct, SetOptions(merge: true));
 
-      // Fetch stock document IDs
-      final stockSnapshot = await db.collection("STOCKS").get();
-      final stockDocIds = stockSnapshot.docs.map((doc) => doc.id).toList();
+        // Fetch stock document IDs
+        final stockSnapshot = await db.collection("STOCKS").get();
+        final stockDocIds = stockSnapshot.docs.map((doc) => doc.id).toList();
 
-      // Prepare region product data
-      final regionProductData = {
-        "NAME": productNameController.text,
-        "PRODUCT_ID": productId,
-        "PRODUCT_CATEGORY_ID": selectedCategoryId,
-        "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
-        "PRODUCT_IMAGE": productImageUrl,
-        "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
-        "STOCK": 0,
-        "MINIMUM_STOCK": 0,
-        "TOTAL_STOCK": 0,
-        "LAST_UPDATE": DateTime.now(),
-      };
-
-      // Batch update stock documents
-      final batch = db.batch();
-      for (String stockDocId in stockDocIds) {
-        batch.set(
-          db
-              .collection("STOCKS")
-              .doc(stockDocId)
-              .collection("PRODUCTS")
-              .doc(productId),
-          regionProductData,
-        );
+        // Prepare region product data
+        final regionProductData = {
+          "NAME": productNameController.text,
+          "PRODUCT_ID": productId,
+          "PRODUCT_CATEGORY_ID": selectedCategoryId,
+          "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+          "PRODUCT_IMAGE": productImageUrl,
+          // "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
+          "STOCK": 0,
+          "MINIMUM_STOCK": 0,
+          "TOTAL_STOCK": 0,
+          "LAST_UPDATE": DateTime.now(),
+        };
+        // Batch update stock documents
+        final batch = db.batch();
+        for (String stockDocId in stockDocIds) {
+          batch.set(
+            db
+                .collection("STOCKS")
+                .doc(stockDocId)
+                .collection("PRODUCTS")
+                .doc(productId),
+            regionProductData,
+          );
+        }
+        await batch.commit();
+      } else {
+        await db
+            .collection("SUBCATEGORY_PRODUCTS")
+            .doc(productId)
+            .set(addProduct, SetOptions(merge: true));
       }
-      await batch.commit();
 
       // Show success SnackBar
       if (context.mounted) {
@@ -5153,6 +5186,7 @@ class AdminProvider with ChangeNotifier {
 
       // Refresh UI data
       await Future.wait([
+
         getAllProducts(),
         getProductCategories(),
         getProductsPriceByCategory(),
@@ -5190,6 +5224,49 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  Future<void> addDefaultSubCategories() async {
+    final mainCategoryId = "1739006945144";
+
+    final subCategories = [
+      {
+        "SUB_CATEGORY_ID": "174000001",
+        "SUB_CATEGORY_NAME": "Hot&CoolDispenser",
+        "MAIN_CATEGORY_ID": mainCategoryId,
+      },
+      {
+        "SUB_CATEGORY_ID": "174000002",
+        "SUB_CATEGORY_NAME": "MiniWaterDispenser",
+        "MAIN_CATEGORY_ID": mainCategoryId,
+      },
+      {
+        "SUB_CATEGORY_ID": "174000003",
+        "SUB_CATEGORY_NAME": "ManualPump",
+        "MAIN_CATEGORY_ID": mainCategoryId,
+      },
+      {
+        "SUB_CATEGORY_ID": "174000004",
+        "SUB_CATEGORY_NAME": "BottleRack",
+        "MAIN_CATEGORY_ID": mainCategoryId,
+      },
+      {
+        "SUB_CATEGORY_ID": "174000005",
+        "SUB_CATEGORY_NAME": "Cup holder",
+        "MAIN_CATEGORY_ID": mainCategoryId,
+      },
+    ];
+
+    final batch = db.batch();
+
+    for (var subCat in subCategories) {
+      final docRef = db.collection("SUB_CATEGORY").doc(subCat["SUB_CATEGORY_ID"]);
+      batch.set(docRef, subCat, SetOptions(merge: true));
+    }
+
+    await batch.commit();
+    print("✅ Default subcategories added successfully!");
+  }
+
+
   // product image pick Function..........
 
   Uint8List? selectedProductImage;

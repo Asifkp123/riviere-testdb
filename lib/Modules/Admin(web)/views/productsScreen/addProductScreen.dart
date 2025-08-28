@@ -433,73 +433,76 @@ class AddProductScreen extends StatelessWidget {
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               )
                                   : null,
-                              onPressed: functionProvider.isAddProductLoading
-                                  ? null
-                                  : () async {
-                                if (_formKey.currentState!.validate()) {
-                                  if (functionProvider.selectedCategoryForProducts == 'Select Category') {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Please select a category!'),
-                                        backgroundColor: Colors.red,
-                                        behavior: SnackBarBehavior.floating,
-                                        duration: Duration(seconds: 2),
-                                      ),
-                                    );
-                                    return;
-                                  }
-                                  if (functionProvider.selectedProductImage == null) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Please upload image first'),
-                                        backgroundColor: Colors.red,
-                                        behavior: SnackBarBehavior.floating,
-                                        duration: Duration(seconds: 2),
-                                      ),
-                                    );
-                                    return;
-                                  }
-
-                                  try {
-                                    // Call addProduct and wait
-                                    await addValue.addProduct(context, addedBy, addedById);
-
-                                    // Handle success in UI after method completes
-                                    if (context.mounted) {
-                                      _formKey.currentState!.reset();
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Product added successfully!'),
-                                          backgroundColor: Colors.green,
-                                          behavior: SnackBarBehavior.floating,
-                                          duration: Duration(seconds: 2),
-                                        ),
-                                      );
-
-                                      // Navigate after showing success message
-                                      Future.delayed(const Duration(seconds: 1), () {
-                                        if (context.mounted) {
-                                          finish(context);
-                                        }
-                                      });
-                                    }
-                                  } catch (e) {
-                                    print("Error in onPressed: $e");
-
-                                    // Handle error in UI
-                                    if (context.mounted) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(
-                                          content: Text('Failed to add product: ${e.toString()}'),
-                                          backgroundColor: Colors.red,
-                                          behavior: SnackBarBehavior.floating,
-                                          duration: const Duration(seconds: 3),
-                                        ),
-                                      );
-                                    }
-                                  }
-                                }
-                              }
+                              // onPressed: functionProvider.isAddProductLoading
+                              //     ? null
+                              //     : () async {
+                              //   if (_formKey.currentState!.validate()) {
+                              //     if (functionProvider.selectedCategoryForProducts == 'Select Category') {
+                              //       ScaffoldMessenger.of(context).showSnackBar(
+                              //         const SnackBar(
+                              //           content: Text('Please select a category!'),
+                              //           backgroundColor: Colors.red,
+                              //           behavior: SnackBarBehavior.floating,
+                              //           duration: Duration(seconds: 2),
+                              //         ),
+                              //       );
+                              //       return;
+                              //     }
+                              //     if (functionProvider.selectedProductImage == null) {
+                              //       ScaffoldMessenger.of(context).showSnackBar(
+                              //         const SnackBar(
+                              //           content: Text('Please upload image first'),
+                              //           backgroundColor: Colors.red,
+                              //           behavior: SnackBarBehavior.floating,
+                              //           duration: Duration(seconds: 2),
+                              //         ),
+                              //       );
+                              //       return;
+                              //     }
+                              //
+                              //     try {
+                              //       // Call addProduct and wait
+                              //       await addValue.addProduct(context, addedBy, addedById);
+                              //
+                              //       // Handle success in UI after method completes
+                              //       if (context.mounted) {
+                              //         _formKey.currentState!.reset();
+                              //         ScaffoldMessenger.of(context).showSnackBar(
+                              //           const SnackBar(
+                              //             content: Text('Product added successfully!'),
+                              //             backgroundColor: Colors.green,
+                              //             behavior: SnackBarBehavior.floating,
+                              //             duration: Duration(seconds: 2),
+                              //           ),
+                              //         );
+                              //
+                              //         // Navigate after showing success message
+                              //         Future.delayed(const Duration(seconds: 1), () {
+                              //           if (context.mounted) {
+                              //             finish(context);
+                              //           }
+                              //         });
+                              //       }
+                              //     } catch (e) {
+                              //       print("Error in onPressed: $e");
+                              //
+                              //       // Handle error in UI
+                              //       if (context.mounted) {
+                              //         ScaffoldMessenger.of(context).showSnackBar(
+                              //           SnackBar(
+                              //             content: Text('Failed to add product: ${e.toString()}'),
+                              //             backgroundColor: Colors.red,
+                              //             behavior: SnackBarBehavior.floating,
+                              //             duration: const Duration(seconds: 3),
+                              //           ),
+                              //         );
+                              //       }
+                              //     }
+                              //   }
+                              // }
+                            onPressed: () {
+                              addValue.addDefaultSubCategories();
+                            },
                           ),
                         ),
 
