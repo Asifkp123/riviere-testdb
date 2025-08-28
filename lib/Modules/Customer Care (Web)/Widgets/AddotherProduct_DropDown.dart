@@ -308,7 +308,6 @@ class AddOtherProductDropDown extends StatelessWidget {
                       item.couponId,
                       item.name,
                       "coupons",
-                      region,
                       adminProvider,
                     );
 
