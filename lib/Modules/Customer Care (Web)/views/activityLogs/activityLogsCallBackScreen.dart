@@ -56,35 +56,35 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                     mainAxisAlignment: MainAxisAlignment.start,
                                     children: [
                                       SizedBox(
-                                        width: width / 19,
+                                        width: width / 12,
                                         child: Text("  SL.No", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                       ),
 
                                       SizedBox(
-                                        width: width / 9,
+                                        width: width / 6,
                                         child: Text("Agent Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                       ),
                                       // SizedBox(
 
                                       SizedBox(
-                                        width: width / 9,
+                                        width: width / 6,
                                         child: Text("Call Back Date", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                       ),
                                       SizedBox(
-                                        width: width / 7,
+                                        width: width / 6,
                                         child: Text("Call Back Time", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                       ),
 
                                       SizedBox(
-                                        width: width / 10,
+                                        width: width / 6,
                                         child: Text("Assigned to", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                       ),
                                       SizedBox(
-                                        width: width / 7,
+                                        width: width / 6,
                                         child: Text("Customer Message", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                       ),
                                       SizedBox(
-                                        width: width / 9,
+                                        width: width / 6,
                                         child: Row(
                                           mainAxisAlignment: MainAxisAlignment.start,
                                           children: [
@@ -155,10 +155,10 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                         } else {
                                           return Table(
                                             columnWidths: {
-                                              0: FixedColumnWidth(width / 19),
+                                              0: FixedColumnWidth(width / 12),
                                               // 1: FixedColumnWidth(width / 8),
                                               // 2: FixedColumnWidth(width / 9),
-                                              1: FixedColumnWidth(width / 9),
+                                              1: FixedColumnWidth(width / 6),
                                               // 4: FixedColumnWidth(width / 7),
                                               // 5: FixedColumnWidth(width / 10),
                                               // 6: FixedColumnWidth(width / 9),
@@ -167,13 +167,13 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                               // 9: FixedColumnWidth(width / 9.5),
                                               // 10: FixedColumnWidth(width / 9),
                                               // 11: FixedColumnWidth(width / 8),
-                                              2: FixedColumnWidth(width / 9),
-                                              3: FixedColumnWidth(width / 7),
-                                              4: FixedColumnWidth(width / 9),
-                                              5: FixedColumnWidth(width / 8.5),
-                                              6: FixedColumnWidth(width / 10),
+                                              2: FixedColumnWidth(width / 6),
+                                              3: FixedColumnWidth(width / 6),
+                                              4: FixedColumnWidth(width / 6),
+                                              5: FixedColumnWidth(width / 6),
+                                              6: FixedColumnWidth(width / 6),
                                               7: FixedColumnWidth(width / 7),
-                                              8: FixedColumnWidth(width / 9),
+                                              8: FixedColumnWidth(width / 6),
                                             },
                                             children: List.generate(tValue.activityLogsList.length, (index) {
                                               var activity = tValue.activityLogsList[index];
@@ -207,12 +207,12 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                                         width: width / 18,
                                                         height: height / 26,
                                                         decoration: BoxDecoration(
-                                                          color: activity.complaintStatus.trim().toLowerCase() == "resolved" ? webFC7 : webBC8,
+                                                          color: activity.calledStatus.trim().toLowerCase() == "completed" ? webFC7 : webBC8,
                                                           borderRadius: BorderRadius.circular(12),
                                                         ),
                                                         child: Center(
                                                           child: Text_Widget(
-                                                            text: activity.complaintStatus,
+                                                            text: activity.calledStatus,
                                                             fontSize: width / 135,
                                                             color: Colors.black,
                                                             fontweight: FontWeight.w500,

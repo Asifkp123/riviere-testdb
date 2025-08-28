@@ -507,6 +507,7 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                     index: carePro.selectedTabIndex,
                     children:
                     [
+                      TabContent(tabName: "Call Back"), // Index 0
                       TabContent(tabName: "Tickets Raised"), // Index 0
                       TabContent(tabName: "Phone Orders"),   // Index 1
                       TabContent(tabName: "Location Shifted"), // Index 2
@@ -591,6 +592,8 @@ class TabContent extends StatelessWidget {
   ScrollController verticalScrollCT = ScrollController();
   @override
   Widget build(BuildContext context) {
+    print(tabName);
+    print("tabNametabName");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
