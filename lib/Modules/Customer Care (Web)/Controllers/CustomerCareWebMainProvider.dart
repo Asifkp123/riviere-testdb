@@ -11095,7 +11095,11 @@ print("5555555555555555555555555555555555555555555555555555555555555555555555dfs
               status: data['CUSTOMER_STATUS'] ?? '',
               addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
               serviceDay: data['DELIVERY_DAY']?.toString() ?? '',
-              mobilenumber: data['CUSTOMER_PHONE']?.toString() ?? '');
+              mobilenumber: data['CUSTOMER_PHONE']?.toString() ?? '',
+            dsrBottleCount: _toInt(data['DSR_BOTTLES']),
+            followUpDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+            enquiryDate: (data['ENQUIRY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          );
           _allCustomers.add(customer);
           // customerList.add(customer);
         }
@@ -11677,6 +11681,9 @@ print("5555555555555555555555555555555555555555555555555555555555555555555555dfs
           addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
           serviceDay: data['DELIVERY_DAY']?.toString() ?? '',
           mobilenumber: data['CUSTOMER_PHONE'] ?? '',
+          dsrBottleCount: _toInt(data['DSR_BOTTLES']),
+          followUpDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          enquiryDate: (data['ENQUIRY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
         );
 
         customerList.add(customer);

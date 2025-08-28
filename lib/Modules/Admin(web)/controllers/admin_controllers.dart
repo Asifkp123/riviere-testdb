@@ -7727,6 +7727,9 @@ class AdminProvider with ChangeNotifier {
               addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '',
               serviceDay: data['DELIVERY_DAY']?.toString() ?? '',
               mobilenumber: data['CUSTOMER_PHONE']?.toString() ?? '',
+            dsrBottleCount: _toInt(data['DSR_BOTTLES']),
+            followUpDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+            enquiryDate: (data['ENQUIRY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
 
           ));
         }
@@ -8165,7 +8168,10 @@ class AdminProvider with ChangeNotifier {
             status: oldCustomer.status,
             addedAdminType: oldCustomer.addedAdminType,
             serviceDay: oldCustomer.serviceDay,
-            mobilenumber:mobileNumber
+            mobilenumber:mobileNumber,
+          dsrBottleCount: 0,
+          followUpDate: DateTime.now(),
+          enquiryDate: DateTime.now(),
         );
       }
 
@@ -12752,6 +12758,11 @@ notifyListeners();
     }
   }
 
-
+  int _toInt(dynamic val) {
+    if (val == null || val
+        .toString()
+        .isEmpty) return 0;
+    return int.tryParse(val.toString()) ?? 0;
+  }
 
 }

@@ -1087,7 +1087,7 @@ class ActiveCustomersScreen extends StatelessWidget {
       "Route",
       "Customer Name",
       "Customer ID",
-      // "Joined Date",
+      "Joined Date",
       "Mobile Number",
       "Service Day",
       "DSR Bottles",
@@ -1095,8 +1095,8 @@ class ActiveCustomersScreen extends StatelessWidget {
       "Building Name",
       "Floor Number",
       "Room Number",
-      // "Date Of Enquiry",
-      // "Follow Up Date",
+      "Date Of Enquiry",
+      "Follow Up Date",
       "Customer Status",
     ];
 
@@ -1129,6 +1129,18 @@ class ActiveCustomersScreen extends StatelessWidget {
                             "${customer.addedDate!.year}"
                         : "";
 
+                    final formattedFollowUpDate = customer.followUpDate != null
+                        ? "${customer.followUpDate!.day.toString().padLeft(2, '0')}/"
+                        "${customer.followUpDate!.month.toString().padLeft(2, '0')}/"
+                        "${customer.followUpDate!.year}"
+                        : "";
+
+                    final formattedEnquiryDate = customer.enquiryDate != null
+                        ? "${customer.enquiryDate!.day.toString().padLeft(2, '0')}/"
+                        "${customer.enquiryDate!.month.toString().padLeft(2, '0')}/"
+                        "${customer.enquiryDate!.year}"
+                        : "";
+
                     final List<String> rowData = [
                       // (index + 1).toString(),
                       customer.slNO.toString(),
@@ -1136,17 +1148,17 @@ class ActiveCustomersScreen extends StatelessWidget {
                       customer.routeNumber,
                       customer.customerName,
                       customer.customerId,
-                      // formattedJoinedDate,
+                      formattedJoinedDate,
                       customer.mobilenumber,
                       customer.serviceDay,
                       // "Monday",
-                      customer.weeklyConsumption.toString(),
+                      customer.dsrBottleCount.toString(),
                       customer.location,
                       customer.buildingName,
                       customer.floor,
                       customer.roomNumber,
-                      // formattedJoinedDate,
-                      // formattedJoinedDate,
+                      formattedEnquiryDate,
+                      formattedFollowUpDate,
                       customer.status,
                     ];
 
