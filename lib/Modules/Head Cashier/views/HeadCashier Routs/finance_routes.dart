@@ -59,6 +59,7 @@ class HeadCashierRoutes extends StatelessWidget {
                   child: Consumer2<HeadCashierDashboardScreenProvider, PaginationProvider>(
                       builder: (context, val, paginationProvider, _) {
                         final routeList = val.filterrouteSettlementList;
+
                     final itemsPerPage = paginationProvider.itemsPerPage;
                     final totalPages = (routeList.length / itemsPerPage).ceil();
                     final currentPage = paginationProvider.currentPage;
