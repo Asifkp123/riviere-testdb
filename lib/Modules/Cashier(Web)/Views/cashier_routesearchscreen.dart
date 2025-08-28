@@ -283,7 +283,7 @@ class CustomAutocompleteweb extends StatelessWidget {
                     onTap: () {
                       fieldFocusNode.requestFocus();
                       callNext(CashierHomeScreen(docId: '', fromWhere: '', regionId: '', routeNumber: '',staffName: '',routeList: '',
-                        searchedModel: null!, queryId: '', cashierId: '',
+                        searchedModel: null!, queryId: '', cashierId: '', staffJobRole: '',
                       ), context);
                     },
                     child: Container(
@@ -362,7 +362,7 @@ class CustomAutocompleteweb extends StatelessWidget {
                                 InkWell(
                                     onTap: () {
                                       callNext(CashierHomeScreen(docId: '', fromWhere: '', regionId: '', routeNumber: '',staffName: '',routeList: '',
-                                      searchedModel: null!, queryId: '', cashierId: '',), context);
+                                      searchedModel: null!, queryId: '', cashierId: '', staffJobRole: '',), context);
                                     },
                                     child: const Icon(
                                       Icons.keyboard_arrow_right,

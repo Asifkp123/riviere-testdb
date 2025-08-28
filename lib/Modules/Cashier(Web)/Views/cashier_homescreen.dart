@@ -31,11 +31,11 @@ import 'credit_settlement_screen.dart';
 import 'maintenancecharge_cashierscreen.dart';
 
 class CashierHomeScreen extends StatelessWidget {
-  String docId,fromWhere,regionId,routeNumber,queryId,cashierId,staffName,routeList;
+  String docId,fromWhere,regionId,routeNumber,queryId,cashierId,staffName,routeList,staffJobRole;
   SearchRouteAndSEModel searchedModel;
   final bool isSalesmenRequired;
   CashierHomeScreen({super.key,required this.docId,required this.fromWhere,required this.regionId,
-    required this.routeNumber,required this.searchedModel,required this.queryId,required this.cashierId,required this.staffName,required this.routeList,
+    required this.routeNumber,required this.searchedModel,required this.queryId,required this.cashierId,required this.staffName,required this.routeList,required this.staffJobRole,
     this.isSalesmenRequired = false,});
 
   List<String> gridcount = [
@@ -461,6 +461,7 @@ class CashierHomeScreen extends StatelessWidget {
 
                                 final staffIdToUse = selectedSalesman != null ? selectedSalesman.staffId : docId;
                                 final staffNameToUse = selectedSalesman != null ? selectedSalesman.staffName : staffName;
+                                final staffJobRolee= selectedSalesman != null ? selectedSalesman.staffJobRole : staffJobRole;
                                 print("Selected Staff ID (ROUTE): $staffIdToUse");
                                 print("Selected Staff Name : $staffNameToUse");
                                 cashierProvider.creditSearchController.clear();
@@ -468,7 +469,7 @@ class CashierHomeScreen extends StatelessWidget {
                                 cashierProvider.filterEndDate = null;
                                 callNext(CreditSettlementScreen(staffId: staffIdToUse,
                                   route: routeNumber,
-                                  staffName: staffNameToUse,
+                                  staffName: staffNameToUse,staffJobRole: staffJobRolee,
                                   routeList: routeList,
                                   isSelectedStaff: true,
                                   fromWhere: 'DASHBOARD',
@@ -480,7 +481,7 @@ class CashierHomeScreen extends StatelessWidget {
                                 cashierProvider.filterStartDate = null;
                                 cashierProvider.filterEndDate = null;
                                 callNext(CreditSettlementScreen(staffId: docId,
-                                  route: routeNumber ,staffName: staffName,
+                                  route: routeNumber ,staffName: staffName,staffJobRole: staffJobRole,
                                   routeList: routeList,
                                   isSelectedStaff: true,
                                   fromWhere: 'DASHBOARD',
