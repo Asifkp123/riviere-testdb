@@ -339,7 +339,7 @@ String userId;
                                       routeNumber: item.routeNumber.first,
                                       searchedModel: item,queryId: queryId, cashierId:userId,
                                       staffName: item.staffName,
-                                      routeList: item.routeNumber.join(','),
+                                      routeList: item.routeNumber.join(','),staffJobRole: item.staffJobRole,
                                       isSalesmenRequired: false,
                                     ),
                                     context,
@@ -385,7 +385,7 @@ String userId;
                                         routeNumber: item.routeNumber.first,
                                         searchedModel: item, queryId: queryId,cashierId:userId,
                                         staffName: item.staffName,
-                                        routeList: item.routeNumber.join(','),
+                                        routeList: item.routeNumber.join(','),staffJobRole: item.staffJobRole,
                                         isSalesmenRequired: true,
 
                                       ),

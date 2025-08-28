@@ -954,6 +954,7 @@ class CreditSettlementScreen extends StatelessWidget {
     this.staffId,
     this.route,
     this.staffName,
+    this.staffJobRole,
     this.routeList,
     required this.fromWhere,
     this.isSelectedStaff = false,
@@ -965,6 +966,7 @@ class CreditSettlementScreen extends StatelessWidget {
   String? staffId;
   String? route;
   String? staffName;
+  String? staffJobRole;
   String fromWhere;
   String? routeList;
   final bool isSelectedStaff;
@@ -980,10 +982,10 @@ class CreditSettlementScreen extends StatelessWidget {
         final provider = Provider.of<CashierProvider>(context, listen: false);
 
         await provider.loadStaffCreditInfo(staffId ?? '');
-        await provider.calculateSalesmanCreditsForSelectedStaff(staffId ?? '');
+        await provider.calculateSalesmanCreditsForSelectedStaff(staffId ?? '',);
 
         if (context.mounted) {
-          showStaffCreditSettlementDialog(context, staffId!, staffName!);
+          showStaffCreditSettlementDialog(context, staffId!, staffName!,route??"",staffJobRole??"");
         }
       });
     }
@@ -1066,12 +1068,12 @@ class CreditSettlementScreen extends StatelessWidget {
 
                   await provider.loadStaffCreditInfo(staffId ?? '');
                   await provider
-                      .calculateSalesmanCreditsForSelectedStaff(staffId ?? '');
+                      .calculateSalesmanCreditsForSelectedStaff(staffId ?? '',);
 
                   Navigator.pop(context);
                   if (context.mounted) {
                     showStaffCreditSettlementDialog(
-                        context, staffId!, staffName!);
+                        context, staffId!, staffName!,route??"",staffJobRole??"");
                   }
                 } else {
                   searchStaffCreditSettleDialog(context, regionid!);
@@ -2343,11 +2345,11 @@ class CreditSettlementScreen extends StatelessWidget {
                                                         ),
                                                       ),
                                                       onTap: () {
+                                                        print("dddddddddddddddddd " +option['id']);
                                                         onSelected(option);
-                                                        provider.selectedSalesmanId =
-                                                            option['id'];
-                                                        provider
-                                                            .calculateSalesmanCredits();
+                                                        provider.selectedSalesmanId = option['id'];
+                                                        provider.selectedStaffJobRole = option['jobRole'];
+                                                        provider.calculateSalesmanCredits(option['id'],option['route'],option['jobRole'],regionid??"");
                                                       },
                                                     );
                                                   },
@@ -2359,9 +2361,9 @@ class CreditSettlementScreen extends StatelessWidget {
                                         onSelected:
                                             (Map<String, dynamic> selection) {
                                           // Update selected salesman
-                                          provider.selectedSalesmanId =
-                                              selection['id'];
-                                          provider.calculateSalesmanCredits();
+                                          provider.selectedSalesmanId = selection['id'];
+                                          provider.selectedStaffJobRole = selection['jobRole'];
+                                          provider.calculateSalesmanCredits(selection['id'],selection['route'],selection['jobRole'],regionid??"");
                                         },
                                       ),
                                     ),
@@ -2455,7 +2457,7 @@ class CreditSettlementScreen extends StatelessWidget {
                   }),
                   sizedBoxHT12,
                   const Text_Widget(
-                    text: "Credit Payment fromhome",
+                    text: "Credit Payment ",
                     fontSize: 20,
                     fontweight: FontWeight.w500,
                   ),
@@ -2612,7 +2614,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                   .trim()
                                   .isEmpty) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
+                                  const SnackBar(
                                     content:
                                         Text('Received amount is required'),
                                     backgroundColor: Colors.red,
@@ -2639,7 +2641,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                 return;
                               }
 
-                              provider.addCreditsettlementReport();
+                              provider.addCreditsettlementReport(provider.selectedStaffJobRole);
                               provider.getCreditSettlementReport(regionId);
                               provider.searchController.clear();
                               Navigator.pop(context);
@@ -2902,13 +2904,13 @@ class CreditSettlementScreen extends StatelessWidget {
 
 
   void showStaffCreditSettlementDialog(
-      BuildContext context, String staffId, String staffName) {
+      BuildContext context, String staffId, String staffName,String staffRoute,String jobRole) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
     final provider = Provider.of<CashierProvider>(context, listen: false);
     provider.selectedSalesmanId = staffId;
-    provider.calculateSalesmanCredits();
+    provider.calculateSalesmanCredits(staffId,staffRoute,jobRole,regionid??"");
 
     showDialog(
       context: context,
@@ -3169,7 +3171,8 @@ class CreditSettlementScreen extends StatelessWidget {
                                 // First add the settlement report
                                 await provider.addCreditsettlementReportForSe(
                                     routeList ?? 'no route',
-                                    staffName ?? 'no name');
+                                    staffName ?? 'no name',staffJobRole??""
+                                );
 
                                 // Then fetch the updated data to refresh the UI
                                 await provider
