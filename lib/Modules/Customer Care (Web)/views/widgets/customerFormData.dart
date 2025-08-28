@@ -75,6 +75,21 @@ class CustomerFormData {
   List<FocusNode> accessorySaleFocusNodes = [];
   List<FocusNode> accessoryFacilityFocusNodes = [];
 
+  // New fields for coupon focus nodes
+  List<FocusNode> couponFocusNodes = [];
+
+// Method to initialize coupon focus nodes
+  void initializeCouponFocusNodes(int count) {
+    // Dispose existing focus nodes to avoid memory leaks
+    for (var node in couponFocusNodes) {
+      node.dispose();
+    }
+    couponFocusNodes.clear();
+
+    // Initialize new focus nodes
+    couponFocusNodes = List.generate(count, (_) => FocusNode());
+  }
+
   // Method to initialize accessory focus nodes
   void initializeAccessoryFocusNodes(int count) {
     // Clear existing focus nodes to avoid duplicates
