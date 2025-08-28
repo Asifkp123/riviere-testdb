@@ -227,6 +227,24 @@ class CustomTabBarPhoneOrder extends StatelessWidget {
                 );
               }
             ),
+
+            sizedBoxWT10,
+            Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+                builder: (context33,salesmanPro,salesHomePro,child) {
+                  return BasicButton_Widget_PhoneOrder(
+                    text: "Rescheduled",
+                    text1:salesmanPro.saleManPhoneOrdersList.length.toString(),
+                    onPressed: () {
+                      salesHomePro.selectCategoryPhoneOrder("Rescheduled");
+                      onCategorySelected("Rescheduled");
+                    },
+                    backgroundColor:salesHomePro.currentTabPhoneOrder == "Rescheduled"
+                        ? blue3F9D
+                        : const Color.fromRGBO(243, 243, 243, 1),
+                    textColor: salesHomePro.currentTabPhoneOrder == "Rescheduled" ? Colors.white : Colors.black,
+                  );
+                }
+            ),
             sizedBoxWT10,
             Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
                 builder: (context33,salesmanPro,salesHomePro,child) {

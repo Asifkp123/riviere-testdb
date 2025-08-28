@@ -10,6 +10,7 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../../Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../Sales Executive/models/customerDetailsModel.dart';
@@ -486,6 +487,117 @@ class CancelSalesDetailsScreenForPhoneOrder extends StatelessWidget {
               //         }),
               //   ],
               // ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+class RescheduledSalesDetailsForPhoneOrder extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  CustomerDetailsModel customerData;
+  String cancelReason;
+  DateTime addedDate;
+  RescheduledSalesDetailsForPhoneOrder({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.customerData,required this.cancelReason,required this.addedDate,});
+
+  @override
+  Widget build(BuildContext context) {
+    final salesDetailsProvider =
+        Provider.of<SalesmenHomescreenProvider>(context);
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return Scaffold(
+      backgroundColor: whiteF7F7,
+      appBar: Appbar_Widget(
+        title: 'Rescheduled',
+        fontSize: font16,
+        fontWeight: wt600,
+        onBackPressed: () {
+          Navigator.pop(context);
+        },
+      ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+          child: Column(
+            children: [
+
+              SalesDetailsContainer_Widget(customerData:customerData,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+              sizedBoxHT15,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    sizedBoxHT8,
+                    Row(
+                      children: [
+                        Text_Widget(
+                          text: 'Orders',
+                          fontSize: font16,
+                          fontweight: wt500,
+                          color: Colors.black,
+                        )
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Consumer<SalesManProvider>(
+                        builder: (context34,salesmanPro,child) {
+                        return ListView.builder(
+                          padding: EdgeInsets.zero,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: salesmanPro.phoneOrderProductsList.length,
+                          itemBuilder: (context, index) {
+                            final product = salesmanPro.phoneOrderProductsList[index];
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 4.0),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded( // Prevent overflow
+                                    flex: 2,
+                                    child: Text_Widget(
+                                      text: '${product.name} (${product.quantity} item${product.quantity > 1 ? 's' : ''})',
+                                      fontSize: font13,
+                                      fontweight: wt500,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                  Text_Widget(
+                                    text: '${product.totalPrice.toStringAsFixed(2)} AED',
+                                    fontSize: font13,
+                                    fontweight: wt500,
+                                    color: Colors.black,
+                                    textAlign: TextAlign.right,
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        );
+                      }
+                    ),
+                  ],
+                ),
+              ),
+              sizedBoxHT20,
+              PrimaryButtonWithIcon_Widget(
+                  text: 'Reschedule Phone Order',
+                  backgroundColor: blue8ED0,
+                  fontSize: font13,
+                  fontweight: wt400,
+                  width: width ,
+                  height: 40,
+                  iconColor: blue8ED0,
+                  onPressed: () {}),
             ],
           ),
         ),

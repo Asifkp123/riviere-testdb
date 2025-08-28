@@ -150,15 +150,25 @@ class SalesDetailsScreen extends StatelessWidget {
                       ),
                       sizedBoxHT10,
 
-                      PrimaryButtonWithIcon_Widget(
-                          text: 'Reschedule Phone Order',
-                          backgroundColor: blue8ED0,
-                          fontSize: font13,
-                          fontweight: wt400,
-                          width: width ,
-                          height: 40,
-                          iconColor: blue8ED0,
-                          onPressed: () {}),
+                      Consumer<SalesManProvider>(
+                          builder: (context34,salesmanPro,child) {
+                          return InkWell(
+                            onTap: (){
+                              print("dvoivjiodjviudjviudn ");
+                              salesmanPro.showRescheduledDialog(context);
+                            },
+                            child: PrimaryButtonWithIcon_Widget(
+                                text: 'Reschedule Phone Order',
+                                backgroundColor: blue8ED0,
+                                fontSize: font13,
+                                fontweight: wt400,
+                                width: width ,
+                                height: 40,
+                                iconColor: blue8ED0,
+                                onPressed: () {}),
+                          );
+                        }
+                      ),
                       sizedBoxHT5,
                     ],
                   ),

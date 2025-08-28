@@ -46,3 +46,39 @@ class CancelledOrdersList extends StatelessWidget {
     );
   }
 }
+class RescheduledOrdersList extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  String userDesignation;
+  RescheduledOrdersList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userDesignation});
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<SalesManProvider>(
+        builder: (context84,salesmanPro,child) {
+        return ListView.separated(
+            physics: const NeverScrollableScrollPhysics(),
+            shrinkWrap: true,
+            itemBuilder: (context47, index){
+              var item= salesmanPro.filterSaleManPhoneOrdersList[index];
+              return InkWell(
+                  onTap: () async {
+                    salesmanPro.toggleDismiss();
+                    var customerDetailsModel = await salesmanPro.getCustomerDetails(salesmanPro.filterSaleManPhoneOrdersList[index].customerId,);
+                    if (customerDetailsModel != null) {
+                      callNext(RescheduledSalesDetailsForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+                        customerData:customerDetailsModel, cancelReason: item.cancelReason, addedDate: item.dateTime,), context);
+                    }
+                  },
+                  child: RescheduledOrderCard(customerData: salesmanPro.filterSaleManPhoneOrdersList[index],));
+            },
+            separatorBuilder: (context, index) => sizedBoxHT10,
+            itemCount: salesmanPro.filterSaleManPhoneOrdersList.length);
+      }
+    );
+  }
+
+
+
+}
+
