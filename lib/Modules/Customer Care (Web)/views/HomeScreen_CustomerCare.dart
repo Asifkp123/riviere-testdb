@@ -615,7 +615,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                         builder: (context1, val,child) {
                                           return InkWell(
                                             onTap: () {
-                                              val.getCustomerStatusCounts();
+                                              // val.getCustomerStatusCounts();
                                               val.resetFilters();
                                               val.clearDateFilters();
                                               val.resetActiveCusFilter();

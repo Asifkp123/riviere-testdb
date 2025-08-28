@@ -441,6 +441,9 @@ class CustomerDetails {
   final String addedAdminType; // Add this property
   final String serviceDay; // Add this property
   final String mobilenumber; // Add this property
+  final int dsrBottleCount;
+  final DateTime followUpDate;
+  final DateTime enquiryDate;
 
   CustomerDetails({
     required this.slNO,
@@ -475,6 +478,9 @@ class CustomerDetails {
     required this.addedAdminType,
     required this.serviceDay,
     required this.mobilenumber,
+    required this.dsrBottleCount,
+    required this.followUpDate,
+    required this.enquiryDate,
   });
 }
 class DriverAssignmentDetails {
