@@ -6629,65 +6629,9 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     if(querySnapshot.docs.isNotEmpty){
       saleExecutiveDriverPhoneOrdersList.clear();
       filterSaleExecutiveDriverPhoneOrdersList.clear();
-      for(var element in querySnapshot.docs){
-        Map<dynamic,dynamic>map=element.data();
-        DateTime orderDate = DateTime.now();
-        if (map['ORDER_BY_DATE'] != null) {
-          Timestamp timestamp = map['ORDER_BY_DATE'];
-          orderDate = timestamp.toDate();
-        }
-        DateTime dateTime = DateTime.now();
-        String dateTimeString = "";
-        switch (orderStatus) {
-          case "PENDING":
-            dateTimeString = "ADDED_DATE";
-            break;
-          case "COMPLETED":
-            dateTimeString = "COMPLETED_BY_DATE";
-            break;
-          default:
-            dateTimeString = "CANCELLED_DATE";
-            break;
-        }
-        if (map.containsKey(dateTimeString) && map[dateTimeString] is Timestamp) {
-          dateTime = (map[dateTimeString] as Timestamp).toDate();
-        }
-
-        saleExecutiveDriverPhoneOrdersList.add(SalesManPhoneOrderModel(
-          map["PHONE_ORDER_ID"]??"",
-          map["CUSTOMER_ID"]??"",
-          map["CUSTOMER_NAME"]??"",
-          map["CUSTOMER_CATEGORY"]??"",
-          map["CUSTOMER_PHONE"]??"",
-          map["PHONE_ORDER_STATUS"]??"",
-          map["REGION"]??"",
-          map["REGION_ID"]??"",
-          map["BUILDING_NAME"]??"",
-          map["BUILDING_NUMBER"]??"",
-          map["BUILDING_ID"]??"",
-          map["ROOM_NUMBER"]??"",
-          map["ROUTE_NUMBER"]??"",
-          map["FLOOR"]??"",
-          map["DELIVERY_TIME"]??"",
-          map["CUSTOMER_STATUS"]??"",
-          map["DND_STATUS"]??"",
-          orderDate,
-          map['FIVE_GALLON_BOTTLE']??0,
-          map['DSR_BOTTLES']??0,
-          (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
-          map["REASON"]??'',
-          map["CANCELLATION_TYPE"]??'',dateTime,
-          map["WHATSAPP_NUMBER"]??"",
-          map["DELIVERY_DAY"]??"",
-          map["EMAIL_ID"]??"",
-          map["LOCATION"]??"",
-          map["STREET_NAME"]??"",
-          map["MAIN_ROAD"]??"",
-          map["ADDED_BY_NAME"]??"",
-          "", map["LATITUDE"]??"",
-          map["LONGITUDE"]??"",
-          map["URGENT_ORDER"]??"",
-        ));
+      for (var element in querySnapshot.docs) {
+        Map<String, dynamic> map = element.data();
+        saleExecutiveDriverPhoneOrdersList.add(SalesManPhoneOrderModel.fromMap(map, orderStatus));
       }
       filterSaleExecutiveDriverPhoneOrdersList=saleExecutiveDriverPhoneOrdersList;
       notifyListeners();
