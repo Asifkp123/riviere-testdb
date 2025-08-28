@@ -67,7 +67,7 @@ class RescheduledOrdersList extends StatelessWidget {
                     var customerDetailsModel = await salesmanPro.getCustomerDetails(salesmanPro.filterSaleManPhoneOrdersList[index].customerId,);
                     if (customerDetailsModel != null) {
                       callNext(RescheduledSalesDetailsForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
-                        customerData:customerDetailsModel, cancelReason: item.cancelReason, addedDate: item.dateTime,), context);
+                        customerData:customerDetailsModel, phoneOrderId: item.phoneOrderId, addedDate: item.dateTime,), context);
                     }
                   },
                   child: RescheduledOrderCard(customerData: salesmanPro.filterSaleManPhoneOrdersList[index],));

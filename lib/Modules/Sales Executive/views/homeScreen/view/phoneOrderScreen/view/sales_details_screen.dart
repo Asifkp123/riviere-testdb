@@ -154,8 +154,8 @@ class SalesDetailsScreen extends StatelessWidget {
                           builder: (context34,salesmanPro,child) {
                           return InkWell(
                             onTap: (){
-                              print("dvoivjiodjviudjviudn ");
-                              salesmanPro.showRescheduledDialog(context);
+                              salesmanPro.clearRescheduleCt();
+                              salesmanPro.showRescheduledDialog(context,phoneOrderId);
                             },
                             child: PrimaryButtonWithIcon_Widget(
                                 text: 'Reschedule Phone Order',

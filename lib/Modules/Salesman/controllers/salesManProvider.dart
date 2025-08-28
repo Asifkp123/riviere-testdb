@@ -5814,8 +5814,77 @@ void selectCoupon(String couponId) {
          summary.couponDataList.values.isNotEmpty);
    }
 /// phone order rescheduled function
+  String rescheduleSelectDate="";
+  DateTime? rescheduleSelectDatetime;
+  TextEditingController rescheduleRemarkCt = TextEditingController();
+  rescheduleDateSelected(String pickedDate){
+    rescheduleSelectDate=pickedDate;
+    notifyListeners();
+  }
+  clearRescheduleCt(){
+    rescheduleSelectDate="";
+    rescheduleSelectDatetime=null;
+    rescheduleRemarkCt.clear();
+    notifyListeners();
+  }
 
-  void showRescheduledDialog(BuildContext context) {
+  Future<void> addRescheduledData(String orderId) async {
+    final prefs = await SharedPreferences.getInstance();
+    String? jobRole = prefs.getString('job_role');
+    String? userId = prefs.getString('userId');
+    String? userName = prefs.getString('userName');
+
+    try {
+      final Map<String, dynamic> data = {
+        "ORDER_STATUS": "Rescheduled",
+        "PHONE_ORDER_STATUS": "Rescheduled",
+        "PHONE_ORDER_RESCHEDULED_DATE_TIME": rescheduleSelectDatetime,
+        "PHONE_ORDER_RESCHEDULED_DATE":
+        outputDateFormat.format(rescheduleSelectDatetime!),
+        "RESCHEDULED_DATE_MILLI": rescheduleSelectDatetime!.millisecondsSinceEpoch,
+        "CUSTOMER_MESSAGE": rescheduleRemarkCt.text.trim(),
+        "RESCHEDULED_BY_ID": userId,
+        "RESCHEDULED_BY_DESIGNATION": jobRole,
+        "RESCHEDULED_BY_NAME": userName,
+        "UPDATED_AT": FieldValue.serverTimestamp(),
+        "UPDATED_BY_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
+      };
+
+      // --- Update PHONE_ORDERS ---
+      await db.collection("PHONE_ORDERS").doc(orderId).set(data, SetOptions(merge: true));
+
+      // --- Add entry to ORDER_STATUS_HISTORY ---
+      await db.collection("PHONE_ORDERS").doc(orderId)
+          .collection("ORDER_STATUS_HISTORY")
+          .add({
+        "STATUS": "Rescheduled",
+        "REMARKS": rescheduleRemarkCt.text.trim(),
+        "ADDED_BY": userId,
+        "ADDED_BY_DATE": DateTime.now(),
+        "ADDED_BY_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
+      });
+
+      // --- Safe update for CUSTOMER_LOGS ---
+      final customerLogDoc = db.collection("CUSTOMER_LOGS").doc(orderId);
+      final customerLogSnap = await customerLogDoc.get();
+      if (customerLogSnap.exists) {
+        await customerLogDoc.set(data, SetOptions(merge: true));
+      }
+
+      // --- Safe update for CUSTOMER_CARE_LOGS ---
+      final customerCareDoc = db.collection("CUSTOMER_CARE_LOGS").doc(orderId);
+      final customerCareSnap = await customerCareDoc.get();
+      if (customerCareSnap.exists) {
+        await customerCareDoc.set(data, SetOptions(merge: true));
+      }
+
+    } catch (e) {
+      print("Error updating rescheduled data: $e");
+    }
+  }
+
+
+  void showRescheduledDialog(BuildContext context,String orderId) {
     showDialog(
       context: context,
       builder: (BuildContext dialogContext) {
@@ -5841,13 +5910,13 @@ void selectCoupon(String couponId) {
                           salesManPro.selectDateDialogue(
                             context: context,
                             lastDate: DateTime(2100),
-                            firstDate: DateTime.now(),
-                            initialDate: DateTime.now(),
+                            firstDate: DateTime.now().add(const Duration(days: 1)),
+                            initialDate:  DateTime.now().add(const Duration(days: 1)),
                             iconColor: blue3F9D,
                             onDateSelected: (DateTime selectedDate) {
-                              salesManPro.phoneOrderSelectDatetime = selectedDate;
+                              salesManPro.rescheduleSelectDatetime = selectedDate;
                               String dateFormat = DateFormat('dd-MM-yyyy').format(selectedDate);
-                              salesManPro.phoneDateSelected(dateFormat);
+                              salesManPro.rescheduleDateSelected(dateFormat);
                             },
                           );
                         },
@@ -5862,11 +5931,11 @@ void selectCoupon(String couponId) {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                salesManPro.phoneOrderSelectDate.isEmpty
+                                salesManPro.rescheduleSelectDate.isEmpty
                                     ? 'Select Date'
-                                    : salesManPro.phoneOrderSelectDate,
+                                    : salesManPro.rescheduleSelectDate,
                                 style: TextStyle(
-                                  color: salesManPro.phoneOrderSelectDate.isEmpty
+                                  color: salesManPro.rescheduleSelectDate.isEmpty
                                       ? Colors.grey
                                       : Colors.black,
                                   fontSize: 13,
@@ -5885,13 +5954,13 @@ void selectCoupon(String couponId) {
                     }
                 ),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: 17),
 
                 // Remark Text Field Section
                 Consumer<SalesManProvider>(
                     builder: (context, salesmanPro, child) {
                       return TextFormField(
-                        controller: salesmanPro.phoneOrderRemarkCt,
+                        controller: salesmanPro.rescheduleRemarkCt,
                         keyboardType: TextInputType.multiline,
                         minLines: 3,
                         decoration: InputDecoration(
@@ -5929,39 +5998,64 @@ void selectCoupon(String couponId) {
           ),
           actions: [
             // Cancel Button
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(
-                'Cancel',
-                style: GoogleFonts.poppins(
-                  color: Colors.grey,
-                  fontWeight: FontWeight.w500,
+            Container(
+              margin: const EdgeInsets.only(right: 8),
+              height: 40,
+              width: 95,
+              decoration: BoxDecoration(
+                border: Border.all(color: blue3F9D),
+                borderRadius: BorderRadius.circular(
+                  10,
+                ),
+              ),
+              child: TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(
+                  'Cancel',
+                  style: GoogleFonts.poppins(
+                    color: blue3F9D,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ),
-
             // Save Button
             Consumer<SalesManProvider>(
                 builder: (context, salesmanPro, child) {
-                  return TextButton(
-                    onPressed: () {
-                      // Add your save logic here
-                      // Access selected date: salesmanPro.phoneOrderSelectDatetime
-                      // Access remark text: salesmanPro.phoneOrderRemarkCt.text
+                  return Container(
+                    height: 40,
+                    width: 100,
+                    decoration: BoxDecoration(
+                      color: blue3F9D,
+                      border: Border.all(color: blue3F9D),
+                      borderRadius: BorderRadius.circular(
+                        10,
+                      ),
+                    ),
+                    child: TextButton(
+                      onPressed: () {
+                        if(rescheduleSelectDatetime==null){
+                          showSnackbar(context, "Please select rescheduled date");
+                          return;
+                        }
+                        if(rescheduleSelectDatetime!=null){
+                          addRescheduledData(orderId);
+                          Navigator.of(dialogContext).pop();
+                          Navigator.of(dialogContext).pop();
+                          Navigator.of(dialogContext).pop();
+                        }
 
-                      print('Selected Date: ${salesmanPro.phoneOrderSelectDate}');
-                      print('Remark: ${salesmanPro.phoneOrderRemarkCt.text}');
+                        // Close dialog
 
-                      // Close dialog
-                      Navigator.of(dialogContext).pop();
 
-                      // Add any additional logic like validation, API calls, etc.
-                    },
-                    child: Text(
-                      'Save',
-                      style: GoogleFonts.poppins(
-                        color: blue3F9D,
-                        fontWeight: FontWeight.w500,
+                        // Add any additional logic like validation, API calls, etc.
+                      },
+                      child: Text(
+                        'Save',
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                   );

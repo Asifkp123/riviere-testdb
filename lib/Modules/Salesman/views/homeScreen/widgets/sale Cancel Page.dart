@@ -494,14 +494,16 @@ class CancelSalesDetailsScreenForPhoneOrder extends StatelessWidget {
     );
   }
 }
+
 class RescheduledSalesDetailsForPhoneOrder extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
   CustomerDetailsModel customerData;
-  String cancelReason;
+  String phoneOrderId;
   DateTime addedDate;
-  RescheduledSalesDetailsForPhoneOrder({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.customerData,required this.cancelReason,required this.addedDate,});
+  RescheduledSalesDetailsForPhoneOrder({super.key,required this.addedById,
+    required this.addedByName,required this.addedByPhone,required this.customerData,required this.phoneOrderId,required this.addedDate,});
 
   @override
   Widget build(BuildContext context) {
@@ -589,15 +591,7 @@ class RescheduledSalesDetailsForPhoneOrder extends StatelessWidget {
                 ),
               ),
               sizedBoxHT20,
-              PrimaryButtonWithIcon_Widget(
-                  text: 'Reschedule Phone Order',
-                  backgroundColor: blue8ED0,
-                  fontSize: font13,
-                  fontweight: wt400,
-                  width: width ,
-                  height: 40,
-                  iconColor: blue8ED0,
-                  onPressed: () {}),
+
             ],
           ),
         ),
