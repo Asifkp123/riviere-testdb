@@ -667,10 +667,13 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
 
 
                                                                     TableCell(
-                                                                      child: InkWell( onTap: (){
-                                                                        val.fetchDataForEdit(context,activity.id);
-                                                                        print(activity.id+"trestttttttttt");
-                                                                        val.fetchBottlePriceCalculation(val.bottlePriceController.text);
+                                                                      child: InkWell( onTap: () async {
+                                                                        await val.fetchDataForEdit(context,activity.id);
+                                                                        // await val.fetchFiveGallonBottlePrice(val.regionName);
+                                                                        print("${activity.id} trestttttttttt ${val.bottlePriceController.text}  ${val.weeklyConsumptionController.text}   ${val.regionName}");
+                                                                        val.fetchRoutes(context,val.regionName);
+
+                                                                        val.fetchBottlePriceCalculation(val.weeklyConsumptionController.text);
 
 
                                                                         Navigator.push(

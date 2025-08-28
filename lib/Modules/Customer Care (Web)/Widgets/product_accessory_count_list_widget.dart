@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/addNewCustomer.dart';
 
+import '../../../Models/newProductModel.dart';
 import '../../../Models/productModel.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../views/widgets/customerFormData.dart';
@@ -183,3 +184,46 @@ Widget _buildFormField({
     ),
   );
 }
+
+
+///for coupons
+
+Widget couponProductListWidget(
+    List<CouponSelection> couponList,
+    CustomerFormData customerFormData,
+    ) {
+  customerFormData.initializeCouponFocusNodes(couponList.length);
+
+  return GridView.builder(
+    shrinkWrap: true,
+    physics: const NeverScrollableScrollPhysics(),
+    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 2,        // 2 items in one row
+      crossAxisSpacing: 12,     // space between columns
+      mainAxisSpacing: 1,      // space between rows
+      childAspectRatio: 8,      // width : height ratio
+    ),
+    itemCount: couponList.length,
+    itemBuilder: (context, index) {
+      final item = couponList[index];
+      final focus = customerFormData.couponFocusNodes[index];
+      final nextFocus = index < couponList.length - 1
+          ? customerFormData.couponFocusNodes[index + 1]
+          : customerFormData.remarkFocus;
+
+      return _buildFormField(
+        controller: item.countController,
+        label: item.coupon.name,
+        hint: "Enter Count",
+        focusNode: focus,
+        nextFocus: nextFocus,
+        isNumeric: true,
+        onChanged: (value) {
+          final qty = int.tryParse(value) ?? 0;
+          print("Coupon ${item.coupon.name} -> $qty");
+        },
+      );
+    },
+  );
+}
+
