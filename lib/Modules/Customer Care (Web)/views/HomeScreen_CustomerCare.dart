@@ -694,7 +694,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                               carePro. fetchBottlePriceCalculation("0");
                                               carePro. fetchJobRolesForNewConnection();
                                               adminPro.getSuppliers();
-                                              mobPro.isPrimaryWhatsapp==false;
+                                              mobPro.setIsPrimaryWhatsapp(false);
                                               carePro.getCoupenProducts(carePro.regionList.first.regionName);
 
 

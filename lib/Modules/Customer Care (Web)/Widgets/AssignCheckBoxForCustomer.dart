@@ -12,11 +12,14 @@ import '../Controllers/CustomerCareWebMainProvider.dart';
 import '../Controllers/activityLogsProvider.dart';
 
 class Assigncheckboxforcustomer extends StatelessWidget {
+  String from;
 
-   Assigncheckboxforcustomer({super.key});
+   Assigncheckboxforcustomer({required this.from,super.key});
 
   @override
   Widget build(BuildContext context) {
+    print(from+"kfmglnmflnmlf nblfgm");
+
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context, provider, child) {
         if (provider.isLoadingJobRoles) {
@@ -35,7 +38,7 @@ class Assigncheckboxforcustomer extends StatelessWidget {
               Row(
                 children: [
                   for (int j = 0; j < 4 && (i + j) < provider.jobRollsList.length; j++) ...[
-                    _buildCheckbox(context, provider, i + j),
+                    _buildCheckbox(context, provider, i + j,from),
                     if (j < 4 && (i + j + 1) < provider.jobRollsList.length) sizedBoxWT25,
                   ],
                 ],
@@ -46,7 +49,8 @@ class Assigncheckboxforcustomer extends StatelessWidget {
     );
   }
 
-  Widget _buildCheckbox(BuildContext context, CustomerCareWebMainProvider provider, int index) {
+  Widget _buildCheckbox(BuildContext context, CustomerCareWebMainProvider provider, int index,String from) {
+    print(from+"mhhltmlnmtlnm");
     return Row(
       children: [
         Transform.scale(
@@ -68,7 +72,6 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                     provider.selectSingleRole(index);
                     if(provider.jobRollsList[index].jobRollName=='Sales Manager'){
                       await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId);
-                      print("im seletceddddddd "+value.selectedCustomerRouteId);
 
                       selectStaffList(context,'');
                     }
@@ -78,7 +81,18 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                       print(value.selectedCustomerRouteName+"dhdkfkhdfjk");
                       print(value.selectedCustomerRouteNO+"7465783468t3u4ygu");
                       print(value.selectedCustomerRouteId+"635gfjwefjwevfjewvfjh");
-                      await provider.fetchSalesExecitiveData('',context,value.selectedCustomerRouteId,value.selectedCustomerRouteName,);
+                      if(from=="newcustomer")
+
+                        {
+                          print("fghekgjhghehgiehgi");
+                          await provider.fetchSalesExecitiveAddCustomer('', context);
+                        }
+                      else
+                        {
+                          await provider.fetchSalesExecitiveData('',context,value.selectedCustomerRouteId,value.selectedCustomerRouteName,);
+                        }
+
+
                       print("im seletceddddddd1111111111 ");
 
                       selectStaffListShiftLocationSalesExecutive(context,'');

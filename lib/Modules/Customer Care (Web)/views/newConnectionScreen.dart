@@ -352,7 +352,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
             ),
           ),
         ),
-        Assigncheckboxforcustomer(),
+        Assigncheckboxforcustomer(from: '',),
 
         const SizedBox(height: 16),
       ],

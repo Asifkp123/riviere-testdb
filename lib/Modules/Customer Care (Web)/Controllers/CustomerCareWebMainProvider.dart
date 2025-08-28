@@ -15439,7 +15439,6 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
     provider.fetchedWhatsAppNumbers.clear();
     provider.selectedProductsForCC.clear();
     salesProvider.existingAccessoriesList.clear();
-
     try {
       DocumentSnapshot doc = await FirebaseFirestore.instance
           .collection("CUSTOMER_CARE_PENDING_TASKS")
@@ -16746,6 +16745,43 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
     for (var role in jobRollsList) {
       role.isJobRollSelected = (role.jobRollName == roleName);
     }
+  }
+
+  Future<void> fetchSalesExecitiveAddCustomer(String query, BuildContext context,
+     ) async {
+
+
+    try {
+      isLoadingExecutive = true;
+      salesExecutiveList.clear();
+
+      QuerySnapshot querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        print("hehasjdassadasdasdasd");
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          salesExecutiveList.add(
+            Callbackmodel(
+              agentName: data['STAFF_NAME'] ?? '',
+              agentID: doc.id,
+              agentPhone: data['STAFF_PHONE'] ?? '',
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      print("Error fetching Sales Managers: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error fetching agents: $e')),
+      );
+    } finally {
+      isLoadingExecutive = false;
+    }
+    notifyListeners();
   }
 
 

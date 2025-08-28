@@ -633,7 +633,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
             ),
           ),
         ),
-        Assigncheckboxforcustomer(),
+        Assigncheckboxforcustomer(from: "newcustomer",),
         // Row(
         //
         //   children: List.generate(
@@ -3260,20 +3260,42 @@ class mobileNumber extends StatelessWidget {
                 //
                 //   },
                 // ),
+                ///
+                // Radio<int?>(
+                //   value: currentIndex,
+                //   groupValue: provider.selectedIndex,
+                //   onChanged: (int? val) {
+                //     if (provider.selectedIndex == val) {
+                //       provider.unselectWhatsAppIndex(currentIndex);
+                //     } else {
+                //       log.whatsAppNumberController.text = number;
+                //       provider.selectWhatsAppIndex(currentIndex);
+                //
+                //     }
+                //   },
+                // ),
+                // const Text("Same as Whatsapp Number")
                 Radio<int?>(
                   value: currentIndex,
-                  groupValue: provider.selectedIndex,
+                  groupValue: provider.isPrimaryWhatsapp && currentIndex == 0
+                      ? currentIndex // ✅ force selected if primary = whatsapp
+                      : provider.selectedIndex,
                   onChanged: (int? val) {
-                    if (provider.selectedIndex == val) {
+                    if (val == null) return;
+
+                    if (provider.isPrimaryWhatsapp && currentIndex == 0) {
+                      // if primary is already set as WhatsApp, clicking again should unset
+                      provider.unselectPrimaryAsWhatsapp();
+                    } else if (provider.selectedIndex == val) {
                       provider.unselectWhatsAppIndex(currentIndex);
                     } else {
                       log.whatsAppNumberController.text = number;
                       provider.selectWhatsAppIndex(currentIndex);
-
                     }
                   },
                 ),
-                const Text("Same as Whatsapp Number")
+                const Text("Same as Whatsapp Number"),
+
               ],
             )
           ],
@@ -3480,32 +3502,57 @@ class MobileNumberForm extends StatelessWidget {
 
         // 👇 show only when primary
         if (label == "Primary Mobile Number")
-          Consumer<MobileNumberProvider>(
-            builder: (context, provider, _) {
-              final log =
-              Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+          ///working
+          // Consumer<MobileNumberProvider>(
+          //   builder: (context, provider, _) {
+          //     final log =
+          //     Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+          //
+          //     return Row(
+          //       children: [
+          //         Radio<int?>(
+          //           value: 0, // primary index
+          //           groupValue: provider.selectedIndex,
+          //           onChanged: (int? val) {
+          //             if (provider.selectedIndex == val) {
+          //               provider.unselectWhatsAppIndex(0);
+          //             } else {
+          //               log.whatsAppNumberController.text =
+          //                   controller.text; // primary mobile
+          //               provider.selectWhatsAppIndex(0);
+          //             }
+          //           },
+          //         ),
+          //         const Text("Same as Whatsapp Number"),
+          //       ],
+          //     );
+          //   },
+          // ),
+    Consumer<MobileNumberProvider>(
+    builder: (context, provider, _) {
+    final log = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
 
-              return Row(
-                children: [
-                  Radio<int?>(
-                    value: 0, // primary index
-                    groupValue: provider.selectedIndex,
-                    onChanged: (int? val) {
-                      if (provider.selectedIndex == val) {
-                        provider.unselectWhatsAppIndex(0);
-                      } else {
-                        log.whatsAppNumberController.text =
-                            controller.text; // primary mobile
-                        provider.selectWhatsAppIndex(0);
-                      }
-                    },
-                  ),
-                  const Text("Same as Whatsapp Number"),
-                ],
-              );
-            },
-          ),
-      ],
+    return Row(
+    children: [
+      Checkbox(
+        value: provider.isPrimaryWhatsapp, // ✅ controlled by bool
+        onChanged: (bool? checked) {
+          if (checked == true) {
+            log.whatsAppNumberController.text = controller.text;
+            provider.selectPrimaryAsWhatsapp(controller.text);
+          } else {
+            provider.unselectPrimaryAsWhatsapp();
+          }
+        },
+      ),
+
+       Text("Same as Whatsapp Number"),
+    ],
+    );
+    },
+    ),
+
+    ],
     );
   }
 
