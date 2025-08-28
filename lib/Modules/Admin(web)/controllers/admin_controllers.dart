@@ -5038,8 +5038,9 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void addProduct(BuildContext context, String addedBy,
-      String addedById) async {
+  Future<void> addProduct(BuildContext context, String addedBy,
+      String addedById)
+  async {
     try {
       isAddProductLoading = true;
       notifyListeners();
@@ -5062,29 +5063,6 @@ class AdminProvider with ChangeNotifier {
         if (category.productCategoryName == _selectedCategoryForProducts) {
           selectedCategoryId = category.productCategoryId;
           break;
-        }
-      }
-
-      // Fetch subcategory ID and name
-      String selectedSubCategoryId = '';
-      String selectedSubCategoryName = '';
-      if (selectedSubCategory != null && selectedSubCategory!.isNotEmpty) {
-        try {
-          final subcategorySnapshot = await db
-              .collection("SUB_CATEGORY")
-              .where("SUB_CATEGORY_NAME", isEqualTo: selectedSubCategory)
-              .where("MAIN_CATEGORY_ID", isEqualTo: selectedCategoryId)
-              .limit(1)
-              .get();
-
-          if (subcategorySnapshot.docs.isNotEmpty) {
-            selectedSubCategoryId =
-                subcategorySnapshot.docs.first.get("SUB_CATEGORY_ID");
-            selectedSubCategoryName =
-                subcategorySnapshot.docs.first.get("SUB_CATEGORY_NAME");
-          }
-        } catch (e) {
-          print("Error fetching subcategory: $e");
         }
       }
 
@@ -5114,8 +5092,6 @@ class AdminProvider with ChangeNotifier {
         "PRODUCT_NAME": productNameController.text,
         "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
         "PRODUCT_CATEGORY_ID": selectedCategoryId,
-        "SUB_CATEGORY_ID": selectedSubCategoryId,
-        "SUB_CATEGORY_NAME": selectedSubCategoryName,
         "PRODUCT_IMAGE": productImageUrl,
         "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
@@ -5125,50 +5101,43 @@ class AdminProvider with ChangeNotifier {
         "PRODUCT_PRICE": productPrices,
       };
 
-      // Save product data based on subcategory presence
-      if (selectedSubCategory == null || selectedSubCategory!.isEmpty) {
-        // Save to PRODUCTS collection
-        await db
-            .collection("PRODUCTS")
-            .doc(productId)
-            .set(addProduct, SetOptions(merge: true));
+      // Save to PRODUCTS collection
+      await db
+          .collection("PRODUCTS")
+          .doc(productId)
+          .set(addProduct, SetOptions(merge: true));
 
-        // Fetch stock document IDs
-        final stockSnapshot = await db.collection("STOCKS").get();
-        final stockDocIds = stockSnapshot.docs.map((doc) => doc.id).toList();
+      // Fetch stock document IDs
+      final stockSnapshot = await db.collection("STOCKS").get();
+      final stockDocIds = stockSnapshot.docs.map((doc) => doc.id).toList();
 
-        // Prepare region product data
-        final regionProductData = {
-          "NAME": productNameController.text,
-          "PRODUCT_ID": productId,
-          "PRODUCT_CATEGORY_ID": selectedCategoryId,
-          "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
-          "PRODUCT_IMAGE": productImageUrl,
-          "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
-          "STOCK": 0,
-          "MINIMUM_STOCK": 0,
-          "TOTAL_STOCK": 0,
-          "LAST_UPDATE": DateTime.now(),
-        };
-        // Batch update stock documents
-        final batch = db.batch();
-        for (String stockDocId in stockDocIds) {
-          batch.set(
-            db
-                .collection("STOCKS")
-                .doc(stockDocId)
-                .collection("PRODUCTS")
-                .doc(productId),
-            regionProductData,
-          );
-        }
-        await batch.commit();
-      } else {
-        await db
-            .collection("SUBCATEGORY_PRODUCTS")
-            .doc(productId)
-            .set(addProduct, SetOptions(merge: true));
+      // Prepare region product data
+      final regionProductData = {
+        "NAME": productNameController.text,
+        "PRODUCT_ID": productId,
+        "PRODUCT_CATEGORY_ID": selectedCategoryId,
+        "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+        "PRODUCT_IMAGE": productImageUrl,
+        "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
+        "STOCK": 0,
+        "MINIMUM_STOCK": 0,
+        "TOTAL_STOCK": 0,
+        "LAST_UPDATE": DateTime.now(),
+      };
+
+      // Batch update stock documents
+      final batch = db.batch();
+      for (String stockDocId in stockDocIds) {
+        batch.set(
+          db
+              .collection("STOCKS")
+              .doc(stockDocId)
+              .collection("PRODUCTS")
+              .doc(productId),
+          regionProductData,
+        );
       }
+      await batch.commit();
 
       // Show success SnackBar
       if (context.mounted) {
@@ -5184,7 +5153,6 @@ class AdminProvider with ChangeNotifier {
 
       // Refresh UI data
       await Future.wait([
-
         getAllProducts(),
         getProductCategories(),
         getProductsPriceByCategory(),
@@ -5222,7 +5190,6 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
   // product image pick Function..........
 
   Uint8List? selectedProductImage;
