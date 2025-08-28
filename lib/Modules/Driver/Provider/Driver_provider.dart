@@ -1754,6 +1754,7 @@ class DriverProvider with ChangeNotifier {
       String? executiveId,
       String? regionId,
       String? routeNumber,
+      String? transferToRouteNumber,
       String? from})
   async {
     try {
@@ -1947,7 +1948,7 @@ class DriverProvider with ChangeNotifier {
       final salesSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
-          .where('ROUTE_NUMBER', isEqualTo:routeNumber)
+          .where('ROUTE_NUMBER', isEqualTo:transferToRouteNumber)
           .where('REGION_ID', isEqualTo:regionId)
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
@@ -1960,7 +1961,7 @@ class DriverProvider with ChangeNotifier {
 
       for (final salesDoc in salesSnapshot.docs) {
         final salesData = salesDoc.data() as Map<String, dynamic>;
-        print("route number sale ........."+routeNumber!);
+        print("route number sale ........."+transferToRouteNumber!);
         print("Processing sales document: ${salesDoc.id}");
 
         /// FILLED bottles -decrement

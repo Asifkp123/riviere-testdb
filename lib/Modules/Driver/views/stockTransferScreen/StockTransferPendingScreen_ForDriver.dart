@@ -784,14 +784,18 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                     onPressed: () async {
                       print("cliked.................");
                       if (item.addedByType == "Driver") {
+                        print("cliked route..........................."+item.routeNumber!);
+                        print("cliked trnasfer to route..........................."+item.transferToRouteNumber!);
                         await driverProv.approveTransfer(item);
-                        await driverProv.incrementReceiverStockDriver(senderDriverId: item.routeId,transferToRouteId: item.addedBy,routeNumber:item.routeNumber,from:"driver");
+                        await driverProv.incrementReceiverStockDriver(senderDriverId: item.routeId,transferToRouteId: item.addedBy,routeNumber:item.routeNumber,from:"driver",transferToRouteNumber: item.transferToRouteNumber);
                       } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
                         await driverProv.approveTransfer(item);
-                        await driverProv.incrementReceiverStockDriver(regionId: item.regionId,transferToRouteId: item.transferToRouteId,from:"region",routeNumber: item.transferToRouteNumber);
+                        print("cliked route..........................."+item.routeNumber!);
+                        print("cliked trnasfer to route..........................."+item.transferToRouteNumber!);
+                        await driverProv.incrementReceiverStockDriver(regionId: item.regionId,transferToRouteId: item.transferToRouteId,from:"region",routeNumber: item.transferToRouteNumber,transferToRouteNumber: item.transferToRouteNumber);
                       } else if (item.addedByType == "Sales Executive") {
                         await driverProv.approveTransfer(item);
-                        await driverProv.incrementReceiverStockDriver(executiveId: item.addedBy,from:"executive",routeNumber: item.transferToRouteNumber);
+                        await driverProv.incrementReceiverStockDriver(executiveId: item.addedBy,from:"executive",routeNumber: item.transferToRouteNumber,transferToRouteNumber: item.transferToRouteNumber);
                       }
                       Navigator.pop(context);
                     },
