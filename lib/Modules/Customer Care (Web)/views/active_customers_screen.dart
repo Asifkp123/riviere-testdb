@@ -59,6 +59,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                             color: grey4F4F,
                             size: 15,
                           )),
+
                       const SizedBox(width: 10),
                       const Text_Widget(
                         text: "Customers",
