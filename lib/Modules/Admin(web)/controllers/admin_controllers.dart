@@ -5038,8 +5038,10 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void addProduct(BuildContext context, String addedBy,
-      String addedById) async {
+
+  Future<void> addProduct(BuildContext context, String addedBy,
+      String addedById)
+  async {
     try {
       isAddProductLoading = true;
       notifyListeners();
@@ -5117,7 +5119,7 @@ class AdminProvider with ChangeNotifier {
         "SUB_CATEGORY_ID": selectedSubCategoryId,
         "SUB_CATEGORY_NAME": selectedSubCategoryName,
         "PRODUCT_IMAGE": productImageUrl,
-        "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
+        // "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
         "ADDED_BY": addedById,
         "ADDED_BY_NAME": addedBy,
@@ -5144,7 +5146,7 @@ class AdminProvider with ChangeNotifier {
           "PRODUCT_CATEGORY_ID": selectedCategoryId,
           "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
           "PRODUCT_IMAGE": productImageUrl,
-          "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
+          // "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
           "STOCK": 0,
           "MINIMUM_STOCK": 0,
           "TOTAL_STOCK": 0,
@@ -5222,6 +5224,48 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  Future<void> addDefaultSubCategories() async {
+    final mainCategoryId = "1739006945144";
+
+    final subCategories = [
+      {
+        "SUB_CATEGORY_ID": "174000001",
+        "SUB_CATEGORY_NAME": "Hot&CoolDispenser",
+        "MAIN_CATEGORY_ID": mainCategoryId,
+      },
+      {
+        "SUB_CATEGORY_ID": "174000002",
+        "SUB_CATEGORY_NAME": "MiniWaterDispenser",
+        "MAIN_CATEGORY_ID": mainCategoryId,
+      },
+      {
+        "SUB_CATEGORY_ID": "174000003",
+        "SUB_CATEGORY_NAME": "ManualPump",
+        "MAIN_CATEGORY_ID": mainCategoryId,
+      },
+      {
+        "SUB_CATEGORY_ID": "174000004",
+        "SUB_CATEGORY_NAME": "BottleRack",
+        "MAIN_CATEGORY_ID": mainCategoryId,
+      },
+      {
+        "SUB_CATEGORY_ID": "174000005",
+        "SUB_CATEGORY_NAME": "Cup holder",
+        "MAIN_CATEGORY_ID": mainCategoryId,
+      },
+    ];
+
+    final batch = db.batch();
+
+    for (var subCat in subCategories) {
+      final docRef = db.collection("SUB_CATEGORY").doc(subCat["SUB_CATEGORY_ID"]);
+      batch.set(docRef, subCat, SetOptions(merge: true));
+    }
+
+    await batch.commit();
+    print("✅ Default subcategories added successfully!");
+  }
+
 
   // product image pick Function..........
 
@@ -7683,6 +7727,9 @@ class AdminProvider with ChangeNotifier {
               addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '',
               serviceDay: data['DELIVERY_DAY']?.toString() ?? '',
               mobilenumber: data['CUSTOMER_PHONE']?.toString() ?? '',
+            dsrBottleCount: _toInt(data['DSR_BOTTLES']),
+            followUpDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+            enquiryDate: (data['ENQUIRY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
 
           ));
         }
@@ -8121,7 +8168,10 @@ class AdminProvider with ChangeNotifier {
             status: oldCustomer.status,
             addedAdminType: oldCustomer.addedAdminType,
             serviceDay: oldCustomer.serviceDay,
-            mobilenumber:mobileNumber
+            mobilenumber:mobileNumber,
+          dsrBottleCount: 0,
+          followUpDate: DateTime.now(),
+          enquiryDate: DateTime.now(),
         );
       }
 
@@ -12708,6 +12758,11 @@ notifyListeners();
     }
   }
 
-
+  int _toInt(dynamic val) {
+    if (val == null || val
+        .toString()
+        .isEmpty) return 0;
+    return int.tryParse(val.toString()) ?? 0;
+  }
 
 }

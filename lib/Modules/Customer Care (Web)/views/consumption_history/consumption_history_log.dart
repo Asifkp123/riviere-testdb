@@ -588,11 +588,11 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                   },
                                                 children: List.generate(tValue.filterConsumptionList.length, (index) {
                                                   var activity = tValue.filterConsumptionList[index];
-                                                  print("khkjkjhkj ${tValue.filterConsumptionList[index].productModel.first.productName}");
-                                                  print("11111111 ${tValue.filterConsumptionList[index].productModel.first.productID}");
-
-                                                  print(tValue.petBottlesListNew);
-                                                  print(tValue.fiveGallonListNew);
+                                                  // print("khkjkjhkj ${tValue.filterConsumptionList[index].productModel.first.productName}");
+                                                  // print("11111111 ${tValue.filterConsumptionList[index].productModel.first.productID}");
+                                                  //
+                                                  // print(tValue.petBottlesListNew);
+                                                  // print(tValue.fiveGallonListNew);
                                                   Color colorRow = index.isEven ? Colors.white : whiteF4F4;
 
                                                   final startIndex = tValue.consumptionCurrentPageIndex * tValue.consumptionPageSize;

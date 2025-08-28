@@ -1552,7 +1552,7 @@ DateTime selectedDateForCashier=DateTime.now();
           .where('REGION_ID', isEqualTo: savedRegionId)
           // .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
           // .where('ADDED_BY_DATE', isLessThan:  end)
-          .orderBy('UPDATED_DATE', descending: true)
+          .orderBy('HEAD_CASHIER_APPROVAL_DATE', descending: true)
           .get();
 
       if (snapshot.docs.isNotEmpty) {
@@ -2616,14 +2616,14 @@ DateTime selectedDateForCashier=DateTime.now();
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .get();
 
-      print("🔍 DEBUG: Total Bills Count: ${allBillsDebug.docs.length}");
+      // print("DEBUG: Total Bills Count: ${allBillsDebug.docs.length}");
       double debugGrandTotalSum = 0;
       for (var doc in allBillsDebug.docs) {
         double grandTotal = (doc.data()['GRAND_TOTAL'] ?? 0).toDouble();
         debugGrandTotalSum += grandTotal;
-        print("🔍 DEBUG: Bill ID: ${doc.data()['BILL_ID']}, GRAND_TOTAL: $grandTotal");
+        // print(" DEBUG: Bill ID: ${doc.data()['BILL_ID']}, GRAND_TOTAL: $grandTotal");
       }
-      print("🔍 DEBUG: Manual GRAND_TOTAL Sum: $debugGrandTotalSum");
+      // print("DEBUG: Manual GRAND_TOTAL Sum: $debugGrandTotalSum");
       final results = await Future.wait([
         db
             .collection("BILLS")

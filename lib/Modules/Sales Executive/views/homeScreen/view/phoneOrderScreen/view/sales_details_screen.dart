@@ -71,80 +71,96 @@ class SalesDetailsScreen extends StatelessWidget {
                   sizedBoxHT10,
                   /// phone orders
                   if(fromWhere=="PHONE_ORDER"&& (salesmanPro.phoneOrderProductsList.isNotEmpty||salesmanPro.orderedFiveGallonBottles!=0))
-                  Container(
-                    // height: 160,
-                    margin: const EdgeInsets.symmetric(vertical: 8),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        sizedBoxHT8,
-                        Row(
+                  Column(
+                    children: [
+                      Container(
+                        // height: 160,
+                        margin: const EdgeInsets.symmetric(vertical: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                            Text_Widget(
-                              text: 'Orders',
-                              fontSize: font16,
-                              fontweight: wt500,
-                              color: Colors.black,
-                            )
+                            sizedBoxHT8,
+                            Row(
+                              children: [
+                                Text_Widget(
+                                  text: 'Orders',
+                                  fontSize: font16,
+                                  fontweight: wt500,
+                                  color: Colors.black,
+                                )
+                              ],
+                            ),
+                            // if(salesmanPro.orderedFiveGallonBottles!=0)
+                            // Padding(
+                            //   padding: const EdgeInsets.only(top: 5),
+                            //   child: Row(
+                            //     children: [
+                            //       Text_Widget(
+                            //         text: 'Five Gallon Bottle (${salesmanPro.orderedFiveGallonBottles}) ',
+                            //         fontSize: font14,
+                            //         fontweight: wt400,
+                            //         color: Colors.black,
+                            //       ),
+                            //
+                            //     ],
+                            //   ),
+                            // ),
+                           // Add some spacing
+                            sizedBoxHT8,
+                            ListView.builder(
+                              padding: EdgeInsets.zero,
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: salesmanPro.phoneOrderProductsList.length,
+                              itemBuilder: (context, index) {
+                                final product = salesmanPro.phoneOrderProductsList[index];
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 4.0),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded( // Prevent overflow
+                                        flex: 2,
+                                        child: Text_Widget(
+                                          text: '${product.name} (${product.quantity} item${product.quantity > 1 ? 's' : ''})',
+                                          fontSize: font13,
+                                          fontweight: wt500,
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                      Text_Widget(
+                                        text: '${product.totalPrice.toStringAsFixed(2)} AED',
+                                        fontSize: font13,
+                                        fontweight: wt500,
+                                        color: Colors.black,
+                                        textAlign: TextAlign.right,
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
                           ],
                         ),
-                        // if(salesmanPro.orderedFiveGallonBottles!=0)
-                        // Padding(
-                        //   padding: const EdgeInsets.only(top: 5),
-                        //   child: Row(
-                        //     children: [
-                        //       Text_Widget(
-                        //         text: 'Five Gallon Bottle (${salesmanPro.orderedFiveGallonBottles}) ',
-                        //         fontSize: font14,
-                        //         fontweight: wt400,
-                        //         color: Colors.black,
-                        //       ),
-                        //
-                        //     ],
-                        //   ),
-                        // ),
-                       // Add some spacing
-                        sizedBoxHT8,
-                        ListView.builder(
-                          padding: EdgeInsets.zero,
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: salesmanPro.phoneOrderProductsList.length,
-                          itemBuilder: (context, index) {
-                            final product = salesmanPro.phoneOrderProductsList[index];
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 4.0),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Expanded( // Prevent overflow
-                                    flex: 2,
-                                    child: Text_Widget(
-                                      text: '${product.name} (${product.quantity} item${product.quantity > 1 ? 's' : ''})',
-                                      fontSize: font13,
-                                      fontweight: wt500,
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                  Text_Widget(
-                                    text: '${product.totalPrice.toStringAsFixed(2)} AED',
-                                    fontSize: font13,
-                                    fontweight: wt500,
-                                    color: Colors.black,
-                                    textAlign: TextAlign.right,
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                      ],
-                    ),
+                      ),
+                      sizedBoxHT10,
+
+                      PrimaryButtonWithIcon_Widget(
+                          text: 'Reschedule Phone Order',
+                          backgroundColor: blue8ED0,
+                          fontSize: font13,
+                          fontweight: wt400,
+                          width: width ,
+                          height: 40,
+                          iconColor: blue8ED0,
+                          onPressed: () {}),
+                      sizedBoxHT5,
+                    ],
                   ),
                   sizedBoxHT10,
                   // Container(
