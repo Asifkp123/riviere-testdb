@@ -2165,38 +2165,35 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                       focusNode: _customerFormData.remarkFocus,
                       nextFocus: null,
                     ),
+                    Text_Widget(
+                      text: "Current Supplier",
+                      fontSize: font11,
+                      color: grey5454,
+                      fontweight: wt400,
+                    ),
+                    sizedBoxHT5,
                     Consumer<AdminProvider>(
                       builder: (context, databaseProvider, child) {
                         final suppliers = databaseProvider.getSupplierNames();
 
                         print("Suppliers in UI: $suppliers");
-                        return KeyboardAutocompleteTextField(
-                          controller:log.currentSupplierNewController ,
-                          title: 'Current Suppliers',
-                          width: MediaQuery.of(context).size.width / 3,
-                          options: suppliers,
-                          hintText: "Select Supplier",
-                          dropdownHeight: 250,
-                          focusNode: databaseProvider.currentSupplierFocusNode,
-                          nextFocusNode:
-                          databaseProvider.currentSupplierFocusNode,
-                          // autofocus: true,
-                          // initialValue: widget.isEditing
-                          //     ? widget.existingCustomer!.currentSupplier
-                          //     : null,
+
+                        return KeyboardAutocompleteTextFieldNew(
+                          controller: log.currentSupplierController,
+                          options: suppliers.isEmpty ? [] : suppliers,
+                          hint: "Select Supplier",
+
+                          focusNode: _customerFormData.currentSupplierFocus,
+                          nextFocusNode: _customerFormData.currentSupplierFocus,
                           onOptionSelected: (String selection) {
-                            databaseProvider.currentSupplierController.text = selection;
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              FocusScope.of(context).requestFocus(
-                                databaseProvider.currentSupplierFocusNode,
-                              );
-                            });
+                            log.currentSupplierController.text = selection;
+                            FocusScope.of(context).requestFocus(
+                              _customerFormData.currentSupplierFocus,
+                            );
                           },
                         );
                       },
                     ),
-
-                    // Order section
                     Container(
                       margin: const EdgeInsets.symmetric(vertical: 12),
                       padding: const EdgeInsets.all(16),

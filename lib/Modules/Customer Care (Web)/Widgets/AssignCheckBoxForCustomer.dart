@@ -68,7 +68,7 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                     provider.selectSingleRole(index);
                     if(provider.jobRollsList[index].jobRollName=='Sales Manager'){
                       await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId);
-                      print("im seletceddddddd ");
+                      print("im seletceddddddd "+value.selectedCustomerRouteId);
 
                       selectStaffList(context,'');
                     }

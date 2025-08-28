@@ -1376,7 +1376,7 @@ class _KeyboardAutocompleteTextFieldNewState extends State<KeyboardAutocompleteT
                     child: _filteredOptions.isEmpty
                         ? const ListTile(
                       title: Text(
-                        'No locations found',
+                        'No data found',
                         style: TextStyle(color: Colors.grey),
                       ),
                     )
@@ -2761,4 +2761,170 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
     super.dispose();
   }
 }
+
+
+
+class KeyboardAutocompleteTextFieldSuppliers extends StatefulWidget {
+  final List<String> options;
+  final void Function(String)? onOptionSelected;
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
+  final String? hint;
+  final FocusNode? nextFocusNode;
+  final VoidCallback? onTap;
+  final bool enabled;
+
+  const KeyboardAutocompleteTextFieldSuppliers({
+    Key? key,
+    required this.options,
+    this.onOptionSelected,
+    this.controller,
+    this.hint,
+    this.focusNode,
+    this.nextFocusNode,
+    this.onTap,
+    this.enabled = true,
+  }) : super(key: key);
+
+  @override
+  State<KeyboardAutocompleteTextFieldSuppliers> createState() =>
+      _KeyboardAutocompleteTextFieldSuppliersState();
+}
+
+class _KeyboardAutocompleteTextFieldSuppliersState
+    extends State<KeyboardAutocompleteTextFieldSuppliers> {
+  late TextEditingController _controller;
+  late FocusNode _focusNode;
+  bool _isDropdownOpen = false;
+  int _selectedIndex = 0;
+  final ScrollController _scrollController = ScrollController();
+  List<String> _filteredOptions = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = widget.controller ?? TextEditingController();
+    _focusNode = widget.focusNode ?? FocusNode();
+
+    _controller.addListener(_filterOptions);
+    _focusNode.addListener(_handleFocusChange);
+
+    // Initially show full list
+    _filteredOptions = List.from(widget.options);
+  }
+
+  void _handleFocusChange() {
+    if (!mounted) return;
+    setState(() {
+      _isDropdownOpen = _focusNode.hasFocus;
+      if (_focusNode.hasFocus) {
+        _filterOptions();
+      }
+    });
+  }
+
+  void _filterOptions() {
+    if (!mounted) return;
+    setState(() {
+      if (_controller.text.isEmpty) {
+        _filteredOptions = List.from(widget.options);
+      } else {
+        _filteredOptions = widget.options
+            .where((option) =>
+            option.toLowerCase().contains(_controller.text.toLowerCase()))
+            .toList();
+      }
+      _selectedIndex = 0;
+    });
+  }
+
+  void _selectOption(String value) {
+    if (!mounted) return;
+    setState(() {
+      _controller.text = value;
+      _isDropdownOpen = false;
+      _focusNode.unfocus();
+
+      widget.onOptionSelected?.call(value);
+
+      if (widget.nextFocusNode != null) {
+        widget.nextFocusNode!.requestFocus();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        TextField(
+          controller: _controller,
+          focusNode: _focusNode,
+          enabled: widget.enabled,
+          decoration: InputDecoration(
+            hintText: widget.hint ?? "Search supplier",
+            prefixIcon: const Icon(Icons.search, color: Colors.grey),
+            suffixIcon: Icon(
+              _isDropdownOpen ? Icons.arrow_drop_up : Icons.arrow_drop_down,
+              color: Colors.grey,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12.0),
+              borderSide: BorderSide.none,
+            ),
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding:
+            const EdgeInsets.symmetric(vertical: 16.0, horizontal: 16.0),
+          ),
+          onTap: () {
+            setState(() {
+              _isDropdownOpen = true;
+              _filterOptions();
+            });
+            widget.onTap?.call();
+          },
+        ),
+        if (_isDropdownOpen)
+          Container(
+            constraints: const BoxConstraints(maxHeight: 200),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border(
+                top: BorderSide(color: Colors.grey.shade200),
+              ),
+            ),
+            child: ListView.builder(
+              controller: _scrollController,
+              itemCount: _filteredOptions.length,
+              itemBuilder: (context, index) {
+                return InkWell(
+                  onTap: () => _selectOption(_filteredOptions[index]),
+                  child: ListTile(
+                    title: Text(_filteredOptions[index]),
+                    tileColor: index == _selectedIndex
+                        ? Colors.blue.withOpacity(0.1)
+                        : null,
+                  ),
+                );
+              },
+            ),
+          ),
+      ],
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_filterOptions);
+    _focusNode.removeListener(_handleFocusChange);
+
+    _scrollController.dispose();
+    if (widget.controller == null) _controller.dispose();
+    if (widget.focusNode == null) _focusNode.dispose();
+
+    super.dispose();
+  }
+}
+
 

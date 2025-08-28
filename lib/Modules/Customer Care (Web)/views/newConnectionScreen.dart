@@ -1656,36 +1656,35 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                       focusNode: _customerFormData.remarkFocus,
                       nextFocus: null,
                     ),
-                    Consumer<AdminProvider>(
-                      builder: (context, databaseProvider, child) {
-                        final suppliers = databaseProvider.getSupplierNames();
+                    Text_Widget(
+                      text: "Current Supplier",
+                      fontSize: font11,
+                      color: grey5454,
+                      fontweight: wt400,
+                    ),
+                    sizedBoxHT5,
+                Consumer<AdminProvider>(
+                  builder: (context, databaseProvider, child) {
+                    final suppliers = databaseProvider.getSupplierNames();
 
-                        print("Suppliers in UI: $suppliers");
-                        return KeyboardAutocompleteTextField(
-                          controller:log.currentSupplierNewController ,
-                          title: 'Current Suppliers',
-                          width: MediaQuery.of(context).size.width / 3,
-                          options: suppliers,
-                          hintText: "Select Supplier",
-                          dropdownHeight: 250,
-                          focusNode: databaseProvider.currentSupplierFocusNode,
-                          nextFocusNode:
-                          databaseProvider.currentSupplierFocusNode,
-                          // autofocus: true,
-                          // initialValue: widget.isEditing
-                          //     ? widget.existingCustomer!.currentSupplier
-                          //     : null,
-                          onOptionSelected: (String selection) {
-                            databaseProvider.currentSupplierController.text = selection;
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              FocusScope.of(context).requestFocus(
-                                databaseProvider.currentSupplierFocusNode,
-                              );
-                            });
-                          },
+                    print("Suppliers in UI: $suppliers");
+
+                    return KeyboardAutocompleteTextFieldNew(
+                      controller: log.currentSupplierController,
+                      options: suppliers.isEmpty ? [] : suppliers,
+                      hint: "Select Supplier",
+
+                      focusNode: _customerFormData.currentSupplierFocus,
+                      nextFocusNode: _customerFormData.currentSupplierFocus,
+                      onOptionSelected: (String selection) {
+                        log.currentSupplierController.text = selection;
+                        FocusScope.of(context).requestFocus(
+                          _customerFormData.currentSupplierFocus,
                         );
                       },
-                    ),
+                    );
+                  },
+                ),
 
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

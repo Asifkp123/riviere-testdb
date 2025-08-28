@@ -1428,6 +1428,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     previousAmountController.clear();
     whatsAppNumberController.clear();
     currentSupplierNewController.clear();
+    currentSupplierController.clear();
     emailController.clear();
     floorController.clear();
     roomController.clear();
@@ -3363,7 +3364,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             currentWeeklyConsumptionAmountController.text.trim();
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
         map["CURRENT_PRICE"] = previousAmountController.text.trim();
-        map["CURRENT_SUPPLIER"] = currentSupplierNewController.text.trim();
+        map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
         map["BOTTLE_PRIZE"] = bottlePriceController.text.trim();
         map["NUMBER_OF_DISPENSER"] = noOfDispenserController.text.trim();
 
@@ -3393,7 +3394,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["CALL_TYPE"] = "EXISTING CUSTOMER";
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
         map["CURRENT_PRICE"] = previousAmountController.text.trim();
-        map["CURRENT_SUPPLIER"] = currentSupplierNewController.text.trim();
+        map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
         map["CUSTOMER_PRICE"] = bottlePriceController.text.trim();
         map["CUSTOMER_STATUS"] = "ACTIVE";
         map["TIME"] = formattedTime;
@@ -3452,7 +3453,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["CALL_TYPE"] = "NEW_CONNECTION";
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
         map["CURRENT_PRICE"] = previousAmountController.text.trim();
-        map["CURRENT_SUPPLIER"] = currentSupplierNewController.text.trim();
+        map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
         map["CUSTOMER_PRICE"] = bottlePriceController.text.trim();
         map["CUSTOMER_STATUS"] = "PENDING";
         map["TIME"] = formattedTime;
@@ -3781,6 +3782,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       weeklyConsumptionController.clear();
       previousAmountController.clear();
       currentSupplierNewController.clear();
+      currentSupplierController.clear();
       bottlePriceController.clear();
       miniDispenserSaleController.clear();
       miniDispenserFacilityController.clear();
@@ -13795,6 +13797,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String forwardedById = prefs.getString('id') ?? 'Unknown';
       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+      Set<String> prefixes = {};
+      void addPrefixes(String str) {
+        for (int i = 1; i <= str.length; i++) {
+          prefixes.add(str.substring(0, i));
+        }
+      }
+      addPrefixes(
+          (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
+      addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes(customerId.toLowerCase());
 
       final ticketData = {
         'CUSTOMER_ID': customerId,
@@ -13810,21 +13822,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
         'seen': false,
-        'SEARCHABLE_FIELD': [
-          customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
-          customerData['CUSTOMER_PHONE'] ?? '',
-          customerId.toLowerCase()
-        ],
-
+        'SEARCHABLE_FIELD': prefixes.toList(),
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
         'FORWARDED_BY_NAME': forwardedByName,
         'CUSTOMER_MESSAGE': message1,
-        // 'ISSUE': selectedComplaint,
-        // 'ROLE': selectedRole,
-        // 'ASSIGNED_TO': selectedRole,
-
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "CALL_BACK",
         'CALLED_STATUS': "Pending",
@@ -14016,6 +14019,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'Status',
         'Pending',
         'Completed',
+        'Attending',
       ]; // Optional: dynamic statuses
   void setStatusFilter(String? status) {
     _selectedStatusFilter = status;
