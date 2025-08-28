@@ -1552,7 +1552,7 @@ DateTime selectedDateForCashier=DateTime.now();
           .where('REGION_ID', isEqualTo: savedRegionId)
           // .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
           // .where('ADDED_BY_DATE', isLessThan:  end)
-          .orderBy('UPDATED_DATE', descending: true)
+          .orderBy('HEAD_CASHIER_APPROVAL_DATE', descending: true)
           .get();
 
       if (snapshot.docs.isNotEmpty) {
