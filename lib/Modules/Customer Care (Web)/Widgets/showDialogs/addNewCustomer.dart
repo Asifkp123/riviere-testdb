@@ -2165,6 +2165,15 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               _customerFormData)
                           : const SizedBox();
                     }),
+                    Consumer2<CustomerCareWebMainProvider,
+                        SalesExecutiveProvider>(
+                        builder: (context32, tabProvider, salesPro, child) {
+                          return tabProvider.selectedIndex == 1
+                              ? couponProductListWidget(
+                              tabProvider.couponSelections,
+                              _customerFormData)
+                              : const SizedBox();
+                        }),
 
                     ///hard coded product details
                     // Current supplier section

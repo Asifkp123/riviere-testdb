@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/cupertino.dart';
 
 // Model class for Product
 class NewProduct {
@@ -153,4 +154,11 @@ class CouponModelNew {
       documentId: docId,
     );
   }
+}
+
+class CouponSelection {
+  final CouponModelNew coupon;
+  final TextEditingController countController = TextEditingController();
+
+  CouponSelection(this.coupon);
 }

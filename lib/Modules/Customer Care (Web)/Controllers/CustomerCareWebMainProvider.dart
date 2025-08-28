@@ -3429,6 +3429,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
           productsMap.addAll(accessoryProductsMap);
         }
+
+        final Map<String, dynamic> couponsMap = {};
+
+        for (var selection in couponSelections) {
+          final countText = selection.countController.text.trim();
+          if (countText.isNotEmpty) {
+            couponsMap[selection.coupon.documentId] = {
+              'COUPON_ID': selection.coupon.couponId,
+              'NAME': selection.coupon.name,
+              'PRICE': selection.coupon.couponPrice,
+              'OFFER_PRICE': selection.coupon.couponOfferPrice,
+              'QUANTITY': int.tryParse(countText) ?? 0,
+              'REGION': selection.coupon.region,
+            };
+          }
+        }
+
+        map["COUPONS"] = couponsMap;
         map["PRODUCTS"] = productsMap;
 
         map["DND_STATUS"] = "YES";
@@ -13065,6 +13083,7 @@ print("5555555555555555555555555555555555555555555555555555555555555555555555dfs
 
   List<NewProduct> couponsListNew = [];
   List<CouponModelNew> couponsListNewForPhoneOrder = [];
+  List<CouponSelection> couponSelections = [];
   List<NewProduct> accessoriesListNew = [];
   List<NewProduct> petBottlesListNew = [];
   List<NewProduct> fiveGallonListNew = [];
@@ -13125,6 +13144,7 @@ print("5555555555555555555555555555555555555555555555555555555555555555555555dfs
 
       couponsListNewForPhoneOrder.clear();
       allProductNames.clear();
+      couponSelections.clear();
 
       for (var doc in snapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
@@ -13138,6 +13158,10 @@ print("5555555555555555555555555555555555555555555555555555555555555555555555dfs
           productName: coupon.name,
         ));
       }
+
+      couponsListNewForPhoneOrder.forEach((c) {
+        couponSelections.add(CouponSelection(c));
+      });
 
       print('${couponsListNewForPhoneOrder.length} coupons fetcheddddddd.');
     } catch (e) {
