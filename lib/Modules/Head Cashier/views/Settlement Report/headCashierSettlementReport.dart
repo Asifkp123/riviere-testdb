@@ -443,22 +443,25 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                         builder: (context, provider, child) {
                                           
                                           if (provider.settlements.isEmpty) {
-                                            return Container(
-                                              height: height / 2,
-                                              width: width,
-                                              alignment: Alignment.center,
-                                              child: Column(
-                                                mainAxisAlignment: MainAxisAlignment.center,
-                                                children: [
-                                                  Text(
-                                                    "No records found",
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.black54,
-                                                      fontWeight: FontWeight.w500,
-                                                      fontSize: width / 80,
+                                            return Padding(
+                                              padding: const EdgeInsets.only(right: 5000),
+                                              child: Container(
+                                                height: height / 2,
+                                                width: width,
+                                                // alignment: Alignment.center,
+                                                child: Column(
+                                                  // mainAxisAlignment: MainAxisAlignment.center,
+                                                  children: [
+                                                    Text(
+                                                      "No records found",
+                                                      style: GoogleFonts.poppins(
+                                                        color: Colors.black54,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize: width / 80,
+                                                      ),
                                                     ),
-                                                  ),
-                                                ],
+                                                  ],
+                                                ),
                                               ),
                                             );
                                           }

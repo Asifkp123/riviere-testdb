@@ -985,4 +985,13 @@ class PhoneOrderProducts {
           : price * quantity,
     );
   }
+  Map<String, dynamic> toMap() {
+    return {
+      'CATEGORY': category,
+      'NAME': name,
+      'PRICE': price,
+      'QUANTITY': quantity,
+      'TOTAL_PRICE': totalPrice,
+    };
+  }
 }

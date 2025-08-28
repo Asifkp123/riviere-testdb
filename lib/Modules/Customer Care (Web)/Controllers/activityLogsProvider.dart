@@ -2391,15 +2391,15 @@ notifyListeners();
   int selectedTabIndex = 0;
   final List<Map<String, dynamic>> tabOptions = [
     ///shib commented
-    // {
-    //   'label': 'All',
-    //   'Image': 'assets/icons/otherIconBlkColor.png',
-    //   'tab': 'All',
-    //   'action': (ActivityLogsProvider carePro) {
-    //     carePro.fetchActivityRegions();
-    //     carePro.applyInitalActivityLogsAll();
-    //   },// Replace with actual function
-    // },
+    {
+      'label': 'Call Back',
+      'Image': 'assets/icons/otherIconBlkColor.png',
+      'tab': 'CALL_BACK',
+      'action': (ActivityLogsProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.applyInitalActivityLogs("CALL_BACK");
+      },// Replace with actual function
+    },
     {
       'label': 'Tickets Raised',
       'Image': 'assets/icons/ticketRaiseBlackColor.png',
