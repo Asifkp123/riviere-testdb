@@ -924,7 +924,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 builder: (context, value, child) {
                                   if (!value.mobilenumer1 &&
                                       value.mobileNumbers.isEmpty) {
-                                    return const SizedBox(height: 2,);
+                                    return const SizedBox(height: 3,);
                                   } else {
                                     return value.mobilenumer1 &&
                                             !value.mobilenumer2
@@ -1184,7 +1184,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       // _customerFormData.floorController,
                                       label: "Floor Number",
                                       hint: "Floor",
-                                      isRequired: true,
+                                      // isRequired: true,
                                       focusNode: _customerFormData.floorFocus,
                                       nextFocus:
                                           _customerFormData.roomNumberFocus,
@@ -1201,7 +1201,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         // _customerFormData.roomNumberController,
                                         label: "Room Number",
                                         hint: "Room",
-                                        isRequired: true,
+                                        // isRequired: true,
                                         focusNode:
                                             _customerFormData.roomNumberFocus,
                                         nextFocus: pro.selectedIndex == 0

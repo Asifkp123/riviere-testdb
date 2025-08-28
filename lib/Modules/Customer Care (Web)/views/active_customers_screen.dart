@@ -1115,7 +1115,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                 ),
                 columnWidths: {
                   for (int i = 0; i < headings.length; i++)
-                    i: const FixedColumnWidth(150),
+                    i: i==4?const FixedColumnWidth(200):const FixedColumnWidth(150),
                 },
                 children: [
                   _buildTableRow(headings, isHeading: true),
