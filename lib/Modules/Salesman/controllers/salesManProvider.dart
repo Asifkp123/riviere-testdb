@@ -1702,63 +1702,120 @@ bool customerDetailsLoading=false;
      }
    }
 
-   createPhoneOrderBySalesManOrDriver(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone,String fromWhere) async {
-  HashMap<String, Object> phoneMap = HashMap();
-  String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
-  phoneMap["PHONE_ORDER_ID"]=key;
-  phoneMap["ADDED_DATE"]=DateTime.now();
-  phoneMap["ADDED_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
-  phoneMap["CUSTOMER_NAME"]=customerData.customerName;
-  phoneMap["CUSTOMER_PHONE"]=customerData.customerPhone;
-  phoneMap["CUSTOMER_ID"]=customerData.customerId;
-  phoneMap["CUSTOMER_PRICE"]=customerData.customerPrice;
-  phoneMap["CUSTOMER_CATEGORY"]=customerData.classification;
-  phoneMap["DSR_BOTTLES"]=customerData.dsrBottles;
-  phoneMap["BUILDING_NAME"]=customerData.buildingName;
-  phoneMap["BUILDING_NUMBER"]=customerData.buildingNumber;
-  phoneMap["FLOOR"]=customerData.floor;
-  phoneMap["ROOM_NUMBER"]=customerData.roomNumber;
-  phoneMap["REGION"]=customerData.region;
-  phoneMap["REGION_ID"]=customerData.regionId;
-  phoneMap["ROUTE_NUMBER"]=customerData.route;
-  phoneMap["DELIVERED_TIME_CREATED"]="YES";
-  phoneMap["DELIVERY_TIME"]=selectedDeliveryTime;
-  phoneMap["ORDER_BY_DATE"]=phoneOrderSelectDatetime!;
-  phoneMap["ORDER_BY_DATE_MILLI"]=phoneOrderSelectDatetime!.millisecondsSinceEpoch;
-  phoneMap["ORDER_BY_NAME"]=addedByName;
-  phoneMap["ORDER_BY_ID"]=addedById;
-  phoneMap["ORDER_BY_PHONE"]=addedByPhone;
-  phoneMap["ORDER_BY_DESIGNATION"]=fromWhere;
-  phoneMap["FIVE_GALLON_BOTTLE"]=phoneOrderDsrSaleCount;
-  phoneMap["CUSTOMER_LATITUDE"]=customerData.latitude;
-  phoneMap["CUSTOMER_LONGITUDE"]=customerData.longitude;
-  phoneMap["PHONE_ORDER_STATUS"]="PENDING";
-  phoneMap["DND_STATUS"]=customerData.dndStatus;
-  phoneMap["CUSTOMER_STATUS"]=customerData.customerStatus;
-  phoneMap["CALLED_STATUS"]="Pending";
-  phoneMap['CALL_TYPE']= 'PHONEORDER';
-  phoneMap['CREATED_AT']=  FieldValue.serverTimestamp();
-  phoneMap['PHONE_ORDER_DELIVERY_DATE']= phoneOrderSelectDatetime!;
-  final smData = await fetchSMSharedPrefs();
-  if( smData['SM_userId']!=null){
-    phoneMap.addAll({
-      "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
-      "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
-      "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
-      "SM_ADDED_BY_DESIGNATION": (smData["SM_job_role"]??"").toUpperCase(),
-      "SM_SECTION": smData["SM_section"]??"",
-    });
+  createPhoneOrderBySalesManOrDriver(
+      CustomerDetailsModel customerData,
+      String addedById,
+      String addedByName,
+      String addedByPhone,
+      String fromWhere,
+      ) async {
+    HashMap<String, Object> phoneMap = HashMap();
+    String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
+
+    // 🔹 Fetch Product (Five Gallon Bottle -> Filled Five Gallon Bottle)
+    final querySnapshot = await db
+        .collection("PRODUCTS")
+        .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
+        .where("PRODUCT_NAME", isEqualTo: "Filled Five Gallon Bottle")
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      Map<String, dynamic> map = querySnapshot.docs.first.data();
+
+      Map<String, dynamic> fiveGallonMap = {};
+      fiveGallonMap["PRODUCT_ID"] = map["PRODUCT_ID"] ?? "";
+      fiveGallonMap["NAME"] = "Five Gallon Bottle";
+      fiveGallonMap["CATEGORY_ID"] = map["PRODUCT_CATEGORY_ID"] ?? "";
+      fiveGallonMap["CATEGORY"] = map["PRODUCT_CATEGORY_NAME"] ?? "";
+      fiveGallonMap["QUANTITY"] = phoneOrderDsrSaleCount;
+      fiveGallonMap["PRICE"] = customerData.customerPrice;
+      fiveGallonMap["TOTAL_PRICE"] = customerData.customerPrice * phoneOrderDsrSaleCount;
+      Map<String, dynamic> productsMap = {};
+      productsMap[map["PRODUCT_ID"] ?? ""] = fiveGallonMap;
+      phoneMap["PRODUCTS"] = productsMap;
+    }
+
+    // 🔹 Order Basic Info
+    phoneMap["PHONE_ORDER_ID"] = key;
+    phoneMap["ADDED_DATE"] = DateTime.now();
+    phoneMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
+
+    // 🔹 Customer Details
+    phoneMap["CUSTOMER_NAME"] = customerData.customerName;
+    phoneMap["CUSTOMER_PHONE"] = customerData.customerPhone;
+    phoneMap["CUSTOMER_ID"] = customerData.customerId;
+    phoneMap["CUSTOMER_PRICE"] = customerData.customerPrice;
+    phoneMap["CUSTOMER_CATEGORY"] = customerData.classification;
+    phoneMap["DSR_BOTTLES"] = customerData.dsrBottles;
+    phoneMap["BUILDING_NAME"] = customerData.buildingName;
+    phoneMap["BUILDING_NUMBER"] = customerData.buildingNumber;
+    phoneMap["FLOOR"] = customerData.floor;
+    phoneMap["ROOM_NUMBER"] = customerData.roomNumber;
+    phoneMap["REGION"] = customerData.region;
+    phoneMap["REGION_ID"] = customerData.regionId;
+    phoneMap["ROUTE_NUMBER"] = customerData.route;
+
+    // 🔹 Delivery / Order Info
+    phoneMap["DELIVERED_TIME_CREATED"] = "YES";
+    phoneMap["DELIVERY_TIME"] = selectedDeliveryTime;
+    phoneMap["ORDER_BY_DATE"] = phoneOrderSelectDatetime!;
+    phoneMap["ORDER_BY_DATE_MILLI"] =
+        phoneOrderSelectDatetime!.millisecondsSinceEpoch;
+    phoneMap["ORDER_BY_NAME"] = addedByName;
+    phoneMap["ORDER_BY_ID"] = addedById;
+    phoneMap["ORDER_BY_PHONE"] = addedByPhone;
+    phoneMap["ORDER_BY_DESIGNATION"] = fromWhere;
+    phoneMap["FIVE_GALLON_BOTTLE"] = phoneOrderDsrSaleCount;
+
+    // 🔹 Geo Location
+    phoneMap["CUSTOMER_LATITUDE"] = customerData.latitude;
+    phoneMap["CUSTOMER_LONGITUDE"] = customerData.longitude;
+
+    // 🔹 Status Fields
+    phoneMap["PHONE_ORDER_STATUS"] = "PENDING";
+    phoneMap["DND_STATUS"] = customerData.dndStatus;
+    phoneMap["CUSTOMER_STATUS"] = customerData.customerStatus;
+    phoneMap["CALLED_STATUS"] = "Pending";
+    phoneMap["CALL_TYPE"] = "PHONEORDER";
+
+    // 🔹 Server Timestamp
+    phoneMap["CREATED_AT"] = FieldValue.serverTimestamp();
+
+    // 🔹 Delivery Date
+    phoneMap["PHONE_ORDER_DELIVERY_DATE"] = phoneOrderSelectDatetime!;
+
+    // 🔹 Sales Manager Data
+    final smData = await fetchSMSharedPrefs();
+    if (smData["SM_userId"] != null) {
+      phoneMap.addAll({
+        "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
+        "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
+        "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
+        "SM_ADDED_BY_DESIGNATION": (smData["SM_job_role"] ?? "").toUpperCase(),
+        "SM_SECTION": smData["SM_section"] ?? "",
+      });
+    }
+
+    // 🔹 Save into Collections
+    await db
+        .collection("PHONE_ORDERS")
+        .doc(key)
+        .set({...phoneMap, "VIEWED_BY": null});
+
+    await db
+        .collection("CUSTOMER_LOGS")
+        .doc(key)
+        .set(phoneMap, SetOptions(merge: true));
+
+    // Uncomment if needed
+    // await db.collection("CUSTOMER_CARE_LOGS").doc(key).set(phoneMap, SetOptions(merge: true));
+    // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap, SetOptions(merge: true));
+    // await db.collection("CUSTOMER_ACTIVITY_LOGS").doc(key).set(phoneMap, SetOptions(merge: true));
+
+    notifyListeners();
   }
 
-     await db.collection("PHONE_ORDERS").doc(key).set({...phoneMap, "VIEWED_BY": null,});
-  await db.collection("CUSTOMER_LOGS").doc(key).set(phoneMap,SetOptions(merge: true));
-  // await db.collection("CUSTOMER_CARE_LOGS").doc(key).set(phoneMap,SetOptions(merge: true));
-  // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap,SetOptions(merge: true));
-  // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap,SetOptions(merge: true));
-  // await db.collection("CUSTOMER_ACTIVITY_LOGS").doc(key).set(phoneMap,SetOptions(merge: true));
-notifyListeners();
-}
-   Future<SummaryDetailsModel?> getCompletedPhoneOrderSummaryDetails(String phoneOrderId,var startDate,var endDate) async {
+  Future<SummaryDetailsModel?> getCompletedPhoneOrderSummaryDetails(String phoneOrderId,var startDate,var endDate) async {
      try {
        debugPrint('Fetching details for Customer ID: $phoneOrderId');
        final querySnapshot = await db
@@ -1992,8 +2049,18 @@ List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
               .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
               .orderBy("ADDED_DATE", descending: true)
               .get();
+          final rescheduleSnapshot = await db
+              .collection("PHONE_ORDERS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+              .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
+              .where('PHONE_ORDER_RESCHEDULED_DATE_TIME', isGreaterThanOrEqualTo: firstDate)
+              .where('PHONE_ORDER_RESCHEDULED_DATE_TIME', isLessThanOrEqualTo: endDate)
+              .orderBy("PHONE_ORDER_RESCHEDULED_DATE_TIME", descending: true)
+              .get();
 
-          queryDocs = snapshot.docs;
+          queryDocs = [...rescheduleSnapshot.docs, ...snapshot.docs];
+
         }
         break;
 
