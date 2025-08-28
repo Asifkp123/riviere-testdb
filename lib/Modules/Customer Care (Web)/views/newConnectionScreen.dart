@@ -374,9 +374,11 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
     _customerFormData.floorController.clear();
     _customerFormData.roomNumberController.clear();
     _customerFormData.currentSupplierController.clear();
+    _customerFormData.currentSupplierNewController.clear();
     _customerFormData.currentWeeklyConsumptionController.clear();
     _customerFormData.weeklyConsumptionController.clear();
     _customerFormData.bottlePrizeController.clear();
+    _customerFormData.previousAmountController.clear();
     _customerFormData.numberOfDispenseController.clear();
     _customerFormData.remarkController.clear();
     _customerFormData.buildingLocationController.clear();
@@ -1006,7 +1008,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                         .toString() +
                                     "routeValue.availableRoutes.length");
                                 return routeValue.routesLoading
-                                    ? const CircularProgressIndicator()
+                                    ?  CircularProgressIndicator()
                                     : KeyboardAutocompleteTextFieldNewForRoute(
                                         hint: 'Select Route',
                                         nextFocusNode:
@@ -1038,7 +1040,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                       );
                               }),
                               sizedBoxHT15,
-                              const Text(
+                               Text(
                                 "Building Name",
                                 style: TextStyle(
                                   fontSize: 12,
@@ -1146,7 +1148,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                   readOnly: true,
                                 );
                               }),
-                              const SizedBox(
+                               SizedBox(
                                 height: 15,
                               ),
                               Row(
@@ -1660,6 +1662,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
 
                         print("Suppliers in UI: $suppliers");
                         return KeyboardAutocompleteTextField(
+                          controller:log.currentSupplierNewController ,
                           title: 'Current Suppliers',
                           width: MediaQuery.of(context).size.width / 3,
                           options: suppliers,
@@ -1667,7 +1670,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                           dropdownHeight: 250,
                           focusNode: databaseProvider.currentSupplierFocusNode,
                           nextFocusNode:
-                          databaseProvider.currentWeeklyConsumptionFocus,
+                          databaseProvider.currentSupplierFocusNode,
                           // autofocus: true,
                           // initialValue: widget.isEditing
                           //     ? widget.existingCustomer!.currentSupplier
@@ -1676,7 +1679,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                             databaseProvider.currentSupplierController.text = selection;
                             WidgetsBinding.instance.addPostFrameCallback((_) {
                               FocusScope.of(context).requestFocus(
-                                databaseProvider.currentWeeklyConsumptionFocus,
+                                databaseProvider.currentSupplierFocusNode,
                               );
                             });
                           },
