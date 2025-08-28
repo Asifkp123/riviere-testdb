@@ -824,7 +824,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             children: [
                                               Text(
-                                                "Riviere Tissue",
+                                                "Cup Holder",
                                                 style: TextStyle(
                                                   fontSize: font17,
                                                   fontWeight: wt400,
@@ -833,7 +833,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                               ),
                                               GestureDetector(
                                                 onTap: () {
-                                                  value.toggleItemExpansion("Tissue",sectionType: "loaded");
+                                                  value.toggleItemExpansion("cupholder",sectionType: "loaded");
                                                 },
                                                 child: Container(
                                                   height: 33,
@@ -852,10 +852,10 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       );
                                                     },
                                                     child: Icon(
-                                                      value.isItemExpanded("Tissue",sectionType: "loaded")
+                                                      value.isItemExpanded("cupholder",sectionType: "loaded")
                                                           ? Icons.keyboard_arrow_up
                                                           : Icons.keyboard_arrow_down,
-                                                      key: ValueKey(value.isItemExpanded("Tissue",sectionType: "loaded")),
+                                                      key: ValueKey(value.isItemExpanded("cupholder",sectionType: "loaded")),
                                                       color: black1111,
                                                       size: 20,
                                                     ),
@@ -864,21 +864,21 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                               ),
                                             ],
                                           ),
-                                          if (value.isItemExpanded("Tissue",sectionType: "loaded"))
+                                          if (value.isItemExpanded("cupholder",sectionType: "loaded"))
                                             Padding(
                                               padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
                                               child: ListView.builder(
                                                 shrinkWrap: true,
                                                 physics: NeverScrollableScrollPhysics(),
                                                 itemCount: value.loadingList
-                                                    .where((item) => item.subCategoryName  == "RiviereTissue")
+                                                    .where((item) => item.subCategoryName  == "Cup holder")
                                                     .length,
                                                 itemBuilder: (context, index) {
                                                   final petBottlesLoadingList = value.loadingList
-                                                      .where((item) => item.subCategoryName  == "RiviereTissue")
+                                                      .where((item) => item.subCategoryName  == "Cup holder")
                                                       .toList();
                                                   final item = petBottlesLoadingList[index];
-                                                  final focusIndex = value.getFocusIndexForSection("RiviereTissue", index);
+                                                  final focusIndex = value.getFocusIndexForSection("Cup holder", index);
                                                   return Padding(
                                                     padding: EdgeInsets.only(bottom: 10),
                                                     child: ProductsWidget(
@@ -1764,7 +1764,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                               ),
                                               GestureDetector(
                                                 onTap: () {
-                                                  value.toggleItemExpansion("Tissue",sectionType: "unloaded");
+                                                  value.toggleItemExpansion("cupholder",sectionType: "unloaded");
                                                 },
                                                 child: Container(
                                                   height: 33,
@@ -1783,7 +1783,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       );
                                                     },
                                                     child: Icon(
-                                                      value.isItemExpanded("Tissue",sectionType: "unloaded")
+                                                      value.isItemExpanded("cupholder",sectionType: "unloaded")
                                                           ? Icons.keyboard_arrow_up
                                                           : Icons.keyboard_arrow_down,
                                                       key: ValueKey(value.isItemExpanded("Rack",sectionType: "loaded")),
@@ -1795,21 +1795,21 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                               ),
                                             ],
                                           ),
-                                          if (value.isItemExpanded("Tissue",sectionType: "unloaded"))
+                                          if (value.isItemExpanded("cupholder",sectionType: "unloaded"))
                                             Padding(
                                               padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
                                               child: ListView.builder(
                                                 shrinkWrap: true,
                                                 physics: NeverScrollableScrollPhysics(),
                                                 itemCount: value.unloadedList
-                                                    .where((item) => item.subCategoryName  == "RiviereTissue")
+                                                    .where((item) => item.subCategoryName  == "Cup holder")
                                                     .length,
                                                 itemBuilder: (context, index) {
                                                   final petBottlesLoadingList = value.unloadedList
-                                                      .where((item) => item.subCategoryName  == "RiviereTissue")
+                                                      .where((item) => item.subCategoryName  == "Cup holder")
                                                       .toList();
                                                   final item = petBottlesLoadingList[index];
-                                                  final focusIndex = value.getFocusIndexForSectionUnloading("RiviereTissue", index);
+                                                  final focusIndex = value.getFocusIndexForSectionUnloading("Cup holder", index);
                                                   return Padding(
                                                     padding: EdgeInsets.only(bottom: 10),
                                                     child: ProductsWidget(

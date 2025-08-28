@@ -234,14 +234,29 @@ class ExistingCustomer_Details extends StatelessWidget {
                                               builder: (context1,provider,child) {
                                               return InkWell(
                                                 onTap: () async {
-                                                 await provider.fetchAgentsData('',context);
-                                                  print("hereeeeeee "+customer);
-                                                  provider.searchControllerForCallback.clear();
-                                                  provider.clearSelectedAgentsList();
-                                                  // value.addCustomerMessage();
+
+                                                  if(value.tempCustomerMessageController.text.isNotEmpty){
+                                                    await provider.fetchAgentsData('',context);
+                                                    print("hereeeeeee "+customer);
+                                                    provider.searchControllerForCallback.clear();
+                                                    provider.clearSelectedAgentsList();
+                                                    // value.addCustomerMessage();
 
 
-                                                  markStorageDialog(context,customer);
+                                                    markStorageDialog(context,customer);
+
+
+
+                                                  }else{
+                                                    ScaffoldMessenger.of(context).showSnackBar(
+
+                                                      SnackBar(content: Text(" Please enter customer message "),
+                                                      backgroundColor: Colors.red,
+                                                      ),
+                                                    );
+
+                                                  }
+
 
                                                 },
                                                 child: Container(
