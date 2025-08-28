@@ -1549,6 +1549,7 @@ notifyListeners();
 
 
       map["PHONE_ORDER_RESCHEDULED_DATE"] = newDate;
+      map["PHONE_ORDER_RESCHEDULED_DATE_TIME"] = parsedDate;
       map["CUSTOMER_MESSAGE"] = message;
       map["PHONE_ORDER_STATUS"] = "Rescheduled";
       map["RESCHEDULED_BY"] = agentID;
