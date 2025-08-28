@@ -425,6 +425,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                           widget.userId, firstDate, endDate);
                       salesReportPro.selectCategory('Dashboard');
                       salesManPro.fetchCreditAmount(widget.userId);
+                      salesManPro.fetchTotalPaidCreditAmount();
                       break;
                     case 2:
                       driverProvider.getDamageDataHome();

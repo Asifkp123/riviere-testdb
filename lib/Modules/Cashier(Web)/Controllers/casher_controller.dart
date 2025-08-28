@@ -324,6 +324,7 @@ class CashierProvider with ChangeNotifier {
   String selectedDate = '';
   double pendingAmount = 0.0;
   String selectedSalesmanId = '';
+  String selectedStaffJobRole = '';
   double selectedSalesmanCredit = 0.0; // Define the missing variable
   void selectDate(String date) {
     selectedDate = date;
@@ -1083,6 +1084,13 @@ String searchFieldName(String fieldName){
         final salesmanId = data['STAFF_ID'] ?? '';
         final salesmanName = data['STAFF_NAME'] ?? '';
         final route = data['ROUTE_NUMBER'] ?? '';
+        final staffJobRoleRaw = data['STAFF_JOB_ROLE'];
+
+        final staffJobRole = staffJobRoleRaw is List
+            ? staffJobRoleRaw.isNotEmpty
+            ? staffJobRoleRaw.first.toString() // take first value if array
+            : ''
+            : staffJobRoleRaw?.toString() ?? '';
 
         if (salesmanName.toLowerCase().contains(query.toLowerCase())) {
           if (!uniqueSalesmen.containsKey(salesmanId)) {
@@ -1091,6 +1099,7 @@ String searchFieldName(String fieldName){
               'name': salesmanName,
               'route': route,
               'creditAmount': 0.0,
+              'jobRole':staffJobRole,
             };
           }
         }
@@ -1117,41 +1126,73 @@ String searchFieldName(String fieldName){
     notifyListeners();
   }
 
-  Future<void> calculateSalesmanCredits() async {
+  Future<void> calculateSalesmanCredits(
+      String userId,
+      String routeNumber,
+      String jobRole,
+      String regionId,
+      ) async {
     try {
-      for (var salesman in salesmanList) {
-        final results = await Future.wait([
+      List results;
+
+      if (jobRole == "Sales Executive") {
+        results = await Future.wait([
           db
-              .collection("CREDIT_SETTLEMENT")
-              .where('TYPE', isEqualTo: "CREDIT")
-              .where('STAFF_ID', isEqualTo: salesman['id'])
-              .aggregate(sum('CREDIT_AMOUNT'))
+              .collection("CASHIER_SETTLEMENT")
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('STAFF_ID', isEqualTo: userId)
+              .aggregate(sum('PENDING_AMOUNT'))
               .get(),
           db
               .collection("CREDIT_SETTLEMENT")
-              .where('TYPE', isEqualTo: "SETTLED")
-              .where('STAFF_ID', isEqualTo: salesman['id'])
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('STAFF_ID', isEqualTo: userId)
               .aggregate(sum('RECEIVED_AMOUNT'))
               .get(),
         ]);
-
-        final totalCreditQuery = results[0];
-        final totalSettledQuery = results[1];
-
-        double totalCreditAmount = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
-        double totalSettleAmount = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
-print('Total Credit Amount: $totalCreditAmount');
-        print('Total Settle Amount: $totalSettleAmount');
-        salesman['creditAmount'] = totalCreditAmount - totalSettleAmount;
-        selectedSalesmanCredit = salesman['creditAmount'];
-        print(selectedSalesmanCredit);
+      } else {
+        results = await Future.wait([
+          db
+              .collection("CASHIER_SETTLEMENT")
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('ROUTE_NUMBER', arrayContains: routeNumber)
+              .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
+              .aggregate(sum('PENDING_AMOUNT'))
+              .get(),
+          db
+              .collection("CREDIT_SETTLEMENT")
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('ROUTE_NUMBER', arrayContains: routeNumber)
+              .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
+              .aggregate(sum('RECEIVED_AMOUNT'))
+              .get(),
+        ]);
       }
 
-      notifyListeners();
-    } catch (e) {
+      // results[0] -> PENDING_AMOUNT
+      // results[1] -> RECEIVED_AMOUNT
+      final totalCreditQuery = results[0];
+      final totalSettledQuery = results[1];
 
+      // Use tryParse-like approach for safety
+      double totalCreditAmount =
+      (totalCreditQuery.getSum('PENDING_AMOUNT') ?? 0).toDouble();
+      double totalSettleAmount =
+      (totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0).toDouble();
+
+      print('Total Credit Amount: $totalCreditAmount');
+      print('Total Settle Amount: $totalSettleAmount');
+
+      selectedSalesmanCredit = totalCreditAmount - totalSettleAmount;
+      print('Selected Salesman Credit: $selectedSalesmanCredit');
+
+      notifyListeners();
+    } catch (e, stack) {
+      print("Error in calculateSalesmanCredits: $e");
+      print(stack);
     }
   }
+
 
   /// For selected Staff......
 
@@ -1194,7 +1235,7 @@ print('Total Credit Amount: $totalCreditAmount');
   }
 
 
-  Future<void> addCreditsettlementReport() async {
+  Future<void> addCreditsettlementReport(String staffJobRole) async {
     try {
       final prefs = await SharedPreferences.getInstance();
 print(selectedSalesmanId);
@@ -1233,7 +1274,11 @@ print(selectedSalesmanId);
       await db
           .collection('CREDIT_SETTLEMENT')
           .doc(settlement.id)
-          .set(settlement.toJson());
+          .set({
+        ...settlement.toJson(),
+        "ROUTE_NUMBER": salesmanList.firstWhere((element) => element['id'] == selectedSalesmanId,)['route'],
+        "STAFF_JOB_ROLE": staffJobRole,
+      });
 
       // Update credit settlement status in bills
       await updateCreditSettlementStatus(
@@ -1244,6 +1289,7 @@ print(selectedSalesmanId);
       // Clear controllers after successful addition
       recivedAmountController.clear();
       selectedSalesmanId = '';
+      selectedStaffJobRole = '';
       selectedSalesmanCredit = 0.0;
       pendingAmount = 0.0;
 
@@ -1256,7 +1302,7 @@ print(selectedSalesmanId);
 
 
 
-  Future<void> addCreditsettlementReportForSe(String Route,String staffName) async {
+  Future<void> addCreditsettlementReportForSe(String Route,String staffName,String staffJobRole) async {
     try {
       print('route........'+Route);
       final prefs = await SharedPreferences.getInstance();
@@ -1322,10 +1368,19 @@ print(selectedSalesmanId);
         salesmanRoute: Route,
       );
 
+      // await db
+      //     .collection('CREDIT_SETTLEMENT')
+      //     .doc(settlement.id)
+      //     .set(settlement.toJson());
+
       await db
           .collection('CREDIT_SETTLEMENT')
           .doc(settlement.id)
-          .set(settlement.toJson());
+          .set({
+        ...settlement.toJson(),
+        "ROUTE_NUMBER": FieldValue.arrayUnion([Route]),
+        "STAFF_JOB_ROLE": staffJobRole,
+      });
 
       await updateCreditSettlementStatus(
         prefs.getString('regionId') ?? '',
@@ -1334,6 +1389,7 @@ print(selectedSalesmanId);
 
       recivedAmountController.clear();
       selectedSalesmanId = '';
+      selectedStaffJobRole = '';
       selectedSalesmanCredit = 0.0;
       pendingAmount = 0.0;
 
@@ -1528,14 +1584,18 @@ print(selectedSalesmanId);
   Future<void> loadStaffCreditInfo(String staffId) async {
     try {
       // Fetch the staff information from your database
-      final staffDoc = await db.collection('STAFF').doc(staffId).get();
+      final staffDoc = await db.collection('STAFF_DETAILS').doc(staffId).get();
 
       if (staffDoc.exists) {
         final staffData = staffDoc.data() as Map<String, dynamic>;
 
         // Set the selected staff information
         selectedSalesmanId = staffId;
-
+        String routeNumber = (staffData['ROUTE'] as List).isNotEmpty
+            ? (staffData['ROUTE'] as List).first.toString()
+            : '';
+        String regionId = staffData['STAFF_REGION_ID'] ?? '';
+        String jobRole = staffData['STAFF_JOB_ROLE'] ?? '';
         // Put the staff in salesmanList for use in addCreditsettlementReport
         salesmanList = [
           {
@@ -1547,7 +1607,7 @@ print(selectedSalesmanId);
         ];
 
         // Calculate the staff's credit
-        await calculateSalesmanCredits();
+        await calculateSalesmanCredits(staffId,routeNumber,jobRole,regionId);
       } else {
         print('Staff not found with ID: $staffId');
         selectedSalesmanCredit = 0.0;
@@ -1829,7 +1889,6 @@ bool isLoadingDailySettlement=false;
       notifyLoader(false);
       finish(context);
       finish(context);
-
     } catch (e) {
       print("❌ Error adding settlement report: $e");
     }

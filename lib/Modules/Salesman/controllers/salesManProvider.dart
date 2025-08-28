@@ -5714,8 +5714,9 @@ void selectCoupon(String couponId) {
        final query = db
            .collection('CASHIER_SETTLEMENT')
            .where('REGION_ID', isEqualTo: regionId)
-           .where('ROUTE_NUMBER', arrayContains: routeNumber)
-           .where('STAFF_ID', isEqualTo: staffId);
+           .where('STAFF_JOB_ROLE', whereIn: ['Salesman','Driver'])
+           .where('ROUTE_NUMBER', arrayContains: routeNumber);
+           // .where('STAFF_ID', isEqualTo: staffId);
 
        final aggregateSnapshot = await query.aggregate(sum('PENDING_AMOUNT')).get();
 
@@ -5729,8 +5730,38 @@ void selectCoupon(String couponId) {
        notifyListeners();
      }
    }
+  double totalCreditPaidAmount = 0.0;
+  Future<void> fetchTotalPaidCreditAmount() async {
 
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
+    String? staffId = prefs.getString('userId');
+    String? routeNo = prefs.getString('route');
 
+    totalCreditPaidAmount = 0.0;
+
+    try {
+      final totalBottleQuery = db
+          .collection('CREDIT_SETTLEMENT')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ROUTE_NUMBER', arrayContains: routeNo)
+          .where('STAFF_JOB_ROLE', whereIn: ['Salesman','Driver']);
+
+      final aggregateQuery = totalBottleQuery.aggregate(sum('RECEIVED_AMOUNT')); // Correct aggregation syntax
+
+      final snapshot = await aggregateQuery.get(); // Get the AggregateQuerySnapshot
+
+      totalCreditPaidAmount = snapshot.getSum('RECEIVED_AMOUNT') ?? 0.0; // Use getSum to retrieve the sum
+
+      print("Total Credit Amount: $totalCreditPaidAmount");
+
+    } catch (e) {
+      print("Error fetching credit amount: $e");
+      totalCreditPaidAmount = 0.0; // Reset on error
+    }
+
+    notifyListeners();
+  }
 
    bool shouldShowInvoice() {
      return dsrSaleCount > 0 ||
