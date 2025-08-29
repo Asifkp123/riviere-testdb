@@ -8243,8 +8243,14 @@ class AdminProvider with ChangeNotifier {
   }
 
   List<String> getSupplierNames() {
+    return _suppliersList
+        .map((supplier) => supplier.SupplierName.trim()) // remove leading/trailing spaces
+        .where((name) => name.isNotEmpty) // filter out empty names
+        .toList();
+  }
+  List<String> getSupplierNamesNew() {
 
-    return _suppliersList.map((supplier) => supplier.SupplierName).toList();
+    return filteredCurrentSupplierList.map((supplier) => supplier.SupplierName).toList();
 
 
   }
@@ -8439,6 +8445,38 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  List<SupplierModel>currentSupplierList=[];
+  List<SupplierModel>filteredCurrentSupplierList=[];
+  fetchSuppliers() async {
+    print("iufhibhfdibhif");
+    try {
+      filteredCurrentSupplierList.clear();
+      currentSupplierList.clear();
+
+      final QuerySnapshot querySnapshot = await db.collection("SUPPLIERS").get();
+      if (querySnapshot.docs.isNotEmpty) {
+        currentSupplierList = querySnapshot.docs.map((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return SupplierModel(
+            data["SUPPLIER_ID"] ?? "",
+            data["SUPPLIER_NAME"] ?? "",
+          );
+        }).toList();
+
+        // filter out empty or whitespace-only names
+        filteredCurrentSupplierList = currentSupplierList
+            .where((supplier) => supplier.SupplierName.trim().isNotEmpty)
+            .toList();
+        print("iufhibhfdibhif"+filteredCurrentSupplierList.length.toString());
+
+
+        notifyListeners();
+      }
+    } catch (error) {
+      debugPrint("Error fetching : $error");
+    }
+  }
+
   void updateSelectedRoute(String newRoute) {
     _selectedRoute = newRoute;
     _filterLocations();
@@ -8466,6 +8504,7 @@ class AdminProvider with ChangeNotifier {
   late FocusNode routeFocusNode;
   late FocusNode locationFocusNode;
   late FocusNode currentSupplierFocusNode;
+  late FocusNode currentSupplierNewFocusNode;
   late FocusNode enterButtonFocusNode;
   late FocusNode customerTypeFocusNode;
   late FocusNode homeFocusNode;

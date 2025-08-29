@@ -1429,6 +1429,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     previousAmountController.clear();
     whatsAppNumberController.clear();
     currentSupplierNewController.clear();
+    currentSupplierController.clear();
     emailController.clear();
     floorController.clear();
     roomController.clear();
@@ -3366,7 +3367,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             currentWeeklyConsumptionAmountController.text.trim();
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
         map["CURRENT_PRICE"] = previousAmountController.text.trim();
-        map["CURRENT_SUPPLIER"] = currentSupplierNewController.text.trim();
+        map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
         map["BOTTLE_PRIZE"] = bottlePriceController.text.trim();
         map["NUMBER_OF_DISPENSER"] = noOfDispenserController.text.trim();
 
@@ -3396,7 +3397,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["CALL_TYPE"] = "EXISTING CUSTOMER";
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
         map["CURRENT_PRICE"] = previousAmountController.text.trim();
-        map["CURRENT_SUPPLIER"] = currentSupplierNewController.text.trim();
+        map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
         map["CUSTOMER_PRICE"] = bottlePriceController.text.trim();
         map["CUSTOMER_STATUS"] = "ACTIVE";
         map["TIME"] = formattedTime;
@@ -3473,7 +3474,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["CALL_TYPE"] = "NEW_CONNECTION";
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
         map["CURRENT_PRICE"] = previousAmountController.text.trim();
-        map["CURRENT_SUPPLIER"] = currentSupplierNewController.text.trim();
+        map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
         map["CUSTOMER_PRICE"] = bottlePriceController.text.trim();
         map["CUSTOMER_STATUS"] = "PENDING";
         map["TIME"] = formattedTime;
@@ -3803,6 +3804,7 @@ print("5555555555555555555555555555555555555555555555555555555555555555555555dfs
       weeklyConsumptionController.clear();
       previousAmountController.clear();
       currentSupplierNewController.clear();
+      currentSupplierController.clear();
       bottlePriceController.clear();
       miniDispenserSaleController.clear();
       miniDispenserFacilityController.clear();
@@ -14003,6 +14005,16 @@ print("5555555555555555555555555555555555555555555555555555555555555555555555dfs
       String forwardedById = prefs.getString('id') ?? 'Unknown';
       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+      Set<String> prefixes = {};
+      void addPrefixes(String str) {
+        for (int i = 1; i <= str.length; i++) {
+          prefixes.add(str.substring(0, i));
+        }
+      }
+      addPrefixes(
+          (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
+      addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes(customerId.toLowerCase());
 
       final ticketData = {
         'CUSTOMER_ID': customerId,
@@ -14018,21 +14030,12 @@ print("5555555555555555555555555555555555555555555555555555555555555555555555dfs
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
         'seen': false,
-        'SEARCHABLE_FIELD': [
-          customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
-          customerData['CUSTOMER_PHONE'] ?? '',
-          customerId.toLowerCase()
-        ],
-
+        'SEARCHABLE_FIELD': prefixes.toList(),
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
         'FORWARDED_BY_NAME': forwardedByName,
         'CUSTOMER_MESSAGE': message1,
-        // 'ISSUE': selectedComplaint,
-        // 'ROLE': selectedRole,
-        // 'ASSIGNED_TO': selectedRole,
-
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "CALL_BACK",
         'CALLED_STATUS': "Pending",
@@ -14224,6 +14227,7 @@ print("5555555555555555555555555555555555555555555555555555555555555555555555dfs
         'Status',
         'Pending',
         'Completed',
+        'Attending',
       ]; // Optional: dynamic statuses
   void setStatusFilter(String? status) {
     _selectedStatusFilter = status;
@@ -15615,7 +15619,6 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
     provider.fetchedWhatsAppNumbers.clear();
     provider.selectedProductsForCC.clear();
     salesProvider.existingAccessoriesList.clear();
-
     try {
       DocumentSnapshot doc = await FirebaseFirestore.instance
           .collection("CUSTOMER_CARE_PENDING_TASKS")
@@ -16922,6 +16925,43 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
     for (var role in jobRollsList) {
       role.isJobRollSelected = (role.jobRollName == roleName);
     }
+  }
+
+  Future<void> fetchSalesExecitiveAddCustomer(String query, BuildContext context,
+     ) async {
+
+
+    try {
+      isLoadingExecutive = true;
+      salesExecutiveList.clear();
+
+      QuerySnapshot querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        print("hehasjdassadasdasdasd");
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          salesExecutiveList.add(
+            Callbackmodel(
+              agentName: data['STAFF_NAME'] ?? '',
+              agentID: doc.id,
+              agentPhone: data['STAFF_PHONE'] ?? '',
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      print("Error fetching Sales Managers: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error fetching agents: $e')),
+      );
+    } finally {
+      isLoadingExecutive = false;
+    }
+    notifyListeners();
   }
 
 

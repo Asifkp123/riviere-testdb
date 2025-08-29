@@ -418,7 +418,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                               Expanded(
                                                 flex: 2,
                                                 child: Text(
-                                                  "${amount.toString()}",
+                                                  amount.toString(),
                                                   textAlign: TextAlign.end,
                                                   style: const TextStyle(
                                                     color: Colors.green,
