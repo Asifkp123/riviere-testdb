@@ -889,6 +889,12 @@ class ServiceAgreementProvider with ChangeNotifier {
         if (bottleData.containsKey("FACILITY")) {
           fiveGallonBottleData["FACILITY"] = bottleData["FACILITY"];
         }
+        if (bottleData.containsKey("DEPOSIT_PRICE")) {
+          fiveGallonBottleData["DEPOSIT_PRICE"] = bottleData["DEPOSIT_PRICE"];
+        }
+        if (bottleData.containsKey("FACILITY_PRICE")) {
+          fiveGallonBottleData["FACILITY_PRICE"] = bottleData["FACILITY_PRICE"];
+        }
         if (bottleData.containsKey("TOTAL_PRICE")) {
           fiveGallonBottleData["TOTAL_PRICE"] = bottleData["TOTAL_PRICE"];
         }
