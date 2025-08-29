@@ -92,6 +92,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                           height: 300,
                                           width: 300,
                                           child: SfDateRangePicker(
+                                            maxDate: DateTime.now(),
                                             selectionMode:
                                             DateRangePickerSelectionMode
                                                 .range,
@@ -411,8 +412,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                         sizedBoxWT20,
                         InkWell(
                           onTap: () {
-                            print("Tapped Ticket");
-                            // provider.exportActivityReportToExcel(provider.tabOptions[ provider. selectedTabIndex]['tab']);
+                            provider.exportActivityReportToExcelForCunsumption("consumption history");
                           },
                           child: Container(
                             height: height / 17,
@@ -495,7 +495,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                         mainAxisAlignment: MainAxisAlignment.start,
                                         children: [
                                           SizedBox(
-                                            width: width / 11,
+                                            width: width / 9.5,
                                             child: Text("  SL.No", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                           ),
                                           SizedBox(
@@ -576,7 +576,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                             } else {
                                               return Table(
                                                 columnWidths: {
-                                                  0: FixedColumnWidth(width / 15), // SL.No
+                                                  0: FixedColumnWidth(width / 12.5), // SL.No
                                                   1: FixedColumnWidth(width / 6), // Product
                                                   2: FixedColumnWidth(width / 8), // Quantity
                                                   3 : FixedColumnWidth(width / 8), // Payment Type
@@ -587,6 +587,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
 
                                                   },
                                                 children: List.generate(tValue.filterConsumptionList.length, (index) {
+                                                  print(tValue.fiveGallonListNew.length.toString() +"kaakakakakakak");
                                                   var activity = tValue.filterConsumptionList[index];
                                                   // print("khkjkjhkj ${tValue.filterConsumptionList[index].productModel.first.productName}");
                                                   // print("11111111 ${tValue.filterConsumptionList[index].productModel.first.productID}");
@@ -598,7 +599,8 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                   final startIndex = tValue.consumptionCurrentPageIndex * tValue.consumptionPageSize;
                                                   // Collect all products with non-zero quantities
                                                   List<Map<String, dynamic>> productsList = [];
-
+                                                  print("ioiuhjkj $productsList");
+                                                  print("ioiuhjkasdasdj111111111 ${tValue.fiveGallonListNew.length.toString() +"kaakakakakakak"}");
                                                   // Accessories
                                                   for (var product in tValue.accessoriesListNew) {
                                                     var matchedProduct = activity.productModel.firstWhere(
@@ -618,7 +620,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                       });
                                                     }
                                                   }
-                                                  print("ioiuhjkj $productsList");
+
 
                                                   // Pet Bottles
                                                   for (var product in tValue.petBottlesListNew) {
@@ -643,6 +645,10 @@ class ConsumptionHistoryLog extends StatelessWidget {
 
                                                   // Five Gallon
                                                   for (var product in tValue.fiveGallonListNew) {
+
+                                                    print(activity.productModel.map((e) => e.productID+"from activity",));
+                                                    print(product.productId+"from  total product");
+                                                    print("product.productId");
                                                     var matchedProduct = activity.productModel.firstWhere(
                                                           (p) => p.productID == product.productId,
                                                       orElse: () => SelectedProduct(
