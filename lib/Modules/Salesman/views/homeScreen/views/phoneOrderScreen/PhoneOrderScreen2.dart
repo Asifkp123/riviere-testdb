@@ -320,7 +320,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
                 builder: (context23,salesManPro,authPro,child) {
                   return PrimaryButton_Widget(
                     text: "Create Order",
-                    onPressed: () {
+                    onPressed: ()=>runOnce(() {
                       if (salesManPro.phoneOrderSelectDatetime != null) {
                         if (salesManPro.selectedDeliveryTime.isNotEmpty) {
                           if (salesManPro.phoneOrderDsrSaleCount > 0) {
@@ -336,7 +336,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
                       } else {
                         showSnackbar(context, "Please select date");
                       }
-                    },
+                    }),
 
                   );
                 }

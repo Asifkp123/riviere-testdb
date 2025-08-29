@@ -824,7 +824,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                     children: [
                       Container(
                         height: height / 15,
-                        width: width / 6.2,
+                        width: width / 5,
                         decoration: BoxDecoration(
                             color: blueF3FF, borderRadius: BorderRadius.circular(8)),
                         child: Padding(
@@ -855,7 +855,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                       Container(
                         // height: height / 12.5,
                         height: height / 15,
-                        width: width / 6.2,
+                        width: width / 5,
                         decoration: BoxDecoration(
                             color: blueF3FF, borderRadius: BorderRadius.circular(8)),
                         child: Padding(
@@ -886,7 +886,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                       sizedBoxWT5,
                       Container(
                         height: height / 15,
-                        width: width / 6.2,
+                        width: width / 5,
                         decoration: BoxDecoration(
                             color: blueF3FF, borderRadius: BorderRadius.circular(8)),
                         child: Padding(
@@ -918,7 +918,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                       sizedBoxWT5,
                       Container(
                         height: height / 15,
-                        width: width / 6.2,
+                        width: width / 5,
                         decoration: BoxDecoration(
                             color: blueF3FF, borderRadius: BorderRadius.circular(8)),
                         child: Padding(
@@ -947,39 +947,39 @@ class ActiveCustomersScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      sizedBoxWT5,
-                      Container(
-                        height: height / 15,
-                        width: width / 6.2,
-                        decoration: BoxDecoration(
-                            color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Text_Widget(
-                                text: "Deactivated",
-                                fontSize: width / 138,
-                                fontweight: FontWeight.w500,
-                              ),
-                              // sizedBoxHT5,
-                              sizedBoxWT15,
-                              Text_Widget(
-                                text: categoryProvider.counts != null
-                                    ? (categoryProvider.counts['DEACTIVATED']?.toString() ?? '0')
-                                    : '0',
-                                // text: categoryProvider.deactivatedCustomers.toString(),
-
-                                fontSize: width / 98,
-                                fontweight: FontWeight.w700,
-                                color: blue3F9D,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                      // sizedBoxWT5,
+                      // Container(
+                      //   height: height / 15,
+                      //   width: width / 6.2,
+                      //   decoration: BoxDecoration(
+                      //       color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+                      //   child: Padding(
+                      //     padding: const EdgeInsets.all(5),
+                      //     child: Row(
+                      //       mainAxisAlignment: MainAxisAlignment.start,
+                      //       crossAxisAlignment: CrossAxisAlignment.center,
+                      //       children: [
+                      //         Text_Widget(
+                      //           text: "Deactivated",
+                      //           fontSize: width / 138,
+                      //           fontweight: FontWeight.w500,
+                      //         ),
+                      //         // sizedBoxHT5,
+                      //         sizedBoxWT15,
+                      //         Text_Widget(
+                      //           text: categoryProvider.counts != null
+                      //               ? (categoryProvider.counts['DEACTIVATED']?.toString() ?? '0')
+                      //               : '0',
+                      //           // text: categoryProvider.deactivatedCustomers.toString(),
+                      //
+                      //           fontSize: width / 98,
+                      //           fontweight: FontWeight.w700,
+                      //           color: blue3F9D,
+                      //         ),
+                      //       ],
+                      //     ),
+                      //   ),
+                      // ),
                       sizedBoxWT5,
                       InkWell(
                         onTap: () {
@@ -1080,6 +1080,8 @@ class ActiveCustomersScreen extends StatelessWidget {
   Widget _buildActiveCustomerTable(
       List<CustomerDetails> customers, BuildContext context) {
     final extraProvider = Provider.of<CustomerCareWebMainProvider>(context);
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
 
     final headings = [
       "SL.No",
@@ -1087,7 +1089,7 @@ class ActiveCustomersScreen extends StatelessWidget {
       "Route",
       "Customer Name",
       "Customer ID",
-      // "Joined Date",
+      "Joined Date",
       "Mobile Number",
       "Service Day",
       "DSR Bottles",
@@ -1095,8 +1097,8 @@ class ActiveCustomersScreen extends StatelessWidget {
       "Building Name",
       "Floor Number",
       "Room Number",
-      // "Date Of Enquiry",
-      // "Follow Up Date",
+      "Date Of Enquiry",
+      "Follow Up Date",
       "Customer Status",
     ];
 
@@ -1119,7 +1121,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                     i: i==4?const FixedColumnWidth(200):const FixedColumnWidth(150),
                 },
                 children: [
-                  _buildTableRow(headings, isHeading: true),
+                  _buildTableRow(headings, isHeading: true, width: width, height: height),
                   ...List.generate(customers.length, (index) {
                     final customer = customers[index];
 
@@ -1129,6 +1131,18 @@ class ActiveCustomersScreen extends StatelessWidget {
                             "${customer.addedDate!.year}"
                         : "";
 
+                    final formattedFollowUpDate = customer.followUpDate != null
+                        ? "${customer.followUpDate!.day.toString().padLeft(2, '0')}/"
+                        "${customer.followUpDate!.month.toString().padLeft(2, '0')}/"
+                        "${customer.followUpDate!.year}"
+                        : "";
+
+                    final formattedEnquiryDate = customer.enquiryDate != null
+                        ? "${customer.enquiryDate!.day.toString().padLeft(2, '0')}/"
+                        "${customer.enquiryDate!.month.toString().padLeft(2, '0')}/"
+                        "${customer.enquiryDate!.year}"
+                        : "";
+
                     final List<String> rowData = [
                       // (index + 1).toString(),
                       customer.slNO.toString(),
@@ -1136,23 +1150,24 @@ class ActiveCustomersScreen extends StatelessWidget {
                       customer.routeNumber,
                       customer.customerName,
                       customer.customerId,
-                      // formattedJoinedDate,
+                      formattedJoinedDate,
                       customer.mobilenumber,
-                      "Monday",
-                      customer.weeklyConsumption.toString(),
+                      customer.serviceDay,
+                      // "Monday",
+                      customer.dsrBottleCount.toString(),
                       customer.location,
                       customer.buildingName,
                       customer.floor,
                       customer.roomNumber,
-                      // formattedJoinedDate,
-                      // formattedJoinedDate,
+                      formattedEnquiryDate,
+                      formattedFollowUpDate,
                       customer.status,
                     ];
 
                     return _buildTableRow(rowData,
                         isHeading: false,
                         isOddRow: index % 2 == 1,
-                        customer: customer);
+                        customer: customer, width: width, height: height);
                   }),
                 ],
               ),
@@ -1168,7 +1183,11 @@ class ActiveCustomersScreen extends StatelessWidget {
     required bool isHeading,
     bool isOddRow = false,
     CustomerDetails? customer,
+        required double width,
+        required double height
   }) {
+
+    List<String> status = ["ACTIVE", 'INACTIVE', "VACATION"];
     return TableRow(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.only(
@@ -1177,7 +1196,33 @@ class ActiveCustomersScreen extends StatelessWidget {
         color: isHeading ? blueDDF3 : (isOddRow ? whiteF4F4 : whiteFFFF),
       ),
       children: cells.map((cell) {
-        Widget content = Container(
+        Widget content = status.contains(cell)?
+        Container(
+          alignment: Alignment.center,
+          height: height / 15,
+          child: Container(
+            width: width / 18,
+            height: height / 26,
+            decoration: BoxDecoration(
+              color: cell == "ACTIVE" ? webFC7 : cell == "VACATION" ? yellowFF00 : webBC8,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Center(
+              child: Text(
+                cell,
+                textAlign: TextAlign.center,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(
+                  fontWeight: wt500,
+                  fontSize: font12,
+                  color: black1111,
+                ),
+              ),
+            ),
+          ),
+        )
+        :Container(
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
           child: Text(
