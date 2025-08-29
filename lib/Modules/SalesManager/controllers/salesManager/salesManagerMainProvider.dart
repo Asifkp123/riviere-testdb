@@ -4613,7 +4613,11 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   double totalCancelledBottlesCount=0;
   int totalPhoneOrders=0;
   int completedPhoneOrders=0;
+  int pendingPhoneOrders=0;
   int cancelledPhoneOrders=0;
+  int saleCustomers=0;
+  int totalSaleBottlesCount=0;
+  int totalExpectedBottles = 0;
 
   double smCurrentPercent = 0;
   void updatePercentage() {
@@ -4626,125 +4630,6 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     notifyListeners();
   }
   List<ChartData> buildingOverViewFromRoute = [];
-//   fetchTodayOverView(String regionId,String route,DateTime startDate, DateTime endDate) async {
-//     buildingOverViewFromRoute = [];
-//     totalCancelledBottles=0;
-//     totalBuildings = 0;
-//     totalCancelledBuildings = 0;
-//     totalPendingBuilding = 0;
-//     totalDeliveredBuilding = 0;
-//
-//     String today = DateFormat('EEEE').format(DateTime.now());
-//     final results = await Future.wait([
-//       db.collection('CUSTOMERS')
-//           .where("REGION_ID", isEqualTo: regionId)
-//           .where("ROUTE_NUMBER", isEqualTo: route)
-//           .where("DELIVERY_DAY", isEqualTo: today)
-//           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-//           .get(),
-//       db.collection("BILLS")
-//           .where("REGION_ID", isEqualTo: regionId)
-//           .where("ROUTE_NUMBER", isEqualTo: route)
-//           .where("STATUS", isEqualTo: "COMPLETED")
-//           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-//           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-//           .get(),
-//
-//       db.collection("BILLS")
-//           .where("REGION_ID", isEqualTo: regionId)
-//           .where("ROUTE_NUMBER", isEqualTo: route)
-//           .where("STATUS", isEqualTo: "CANCELLED")
-//           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-//           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-//
-//           .get(),
-//
-//     ]);
-//
-//     final customersQuery = results[0];
-//     final completedBillsQuery = results[1];
-//     final cancelledBillsQuery = results[2];
-//
-//     final Set<String> uniqueBuildings = {};
-//
-//
-//     for (final doc in customersQuery.docs) {
-//       final bid = doc.data()['BUILDING_ID'] as String?;
-//       if (bid != null && bid.isNotEmpty) {
-//         // Only count each building ID once
-//         if (!uniqueBuildings.contains(bid)) {
-//           uniqueBuildings.add(bid);
-//           totalBuildings++;
-//         }
-//       }
-//     }
-//
-//     final Set<String> uniqueCompletedBuildings = {};
-//
-//
-//     for (final doc in completedBillsQuery.docs) {
-//       final bid = doc.data()['BUILDING_ID'] as String?;
-//       if (bid != null && bid.isNotEmpty) {
-//         if (!uniqueCompletedBuildings.contains(bid)) {
-//           uniqueCompletedBuildings.add(bid);
-//           totalDeliveredBuilding++;
-//         }
-//       }
-//     }
-//     final Set<String> uniqueCancelledBuildings = {};
-//
-//
-//     for (final doc in cancelledBillsQuery.docs) {
-//       final bid = doc.data()['BUILDING_ID'] as String?;
-//       if (bid != null && bid.isNotEmpty) {
-//         if (!uniqueCancelledBuildings.contains(bid)) {
-//           uniqueCancelledBuildings.add(bid);
-//           totalCancelledBuildings++;
-//         }
-//       }
-//     }
-//
-//     totalPendingBuilding=totalBuildings-totalDeliveredBuilding;
-//     buildingOverViewFromRoute =[
-//       ChartData(
-//         delivered: totalDeliveredBuilding, pending: totalPendingBuilding, cancelled: totalCancelledBuildings,
-//       ),
-//     ];
-// print(totalCustomersCount);
-// print(totalBottlesCount.toInt());
-// print(totalPhoneOrders);
-// print(totalPetBottles);
-// print("totalPetBottles");
-//     totalProgressItems=[
-//       totalCustomersCount,
-//       totalBottlesCount.toInt(),
-//       totalPhoneOrders,
-//       totalPetBottles
-//     ];
-//
-//     cancelledProgressItems=[
-//       cancelledCustomersCount,
-//       totalCancelledBottlesCount.toInt(),
-//       cancelledPhoneOrders,
-//       0
-//     ];
-//     deliveredProgressItems=[
-//       completedCustomersCount,
-//       totalCompletedBottlesCount.toInt(),
-//       completedPhoneOrders,0
-//     ];
-//     pendingProgressItems=[
-//       totalCustomersCount-(completedCustomersCount+cancelledCustomersCount),
-//       (totalBottlesCount-(totalCompletedBottlesCount+totalCancelledBottlesCount)).toInt(),
-//       totalPhoneOrders-(completedPhoneOrders+cancelledPhoneOrders),0
-//
-//     ];
-//     print(pendingProgressItems.length);
-//     print(cancelledProgressItems.length);
-//     print(deliveredProgressItems.length);
-//     print("qwertyui");
-//     notifyListeners();
-//   }
   fetchTodayOverView(String regionId, String route, DateTime startDate, DateTime endDate, {String? form, String? userId}) async {
     buildingOverViewFromRoute = [];
     totalCancelledBottles=0;
@@ -4752,9 +4637,15 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     totalCancelledBuildings = 0;
     totalPendingBuilding = 0;
     totalDeliveredBuilding = 0;
+    saleCustomers = 0;
+    totalSaleBottlesCount = 0;
+    totalExpectedBottles = 0;
+    int cancelledCustomersCount = 0;
+    int cancelledPhoneOrders = 0;
+    int totalCancelledBottlesCount = 0;
 
     String today = DateFormat('EEEE').format(DateTime.now());
-
+    print("Today is: $today");
     Query customersOverviewQuery = db.collection('CUSTOMERS')
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: route)
@@ -4787,18 +4678,47 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       billsCancelledOverviewQuery = billsCancelledOverviewQuery.where("ADDED_BY_ID", isEqualTo: userId);
     }
 
+    Query phoneOrdersCompletedQuery = db.collection("PHONE_ORDERS")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ROUTE_NUMBER", isEqualTo: route)
+        .where("PHONE_ORDER_STATUS", isEqualTo: "COMPLETED")
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
+
+    if (form == "salesMen" && userId != null) {
+      phoneOrdersCompletedQuery = phoneOrdersCompletedQuery.where("ORDER_BY_ID", isEqualTo: userId);
+    }
+
+    Query phoneOrdersPendingQuery = db.collection("PHONE_ORDERS")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ROUTE_NUMBER", isEqualTo: route)
+        .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
+
+    if (form == "salesMen" && userId != null) {
+      phoneOrdersPendingQuery = phoneOrdersPendingQuery.where("ORDER_BY_ID", isEqualTo: userId);
+    }
+
+
     final results = await Future.wait([
       customersOverviewQuery.get(),
       billsCompletedOverviewQuery.get(),
       billsCancelledOverviewQuery.get(),
+      phoneOrdersCompletedQuery.get(),
+      phoneOrdersPendingQuery.get(),
     ]);
 
     final customersQuery = results[0];
     final completedBillsQuery = results[1];
     final cancelledBillsQuery = results[2];
+    final phoneOrdersCompleted = results[3];
+    final phoneOrdersPending = results[4];
+    completedPhoneOrders = phoneOrdersCompleted.docs.length;
+    pendingPhoneOrders = phoneOrdersPending.docs.length;
+
 
     final Set<String> uniqueBuildings = {};
-
     for (final doc in customersQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       final bid = data?['BUILDING_ID'] as String?;
@@ -4809,6 +4729,53 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
         }
       }
     }
+
+    // final Set<String> uniqueTotalCustomers = {};
+    // for (final doc in customersQuery.docs) {
+    //   final data = doc.data() as Map<String, dynamic>?;
+    //   final customerId = data?['CUSTOMER_ID'] as String?;
+    //   print("cutomers totel .........."+customerId!);
+    //   if (customerId != null && customerId.isNotEmpty) {
+    //     uniqueTotalCustomers.add(customerId);
+    //   }
+    // }
+    // totalCustomersCount = uniqueTotalCustomers.length;
+
+    final Set<String> uniqueCustomers = {};
+    for (final doc in completedBillsQuery.docs) {
+      // print("cutomers..........."+doc.id);
+      final data = doc.data() as Map<String, dynamic>?;
+      final customerId = data?['CUSTOMER_ID'] as String?;
+    // print("curomerid.........."+customerId!);
+      if (customerId != null && customerId.isNotEmpty) {
+        if (!uniqueCustomers.contains(customerId)) {
+          uniqueCustomers.add(customerId);
+          saleCustomers++;
+        }
+      }
+    }
+
+    final completedBillsSnapshot = results[1];
+    for (final doc in completedBillsSnapshot.docs) {
+      final data = doc.data() as Map<String, dynamic>?;
+
+      if (data != null) {
+        final filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] as int? ?? 0;
+        totalSaleBottlesCount += filledBottles;
+      }
+    }
+
+
+    for (final doc in customersQuery.docs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data != null) {
+        final dsrBottles = data['DSR_BOTTLES'] as int? ?? 0;
+        print("dsr count " + dsrBottles.toString());
+        print("totalExpectedBottles count " + totalExpectedBottles.toString());
+        totalExpectedBottles += dsrBottles;
+      }
+    }
+
 
     final Set<String> uniqueCompletedBuildings = {};
 
@@ -4842,6 +4809,10 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
         delivered: totalDeliveredBuilding,
         pending: totalPendingBuilding,
         cancelled: totalCancelledBuildings,
+        saleCustomers: saleCustomers,
+        deliveredBottles: totalSaleBottlesCount,
+        totalExpectedBottles: totalExpectedBottles,
+        deliveredPhoneOrders: completedPhoneOrders,
       ),
     ];
 
@@ -4854,7 +4825,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     totalProgressItems=[
       totalCustomersCount,
       totalBottlesCount.toInt(),
-      totalPhoneOrders,
+      completedPhoneOrders + pendingPhoneOrders,
       totalPetBottles
     ];
 
@@ -4875,7 +4846,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     pendingProgressItems=[
       totalCustomersCount-(completedCustomersCount+cancelledCustomersCount),
       (totalBottlesCount-(totalCompletedBottlesCount+totalCancelledBottlesCount)).toInt(),
-      totalPhoneOrders-(completedPhoneOrders+cancelledPhoneOrders),
+      pendingPhoneOrders,
       0
     ];
 
