@@ -474,7 +474,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                         alignment: Alignment.center,
                                         child: Text_Widget(
                                           // text: (salesmanPro.showDSRSaleCount+salesmanPro.extraFiveGallonFacilityQty+salesmanPro.extraFiveGallonDepositQty).toString(),
-                                          text: "${salesmanPro.dsrSaleCount}",
+                                          text: "${salesmanPro.dsrSaleCount+salesmanPro.soldFocBottles}",
                                           fontSize: font22,
                                           fontweight: wt500,
                                         ),
@@ -553,7 +553,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                   children: [
                                     InkWell(
                                       onTap: () {
-                                        salesManPro.decrementSale(customerData.dsrBottles,salesManPro.selectedSaleAgreements);
+                                        salesManPro.decrementSale(customerData.dsrBottles,customerData.approvedFocBottles,salesManPro.selectedSaleAgreements);
                                         salesManPro.salesDetailsGrandTotalSum(customerData);
                                       },
                                       borderRadius: BorderRadius.circular(15),
@@ -578,11 +578,13 @@ class SalesDetailsScreen extends StatelessWidget {
                                         keyboardType: TextInputType.number,
                                         onChanged: (value) {
                                           final int count = int.tryParse(value) ?? 0;
-                                          if(customerData.dsrBottles>=count){
+                                          print("foc bottlees  sssss ${count}");
+                                          if(customerData.dsrBottles+customerData.approvedFocBottles>=count){
                                             // salesManPro.setReturnCount(customerData.dsrBottles,salesManPro.selectedSaleAgreements);
-                                            salesManPro.setReturnCount(customerData.dsrBottles,salesManPro.selectedSaleAgreements);
+                                            salesManPro.setReturnCount(customerData.dsrBottles,customerData.approvedFocBottles,salesManPro.selectedSaleAgreements);
                                             salesManPro.salesDetailsGrandTotalSum(customerData);
                                           }else{
+                                            print("foc bottlees  sssss");
                                             salesManPro.returnDsrCt.clear();
                                             salesManPro.notifyListeners();
                                           }
@@ -597,7 +599,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                     const SizedBox(width: 8),
                                     InkWell(
                                       onTap: () {
-                                        salesManPro.incrementSale(customerData.dsrBottles,salesManPro.selectedSaleAgreements);
+                                        salesManPro.incrementSale(customerData.dsrBottles,customerData.approvedFocBottles,salesManPro.selectedSaleAgreements);
                                         salesManPro.salesDetailsGrandTotalSum(customerData);
                                       },
                                       borderRadius: BorderRadius.circular(15),
@@ -1300,6 +1302,27 @@ class SalesDetailsScreen extends StatelessWidget {
                           }
                         ),
                         Consumer<SalesManProvider>(
+                            builder: (context12,salesManPro,child) {
+                              return salesManPro.soldFocBottles>0?
+                                Padding(
+                                  padding: const EdgeInsets.only(top:5,bottom: 5),
+                                  child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Foc Water (${salesManPro.soldFocBottles} Item)',
+                                      fontSize: font14,
+                                    ),
+                                    Text_Widget(
+                                      text:"0.0 AED",
+                                      fontSize: font14,
+                                    ),
+                                  ],
+                                                                ),
+                                ):const SizedBox.shrink();
+                            }
+                        ),
+                        Consumer<SalesManProvider>(
                             builder: (context33,salesmanPro,child) {
                             return salesmanPro.petBottlesWithTissueList.any((e)=>e.isSelected&&e.salesCount!=0)||salesmanPro.getSelectedCouponItems().isNotEmpty?
                               Padding(
@@ -1846,7 +1869,9 @@ class SalesDetailsScreen extends StatelessWidget {
                             Consumer<SalesManProvider>(
                               builder: (context23,saleManPro,child) {
                                 return Text_Widget(
-                                 text: "${saleManPro.salesDetailsGrandTotal-saleManPro.returnAgreementGrandTotal} AED", fontSize: font14,
+                                 text: "${saleManPro.salesDetailsGrandTotal} AED",
+                                 // text: "${saleManPro.salesDetailsGrandTotal-saleManPro.returnAgreementGrandTotal} AED",
+                                  fontSize: font14,
                                   fontweight: wt600,
                                 );
                               }

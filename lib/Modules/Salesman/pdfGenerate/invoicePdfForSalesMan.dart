@@ -288,6 +288,16 @@ class InvoicePdfExport {
             .toStringAsFixed(2)
       ]);
     }
+    if (salesmanPro.soldFocBottles > 0) {
+      tableData.add([
+        'FOC Water',
+        'Facility',
+        '0.0',
+        salesmanPro.soldFocBottles.toString(),
+        '0.0',
+      ]);
+    }
+
     // Add five gallon deposit items
     // if (salesmanPro.extraFiveGallonDepositQty != 0) {
     //   tableData.add([
@@ -1745,6 +1755,17 @@ class CombinedPdfExport {
             .toStringAsFixed(2)
       ]);
     }
+    if (salesmanPro.soldFocBottles > 0) {
+      tableData.add([
+        'FOC Water',
+        'Facility',
+       '0.0',
+        salesmanPro.soldFocBottles.toString(),
+        '0.0',
+      ]);
+    }
+
+
     // Add five gallon deposit items
     // if (salesmanPro.extraFiveGallonDepositQty != 0) {
     //   tableData.add([

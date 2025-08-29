@@ -1194,7 +1194,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      selectedPaymentTypes.clear();
      notifyListeners();
    }
-   void incrementSale(int activeDsr, dynamic agreementInput) {
+   void incrementSale(int activeDsr,int focBottles, dynamic agreementInput) {
      numberOfCoupons = 0;
 
      final List<AgreementType> agreements = agreementInput is AgreementType
@@ -1206,35 +1206,63 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      int returnQty = fiveGallonReturnQuantity;
      int enteredDsrQty = int.tryParse(returnDsrCt.text) ??0;
 
-     int maxSale = activeDsr + extraQty - (lostQty + returnQty);
+     int maxSale = activeDsr+focBottles + extraQty - (lostQty + returnQty);
      if (agreements.contains(AgreementType.extra)) {
-       if (dsrSaleCount < maxSale) {
-         dsrSaleCount++;
+       if (dsrSaleCount+soldFocBottles < maxSale) {
+         if(soldFocBottles==focBottles){
+           soldFocBottles++;
+           dsrReturnCount++;
+         }else{
+           dsrSaleCount++;
+         }
+
        }
-       if (enteredDsrQty < activeDsr) {
+       if (enteredDsrQty < activeDsr+focBottles) {
          dsrReturnCount++;
        }
      }
      else if(agreements.contains(AgreementType.lost)) {
-       if (dsrSaleCount < maxSale) {
-         dsrSaleCount++;
+       if (dsrSaleCount+soldFocBottles < maxSale) {
+         if(soldFocBottles==focBottles){
+           soldFocBottles++;
+         }else{
+           dsrSaleCount++;
+         }
        }
-       if (enteredDsrQty < activeDsr - lostQty) {
+       if (enteredDsrQty < (activeDsr+focBottles) - lostQty) {
          dsrReturnCount++;
        }
      }
      else if(agreements.contains(AgreementType.returnAgreement)) {
-       if (dsrSaleCount < maxSale) {
-         dsrSaleCount++;
+       if (dsrSaleCount+soldFocBottles < maxSale) {
+         if(soldFocBottles==focBottles){
+           soldFocBottles++;
+         }else{
+           dsrSaleCount++;
+         }
        }
        if (enteredDsrQty <activeDsr) {
          dsrReturnCount++;
        }
        }
      else if(agreements.isEmpty) {
-        if (dsrSaleCount < maxSale) {
-          dsrSaleCount++;
-          dsrReturnCount++;
+       print("dsr sales ccount $dsrSaleCount");
+       print("max sale $maxSale");
+       print("foc bottles $focBottles");
+        if (dsrSaleCount+soldFocBottles < maxSale) {
+          if(dsrSaleCount==activeDsr){
+            print("entered to non foc");
+            soldFocBottles++;
+            dsrReturnCount++;
+          }else{
+            print("entered to non foc");
+            dsrSaleCount++;
+            dsrReturnCount++;
+
+          }
+
+          print("foc dsrReturnCount $dsrReturnCount");
+
         }
      }
 
@@ -1247,13 +1275,15 @@ updateHomeDate(String formattedDate,DateTime dateTime){
     if(selectedSaleAgreements.isNotEmpty){
       dsrReturnCount=0;
       dsrSaleCount=0;
+      soldFocBottles=0;
       returnDsrCt.text='0';
       selectedSaleAgreements.clear();
     }
      notifyListeners();
    }
 
-   void decrementSale(int activeDsr, dynamic agreementInput) {
+   int soldFocBottles=0;
+   void decrementSale(int activeDsr, int focBottles, dynamic agreementInput) {
      numberOfCoupons = 0;
 
      int extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
@@ -1262,18 +1292,26 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      int maxSale = extraQty - (lostQty + returnQty);
 
 if(extraQty!=0){
-  if (dsrSaleCount>extraQty) {
-    dsrSaleCount--;
+  if (dsrSaleCount+soldFocBottles>extraQty) {
+    if(soldFocBottles>0){
+      soldFocBottles--;
+    }else{
+      dsrSaleCount--;
+    }
   }
 }else{
-  if (dsrSaleCount >0) {
-    dsrSaleCount--;
+  if (dsrSaleCount+soldFocBottles >0) {
+    if(soldFocBottles>0){
+      soldFocBottles--;
+    }else{
+      dsrSaleCount--;
+    }
   }
 }
 
      int maxReturn = fiveGallonReturnQuantity;
 
-     if (dsrReturnCount>maxReturn) {
+     if (dsrReturnCount+soldFocBottles>maxReturn) {
        dsrReturnCount--;
      }
      returnDsrCt.text = dsrReturnCount.toString();
@@ -1357,7 +1395,7 @@ if(extraQty!=0){
      notifyListeners();
    }
 
-   void setReturnCount(int activeDsr, dynamic agreementInput) {
+   void setReturnCount(int activeDsr,int focBottles, dynamic agreementInput) {
      numberOfCoupons = 0;
 
      final List<AgreementType> agreements = agreementInput is AgreementType
@@ -1371,7 +1409,7 @@ if(extraQty!=0){
      int returnQty = fiveGallonReturnQuantity;
 
      // Calculate maxSale similar to incrementSale()
-     int maxSale = activeDsr + extraQty - (lostQty + returnQty);
+     int maxSale = activeDsr+focBottles + extraQty - (lostQty + returnQty);
 
      if (agreements.contains(AgreementType.lost)) {
        // In lost case: dsrSaleCount = dsrReturnCount
@@ -1379,18 +1417,44 @@ if(extraQty!=0){
        dsrSaleCount = dsrReturnCount;
      }
      else if (agreements.contains(AgreementType.extra)) {
-       dsrReturnCount = enteredReturnCount.clamp(0, activeDsr);
-       dsrSaleCount = (dsrReturnCount + extraQty).clamp(0, maxSale);
+       if (enteredReturnCount <= activeDsr + extraQty + focBottles) {
+         print("enteredReturnCount: $enteredReturnCount");
+         print("activeDsr: $activeDsr, extraQty: $extraQty, focBottles: $focBottles");
+         dsrReturnCount = enteredReturnCount.clamp(0, activeDsr + focBottles);
+         if (enteredReturnCount > activeDsr) {
+           soldFocBottles =enteredReturnCount-activeDsr;
+           print("Final soldFocBottles: $soldFocBottles");
+           dsrSaleCount = ((enteredReturnCount-soldFocBottles)+extraQty).clamp(0, maxSale);
+         } else {
+           soldFocBottles = 0;
+           dsrSaleCount = (enteredReturnCount + extraQty).clamp(0, maxSale);
+           print(" hhhhhhhhhhhhhhhhhhh: $dsrReturnCount");
+         }
+
+
+
+         print("Final dsrReturnCount: $dsrReturnCount");
+         print("Final dsrSaleCount: $dsrSaleCount");
+         print("soldFocBottles: $soldFocBottles");
+       }
      }
      else if (agreements.contains(AgreementType.returnAgreement)) {
        dsrReturnCount = enteredReturnCount.clamp(0, activeDsr);
        dsrSaleCount = (dsrReturnCount + extraQty).clamp(0, maxSale);
      }
      else if (agreements.isEmpty) {
-       dsrReturnCount = enteredReturnCount.clamp(0, activeDsr);
-       dsrSaleCount = dsrReturnCount + extraQty; // normal case
-     }
+       print("enennnnnnnnnnnnnnnnn ");
+       dsrReturnCount = enteredReturnCount.clamp(0, activeDsr+focBottles);
+       if(dsrReturnCount + extraQty>activeDsr){
+         soldFocBottles=dsrReturnCount + (extraQty-activeDsr);
+         dsrSaleCount=dsrReturnCount-soldFocBottles;
+       }else{
+         dsrSaleCount = dsrReturnCount + extraQty;
+         soldFocBottles=0;
+       }
 
+       // normal case
+     }
      returnDsrCt.text = dsrReturnCount.toString();
      selectedPaymentTypes.clear();
      notifyListeners();
@@ -2097,9 +2161,9 @@ List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
             .where("REGION_ID", isEqualTo: regionId)
             .where("ASSIGNED_STAFF_ID", arrayContains: userId)
             .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-            .orderBy("ADDED_DATE", descending: true)
+            .where('PHONE_ORDER_RESCHEDULED_DATE_TIME', isGreaterThanOrEqualTo: firstDate)
+            .where('PHONE_ORDER_RESCHEDULED_DATE_TIME', isLessThanOrEqualTo: endDate)
+            .orderBy("PHONE_ORDER_RESCHEDULED_DATE_TIME", descending: true)
             .get();
         queryDocs = snapshot.docs;
       } else {
@@ -2108,9 +2172,9 @@ List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-            .orderBy("ADDED_DATE", descending: true)
+            .where('PHONE_ORDER_RESCHEDULED_DATE_TIME', isGreaterThanOrEqualTo: firstDate)
+            .where('PHONE_ORDER_RESCHEDULED_DATE_TIME', isLessThanOrEqualTo: endDate)
+            .orderBy("PHONE_ORDER_RESCHEDULED_DATE_TIME", descending: true)
             .get();
         queryDocs = snapshot.docs;
       }
@@ -2381,6 +2445,7 @@ if(totalEntered==grandTotal){
   fiveGallonReturnQuantity=0;
   lostDepositQuantity=0;
   dsrSaleCount=0;
+  soldFocBottles=0;
   numberOfCoupons=0;
   dsrReturnCount=0;
   isAgreementGenerated=false;
@@ -2720,7 +2785,7 @@ notifyAgreementPdf(bool value){
        await db.collection("CUSTOMERS").doc(customerData.customerId).update({
          'DSR_BOTTLES': showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
          'LAST_SERVICE_DATE': DateTime.now(),
-         "LAST_SERVICE_QUANTITY": dsrSaleCount,
+         "LAST_SERVICE_QUANTITY": dsrSaleCount+soldFocBottles,
        });
        buildingSearchClear();
 
@@ -2758,7 +2823,7 @@ notifyAgreementPdf(bool value){
 
 
      double grandTotalAmount = salesDetailsGrandTotal - (lostAgreementGrandTotal + returnAgreementGrandTotal);
-     if(dsrSaleCount>0){
+     if(dsrSaleCount+soldFocBottles>0){
        salesMap.addAll({
          "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
          // "FILLED_FIVE_GALLON_BOTTLE": dsrSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,

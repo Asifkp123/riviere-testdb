@@ -1030,7 +1030,7 @@ for(var item in filterCorporateReportList){
 
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
-          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          Map<String, dynamic> map = element.data();
           corporateReportList.add(SalesReportModelForSe.fromMap(map));
         }
 

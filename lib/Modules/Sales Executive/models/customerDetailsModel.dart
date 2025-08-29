@@ -707,6 +707,7 @@ class CustomerDetailsModel {
       enableDndStatus: (map["DND_STATUS"] ?? "") == "YES" ? true : false,
 
     );
+
   }
 
   // Convert CustomerModel to a map for storing in Firestore
