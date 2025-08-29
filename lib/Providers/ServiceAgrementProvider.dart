@@ -601,9 +601,9 @@ class ServiceAgreementProvider with ChangeNotifier {
       // .where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
       print("Initial query with SPECIFIED_ASSIGNED_ID: $userID");
 
-      query.get().then((value) {
-        print("Fetched ${value.docs.length} documents with applied filters callType $callType");
-      });
+      // query.get().then((value) {
+      //   print("Fetched ${value.docs.length} documents with applied filters callType $callType");
+      // });
 
       if(fromWhere !="home"){
 
