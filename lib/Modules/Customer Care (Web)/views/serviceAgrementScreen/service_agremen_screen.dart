@@ -758,6 +758,7 @@ class ServiceAgremenScreen extends StatelessWidget {
                                             height: 300,
                                             width: 300,
                                             child: SfDateRangePicker(
+                                              maxDate: DateTime.now(),
                                               selectionMode:
                                                   DateRangePickerSelectionMode
                                                       .range,
