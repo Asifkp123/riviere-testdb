@@ -13373,6 +13373,8 @@ print("5555555555555555555555555555555555555555555555555555555555555555555555dfs
           doc.data() as Map<String, dynamic>,
           doc.id,
         );
+        print(product.productCategoryName);
+        print("product.productCategoryNameproduct.productCategoryName");
 
         switch (product.productCategoryName.toLowerCase()) {
           case 'coupons':
@@ -13402,13 +13404,6 @@ print("5555555555555555555555555555555555555555555555555555555555555555555555dfs
               productId: product.productId,
               productName: product.productName,
             ));
-
-            // String price = '0';
-            // if (product.productPrices.isNotEmpty) {
-            //   ProductPrice? selectedPrice =
-            //       product.productPrices[religion] ?? product.productPrices.values.first;
-            //   price = selectedPrice.price.toString();
-            // }
 
             selectedProductsForCC.add(SelectedProduct(
               productID: doc.id,
@@ -13940,7 +13935,7 @@ print("5555555555555555555555555555555555555555555555555555555555555555555555dfs
   }
 
   Future<String> fetchSalesManName(String routeNumber) async {
-    print("Fetching Sales Manager for Route ID: $routeNumber");
+    print("Fetching Sales Manager for Route ID11111111111111: $routeNumber");
     String salesExecutive = '';
     try {
       QuerySnapshot querySnapshot = await db

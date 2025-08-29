@@ -495,37 +495,37 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                         mainAxisAlignment: MainAxisAlignment.start,
                                         children: [
                                           SizedBox(
-                                            width: width / 15,
+                                            width: width / 11,
                                             child: Text("  SL.No", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                           ),
                                           SizedBox(
-                                            width: width / 6,
+                                            width: width / 7,
                                             child: Text("Product", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                           ),
                                           SizedBox(
-                                            width: width / 10,
+                                            width: width / 8,
                                             child: Text("Quantity", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                           ),
 
                                           SizedBox(
-                                            width: width / 10,
+                                            width: width / 8,
                                             child: Text("Payment Type", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                           ),
                                           SizedBox(
-                                            width: width / 10,
+                                            width: width / 8,
                                             child: Text("Amount", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                           ),
                                           SizedBox(
-                                            width: width / 10,
+                                            width: width / 8,
                                             child: Text("Total Amount", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                           ),
                                           SizedBox(
-                                            width: width / 10,
+                                            width: width / 8,
                                             child: Text("Date", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                           ),
 
                                           SizedBox(
-                                            width: width / 10,
+                                            width: width / 8,
                                             child: Text("Time", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                           ),
 
@@ -578,12 +578,12 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                 columnWidths: {
                                                   0: FixedColumnWidth(width / 15), // SL.No
                                                   1: FixedColumnWidth(width / 6), // Product
-                                                  2: FixedColumnWidth(width / 10), // Quantity
-                                                  3 : FixedColumnWidth(width / 10), // Payment Type
-                                                  4 : FixedColumnWidth(width / 10), // Amount
-                                                  5 : FixedColumnWidth(width / 10), // Total Amount
-                                                  6 : FixedColumnWidth(width / 10), // Date
-                                                  7 : FixedColumnWidth(width / 10), // Time
+                                                  2: FixedColumnWidth(width / 8), // Quantity
+                                                  3 : FixedColumnWidth(width / 8), // Payment Type
+                                                  4 : FixedColumnWidth(width / 8), // Amount
+                                                  5 : FixedColumnWidth(width / 8), // Total Amount
+                                                  6 : FixedColumnWidth(width / 8), // Date
+                                                  7 : FixedColumnWidth(width / 8), // Time
 
                                                   },
                                                 children: List.generate(tValue.filterConsumptionList.length, (index) {
@@ -622,6 +622,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
 
                                                   // Pet Bottles
                                                   for (var product in tValue.petBottlesListNew) {
+                                                    print("ioiuhjkjsdsdfd $product");
                                                     var matchedProduct = activity.productModel.firstWhere(
                                                           (p) => p.productID == product.productId,
                                                       orElse: () => SelectedProduct(
