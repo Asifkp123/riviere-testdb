@@ -1083,14 +1083,11 @@ String searchFieldName(String fieldName){
         final data = doc.data();
         final salesmanId = data['STAFF_ID'] ?? '';
         final salesmanName = data['STAFF_NAME'] ?? '';
-        final route = data['ROUTE_NUMBER'] ?? '';
-        final staffJobRoleRaw = data['STAFF_JOB_ROLE'];
-
-        final staffJobRole = staffJobRoleRaw is List
-            ? staffJobRoleRaw.isNotEmpty
-            ? staffJobRoleRaw.first.toString() // take first value if array
-            : ''
-            : staffJobRoleRaw?.toString() ?? '';
+        final staffJobRole = data['STAFF_JOB_ROLE']??"";
+        final routeRaw = data['ROUTE_NUMBER'];
+        final route = (routeRaw is List && routeRaw.isNotEmpty)
+            ? routeRaw.first.toString()
+            : routeRaw?.toString() ?? '';
 
         if (salesmanName.toLowerCase().contains(query.toLowerCase())) {
           if (!uniqueSalesmen.containsKey(salesmanId)) {
@@ -1135,7 +1132,7 @@ String searchFieldName(String fieldName){
     try {
       List results;
 
-      if (jobRole == "Sales Executive") {
+      // if (jobRole == "Sales Executive") {
         results = await Future.wait([
           db
               .collection("CASHIER_SETTLEMENT")
@@ -1150,24 +1147,27 @@ String searchFieldName(String fieldName){
               .aggregate(sum('RECEIVED_AMOUNT'))
               .get(),
         ]);
-      } else {
-        results = await Future.wait([
-          db
-              .collection("CASHIER_SETTLEMENT")
-              .where('REGION_ID', isEqualTo: regionId)
-              .where('ROUTE_NUMBER', arrayContains: routeNumber)
-              .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
-              .aggregate(sum('PENDING_AMOUNT'))
-              .get(),
-          db
-              .collection("CREDIT_SETTLEMENT")
-              .where('REGION_ID', isEqualTo: regionId)
-              .where('ROUTE_NUMBER', arrayContains: routeNumber)
-              .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
-              .aggregate(sum('RECEIVED_AMOUNT'))
-              .get(),
-        ]);
-      }
+      // }
+      // else {
+      //   print("clllllllllllll : $routeNumber");
+      //   print("REGION_ID : $regionId");
+      //   results = await Future.wait([
+      //     db
+      //         .collection("CASHIER_SETTLEMENT")
+      //         .where('REGION_ID', isEqualTo: regionId)
+      //         .where('ROUTE_NUMBER', arrayContains: routeNumber)
+      //         .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
+      //         .aggregate(sum('PENDING_AMOUNT'))
+      //         .get(),
+      //     db
+      //         .collection("CREDIT_SETTLEMENT")
+      //         .where('REGION_ID', isEqualTo: regionId)
+      //         .where('ROUTE_NUMBER', arrayContains: routeNumber)
+      //         .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
+      //         .aggregate(sum('RECEIVED_AMOUNT'))
+      //         .get(),
+      //   ]);
+      // }
 
       // results[0] -> PENDING_AMOUNT
       // results[1] -> RECEIVED_AMOUNT
@@ -1238,7 +1238,7 @@ String searchFieldName(String fieldName){
   Future<void> addCreditsettlementReport(String staffJobRole) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-print(selectedSalesmanId);
+       print(selectedSalesmanId);
       // Ensure selectedSalesmanId exists in salesmanList
       final salesman = salesmanList.firstWhere(
         (element) => element['id'] == selectedSalesmanId,
@@ -1248,6 +1248,13 @@ print(selectedSalesmanId);
       if (salesman == null) {
         print('Error: Salesman not found in the list.');
         return;
+      }
+      String salesmanRouteString = '';
+      var routeData = salesmanList.firstWhere((element) => element['id'] == selectedSalesmanId)['route'];
+      if (routeData is List<dynamic>) {
+        salesmanRouteString = routeData.join(', ');
+      } else if (routeData is String) {
+        salesmanRouteString = routeData;
       }
 
       final settlement = CreditSettlementModel(
@@ -1264,10 +1271,8 @@ print(selectedSalesmanId);
         cashierPhone: prefs.getString('phoneNumber') ?? '',
         region: prefs.getString('region') ?? '',
         regionId: prefs.getString('regionId') ?? '',
-                salesmanName: salesmanList.firstWhere(
-            (element) => element['id'] == selectedSalesmanId)['name'],
-        salesmanRoute: (salesmanList.firstWhere(
-            (element) => element['id'] == selectedSalesmanId)['route'] as List<dynamic>).join(', '), // Ensure route is stored as a string
+        salesmanName: salesmanList.firstWhere((element) => element['id'] == selectedSalesmanId)['name'],
+        salesmanRoute: salesmanRouteString,
 
       );
 
@@ -1582,44 +1587,56 @@ print(selectedSalesmanId);
   }
 
   Future<void> loadStaffCreditInfo(String staffId) async {
+    print("Loading staff info for: $staffId");
     try {
-      // Fetch the staff information from your database
+      // Fetch the staff information from Firestore
       final staffDoc = await db.collection('STAFF_DETAILS').doc(staffId).get();
 
-      if (staffDoc.exists) {
+      if (staffDoc.exists && staffDoc.data() != null) {
         final staffData = staffDoc.data() as Map<String, dynamic>;
 
         // Set the selected staff information
         selectedSalesmanId = staffId;
-        String routeNumber = (staffData['ROUTE'] as List).isNotEmpty
-            ? (staffData['ROUTE'] as List).first.toString()
-            : '';
-        String regionId = staffData['STAFF_REGION_ID'] ?? '';
-        String jobRole = staffData['STAFF_JOB_ROLE'] ?? '';
+
+        // Safely fetch route number (first element if available)
+        final staffRoutes = (staffData['STAFF_ROUTE'] as List<dynamic>? ?? []);
+        String routeNumber = staffRoutes.isNotEmpty ? staffRoutes.first.toString() : '';
+
+        String regionId = staffData['STAFF_REGION_ID']?.toString() ?? '';
+        String staffJobRole = staffData['STAFF_JOB_ROLE']?.toString() ?? '';
+
         // Put the staff in salesmanList for use in addCreditsettlementReport
         salesmanList = [
           {
             'id': staffId,
-            'name': staffData['NAME'] ?? '',
-            'route': staffData['ROUTE'] ?? [],
-            // Add other necessary fields
+            'name': staffData['NAME']?.toString() ?? '',
+            'route': routeNumber,
+            'creditAmount': 0.0,
+            'jobRole': staffJobRole,
+            // Add other necessary fields here if required
           }
         ];
 
+        // Debug prints
+        print("Region ID: $regionId");
+        print("Staff Job Role: $staffJobRole");
+
         // Calculate the staff's credit
-        await calculateSalesmanCredits(staffId,routeNumber,jobRole,regionId);
+        await calculateSalesmanCredits(staffId, routeNumber, staffJobRole, regionId);
       } else {
         print('Staff not found with ID: $staffId');
         selectedSalesmanCredit = 0.0;
       }
 
       notifyListeners();
-    } catch (e) {
+    } catch (e, stack) {
       print('Error loading staff credit info: $e');
+      print(stack);
       selectedSalesmanCredit = 0.0;
       notifyListeners();
     }
   }
+
 
   double totalCreditAmount = 0.0;
   double totalReceivedAmount = 0.0;

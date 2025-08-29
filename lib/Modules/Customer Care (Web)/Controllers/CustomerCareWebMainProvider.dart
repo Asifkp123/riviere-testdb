@@ -11097,7 +11097,11 @@ print("5555555555555555555555555555555555555555555555555555555555555555555555dfs
               status: data['CUSTOMER_STATUS'] ?? '',
               addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
               serviceDay: data['DELIVERY_DAY']?.toString() ?? '',
-              mobilenumber: data['CUSTOMER_PHONE']?.toString() ?? '');
+              mobilenumber: data['CUSTOMER_PHONE']?.toString() ?? '',
+            dsrBottleCount: _toInt(data['DSR_BOTTLES']),
+            followUpDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+            enquiryDate: (data['ENQUIRY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          );
           _allCustomers.add(customer);
           // customerList.add(customer);
         }
@@ -11178,7 +11182,7 @@ print("5555555555555555555555555555555555555555555555555555555555555555555555dfs
       case 'ACTIVE':
         selectedStatus = 'ACTIVE';
         break;
-      case 'NOT ACTIVE':
+      case 'INACTIVE':
         selectedStatus = 'INACTIVE';
         break;
       case 'ON VACATION':
@@ -11233,6 +11237,9 @@ print("5555555555555555555555555555555555555555555555555555555555555555555555dfs
         isActiveCustomerFilterBool = true;
       }
 
+      ///for count status
+      await _fetchFilteredCounts();
+
       firestore.Query dataQuery = baseQuery
           .orderBy("ADDED_DATE", descending: true)
           .limit(customerPageSize);
@@ -11259,6 +11266,9 @@ print("5555555555555555555555555555555555555555555555555555555555555555555555dfs
     }
   }
 
+
+
+
   Future<void> fetchNextCustomers(BuildContext context) async {
     print("rtrrtrtrtr $customerLastDocument");
     if (customerLastDocument == null && customerPages.isNotEmpty) return;
@@ -11267,6 +11277,22 @@ print("5555555555555555555555555555555555555555555555555555555555555555555555dfs
     _isLoading = true;
     notifyListeners();
 
+    String? selectedStatus;
+    switch (_selectedStatusForFilterActiveCustomer) {
+      case 'ACTIVE':
+        selectedStatus = 'ACTIVE';
+        break;
+      case 'INACTIVE':
+        selectedStatus = 'INACTIVE';
+        break;
+      case 'ON VACATION':
+        selectedStatus = 'VACATION';
+        break;
+      default:
+        selectedStatus = 'ACTIVE';
+        break;
+    }
+
     try {
       print("fgfgeklo");
       firestore.Query baseQuery = db.collection('CUSTOMERS');
@@ -11274,31 +11300,31 @@ print("5555555555555555555555555555555555555555555555555555555555555555555555dfs
       final query = _searchQuery?.toLowerCase().trim() ?? '';
       if (query.isNotEmpty) {
         baseQuery = baseQuery.where('SEARCHABLE_FIELD', arrayContains: query);
+        isActiveCustomerFilterBool = true;
       }
 
       if (selectedCustomerRegion.isNotEmpty &&
           selectedCustomerRegion != "Select Region") {
-        baseQuery =
-            baseQuery.where("REGION", isEqualTo: selectedCustomerRegion);
+        baseQuery = baseQuery.where("REGION", isEqualTo: selectedCustomerRegion);
+        isActiveCustomerFilterBool = true;
       }
 
       if (selectedCustomerRoute.isNotEmpty &&
           selectedCustomerRoute != "Select Route") {
-        baseQuery =
-            baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedCustomerRoute);
+        baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedCustomerRoute);
+        isActiveCustomerFilterBool = true;
       }
       print(
           "fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusForFilterActiveCustomer");
       if (_selectedStatusForFilterActiveCustomer != null &&
           _selectedStatusForFilterActiveCustomer != 'Selected Status') {
-        baseQuery = baseQuery.where("CUSTOMER_STATUS",
-            isEqualTo: _selectedStatusForFilterActiveCustomer);
+        baseQuery = baseQuery.where("CUSTOMER_STATUS", isEqualTo: selectedStatus);
+        isActiveCustomerFilterBool = true;
       }
       if (_selectedFromDate != null && _selectedToDate != null) {
-        baseQuery = baseQuery
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: _selectedFromDate)
-            .where('ADDED_DATE',
-            isLessThanOrEqualTo: _selectedToDate!.add(Duration(days: 1)));
+        baseQuery = baseQuery.where('ADDED_DATE', isGreaterThanOrEqualTo: _selectedFromDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: _selectedToDate!.add(Duration(days: 1)));
+        isActiveCustomerFilterBool = true;
       }
 
       // print("..................");
@@ -11425,6 +11451,160 @@ print("5555555555555555555555555555555555555555555555555555555555555555555555dfs
     notifyListeners();
   }
 
+  Future<void> _fetchFilteredCountsOld(firestore.Query baseQuery) async {
+    try {
+      // Reset counts
+      counts = {
+        'ACTIVE': 0,
+        'INACTIVE': 0,
+        'VACATION': 0,
+        'DEACTIVATED': 0,
+      };
+
+      final activeQuery = await baseQuery
+          .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+          .count()
+          .get();
+
+      final inactiveQuery = await baseQuery
+          .where('CUSTOMER_STATUS', isEqualTo: 'INACTIVE')
+          .count()
+          .get();
+
+      final vacationQuery = await baseQuery
+          .where('CUSTOMER_STATUS', isEqualTo: 'VACATION')
+          .count()
+          .get();
+
+      final deactivatedQuery = await baseQuery
+          .where('CUSTOMER_STATUS', isEqualTo: 'DEACTIVATED')
+          .count()
+          .get();
+
+      counts = {
+        'ACTIVE': activeQuery.count ?? 0,
+        'INACTIVE': inactiveQuery.count ?? 0,
+        'VACATION': vacationQuery.count ?? 0,
+        'DEACTIVATED': deactivatedQuery.count ?? 0,
+      };
+
+      print("countssssssssss $counts");
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching filtered counts: $e");
+    }
+  }
+
+  Future<void> _fetchFilteredCounts() async {
+    try {
+      // Reset counts
+      counts = {
+        'ACTIVE': 0,
+        'INACTIVE': 0,
+        'VACATION': 0,
+        'DEACTIVATED': 0,
+      };
+
+      // Remove any existing status condition from baseQuery
+      firestore.Query countBaseQuery = db.collection('CUSTOMERS');
+
+      // Reapply filters except CUSTOMER_STATUS
+      final filters = <String, dynamic>{
+        'SEARCHABLE_FIELD': _searchQuery?.toLowerCase().trim(),
+        'REGION': selectedCustomerRegion != "Select Region" ? selectedCustomerRegion : null,
+        'ROUTE_NUMBER': selectedCustomerRoute != "Select Route" ? selectedCustomerRoute : null,
+      };
+
+      filters.forEach((key, value) {
+        if (value != null && value.toString().isNotEmpty) {
+          if (key == 'SEARCHABLE_FIELD') {
+            countBaseQuery = countBaseQuery.where(key, arrayContains: value);
+          } else {
+            countBaseQuery = countBaseQuery.where(key, isEqualTo: value);
+          }
+        }
+      });
+
+      // Date filter
+      if (selectedFromDate != null && selectedToDate != null) {
+        countBaseQuery = countBaseQuery
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: selectedFromDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: selectedToDate!.add(Duration(days: 1)));
+      }
+
+      // // Now count separately for each status
+      // final activeQuery = await countBaseQuery.where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE').count().get();
+      // final inactiveQuery = await countBaseQuery.where('CUSTOMER_STATUS', isEqualTo: 'INACTIVE').count().get();
+      // final vacationQuery = await countBaseQuery.where('CUSTOMER_STATUS', isEqualTo: 'VACATION').count().get();
+      // final deactivatedQuery = await countBaseQuery.where('CUSTOMER_STATUS', isEqualTo: 'DEACTIVATED').count().get();
+
+      int activeCount = 0;
+      int inactiveCount = 0;
+      int vacationCount = 0;
+      int deactivatedCount = 0;
+
+      switch(_selectedStatusForFilterActiveCustomer){
+        case null:
+          final activeQuery = await countBaseQuery.where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE').count().get();
+          final inactiveQuery = await countBaseQuery.where('CUSTOMER_STATUS', isEqualTo: 'INACTIVE').count().get();
+          final vacationQuery = await countBaseQuery.where('CUSTOMER_STATUS', isEqualTo: 'VACATION').count().get();
+          final deactivatedQuery = await countBaseQuery.where('CUSTOMER_STATUS', isEqualTo: 'DEACTIVATED').count().get();
+          activeCount = activeQuery.count ?? 0;
+          inactiveCount = inactiveQuery.count ?? 0;
+          vacationCount = vacationQuery.count ?? 0;
+          deactivatedCount = deactivatedQuery.count ?? 0;
+          break;
+        case 'ACTIVE' :
+          final activeQuery = await countBaseQuery.where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE').count().get();
+          activeCount = activeQuery.count ?? 0;
+          break;
+        case 'INACTIVE' :
+          final inactiveQuery = await countBaseQuery.where('CUSTOMER_STATUS', isEqualTo: 'INACTIVE').count().get();
+          inactiveCount = inactiveQuery.count ?? 0;
+          break;
+        case 'ON VACATION' :
+          final vacationQuery = await countBaseQuery.where('CUSTOMER_STATUS', isEqualTo: 'VACATION').count().get();
+          vacationCount = vacationQuery.count ?? 0;
+          break;
+        case 'DEACTIVATED' :
+          final deactivatedQuery = await countBaseQuery.where('CUSTOMER_STATUS', isEqualTo: 'DEACTIVATED').count().get();
+          deactivatedCount = deactivatedQuery.count ?? 0;
+          break;
+        default:
+          final activeQuery = await countBaseQuery.where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE').count().get();
+          final inactiveQuery = await countBaseQuery.where('CUSTOMER_STATUS', isEqualTo: 'INACTIVE').count().get();
+          final vacationQuery = await countBaseQuery.where('CUSTOMER_STATUS', isEqualTo: 'VACATION').count().get();
+          final deactivatedQuery = await countBaseQuery.where('CUSTOMER_STATUS', isEqualTo: 'DEACTIVATED').count().get();
+          activeCount = activeQuery.count ?? 0;
+          inactiveCount = inactiveQuery.count ?? 0;
+          vacationCount = vacationQuery.count ?? 0;
+          deactivatedCount = deactivatedQuery.count ?? 0;
+          break;
+      }
+
+      counts = {
+        'ACTIVE': activeCount,
+        'INACTIVE': inactiveCount,
+        'VACATION': vacationCount,
+        'DEACTIVATED': deactivatedCount,
+      };
+
+      // counts = {
+      //   'ACTIVE': activeQuery.count ?? 0,
+      //   'INACTIVE': inactiveQuery.count ?? 0,
+      //   'VACATION': vacationQuery.count ?? 0,
+      //   'DEACTIVATED': deactivatedQuery.count ?? 0,
+      // };
+
+      print("Filtered counts: $counts");
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching filtered counts: $e");
+    }
+  }
+
 
 
 
@@ -11445,10 +11625,11 @@ print("5555555555555555555555555555555555555555555555555555555555555555555555dfs
       for (var i = 0; i < docs.length; i++) {
         var doc = docs[i];
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        print((startSerialNumber + i).toString() + "asdasdasdddddd");
+        print((startSerialNumber + i).toString() + " asdasdasdddddd");
 
         // Parse status
         final status = data['CUSTOMER_STATUS']?.toString().toUpperCase() ?? '';
+        print("kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk status = $status");
 
         // Count based on status
         switch (status) {
@@ -11502,10 +11683,14 @@ print("5555555555555555555555555555555555555555555555555555555555555555555555dfs
           addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
           serviceDay: data['DELIVERY_DAY']?.toString() ?? '',
           mobilenumber: data['CUSTOMER_PHONE'] ?? '',
+          dsrBottleCount: _toInt(data['DSR_BOTTLES']),
+          followUpDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          enquiryDate: (data['ENQUIRY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
         );
 
         customerList.add(customer);
       }
+      print("vvvvvvvvvvvvv customerList length ${customerList.length}");
     } catch (e) {
       print('Error processing customers: $e');
     }
@@ -16783,6 +16968,77 @@ print("consumption.addedDate is Timestamp ${consumptionList.first.addedDate.runt
     }
     notifyListeners();
   }
+
+
+  Future<void> fixAddedDateForCustomers() async {
+    final customersRef = FirebaseFirestore.instance.collection('CUSTOMERS');
+    final now = DateTime.now();
+    final threeMonthsAgo = now.subtract(const Duration(days: 90));
+    final random = Random();
+
+    firestore.QueryDocumentSnapshot? lastDoc;
+    bool hasMore = true;
+    int processed = 0;
+
+    while (hasMore) {
+      // Fetch 500 docs at a time
+      firestore.Query query = customersRef.limit(500);
+      if (lastDoc != null) {
+        query = query.startAfterDocument(lastDoc);
+      }
+
+      final snapshot = await query.get();
+
+      if (snapshot.docs.isEmpty) {
+        hasMore = false;
+        break;
+      }
+
+      final batch = FirebaseFirestore.instance.batch();
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        // Skip if already has ADDED_DATE
+        if (data.containsKey('ADDED_DATE')) continue;
+
+        Timestamp? addedDate;
+
+        // Case 1: use ADDED_BY_DATE_MILLIS
+        if (data.containsKey('ADDED_BY_DATE_MILLIS')) {
+          try {
+            final millis = data['ADDED_BY_DATE_MILLIS'];
+            if (millis != null) {
+              final dateTime = DateTime.fromMillisecondsSinceEpoch(millis);
+              addedDate = Timestamp.fromDate(dateTime);
+            }
+          } catch (e) {
+            print("Invalid millis for doc ${doc.id}: $e");
+          }
+        }
+
+        // Case 2: fallback random date in last 3 months
+        if (addedDate == null) {
+          final daysDiff = now.difference(threeMonthsAgo).inDays;
+          final randomDays = random.nextInt(daysDiff + 1);
+          final randomDate = threeMonthsAgo.add(Duration(days: randomDays));
+          addedDate = Timestamp.fromDate(randomDate);
+        }
+
+        batch.update(doc.reference, {'ADDED_DATE': addedDate});
+        processed++;
+      }
+
+      // Commit the batch
+      await batch.commit();
+      print("✅ Processed $processed docs so far...");
+
+      lastDoc = snapshot.docs.last;
+    }
+
+    print("🎉 Migration finished. Total processed: $processed");
+  }
+
 
 
 }

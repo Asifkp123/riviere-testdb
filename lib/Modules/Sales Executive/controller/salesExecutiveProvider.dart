@@ -2934,7 +2934,7 @@ if(fromWhere == "NEW"){
         // Query 1: Stock document
         db.collection("STOCKS").doc(docId).get(),
 
-        // Query 2: Loaded transfers
+        // loded TRANSFERS
         db.collection('STOCK_TRANSFER')
             .where(transferField, isEqualTo: transferValue)
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
@@ -2944,7 +2944,7 @@ if(fromWhere == "NEW"){
             .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
             .get(),
 
-        // Query 3: Unloaded transfers
+        // unloded TRANSFERS
         db.collection('STOCK_TRANSFER')
             .where(transferField, isEqualTo: transferValue)
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
@@ -3077,8 +3077,8 @@ if(fromWhere == "NEW"){
       final int damageFilledSum = (damageFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0).toInt();
       final int damageEmptySum  = (damageEmptyAgg.getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0).toInt();
 
-      final int actualFilledGallonStock = totalFilledGallonStock - (totalUnloadedFilledGallonStock-totalSentFilledGallonStock);
-      final int actualEmptyGallonStock = totalEmptyGallonStock - (totalUnloadedEmptyGallonStock-totalSentEmptyGallonStock);
+      final int actualFilledGallonStock = totalFilledGallonStock - (totalUnloadedFilledGallonStock+totalSentFilledGallonStock);
+      final int actualEmptyGallonStock = totalEmptyGallonStock - (totalUnloadedEmptyGallonStock+totalSentEmptyGallonStock);
 
 
       final int fiveGallonBottleCount = fiveGallonResult.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
@@ -10098,6 +10098,7 @@ notifyListeners();
           .get();
 
       for (final d in unloadedSnapshot.docs) {
+        print("Unloaded document: ${d.id}, Data: ${d.data()}");
         final data = d.data() as Map<String, dynamic>;
         final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
@@ -11307,6 +11308,7 @@ notifyListeners();
 
 
 
+  
 
   Future<void> updateDriverToExecutiveApproval(String transferId) async {
     try {

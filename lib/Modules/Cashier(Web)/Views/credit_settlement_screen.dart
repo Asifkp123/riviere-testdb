@@ -982,7 +982,7 @@ class CreditSettlementScreen extends StatelessWidget {
         final provider = Provider.of<CashierProvider>(context, listen: false);
 
         await provider.loadStaffCreditInfo(staffId ?? '');
-        await provider.calculateSalesmanCreditsForSelectedStaff(staffId ?? '',);
+        // await provider.calculateSalesmanCreditsForSelectedStaff(staffId ?? '',);
 
         if (context.mounted) {
           showStaffCreditSettlementDialog(context, staffId!, staffName!,route??"",staffJobRole??"");
@@ -1067,8 +1067,7 @@ class CreditSettlementScreen extends StatelessWidget {
                   );
 
                   await provider.loadStaffCreditInfo(staffId ?? '');
-                  await provider
-                      .calculateSalesmanCreditsForSelectedStaff(staffId ?? '',);
+                  // await provider.calculateSalesmanCreditsForSelectedStaff(staffId ?? '',);
 
                   Navigator.pop(context);
                   if (context.mounted) {
@@ -2345,7 +2344,9 @@ class CreditSettlementScreen extends StatelessWidget {
                                                         ),
                                                       ),
                                                       onTap: () {
-                                                        print("dddddddddddddddddd " +option['id']);
+                                                        print("ddddddddddddddddddddddddddddd " +option['id']);
+                                                        print("dddddddddddddddddddddd route " +option['route']);
+                                                        print("dddddddddddddddddddddd jobRole" +option['jobRole']);
                                                         onSelected(option);
                                                         provider.selectedSalesmanId = option['id'];
                                                         provider.selectedStaffJobRole = option['jobRole'];
@@ -2910,7 +2911,7 @@ class CreditSettlementScreen extends StatelessWidget {
 
     final provider = Provider.of<CashierProvider>(context, listen: false);
     provider.selectedSalesmanId = staffId;
-    provider.calculateSalesmanCredits(staffId,staffRoute,jobRole,regionid??"");
+    // provider.calculateSalesmanCredits(staffId,staffRoute,jobRole,regionid??"");
 
     showDialog(
       context: context,

@@ -1,68 +1,159 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../../Sales Executive/models/customerDetailsModel.dart';
 
-class SalesManPhoneOrderModel{
-String phoneOrderId;
-String customerId;
-String customerName;
-String customerPhone;
-String customerCategory;
-String phoneOrderStatus;
-String region;
-String regionId;
-String buildingName;
-String buildingNumber;
-String buildingId;
-String roomNumber;
-String route;
-String floor;
-String deliveryTime;
-String customerStatus;
-String dndStatus;
-DateTime orderByDate;
-int fiveGallonBottle;
-int dsrBottles;
-double customerPrice;
-String cancelReason;
-String cancelType;
-DateTime dateTime;
-String whatsappNumber;
-String serviceDay;
-String email;
-String location;
-String street;
-String road;
-String salesman;
-String salesexecutive;
-String customerlat;
-String customerlong;
-String urgentOrder;
-SalesManPhoneOrderModel(this.phoneOrderId,this.customerId,this.customerName,
-    this.customerCategory,this.customerPhone,this.phoneOrderStatus,this.region,
-    this.regionId,this.buildingName,
-    this.buildingNumber,
-    this.buildingId,
-    this.roomNumber,
-    this.route,this.floor,
-    this.deliveryTime,
-    this.customerStatus,
-    this.dndStatus,
-    this.orderByDate,
-     this.fiveGallonBottle,
-     this.dsrBottles,
-    this.customerPrice,
-    this.cancelReason,
-    this.cancelType,
-    this.dateTime,
-    this.whatsappNumber,
-    this.serviceDay,
-    this.email,
-    this.location,
-    this.street,
-    this.road,
-    this.salesman,
-    this.salesexecutive,
-    this.customerlat,
-    this.customerlong,
-    this.urgentOrder,
+class SalesManPhoneOrderModel {
+  String phoneOrderId;
+  String customerId;
+  String customerName;
+  String customerPhone;
+  String customerCategory;
+  String phoneOrderStatus;
+  String region;
+  String regionId;
+  String buildingName;
+  String buildingNumber;
+  String buildingId;
+  String roomNumber;
+  String route;
+  String floor;
+  String deliveryTime;
+  String customerStatus;
+  String dndStatus;
+  DateTime orderByDate;
+  int fiveGallonBottle;
+  int dsrBottles;
+  double customerPrice;
+  String cancelReason;
+  String cancelType;
+  DateTime dateTime;
+  String whatsappNumber;
+  String serviceDay;
+  String email;
+  String location;
+  String street;
+  String road;
+  String salesman;
+  String salesexecutive;
+  String customerlat;
+  String customerlong;
+  String urgentOrder;
+  String rescheduleRemark;
+  DateTime rescheduleDate;
+
+  SalesManPhoneOrderModel(
+      this.phoneOrderId,
+      this.customerId,
+      this.customerName,
+      this.customerCategory,
+      this.customerPhone,
+      this.phoneOrderStatus,
+      this.region,
+      this.regionId,
+      this.buildingName,
+      this.buildingNumber,
+      this.buildingId,
+      this.roomNumber,
+      this.route,
+      this.floor,
+      this.deliveryTime,
+      this.customerStatus,
+      this.dndStatus,
+      this.orderByDate,
+      this.fiveGallonBottle,
+      this.dsrBottles,
+      this.customerPrice,
+      this.cancelReason,
+      this.cancelType,
+      this.dateTime,
+      this.whatsappNumber,
+      this.serviceDay,
+      this.email,
+      this.location,
+      this.street,
+      this.road,
+      this.salesman,
+      this.salesexecutive,
+      this.customerlat,
+      this.customerlong,
+      this.urgentOrder,
+      this.rescheduleRemark,
+      this.rescheduleDate,
+      );
+
+  factory SalesManPhoneOrderModel.fromMap(
+      Map<String, dynamic> map, String orderStatus) {
+    // handle orderDate
+    DateTime orderDate = DateTime.now();
+    if (map['ORDER_BY_DATE'] != null && map['ORDER_BY_DATE'] is Timestamp) {
+      orderDate = (map['ORDER_BY_DATE'] as Timestamp).toDate();
+    }
+
+    // handle rescheduleDate
+    DateTime rescheduledDate = DateTime.now();
+    if (map['PHONE_ORDER_RESCHEDULED_DATE_TIME'] != null &&
+        map['PHONE_ORDER_RESCHEDULED_DATE_TIME'] is Timestamp) {
+      rescheduledDate =
+          (map['PHONE_ORDER_RESCHEDULED_DATE_TIME'] as Timestamp).toDate();
+    }
+
+    // handle dateTime based on status
+    String dateTimeKey = "";
+    switch (orderStatus) {
+      case "PENDING":
+        dateTimeKey = "ADDED_DATE";
+        break;
+      case "COMPLETED":
+        dateTimeKey = "COMPLETED_BY_DATE";
+        break;
+      default:
+        dateTimeKey = "CANCELLED_DATE";
+        break;
+    }
+
+    DateTime dateTime = DateTime.now();
+    if (map.containsKey(dateTimeKey) && map[dateTimeKey] is Timestamp) {
+      dateTime = (map[dateTimeKey] as Timestamp).toDate();
+    }
+
+    return SalesManPhoneOrderModel(
+      map["PHONE_ORDER_ID"] ?? "",
+      map["CUSTOMER_ID"] ?? "",
+      map["CUSTOMER_NAME"] ?? "",
+      map["CUSTOMER_CATEGORY"] ?? "",
+      map["CUSTOMER_PHONE"] ?? "",
+      map["PHONE_ORDER_STATUS"] ?? "",
+      map["REGION"] ?? "",
+      map["REGION_ID"] ?? "",
+      map["BUILDING_NAME"] ?? "",
+      map["BUILDING_NUMBER"] ?? "",
+      map["BUILDING_ID"] ?? "",
+      map["ROOM_NUMBER"] ?? "",
+      map["ROUTE_NUMBER"] ?? "",
+      map["FLOOR"] ?? "",
+      map["DELIVERY_TIME"] ?? "",
+      map["CUSTOMER_STATUS"] ?? "",
+      map["DND_STATUS"] ?? "",
+      orderDate,
+      map['FIVE_GALLON_BOTTLE'] ?? 0,
+      map['DSR_BOTTLES'] ?? 0,
+      (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+      map["REASON"] ?? '',
+      map["CANCELLATION_TYPE"] ?? '',
+      dateTime,
+      map["WHATSAPP_NUMBER"] ?? "",
+      map["DELIVERY_DAY"] ?? "",
+      map["EMAIL_ID"] ?? "",
+      map["LOCATION"] ?? "",
+      map["STREET_NAME"] ?? "",
+      map["MAIN_ROAD"] ?? "",
+      map["ADDED_BY_NAME"] ?? "",
+      "",
+      map["LATITUDE"] ?? "",
+      map["LONGITUDE"] ?? "",
+      map["URGENT_ORDER"] ?? "",
+      map["CUSTOMER_MESSAGE"] ?? "",
+      rescheduledDate,
     );
+  }
 }

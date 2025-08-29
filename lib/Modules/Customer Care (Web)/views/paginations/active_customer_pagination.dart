@@ -22,6 +22,7 @@ class PaginationForActiveCustomerTaskWidget extends StatelessWidget {
             children: [
               InkWell(
                 onTap: () {
+
                   if (val.customerCurrentPageIndex > 0) {
                     val.fetchCustomersAtPage(val.customerCurrentPageIndex - 1, context);
                   }
@@ -35,6 +36,7 @@ class PaginationForActiveCustomerTaskWidget extends StatelessWidget {
               const SizedBox(width: 20),
               InkWell(
                 onTap: () {
+
                   if (val.customerCurrentPageIndex < totalPages - 1) {
                     val.fetchCustomersAtPage(val.customerCurrentPageIndex + 1, context);
                   }
@@ -88,7 +90,13 @@ class PaginationForActiveCustomerTaskWidget extends StatelessWidget {
   Widget _pageNumber(int page, int currentPage, int totalPages, CustomerCareWebMainProvider val, BuildContext context) {
     return GestureDetector(
       onTap: () {
-        if (page != currentPage && page != totalPages) {
+        print("mmmmmmmmmmmmmmmmmmm val.customerCurrentPageIndex ${val.customerCurrentPageIndex} page=$page currentPage=$currentPage ");
+        if(totalPages <=5){
+          if (page != currentPage && page <= totalPages) {
+            val.fetchCustomersAtPage(page - 1, context); // convert to 0-based index
+          }
+        }
+        else if (page != currentPage && page != totalPages) {
           val.fetchCustomersAtPage(page - 1, context); // convert to 0-based index
         }
       },

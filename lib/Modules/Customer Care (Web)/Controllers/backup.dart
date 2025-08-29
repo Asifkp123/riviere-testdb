@@ -1593,7 +1593,10 @@ class CustomerCareWebProvider with ChangeNotifier {
           customerType: data['CUSTOMER_TYPE'] ?? '',
           status: data['STATUS'] ?? '',
           serviceDay:data['DELIVERY_DAY']??'',
-          mobilenumber:data['CUSTOMER_PHONE']??''
+          mobilenumber:data['CUSTOMER_PHONE']??'',
+          dsrBottleCount: _toInt(data['DSR_BOTTLES']),
+          followUpDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          enquiryDate: (data['ENQUIRY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
         );
       }).toList();
 
@@ -1735,6 +1738,13 @@ class CustomerCareWebProvider with ChangeNotifier {
       print("Storage permission not granted");
     }
 }
+
+  int _toInt(dynamic val) {
+    if (val == null || val
+        .toString()
+        .isEmpty) return 0;
+    return int.tryParse(val.toString()) ?? 0;
+  }
 }
 
 

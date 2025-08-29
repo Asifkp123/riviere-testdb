@@ -128,7 +128,7 @@ class PhoneOrderScreen extends StatelessWidget {
       case "Completed":
         return CompletedOrdersList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       default:
-        return PendingOrdersList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userDesignation: userDesignation,);
+        return RescheduledOrdersList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userDesignation: userDesignation,);
     }
   }
 }

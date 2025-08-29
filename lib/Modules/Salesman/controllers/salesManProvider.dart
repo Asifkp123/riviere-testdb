@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'dart:math';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -85,7 +86,7 @@ class SalesManProvider extends ChangeNotifier{
    Timer? _debounce;
    String? searchQuery;
 
-
+   TextEditingController  searchPhoneOrderCt = TextEditingController();
    void searchCustomerOrBuildings(String searchQuery) {
      _debounce?.cancel();
      _debounce = Timer(const Duration(milliseconds: 200), () {
@@ -1443,6 +1444,7 @@ if(extraQty!=0){
     selectedDeliveryTime="";
     phoneOrderSelectDatetime=null;
     phoneOrderRemarkCt.clear();
+    searchPhoneOrderCt.clear();
     searchController.clear();
     isExpandedCustomerDetails =false;
     phoneOrderDsrSaleCount=0;
@@ -1702,63 +1704,120 @@ bool customerDetailsLoading=false;
      }
    }
 
-   createPhoneOrderBySalesManOrDriver(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone,String fromWhere) async {
-  HashMap<String, Object> phoneMap = HashMap();
-  String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
-  phoneMap["PHONE_ORDER_ID"]=key;
-  phoneMap["ADDED_DATE"]=DateTime.now();
-  phoneMap["ADDED_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
-  phoneMap["CUSTOMER_NAME"]=customerData.customerName;
-  phoneMap["CUSTOMER_PHONE"]=customerData.customerPhone;
-  phoneMap["CUSTOMER_ID"]=customerData.customerId;
-  phoneMap["CUSTOMER_PRICE"]=customerData.customerPrice;
-  phoneMap["CUSTOMER_CATEGORY"]=customerData.classification;
-  phoneMap["DSR_BOTTLES"]=customerData.dsrBottles;
-  phoneMap["BUILDING_NAME"]=customerData.buildingName;
-  phoneMap["BUILDING_NUMBER"]=customerData.buildingNumber;
-  phoneMap["FLOOR"]=customerData.floor;
-  phoneMap["ROOM_NUMBER"]=customerData.roomNumber;
-  phoneMap["REGION"]=customerData.region;
-  phoneMap["REGION_ID"]=customerData.regionId;
-  phoneMap["ROUTE_NUMBER"]=customerData.route;
-  phoneMap["DELIVERED_TIME_CREATED"]="YES";
-  phoneMap["DELIVERY_TIME"]=selectedDeliveryTime;
-  phoneMap["ORDER_BY_DATE"]=phoneOrderSelectDatetime!;
-  phoneMap["ORDER_BY_DATE_MILLI"]=phoneOrderSelectDatetime!.millisecondsSinceEpoch;
-  phoneMap["ORDER_BY_NAME"]=addedByName;
-  phoneMap["ORDER_BY_ID"]=addedById;
-  phoneMap["ORDER_BY_PHONE"]=addedByPhone;
-  phoneMap["ORDER_BY_DESIGNATION"]=fromWhere;
-  phoneMap["FIVE_GALLON_BOTTLE"]=phoneOrderDsrSaleCount;
-  phoneMap["CUSTOMER_LATITUDE"]=customerData.latitude;
-  phoneMap["CUSTOMER_LONGITUDE"]=customerData.longitude;
-  phoneMap["PHONE_ORDER_STATUS"]="PENDING";
-  phoneMap["DND_STATUS"]=customerData.dndStatus;
-  phoneMap["CUSTOMER_STATUS"]=customerData.customerStatus;
-  phoneMap["CALLED_STATUS"]="Pending";
-  phoneMap['CALL_TYPE']= 'PHONEORDER';
-  phoneMap['CREATED_AT']=  FieldValue.serverTimestamp();
-  phoneMap['PHONE_ORDER_DELIVERY_DATE']= phoneOrderSelectDatetime!;
-  final smData = await fetchSMSharedPrefs();
-  if( smData['SM_userId']!=null){
-    phoneMap.addAll({
-      "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
-      "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
-      "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
-      "SM_ADDED_BY_DESIGNATION": (smData["SM_job_role"]??"").toUpperCase(),
-      "SM_SECTION": smData["SM_section"]??"",
-    });
+  createPhoneOrderBySalesManOrDriver(
+      CustomerDetailsModel customerData,
+      String addedById,
+      String addedByName,
+      String addedByPhone,
+      String fromWhere,
+      ) async {
+    HashMap<String, Object> phoneMap = HashMap();
+    String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
+
+    // 🔹 Fetch Product (Five Gallon Bottle -> Filled Five Gallon Bottle)
+    final querySnapshot = await db
+        .collection("PRODUCTS")
+        .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
+        .where("PRODUCT_NAME", isEqualTo: "Filled Five Gallon Bottle")
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      Map<String, dynamic> map = querySnapshot.docs.first.data();
+
+      Map<String, dynamic> fiveGallonMap = {};
+      fiveGallonMap["PRODUCT_ID"] = map["PRODUCT_ID"] ?? "";
+      fiveGallonMap["NAME"] = "Five Gallon Bottle";
+      fiveGallonMap["CATEGORY_ID"] = map["PRODUCT_CATEGORY_ID"] ?? "";
+      fiveGallonMap["CATEGORY"] = map["PRODUCT_CATEGORY_NAME"] ?? "";
+      fiveGallonMap["QUANTITY"] = phoneOrderDsrSaleCount;
+      fiveGallonMap["PRICE"] = customerData.customerPrice;
+      fiveGallonMap["TOTAL_PRICE"] = customerData.customerPrice * phoneOrderDsrSaleCount;
+      Map<String, dynamic> productsMap = {};
+      productsMap[map["PRODUCT_ID"] ?? ""] = fiveGallonMap;
+      phoneMap["PRODUCTS"] = productsMap;
+    }
+
+    // 🔹 Order Basic Info
+    phoneMap["PHONE_ORDER_ID"] = key;
+    phoneMap["ADDED_DATE"] = DateTime.now();
+    phoneMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
+
+    // 🔹 Customer Details
+    phoneMap["CUSTOMER_NAME"] = customerData.customerName;
+    phoneMap["CUSTOMER_PHONE"] = customerData.customerPhone;
+    phoneMap["CUSTOMER_ID"] = customerData.customerId;
+    phoneMap["CUSTOMER_PRICE"] = customerData.customerPrice;
+    phoneMap["CUSTOMER_CATEGORY"] = customerData.classification;
+    phoneMap["DSR_BOTTLES"] = customerData.dsrBottles;
+    phoneMap["BUILDING_NAME"] = customerData.buildingName;
+    phoneMap["BUILDING_NUMBER"] = customerData.buildingNumber;
+    phoneMap["FLOOR"] = customerData.floor;
+    phoneMap["ROOM_NUMBER"] = customerData.roomNumber;
+    phoneMap["REGION"] = customerData.region;
+    phoneMap["REGION_ID"] = customerData.regionId;
+    phoneMap["ROUTE_NUMBER"] = customerData.route;
+
+    // 🔹 Delivery / Order Info
+    phoneMap["DELIVERED_TIME_CREATED"] = "YES";
+    phoneMap["DELIVERY_TIME"] = selectedDeliveryTime;
+    phoneMap["ORDER_BY_DATE"] = phoneOrderSelectDatetime!;
+    phoneMap["ORDER_BY_DATE_MILLI"] =
+        phoneOrderSelectDatetime!.millisecondsSinceEpoch;
+    phoneMap["ORDER_BY_NAME"] = addedByName;
+    phoneMap["ORDER_BY_ID"] = addedById;
+    phoneMap["ORDER_BY_PHONE"] = addedByPhone;
+    phoneMap["ORDER_BY_DESIGNATION"] = fromWhere;
+    phoneMap["FIVE_GALLON_BOTTLE"] = phoneOrderDsrSaleCount;
+
+    // 🔹 Geo Location
+    phoneMap["CUSTOMER_LATITUDE"] = customerData.latitude;
+    phoneMap["CUSTOMER_LONGITUDE"] = customerData.longitude;
+
+    // 🔹 Status Fields
+    phoneMap["PHONE_ORDER_STATUS"] = "PENDING";
+    phoneMap["DND_STATUS"] = customerData.dndStatus;
+    phoneMap["CUSTOMER_STATUS"] = customerData.customerStatus;
+    phoneMap["CALLED_STATUS"] = "Pending";
+    phoneMap["CALL_TYPE"] = "PHONEORDER";
+
+    // 🔹 Server Timestamp
+    phoneMap["CREATED_AT"] = FieldValue.serverTimestamp();
+
+    // 🔹 Delivery Date
+    phoneMap["PHONE_ORDER_DELIVERY_DATE"] = phoneOrderSelectDatetime!;
+
+    // 🔹 Sales Manager Data
+    final smData = await fetchSMSharedPrefs();
+    if (smData["SM_userId"] != null) {
+      phoneMap.addAll({
+        "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
+        "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
+        "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
+        "SM_ADDED_BY_DESIGNATION": (smData["SM_job_role"] ?? "").toUpperCase(),
+        "SM_SECTION": smData["SM_section"] ?? "",
+      });
+    }
+
+    // 🔹 Save into Collections
+    await db
+        .collection("PHONE_ORDERS")
+        .doc(key)
+        .set({...phoneMap, "VIEWED_BY": null});
+
+    await db
+        .collection("CUSTOMER_LOGS")
+        .doc(key)
+        .set(phoneMap, SetOptions(merge: true));
+
+    // Uncomment if needed
+    // await db.collection("CUSTOMER_CARE_LOGS").doc(key).set(phoneMap, SetOptions(merge: true));
+    // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap, SetOptions(merge: true));
+    // await db.collection("CUSTOMER_ACTIVITY_LOGS").doc(key).set(phoneMap, SetOptions(merge: true));
+
+    notifyListeners();
   }
 
-     await db.collection("PHONE_ORDERS").doc(key).set({...phoneMap, "VIEWED_BY": null,});
-  await db.collection("CUSTOMER_LOGS").doc(key).set(phoneMap,SetOptions(merge: true));
-  // await db.collection("CUSTOMER_CARE_LOGS").doc(key).set(phoneMap,SetOptions(merge: true));
-  // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap,SetOptions(merge: true));
-  // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap,SetOptions(merge: true));
-  // await db.collection("CUSTOMER_ACTIVITY_LOGS").doc(key).set(phoneMap,SetOptions(merge: true));
-notifyListeners();
-}
-   Future<SummaryDetailsModel?> getCompletedPhoneOrderSummaryDetails(String phoneOrderId,var startDate,var endDate) async {
+  Future<SummaryDetailsModel?> getCompletedPhoneOrderSummaryDetails(String phoneOrderId,var startDate,var endDate) async {
      try {
        debugPrint('Fetching details for Customer ID: $phoneOrderId');
        final querySnapshot = await db
@@ -1992,11 +2051,20 @@ List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
               .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
               .orderBy("ADDED_DATE", descending: true)
               .get();
+          final rescheduleSnapshot = await db
+              .collection("PHONE_ORDERS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+              .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
+              .where('PHONE_ORDER_RESCHEDULED_DATE_TIME', isGreaterThanOrEqualTo: firstDate)
+              .where('PHONE_ORDER_RESCHEDULED_DATE_TIME', isLessThanOrEqualTo: endDate)
+              .orderBy("PHONE_ORDER_RESCHEDULED_DATE_TIME", descending: true)
+              .get();
 
-          queryDocs = snapshot.docs;
+          queryDocs = [...rescheduleSnapshot.docs, ...snapshot.docs];
+
         }
         break;
-
       case "COMPLETED":
         if (jobRole == "Sales Executive") {
           final snapshot = await db
@@ -2022,7 +2090,31 @@ List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
           queryDocs = snapshot.docs;
         }
         break;
-
+        case "RESCHEDULED":
+      if (jobRole == "Sales Executive") {
+        final snapshot = await db
+            .collection("PHONE_ORDERS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+            .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy("ADDED_DATE", descending: true)
+            .get();
+        queryDocs = snapshot.docs;
+      } else {
+        final snapshot = await db
+            .collection("PHONE_ORDERS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy("ADDED_DATE", descending: true)
+            .get();
+        queryDocs = snapshot.docs;
+      }
+      break;
       default:
         if (jobRole == "Sales Executive") {
           final snapshot = await db
@@ -2059,67 +2151,9 @@ List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
 
       for (var element in queryDocs) {
         Map<String, dynamic> map = element.data();
-        DateTime orderDate = DateTime.now();
-        if (map['ORDER_BY_DATE'] != null) {
-          Timestamp timestamp = map['ORDER_BY_DATE'];
-          orderDate = timestamp.toDate();
-        }
-
-        DateTime dateTime = DateTime.now();
-        String dateTimeString = "";
-        switch (orderStatus) {
-          case "PENDING":
-            dateTimeString = "ADDED_DATE";
-            break;
-          case "COMPLETED":
-            dateTimeString = "COMPLETED_BY_DATE";
-            break;
-          default:
-            dateTimeString = "CANCELLED_DATE";
-            break;
-        }
-        if (map.containsKey(dateTimeString) && map[dateTimeString] is Timestamp) {
-          dateTime = (map[dateTimeString] as Timestamp).toDate();
-        }
-
-        saleManPhoneOrdersList.add(SalesManPhoneOrderModel(
-          map["PHONE_ORDER_ID"] ?? "",
-          map["CUSTOMER_ID"] ?? "",
-          map["CUSTOMER_NAME"] ?? "",
-          map["CUSTOMER_CATEGORY"] ?? "",
-          map["CUSTOMER_PHONE"] ?? "",
-          map["PHONE_ORDER_STATUS"] ?? "",
-          map["REGION"] ?? "",
-          map["REGION_ID"] ?? "",
-          map["BUILDING_NAME"] ?? "",
-          map["BUILDING_NUMBER"] ?? "",
-          map["BUILDING_ID"] ?? "",
-          map["ROOM_NUMBER"] ?? "",
-          map["ROUTE_NUMBER"] ?? "",
-          map["FLOOR"] ?? "",
-          map["DELIVERY_TIME"] ?? "",
-          map["CUSTOMER_STATUS"] ?? "",
-          map["DND_STATUS"] ?? "",
-          orderDate,
-          map['FIVE_GALLON_BOTTLE'] ?? 0,
-          map['DSR_BOTTLES'] ?? 0,
-          map["CUSTOMER_PRICE"] ?? 0,
-          map["REASON"] ?? '',
-          map["CANCELLATION_TYPE"] ?? '',
-          dateTime,
-          map["WHATSAPP_NUMBER"] ?? "",
-          map["DELIVERY_DAY"] ?? "",
-          map["EMAIL_ID"] ?? "",
-          map["LOCATION"] ?? "",
-          map["STREET_NAME"] ?? "",
-          map["MAIN_ROAD"] ?? "",
-          map["ADDED_BY_NAME"] ?? "",
-          "",
-          map["LATITUDE"] ?? "",
-          map["LONGITUDE"] ?? "",
-          map["URGENT_ORDER"] ?? "",
-        ));
+        saleManPhoneOrdersList.add(SalesManPhoneOrderModel.fromMap(map, orderStatus));
       }
+
 
       filterSaleManPhoneOrdersList = saleManPhoneOrdersList;
       notifyListeners();
@@ -4176,6 +4210,7 @@ int lostFacilityFiveGallon=0;
      print("Clearing controllers...");
      try {
        buildingSearchCt.clear();
+       searchPhoneOrderCt.clear();
        floorSearchCt.clear();
        roomSearchCt.clear();
        advancedSearchList.clear();
@@ -5778,6 +5813,259 @@ void selectCoupon(String couponId) {
              item.productCategory == "Pet Bottles") ||
          summary.couponDataList.values.isNotEmpty);
    }
+/// phone order rescheduled function
+  String rescheduleSelectDate="";
+  DateTime? rescheduleSelectDatetime;
+  TextEditingController rescheduleRemarkCt = TextEditingController();
+  rescheduleDateSelected(String pickedDate){
+    rescheduleSelectDate=pickedDate;
+    notifyListeners();
+  }
+  clearRescheduleCt(){
+    rescheduleSelectDate="";
+    rescheduleSelectDatetime=null;
+    rescheduleRemarkCt.clear();
+    notifyListeners();
+  }
+
+  Future<void> addRescheduledData(String orderId) async {
+    final prefs = await SharedPreferences.getInstance();
+    String? jobRole = prefs.getString('job_role');
+    String? userId = prefs.getString('userId');
+    String? userName = prefs.getString('userName');
+
+    try {
+      final Map<String, dynamic> data = {
+        "ORDER_STATUS": "Rescheduled",
+        "PHONE_ORDER_STATUS": "Rescheduled",
+        "PHONE_ORDER_RESCHEDULED_DATE_TIME": rescheduleSelectDatetime,
+        "PHONE_ORDER_RESCHEDULED_DATE":
+        outputDateFormat.format(rescheduleSelectDatetime!),
+        "RESCHEDULED_DATE_MILLI": rescheduleSelectDatetime!.millisecondsSinceEpoch,
+        "CUSTOMER_MESSAGE": rescheduleRemarkCt.text.trim(),
+        "RESCHEDULED_BY_ID": userId,
+        "RESCHEDULED_BY_DESIGNATION": jobRole,
+        "RESCHEDULED_BY_NAME": userName,
+        "UPDATED_AT": FieldValue.serverTimestamp(),
+        "UPDATED_BY_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
+      };
+
+      // --- Update PHONE_ORDERS ---
+      await db.collection("PHONE_ORDERS").doc(orderId).set(data, SetOptions(merge: true));
+
+      // --- Add entry to ORDER_STATUS_HISTORY ---
+      await db.collection("PHONE_ORDERS").doc(orderId)
+          .collection("ORDER_STATUS_HISTORY")
+          .add({
+        "STATUS": "Rescheduled",
+        "REMARKS": rescheduleRemarkCt.text.trim(),
+        "ADDED_BY": userId,
+        "ADDED_BY_DATE": DateTime.now(),
+        "ADDED_BY_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
+      });
+
+      // --- Safe update for CUSTOMER_LOGS ---
+      final customerLogDoc = db.collection("CUSTOMER_LOGS").doc(orderId);
+      final customerLogSnap = await customerLogDoc.get();
+      if (customerLogSnap.exists) {
+        await customerLogDoc.set(data, SetOptions(merge: true));
+      }
+
+      // --- Safe update for CUSTOMER_CARE_LOGS ---
+      final customerCareDoc = db.collection("CUSTOMER_CARE_LOGS").doc(orderId);
+      final customerCareSnap = await customerCareDoc.get();
+      if (customerCareSnap.exists) {
+        await customerCareDoc.set(data, SetOptions(merge: true));
+      }
+
+    } catch (e) {
+      print("Error updating rescheduled data: $e");
+    }
+  }
+
+
+  void showRescheduledDialog(BuildContext context,String orderId) {
+    showDialog(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          title: Text(
+            'Select Rescheduled Date',
+            style: GoogleFonts.poppins(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Date Picker Section
+                Consumer<SalesManProvider>(
+                    builder: (context, salesManPro, child) {
+                      return InkWell(
+                        onTap: () async {
+                          salesManPro.selectDateDialogue(
+                            context: context,
+                            lastDate: DateTime(2100),
+                            firstDate: DateTime.now().add(const Duration(days: 1)),
+                            initialDate:  DateTime.now().add(const Duration(days: 1)),
+                            iconColor: blue3F9D,
+                            onDateSelected: (DateTime selectedDate) {
+                              salesManPro.rescheduleSelectDatetime = selectedDate;
+                              String dateFormat = DateFormat('dd-MM-yyyy').format(selectedDate);
+                              salesManPro.rescheduleDateSelected(dateFormat);
+                            },
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 15,horizontal: 8),
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.grey.shade300),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                salesManPro.rescheduleSelectDate.isEmpty
+                                    ? 'Select Date'
+                                    : salesManPro.rescheduleSelectDate,
+                                style: TextStyle(
+                                  color: salesManPro.rescheduleSelectDate.isEmpty
+                                      ? Colors.grey
+                                      : Colors.black,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              const Icon(
+                                Icons.calendar_month_outlined,
+                                color: grey5454,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+                ),
+
+                const SizedBox(height: 17),
+
+                // Remark Text Field Section
+                Consumer<SalesManProvider>(
+                    builder: (context, salesmanPro, child) {
+                      return TextFormField(
+                        controller: salesmanPro.rescheduleRemarkCt,
+                        keyboardType: TextInputType.multiline,
+                        minLines: 3,
+                        decoration: InputDecoration(
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          fillColor: whiteFFFF,
+                          filled: true,
+                          border: OutlineInputBorder(
+                            borderSide: BorderSide(color: Colors.grey.shade300),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(color: Colors.grey.shade300),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderSide: BorderSide(color: blue3F9D),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          hintText: 'Enter remarks...',
+                          hintStyle: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 14,
+                          ),
+                        ),
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                        ),
+                        maxLines: 4,
+                      );
+                    }
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            // Cancel Button
+            Container(
+              margin: const EdgeInsets.only(right: 8),
+              height: 40,
+              width: 95,
+              decoration: BoxDecoration(
+                border: Border.all(color: blue3F9D),
+                borderRadius: BorderRadius.circular(
+                  10,
+                ),
+              ),
+              child: TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(
+                  'Cancel',
+                  style: GoogleFonts.poppins(
+                    color: blue3F9D,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+            // Save Button
+            Consumer<SalesManProvider>(
+                builder: (context, salesmanPro, child) {
+                  return Container(
+                    height: 40,
+                    width: 100,
+                    decoration: BoxDecoration(
+                      color: blue3F9D,
+                      border: Border.all(color: blue3F9D),
+                      borderRadius: BorderRadius.circular(
+                        10,
+                      ),
+                    ),
+                    child: TextButton(
+                      onPressed: () {
+                        if(rescheduleSelectDatetime==null){
+                          showSnackbar(context, "Please select rescheduled date");
+                          return;
+                        }
+                        if(rescheduleSelectDatetime!=null){
+                          addRescheduledData(orderId);
+                          Navigator.of(dialogContext).pop();
+                          Navigator.of(dialogContext).pop();
+                          Navigator.of(dialogContext).pop();
+                        }
+
+                        // Close dialog
+
+
+                        // Add any additional logic like validation, API calls, etc.
+                      },
+                      child: Text(
+                        'Save',
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  );
+                }
+            ),
+          ],
+        );
+      },
+    );
+  }
 
 
 }

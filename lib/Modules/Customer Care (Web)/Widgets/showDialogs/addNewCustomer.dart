@@ -208,92 +208,89 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     String? Function(String?)? validator,
     InputDecoration? decoration, // NEW: Option to allow only numbers
   }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 5),
-            child: Row(
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 5),
+          child: Row(
+            children: [
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF545454),
+                ),
+              ),
+              if (isRequired)
+                const Text(
+                  ' *',
+                  style: TextStyle(
                     fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: Color(0xFF545454),
+                    color: Colors.red,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-                if (isRequired)
-                  const Text(
-                    ' *',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.red,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-              ],
-            ),
+            ],
           ),
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              // boxShadow: [
-              //   BoxShadow(
-              //     color: Colors.black.withOpacity(0.1),
-              //     offset: const Offset(0, 4),
-              //     blurRadius: 8,
-              //     spreadRadius: -1,
-              //   ),
-              // ],
+        ),
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            // boxShadow: [
+            //   BoxShadow(
+            //     color: Colors.black.withOpacity(0.1),
+            //     offset: const Offset(0, 4),
+            //     blurRadius: 8,
+            //     spreadRadius: -1,
+            //   ),
+            // ],
+          ),
+          child: TextFormField(
+            onEditingComplete: onEditingComplete,
+            controller: controller,
+            focusNode: focusNode,
+            keyboardType: keyboardType,
+            readOnly: readOnly,
+            onTap: onTap,
+            onChanged: onChanged,
+            inputFormatters: [
+              if (maxLength != null)
+                LengthLimitingTextInputFormatter(maxLength), // Limit input
+              if (isNumeric)
+                FilteringTextInputFormatter.digitsOnly, // Allow only numbers
+            ],
+            style: const TextStyle(
+              fontSize: 15,
+              fontFamily: 'Google Poppins',
             ),
-            child: TextFormField(
-              onEditingComplete: onEditingComplete,
-              controller: controller,
-              focusNode: focusNode,
-              keyboardType: keyboardType,
-              readOnly: readOnly,
-              onTap: onTap,
-              onChanged: onChanged,
-              inputFormatters: [
-                if (maxLength != null)
-                  LengthLimitingTextInputFormatter(maxLength), // Limit input
-                if (isNumeric)
-                  FilteringTextInputFormatter.digitsOnly, // Allow only numbers
-              ],
-              style: const TextStyle(
-                fontSize: 15,
+            decoration: InputDecoration(
+              hintText: hint,
+              hintStyle: TextStyle(
+                fontSize: 13,
+                color: Colors.grey[400],
                 fontFamily: 'Google Poppins',
               ),
-              decoration: InputDecoration(
-                hintText: hint,
-                hintStyle: TextStyle(
-                  fontSize: 13,
-                  color: Colors.grey[400],
-                  fontFamily: 'Google Poppins',
-                ),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                border: InputBorder.none,
-                suffixIcon: suffix,
-              ),
-              validator: isRequired
-                  ? (value) => (value == null || value.isEmpty)
-                      ? 'This field is required'
-                      : null
-                  : null,
-              onFieldSubmitted: (_) {
-                if (nextFocus != null) {
-                  nextFocus.requestFocus();
-                }
-              },
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              border: InputBorder.none,
+              suffixIcon: suffix,
             ),
+            validator: isRequired
+                ? (value) => (value == null || value.isEmpty)
+                    ? 'This field is required'
+                    : null
+                : null,
+            onFieldSubmitted: (_) {
+              if (nextFocus != null) {
+                nextFocus.requestFocus();
+              }
+            },
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -2108,10 +2105,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                             activeColor: const Color(0xFF3F9DD1),
                                           );
                                         }),
+
+
                                       ],
                                     ),
                                   ),
-                                  // buildDeliveryDayDropdown(context, log.customerServiceDayController),
 
                                 ],
                               ),
@@ -2120,42 +2118,60 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         ),
                       ],
                     ),
+
+
                     Consumer<CustomerCareWebMainProvider>(
                         builder: (context123, pro, child) {
                       return pro.selectedIndex == 1
-                          ? Row(
-                              children: [
-                                Expanded(
-                                  child: buildFormField(
-                                    controller: log.fiveGallonDepositController,
-                                    // _customerFormData
-                                    //     .buildingNumberController,
-                                    label: "Five Gallon Deposit",
-                                    hint: "Enter Count",
-                                    focusNode: _customerFormData
-                                        .fiveGalloneDepositFocusNode,
-                                    nextFocus: _customerFormData
-                                        .fiveGallonFacilityFocusNode,
-                                  ),
+                          ? Column(
+                            children: [
+                              pro.selectedIndex == 1? Text_Widget(
+                                text: ' In Hand Products',
+                                fontSize: font18,
+                                fontweight: wt500,
+                                color: black0000,
+                              ):SizedBox(),
+                              Row(
+                                  children: [
+                                    Expanded(
+                                      child: buildFormField(
+                                        controller: log.fiveGallonDepositController,
+                                        // _customerFormData
+                                        //     .buildingNumberController,
+                                        label: "Five Gallon Deposit",
+                                        hint: "Enter Count",
+                                        focusNode: _customerFormData
+                                            .fiveGalloneDepositFocusNode,
+                                        nextFocus: _customerFormData
+                                            .fiveGallonFacilityFocusNode,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: buildFormField(
+                                        controller:
+                                            log.fiveGallonFacilityController,
+                                        // _customerFormData.floorController,
+                                        label: "Five Gallon Facility",
+                                        hint: "Enter Count",
+                                        focusNode: _customerFormData
+                                            .fiveGallonFacilityFocusNode,
+                                        nextFocus: _customerFormData
+                                            .miniDispenserSaleFocusNode,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: buildFormField(
-                                    controller:
-                                        log.fiveGallonFacilityController,
-                                    // _customerFormData.floorController,
-                                    label: "Five Gallon Facility",
-                                    hint: "Enter Count",
-                                    focusNode: _customerFormData
-                                        .fiveGallonFacilityFocusNode,
-                                    nextFocus: _customerFormData
-                                        .miniDispenserSaleFocusNode,
-                                  ),
-                                ),
-                              ],
-                            )
+                            ],
+                          )
                           : const SizedBox();
                     }),
+                    // Text_Widget(
+                    //   text: ' Accessories',
+                    //   fontSize: font14,
+                    //   fontweight: wt400,
+                    //   color: black0000,
+                    // ),
                     Consumer2<CustomerCareWebMainProvider,
                             SalesExecutiveProvider>(
                         builder: (context32, tabProvider, salesPro, child) {
@@ -2165,6 +2181,12 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               _customerFormData)
                           : const SizedBox();
                     }),
+                    // Text_Widget(
+                    //   text: ' Coupon',
+                    //   fontSize: font14,
+                    //   fontweight: wt300,
+                    //   color: black0000,
+                    // ),
                     Consumer2<CustomerCareWebMainProvider,
                         SalesExecutiveProvider>(
                         builder: (context32, tabProvider, salesPro, child) {
@@ -2190,6 +2212,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                       focusNode: _customerFormData.remarkFocus,
                       nextFocus: null,
                     ),
+                    SizedBox(height: 16),
                     Text_Widget(
                       text: "Current Supplier",
                       fontSize: font11,
@@ -2219,6 +2242,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         );
                       },
                     ),
+                    SizedBox(height: 16),
+
+                    // Order section
                     Container(
                       margin: const EdgeInsets.symmetric(vertical: 12),
                       padding: const EdgeInsets.all(16),

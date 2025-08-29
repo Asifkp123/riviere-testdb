@@ -399,8 +399,8 @@ print(selectedSalesmanId);
   ));
 
   try {
-    final bytes = await pdf.save();
-    // Save and download logic for web
+    // final bytes = await pdf.save();
+    // // Save and download logic for web
     // final blob = html.Blob([bytes], 'application/pdf');
     // final url = html.Url.createObjectUrlFromBlob(blob);
     // final anchor = html.AnchorElement(href: url)
@@ -444,14 +444,14 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
 
   try {
     final bytes = excel.save();
-    if (bytes != null) {
-      // final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      // final url = html.Url.createObjectUrlFromBlob(blob);
-      // final anchor = html.AnchorElement(href: url)
-      //   ..setAttribute("download", "credit_settlements_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-      //   ..click();
-      // html.Url.revokeObjectUrl(url);
-    }
+    // if (bytes != null) {
+    //   final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    //   final url = html.Url.createObjectUrlFromBlob(blob);
+    //   final anchor = html.AnchorElement(href: url)
+    //     ..setAttribute("download", "credit_settlements_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
+    //     ..click();
+    //   html.Url.revokeObjectUrl(url);
+    // }
   } catch (e) {
     print('Error generating Excel: $e');
   }

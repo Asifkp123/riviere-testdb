@@ -767,14 +767,21 @@ print("jcnjnusuvbsuhvbshub ");
                         pushAndRemoveUntil(LoginScreenForSalesMan(), context);
                         prefs.clear();
                       }else {
-                        Navigator.of(context).pushAndRemoveUntil(
-                            MaterialPageRoute(
-                                builder: (context) => LoginScreenForDriver(
-                                  addedById: driverId,
-                                  addedByName: driverName,
-                                  addedByPhone: driverPhone,
-                                )),
-                                (Route<dynamic> route) => false);
+                        print("logout..................");
+                        pushAndRemoveUntil( MaterialPageRoute(
+                            builder: (context) => LoginScreenForDriver(
+                              addedById: driverId,
+                              addedByName: driverName,
+                              addedByPhone: driverPhone,
+                            )), context);
+                        // Navigator.of(context).pushAndRemoveUntil(
+                        //     MaterialPageRoute(
+                        //         builder: (context) => LoginScreenForDriver(
+                        //           addedById: driverId,
+                        //           addedByName: driverName,
+                        //           addedByPhone: driverPhone,
+                        //         )),
+                        //         (Route<dynamic> route) => false);
                         prefs.clear();
                       }
 
