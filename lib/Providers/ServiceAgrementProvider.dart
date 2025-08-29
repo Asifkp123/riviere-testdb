@@ -377,24 +377,56 @@ class ServiceAgreementProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // void selectMonth(String month) {
+  //   selectedMonth = month;
+  //   if (selectedMonth == "Select Month") {
+  //     fromDate = null;
+  //     toDate = null;
+  //   } else {
+  //     int monthIndex = _getMonthIndex(month);
+  //     fromDate = DateTime(DateTime
+  //         .now()
+  //         .year, monthIndex, 1);
+  //     toDate = DateTime(DateTime
+  //         .now()
+  //         .year, monthIndex + 1, 0);
+  //   }
+  //
+  //
+  //   notifyListeners();
+  // }
+
   void selectMonth(String month) {
     selectedMonth = month;
+
     if (selectedMonth == "Select Month") {
       fromDate = null;
       toDate = null;
     } else {
-      int monthIndex = _getMonthIndex(month);
-      fromDate = DateTime(DateTime
-          .now()
-          .year, monthIndex, 1);
-      toDate = DateTime(DateTime
-          .now()
-          .year, monthIndex + 1, 0);
-    }
+      int monthIndex = _getMonthIndex(month); // 1 = Jan, 12 = Dec
+      DateTime now = DateTime.now();
+      int currentYear = now.year;
 
+      // Case 1: if selected month is upcoming → shift to previous year
+      if (monthIndex > now.month) {
+        currentYear = currentYear - 1;
+      }
+
+      // Case 2: assign fromDate
+      fromDate = DateTime(currentYear, monthIndex, 1);
+
+      // Case 3: if current month → limit to today
+      if (monthIndex == now.month && currentYear == now.year) {
+        toDate = now; // up to today only
+      } else {
+        // last day of selected month
+        toDate = DateTime(currentYear, monthIndex + 1, 0);
+      }
+    }
 
     notifyListeners();
   }
+
 
   int _getMonthIndex(String month) {
     List<String> months = [
@@ -569,9 +601,9 @@ class ServiceAgreementProvider with ChangeNotifier {
       // .where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
       print("Initial query with SPECIFIED_ASSIGNED_ID: $userID");
 
-      query.get().then((value) {
-        print("Fetched ${value.docs.length} documents with applied filters callType $callType");
-      });
+      // query.get().then((value) {
+      //   print("Fetched ${value.docs.length} documents with applied filters callType $callType");
+      // });
 
       if(fromWhere !="home"){
 
@@ -856,6 +888,12 @@ class ServiceAgreementProvider with ChangeNotifier {
         }
         if (bottleData.containsKey("FACILITY")) {
           fiveGallonBottleData["FACILITY"] = bottleData["FACILITY"];
+        }
+        if (bottleData.containsKey("DEPOSIT_PRICE")) {
+          fiveGallonBottleData["DEPOSIT_PRICE"] = bottleData["DEPOSIT_PRICE"];
+        }
+        if (bottleData.containsKey("FACILITY_PRICE")) {
+          fiveGallonBottleData["FACILITY_PRICE"] = bottleData["FACILITY_PRICE"];
         }
         if (bottleData.containsKey("TOTAL_PRICE")) {
           fiveGallonBottleData["TOTAL_PRICE"] = bottleData["TOTAL_PRICE"];

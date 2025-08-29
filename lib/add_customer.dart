@@ -96,6 +96,10 @@ class MobileNumberProvider extends ChangeNotifier {
     _lastSelectedWhatsappNumber = primaryNumber;
     notifyListeners();
   }
+  void setIsPrimaryWhatsapp(bool value) {
+    _isPrimaryWhatsapp = value;
+    notifyListeners();
+  }
 
   void unselectPrimaryAsWhatsapp() {
     _isPrimaryWhatsapp = false;
@@ -109,6 +113,7 @@ class MobileNumberProvider extends ChangeNotifier {
     // if (_selectedWhatsAppIndexes.isEmpty) {
       _selectedIndex = index;
       _manualWhatsappNumber = null;
+    _isPrimaryWhatsapp = true;
       _selectedWhatsAppIndexes.clear();
       _selectedWhatsAppIndexes.add(index);
       _lastSelectedWhatsappNumber = _mobileNumbers[index];
@@ -122,6 +127,7 @@ class MobileNumberProvider extends ChangeNotifier {
       _selectedIndex = null;
       notifyListeners();
     }
+    _isPrimaryWhatsapp = false;
     _selectedWhatsAppIndexes.remove(index);
     _lastSelectedWhatsappNumber = null;
     notifyListeners();

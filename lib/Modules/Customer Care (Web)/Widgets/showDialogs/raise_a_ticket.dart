@@ -196,7 +196,7 @@ class raise_a_ticket extends StatelessWidget {
                   // sizedBoxHT5,
                   // const Assigncheckboxforcustomer(),
                   sizedBoxHT15,
-                   Assigncheckboxforcustomer(),
+                   Assigncheckboxforcustomer( from: '',),
 
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,

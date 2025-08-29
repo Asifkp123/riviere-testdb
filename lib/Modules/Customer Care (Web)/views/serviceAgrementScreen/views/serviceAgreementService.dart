@@ -406,6 +406,7 @@ class ServiceAgreementServiceAgreementPDF {
     List<List<String>> tableData = [];
 
     num _toNum(dynamic value) {
+      print("kkkkkkkkkkkkjhghcggd $value");
       if (value == null) return 0;
       if (value is num) return value;
       return num.tryParse(value.toString()) ?? 0;
@@ -413,12 +414,14 @@ class ServiceAgreementServiceAgreementPDF {
 
     // Add table headers
     // tableData.add(["ITEM", "SERIAL NUMBER", "SALE TYPE", "QTY"]);
-    tableData.add(["ITEM", "SALE TYPE", "RATE", "QTY", "AMOUNT"]);
+    tableData.add(["ITEM", "SALE TYPE", "PRICE", "QTY", "TOTAL"]);
 
     // Add Five Gallon Bottle items
     if (agreement.fiveGallonBottle != null) {
       final fiveGallon = agreement.fiveGallonBottle!;
       print("kjlkjjjjeqweqwe $fiveGallon");
+      print(_toNum(fiveGallon["DEPOSIT"]));
+      print("sdsdsdsdsaaaa ${_toNum(fiveGallon["DEPOSIT_PRICE"])}");
       if (fiveGallon["QUANTITY"] != null && (fiveGallon["QUANTITY"] as num) > 0) {
         tableData.add([
           'Five Gallon',
@@ -463,10 +466,11 @@ class ServiceAgreementServiceAgreementPDF {
         tableData.add([
           'Five Gallon',
           'Facility',
-          _toNum(fiveGallon['FACILITY_PRICE']).toString(),
+          // _toNum(fiveGallon['FACILITY_PRICE']).toString(),
+          '0',
           _toNum(fiveGallon["FACILITY"]).toString(),
-          (_toNum(fiveGallon['FACILITY_PRICE']) * _toNum(fiveGallon['FACILITY']))
-              .toStringAsFixed(2),
+          // (_toNum(fiveGallon['FACILITY_PRICE']) * _toNum(fiveGallon['FACILITY'])).toStringAsFixed(2),
+          "0.00"
         ]);
       }
 
@@ -488,14 +492,15 @@ class ServiceAgreementServiceAgreementPDF {
       //   }
       // });
       agreement.products!.forEach((productName, details) {
-        if (details != null && _toNum(details["QUANTITY"]) > 0) {
+        String plan = details['PLAN'];
+
+        if (details != null && _toNum(details["QUANTITY"]) > 0 && details['PLAN'] == 'Facility') {
           tableData.add([
-            productName,
-            'Sale',
-            _toNum(details['PRICE']).toString(),
+            details['NAME'],
+            plan,
+            plan == 'Facility' ? "0": _toNum(details['PRICE']).toString(),
             _toNum(details["QUANTITY"]).toString(),
-            (_toNum(details['PRICE']) * _toNum(details['QUANTITY']))
-                .toStringAsFixed(2),
+            plan == 'Facility' ? "0.00":(_toNum(details['PRICE']) * _toNum(details['QUANTITY'])).toStringAsFixed(2),
           ]);
         }
       });
@@ -536,7 +541,9 @@ class ServiceAgreementServiceAgreementPDF {
       '', // empty for first 3 columns
       '',
       '',
-      (agreement.agreementType == "Extra" || agreement.agreementType == "Lost" || agreement.agreementType == "NEW")
+      (agreement.agreementType == "Extra" || agreement.agreementType == "EXTRA" ||
+          agreement.agreementType == "Lost" || agreement.agreementType == "LOST" ||
+          agreement.agreementType == "New" || agreement.agreementType == "NEW")
           ? 'Total Amount:'
           : 'Return Amount:',
       '${totalAmountCalc.toStringAsFixed(2)} AED',

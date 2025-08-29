@@ -2805,6 +2805,30 @@ print("pro.selectedComplaintType");
           "Follow up By" : "attentingBy",
           "Status": "customerStatus"
         }
+      } ,
+      "CALL_BACK": {
+        "headers": [
+          "Sl. No",
+          "Region",
+          "Route",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Date",
+          "Time",
+          "Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "customerRegion",
+          "Route": "customerRoute",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Date": "date",
+          "Time": "time",
+          "Status": "customerStatus"
+        }
       }
     };
 
@@ -3946,6 +3970,7 @@ finish(context);
   int callBack_ResolvedCount = 0;
   int callBack_PendingCount = 0;
   int callBack_TotalCount = 0;
+  int callBack_AttendinglCount = 0;
 
 
   ///Pending task ticket raised counts
@@ -3994,6 +4019,7 @@ finish(context);
   ];
 
   Future<void> fetchAllPendingCallBackCount() async {
+    callBack_AttendinglCount = 0;
     callBack_PendingCount = 0;
     callBack_ResolvedCount = 0;
     callBack_TotalCount = 0; // Add a new variable for the total (initialize it here or in your class)
@@ -4016,12 +4042,18 @@ finish(context);
         .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
         .count()
         .get();
+    final attendinCountFuture = collection
+        .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
+        .where("CALLED_STATUS", isEqualTo: 'Attending')
+        .count()
+        .get();
 
-    final results = await Future.wait([completedCountFuture, pendingCountFuture, totalCountFuture]);
+    final results = await Future.wait([completedCountFuture, pendingCountFuture, totalCountFuture,attendinCountFuture]);
 
     callBack_ResolvedCount = results[0].count ?? 0;
     callBack_PendingCount = results[1].count ?? 0;
     callBack_TotalCount = results[2].count ?? 0; // Assign the total count
+    callBack_AttendinglCount = results[3].count ?? 0; // Assign the total count
 
     notifyListeners();
   }

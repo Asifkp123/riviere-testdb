@@ -1256,12 +1256,13 @@ class _CallBackIconAlertState extends State<CallBackIconAlert> {
     final pro = Provider.of<PendingTasksProvider>(context, listen: false);
 
     return Container(
-      height: 43,
+      height: 40,
       width: 250,
       padding: const EdgeInsets.all(5),
 
       decoration: BoxDecoration(
-        border: Border.all(color: const Color(0xfff9B9B9B)),
+        border: Border.all(
+            color: const Color(0xfff9B9B9B)),
         borderRadius: BorderRadius.circular(30),
       ),
       child: DropdownButtonHideUnderline(
