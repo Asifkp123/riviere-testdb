@@ -810,7 +810,7 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
     // -----------------------------
     final headings = [
       "SL.No",
-      "Region",
+      "Emirates",
       "Route",
       "Date",
       "Time",
@@ -887,11 +887,16 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
 
                       final saleType = agreement.derivedSaleType.isNotEmpty
                           ? agreement.derivedSaleType
-                          : "";
+                          : '';
 
                       // Collect Products + Quantities
                       final productNames = <String>[];
                       final productQuantities = <String>[];
+                      final productSaleType = <String>[];
+
+                      if(saleType.isNotEmpty) {
+                        productSaleType.add(saleType);
+                      }
 
                       if (agreement.fiveGallonBottle != null &&
                           agreement.fiveGallonBottle!.isNotEmpty) {
@@ -903,11 +908,15 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
                         agreement.products!.forEach((_, product) {
                           productNames.add(product['NAME'] ?? '');
                           productQuantities.add(product['QUANTITY']?.toString() ?? '0');
+                          productSaleType.add(product['PLAN']?.toString().toUpperCase() ?? '');
                         });
                       }
 
                       final productType = productNames.join("\n");
                       final productQty = productQuantities.join("\n");
+                      final prodSaleType = productSaleType.join("\n");
+
+
 
                       // Serial Number continues across pages
                       final serialNumber =
@@ -927,7 +936,7 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
                         productType,
                         productQty,
                         agreement.addedByName,
-                        saleType,
+                        prodSaleType,//saleType,
                         "${agreement.totalPrice} AED",
 
                         agreement.remark,
