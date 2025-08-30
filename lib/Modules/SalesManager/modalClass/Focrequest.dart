@@ -64,7 +64,7 @@ class FOCCombinedModel {
       enquiryId: focData['ENQUIRY_ID'] as String?,
       addedByName: focData['ADDED_BY_NAME'] as String?,
       addedByPhone: focData['ADDED_BY_PHONE'] as String?,
-      numberOfBottles: focData['REQUIRED_BOTTLES'] is int
+      numberOfBottles: focData['NUMBER_OF_BOTTLES'] is int
           ? focData['REQUIRED_BOTTLES'] as int?
           : (focData['REQUIRED_BOTTLES'] as num?)?.toInt(),
       region: focData['REGION'] as String?,
@@ -76,8 +76,6 @@ class FOCCombinedModel {
           focData?['ROUTE_NUMBER'] as String?,
       customerId: focData['CUSTOMER_ID'] as String?,
       status: focData['STATUS'] as String?,
-
-      // From ENQUIRIES collection
       buildingName: focData?['BUILDING_NAME'] as String?,
       roomNumber: focData?['ROOM_NUMBER'] as String?,
       customerName: focData?['CUSTOMER_NAME'] as String?,

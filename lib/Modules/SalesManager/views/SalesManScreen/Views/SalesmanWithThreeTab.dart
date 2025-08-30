@@ -475,6 +475,20 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                               ],
                             ),
                             sizedBoxHT10,
+                      widget.from =="vacation"?
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.orange[100],
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text_Widget(
+                          text: "On Vacation",
+                          fontSize: 12,
+                          fontweight: FontWeight.w600,
+                          color: Colors.orange[700],
+                        ),
+                      ):
                       Container(
                         padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
                         decoration: const BoxDecoration(
