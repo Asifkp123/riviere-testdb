@@ -1035,20 +1035,20 @@ class SalesDetailsScreen extends StatelessWidget {
                           ],
                         ),
                         Consumer<SalesManProvider>(
-                          builder: (context84,salesManPro,child) {
+                          builder: (context, salesManPro, child) {
                             return GridView.builder(
                               physics: const NeverScrollableScrollPhysics(),
                               shrinkWrap: true,
                               itemCount: salesManPro.couponsDataList.length,
-                              gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                                 crossAxisCount: 2,
-                                mainAxisSpacing: 0,
-                                crossAxisSpacing: 0,
-                                    childAspectRatio:1.1
+                                mainAxisSpacing: 8,
+                                crossAxisSpacing: 8,
+                                childAspectRatio: 1.1,
                               ),
+                              padding: const EdgeInsets.all(7),
                               itemBuilder: (context, index) {
-                                var item= salesManPro.couponsDataList[index];
+                                var item = salesManPro.couponsDataList[index];
                                 return GestureDetector(
                                   onTap: () {
                                     salesManPro.selectCoupon(item.couponId);
@@ -1056,80 +1056,85 @@ class SalesDetailsScreen extends StatelessWidget {
                                     if (hasQRProducts) {
                                       salesExecutivePro.startQRScanningProcessForCoupon(
                                         productsList: salesManPro.couponsDataList,
-                                        context: context,customerData: customerData
+                                        context: context,
+                                        customerData: customerData,
                                       );
                                     }
                                     salesManPro.salesDetailsGrandTotalSum(customerData);
                                   },
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 8),
                                     decoration: BoxDecoration(
-                                      color: whiteFFFF,
-                                      borderRadius: BorderRadius.circular(26),
-                                    ),
-                                    child: Container(
-                                      padding: const EdgeInsets.all(8),
-                                      decoration: BoxDecoration(
-                                        color: item.isSelected ? blueF3FF : whiteFFFF,
-                                        borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(
-                                            color: item.isSelected
-                                                ? blue8ED0
-                                                : Colors.transparent),
-                                        boxShadow: const [
-                                          BoxShadow(
-                                            color: grey0D0D,
-                                            blurRadius: 1,
-                                            spreadRadius: 1,
-                                          ),
-                                        ],
+                                      color: item.isSelected ? blueF3FF : whiteFFFF,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: item.isSelected ? blue8ED0 : Colors.grey.withOpacity(0.2),
+                                        width: item.isSelected ? 2 : 1,
                                       ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: grey0D0D.withOpacity(0.1),
+                                          blurRadius: 4,
+                                          spreadRadius: 1,
+                                          offset: const Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(11),
                                       child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Container(
-                                            height: height / 13,
-                                            decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(15),
-                                              image:  DecorationImage(
-                                                image: NetworkImage(item.couponImage),
-                                                fit: BoxFit.cover,
+                                          // Image container
+                                          Expanded(
+                                            flex: 3,
+                                            child: Container(
+                                              width: double.infinity,
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(8),
+                                                image: DecorationImage(
+                                                  image: NetworkImage(item.couponImage),
+                                                  fit: BoxFit.cover,
+                                                ),
                                               ),
                                             ),
                                           ),
-                                          sizedBoxHT3,
-                                          Row(
-                                            children: [
-                                              Text_Widget(
+                                          const SizedBox(height: 3),
+
+                                          // Content section
+                                          Expanded(
+                                            flex: 2,
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                              children: [
+                                                // Coupon name
+                                                Text_Widget(
                                                   text: item.couponName,
-                                                  fontSize: font12),
-                                            ],
+                                                  fontSize: font12,
+                                                ),
+
+                                                // Price row
+                                                Row(
+                                                  children: [
+                                                    Text_Widget(
+                                                      text: "${item.couponPrice} ${item.symbol}",
+                                                      fontSize: font12,
+                                                      fontweight: wt500,
+                                                    ),
+                                                    sizedBoxWT5,
+                                                    if (item.couponOfferPrice > 0)
+                                                      Expanded(
+                                                        child: TextLine_Widget(
+                                                          text: "${item.couponOfferPrice} ${item.symbol}",
+                                                          fontSize: font11,
+                                                        ),
+                                                      ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
                                           ),
-                                          sizedBoxHT3,
-                                          Row(
-                                            children: [
-                                              Text_Widget(
-                                                text: "${item.couponPrice} ${item.symbol}",
-                                                fontSize: font12,
-                                                fontweight: wt500,
-                                              ),
-                                              sizedBoxWT5,
-                                              if(item.couponOfferPrice>0)
-                                              TextLine_Widget(
-                                                  text: "${item.couponOfferPrice} ${item.symbol}",
-                                                  fontSize: font11)
-                                            ],
-                                          ),
-                                          // sizedBoxHT3,
-                                          // Row(
-                                          //   children: [
-                                          //     Text_Widget(
-                                          //       text: '10 Gallon Free',
-                                          //       fontSize: font10,
-                                          //       color: greenC759,
-                                          //     ),
-                                          //   ],
-                                          // ),
                                         ],
                                       ),
                                     ),
@@ -1137,8 +1142,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                 );
                               },
                             );
-                          }
-                        ),
+                          },
+                        )
                       ],
                     ),
                   ),
@@ -2145,7 +2150,7 @@ class SalesDetailsScreen extends StatelessWidget {
               Consumer<SalesManProvider>(
                   builder: (context23,salesmanPro,child) {
                   return  Text_Widget(
-                    text: 'Sale Bottle Count: ${salesmanPro.dsrSaleCount} ',
+                    text: 'Sale Bottle Count: ${salesmanPro.dsrSaleCount+salesmanPro.soldFocBottles} ',
                     fontSize: 13,
                     fontweight: FontWeight.w600,
                     color: black1111,

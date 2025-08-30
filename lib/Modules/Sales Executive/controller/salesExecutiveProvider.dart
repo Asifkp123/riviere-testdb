@@ -3087,9 +3087,8 @@ if(fromWhere == "NEW"){
 
 
       final int updatedStock = actualFilledGallonStock - (fiveGallonBottleCount+damageFilledSum+focBottleCount);
-      final int updatedEmptyStock = actualEmptyGallonStock - (emptyGallonBottleCount + damageEmptySum);
-
-
+      // final int updatedEmptyStock = actualEmptyGallonStock - (emptyGallonBottleCount + damageEmptySum);
+      final int updatedEmptyStock = actualEmptyGallonStock + (emptyGallonBottleCount-damageEmptySum);
       print("updatedStock Filled Gallon Stock: $updatedStock");
       print("fiveGallonBottleCountGallon Stock: $fiveGallonBottleCount");
       print("actualFilledGallonStock Stock: $actualFilledGallonStock");

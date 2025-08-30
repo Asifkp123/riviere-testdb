@@ -798,6 +798,17 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                         ),
                                       );
                                     }
+                                    if (salesManPro.soldFocBottles > 0) {
+                                      tableItems.add(
+                                        SalesTableItem(
+                                          itemName: 'FOC Water',
+                                          saleType: 'Facility',
+                                          price: 0.0,
+                                          quantity: salesManPro.soldFocBottles,
+                                          amount:0.0,
+                                        ),
+                                      );
+                                    }
                                     // if (salesManPro.extraFiveGallonDepositQty != 0) {
                                     //   tableItems.add(
                                     //     SalesTableItem(

@@ -1206,20 +1206,27 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      int returnQty = fiveGallonReturnQuantity;
      int enteredDsrQty = int.tryParse(returnDsrCt.text) ??0;
 
-     int maxSale = activeDsr+focBottles + extraQty - (lostQty + returnQty);
+     int maxSale = (activeDsr+focBottles + extraQty) - (lostQty + returnQty);
      if (agreements.contains(AgreementType.extra)) {
-       if (dsrSaleCount+soldFocBottles < maxSale) {
-         if(soldFocBottles==focBottles){
+       print("rrrrrrrrrrrrrr $maxSale");
+       print("focBottles $focBottles");
+       if ((activeDsr+focBottles+extraQty)<maxSale) {
+         print("ddddddddddddddddd $maxSale");
+
+         if(enteredDsrQty>=activeDsr){
+           print("entered to  foc extra");
            soldFocBottles++;
-           dsrReturnCount++;
-         }else{
+         }
+         else{
+           print("entered to non foc extra");
            dsrSaleCount++;
+         }
+         if (enteredDsrQty < activeDsr+focBottles) {
+           dsrReturnCount++;
          }
 
        }
-       if (enteredDsrQty < activeDsr+focBottles) {
-         dsrReturnCount++;
-       }
+
      }
      else if(agreements.contains(AgreementType.lost)) {
        if (dsrSaleCount+soldFocBottles < maxSale) {
@@ -1251,7 +1258,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
        print("foc bottles $focBottles");
         if (dsrSaleCount+soldFocBottles < maxSale) {
           if(dsrSaleCount==activeDsr){
-            print("entered to non foc");
+            print("entered to  foc");
             soldFocBottles++;
             dsrReturnCount++;
           }else{
@@ -1418,17 +1425,13 @@ if(extraQty!=0){
      }
      else if (agreements.contains(AgreementType.extra)) {
        if (enteredReturnCount <= activeDsr + extraQty + focBottles) {
-         print("enteredReturnCount: $enteredReturnCount");
-         print("activeDsr: $activeDsr, extraQty: $extraQty, focBottles: $focBottles");
          dsrReturnCount = enteredReturnCount.clamp(0, activeDsr + focBottles);
          if (enteredReturnCount > activeDsr) {
            soldFocBottles =enteredReturnCount-activeDsr;
-           print("Final soldFocBottles: $soldFocBottles");
            dsrSaleCount = ((enteredReturnCount-soldFocBottles)+extraQty).clamp(0, maxSale);
          } else {
            soldFocBottles = 0;
            dsrSaleCount = (enteredReturnCount + extraQty).clamp(0, maxSale);
-           print(" hhhhhhhhhhhhhhhhhhh: $dsrReturnCount");
          }
 
 
