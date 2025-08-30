@@ -494,7 +494,7 @@ class ServiceAgreementServiceAgreementPDF {
       agreement.products!.forEach((productName, details) {
         String plan = details['PLAN'];
 
-        if (details != null && _toNum(details["QUANTITY"]) > 0 && details['PLAN'] == 'Facility') {
+        if (details != null && _toNum(details["QUANTITY"]) > 0 && details['PLAN'] == 'Facility') {  //'Sale' will not be shown in service agreement
           tableData.add([
             details['NAME'],
             plan,

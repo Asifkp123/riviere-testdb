@@ -151,10 +151,12 @@ class ServiceAgreementModel {
   final int extraFacility; // New variable
 
   String get derivedSaleType {
-    if (fiveGallonBottle == null) return "";
+    if (fiveGallonBottle == null && products == null) return "";
 
     final int deposit = fiveGallonBottle!["DEPOSIT"] ?? 0;
     final int facility = fiveGallonBottle!["FACILITY"] ?? 0;
+    // final int saleProduct = products!["FACILITY"] ?? 0;
+    // final int facilityProduct = products!["FACILITY"] ?? 0;
 
     if (deposit > 0 && facility > 0) {
       return "DEPOSIT, FACILITY";
