@@ -563,20 +563,68 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                       currentMonth = newMonth;
                     });
                   },
-                  onDateSelected: (DateTime date) {
+                  // onDateSelected: (DateTime date)async  {
+                  //   print("clikkkkkkkkkkkkkkkkkkkkkkk");
+                  //   setState(() {
+                  //     selectedDate = date;
+                  //     // Update contentFuture with new selectedDate
+                  //     contentFuture = getContentForSelectedCategory(
+                  //       _currentCategory ?? "Pending", // Fallback to "Pending" if null
+                  //       widget.addedById,
+                  //       widget.staffId,
+                  //       widget.staffRegionId,widget.staffRoutes,widget.staffSection,
+                  //       context,
+                  //       selectedDate,
+                  //     );
+                  //   });
+                  //   managerPro.setSelectedDate2(date);
+                  //   final first = DateTime(date.year, date.month, date.day);
+                  //   final last = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                  //
+                  //   // Progress bar data fetch API call
+                  //   await managerPro.fetchTodayDeliveriesCount(
+                  //     widget.staffRegionId,
+                  //     widget.staffRoutes,
+                  //     first,
+                  //     last,
+                  //   );
+                  // },
+                  onDateSelected: (DateTime date) async {
+                    showDialog(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (_) => Center(
+                        child: Image.asset('assets/loading.gif', scale: 4.5),
+                      ),
+                    );
+
                     setState(() {
                       selectedDate = date;
-                      // Update contentFuture with new selectedDate
                       contentFuture = getContentForSelectedCategory(
-                        _currentCategory ?? "Pending", // Fallback to "Pending" if null
+                        _currentCategory ?? "Pending",
                         widget.addedById,
                         widget.staffId,
-                        widget.staffRegionId,widget.staffRoutes,widget.staffSection,
+                        widget.staffRegionId,
+                        widget.staffRoutes,
+                        widget.staffSection,
                         context,
                         selectedDate,
                       );
                     });
-                    managerPro.setSelectedDate2(date); // Store in provider
+                    managerPro.setSelectedDate2(date);
+
+                    final first = DateTime(date.year, date.month, date.day);
+                    final last = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+                    await managerPro.fetchTodayDeliveriesCount(
+                      widget.staffRegionId,
+                      widget.staffRoutes,
+                      first,
+                      last, form: "salesMen",
+                     userId: widget.staffId,
+                    );
+
+                    if (context.mounted) Navigator.of(context).pop();
                   },
                 ),
               );
