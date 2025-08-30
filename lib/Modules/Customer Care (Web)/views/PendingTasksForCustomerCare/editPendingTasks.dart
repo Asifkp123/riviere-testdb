@@ -1180,7 +1180,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                           ),
                         ),
 
-                         Assigncheckboxforcustomer(),
+                         Assigncheckboxforcustomer(from: '',),
                         Consumer<CustomerCareWebMainProvider>(
                             builder: (context1, provider, child) {
                           return Align(

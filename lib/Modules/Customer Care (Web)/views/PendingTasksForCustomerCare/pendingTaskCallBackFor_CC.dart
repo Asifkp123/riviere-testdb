@@ -78,7 +78,7 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Container(
                       height: height/16.5,
-                      width: width/3.8,
+                      width: width/5,
                       decoration: BoxDecoration(
                           color: blueF3FF,
                           borderRadius: BorderRadius.circular(8)
@@ -99,7 +99,7 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     sizedBoxWT5,
                     Container(
                       height: height/16.5,
-                      width: width/3.8,
+                      width: width/5,
                       decoration: BoxDecoration(
                           color: blueF3FF,
                           borderRadius: BorderRadius.circular(8)
@@ -120,7 +120,27 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     sizedBoxWT5,
                     Container(
                       height: height/16.5,
-                      width: width/3.8,
+                      width: width/5,
+                      decoration: BoxDecoration(
+                          color: blueF3FF,
+                          borderRadius: BorderRadius.circular(8)
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(5),
+                        child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text_Widget(text: "Attending", fontSize: width/138,fontweight: FontWeight.w500,),
+                            sizedBoxWT30,
+                            Text_Widget(text: val.callBack_AttendinglCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                          ],
+                        ),
+                      ),
+                    ),
+                    sizedBoxWT5,
+                    Container(
+                      height: height/16.5,
+                      width: width/5,
                       decoration: BoxDecoration(
                           color: blueF3FF,
                           borderRadius: BorderRadius.circular(8)
@@ -343,7 +363,7 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     height: 48,
                                     width: double.infinity,
                                     decoration: BoxDecoration(
-                                      color: i % 2 == 1 ? whiteF4F4 : whiteFFFF,
+                                      // color: i % 2 == 1 ? whiteF4F4 : whiteFFFF,
                                     ),
                                     child: Center(
                                       child: Consumer<PendingTasksProvider>(
@@ -354,6 +374,7 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           final List<String> statusOptions = ["Pending", "Attending", "Completed"];
 
                                           return Container(
+                                            height: 42,
                                             padding: const EdgeInsets.symmetric(horizontal: 8),
                                             decoration: BoxDecoration(
                                               borderRadius: BorderRadius.circular(5),

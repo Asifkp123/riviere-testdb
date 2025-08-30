@@ -450,7 +450,7 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
             ),
           ),
         ),
-        Assigncheckboxforcustomer(),
+        Assigncheckboxforcustomer(from: '',),
 
         const SizedBox(height: 16),
       ],
