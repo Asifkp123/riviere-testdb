@@ -162,7 +162,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                         ),
                                         InkWell(
                                           onTap:(){
-                                            salesmanPro.incrementLostQuantity(customerData.fiveGallonBottle.deposit,customerData.fiveGallonBottle.facility,customerData);
+                                            salesmanPro.incrementLostQuantity(customerData.fiveGallonBottle.deposit,customerData.fiveGallonBottle.facility,customerData.approvedFocBottles,customerData);
                                             salesmanPro.cancelGrandTotal(customerData);
                                             },
                                           child: const CircleAvatar(

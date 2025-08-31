@@ -2873,6 +2873,7 @@ Map<dynamic,dynamic>map=querySnapshot.docs.first.data() as Map<dynamic,dynamic>;
 
       batch.set(docRef, {
         "APPROVED_CREDIT_CUSTOMER": "YES",
+        "CREDIT_CUSTOMER_STATUS": "APPROVED",
         "CREDIT_CUSTOMER": "YES",
         "HEAD_CASHIER_APPROVAL": "APPROVED",
         "HEAD_CASHIER_APPROVAL_TYPE": staffJobRole,
@@ -2886,6 +2887,7 @@ Map<dynamic,dynamic>map=querySnapshot.docs.first.data() as Map<dynamic,dynamic>;
 
         batch.set(customerQuery.reference, {
           "CREDIT_CUSTOMER": "YES",
+          "CREDIT_CUSTOMER_STATUS": "APPROVED",
           "APPROVED_CREDIT_CUSTOMER": "YES",
           "HEAD_CASHIER_APPROVAL": "APPROVED",
           "CUSTOMER_CATEGORY": "Corporate Customer",

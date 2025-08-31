@@ -877,7 +877,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                     barrierDismissible: false,
                                     builder: (BuildContext context) {
                                       return Dialog(
-                                          insetPadding:const EdgeInsets.symmetric(horizontal: 15),
+                                          insetPadding:const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
                                           // backgroundColor: whiteF7F7,
                                           shape: RoundedRectangleBorder(
                                             borderRadius:
@@ -1042,11 +1042,11 @@ class SalesDetailsScreen extends StatelessWidget {
                               itemCount: salesManPro.couponsDataList.length,
                               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                                 crossAxisCount: 2,
-                                mainAxisSpacing: 8,
-                                crossAxisSpacing: 8,
+                                mainAxisSpacing: 10,
+                                crossAxisSpacing: 10,
                                 childAspectRatio: 1.1,
                               ),
-                              padding: const EdgeInsets.all(7),
+                              padding: const EdgeInsets.all(6),
                               itemBuilder: (context, index) {
                                 var item = salesManPro.couponsDataList[index];
                                 return GestureDetector(
@@ -1080,7 +1080,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                       ],
                                     ),
                                     child: Padding(
-                                      padding: const EdgeInsets.all(11),
+                                      padding: const EdgeInsets.all(10),
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1153,7 +1153,7 @@ class SalesDetailsScreen extends StatelessWidget {
                     builder: (context56, salesmanPro, child) {
                       return
                         // customerData.isCreditCustomer!="YES"?
-
+                        salesmanPro.salesDetailsGrandTotal >0?
                         Container(
                         margin: const EdgeInsets.only(top: 16),
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
@@ -1245,7 +1245,7 @@ class SalesDetailsScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                      );
+                      ):const SizedBox.shrink();
                     },
                   ),
                   Consumer<MainProvider>(builder: (context458, value, child) {
@@ -1923,160 +1923,21 @@ class SalesDetailsScreen extends StatelessWidget {
                                   }
                                 }
 
-                                if(salesmanPro.fiveGallonLostDeposit!=0||
-                                    salesmanPro.fiveGallonLostFacility!=0
-                                    || salesmanPro.getSelectedLostAgreementItems().any((e) => e.salesCount!=0)){
+                                print("vdbiufnbunfubnfyubuyfu");
+                                if (salesManProvider.itemSelectedOrNot()) {
 
-                                }else{
-                                  // if (salesManProvider.dsrSaleCount == 0) {
-                                  //   salesExPro.showSnackbar(context, "Return count cannot be zero");
-                                  //   return;
-                                  // }
-                                }
-
-                                if(salesManProvider.salesDetailsGrandTotal-salesManProvider.returnAgreementGrandTotal == 0){
                                   salesExPro.showSnackbar(context, "Please select a product");
                                   return;
                                 }
+
+
                                 if (customerData.customerStatus == "VACATION") {
                                   salesExPro.showSnackbar(context, "The customer is on vacation");
                                   return;
                                 }
 
-           if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.isCreditCustomer=="YES"){
-           // if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.approvedCreditCustomer!="YES"){
-             if (salesManProvider.checkGrandAmountEqual) {
-               salesExPro.showSnackbar(context, "The entered amount does not match the total amount");
-               return;
-             }
-    // if(salesManProvider.selectedSalePaymentType.isNotEmpty||salesManProvider.isCancelAgreement=="YES"){
-    //      bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
-         agreementPro.isGeneratePdf=false;
-             /// yasar
+                                handleSale(context);
 
-         final prefs = await SharedPreferences.getInstance();
-         List<String>? staffRouteId = prefs.getStringList('routeId');
-         String? route = prefs.getString('route');
-
-         String key = DateTime.now().microsecondsSinceEpoch.toString();
-         salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
-
-         if(salesExPro.localSerialNumbers.isNotEmpty){
-           await salesExPro.allSerialNumbersAdd(
-             customerId: customerData.customerId,
-             customerName: customerData.customerName,
-             customerPhone: customerData.customerPhone,
-             route: route,
-             routeId: staffRouteId!.first,
-             region: customerData.region,
-             regionId: customerData.regionId,
-             saleDate: DateTime.now().toString(),
-             saleDateMilli: DateTime.now().millisecondsSinceEpoch,
-           );
-         }
-         if(salesExPro.multiQRSerialData.isNotEmpty){
-           await salesExPro.addScannedCouponToDb(
-             customerId: customerData.customerId,
-             customerName: customerData.customerName,
-             customerPhone: customerData.customerPhone,
-             route: route,
-             routeId: staffRouteId!.first,
-             region: customerData.region,
-             regionId: customerData.regionId,
-             saleDate: DateTime.now().toString(),
-             saleDateMilli: DateTime.now().millisecondsSinceEpoch,
-           );
-         }
-
-         showConfirmationDialog(context);
-         final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
-         categoryProvider.selectCategory("Pending");
-         Future.delayed(const Duration(seconds:4), () {
-           back(context);
-           double invoiceTotal= salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal+salesManProvider.extraAgreementGrandTotal);
-           callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key,
-             totalAmount:invoiceTotal,
-             userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
-         });
-
-
-
-         /// yasar
-
-
-    //           if (!isStockSufficient) {
-    //   showStockWarningDialog(
-    //     context: context,
-    //     message: "Low stock warning!",
-    //     onContinue: () async {
-    //       final prefs = await SharedPreferences.getInstance();
-    //       List<String>? staffRouteId = prefs.getStringList('routeId');
-    //       String? route = prefs.getString('route');
-    //
-    //       String key = DateTime.now().microsecondsSinceEpoch.toString();
-    //        salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
-    //
-    //       if(salesExPro.localSerialNumbers.isNotEmpty){
-    //         await salesExPro.allSerialNumbersAdd(
-    //           customerId: customerData.customerId,
-    //           customerName: customerData.customerName,
-    //           customerPhone: customerData.customerPhone,
-    //           route: route,
-    //           routeId: staffRouteId!.first,
-    //           region: customerData.region,
-    //           regionId: customerData.regionId,
-    //           saleDate: DateTime.now().toString(),
-    //           saleDateMilli: DateTime.now().millisecondsSinceEpoch,
-    //         );
-    //       }
-    //       showConfirmationDialog(context);
-    //       Future.delayed(const Duration(seconds:3), () {
-    //         back(context);
-    //         double invoiceTotal = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal)+salesManProvider.extraFiveGallonTotalPrice;
-    //         callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount:invoiceTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
-    //         // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
-    //       });
-    //
-    //     },
-    //   );
-    //
-    // }
-    //           else{
-    //
-    //   final prefs = await SharedPreferences.getInstance();
-    //   List<String>? staffRouteId = prefs.getStringList('routeId');
-    //   String? route = prefs.getString('route');
-    //
-    //   String key = DateTime.now().microsecondsSinceEpoch.toString();
-    //   salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
-    //
-    //   if(salesExPro.localSerialNumbers.isNotEmpty){
-    //     await salesExPro.allSerialNumbersAdd(
-    //       customerId: customerData.customerId,
-    //       customerName: customerData.customerName,
-    //       customerPhone: customerData.customerPhone,
-    //       route: route,
-    //       routeId: staffRouteId!.first,
-    //       region: customerData.region,
-    //       regionId: customerData.regionId,
-    //       saleDate: DateTime.now().toString(),
-    //       saleDateMilli: DateTime.now().millisecondsSinceEpoch,
-    //     );
-    //   }
-    //   showConfirmationDialog(context);
-    //   final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
-    //   categoryProvider.selectCategory("Pending");
-    //   Future.delayed(const Duration(seconds:3), () {
-    //     back(context);
-    //     double invoiceTotal = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal)+salesManProvider.extraFiveGallonTotalPrice;
-    //     callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: invoiceTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
-    //   });
-    //   // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
-    // }
-             salesmanPro.isResendOtpLoader(false);
-                                }else{
-                                  salesExPro.showSnackbar(context, "Please select payment type");
-                                }
                               }));
                         }
                       ),
@@ -2090,6 +1951,81 @@ class SalesDetailsScreen extends StatelessWidget {
       ),
     );
   }
+  Future<void> handleSale(BuildContext context) async {
+    SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+    ServiceAgreementProviderForSE agreementPro=Provider.of<ServiceAgreementProviderForSE>(context,listen: false);
+    SalesExecutiveProvider salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+    if (salesmanPro.salesDetailsGrandTotal > 0) {
+      if (salesmanPro.selectedPaymentTypes.isEmpty && customerData.isCreditCustomer != "YES") {
+        salesExPro.showSnackbar(context, "Please select payment type");
+        return;
+      }
+
+      if (salesmanPro.checkGrandAmountEqual) {
+        salesExPro.showSnackbar(context, "The entered amount does not match the total amount");
+        return;
+      }
+    }
+
+    agreementPro.isGeneratePdf = false;
+
+    final prefs = await SharedPreferences.getInstance();
+    final staffRouteId = prefs.getStringList('routeId');
+    final route = prefs.getString('route');
+    final key = DateTime.now().microsecondsSinceEpoch.toString();
+
+    salesmanPro.addDailySales(customerData, key, fromWhere, phoneOrderId);
+
+    if(salesExPro.localSerialNumbers.isNotEmpty){
+      await salesExPro.allSerialNumbersAdd(
+        customerId: customerData.customerId,
+        customerName: customerData.customerName,
+        customerPhone: customerData.customerPhone,
+        route: route,
+        routeId: staffRouteId!.first,
+        region: customerData.region,
+        regionId: customerData.regionId,
+        saleDate: DateTime.now().toString(),
+        saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+      );
+    }
+    if(salesExPro.multiQRSerialData.isNotEmpty){
+      await salesExPro.addScannedCouponToDb(
+        customerId: customerData.customerId,
+        customerName: customerData.customerName,
+        customerPhone: customerData.customerPhone,
+        route: route,
+        routeId: staffRouteId!.first,
+        region: customerData.region,
+        regionId: customerData.regionId,
+        saleDate: DateTime.now().toString(),
+        saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+      );
+    }
+    showConfirmationDialog(context);
+
+    final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
+    categoryProvider.selectCategory("Pending");
+
+    Future.delayed(const Duration(seconds: 4), () {
+      back(context);
+      callNextReplacement(
+        InvoiceScreenForSalesMan(
+          customerData: customerData,
+          billId: key,
+          totalAmount: salesmanPro.salesDetailsGrandTotal,
+          userPhone: addedByPhone,
+          fromWhere: fromWhere,
+          userDesignation: userDesignation,
+        ),
+        context,
+      );
+    });
+
+    salesmanPro.isResendOtpLoader(false);
+  }
+
+
 
     Widget buildPaymentCheckbox(BuildContext context,String paymentType) {
       return Consumer<SalesManProvider>(

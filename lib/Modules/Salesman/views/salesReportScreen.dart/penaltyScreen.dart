@@ -222,7 +222,7 @@ class PenaltyScreen extends StatelessWidget {
                                     ),
                                     if (!item.isExpandedList)
                                       Text_Widget(
-                                        text: "${item.totalAmount} AED", fontSize: font12,fontweight: FontWeight.w600,),
+                                        text: "${item.totalPrice} AED", fontSize: font12,fontweight: FontWeight.w600,),
 
                                   ],
                                 ),
@@ -400,7 +400,7 @@ class PenaltyScreen extends StatelessWidget {
                                               ],
                                             ),
                                             Text_Widget(
-                                              text: "${item.totalAmount} AED", fontSize: font14,fontweight: FontWeight.w600,),
+                                              text: "${item.totalPrice} AED", fontSize: font14,fontweight: FontWeight.w600,),
                                           ],
                                         ),
                                       ),
