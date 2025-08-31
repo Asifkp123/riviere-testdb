@@ -553,8 +553,9 @@ class salesReport_dashboardScreen extends StatelessWidget {
           child: Consumer<SaleReportScreenProvider>(
               builder: (context22,reportPro,child) {
                 return Text_Widget(text: 'Total Cash Payable '
-                  '${reportPro.amountFormat(reportPro.totalSalesByCashAmount+reportPro.totalPenalty-
-                    (reportPro.totalReturnSalesAmount+reportPro.totalCancelledSalesAmount))} AED ',
+                  '${reportPro.amountFormat(reportPro.totalSalesByCashAmount
+                    // + reportPro.totalPenalty
+                    - (reportPro.totalReturnSalesAmount+reportPro.totalCancelledSalesAmount))} AED ',
                 fontSize:font14,
                 fontweight: wt700,
                 color: blue3F9D,

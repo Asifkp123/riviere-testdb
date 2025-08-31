@@ -1531,11 +1531,12 @@ class CashierHomeScreen extends StatelessWidget {
                                                 fontweight: wt600,
                                                 color: whiteFFFF,
                                               ),
-                                              SizedBox(height: 5,),
+                                              const SizedBox(height: 5,),
                                               Consumer<CashierProvider>(
                                                 builder: (context25,cashierPro,child) {
+                                                  // reportPro.totalReturnSalesAmount+reportPro.totalCancelledSalesAmount
                                                   return Text_Widget(
-                                                    text: "${cashierPro.totalSalesByCashAmount} AED",
+                                                    text: "${cashierPro.totalSalesByCashAmount-(cashierPro.cashierReturnAmount+cashierPro.cashierCancelAmount)} AED",
                                                     fontSize: 20,
                                                     fontweight: wt600,
                                                     color: whiteFFFF,

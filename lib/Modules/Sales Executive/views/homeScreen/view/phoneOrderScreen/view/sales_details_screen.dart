@@ -1179,6 +1179,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                 children: [
                                   buildPaymentCheckbox(context, 'Cash'),
                                   buildPaymentCheckbox(context, 'Card'),
+                                  if (salesmanPro.salesDetailsGrandTotal >= 6.5)
                                   buildPaymentCheckbox(context, 'Coupon'),
                                 ],
                               ),

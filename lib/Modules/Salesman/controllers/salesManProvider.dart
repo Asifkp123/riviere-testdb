@@ -2718,8 +2718,8 @@ notifyAgreementPdf(bool value){
                }
              }
            }
-         }else{
-
+         }
+         else{
            if(salesDetailsGrandTotal >0){
              if(isCancelAgreement != "YES"){
                String selectedType = selectedPaymentTypes.first.toUpperCase();
@@ -2734,10 +2734,7 @@ notifyAgreementPdf(bool value){
                paymentTypeListNew.add(selectedType);
              }
            }
-
-
          }
-
        }
        salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
        if(fromWhere=="SALES"||fromWhere=="DRIVER"){
@@ -2902,10 +2899,7 @@ notifyAgreementPdf(bool value){
      Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
      Map<String, dynamic> extraProductsMap = {};
      print("jnfufbeurbfuyb ${selectedSaleAgreements.length}");
-     for(var ee in selectedSaleAgreements){
-       print("ssssssssss ${ee}");
 
-     }
      if(selectedSaleAgreements.contains(AgreementType.extra)){
        print("sdffffffffffffffff ");
        salesMap["AGREEMENTS"]=["EXTRA"];
@@ -3309,8 +3303,8 @@ notifyAgreementPdf(bool value){
          deposit = fiveGallonLostDeposit;
          facility = fiveGallonLostFacility;
          totalPrice = lostFiveGallonTotalPrice;
-         agreementMap['GRAND_TOTAL']=totalPrice;
-         salesMap['GRAND_TOTAL']=totalPrice;
+         agreementMap['GRAND_TOTAL']=salesDetailsGrandTotal;
+         salesMap['GRAND_TOTAL']=salesDetailsGrandTotal;
          break;
 
        case "LOST_AND_CANCEL":
@@ -3348,8 +3342,8 @@ notifyAgreementPdf(bool value){
      salesMap.addAll({
        // "PRODUCTS": productsMap,
        "PRODUCTS": productsMapToBills,
-
-       if(agreementType=="EXTRA"||agreementType=="NEW")
+/// this need for sales report
+       if(agreementType=="EXTRA"||agreementType=="NEW"||agreementType=="RETURN"||agreementType=="LOST")
       "FIVE_GALLON_BOTTLE": fiveGallonData,
        "BILL_ID": "${customerData.route}_$key",
        "TOTAL_PRICE": totalPrice,
