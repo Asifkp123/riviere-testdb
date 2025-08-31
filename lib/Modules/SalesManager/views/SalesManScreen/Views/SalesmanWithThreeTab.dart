@@ -276,6 +276,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                   ),
                                                 ),
                                                 RichText(
+                                                  overflow: TextOverflow.ellipsis,
                                                   text: TextSpan(
                                                     children: [
                                                       TextSpan(
@@ -288,13 +289,16 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                         ),
                                                       ),
                                                       TextSpan(
-                                                        text: widget.staffEMPID,
+                                                        text: widget.staffEMPID.length > 5
+                                                            ? "${widget.staffEMPID.substring(0, 5)}..."
+                                                            : widget.staffEMPID,
                                                         style: GoogleFonts.poppins(
                                                           fontSize: 12,
                                                           color: blue008E,
                                                           fontWeight:
                                                               FontWeight.w600,
                                                         ),
+
                                                       ),
                                                     ],
                                                   ),
@@ -317,7 +321,9 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                         ),
                                                       ),
                                                       TextSpan(
-                                                        text: widget.staffEID,
+                                                        text: widget.staffEID.length > 5
+                                                            ? "${widget.staffEID.substring(0, 5)}..."
+                                                            : widget.staffEID,
                                                         style: GoogleFonts.poppins(
                                                           fontSize: 12,
                                                           color: grey5454,
@@ -364,11 +370,14 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                             size: 18,
                                                           ),
                                                           sizedBoxWT3,
-                                                          Text_Widget(
-                                                            text: 'Change',
-                                                            fontSize: 14,
-                                                            fontweight: wt500,
-                                                            color: blue3F9D,
+                                                          Flexible(
+                                                            child: Text_Widget(
+                                                              text: 'Change',
+                                                              fontSize: 14,
+                                                              fontweight: wt500,
+                                                              color: blue3F9D,
+                                                              textOverflow: TextOverflow.ellipsis,
+                                                            ),
                                                           ),
                                                         ],
                                                       ),
@@ -383,21 +392,21 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                             .spaceBetween,
                                                     children: [
                                                       sizedBoxWT5,
-                                                      // InkWell(
-                                                      //   onTap: () {
-                                                      //     print('map Button clicked');
-                                                      //     final double latitude = double.tryParse(widget.staffLatitude.toString()) ?? 0.0;
-                                                      //     final double longitude = double.tryParse(widget.staffLongitude.toString()) ?? 0.0;
-                                                      //
-                                                      //     launchMaps(latitude, longitude);
-                                                      //
-                                                      //   },
-                                                      //   child: Image.asset(
-                                                      //     'assets/mapButton.png',
-                                                      //     scale: 2.9,
-                                                      //   ),
-                                                      // ),
-                                                      //sizedBoxWT5,
+                                                      InkWell(
+                                                        onTap: () {
+                                                          print('map Button clicked');
+                                                          final double latitude = double.tryParse(widget.staffLatitude.toString()) ?? 0.0;
+                                                          final double longitude = double.tryParse(widget.staffLongitude.toString()) ?? 0.0;
+
+                                                          launchMaps(latitude, longitude);
+
+                                                        },
+                                                        child: Image.asset(
+                                                          'assets/mapButton.png',
+                                                          scale: 2.9,
+                                                        ),
+                                                      ),
+                                                      // sizedBoxWT5,
                                                       InkWell(
                                                         onTap: () {
                                                           whatsappLaunch(number:widget.staffPhoneNumber, message: '');
@@ -407,7 +416,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                           scale: 3.1,
                                                         ),
                                                       ),
-                                                      //sizedBoxWT5,
+                                                      // sizedBoxWT5,
                                                       InkWell(
                                                         onTap: () {
                                                           launchUrl(Uri.parse("tel://${widget.staffPhoneNumber}"));
@@ -466,6 +475,20 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                               ],
                             ),
                             sizedBoxHT10,
+                      widget.from =="vacation"?
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.orange[100],
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text_Widget(
+                          text: "On Vacation",
+                          fontSize: 12,
+                          fontweight: FontWeight.w600,
+                          color: Colors.orange[700],
+                        ),
+                      ):
                       Container(
                         padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
                         decoration: const BoxDecoration(
@@ -540,20 +563,68 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                       currentMonth = newMonth;
                     });
                   },
-                  onDateSelected: (DateTime date) {
+                  // onDateSelected: (DateTime date)async  {
+                  //   print("clikkkkkkkkkkkkkkkkkkkkkkk");
+                  //   setState(() {
+                  //     selectedDate = date;
+                  //     // Update contentFuture with new selectedDate
+                  //     contentFuture = getContentForSelectedCategory(
+                  //       _currentCategory ?? "Pending", // Fallback to "Pending" if null
+                  //       widget.addedById,
+                  //       widget.staffId,
+                  //       widget.staffRegionId,widget.staffRoutes,widget.staffSection,
+                  //       context,
+                  //       selectedDate,
+                  //     );
+                  //   });
+                  //   managerPro.setSelectedDate2(date);
+                  //   final first = DateTime(date.year, date.month, date.day);
+                  //   final last = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                  //
+                  //   // Progress bar data fetch API call
+                  //   await managerPro.fetchTodayDeliveriesCount(
+                  //     widget.staffRegionId,
+                  //     widget.staffRoutes,
+                  //     first,
+                  //     last,
+                  //   );
+                  // },
+                  onDateSelected: (DateTime date) async {
+                    showDialog(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (_) => Center(
+                        child: Image.asset('assets/loading.gif', scale: 4.5),
+                      ),
+                    );
+
                     setState(() {
                       selectedDate = date;
-                      // Update contentFuture with new selectedDate
                       contentFuture = getContentForSelectedCategory(
-                        _currentCategory ?? "Pending", // Fallback to "Pending" if null
+                        _currentCategory ?? "Pending",
                         widget.addedById,
                         widget.staffId,
-                        widget.staffRegionId,widget.staffRoutes,widget.staffSection,
+                        widget.staffRegionId,
+                        widget.staffRoutes,
+                        widget.staffSection,
                         context,
                         selectedDate,
                       );
                     });
-                    managerPro.setSelectedDate2(date); // Store in provider
+                    managerPro.setSelectedDate2(date);
+
+                    final first = DateTime(date.year, date.month, date.day);
+                    final last = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+                    await managerPro.fetchTodayDeliveriesCount(
+                      widget.staffRegionId,
+                      widget.staffRoutes,
+                      first,
+                      last, form: "salesMen",
+                     userId: widget.staffId,
+                    );
+
+                    if (context.mounted) Navigator.of(context).pop();
                   },
                 ),
               );
@@ -563,75 +634,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
 
                 /// progress bar ............
                 sizedBoxHT10,
-                // Consumer<SalesmanProvider_SalesManager>(
-                //     builder: (context58, provider, child) {
-                //       return Container(
-                //         width: width,
-                //         padding: const EdgeInsets.symmetric(
-                //             horizontal: 8, vertical: 10),
-                //         decoration: BoxDecoration(
-                //             borderRadius: BorderRadius.circular(6),
-                //             color: whiteFFFF),
-                //         child: Row(
-                //           children: [
-                //             SizedBox(
-                //               width: 53,
-                //               child: Column(
-                //                 children: [
-                //                   Image.asset(
-                //                     color:blue2C3F,
-                //                     "assets/images/buildings.png", scale:3.9,),
-                //                   const SizedBox(height: 3,),
-                //                   Text('Building',
-                //                     style: GoogleFonts.inter(
-                //                       color: grey5454,
-                //                       fontWeight: FontWeight.w500,
-                //                       fontSize: 7.34,
-                //                     ),
-                //                     maxLines: 1,
-                //                   ),
-                //                 ],
-                //               )
-                //               ,
-                //             ),
-                //             const SizedBox(
-                //               width: 10,
-                //             ),
-                //             MultiSegmentLinearIndicatorCustom(
-                //               width: MediaQuery.of(context).size.width * .56,
-                //               lineHeight: 22.0,
-                //               barRadius: const Radius.circular(4.0),
-                //               animation: true,
-                //               animationDuration: 1000,
-                //               curve: Curves.easeInOut,
-                //               animateFromLastPercent: false,
-                //               segments: [
-                //                 SegmentLinearIndicatorCustom(percent:provider.totalDeliveredBuilding/100.toDouble(), color: green34C7, originalCount: provider.totalDeliveredBuilding.toDouble()),
-                //                 SegmentLinearIndicatorCustom(percent:provider.totalPendingBuilding/100.toDouble(), color: blue32AD, originalCount:provider.totalPendingBuilding.toDouble()),
-                //               ],
-                //             ),
-                //
-                //             const SizedBox(
-                //               width: 5,
-                //             ),
-                //             Container(
-                //               padding: const EdgeInsets.symmetric(
-                //                   horizontal: 8, vertical: 5),
-                //               decoration: BoxDecoration(
-                //                   borderRadius: BorderRadius.circular(5),
-                //                   color: blueDBF3),
-                //               child: Text(provider.totalBuildings.toString(),
-                //                   style: GoogleFonts.inter(
-                //                     color: black1111,
-                //                     fontWeight: FontWeight.w500,
-                //                     fontSize: 12,
-                //                   )),
-                //             )
-                //           ],
-                //         ),
-                //       );
-                //     }
-                // ),
+                _buildStatusLegend(),
+                sizedBoxHT10,
                 Consumer<SalesManagerMainProvider>(
                     builder: (context58, provider, child) {
                       return Container(
@@ -789,20 +793,6 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                               const SizedBox(
                                 width: 10,
                               ),
-                              // MultiSegmentLinearIndicatorCustom(
-                              //   width: MediaQuery.of(context).size.width * .56,
-                              //   lineHeight: 22.0,
-                              //   barRadius: const Radius.circular(4.0),
-                              //   animation: true,
-                              //   animationDuration: 1000,
-                              //   curve: Curves.easeInOut,
-                              //   animateFromLastPercent: false,
-                              //   segments: [
-                              //     SegmentLinearIndicatorCustom(percent:provider.deliveredProgressItems[index]/100.toDouble(), color: green34C7, originalCount: provider.deliveredProgressItems[index].toDouble()),
-                              //     SegmentLinearIndicatorCustom(percent:provider.cancelledProgressItems[index]/100.toDouble(), color: Colors.red.shade400, originalCount: provider.cancelledProgressItems[index].toDouble()),
-                              //     SegmentLinearIndicatorCustom(percent:provider.pendingProgressItems[index]/100.toDouble(), color: blue32AD, originalCount: provider.pendingProgressItems[index].toDouble()),
-                              //   ],
-                              // ),
                               SizedBox(
                                 width: MediaQuery.of(context).size.width * .56,
                                 height: 33,
@@ -817,10 +807,19 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                         borderRadius: const BorderRadius.horizontal(left: Radius.circular(4)),
                                         dataSource: provider.buildingOverViewFromRoute,
                                         xValueMapper: (ChartData data, _) => '',
-                                        yValueMapper: (ChartData data, _) =>
-                                        data.delivered == 0 ? null : data.delivered,   // null hides the segment & label
+                                        yValueMapper: (ChartData data, _) {
+                                          if (index == 0) { // Customers
+                                            return data.saleCustomers == 0 ? null : data.saleCustomers;
+                                          } else if (index == 1) { // Bottles
+                                            return data.deliveredBottles == 0 ? null : data.deliveredBottles;
+                                          } else if (index == 2) { // Phone Orders
+                                            return data.deliveredPhoneOrders == 0 ? null : data.deliveredPhoneOrders;
+                                          } else {
+                                            return data.delivered == 0 ? null : data.delivered;
+                                          }
+                                        },
                                         dataLabelSettings: DataLabelSettings(
-                                          isVisible: provider.totalDeliveredBuilding!=0,
+                                          isVisible: true,
                                           labelPosition: ChartDataLabelPosition.inside,
                                           textStyle: GoogleFonts.inter(
                                             color: whiteFFFF,
@@ -831,15 +830,26 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                       ),
                                       StackedBar100Series<ChartData, String>(
                                         color: blue32AD,
-                                        borderRadius:  BorderRadius.horizontal(right: const Radius.circular(4),left: Radius.circular(
-                                            provider.totalDeliveredBuilding!=0?0:4)),
+                                        borderRadius: BorderRadius.horizontal(
+                                            right: const Radius.circular(4),
+                                            left: Radius.circular(provider.totalDeliveredBuilding != 0 ? 0 : 4)
+                                        ),
                                         dataSource: provider.buildingOverViewFromRoute,
                                         xValueMapper: (ChartData data, _) => '',
-                                        yValueMapper: (ChartData data, _) =>
-                                        data.pending == 0 ? null : data.pending,
+                                        yValueMapper: (ChartData data, _) {
+                                          if (index == 0) {
+                                            return provider.pendingProgressItems[0] == 0 ? null : provider.pendingProgressItems[0];
+                                          } else if (index == 1) {
+                                            int pendingBottles = (data.totalExpectedBottles ?? 0) - (data.deliveredBottles ?? 0);
+                                            return pendingBottles == 0 ? null : pendingBottles;
+                                          } else if (index == 2) {
+                                            return provider.pendingProgressItems[2] == 0 ? null : provider.pendingProgressItems[2];
+                                          } else {
+                                            return data.pending == 0 ? null : data.pending;
+                                          }
+                                        },
                                         dataLabelSettings: DataLabelSettings(
-                                          showZeroValue: false,
-                                          isVisible: provider.totalPendingBuilding!=0,
+                                          isVisible: true,
                                           labelPosition: ChartDataLabelPosition.inside,
                                           textStyle: GoogleFonts.inter(
                                             color: whiteFFFF,
@@ -848,7 +858,6 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                           ),
                                         ),
                                       ),
-
                                     ]
                                 ),
                               ),
@@ -886,6 +895,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
 
                   },
                 ),
+
+
                 sizedBoxHT10,
                 sizedBoxHT10,
                 InkWell(
@@ -1381,6 +1392,48 @@ Widget _buildIconColumn({required Widget iconWidget, required String label}) {
         textAlign: TextAlign.center,
         style: TextStyle(fontSize: 10, color: Colors.black),
       ),
+    ],
+  );
+}
+
+
+Widget _buildStatusItem(Color color, String label) {
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        height: 12,
+        width: 12,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: color,
+          border: color == Colors.white
+              ? Border.all(color: black0000.withOpacity(0.04), width: 1)
+              : null,
+        ),
+      ),
+      const SizedBox(width: 3),
+      Text(
+        label,
+        style: GoogleFonts.inter(
+          color: grey5454,
+          fontWeight: FontWeight.w500,
+          fontSize: 12,
+        ),
+      )
+    ],
+  );
+}
+Widget _buildStatusLegend() {
+  return Row(
+    children: [
+      _buildStatusItem(Colors.lightBlueAccent.withOpacity(0.18), "Total"),
+      sizedBoxWT10,
+      _buildStatusItem(green34C7, "Delivered"),
+      sizedBoxWT10,
+      _buildStatusItem(blue32AD, "Pending"),
+      sizedBoxWT10,
+      // _buildStatusItem(redFF3B30, "Cancelled"),
     ],
   );
 }

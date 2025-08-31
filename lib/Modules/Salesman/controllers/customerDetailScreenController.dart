@@ -936,6 +936,7 @@ class CustomerDetailsProvider with ChangeNotifier {
 
     if (querySnapshot.docs.isNotEmpty) {
       for (var element in querySnapshot.docs) {
+        print("doc id ............ ${element.id}");
         Map<dynamic, dynamic> map = element.data();
         DateTime addedDate = DateTime.now();
         DateTime vacationToDate = DateTime.now();

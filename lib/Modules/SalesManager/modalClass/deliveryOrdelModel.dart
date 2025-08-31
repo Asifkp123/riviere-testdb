@@ -58,10 +58,18 @@ class ChartData {
   final int delivered;
   final int pending;
   final int cancelled;
+   int? saleCustomers;
+   int? deliveredBottles;
+   int? deliveredPhoneOrders;
+   int? totalExpectedBottles;
 
   ChartData({
     required this.delivered,
     required this.pending,
     required this.cancelled,
+     this.saleCustomers,
+     this.deliveredBottles,
+     this.deliveredPhoneOrders,
+     this.totalExpectedBottles,
   });
 }

@@ -526,12 +526,6 @@ Widget pendingForPhoneOrders(BuildContext context,String userName,String route,S
 }
 
 Widget completedForPhoneOrders(BuildContext context,String userName,String route,String userId,String  userPhone,String userDesignation,String from) {
-  List<String> customerName = [
-    'Muhammed Muflih Ibn Saidalavi',
-    'Customer Name 2',
-    'Customer Name 3',
-    'Customer Name 4',
-  ];
   var width = MediaQuery.of(context).size.width;
   return Column(
     children: [
