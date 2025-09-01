@@ -88,6 +88,7 @@ class CashierHomeScreen extends StatelessWidget {
     // "Company Adjustment",
     "Corporate Customers",
     "Sales By Credit",
+    "Sales By Coupon",
     if (isSalesmenRequired) "Bottle Loss",
     // "Maintenance Charge",
     // "Coupon Book Sale",
@@ -99,7 +100,7 @@ class CashierHomeScreen extends StatelessWidget {
     green7100,
     green500,
     blue51C2,
-    blue51C2,
+    violet13A2,
     red70000,
     greenC5000,
     blue8ED0,
@@ -116,7 +117,7 @@ class CashierHomeScreen extends StatelessWidget {
 
     green500,
     blue51C2,
-
+    violet13A2,
     green71000,
     red70000,
     greenC5000,
@@ -475,7 +476,8 @@ class CashierHomeScreen extends StatelessWidget {
                                   fromWhere: 'DASHBOARD',
                                   autoOpenDialog: true,
                                 ), context);
-                              } else if (fromWhere == 'SALES_EXECUTIVE') {
+                              }
+                              else if (fromWhere == 'SALES_EXECUTIVE') {
                                 final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
                                 cashierProvider.creditSearchController.clear();
                                 cashierProvider.filterStartDate = null;
