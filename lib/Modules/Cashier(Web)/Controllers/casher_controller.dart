@@ -814,8 +814,9 @@ print("route  "+route );
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
           totalSaleCreditAmount,// index 4 (Corporate Customers)
-          totalSaleCreditAmount,// index 4 (Corporate Customers)
           totalPenalty, // index 5 (Penalty)
+          totalPenalty, // 7
+          totalPenalty,   // 8
         ];
         cashierSalesReportCountList = [
           0, // index 0
@@ -824,7 +825,8 @@ print("route  "+route );
           totalCountByCard, // index 3
           totalSalesByCorporateCustomersCount,
           totalSaleCreditCount,
-          totalSaleCreditCount,
+          totalPenaltyCount, // index 5 (Penalty)
+          totalPenaltyCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
         ];
       } else {
@@ -835,7 +837,8 @@ print("route  "+route );
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers, // index 4 (Corporate Customers)
           totalPenalty, // index 5 (Penalty)
-          totalPenalty, // index 5 (Penalty)
+          totalPenalty, // 7
+          totalPenalty,   // 8
         ];
         cashierSalesReportCountList = [
           0, // index 0
@@ -843,6 +846,7 @@ print("route  "+route );
           totalSalesByCashAmountCount, // index 2
           totalCountByCard, // index 3
           totalSalesByCorporateCustomersCount, // index 4 (Corporate Customers)
+          totalPenaltyCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
         ];
@@ -2468,6 +2472,14 @@ clearSearchTabInHome(String queryId,String userId) async {
   void stopNotificationListener() {
     _notificationSubscription?.cancel();
     _notificationSubscription = null;
+  }
+
+  bool _isDriverSelected = false;
+  bool get isDriverSelected => _isDriverSelected;
+
+  void setDriverSelected(bool value) {
+    _isDriverSelected = value;
+    notifyListeners();
   }
 
 
