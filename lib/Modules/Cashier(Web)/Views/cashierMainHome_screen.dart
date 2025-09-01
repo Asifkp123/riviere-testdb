@@ -433,6 +433,10 @@ class CashierMainHomeScreen extends StatelessWidget {
                                 children: [
                                   InkWell(
                                     onTap: () async {
+                                     if(item.queryCategory == "ROUTE"){
+                                       cashierPro.setDriverSelected(true);
+                                     }
+
                                       DateTime day = DateTime.now();
                                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                                       DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
@@ -541,6 +545,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                               ),
                                               context,
                                             );
+
 
                                           } else {
                                             Navigator.of(context).pop(); // Close if no results

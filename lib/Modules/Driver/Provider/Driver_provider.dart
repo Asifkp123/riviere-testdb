@@ -8200,7 +8200,7 @@ bool isShortageLoading = false;
     String transferId = DateTime.now().millisecondsSinceEpoch.toString();
     String userRegion = currentStaffDetails?.staffRegion ?? '';
 
-    List<LoadedClass> petBottlesWithQuantity = loadingList
+    List<LoadedClass> petBottlesWithQuantity = productList
         .where((product) =>
     product.productCategory == "Pet Bottles" &&
         product.controller.text.isNotEmpty &&
