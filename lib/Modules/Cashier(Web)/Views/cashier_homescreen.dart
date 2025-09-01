@@ -936,11 +936,11 @@ class CashierHomeScreen extends StatelessWidget {
                                   await cashierPro.fetchCustomersCredit(cashierPro.searchStaffId, startDate, endDate);
                                   callNext(SalesByCreditCutomersForCashier(fromWhere: 'CASHIER'), context);
                                 }
-                                else if (index == 6 && isSalesmenRequired) {
+                                else if (index == 7 && isSalesmenRequired) {
                                   await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'LOST');
                                   callNext(BottleLossForCashier(fromWhere: 'CASHIER'), context);
                                 }
-                                else if (index  == 7) {
+                                else if (index  == 6) {
                                   callNext(const CouponBookSaleForCashier(), context);
                                 } else if  (index  == 8) {
                                   await cashierPro.fetchShortageOrExcess(cashierPro.searchStaffId, 'Shortage');
