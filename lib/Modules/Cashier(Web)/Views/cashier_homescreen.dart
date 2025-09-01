@@ -898,7 +898,7 @@ class CashierHomeScreen extends StatelessWidget {
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context55, int index) {
 
-                            if (!cashierPro.isDriverSelected && (index == 7 || index == 8)) {
+                            if (!cashierPro.isDriverSelected && (index == 8 || index == 9)) {
                               return const SizedBox.shrink();
                             }
                             return InkWell(
@@ -941,15 +941,16 @@ class CashierHomeScreen extends StatelessWidget {
                                   callNext(BottleLossForCashier(fromWhere: 'CASHIER'), context);
                                 }
                                 else if (index  == 7) {
-
                                   callNext(const CouponBookSaleForCashier(), context);
-
                                 } else if  (index  == 8) {
-
+                                  await cashierPro.fetchShortageOrExcess(cashierPro.searchStaffId, 'Shortage');
+                                  callNext(shortageExcess(fromWhere: 'CASHIER', dataType: 'Shortage'), context);
                                 }
-                                // else if (index == 9) {
-                                //   callNext(const CompanyAdjustmentForCashier(), context);
-                                // } else if (index == 10) {
+                                else if (index == 9) {
+                                  await cashierPro.fetchShortageOrExcess(cashierPro.searchStaffId, 'Excess');
+                                  callNext(shortageExcess(fromWhere: 'CASHIER', dataType: 'Excess'), context);
+                                }
+                                // else if (index == 10) {
                                 //
                                 // } else if (index == 11) {
                                 //   callNext(const MaintenancechargeCashierscreen(), context);

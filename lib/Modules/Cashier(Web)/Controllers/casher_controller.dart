@@ -2527,6 +2527,7 @@ clearSearchTabInHome(String queryId,String userId) async {
       QuerySnapshot<Map<String, dynamic>> snapshot = await db.collection('SHORTAGE_OR_EXCESS')
           .where("ADDED_BY_ID", isEqualTo: staffId)
           .where("TYPE", isEqualTo: type)
+          .where("ADDED_BY_TYPE", isEqualTo: "Driver")
           .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
