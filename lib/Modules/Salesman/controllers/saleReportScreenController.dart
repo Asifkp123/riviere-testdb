@@ -80,6 +80,8 @@ for(var element in filterSalesByCardList){
   int totalSalesCouponCount=0;
   double totalReturnSalesAmount=0;
   double totalCancelledSalesAmount=0;
+  double totalSalesByCreditCustomers=0;
+  int totalSalesByCreditCustomersCount=0;
 
   bool isFetchingSalesReport = false;
 
@@ -117,8 +119,10 @@ for(var element in filterSalesByCardList){
       totalSalesCouponCount = 0;
       totalReturnSalesAmount = 0;
       totalCancelledSalesAmount = 0;
+      totalSalesByCreditCustomersCount = 0;
+      totalSalesByCreditCustomers=0;
 
-      print("user id " + userId);
+      print("user id $userId");
 
       // Base query for BILLS collection
       final billsBaseQuery = db.collection("BILLS")
@@ -172,6 +176,10 @@ for(var element in filterSalesByCardList){
             .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
             .aggregate(sum('TOTAL_PRICE'))
             .get(),
+        /// credit customers
+
+        billsBaseQuery.where("CREDIT", isGreaterThan: 0).count().get(),
+
       ]);
 
       // Process results
@@ -951,7 +959,8 @@ for(var item in filterCorporateReportList){
       String userId,
       DateTime startDate,
       DateTime endDate
-      ) async {
+      )
+  async {
     try {
       // Start loading state
       notifyCorporatePaymentsLoader(true);
@@ -1019,8 +1028,6 @@ for(var item in filterCorporateReportList){
         element.floorNumber.toString().contains(query)).toList();
     notifyListeners();
   }
-
-
     searchCouponReport(String query){
     filterCouponReportList = couponReportList.where((element) =>
     element.buildingName.toLowerCase().contains(query.toLowerCase()) ||
@@ -1031,6 +1038,77 @@ for(var item in filterCorporateReportList){
         element.floorNumber.toString().contains(query)).toList();
     notifyListeners();
   }
+
+  /// credit customers
+
+  bool isLoadingCreditPayments=false;
+  notifyCreditPayment(bool value){
+    isLoadingCreditPayments=value;
+    notifyListeners();
+  }
+  Future<void> fetchCreditCustomers(
+      String userId,
+      DateTime startDate,
+      DateTime endDate
+      )
+  async {
+    try {
+      // Start loading state
+      notifyCreditPayment(true);
+
+      // Clear lists at beginning of function
+      filterCorporateReportList.clear();
+      corporateReportList.clear();
+      totalCorporatePayments = 0;
+      totalTotalCorporatePaymentsCount = 0;
+
+      // Get total card payment amount
+      final salesAmount = await  db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+          .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+          .where("CREDIT", isGreaterThan: 0)
+          .aggregate(sum('CREDIT'))
+          .get();
+      totalCorporatePayments = salesAmount.getSum('CREDIT') ?? 0;
+
+      // Get total card payment count
+      final salesCount = await db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+          .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+          .where("CREDIT", isGreaterThan: 0)
+          .count()
+          .get();
+
+      totalTotalCorporatePaymentsCount = salesCount.count ?? 0;
+      notifyListeners();
+
+      // Get detailed card payment data
+      final snapshot = await db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("CREDIT", isGreaterThan: 0)
+          .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+          .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+          .orderBy('ADDED_BY_DATE', descending: true)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var element in snapshot.docs) {
+          Map<String, dynamic> map = element.data();
+          corporateReportList.add(SalesReportModelForSe.fromMap(map));
+        }
+
+        filterCorporateReportList = List.from(corporateReportList);
+      }
+    } catch (e) {
+      print("Error fetching card sales: $e");
+    } finally {
+      notifyCreditPayment(false);
+      notifyListeners();
+    }
+  }
+
 
   List<SalesReportModelForSe>filterCouponReportList=[];
   List<SalesReportModelForSe>couponReportList=[];
