@@ -89,7 +89,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Text_Widget(
-                          text: 'Facility ${customerData.fiveGallonBottle!.facility}',
+                          text: 'Facility ${customerData.fiveGallonBottle!.facility+customerData.approvedFocBottles}',
                           fontSize: font12,
                           color: Colors.black,
                         ),
@@ -160,7 +160,8 @@ class SubserviceAgreementLost extends StatelessWidget {
                             ),
                             InkWell(
                               onTap:(){
-                                salesmanPro.incrementLostQuantity(customerData.fiveGallonBottle!.deposit,customerData.fiveGallonBottle!.facility,customerData);
+                                salesmanPro.incrementLostQuantity(customerData.fiveGallonBottle!.deposit,customerData.fiveGallonBottle!.facility,customerData.approvedFocBottles
+                                    ,customerData);
                                 salesmanPro.lostGrandTotal();
                               },
                               child: const CircleAvatar(

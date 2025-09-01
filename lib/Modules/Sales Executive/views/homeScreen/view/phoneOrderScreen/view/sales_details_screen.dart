@@ -474,7 +474,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                         alignment: Alignment.center,
                                         child: Text_Widget(
                                           // text: (salesmanPro.showDSRSaleCount+salesmanPro.extraFiveGallonFacilityQty+salesmanPro.extraFiveGallonDepositQty).toString(),
-                                          text: "${salesmanPro.dsrSaleCount}",
+                                          text: "${salesmanPro.dsrSaleCount+salesmanPro.soldFocBottles}",
                                           fontSize: font22,
                                           fontweight: wt500,
                                         ),
@@ -553,7 +553,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                   children: [
                                     InkWell(
                                       onTap: () {
-                                        salesManPro.decrementSale(customerData.dsrBottles,salesManPro.selectedSaleAgreements);
+                                        salesManPro.decrementSale(customerData.dsrBottles,customerData.approvedFocBottles,salesManPro.selectedSaleAgreements);
                                         salesManPro.salesDetailsGrandTotalSum(customerData);
                                       },
                                       borderRadius: BorderRadius.circular(15),
@@ -578,11 +578,13 @@ class SalesDetailsScreen extends StatelessWidget {
                                         keyboardType: TextInputType.number,
                                         onChanged: (value) {
                                           final int count = int.tryParse(value) ?? 0;
-                                          if(customerData.dsrBottles>=count){
+                                          print("foc bottlees  sssss ${count}");
+                                          if(customerData.dsrBottles+customerData.approvedFocBottles>=count){
                                             // salesManPro.setReturnCount(customerData.dsrBottles,salesManPro.selectedSaleAgreements);
-                                            salesManPro.setReturnCount(customerData.dsrBottles,salesManPro.selectedSaleAgreements);
+                                            salesManPro.setReturnCount(customerData.dsrBottles,customerData.approvedFocBottles,salesManPro.selectedSaleAgreements);
                                             salesManPro.salesDetailsGrandTotalSum(customerData);
                                           }else{
+                                            print("foc bottlees  sssss");
                                             salesManPro.returnDsrCt.clear();
                                             salesManPro.notifyListeners();
                                           }
@@ -597,7 +599,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                     const SizedBox(width: 8),
                                     InkWell(
                                       onTap: () {
-                                        salesManPro.incrementSale(customerData.dsrBottles,salesManPro.selectedSaleAgreements);
+                                        salesManPro.incrementSale(customerData.dsrBottles,customerData.approvedFocBottles,salesManPro.selectedSaleAgreements);
                                         salesManPro.salesDetailsGrandTotalSum(customerData);
                                       },
                                       borderRadius: BorderRadius.circular(15),
@@ -875,7 +877,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                     barrierDismissible: false,
                                     builder: (BuildContext context) {
                                       return Dialog(
-                                          insetPadding:const EdgeInsets.symmetric(horizontal: 15),
+                                          insetPadding:const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
                                           // backgroundColor: whiteF7F7,
                                           shape: RoundedRectangleBorder(
                                             borderRadius:
@@ -1033,20 +1035,20 @@ class SalesDetailsScreen extends StatelessWidget {
                           ],
                         ),
                         Consumer<SalesManProvider>(
-                          builder: (context84,salesManPro,child) {
+                          builder: (context, salesManPro, child) {
                             return GridView.builder(
                               physics: const NeverScrollableScrollPhysics(),
                               shrinkWrap: true,
                               itemCount: salesManPro.couponsDataList.length,
-                              gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                                 crossAxisCount: 2,
-                                mainAxisSpacing: 0,
-                                crossAxisSpacing: 0,
-                                    childAspectRatio:1.1
+                                mainAxisSpacing: 10,
+                                crossAxisSpacing: 10,
+                                childAspectRatio: 1.1,
                               ),
+                              padding: const EdgeInsets.all(6),
                               itemBuilder: (context, index) {
-                                var item= salesManPro.couponsDataList[index];
+                                var item = salesManPro.couponsDataList[index];
                                 return GestureDetector(
                                   onTap: () {
                                     salesManPro.selectCoupon(item.couponId);
@@ -1054,80 +1056,85 @@ class SalesDetailsScreen extends StatelessWidget {
                                     if (hasQRProducts) {
                                       salesExecutivePro.startQRScanningProcessForCoupon(
                                         productsList: salesManPro.couponsDataList,
-                                        context: context,customerData: customerData
+                                        context: context,
+                                        customerData: customerData,
                                       );
                                     }
                                     salesManPro.salesDetailsGrandTotalSum(customerData);
                                   },
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 8),
                                     decoration: BoxDecoration(
-                                      color: whiteFFFF,
-                                      borderRadius: BorderRadius.circular(26),
-                                    ),
-                                    child: Container(
-                                      padding: const EdgeInsets.all(8),
-                                      decoration: BoxDecoration(
-                                        color: item.isSelected ? blueF3FF : whiteFFFF,
-                                        borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(
-                                            color: item.isSelected
-                                                ? blue8ED0
-                                                : Colors.transparent),
-                                        boxShadow: const [
-                                          BoxShadow(
-                                            color: grey0D0D,
-                                            blurRadius: 1,
-                                            spreadRadius: 1,
-                                          ),
-                                        ],
+                                      color: item.isSelected ? blueF3FF : whiteFFFF,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: item.isSelected ? blue8ED0 : Colors.grey.withOpacity(0.2),
+                                        width: item.isSelected ? 2 : 1,
                                       ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: grey0D0D.withOpacity(0.1),
+                                          blurRadius: 4,
+                                          spreadRadius: 1,
+                                          offset: const Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(10),
                                       child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Container(
-                                            height: height / 13,
-                                            decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(15),
-                                              image:  DecorationImage(
-                                                image: NetworkImage(item.couponImage),
-                                                fit: BoxFit.cover,
+                                          // Image container
+                                          Expanded(
+                                            flex: 3,
+                                            child: Container(
+                                              width: double.infinity,
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(8),
+                                                image: DecorationImage(
+                                                  image: NetworkImage(item.couponImage),
+                                                  fit: BoxFit.cover,
+                                                ),
                                               ),
                                             ),
                                           ),
-                                          sizedBoxHT3,
-                                          Row(
-                                            children: [
-                                              Text_Widget(
+                                          const SizedBox(height: 3),
+
+                                          // Content section
+                                          Expanded(
+                                            flex: 2,
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                              children: [
+                                                // Coupon name
+                                                Text_Widget(
                                                   text: item.couponName,
-                                                  fontSize: font12),
-                                            ],
+                                                  fontSize: font12,
+                                                ),
+
+                                                // Price row
+                                                Row(
+                                                  children: [
+                                                    Text_Widget(
+                                                      text: "${item.couponPrice} ${item.symbol}",
+                                                      fontSize: font12,
+                                                      fontweight: wt500,
+                                                    ),
+                                                    sizedBoxWT5,
+                                                    if (item.couponOfferPrice > 0)
+                                                      Expanded(
+                                                        child: TextLine_Widget(
+                                                          text: "${item.couponOfferPrice} ${item.symbol}",
+                                                          fontSize: font11,
+                                                        ),
+                                                      ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
                                           ),
-                                          sizedBoxHT3,
-                                          Row(
-                                            children: [
-                                              Text_Widget(
-                                                text: "${item.couponPrice} ${item.symbol}",
-                                                fontSize: font12,
-                                                fontweight: wt500,
-                                              ),
-                                              sizedBoxWT5,
-                                              if(item.couponOfferPrice>0)
-                                              TextLine_Widget(
-                                                  text: "${item.couponOfferPrice} ${item.symbol}",
-                                                  fontSize: font11)
-                                            ],
-                                          ),
-                                          // sizedBoxHT3,
-                                          // Row(
-                                          //   children: [
-                                          //     Text_Widget(
-                                          //       text: '10 Gallon Free',
-                                          //       fontSize: font10,
-                                          //       color: greenC759,
-                                          //     ),
-                                          //   ],
-                                          // ),
                                         ],
                                       ),
                                     ),
@@ -1135,8 +1142,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                 );
                               },
                             );
-                          }
-                        ),
+                          },
+                        )
                       ],
                     ),
                   ),
@@ -1146,7 +1153,7 @@ class SalesDetailsScreen extends StatelessWidget {
                     builder: (context56, salesmanPro, child) {
                       return
                         // customerData.isCreditCustomer!="YES"?
-
+                        salesmanPro.salesDetailsGrandTotal >0?
                         Container(
                         margin: const EdgeInsets.only(top: 16),
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
@@ -1172,6 +1179,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                 children: [
                                   buildPaymentCheckbox(context, 'Cash'),
                                   buildPaymentCheckbox(context, 'Card'),
+                                  if (salesmanPro.salesDetailsGrandTotal >= 6.5)
                                   buildPaymentCheckbox(context, 'Coupon'),
                                 ],
                               ),
@@ -1238,7 +1246,7 @@ class SalesDetailsScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                      );
+                      ):const SizedBox.shrink();
                     },
                   ),
                   Consumer<MainProvider>(builder: (context458, value, child) {
@@ -1298,6 +1306,27 @@ class SalesDetailsScreen extends StatelessWidget {
                               ],
                             );
                           }
+                        ),
+                        Consumer<SalesManProvider>(
+                            builder: (context12,salesManPro,child) {
+                              return salesManPro.soldFocBottles>0?
+                                Padding(
+                                  padding: const EdgeInsets.only(top:5,bottom: 5),
+                                  child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Foc Water (${salesManPro.soldFocBottles} Item)',
+                                      fontSize: font14,
+                                    ),
+                                    Text_Widget(
+                                      text:"0.0 AED",
+                                      fontSize: font14,
+                                    ),
+                                  ],
+                                                                ),
+                                ):const SizedBox.shrink();
+                            }
                         ),
                         Consumer<SalesManProvider>(
                             builder: (context33,salesmanPro,child) {
@@ -1846,7 +1875,9 @@ class SalesDetailsScreen extends StatelessWidget {
                             Consumer<SalesManProvider>(
                               builder: (context23,saleManPro,child) {
                                 return Text_Widget(
-                                 text: "${saleManPro.salesDetailsGrandTotal-saleManPro.returnAgreementGrandTotal} AED", fontSize: font14,
+                                 text: "${saleManPro.salesDetailsGrandTotal} AED",
+                                 // text: "${saleManPro.salesDetailsGrandTotal-saleManPro.returnAgreementGrandTotal} AED",
+                                  fontSize: font14,
                                   fontweight: wt600,
                                 );
                               }
@@ -1893,160 +1924,21 @@ class SalesDetailsScreen extends StatelessWidget {
                                   }
                                 }
 
-                                if(salesmanPro.fiveGallonLostDeposit!=0||
-                                    salesmanPro.fiveGallonLostFacility!=0
-                                    || salesmanPro.getSelectedLostAgreementItems().any((e) => e.salesCount!=0)){
+                                print("vdbiufnbunfubnfyubuyfu");
+                                if (salesManProvider.itemSelectedOrNot()) {
 
-                                }else{
-                                  // if (salesManProvider.dsrSaleCount == 0) {
-                                  //   salesExPro.showSnackbar(context, "Return count cannot be zero");
-                                  //   return;
-                                  // }
-                                }
-
-                                if(salesManProvider.salesDetailsGrandTotal-salesManProvider.returnAgreementGrandTotal == 0){
                                   salesExPro.showSnackbar(context, "Please select a product");
                                   return;
                                 }
+
+
                                 if (customerData.customerStatus == "VACATION") {
                                   salesExPro.showSnackbar(context, "The customer is on vacation");
                                   return;
                                 }
 
-           if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.isCreditCustomer=="YES"){
-           // if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.approvedCreditCustomer!="YES"){
-             if (salesManProvider.checkGrandAmountEqual) {
-               salesExPro.showSnackbar(context, "The entered amount does not match the total amount");
-               return;
-             }
-    // if(salesManProvider.selectedSalePaymentType.isNotEmpty||salesManProvider.isCancelAgreement=="YES"){
-    //      bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
-         agreementPro.isGeneratePdf=false;
-             /// yasar
+                                handleSale(context);
 
-         final prefs = await SharedPreferences.getInstance();
-         List<String>? staffRouteId = prefs.getStringList('routeId');
-         String? route = prefs.getString('route');
-
-         String key = DateTime.now().microsecondsSinceEpoch.toString();
-         salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
-
-         if(salesExPro.localSerialNumbers.isNotEmpty){
-           await salesExPro.allSerialNumbersAdd(
-             customerId: customerData.customerId,
-             customerName: customerData.customerName,
-             customerPhone: customerData.customerPhone,
-             route: route,
-             routeId: staffRouteId!.first,
-             region: customerData.region,
-             regionId: customerData.regionId,
-             saleDate: DateTime.now().toString(),
-             saleDateMilli: DateTime.now().millisecondsSinceEpoch,
-           );
-         }
-         if(salesExPro.multiQRSerialData.isNotEmpty){
-           await salesExPro.addScannedCouponToDb(
-             customerId: customerData.customerId,
-             customerName: customerData.customerName,
-             customerPhone: customerData.customerPhone,
-             route: route,
-             routeId: staffRouteId!.first,
-             region: customerData.region,
-             regionId: customerData.regionId,
-             saleDate: DateTime.now().toString(),
-             saleDateMilli: DateTime.now().millisecondsSinceEpoch,
-           );
-         }
-
-         showConfirmationDialog(context);
-         final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
-         categoryProvider.selectCategory("Pending");
-         Future.delayed(const Duration(seconds:4), () {
-           back(context);
-           double invoiceTotal= salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal+salesManProvider.extraAgreementGrandTotal);
-           callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key,
-             totalAmount:invoiceTotal,
-             userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
-         });
-
-
-
-         /// yasar
-
-
-    //           if (!isStockSufficient) {
-    //   showStockWarningDialog(
-    //     context: context,
-    //     message: "Low stock warning!",
-    //     onContinue: () async {
-    //       final prefs = await SharedPreferences.getInstance();
-    //       List<String>? staffRouteId = prefs.getStringList('routeId');
-    //       String? route = prefs.getString('route');
-    //
-    //       String key = DateTime.now().microsecondsSinceEpoch.toString();
-    //        salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
-    //
-    //       if(salesExPro.localSerialNumbers.isNotEmpty){
-    //         await salesExPro.allSerialNumbersAdd(
-    //           customerId: customerData.customerId,
-    //           customerName: customerData.customerName,
-    //           customerPhone: customerData.customerPhone,
-    //           route: route,
-    //           routeId: staffRouteId!.first,
-    //           region: customerData.region,
-    //           regionId: customerData.regionId,
-    //           saleDate: DateTime.now().toString(),
-    //           saleDateMilli: DateTime.now().millisecondsSinceEpoch,
-    //         );
-    //       }
-    //       showConfirmationDialog(context);
-    //       Future.delayed(const Duration(seconds:3), () {
-    //         back(context);
-    //         double invoiceTotal = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal)+salesManProvider.extraFiveGallonTotalPrice;
-    //         callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount:invoiceTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
-    //         // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
-    //       });
-    //
-    //     },
-    //   );
-    //
-    // }
-    //           else{
-    //
-    //   final prefs = await SharedPreferences.getInstance();
-    //   List<String>? staffRouteId = prefs.getStringList('routeId');
-    //   String? route = prefs.getString('route');
-    //
-    //   String key = DateTime.now().microsecondsSinceEpoch.toString();
-    //   salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
-    //
-    //   if(salesExPro.localSerialNumbers.isNotEmpty){
-    //     await salesExPro.allSerialNumbersAdd(
-    //       customerId: customerData.customerId,
-    //       customerName: customerData.customerName,
-    //       customerPhone: customerData.customerPhone,
-    //       route: route,
-    //       routeId: staffRouteId!.first,
-    //       region: customerData.region,
-    //       regionId: customerData.regionId,
-    //       saleDate: DateTime.now().toString(),
-    //       saleDateMilli: DateTime.now().millisecondsSinceEpoch,
-    //     );
-    //   }
-    //   showConfirmationDialog(context);
-    //   final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
-    //   categoryProvider.selectCategory("Pending");
-    //   Future.delayed(const Duration(seconds:3), () {
-    //     back(context);
-    //     double invoiceTotal = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal)+salesManProvider.extraFiveGallonTotalPrice;
-    //     callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: invoiceTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
-    //   });
-    //   // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
-    // }
-             salesmanPro.isResendOtpLoader(false);
-                                }else{
-                                  salesExPro.showSnackbar(context, "Please select payment type");
-                                }
                               }));
                         }
                       ),
@@ -2060,6 +1952,81 @@ class SalesDetailsScreen extends StatelessWidget {
       ),
     );
   }
+  Future<void> handleSale(BuildContext context) async {
+    SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+    ServiceAgreementProviderForSE agreementPro=Provider.of<ServiceAgreementProviderForSE>(context,listen: false);
+    SalesExecutiveProvider salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+    if (salesmanPro.salesDetailsGrandTotal > 0) {
+      if (salesmanPro.selectedPaymentTypes.isEmpty && customerData.isCreditCustomer != "YES") {
+        salesExPro.showSnackbar(context, "Please select payment type");
+        return;
+      }
+
+      if (salesmanPro.checkGrandAmountEqual) {
+        salesExPro.showSnackbar(context, "The entered amount does not match the total amount");
+        return;
+      }
+    }
+
+    agreementPro.isGeneratePdf = false;
+
+    final prefs = await SharedPreferences.getInstance();
+    final staffRouteId = prefs.getStringList('routeId');
+    final route = prefs.getString('route');
+    final key = DateTime.now().microsecondsSinceEpoch.toString();
+
+    salesmanPro.addDailySales(customerData, key, fromWhere, phoneOrderId);
+
+    if(salesExPro.localSerialNumbers.isNotEmpty){
+      await salesExPro.allSerialNumbersAdd(
+        customerId: customerData.customerId,
+        customerName: customerData.customerName,
+        customerPhone: customerData.customerPhone,
+        route: route,
+        routeId: staffRouteId!.first,
+        region: customerData.region,
+        regionId: customerData.regionId,
+        saleDate: DateTime.now().toString(),
+        saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+      );
+    }
+    if(salesExPro.multiQRSerialData.isNotEmpty){
+      await salesExPro.addScannedCouponToDb(
+        customerId: customerData.customerId,
+        customerName: customerData.customerName,
+        customerPhone: customerData.customerPhone,
+        route: route,
+        routeId: staffRouteId!.first,
+        region: customerData.region,
+        regionId: customerData.regionId,
+        saleDate: DateTime.now().toString(),
+        saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+      );
+    }
+    showConfirmationDialog(context);
+
+    final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
+    categoryProvider.selectCategory("Pending");
+
+    Future.delayed(const Duration(seconds: 4), () {
+      back(context);
+      callNextReplacement(
+        InvoiceScreenForSalesMan(
+          customerData: customerData,
+          billId: key,
+          totalAmount: salesmanPro.salesDetailsGrandTotal,
+          userPhone: addedByPhone,
+          fromWhere: fromWhere,
+          userDesignation: userDesignation,
+        ),
+        context,
+      );
+    });
+
+    salesmanPro.isResendOtpLoader(false);
+  }
+
+
 
     Widget buildPaymentCheckbox(BuildContext context,String paymentType) {
       return Consumer<SalesManProvider>(
@@ -2120,7 +2087,7 @@ class SalesDetailsScreen extends StatelessWidget {
               Consumer<SalesManProvider>(
                   builder: (context23,salesmanPro,child) {
                   return  Text_Widget(
-                    text: 'Sale Bottle Count: ${salesmanPro.dsrSaleCount} ',
+                    text: 'Sale Bottle Count: ${salesmanPro.dsrSaleCount+salesmanPro.soldFocBottles} ',
                     fontSize: 13,
                     fontweight: FontWeight.w600,
                     color: black1111,

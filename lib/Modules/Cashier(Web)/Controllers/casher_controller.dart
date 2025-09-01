@@ -794,6 +794,8 @@ print("route  "+route );
   //   }
   // }
 
+  double cashierReturnAmount=0;
+  double cashierCancelAmount=0;
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate,{bool isSalesmenRequired=false}) async {
 
@@ -806,7 +808,8 @@ print("route  "+route );
       cashierSalesReportAmountList.clear();
       cashierSalesReportCountList.clear();
       isFetchingSalesReport = true;
-
+       cashierReturnAmount=0;
+       cashierCancelAmount=0;
       totalSalesAmount = 0;
       totalSalesByCardAmount = 0;
       totalSalesByCashAmount = 0;
@@ -909,14 +912,30 @@ print("route  "+route );
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('TOTAL_PRICE'))
             .get(),
-        db
-            .collection("BILLS")
+        db.collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .count()
             .get(),
+
+    db.collection("SERVICE_AGREEMENTS")
+        .where("ADDED_BY_ID", isEqualTo: userId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("AGREEMENT_TYPE", isEqualTo: "RETURN")
+        .aggregate(sum('TOTAL_PRICE'))
+        .get(),
+
+        db.collection("SERVICE_AGREEMENTS")
+        .where("ADDED_BY_ID", isEqualTo: userId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
+        .aggregate(sum('TOTAL_PRICE'))
+        .get(),
+
       ]);
 
       totalSalesAmount = results[0].getSum('GRAND_TOTAL') ?? 0;
@@ -930,6 +949,8 @@ print("route  "+route );
       totalSaleCreditCount = results[6].count ?? 0;
       totalPenalty = results[9].getSum('TOTAL_PRICE') ?? 0;
       totalPenaltyCount = results[10].count ?? 0;
+      cashierReturnAmount = results[11].getSum('TOTAL_PRICE') ?? 0;
+      cashierCancelAmount = results[12].getSum('TOTAL_PRICE') ?? 0;
 
       print("fffffffffffffff  : $isSalesmenRequired");
       if (isSalesmenRequired) {

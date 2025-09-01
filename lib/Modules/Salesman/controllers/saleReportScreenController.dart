@@ -79,6 +79,7 @@ for(var element in filterSalesByCardList){
   double totalSalesCoupon=0;
   int totalSalesCouponCount=0;
   double totalReturnSalesAmount=0;
+  double totalCancelledSalesAmount=0;
 
   bool isFetchingSalesReport = false;
 
@@ -94,13 +95,15 @@ for(var element in filterSalesByCardList){
     dashboardDateCt.text=DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
   }
-  Future<void> fetchDashboardReportForSalesman(String userId,DateTime startDate,DateTime endDate) async {
+  Future<void> fetchDashboardReportForSalesman(String userId, DateTime startDate, DateTime endDate) async {
     // Prevent multiple simultaneous executions
     if (isFetchingSalesReport) {
       return;
     }
+
     try {
       isFetchingSalesReport = true;
+
       // Initialize variables
       totalSalesAmount = 0;
       totalSalesByCardAmount = 0;
@@ -110,128 +113,90 @@ for(var element in filterSalesByCardList){
       totalSalesByCorporateCustomersCount = 0;
       totalPenalty = 0;
       totalPenaltyCount = 0;
-      totalSalesCoupon=0;
-      totalSalesCouponCount=0;
-      totalReturnSalesAmount=0;
+      totalSalesCoupon = 0;
+      totalSalesCouponCount = 0;
+      totalReturnSalesAmount = 0;
+      totalCancelledSalesAmount = 0;
 
-      print("user id "+userId);
-      // Use Future.wait to run queries in parallel
+      print("user id " + userId);
+
+      // Base query for BILLS collection
+      final billsBaseQuery = db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+
+      // Base query for SERVICE_AGREEMENTS collection
+      final serviceAgreementsBaseQuery = db.collection("SERVICE_AGREEMENTS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+
+      // Run optimized parallel queries
       final results = await Future.wait([
-        // Get total sales amount
-        db.collection("BILLS")
-            .where("STATUS", isEqualTo: "COMPLETED")
-            .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
-            .aggregate(sum('GRAND_TOTAL'))
-            .get(),
-        db.collection("BILLS")
-            .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("STATUS", isEqualTo: "COMPLETED")
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
-            .aggregate(sum('CARD'))
-            .get(),
+        // BILLS collection aggregations - separate sum parameters
+        billsBaseQuery.aggregate(
+          sum('GRAND_TOTAL'),
+          sum('CARD'),
+          sum('CREDIT'),
+          sum('CASH'),
+          sum('COUPON'),
+        ).get(),
 
-    db.collection("BILLS")
-        .where("ADDED_BY_ID", isEqualTo: userId)
-        .where("STATUS", isEqualTo: "COMPLETED")
-        .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-        .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
-        .where("CARD", isGreaterThan: 0)
-        .count()
-        .get(),
+        // BILLS collection counts
+        billsBaseQuery.where("CARD", isGreaterThan: 0).count().get(),
+        billsBaseQuery.where("CREDIT", isGreaterThan: 0).count().get(),
+        billsBaseQuery.where("CASH", isGreaterThan: 0).count().get(),
+        billsBaseQuery.where("COUPON", isGreaterThan: 0).count().get(),
 
-        db.collection("BILLS")
-            .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("STATUS", isEqualTo: "COMPLETED")
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
-            .aggregate(sum('CREDIT'))
-            .get(),
-        db.collection("BILLS")
-            .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("STATUS", isEqualTo: "COMPLETED")
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
-            .where("CREDIT", isGreaterThan: 0)
-            .count()
-            .get(),
-        db.collection("BILLS")
-            .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("STATUS", isEqualTo: "COMPLETED")
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
-            .aggregate(sum('CASH'))
-            .get(),
-        db.collection("BILLS")
-            .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("STATUS", isEqualTo: "COMPLETED")
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
-            .where("CASH", isGreaterThan: 0)
-            .count()
-            .get(),
-        /// lost payment
-        db.collection("SERVICE_AGREEMENTS")
-            .where("ADDED_BY_ID", isEqualTo: userId)
-            // .where("STATUS", isEqualTo: "COMPLETED")
-            .where("AGREEMENT_TYPE",isEqualTo:"LOST")
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
-            .aggregate(sum('TOTAL_PRICE'))
-            .get(),
-        /// lost count
-        db.collection("SERVICE_AGREEMENTS")
-            .where("ADDED_BY_ID", isEqualTo: userId)
-            // .where("STATUS", isEqualTo: "COMPLETED")
-            .where("AGREEMENT_TYPE",isEqualTo:"LOST")
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
-            .count()
-            .get(),
-        db.collection("BILLS")
-            .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("STATUS", isEqualTo: "COMPLETED")
-            .where("COUPON",isGreaterThan:0)
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
-            .count()
-            .get(),
-        db.collection("BILLS")
-            .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("STATUS", isEqualTo: "COMPLETED")
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
-            .aggregate(sum('COUPON'))
-            .get(),
-        /// total sales return amount
-        db.collection("SERVICE_AGREEMENTS")
-            .where("ADDED_BY_ID", isEqualTo: userId)
-        // .where("STATUS", isEqualTo: "COMPLETED")
-            .where("AGREEMENT_TYPE",isEqualTo:"RETURN")
-            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+        // SERVICE_AGREEMENTS - LOST type
+        serviceAgreementsBaseQuery
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .aggregate(sum('TOTAL_PRICE'))
             .get(),
 
+        serviceAgreementsBaseQuery
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .count()
+            .get(),
+
+        // SERVICE_AGREEMENTS - RETURN type
+        serviceAgreementsBaseQuery
+            .where("AGREEMENT_TYPE", isEqualTo: "RETURN")
+            .aggregate(sum('TOTAL_PRICE'))
+            .get(),
+
+        // SERVICE_AGREEMENTS - CANCEL type
+        serviceAgreementsBaseQuery
+            .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
+            .aggregate(sum('TOTAL_PRICE'))
+            .get(),
       ]);
 
       // Process results
-      totalSalesAmount = results[0].getSum('GRAND_TOTAL')?? 0;
-      totalSalesByCardAmount = results[1].getSum('CARD')?? 0;
-      totalCountByCard = results[2].count ?? 0;
-      totalSalesByCorporateCustomers = results[3].getSum('CREDIT') ?? 0;
-      totalSalesByCorporateCustomersCount = results[4].count ?? 0;
-      totalSalesByCashAmount = results[5].getSum('CASH') ?? 0;
-      totalSalesByCashAmountCount = results[6].count ?? 0;
-      totalPenalty = results[7].getSum('TOTAL_PRICE') ?? 0;
-      totalPenaltyCount = results[8].count ?? 0;
-      totalSalesCouponCount = results[9].count ?? 0;
-      totalSalesCoupon = results[10].getSum('COUPON') ?? 0;
-      totalReturnSalesAmount = results[11].getSum('TOTAL_PRICE') ?? 0;
-     await getShortageExcessAmountsForCashPayable();
+      final billsAggregation = results[0];
+      totalSalesAmount = billsAggregation.getSum('GRAND_TOTAL') ?? 0;
+      totalSalesByCardAmount = billsAggregation.getSum('CARD') ?? 0;
+      totalSalesByCorporateCustomers = billsAggregation.getSum('CREDIT') ?? 0;
+      totalSalesByCashAmount = billsAggregation.getSum('CASH') ?? 0;
+      totalSalesCoupon = billsAggregation.getSum('COUPON') ?? 0;
+
+      // Count results
+      totalCountByCard = results[1].count ?? 0;
+      totalSalesByCorporateCustomersCount = results[2].count ?? 0;
+      totalSalesByCashAmountCount = results[3].count ?? 0;
+      totalSalesCouponCount = results[4].count ?? 0;
+
+      // Service agreements results
+      totalPenalty = results[5].getSum('TOTAL_PRICE') ?? 0;
+      totalPenaltyCount = results[6].count ?? 0;
+      totalReturnSalesAmount = results[7].getSum('TOTAL_PRICE') ?? 0;
+      totalCancelledSalesAmount = results[8].getSum('TOTAL_PRICE') ?? 0;
+
+      await getShortageExcessAmountsForCashPayable();
       notifyListeners();
+
     } finally {
       isFetchingSalesReport = false;
     }
@@ -898,7 +863,7 @@ int totalCardPaymentsCount=0;
       totalTotalPaymentsCount = 0;
 
       // Get total card payment amount
-      final salesAmount = await  db.collection("BILLS")
+      final salesAmount = await  db.collection("SERVICE_AGREEMENTS")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("AGREEMENT_TYPE",isEqualTo:"LOST")
           .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
@@ -908,7 +873,7 @@ int totalCardPaymentsCount=0;
       totalPenaltyPayments = salesAmount.getSum('TOTAL_PRICE') ?? 0;
 
       // Get total card payment count
-      final salesCount = await db.collection("BILLS")
+      final salesCount = await db.collection("SERVICE_AGREEMENTS")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("AGREEMENT_TYPE",isEqualTo:"LOST")
           .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
@@ -920,7 +885,7 @@ int totalCardPaymentsCount=0;
       notifyListeners();
 
       // Get detailed card payment data
-      final snapshot = await db.collection("BILLS")
+      final snapshot = await db.collection("SERVICE_AGREEMENTS")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("AGREEMENT_TYPE",isEqualTo:"LOST")
           .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
@@ -930,7 +895,7 @@ int totalCardPaymentsCount=0;
 
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
-          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          Map<String, dynamic> map = element.data();
           penaltyReportList.add(SalesReportModelForSe.fromMap(map));
         }
 
@@ -1030,7 +995,7 @@ for(var item in filterCorporateReportList){
 
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
-          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          Map<String, dynamic> map = element.data();
           corporateReportList.add(SalesReportModelForSe.fromMap(map));
         }
 

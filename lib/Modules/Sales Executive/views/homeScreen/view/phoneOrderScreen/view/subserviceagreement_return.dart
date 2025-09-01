@@ -92,7 +92,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Text_Widget(
-                            text: 'Facility ${customerData.fiveGallonBottle.facility}',
+                            text: 'Facility ${customerData.fiveGallonBottle.facility+customerData.approvedFocBottles}',
                             fontSize: font12,
                             color: Colors.black,
                           ),
@@ -162,7 +162,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                               ),
                               InkWell(
                                 onTap: (){
-                                  int totalBottles = customerData.fiveGallonBottle.deposit + customerData.fiveGallonBottle.facility;
+                                  int totalBottles = customerData.fiveGallonBottle.deposit + customerData.fiveGallonBottle.facility+customerData.approvedFocBottles;
                                   if (salesmanPro.fiveGallonReturnQuantity >= totalBottles - 1) {
                                     showSnackbar(
                                       context,
@@ -174,13 +174,15 @@ class SubServiceAgreementReturn extends StatelessWidget {
                                   if ((totalBottles-salesmanPro.fiveGallonReturnQuantity)<1) {
                                     showSnackbar(
                                       context,
-                                      'Yoon to return complete DSR bottles.',
+                                      'You to return complete DSR bottles.',
                                       // 'You cannot return complete DSR bottles using the return agreement option. Please use the cancel option to return complete DSR bottles.',
                                     );
                                     return;
                                   }
 
-                                  salesmanPro.incrementReturnQuantity(customerData.fiveGallonBottle.deposit,customerData.fiveGallonBottle.facility,customerData.fiveGallonBottle.depositPrice);
+                                  salesmanPro.incrementReturnQuantity(customerData.fiveGallonBottle.deposit,
+                                      customerData.fiveGallonBottle.facility,customerData.approvedFocBottles,
+                                      customerData.fiveGallonBottle.depositPrice);
                                 },
                                 child: const CircleAvatar(
                                   radius: 15,

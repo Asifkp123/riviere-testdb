@@ -587,8 +587,7 @@ class SalesReportForSalesMan extends StatelessWidget {
                                               ],
                                             ),
                                           ):const SizedBox.shrink();
-                                        })
-                                        : const SizedBox.shrink(),
+                                        }): const SizedBox.shrink(),
 
                                   ],
                                 ),

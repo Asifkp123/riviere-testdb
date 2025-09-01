@@ -985,7 +985,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                          padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 7),
                          margin: const EdgeInsets.only(right: 5,bottom: 5),
                          child:   Text_Widget(text:customerData.creditCustomerStatus,
-                             color:customerData.creditCustomerStatus=="APPROVED"?greenFFE0:
+                             color:customerData.creditCustomerStatus=="APPROVED"?Colors.black87:
                              customerData.creditCustomerStatus=="PENDING"?Colors.white:redEE2E0,
                              fontSize: font13),
                        )

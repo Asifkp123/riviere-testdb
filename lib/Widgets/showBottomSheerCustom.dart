@@ -691,13 +691,12 @@ void addNewBuildingBottomSheet(BuildContext context,String route,String region,G
                               },
 
                               ),
-
                               const SizedBox(
                                 height: 15,
                               ),
+
                               DropdownButtonFormField<String>(
                                 dropdownColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(horizontal: 15),
                                 decoration: InputDecoration(
                                   contentPadding: const EdgeInsets.symmetric(vertical: 1, horizontal: 10),
                                   hintText: "Building Section",

@@ -1194,7 +1194,8 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      selectedPaymentTypes.clear();
      notifyListeners();
    }
-   void incrementSale(int activeDsr, dynamic agreementInput) {
+
+   void incrementSale(int activeDsr,int focBottles, dynamic agreementInput) {
      numberOfCoupons = 0;
 
      final List<AgreementType> agreements = agreementInput is AgreementType
@@ -1206,14 +1207,21 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      int returnQty = fiveGallonReturnQuantity;
      int enteredDsrQty = int.tryParse(returnDsrCt.text) ??0;
 
-     int maxSale = activeDsr + extraQty - (lostQty + returnQty);
+     int maxSale = (activeDsr+focBottles + extraQty) - (lostQty + returnQty);
      if (agreements.contains(AgreementType.extra)) {
-       if (dsrSaleCount < maxSale) {
-         dsrSaleCount++;
+       if (enteredDsrQty <maxSale-extraQty){
+         if(enteredDsrQty>=activeDsr){
+           soldFocBottles++;
+         }
+         else{
+           dsrSaleCount++;
+         }
+         if (enteredDsrQty < activeDsr+focBottles) {
+           dsrReturnCount++;
+         }
+
        }
-       if (enteredDsrQty < activeDsr) {
-         dsrReturnCount++;
-       }
+
      }
      else if(agreements.contains(AgreementType.lost)) {
        if (dsrSaleCount < maxSale) {
@@ -1230,11 +1238,25 @@ updateHomeDate(String formattedDate,DateTime dateTime){
        if (enteredDsrQty <activeDsr) {
          dsrReturnCount++;
        }
-       }
+     }
      else if(agreements.isEmpty) {
-        if (dsrSaleCount < maxSale) {
-          dsrSaleCount++;
-          dsrReturnCount++;
+       print("dsr sales ccount $dsrSaleCount");
+       print("max sale $maxSale");
+       print("foc bottles $focBottles");
+        if (dsrSaleCount+soldFocBottles < maxSale) {
+          if(dsrSaleCount==activeDsr){
+            print("entered to  foc");
+            soldFocBottles++;
+            dsrReturnCount++;
+          }else{
+            print("entered to non foc");
+            dsrSaleCount++;
+            dsrReturnCount++;
+
+          }
+
+          print("foc dsrReturnCount $dsrReturnCount");
+
         }
      }
 
@@ -1247,13 +1269,15 @@ updateHomeDate(String formattedDate,DateTime dateTime){
     if(selectedSaleAgreements.isNotEmpty){
       dsrReturnCount=0;
       dsrSaleCount=0;
+      soldFocBottles=0;
       returnDsrCt.text='0';
       selectedSaleAgreements.clear();
     }
      notifyListeners();
    }
 
-   void decrementSale(int activeDsr, dynamic agreementInput) {
+   int soldFocBottles=0;
+   void decrementSale(int activeDsr, int focBottles, dynamic agreementInput) {
      numberOfCoupons = 0;
 
      int extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
@@ -1262,18 +1286,26 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      int maxSale = extraQty - (lostQty + returnQty);
 
 if(extraQty!=0){
-  if (dsrSaleCount>extraQty) {
-    dsrSaleCount--;
+  if (dsrSaleCount+soldFocBottles>extraQty) {
+    if(soldFocBottles>0){
+      soldFocBottles--;
+    }else{
+      dsrSaleCount--;
+    }
   }
 }else{
-  if (dsrSaleCount >0) {
-    dsrSaleCount--;
+  if (dsrSaleCount+soldFocBottles >0) {
+    if(soldFocBottles>0){
+      soldFocBottles--;
+    }else{
+      dsrSaleCount--;
+    }
   }
 }
 
      int maxReturn = fiveGallonReturnQuantity;
 
-     if (dsrReturnCount>maxReturn) {
+     if (dsrReturnCount+soldFocBottles>maxReturn) {
        dsrReturnCount--;
      }
      returnDsrCt.text = dsrReturnCount.toString();
@@ -1357,7 +1389,8 @@ if(extraQty!=0){
      notifyListeners();
    }
 
-   void setReturnCount(int activeDsr, dynamic agreementInput) {
+
+   void setReturnCount(int activeDsr,int focBottles, dynamic agreementInput) {
      numberOfCoupons = 0;
 
      final List<AgreementType> agreements = agreementInput is AgreementType
@@ -1371,7 +1404,7 @@ if(extraQty!=0){
      int returnQty = fiveGallonReturnQuantity;
 
      // Calculate maxSale similar to incrementSale()
-     int maxSale = activeDsr + extraQty - (lostQty + returnQty);
+     int maxSale = activeDsr+focBottles + extraQty - (lostQty + returnQty);
 
      if (agreements.contains(AgreementType.lost)) {
        // In lost case: dsrSaleCount = dsrReturnCount
@@ -1379,18 +1412,40 @@ if(extraQty!=0){
        dsrSaleCount = dsrReturnCount;
      }
      else if (agreements.contains(AgreementType.extra)) {
-       dsrReturnCount = enteredReturnCount.clamp(0, activeDsr);
-       dsrSaleCount = (dsrReturnCount + extraQty).clamp(0, maxSale);
+       if (enteredReturnCount <= activeDsr + extraQty + focBottles) {
+         dsrReturnCount = enteredReturnCount.clamp(0, activeDsr + focBottles);
+         if (enteredReturnCount > activeDsr) {
+           soldFocBottles =enteredReturnCount-activeDsr;
+           dsrSaleCount = ((enteredReturnCount-soldFocBottles)+extraQty).clamp(0, maxSale);
+         } else {
+           soldFocBottles = 0;
+           dsrSaleCount = (enteredReturnCount + extraQty).clamp(0, maxSale);
+         }
+
+
+
+         print("Final dsrReturnCount: $dsrReturnCount");
+         print("Final dsrSaleCount: $dsrSaleCount");
+         print("soldFocBottles: $soldFocBottles");
+       }
      }
      else if (agreements.contains(AgreementType.returnAgreement)) {
        dsrReturnCount = enteredReturnCount.clamp(0, activeDsr);
        dsrSaleCount = (dsrReturnCount + extraQty).clamp(0, maxSale);
      }
      else if (agreements.isEmpty) {
-       dsrReturnCount = enteredReturnCount.clamp(0, activeDsr);
-       dsrSaleCount = dsrReturnCount + extraQty; // normal case
-     }
+       print("enennnnnnnnnnnnnnnnn ");
+       dsrReturnCount = enteredReturnCount.clamp(0, activeDsr+focBottles);
+       if(dsrReturnCount + extraQty>activeDsr){
+         soldFocBottles=dsrReturnCount + (extraQty-activeDsr);
+         dsrSaleCount=dsrReturnCount-soldFocBottles;
+       }else{
+         dsrSaleCount = dsrReturnCount + extraQty;
+         soldFocBottles=0;
+       }
 
+       // normal case
+     }
      returnDsrCt.text = dsrReturnCount.toString();
      selectedPaymentTypes.clear();
      notifyListeners();
@@ -2097,9 +2152,9 @@ List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
             .where("REGION_ID", isEqualTo: regionId)
             .where("ASSIGNED_STAFF_ID", arrayContains: userId)
             .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-            .orderBy("ADDED_DATE", descending: true)
+            .where('PHONE_ORDER_RESCHEDULED_DATE_TIME', isGreaterThanOrEqualTo: firstDate)
+            .where('PHONE_ORDER_RESCHEDULED_DATE_TIME', isLessThanOrEqualTo: endDate)
+            .orderBy("PHONE_ORDER_RESCHEDULED_DATE_TIME", descending: true)
             .get();
         queryDocs = snapshot.docs;
       } else {
@@ -2108,9 +2163,9 @@ List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-            .orderBy("ADDED_DATE", descending: true)
+            .where('PHONE_ORDER_RESCHEDULED_DATE_TIME', isGreaterThanOrEqualTo: firstDate)
+            .where('PHONE_ORDER_RESCHEDULED_DATE_TIME', isLessThanOrEqualTo: endDate)
+            .orderBy("PHONE_ORDER_RESCHEDULED_DATE_TIME", descending: true)
             .get();
         queryDocs = snapshot.docs;
       }
@@ -2376,11 +2431,13 @@ if(totalEntered==grandTotal){
   returnAgreementGrandTotal=0;
   lostAgreementGrandTotal=0;
   cancelAgreementGrandTotal=0;
+     cancelAgreementLostGrandTotal=0;
   extraFiveGallonDepositQty=0;
   extraFiveGallonFacilityQty=0;
   fiveGallonReturnQuantity=0;
   lostDepositQuantity=0;
   dsrSaleCount=0;
+  soldFocBottles=0;
   numberOfCoupons=0;
   dsrReturnCount=0;
   isAgreementGenerated=false;
@@ -2416,11 +2473,8 @@ notifySalesShowCount(CustomerDetailsModel customerData){
      double couponAmount = couponsDataList.where((e) => e.isSelected)
          .fold(0.0, (total, product) => total + (product.couponPrice));
      salesDetailsGrandTotal = (customerData.customerPrice *dsrSaleCount)+
-         productTotal +couponAmount+
-         extraAgreementGrandTotal +
-         returnAgreementGrandTotal +
-         cancelAgreementGrandTotal +
-         lostAgreementGrandTotal;
+       (productTotal +couponAmount+ extraAgreementGrandTotal +
+         cancelAgreementGrandTotal +lostAgreementGrandTotal)-(returnAgreementGrandTotal+cancelAgreementGrandTotal);
 
      notifyListeners();
 
@@ -2554,7 +2608,23 @@ notifyAgreementPdf(bool value){
      notifyListeners();
    }
 
-   Map<String, dynamic> productsMapToBills = {};
+  bool itemSelectedOrNot() {
+    if (dsrSaleCount == 0 &&
+        !petBottlesWithTissueList.any((element) => element.isSelected) &&
+        !couponsDataList.any((element) => element.isSelected) &&
+        !getSelectedExtraAgreementItems().any((element) => element.isSelected) &&
+        extraFiveGallonFacilityQty == 0 &&
+        extraFiveGallonDepositQty == 0) {
+      print("fkkkkkkkkkkkk");
+      return true; // Nothing selected
+    } else {
+      print("rrrrrrrrrrrrrr");
+      return false; // Something selected
+    }
+  }
+
+
+  Map<String, dynamic> productsMapToBills = {};
    Future<void> addDailySales(CustomerDetailsModel customerData, String key,String fromWhere,String phoneOrderId) async {
      try {
        productsMapToBills = {};
@@ -2648,23 +2718,23 @@ notifyAgreementPdf(bool value){
                }
              }
            }
-         }else{
-
-           if(isCancelAgreement != "YES"){
-             String selectedType = selectedPaymentTypes.first.toUpperCase();
-
-             for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
-               salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal-(lostAgreementGrandTotal + returnAgreementGrandTotal) : 0;
-               if(type=="CASH"){
-                 salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal-(lostAgreementGrandTotal + returnAgreementGrandTotal);
-               }
-             }
-             // paymentTypeList.add(selectedType);
-             paymentTypeListNew.add(selectedType);
-           }
-
          }
+         else{
+           if(salesDetailsGrandTotal >0){
+             if(isCancelAgreement != "YES"){
+               String selectedType = selectedPaymentTypes.first.toUpperCase();
 
+               for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
+                 salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal-(lostAgreementGrandTotal + returnAgreementGrandTotal) : 0;
+                 if(type=="CASH"){
+                   salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal-(lostAgreementGrandTotal + returnAgreementGrandTotal);
+                 }
+               }
+               // paymentTypeList.add(selectedType);
+               paymentTypeListNew.add(selectedType);
+             }
+           }
+         }
        }
        salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
        if(fromWhere=="SALES"||fromWhere=="DRIVER"){
@@ -2717,10 +2787,13 @@ notifyAgreementPdf(bool value){
        await db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
        await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
        await db.collection("TRANSACTIONS").doc("${customerData.route}_$key").set(salesMap,SetOptions(merge: true));
+
+     int totalReturnBottles =fiveGallonReturnDeposit+ fiveGallonReturnFacility;
+     int totalLostBottles =fiveGallonLostDeposit+ fiveGallonLostFacility;
        await db.collection("CUSTOMERS").doc(customerData.customerId).update({
-         'DSR_BOTTLES': showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
+         'DSR_BOTTLES': dsrSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty-(totalReturnBottles+totalLostBottles),
          'LAST_SERVICE_DATE': DateTime.now(),
-         "LAST_SERVICE_QUANTITY": dsrSaleCount,
+         "LAST_SERVICE_QUANTITY": dsrSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty-(totalReturnBottles+totalLostBottles),
        });
        buildingSearchClear();
 
@@ -2756,19 +2829,20 @@ notifyAgreementPdf(bool value){
    Future<void> populateBaseSalesData(Map<String, dynamic> salesMap, Map<String, dynamic> userData,
        CustomerDetailsModel customerData, String key) async {
 
-
-     double grandTotalAmount = salesDetailsGrandTotal - (lostAgreementGrandTotal + returnAgreementGrandTotal);
-     if(dsrSaleCount>0){
+     double grandTotalAmount = salesDetailsGrandTotal;
+     if(dsrSaleCount+soldFocBottles>0){
        salesMap.addAll({
          "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
          // "FILLED_FIVE_GALLON_BOTTLE": dsrSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
          "FILLED_FIVE_GALLON_BOTTLE": dsrSaleCount,
+         "FOC_BOTTLES": soldFocBottles,
        });
 
      }else{
        salesMap.addAll({
          "DSR_BOTTLES":0,
          "FILLED_FIVE_GALLON_BOTTLE": 0,
+         "FOC_BOTTLES": 0,
        });
      }
      print("jobrole.........."+userData["job_role"]);
@@ -2825,10 +2899,7 @@ notifyAgreementPdf(bool value){
      Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
      Map<String, dynamic> extraProductsMap = {};
      print("jnfufbeurbfuyb ${selectedSaleAgreements.length}");
-     for(var ee in selectedSaleAgreements){
-       print("ssssssssss ${ee}");
 
-     }
      if(selectedSaleAgreements.contains(AgreementType.extra)){
        print("sdffffffffffffffff ");
        salesMap["AGREEMENTS"]=["EXTRA"];
@@ -2991,6 +3062,7 @@ notifyAgreementPdf(bool value){
      customerData.customerId.toLowerCase(),
      ],
      });
+     print("cancel total amount $cancelAgreementGrandTotal");
      await db.collection("CUSTOMERS")
          .doc(customerData.customerId)
          .update({
@@ -3042,6 +3114,7 @@ notifyAgreementPdf(bool value){
          // "PRODUCTS": activeProductsMap,
          "FIVE_GALLON_BOTTLE": fiveGallonData,
          "BILL_ID": "${customerData.route}_$key",
+         "CANCELLED_AMOUNT": cancelAgreementGrandTotal,
          "TOTAL_PRICE": cancelAgreementGrandTotal,
          "TOTAL_BILL_AMOUNT": cancelAgreementGrandTotal,
          "AGREEMENT_TYPE": "CANCEL",
@@ -3049,6 +3122,7 @@ notifyAgreementPdf(bool value){
          "DSR_BOTTLES": 0,
          "RETURN_BOTTLES": customerData.dsrBottles-lostDepositQuantity,
          "FILLED_FIVE_GALLON_BOTTLE": 0,
+         "FOC_BOTTLES": soldFocBottles,
          "CANCELLED_REMARKS": cancelRemarkController.text,
        });
 
@@ -3079,6 +3153,7 @@ notifyAgreementPdf(bool value){
          "ADDED_ADMIN_TYPE": (userData["job_role"]??"").toUpperCase(),
          "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
          "TOTAL_PRICE": cancelAgreementGrandTotal,
+         "CANCELLED_AMOUNT": cancelAgreementGrandTotal,
          "CANCELLED_REMARKS": cancelRemarkController.text,
          'SEARCHABLE_FIELD': [
            customerData.customerName.toLowerCase() ?? '',
@@ -3212,18 +3287,24 @@ notifyAgreementPdf(bool value){
          deposit = extraFiveGallonDepositQty;
          facility = extraFiveGallonFacilityQty;
          totalPrice = extraFiveGallonTotalPrice;
+         agreementMap['GRAND_TOTAL']=totalPrice;
+         salesMap['GRAND_TOTAL']=totalPrice;
          break;
 
        case "RETURN":
          deposit = fiveGallonReturnDeposit;
          facility = fiveGallonReturnFacility;
-         totalPrice = returnFiveGallonTotalPrice;
+         totalPrice = salesDetailsGrandTotal;
+         agreementMap['GRAND_TOTAL']=salesDetailsGrandTotal;
+         salesMap['GRAND_TOTAL']=salesDetailsGrandTotal;
          break;
 
        case "LOST":
          deposit = fiveGallonLostDeposit;
          facility = fiveGallonLostFacility;
          totalPrice = lostFiveGallonTotalPrice;
+         agreementMap['GRAND_TOTAL']=salesDetailsGrandTotal;
+         salesMap['GRAND_TOTAL']=salesDetailsGrandTotal;
          break;
 
        case "LOST_AND_CANCEL":
@@ -3233,13 +3314,17 @@ notifyAgreementPdf(bool value){
 
          deposit = fiveGallonLostDeposit;
          facility = fiveGallonLostFacility;
-         totalPrice = lostFiveGallonTotalPrice * customerData.fiveGallonBottle.depositPrice;
+         totalPrice = fiveGallonLostFacility*customerData.fiveGallonBottle.depositPrice;
+         agreementMap['GRAND_TOTAL']=0;
+         salesMap['GRAND_TOTAL']=0;
          break;
 
        default:
          deposit = cancelledDepositFiveGallon;
          facility = cancelledFacilityFiveGallon;
          totalPrice = cancelledFacilityFiveGallon * customerData.fiveGallonBottle.depositPrice;
+         agreementMap['GRAND_TOTAL']=0;
+         salesMap['GRAND_TOTAL']=0;
      }
 
      totalCount = deposit + facility;
@@ -3249,7 +3334,7 @@ notifyAgreementPdf(bool value){
        "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
        "DEPOSIT": deposit,
        "FACILITY": facility,
-       "TOTAL_PRICE": totalPrice,
+       "TOTAL_PRICE": customerData.fiveGallonBottle.facilityPrice*customerData.fiveGallonBottle.depositPrice,
        "TOTAL_COUNT": totalCount,
      };
 
@@ -3257,7 +3342,8 @@ notifyAgreementPdf(bool value){
      salesMap.addAll({
        // "PRODUCTS": productsMap,
        "PRODUCTS": productsMapToBills,
-       if(agreementType=="EXTRA"||agreementType=="NEW")
+/// this need for sales report
+       if(agreementType=="EXTRA"||agreementType=="NEW"||agreementType=="RETURN"||agreementType=="LOST")
       "FIVE_GALLON_BOTTLE": fiveGallonData,
        "BILL_ID": "${customerData.route}_$key",
        "TOTAL_PRICE": totalPrice,
@@ -3301,7 +3387,7 @@ notifyAgreementPdf(bool value){
          customerData.customerId.toLowerCase(),
        ],
        "TOTAL_PRICE": totalPrice,
-       "GRAND_TOTAL": totalPrice,
+
        if (extraFields != null) ...extraFields,
      });
 
@@ -3316,13 +3402,13 @@ notifyAgreementPdf(bool value){
    double lostAgreementGrandTotal=0;
    double lostFiveGallonTotalPrice=0;
    List<ProductsModel>lostAccessoriesList=[];
-   void incrementLostQuantity(int deposit, int facility,CustomerDetailsModel customerData) {
+   void incrementLostQuantity(int deposit, int facility,int focBottles,CustomerDetailsModel customerData) {
      double depositPrice=customerData.fiveGallonBottle.depositPrice;
-     int totalQuantity = facility+deposit;
+     int totalQuantity = facility+focBottles+deposit;
      if (lostDepositQuantity < totalQuantity) {
        lostDepositQuantity++;
        showDSRSaleCount--;
-       if (facility > fiveGallonLostFacility) {
+       if (facility+focBottles > fiveGallonLostFacility) {
          fiveGallonLostFacility++;
          lostFiveGallonTotalPrice=fiveGallonLostFacility*depositPrice;
          lostGrandTotal();
@@ -3489,12 +3575,12 @@ List<ProductsModel>returnAccessoriesList=[];
    int fiveGallonReturnFacility=0;
    double returnAgreementGrandTotal=0;
    double returnFiveGallonTotalPrice=0;
-   void incrementReturnQuantity(int deposit, int facility,double depositPrice) {
-     int totalQuantity = deposit + facility;
+   void incrementReturnQuantity(int deposit, int facility,int focBottle,double depositPrice) {
+     int totalQuantity = deposit + facility+focBottle;
      if (fiveGallonReturnQuantity < totalQuantity) {
        fiveGallonReturnQuantity++;
        showDSRSaleCount--;
-       if (facility > fiveGallonReturnFacility) {
+       if (facility+focBottle > fiveGallonReturnFacility) {
          fiveGallonReturnFacility++;
        } else {
          fiveGallonReturnDeposit++;
@@ -3671,6 +3757,7 @@ clearExtraAgreementControllers(){
    }
 /// cancel agreement
    double cancelAgreementGrandTotal=0;
+   double cancelAgreementLostGrandTotal=0;
    TextEditingController cancelRemarkController = TextEditingController();
 
    clearCancelAgreement(){
@@ -3678,6 +3765,7 @@ clearExtraAgreementControllers(){
     lostDepositQuantity=0;
     cancelRemarkController.clear();
     cancelAgreementGrandTotal=0;
+     cancelAgreementLostGrandTotal=0;
     for(var element in lostAccessoriesList){
       element.salesCount=0;
     }
@@ -3694,15 +3782,23 @@ clearExtraAgreementControllers(){
 
    void cancelGrandTotal(CustomerDetailsModel customerData) {
      cancelAgreementGrandTotal = 0.0;
+     cancelAgreementLostGrandTotal = 0.0;
      double totalLostAccessoriesAmount = lostAccessoriesList
          .where((product) => product.salesCount != 0)
          .fold(0.0, (total, product) => total + (product.price * product.salesCount));
 
-     double deposit = customerData.fiveGallonBottle.deposit?.toDouble() ?? 0.0;
+     // double deposit = customerData.fiveGallonBottle.deposit?.toDouble() ?? 0.0;
+     int deposit = cancelledDepositFiveGallon;
      double depositPrice = customerData.fiveGallonBottle.depositPrice ?? 0.0;
 
-     cancelAgreementGrandTotal =
+    double  cancelGrandTotal =
          (deposit * depositPrice) - (lostFiveGallonTotalPrice + totalLostAccessoriesAmount);
+    if(cancelGrandTotal>0){
+      cancelAgreementGrandTotal= cancelGrandTotal;
+    }else{
+      cancelAgreementGrandTotal= cancelGrandTotal;
+      lostAgreementGrandTotal= cancelGrandTotal.abs();
+    }
      notifyListeners();
    }
 
@@ -3891,7 +3987,7 @@ int lostFacilityFiveGallon=0;
           }
           addDailySales(customerData,key,fromWhere,phoneOrderId);
           notifyCancelAgreement();
-          cancelGrandTotal(customerData);
+          // cancelGrandTotal(customerData);
           break;
         case "Extra":
           selectedSaleAgreements.add(AgreementType.extra,);
@@ -3939,7 +4035,7 @@ int lostFacilityFiveGallon=0;
          }
          addDailySales(customerData,key,fromWhere,phoneOrderId);
          notifyCancelAgreement();
-         cancelGrandTotal(customerData);
+         // cancelGrandTotal(customerData);
          break;
        case "Extra":
          selectedSaleAgreements.add(AgreementType.extra,);

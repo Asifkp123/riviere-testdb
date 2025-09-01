@@ -21,6 +21,7 @@ class SalesReportModelForSe {
   bool isExpandedList;
   double totalAmount;
   double totalBillAmount;
+  double totalPrice;
   double couponAmount;
   List<String> coupons;
   int waterQuantity;
@@ -44,6 +45,7 @@ class SalesReportModelForSe {
     required this.saleDate,
     required this.totalAmount,
     required this.totalBillAmount,
+    required this.totalPrice,
     required this.couponAmount,
     required this.isExpandedList,
     required this.coupons,
@@ -133,6 +135,7 @@ class SalesReportModelForSe {
       saleDate: saleDate,
       totalAmount: (map["GRAND_TOTAL"] ?? 0).toDouble(),
       totalBillAmount: (map["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+      totalPrice: (map["TOTAL_PRICE"] ?? 0).toDouble(),
       couponAmount: (map["COUPON_AMOUNT"] ?? 0).toDouble(),
       isExpandedList: false,
       coupons: couponNames,
