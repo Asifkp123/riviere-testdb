@@ -903,14 +903,15 @@ class CashierHomeScreen extends StatelessWidget {
                             }
                             return InkWell(
                               onTap: () async {
+                                DateTime day = cashierPro.selectedCashierDateTime;
+                                DateTime startDate = DateTime(day.year, day.month, day.day);
+                                DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
                                 if (index == 0) {
                                   await cashierPro.fetchTotalProductsFromTotalSales(cashierPro.searchStaffId);
                                   callNext(TotalSalesAmountForCashier(fromWhere: 'CASHIER'), context);
                                 } else if (index == 1) {
                                   print("khnvknvkjnvkj");
-                                  DateTime day = cashierPro.selectedCashierDateTime;
-                                  DateTime startDate = DateTime(day.year, day.month, day.day);
-                                  DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+
                                   await cashierPro.fetchCustomersByCashReceived(cashierPro.searchStaffId, startDate, endDate);
                                   callNext(TotalReceivedAmountForCashier(fromWhere: 'CASHIER'), context);
                                 } else if (index == 2) {
@@ -929,10 +930,6 @@ class CashierHomeScreen extends StatelessWidget {
                                 }
                                 else if (index == 5 ) {
                                   print("khnvknvkjnvkj5555");
-
-                                  DateTime day = cashierPro.selectedCashierDateTime;
-                                  DateTime startDate = DateTime(day.year, day.month, day.day);
-                                  DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
                                   await cashierPro.fetchCustomersCredit(cashierPro.searchStaffId, startDate, endDate);
                                   callNext(SalesByCreditCutomersForCashier(fromWhere: 'CASHIER'), context);
                                 }
@@ -941,9 +938,8 @@ class CashierHomeScreen extends StatelessWidget {
                                   callNext(BottleLossForCashier(fromWhere: 'CASHIER'), context);
                                 }
                                 else if (index  == 7) {
-
+                                  cashierPro.fetchCouponSales(cashierPro.searchStaffId,startDate, endDate);
                                   callNext(const CouponBookSaleForCashier(), context);
-
                                 } else if  (index  == 8) {
 
                                 }

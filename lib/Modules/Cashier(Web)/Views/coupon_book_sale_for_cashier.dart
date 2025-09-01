@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Cashier(Web)/Controllers/casher_controller.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
@@ -10,16 +12,6 @@ import '../../../Widgets/textWidget/texts_Widget.dart';
 class CouponBookSaleForCashier extends StatelessWidget {
   const CouponBookSaleForCashier({super.key});
 
-  static List<Map<String, String>> _getPaymentHistory() {
-
-    return [
-      {"Product": "Coupon Book AED 375", "Count": "2", "4 AED": "", "5 AED": "", "6.5 AED": "","FOC":"","Facility":"",  "Total Amount": "750 AED"},
-      {"Product": "Coupon Book AED 320", "Count": "2", "4 AED": "", "5 AED": "", "6.5 AED": "","FOC":"","Facility":"",  "Total Amount": "640 AED"},
-      {"Product": "Coupon Book AED 160", "Count": "4", "4 AED": "", "5 AED": "", "6.5 AED": "","FOC":"","Facility":"",  "Total Amount": "640 AED"},
-      {"Product": "Coupon Book AED 65", "Count": "5", "4 AED": "", "5 AED": "", "6.5 AED": "","FOC":"","Facility":"",  "Total Amount": "325 AED"},
-      {"Product": "Total", "Count": "320", "4 AED": "200 AED", "5 AED": "250 AED", "6.5 AED": "650 AED","FOC":"0 AED","Facility":"0 AED",  "Total Amount": "4215 AED"},
-    ];
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -300,32 +292,36 @@ class CouponBookSaleForCashier extends StatelessWidget {
   }
 
   Widget _buildMainTableSection() {
-    final paymentHistory = _getPaymentHistory();
 
     return Container(
       margin: const EdgeInsets.all(8),
       decoration: _buildBoxDecoration(),
-      child: Column(
-        children: [
-          _buildTableHeader(),
-          Expanded(
-            child: ListView.builder(
-              itemCount: paymentHistory.length * 2,
-              itemBuilder: (context, index) {
-                if (index.isOdd) {
+      child: Consumer<CashierProvider>(
+        builder: (context47,cashierPro,child) {
+          return Column(
+            children: [
+              _buildTableHeader(),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: cashierPro.couponReportList.length,
+                  itemBuilder: (context, index) {
+                    var item=cashierPro.couponReportList[index];
+                    if (index.isOdd) {
 
-                  return const Divider(
-                    color: greyDADA,
-                    height: 1,
-                    thickness: 1,
-                  );
-                }
-                final rowIndex = index ~/ 2;
-                return _buildPaymentRow(paymentHistory[rowIndex]);
-              },
-            ),
-          ),
-        ],
+                      return const Divider(
+                        color: greyDADA,
+                        height: 1,
+                        thickness: 1,
+                      );
+                    }
+                    final rowIndex = index ~/ 2;
+                    return _buildPaymentRow(item);
+                  },
+                ),
+              ),
+            ],
+          );
+        }
       ),
     );
   }
