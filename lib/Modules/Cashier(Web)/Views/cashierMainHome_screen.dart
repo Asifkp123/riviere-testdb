@@ -413,6 +413,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                     child:Consumer<CashierProvider>(
                       builder: (context32,cashierPro,child) {
                         print('F REOFERJKERF ');
+
                         return GridView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
@@ -433,10 +434,6 @@ class CashierMainHomeScreen extends StatelessWidget {
                                 children: [
                                   InkWell(
                                     onTap: () async {
-                                     if(item.queryCategory == "ROUTE"){
-                                       cashierPro.setDriverSelected(true);
-                                     }
-
                                       DateTime day = DateTime.now();
                                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                                       DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);

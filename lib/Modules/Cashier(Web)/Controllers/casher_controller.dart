@@ -654,6 +654,8 @@ print("route  "+route );
     if (isFetchingSalesReport) {
       return;
     }
+    setDriverSelected(true);
+    notifyListeners();
     print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
     try {
 
@@ -2479,6 +2481,7 @@ clearSearchTabInHome(String queryId,String userId) async {
 
   void setDriverSelected(bool value) {
     _isDriverSelected = value;
+    print("DriverSelected Updated: $_isDriverSelected"); // debug log
     notifyListeners();
   }
 
