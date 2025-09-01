@@ -917,11 +917,13 @@ class CashierHomeScreen extends StatelessWidget {
                                   print("khnvknvkjnvkj2");
                                   await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'CASH');
                                   callNext(SalesByCashForCashier(fromWhere: 'CASHIER'), context);
-                                } else if (index == 3) {
+                                }
+                                else if (index == 3) {
                                   print("khnvknvkjnvkj333");
                                   await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'CARD');
                                   callNext(SalesByCardForCashier(fromWhere: 'CASHIER'), context);
-                                } else if (index == 4) {
+                                }
+                                else if (index == 4) {
                                   await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'CREDIT');
                                   callNext(CorporateCustomersForCashier(fromWhere: 'CASHIER'), context);
                                 }
@@ -940,6 +942,7 @@ class CashierHomeScreen extends StatelessWidget {
                                 }
                                 else if (index  == 7) {
 
+                                  callNext(const CouponBookSaleForCashier(), context);
 
                                 } else if  (index  == 8) {
 
