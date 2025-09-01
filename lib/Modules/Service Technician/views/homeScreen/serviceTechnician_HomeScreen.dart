@@ -57,12 +57,14 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
 
       serviceRequestPro.fetchServiceRequestCount(widget.userRouteNumber, widget.userRegion);
       serviceRequestPro.fetchAndSetNotifications(widget.userRouteNumber, widget.userRegion);
-      serviceRequestPro.fetchAllServiceRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchAllFacilityServiceRequests(widget.userRouteNumber);
+      serviceRequestPro.fetchAllSalesServiceRequests(widget.userRouteNumber);
+
+      serviceRequestPro.fetchAllFacilityServiceRequests(widget.userRegionId);
+
       serviceRequestPro.fetchPickUpServiceRequests(widget.userRouteNumber);
       serviceRequestPro.fetchPickUpFacilityServiceRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchServicePendingRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchServiceFacilityServiceRequests(widget.userRouteNumber);
+      serviceRequestPro.fetchServicePendingRequests(widget.userRegionId);
+      serviceRequestPro.fetchServiceFacilityServiceRequests(widget.userRegionId);
       serviceRequestPro.fetchInProgressServiceRequests(widget.userRouteNumber);
       serviceRequestPro.fetchInProgressFacilityServiceRequests(widget.userRouteNumber);
       serviceRequestPro.fetchPostponedServiceRequests(widget.userRouteNumber);
@@ -75,6 +77,7 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
       serviceRequestPro.fetchReturnRequests(widget.userRouteNumber);
       serviceRequestPro.fetchApprovedServiceRequests(widget.userRouteNumber);
     });
+
   }
   @override
   Widget build(BuildContext context) {
@@ -147,7 +150,7 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                   },
                   icon: Badge.count(
                     backgroundColor: Colors.red,
-                    count: serReq.unviewedCount,      // ⬅️ updates automatically
+                    count: serReq.unviewedCount,
                     child: const Icon(
                       Icons.notifications_none_rounded,
                       size: 24,
@@ -464,6 +467,9 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                       const SizedBox(height: 16,),
                     ],
                   ),
+
+
+                /// tab bars all , pick up,,,,,,,,,,,,,,,,,,,,,
                    Consumer3<MainProvider,Servicerequestcontrollers,ServiceTechProvider>(
                     builder: (context, provider,serReq, tech,child) {
                     final selectedCategory = provider.selectedServiceTechCategory;
@@ -506,6 +512,8 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                   }
                 ),
 
+
+
                 Expanded(
                   child: Consumer2<MainProvider,ServiceTechProvider>(
                     builder: (context, provider,tech, child) {
@@ -545,7 +553,7 @@ String userPhoto,
 
   switch (category) {
     case "All":
-      return  ServiceTechTabBodyScreen(userId: userId,
+      return  ServiceTechTabAll(userId: userId,
         userName: userName,
         userPhone: userPhone,
         userRouteNumber: userRouteNumber,
@@ -617,7 +625,7 @@ String userPhoto,
           userRegion: userRegion,
           userDesignation: userDesignation,userPhoto: userPhoto);
     default:
-      return  ServiceTechTabBodyScreen(userId: userId,
+      return  ServiceTechTabAll(userId: userId,
         userName: userName,
         userPhone: userPhone,
         userRouteNumber: userRouteNumber,
