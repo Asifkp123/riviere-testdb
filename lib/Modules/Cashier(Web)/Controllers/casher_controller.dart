@@ -657,8 +657,6 @@ print("route  "+route );
     if (isFetchingSalesReport) {
       return;
     }
-    setDriverSelected(true);
-    notifyListeners();
     print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
     try {
 
@@ -2540,9 +2538,53 @@ clearSearchTabInHome(String queryId,String userId) async {
 
   void setDriverSelected(bool value) {
     _isDriverSelected = value;
-    print("DriverSelected Updated: $_isDriverSelected"); // debug log
+    print("DriverSelected Updated: $_isDriverSelected");
     notifyListeners();
   }
+
+
+  /// fetch shortage and excess........
+
+  Future<void> fetchShortageOrExcess(String staffId, String type) async {
+    customersByPaymentTypeList.clear();
+    DateTime day = DateTime.now();
+    DateTime firstDate = DateTime(day.year, day.month, day.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+    try {
+      QuerySnapshot<Map<String, dynamic>> snapshot = await db.collection('SHORTAGE_OR_EXCESS')
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .where("TYPE", isEqualTo: type)
+          .where("ADDED_BY_TYPE", isEqualTo: "Driver")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+
+        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
+        String routeNumbers = (data["ROUTE_NUMBER"] as List<dynamic>?)?.join(', ') ?? '';
+
+        for (var product in otherProducts) {
+          int quantity = product["quantity"] ?? 0;
+          double price = (product["PRICE"] ?? 0.0).toDouble();
+
+          customersByPaymentTypeList.add({
+            'route': routeNumbers,
+            'product_name': product["productName"] ?? "",
+            'quantity': quantity,
+            'price': price,
+          });
+        }
+      }
+    } catch (e) {
+      print("Error fetching $type data: $e");
+    }
+
+    notifyListeners();
+  }
+
 
 
 }

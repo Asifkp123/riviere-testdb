@@ -898,7 +898,7 @@ class CashierHomeScreen extends StatelessWidget {
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context55, int index) {
 
-                            if (!cashierPro.isDriverSelected && (index == 7 || index == 8)) {
+                            if (!cashierPro.isDriverSelected && (index == 8 || index == 9)) {
                               return const SizedBox.shrink();
                             }
                             return InkWell(
@@ -933,19 +933,22 @@ class CashierHomeScreen extends StatelessWidget {
                                   await cashierPro.fetchCustomersCredit(cashierPro.searchStaffId, startDate, endDate);
                                   callNext(SalesByCreditCutomersForCashier(fromWhere: 'CASHIER'), context);
                                 }
-                                else if (index == 6 && isSalesmenRequired) {
+                                else if (index == 7 && isSalesmenRequired) {
                                   await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'LOST');
                                   callNext(BottleLossForCashier(fromWhere: 'CASHIER'), context);
                                 }
-                                else if (index  == 7) {
+                                else if (index  == 6) {
                                   cashierPro.fetchCouponSales(cashierPro.searchStaffId,startDate, endDate);
                                   callNext(const CouponBookSaleForCashier(), context);
                                 } else if  (index  == 8) {
-
+                                  await cashierPro.fetchShortageOrExcess(cashierPro.searchStaffId, 'Shortage');
+                                  callNext(shortageExcess(fromWhere: 'CASHIER', dataType: 'Shortage'), context);
                                 }
-                                // else if (index == 9) {
-                                //   callNext(const CompanyAdjustmentForCashier(), context);
-                                // } else if (index == 10) {
+                                else if (index == 9) {
+                                  await cashierPro.fetchShortageOrExcess(cashierPro.searchStaffId, 'Excess');
+                                  callNext(shortageExcess(fromWhere: 'CASHIER', dataType: 'Excess'), context);
+                                }
+                                // else if (index == 10) {
                                 //
                                 // } else if (index == 11) {
                                 //   callNext(const MaintenancechargeCashierscreen(), context);
