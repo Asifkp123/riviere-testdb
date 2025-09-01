@@ -701,7 +701,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                       userRegion: userRegion,
                       userDesignation: userDesignation,userPhoto: userPhoto), context);
                     serviceReqPro.pendingServicedRequest(request.serviceRequestId);
-                    serviceReqPro.fetchServicePendingRequests(userRouteNumber);
+                    serviceReqPro.fetchServicePendingRequests(userRegionId);
                     mainPro.setServiceTechCategory("Pending");
 
                   },
