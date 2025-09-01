@@ -99,7 +99,7 @@ class CashierHomeScreen extends StatelessWidget {
     green7100,
     green500,
     blue51C2,
-    blue51C2,
+    green71000,
     red70000,
     greenC5000,
     blue8ED0,
