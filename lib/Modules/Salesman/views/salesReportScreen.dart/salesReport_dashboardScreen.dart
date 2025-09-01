@@ -426,34 +426,6 @@ class salesReport_dashboardScreen extends StatelessWidget {
             );
           }
         ),
-        Consumer<SaleReportScreenProvider>(
-            builder: (context22,reportPro,child) {
-              return InkWell(
-                onTap:(){
-                  // DateTime day = DateTime.now();
-                  // DateTime firstDate = DateTime(day.year, day.month, day.day);
-                  // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                  DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
-                  DateTime firstDate = DateTime(day.year, day.month, day.day);
-                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                  reportPro.setSalesCorporateDateDefault(day);
-                  reportPro.paymentCorporateCollapse();
-                  reportPro.fetchCorporateReportForSalesman(userId,firstDate,endDate);
-                  callNext(CorporateCustomersScreenSM(userId: userId,), context);
-                },
-                child: Consumer<SaleReportScreenProvider>(
-                    builder: (context22,reportPro,child) {
-                      return Container_Widget(
-                          backgroundColor:yellowFFC1,
-                          title: 'Credit Customers',
-                          paymentData:"${reportPro.amountFormat(reportPro.totalSalesByCorporateCustomers)}AED",
-                          countData: reportPro.totalSalesByCorporateCustomersCount.toString(),
-                          textColor: green500);
-                    }
-                ),
-              );
-            }
-        ),
         // InkWell(
         //   onTap:(){
         //     Navigator.push(
@@ -580,9 +552,10 @@ class salesReport_dashboardScreen extends StatelessWidget {
           alignment: Alignment.center,
           child: Consumer<SaleReportScreenProvider>(
               builder: (context22,reportPro,child) {
+                print("fvdbmoifbuniubn ${reportPro.cancelledLostAmount}");
                 return Text_Widget(text: 'Total Cash Payable '
                   '${reportPro.amountFormat(reportPro.totalSalesByCashAmount
-                    // + reportPro.totalPenalty
+                    + reportPro.cancelledLostAmount
                     - (reportPro.totalReturnSalesAmount+reportPro.totalCancelledSalesAmount))} AED ',
                 fontSize:font14,
                 fontweight: wt700,

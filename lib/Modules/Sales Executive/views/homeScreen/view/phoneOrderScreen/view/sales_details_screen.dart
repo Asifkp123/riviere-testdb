@@ -1957,7 +1957,7 @@ class SalesDetailsScreen extends StatelessWidget {
     ServiceAgreementProviderForSE agreementPro=Provider.of<ServiceAgreementProviderForSE>(context,listen: false);
     SalesExecutiveProvider salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
     if (salesmanPro.salesDetailsGrandTotal > 0) {
-      if (salesmanPro.selectedPaymentTypes.isEmpty && customerData.isCreditCustomer != "YES") {
+      if (salesmanPro.selectedPaymentTypes.isEmpty && customerData.approvedCreditCustomer != "YES") {
         salesExPro.showSnackbar(context, "Please select payment type");
         return;
       }

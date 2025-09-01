@@ -2898,8 +2898,6 @@ notifyAgreementPdf(bool value){
        String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
      Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
      Map<String, dynamic> extraProductsMap = {};
-     print("jnfufbeurbfuyb ${selectedSaleAgreements.length}");
-
      if(selectedSaleAgreements.contains(AgreementType.extra)){
        print("sdffffffffffffffff ");
        salesMap["AGREEMENTS"]=["EXTRA"];
@@ -3193,7 +3191,9 @@ notifyAgreementPdf(bool value){
          salesMap["AGREEMENTS_ID"]=["Lt$key"];
        }else{
          salesMap["AGREEMENTS"]=["CANCELLED","LOST"];
+         lostAgreementMap["AGREEMENTS"]=["CANCELLED","LOST"];
          salesMap["AGREEMENTS_ID"]=["Cl$key","Lt$key"];
+         lostAgreementMap["AGREEMENTS_ID"]=["Cl$key","Lt$key"];
        }
 
        for (var accessory in getSelectedLostAgreementItems().where((item) => item.salesCount > 0)) {
