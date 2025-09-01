@@ -809,7 +809,7 @@ print("route  "+route );
         print("nvmmmmmmmmmmmmmmmf  : $isSalesmenRequired");
         cashierSalesReportAmountList = [
           totalSalesAmount, // index 0 totel sale amount
-          totalSalesByCashAmount + totalPenalty+totalSalesByCardAmount, // index 1 total received amount
+          (totalSalesByCashAmount + totalPenalty + totalSalesByCardAmount) - cashierCancelAmount, // index 1 total received amount
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
@@ -828,7 +828,7 @@ print("route  "+route );
       } else {
         cashierSalesReportAmountList = [
           totalSalesAmount, // index 0
-          totalSalesByCashAmount + totalPenalty+totalSalesByCardAmount, // index 1 total received amount
+          (totalSalesByCashAmount + totalPenalty + totalSalesByCardAmount) - cashierCancelAmount, // index 1 total received amount
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers, // index 4 (Corporate Customers)
@@ -2016,7 +2016,7 @@ bool isLoadingDailySettlement=false;
             .get();
         break;
         case "LOST":
-          billsSnapshot=await db.collection("BILLS")
+          billsSnapshot=await db.collection("SERVICE_AGREEMENTS")
               .where("ADDED_BY_ID", isEqualTo: staffId)
               .where("AGREEMENT_TYPE", isEqualTo: "LOST")
               .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -2030,7 +2030,14 @@ bool isLoadingDailySettlement=false;
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
       double totalAmount=0;
-      if(fromWhere=="LOST" || fromWhere=="CREDIT"){
+      // if(fromWhere=="LOST" || fromWhere=="CREDIT"){
+      //   totalAmount=data["GRAND_TOTAL"]??0;
+      // }else{
+      //   totalAmount=data[fromWhere]??0;
+      // }
+      if(fromWhere=="LOST"){
+        totalAmount=data["TOTAL_PRICE"]??0;
+      }else if(fromWhere=="CREDIT"){
         totalAmount=data["GRAND_TOTAL"]??0;
       }else{
         totalAmount=data[fromWhere]??0;
