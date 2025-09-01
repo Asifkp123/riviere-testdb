@@ -52,7 +52,7 @@ class CashierHomeScreen extends StatelessWidget {
     "Total Recieved Amount",
     "Total Recieved Amount",
   ];
-  List<String> get headimage => [
+  List<String> headimage = [
     "",
     "",
     "assets/images/cash Icon.png",
@@ -62,8 +62,7 @@ class CashierHomeScreen extends StatelessWidget {
     "assets/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
     "assets/images/credit red.png",
     "assets/images/credit green.png",
-    "assets/images/credit red.png",
-      "assets/images/company-enterprise-icon 1.png",
+    "assets/images/company-enterprise-icon 1.png",
     // "assets/images/crop_rotate_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
     // "assets/images/lsicon_coupon-outline.png",
   ];
@@ -90,8 +89,7 @@ class CashierHomeScreen extends StatelessWidget {
     "Corporate Customers",
     "Sales By Credit",
     "Sales By Coupon",
-    if (isSalesmenRequired)
-      "Bottle Loss",
+    if (isSalesmenRequired) "Bottle Loss",
     // "Maintenance Charge",
     // "Coupon Book Sale",
   ];
@@ -885,8 +883,6 @@ class CashierHomeScreen extends StatelessWidget {
                     ),
           Consumer<CashierProvider>(
           builder: (context58, cashierPro,child){
-            print("djjjjjjjjjjjjj :${headname.length}");
-            print("ttttttttttttt :$headname");
                         return cashierPro.cashierSalesReportAmountList.isNotEmpty?
                         GridView.builder(
                           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -969,8 +965,7 @@ class CashierHomeScreen extends StatelessWidget {
                                     fit: BoxFit.fill,
                                   ),
                                 ),
-                                child:
-                                index == 0 || index == 1
+                                child: index == 0 || index == 1
                                     ? Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -994,8 +989,7 @@ class CashierHomeScreen extends StatelessWidget {
                                     ),
                                   ],
                                 )
-                                    :
-                                Column(
+                                    : Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Container(
@@ -1090,7 +1084,6 @@ class CashierHomeScreen extends StatelessWidget {
                                 ),
                               ),
                             );
-
                           },
                         ):const CircularProgressIndicator(color: blue2C3F,);
                       }
@@ -1545,7 +1538,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                 builder: (context25,cashierPro,child) {
                                                   // reportPro.totalReturnSalesAmount+reportPro.totalCancelledSalesAmount
                                                   return Text_Widget(
-                                                    text: "${cashierPro.totalSalesByCashAmount-(cashierPro.cashierReturnAmount+cashierPro.cashierCancelAmount+cashierPro.totalPenalty)} AED",
+                                                    text: "${cashierPro.totalSalesByCashAmount-(cashierPro.cashierReturnAmount+cashierPro.cashierCancelAmount)} AED",
                                                     fontSize: 20,
                                                     fontweight: wt600,
                                                     color: whiteFFFF,
