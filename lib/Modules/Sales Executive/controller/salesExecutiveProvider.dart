@@ -2420,7 +2420,6 @@ if(fromWhere == "NEW"){
     SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
     // Add manual coupons
     for (var coupon in salesManProvider.getSelectedCouponItems()) {
-      print("jnfvnudbvuybdvb ${coupon.couponName}");
       couponMap[coupon.couponName] = {
         'COUPON_ID': coupon.couponId,
         'PRODUCT_ID': coupon.couponId,
@@ -2445,7 +2444,7 @@ if(fromWhere == "NEW"){
     salesMap["COUPON"] = 0.0;
     List<String> paymentTypeListNew = [];
     // if(customerData.classification=="Corporate Customer"){
-    if(customerData.isCreditCustomer=="YES"){
+    if(customerData.approvedCreditCustomer=="YES"){
       salesMap["CREDIT"] = saleGrandTotalAmount;
       paymentTypeListNew.add("CREDIT");
     }
@@ -2497,6 +2496,7 @@ if(fromWhere == "NEW"){
       "CUSTOMER_NAME": customerData.customerName,
       "CUSTOMER_CATEGORY": customerData.classification,
       "CREDIT_CUSTOMER": customerData.isCreditCustomer,
+      "APPROVED_CREDIT_CUSTOMER": customerData.approvedCreditCustomer,
       "ROUTE_NUMBER": customerData.route,
       "BUILDING_NAME": customerData.buildingName,
       "BUILDING_NUMBER": customerData.buildingNumber,
@@ -5087,7 +5087,7 @@ int totalCountByCard=0;
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
             .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
-            .where("CREDIT_CUSTOMER",isEqualTo:"YES")
+            .where("APPROVED_CREDIT_CUSTOMER",isEqualTo:"YES")
             .count()
             .get(),
 
@@ -5095,7 +5095,7 @@ int totalCountByCard=0;
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
             .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
-            .where("CREDIT_CUSTOMER",isEqualTo:"YES")
+            .where("APPROVED_CREDIT_CUSTOMER",isEqualTo:"YES")
             .aggregate(sum('CREDIT'))
             .get(),
 

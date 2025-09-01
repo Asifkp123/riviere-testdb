@@ -350,7 +350,9 @@ class CorporateCustomersScreenSM extends StatelessWidget {
                                                 borderRadius: BorderRadius.circular(16),
                                               ),
                                               child: Text_Widget(
-                                                text: item.customerType,
+                                                text: item.approvedCreditCustomer=="YES"?
+                                                "${item.customerType} - Credit":
+                                                item.customerType,
                                                 fontSize: font11,
                                                 color: blue3F9D,
                                               ),

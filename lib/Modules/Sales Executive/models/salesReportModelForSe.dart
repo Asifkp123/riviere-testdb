@@ -29,6 +29,7 @@ class SalesReportModelForSe {
   final Map<String, dynamic> couponDataList;
   String agreementType;
   FiveGallonBottleModel fiveGallonBottle;
+  String approvedCreditCustomer;
 
   SalesReportModelForSe({
     required this.customerId,
@@ -54,6 +55,7 @@ class SalesReportModelForSe {
     required this.couponDataList,
     required this.agreementType,
     FiveGallonBottleModel? fiveGallonBottle,
+    required this.approvedCreditCustomer,
   }) : fiveGallonBottle = fiveGallonBottle ?? FiveGallonBottleModel(
     deposit: 0,
     facility: 0,
@@ -144,6 +146,8 @@ class SalesReportModelForSe {
       couponDataList: couponsList,
       agreementType: map["AGREEMENT_TYPE"] ?? '',
       fiveGallonBottle: fiveGallonBottle,
+      approvedCreditCustomer: map["APPROVED_CREDIT_CUSTOMER"] ?? '',
+
     );
   }
 

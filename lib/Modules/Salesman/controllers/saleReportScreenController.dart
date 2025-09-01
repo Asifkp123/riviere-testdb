@@ -80,6 +80,7 @@ for(var element in filterSalesByCardList){
   int totalSalesCouponCount=0;
   double totalReturnSalesAmount=0;
   double totalCancelledSalesAmount=0;
+  double cancelledLostAmount=0;
 
   bool isFetchingSalesReport = false;
 
@@ -117,6 +118,7 @@ for(var element in filterSalesByCardList){
       totalSalesCouponCount = 0;
       totalReturnSalesAmount = 0;
       totalCancelledSalesAmount = 0;
+      cancelledLostAmount = 0;
 
       print("user id " + userId);
 
@@ -146,7 +148,9 @@ for(var element in filterSalesByCardList){
 
         // BILLS collection counts
         billsBaseQuery.where("CARD", isGreaterThan: 0).count().get(),
-        billsBaseQuery.where("CREDIT", isGreaterThan: 0).count().get(),
+        billsBaseQuery
+            .where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer')
+            .count().get(),
         billsBaseQuery.where("CASH", isGreaterThan: 0).count().get(),
         billsBaseQuery.where("COUPON", isGreaterThan: 0).count().get(),
 
@@ -172,13 +176,23 @@ for(var element in filterSalesByCardList){
             .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
             .aggregate(sum('TOTAL_PRICE'))
             .get(),
+        /// corporate customer
+        billsBaseQuery
+            .where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer')
+            .aggregate(sum('GRAND_TOTAL'))
+            .get(),
+        serviceAgreementsBaseQuery
+            .where("AGREEMENTS", arrayContainsAny: ["CANCELLED","LOST"])
+            .aggregate(sum('TOTAL_PRICE'))
+            .get(),
+
       ]);
 
       // Process results
       final billsAggregation = results[0];
       totalSalesAmount = billsAggregation.getSum('GRAND_TOTAL') ?? 0;
       totalSalesByCardAmount = billsAggregation.getSum('CARD') ?? 0;
-      totalSalesByCorporateCustomers = billsAggregation.getSum('CREDIT') ?? 0;
+      totalSalesByCorporateCustomers = results[9].getSum('GRAND_TOTAL') ?? 0;
       totalSalesByCashAmount = billsAggregation.getSum('CASH') ?? 0;
       totalSalesCoupon = billsAggregation.getSum('COUPON') ?? 0;
 
@@ -193,7 +207,8 @@ for(var element in filterSalesByCardList){
       totalPenaltyCount = results[6].count ?? 0;
       totalReturnSalesAmount = results[7].getSum('TOTAL_PRICE') ?? 0;
       totalCancelledSalesAmount = results[8].getSum('TOTAL_PRICE') ?? 0;
-
+      cancelledLostAmount = results[10].getSum('TOTAL_PRICE') ?? 0;
+print("dffinfvdnvudni : $cancelledLostAmount");
       await getShortageExcessAmountsForCashPayable();
       notifyListeners();
 
@@ -951,7 +966,8 @@ for(var item in filterCorporateReportList){
       String userId,
       DateTime startDate,
       DateTime endDate
-      ) async {
+      )
+  async {
     try {
       // Start loading state
       notifyCorporatePaymentsLoader(true);
@@ -967,17 +983,17 @@ for(var item in filterCorporateReportList){
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
           .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
-          .where("CREDIT", isGreaterThan: 0)
-          .aggregate(sum('CREDIT'))
+          .where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer')
+          .aggregate(sum('GRAND_TOTAL'))
           .get();
-      totalCorporatePayments = salesAmount.getSum('CREDIT') ?? 0;
+      totalCorporatePayments = salesAmount.getSum('GRAND_TOTAL') ?? 0;
 
       // Get total card payment count
       final salesCount = await db.collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
           .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
-          .where("CREDIT", isGreaterThan: 0)
+          .where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer')
           .count()
           .get();
 
@@ -987,7 +1003,7 @@ for(var item in filterCorporateReportList){
       // Get detailed card payment data
       final snapshot = await db.collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("CREDIT", isGreaterThan: 0)
+          .where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer')
           .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
           .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
           .orderBy('ADDED_BY_DATE', descending: true)
@@ -1019,8 +1035,6 @@ for(var item in filterCorporateReportList){
         element.floorNumber.toString().contains(query)).toList();
     notifyListeners();
   }
-
-
     searchCouponReport(String query){
     filterCouponReportList = couponReportList.where((element) =>
     element.buildingName.toLowerCase().contains(query.toLowerCase()) ||
@@ -1031,6 +1045,7 @@ for(var item in filterCorporateReportList){
         element.floorNumber.toString().contains(query)).toList();
     notifyListeners();
   }
+
 
   List<SalesReportModelForSe>filterCouponReportList=[];
   List<SalesReportModelForSe>couponReportList=[];

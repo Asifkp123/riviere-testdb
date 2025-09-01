@@ -552,9 +552,10 @@ class salesReport_dashboardScreen extends StatelessWidget {
           alignment: Alignment.center,
           child: Consumer<SaleReportScreenProvider>(
               builder: (context22,reportPro,child) {
+                print("fvdbmoifbuniubn ${reportPro.cancelledLostAmount}");
                 return Text_Widget(text: 'Total Cash Payable '
                   '${reportPro.amountFormat(reportPro.totalSalesByCashAmount
-                    // + reportPro.totalPenalty
+                    + reportPro.cancelledLostAmount
                     - (reportPro.totalReturnSalesAmount+reportPro.totalCancelledSalesAmount))} AED ',
                 fontSize:font14,
                 fontweight: wt700,
