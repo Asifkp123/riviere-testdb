@@ -644,6 +644,8 @@ print("route  "+route );
   int totalPenaltyCount = 0;
   double totalSaleCreditAmount = 0;
   int totalSaleCreditCount = 0;
+  int totalSalesCouponCount = 0;
+  double totalSalesCouponAmount = 0;
   List<double> cashierSalesReportAmountList = [];
   List<int> cashierSalesReportCountList = [];
   double cashierReturnAmount=0;
@@ -672,6 +674,8 @@ print("route  "+route );
       totalPenaltyCount = 0;
       totalSaleCreditAmount = 0;
       totalSaleCreditCount = 0;
+      totalSalesCouponAmount = 0;
+      totalSalesCouponCount = 0;
       print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
       final results = await Future.wait([
         // Total Sales Amount
@@ -747,8 +751,7 @@ print("route  "+route );
             .aggregate(sum('CREDIT'))
             .get(),
         // Credit Payments Count
-        db
-            .collection("BILLS")
+        db.collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -787,6 +790,24 @@ print("route  "+route );
         .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
         .aggregate(sum('TOTAL_PRICE'))
         .get(),
+        /// coupon book sale
+
+        db.collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('COUPON'))
+            .get(),
+        // Credit Payments Count
+        db.collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("COUPON", isGreaterThan: 0)
+            .count()
+            .get(),
 
       ]);
 
@@ -803,8 +824,12 @@ print("route  "+route );
       totalPenaltyCount = results[10].count ?? 0;
       cashierReturnAmount = results[11].getSum('TOTAL_PRICE') ?? 0;
       cashierCancelAmount = results[12].getSum('TOTAL_PRICE') ?? 0;
+      totalSalesCouponAmount = results[13].getSum('COUPON') ?? 0;
+      totalSalesCouponCount = results[14].count ?? 0;
 
-      print("fffffffffffffff  : $isSalesmenRequired");
+
+      print("totalSalesCouponCount  $totalSalesCouponCount");
+      print("totalSalesCouponAmount  $totalSalesCouponAmount");
       if (isSalesmenRequired) {
         print("nvmmmmmmmmmmmmmmmf  : $isSalesmenRequired");
         cashierSalesReportAmountList = [
@@ -814,8 +839,9 @@ print("route  "+route );
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
           totalSaleCreditAmount,// index 4 (Corporate Customers)
-          totalPenalty, // index 5 (Penalty)
+          totalSalesCouponAmount, // index 5 (Penalty)
           totalPenalty, // 7
+          totalPenalty,   // 8
           totalPenalty,   // 8
         ];
         cashierSalesReportCountList = [
@@ -825,6 +851,7 @@ print("route  "+route );
           totalCountByCard, // index 3
           totalSalesByCorporateCustomersCount,
           totalSaleCreditCount,
+          totalSalesCouponCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
@@ -836,8 +863,10 @@ print("route  "+route );
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers, // index 4 (Corporate Customers)
-          totalPenalty, // index 5 (Penalty)
+          totalSalesCouponAmount, // index 5 (Penalty)
           totalPenalty, // 7
+          totalPenalty,   // 8
+          totalPenalty,   // 8
           totalPenalty,   // 8
         ];
         cashierSalesReportCountList = [
@@ -846,6 +875,8 @@ print("route  "+route );
           totalSalesByCashAmountCount, // index 2
           totalCountByCard, // index 3
           totalSalesByCorporateCustomersCount, // index 4 (Corporate Customers)
+          totalSalesCouponCount, // index 5 (Penalty)
+          totalPenaltyCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)

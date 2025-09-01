@@ -379,7 +379,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
 
               child: Container_Widget(
                   backgroundColor:blueE0F4,
-                  title: 'Sale By Coupon',
+                  title: 'Sales By Coupon',
                   paymentData:"${sa.amountFormat(sa.totalSalesCoupon.toDouble())}AED",
                   countData: sa.totalSalesCouponCount.toString(),
                   textColor: blue51C2),
