@@ -61,6 +61,7 @@ class CashierHomeScreen extends StatelessWidget {
     "assets/images/credit green.png",
     "assets/images/company-enterprise-icon 1.png",
     "assets/images/company-enterprise-icon 1.png",
+    "assets/images/credit green.png",
     "assets/images/company-enterprise-icon 1.png",
     "assets/images/shortage-icon.png",
     "assets/images/excess-icon.png",
@@ -72,6 +73,7 @@ class CashierHomeScreen extends StatelessWidget {
     green7100,
     yellowB500,
     yellowF49D,
+    blue7BD9,
     if (isSalesmenRequired) blue51C2,
     red70000,    // Index 7 - Shortage
     greenC5000,  // Index 8 - Excess
@@ -84,9 +86,11 @@ class CashierHomeScreen extends StatelessWidget {
     "Sales By Card",
     "Corporate Customers",
     "Sales By Credit",
+    "Sales By Coupon",
     if (isSalesmenRequired) "Bottle Loss",
     "Shortage",  // Index 7
-    "Excess",    // Index 8
+    "Excess",
+    // Index 8
   ];
   final List<Color> colors = [
     orange770A,

@@ -817,6 +817,7 @@ print("route  "+route );
           totalPenalty, // index 5 (Penalty)
           totalPenalty, // 7
           totalPenalty,   // 8
+          totalPenalty,   // 8
         ];
         cashierSalesReportCountList = [
           0, // index 0
@@ -825,6 +826,7 @@ print("route  "+route );
           totalCountByCard, // index 3
           totalSalesByCorporateCustomersCount,
           totalSaleCreditCount,
+          totalPenaltyCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
@@ -839,6 +841,8 @@ print("route  "+route );
           totalPenalty, // index 5 (Penalty)
           totalPenalty, // 7
           totalPenalty,   // 8
+          totalPenalty,   // 8
+          totalPenalty,   // 8
         ];
         cashierSalesReportCountList = [
           0, // index 0
@@ -846,6 +850,8 @@ print("route  "+route );
           totalSalesByCashAmountCount, // index 2
           totalCountByCard, // index 3
           totalSalesByCorporateCustomersCount, // index 4 (Corporate Customers)
+          totalPenaltyCount, // index 5 (Penalty)
+          totalPenaltyCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
