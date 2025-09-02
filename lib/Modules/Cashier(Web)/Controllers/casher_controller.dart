@@ -1799,7 +1799,7 @@ String searchFieldName(String fieldName){
         + totalPenalty
         + totalSalesByCardAmount
         + excessAmount)
-        - (cashierCancelAmount + shortageAmount);
+        - (depositReturnedAmount + shortageAmount);
 
     if (parsedAmount == null || parsedAmount > receivableAmount) {
       salesPendingAmount = receivableAmount;

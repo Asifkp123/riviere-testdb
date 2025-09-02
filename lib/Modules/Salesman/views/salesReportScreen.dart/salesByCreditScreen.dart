@@ -15,9 +15,9 @@ import '../../../Sales Executive/Dialogs/calenderDialogue.dart';
 import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../controllers/saleReportScreenController.dart';
 
-class salesByCreditScreen extends StatelessWidget {
+class SalesByCreditScreen extends StatelessWidget {
   String userId;
-  salesByCreditScreen({super.key,required this.userId});
+  SalesByCreditScreen({super.key,required this.userId});
 
   @override
   Widget build(BuildContext context) {

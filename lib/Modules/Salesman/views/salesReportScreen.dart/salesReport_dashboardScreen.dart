@@ -401,7 +401,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
                 reportPro.setReportDate(day);
                   Navigator.push(
                    context,
-                 MaterialPageRoute(builder: (context) =>salesByCreditScreen(userId: userId,)),);},
+                 MaterialPageRoute(builder: (context) =>SalesByCreditScreen(userId: userId,)),);},
               child:  Container_Widget(
                   backgroundColor: blueF1F5,
                   title: 'Sales By Credit',
