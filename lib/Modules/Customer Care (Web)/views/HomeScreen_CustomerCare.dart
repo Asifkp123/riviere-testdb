@@ -741,8 +741,9 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                     ),
                                     sizedBoxWT10,
                                     InkWell(
-                                      onTap: () {
-                                        print("calledsdfw2222");
+                                      onTap: () async {
+                                        // print("calledsdfw2222");
+                                      await  servicePro.fetchCountOfTotalAgreements("NEW");
                                         servicePro.fetchInitalPendingTasks("NEW",'home',context);
                                         servicePro.resetPendingFilters();
                                         servicePro.fetchActivityRegions();

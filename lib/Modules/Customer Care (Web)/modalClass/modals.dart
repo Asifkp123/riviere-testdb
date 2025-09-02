@@ -149,6 +149,7 @@ class ServiceAgreementModel {
   final String remark;
   final int extraDeposit; // New variable
   final int extraFacility; // New variable
+  final String totalAmountOFFiveGallonFacility; // New variable
 
   String get derivedSaleType {
     if (fiveGallonBottle == null && products == null) return "";
@@ -195,7 +196,19 @@ class ServiceAgreementModel {
     int? extraDeposit, // Allow null for initialization
     int? extraFacility, // Allow null for initialization
   })  : extraDeposit = extraDeposit ?? fiveGallonBottle?["DEPOSIT"] ?? 0, // Initialize from map or default to 0
-        extraFacility = extraFacility ?? fiveGallonBottle?["FACILITY"] ?? 0; // Initialize from map or default to 0
+        extraFacility = extraFacility ?? fiveGallonBottle?["FACILITY"] ?? 0, // Initialize from map or default to 0
+        totalAmountOFFiveGallonFacility = _calculateTotalAmountOFFiveGallonFacility(fiveGallonBottle);
+
+  // Static method to calculate totalAmountOFFiveGallonFacility
+  static String _calculateTotalAmountOFFiveGallonFacility(Map<String, dynamic>? fiveGallonBottle) {
+    if (fiveGallonBottle == null) return "0.00 AED";
+
+    final int deposit = fiveGallonBottle["DEPOSIT"] ?? 0;
+    final double depositPrice = double.tryParse(fiveGallonBottle["DEPOSIT_PRICE"]?.toString().replaceAll(RegExp(r'[^\d.]'), '') ?? "0.0") ?? 0.0;
+    final double total = deposit * depositPrice;
+
+    return "${total.toStringAsFixed(2)} AED";
+  }
 
   @override
   String toString() {
@@ -208,6 +221,7 @@ class ServiceAgreementModel {
         'region: $region, '
         'route: $route, '
         'extraDeposit: $extraDeposit, '
-        'extraFacility: $extraFacility)';
+        'extraFacility: $extraFacility, '
+        'totalAmountOFFiveGallonFacility: $totalAmountOFFiveGallonFacility)';
   }
 }
