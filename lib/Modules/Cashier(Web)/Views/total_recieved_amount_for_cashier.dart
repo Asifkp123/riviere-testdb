@@ -212,7 +212,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           Consumer<CashierProvider>(
             builder: (context32,cashier,child) {
               return Text_Widget(
-                text: "${amountFormat(cashier.totalSalesByCashAmount+cashier.totalSalesByCardAmount)} AED",
+                text: "${amountFormat(cashier.totalSalesByCashAmount+cashier.totalSalesByCardAmount+cashier.totalPenalty)} AED",
                 fontSize: 32,
                 fontweight: wt800,
                 color: greenCB00,

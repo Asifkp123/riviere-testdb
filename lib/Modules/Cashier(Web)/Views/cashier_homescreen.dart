@@ -56,15 +56,15 @@ class CashierHomeScreen extends StatelessWidget {
     "",
     "",
     "assets/images/cash Icon.png",
-    // "assets/images/credit-card-svgrepo-com (1) 1.png",
-    // "assets/images/mobile_off_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
-    // "assets/images/smartphone_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
     "assets/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
     "assets/images/credit red.png",
     "assets/images/credit green.png",
     "assets/images/company-enterprise-icon 1.png",
-    // "assets/images/crop_rotate_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
-    // "assets/images/lsicon_coupon-outline.png",
+    "assets/images/company-enterprise-icon 1.png",
+    "assets/images/credit green.png",
+    "assets/images/company-enterprise-icon 1.png",
+    "assets/images/shortage-icon.png",
+    "assets/images/excess-icon.png",
   ];
   List<Color> get headColors => [
     Colors.transparent,
@@ -73,24 +73,24 @@ class CashierHomeScreen extends StatelessWidget {
     green7100,
     yellowB500,
     yellowF49D,
+    blue7BD9,
     if (isSalesmenRequired) blue51C2,
+    red70000,    // Index 7 - Shortage
+    greenC5000,  // Index 8 - Excess
   ];
 
   List<String> get headname => [
     "",
     "",
     "Sales By Cash",
-
-    // "Sales By Offline Coupon",
-    // "Sales By Online Coupon",
     "Sales By Card",
-
-    // "Company Adjustment",
     "Corporate Customers",
     "Sales By Credit",
+    "Sales By Coupon",
     if (isSalesmenRequired) "Bottle Loss",
-    // "Maintenance Charge",
-    // "Coupon Book Sale",
+    "Shortage",  // Index 7
+    "Excess",
+    // Index 8
   ];
   final List<Color> colors = [
     orange770A,
@@ -99,7 +99,7 @@ class CashierHomeScreen extends StatelessWidget {
     green7100,
     green500,
     blue51C2,
-    blue51C2,
+    green71000,
     red70000,
     greenC5000,
     blue8ED0,
@@ -111,12 +111,9 @@ class CashierHomeScreen extends StatelessWidget {
     orange770A,
     blueAFC2,
     orange770A,
-
     green7100,
-
     green500,
     blue51C2,
-
     green71000,
     red70000,
     greenC5000,
@@ -617,6 +614,13 @@ class CashierHomeScreen extends StatelessWidget {
                                           splashColor: Colors.transparent,
                                           hoverColor: Colors.transparent,
                                           onTap: () async {
+
+                                            if (item.staffJobRole == "Driver") {
+                                              cashierPro.setDriverSelected(true);
+                                            } else {
+                                              cashierPro.setDriverSelected(false);
+                                            }
+
                                             DateTime day = DateTime.now();
                                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                                             DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
@@ -879,8 +883,8 @@ class CashierHomeScreen extends StatelessWidget {
                     SizedBox(
                       height: height / 20,
                     ),
-          Consumer<CashierProvider>(
-          builder: (context58, cashierPro,child){
+                    Consumer<CashierProvider>(
+                     builder: (context58, cashierPro,child){
                         return cashierPro.cashierSalesReportAmountList.isNotEmpty?
                         GridView.builder(
                           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -893,58 +897,64 @@ class CashierHomeScreen extends StatelessWidget {
                           itemCount: headname.length,
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context55, int index) {
+
+                            if (!cashierPro.isDriverSelected && (index == 8 || index == 9)) {
+                              return const SizedBox.shrink();
+                            }
                             return InkWell(
                               onTap: () async {
+                                DateTime day = cashierPro.selectedCashierDateTime;
+                                DateTime startDate = DateTime(day.year, day.month, day.day);
+                                DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
                                 if (index == 0) {
                                   await cashierPro.fetchTotalProductsFromTotalSales(cashierPro.searchStaffId);
                                   callNext(TotalSalesAmountForCashier(fromWhere: 'CASHIER'), context);
                                 } else if (index == 1) {
                                   print("khnvknvkjnvkj");
-                                  DateTime day = cashierPro.selectedCashierDateTime;
-                                  DateTime startDate = DateTime(day.year, day.month, day.day);
-                                  DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+
                                   await cashierPro.fetchCustomersByCashReceived(cashierPro.searchStaffId, startDate, endDate);
                                   callNext(TotalReceivedAmountForCashier(fromWhere: 'CASHIER'), context);
                                 } else if (index == 2) {
                                   print("khnvknvkjnvkj2");
                                   await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'CASH');
                                   callNext(SalesByCashForCashier(fromWhere: 'CASHIER'), context);
-                                } else if (index == 3) {
+                                }
+                                else if (index == 3) {
                                   print("khnvknvkjnvkj333");
                                   await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'CARD');
                                   callNext(SalesByCardForCashier(fromWhere: 'CASHIER'), context);
-                                } else if (index == 4) {
+                                }
+                                else if (index == 4) {
                                   await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'CREDIT');
                                   callNext(CorporateCustomersForCashier(fromWhere: 'CASHIER'), context);
                                 }
                                 else if (index == 5 ) {
                                   print("khnvknvkjnvkj5555");
-
-                                  DateTime day = cashierPro.selectedCashierDateTime;
-                                  DateTime startDate = DateTime(day.year, day.month, day.day);
-                                  DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
                                   await cashierPro.fetchCustomersCredit(cashierPro.searchStaffId, startDate, endDate);
                                   callNext(SalesByCreditCutomersForCashier(fromWhere: 'CASHIER'), context);
                                 }
-                                else if (index == 6 && isSalesmenRequired) {
-
-
+                                else if (index == 7 && isSalesmenRequired) {
                                   await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'LOST');
                                   callNext(BottleLossForCashier(fromWhere: 'CASHIER'), context);
-                                } else if (index == 7) {
-
-
-                                } else if (index == 8) {
-
-                                } else if (index == 9) {
-                                  callNext(const CompanyAdjustmentForCashier(), context);
-                                } else if (index == 10) {
-
-                                } else if (index == 11) {
-                                  callNext(const MaintenancechargeCashierscreen(), context);
-                                } else if (index == 12) {
-                                  callNext(const CouponBookSaleForCashier(), context);
                                 }
+                                else if (index  == 6) {
+                                  cashierPro.fetchCouponSales(cashierPro.searchStaffId,startDate, endDate);
+                                  callNext(const CouponBookSaleForCashier(), context);
+                                } else if  (index  == 8) {
+                                  await cashierPro.fetchShortageOrExcess(cashierPro.searchStaffId, 'Shortage');
+                                  callNext(shortageExcess(fromWhere: 'CASHIER', dataType: 'Shortage'), context);
+                                }
+                                else if (index == 9) {
+                                  await cashierPro.fetchShortageOrExcess(cashierPro.searchStaffId, 'Excess');
+                                  callNext(shortageExcess(fromWhere: 'CASHIER', dataType: 'Excess'), context);
+                                }
+                                // else if (index == 10) {
+                                //
+                                // } else if (index == 11) {
+                                //   callNext(const MaintenancechargeCashierscreen(), context);
+                                // } else if (index == 12) {
+                                //   callNext(const CouponBookSaleForCashier(), context);
+                                // }
                               },
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
@@ -1531,11 +1541,12 @@ class CashierHomeScreen extends StatelessWidget {
                                                 fontweight: wt600,
                                                 color: whiteFFFF,
                                               ),
-                                              SizedBox(height: 5,),
+                                              const SizedBox(height: 5,),
                                               Consumer<CashierProvider>(
                                                 builder: (context25,cashierPro,child) {
+                                                  // reportPro.totalReturnSalesAmount+reportPro.totalCancelledSalesAmount
                                                   return Text_Widget(
-                                                    text: "${cashierPro.totalSalesByCashAmount} AED",
+                                                    text: "${cashierPro.totalSalesByCashAmount-(cashierPro.cashierReturnAmount+cashierPro.cashierCancelAmount+cashierPro.totalPenalty)} AED",
                                                     fontSize: 20,
                                                     fontweight: wt600,
                                                     color: whiteFFFF,

@@ -249,6 +249,17 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                       ),
                                     );
                                   }
+                                  if (salesManPro.soldFocBottles > 0) {
+                                    tableItems.add(
+                                      SalesTableItem(
+                                        itemName: 'FOC Water',
+                                        saleType: 'Facility',
+                                        price: 0.0,
+                                        quantity: salesManPro.soldFocBottles,
+                                        amount:0.0,
+                                      ),
+                                    );
+                                  }
                                   for (var item in salesManPro.getSelectedProductsItems()) {
                                     tableItems.add(
                                       SalesTableItem(
@@ -784,6 +795,17 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                           price: customerData.customerPrice,
                                           quantity: salesManPro.dsrSaleCount,
                                           amount: customerData.customerPrice *salesManPro.dsrSaleCount,
+                                        ),
+                                      );
+                                    }
+                                    if (salesManPro.soldFocBottles > 0) {
+                                      tableItems.add(
+                                        SalesTableItem(
+                                          itemName: 'FOC Water',
+                                          saleType: 'Facility',
+                                          price: 0.0,
+                                          quantity: salesManPro.soldFocBottles,
+                                          amount:0.0,
                                         ),
                                       );
                                     }

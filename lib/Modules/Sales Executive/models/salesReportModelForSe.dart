@@ -21,6 +21,7 @@ class SalesReportModelForSe {
   bool isExpandedList;
   double totalAmount;
   double totalBillAmount;
+  double totalPrice;
   double couponAmount;
   List<String> coupons;
   int waterQuantity;
@@ -28,6 +29,7 @@ class SalesReportModelForSe {
   final Map<String, dynamic> couponDataList;
   String agreementType;
   FiveGallonBottleModel fiveGallonBottle;
+  String approvedCreditCustomer;
 
   SalesReportModelForSe({
     required this.customerId,
@@ -44,6 +46,7 @@ class SalesReportModelForSe {
     required this.saleDate,
     required this.totalAmount,
     required this.totalBillAmount,
+    required this.totalPrice,
     required this.couponAmount,
     required this.isExpandedList,
     required this.coupons,
@@ -52,6 +55,7 @@ class SalesReportModelForSe {
     required this.couponDataList,
     required this.agreementType,
     FiveGallonBottleModel? fiveGallonBottle,
+    required this.approvedCreditCustomer,
   }) : fiveGallonBottle = fiveGallonBottle ?? FiveGallonBottleModel(
     deposit: 0,
     facility: 0,
@@ -133,6 +137,7 @@ class SalesReportModelForSe {
       saleDate: saleDate,
       totalAmount: (map["GRAND_TOTAL"] ?? 0).toDouble(),
       totalBillAmount: (map["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+      totalPrice: (map["TOTAL_PRICE"] ?? 0).toDouble(),
       couponAmount: (map["COUPON_AMOUNT"] ?? 0).toDouble(),
       isExpandedList: false,
       coupons: couponNames,
@@ -141,6 +146,8 @@ class SalesReportModelForSe {
       couponDataList: couponsList,
       agreementType: map["AGREEMENT_TYPE"] ?? '',
       fiveGallonBottle: fiveGallonBottle,
+      approvedCreditCustomer: map["APPROVED_CREDIT_CUSTOMER"] ?? '',
+
     );
   }
 

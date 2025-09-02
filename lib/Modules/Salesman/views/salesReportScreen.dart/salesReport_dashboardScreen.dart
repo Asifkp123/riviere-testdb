@@ -379,7 +379,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
 
               child: Container_Widget(
                   backgroundColor:blueE0F4,
-                  title: 'Sale By Coupon',
+                  title: 'Sales By Coupon',
                   paymentData:"${sa.amountFormat(sa.totalSalesCoupon.toDouble())}AED",
                   countData: sa.totalSalesCouponCount.toString(),
                   textColor: blue51C2),
@@ -552,9 +552,11 @@ class salesReport_dashboardScreen extends StatelessWidget {
           alignment: Alignment.center,
           child: Consumer<SaleReportScreenProvider>(
               builder: (context22,reportPro,child) {
-
-              return Text_Widget(text: 'Total Cash Payable '
-                  '${reportPro.amountFormat((reportPro.totalSalesByCashAmount+reportPro.totalPenalty)-reportPro.totalReturnSalesAmount)} AED ',
+                print("fvdbmoifbuniubn ${reportPro.cancelledLostAmount}");
+                return Text_Widget(text: 'Total Cash Payable '
+                  '${reportPro.amountFormat(reportPro.totalSalesByCashAmount
+                    + reportPro.cancelledLostAmount
+                    - (reportPro.totalReturnSalesAmount+reportPro.totalCancelledSalesAmount))} AED ',
                 fontSize:font14,
                 fontweight: wt700,
                 color: blue3F9D,

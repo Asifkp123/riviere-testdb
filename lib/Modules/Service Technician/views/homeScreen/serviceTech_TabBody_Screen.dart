@@ -38,7 +38,7 @@ import 'facilityServicedServiceDetails_Screen.dart';
 import 'fecilityCompletedServiceDetails_Screen.dart';
 import 'otherBrandProduct_Screen.dart';
 
-class ServiceTechTabBodyScreen extends StatefulWidget {
+class ServiceTechTabAll extends StatefulWidget {
   String userName;
   String userId;
   String userPhone;
@@ -47,25 +47,25 @@ class ServiceTechTabBodyScreen extends StatefulWidget {
   String userRegion;
   String userDesignation;
   String userPhoto;
-   ServiceTechTabBodyScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,});
+   ServiceTechTabAll({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,});
 
   @override
-  State<ServiceTechTabBodyScreen> createState() => _ServiceTechTabBodyScreenState();
+  State<ServiceTechTabAll> createState() => _ServiceTechTabAllState();
 }
 
-class _ServiceTechTabBodyScreenState extends State<ServiceTechTabBodyScreen> {
+class _ServiceTechTabAllState extends State<ServiceTechTabAll> {
   @override
   void initState() {
     super.initState();
     // Schedule fetch after the build phase
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchAllServiceRequests(widget.userRouteNumber!);
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchAllFacilityServiceRequests(widget.userRouteNumber!);
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   Provider.of<Servicerequestcontrollers>(context, listen: false)
+    //       .fetchAllServiceRequests(widget.userRegionId!);
+    // });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   Provider.of<Servicerequestcontrollers>(context, listen: false)
+    //       .fetchAllFacilityServiceRequests(widget.userRegionId!,);
+    // });
   }
   @override
   Widget build(BuildContext context) {
@@ -291,9 +291,9 @@ class IssueListScreen extends StatelessWidget {
                   return Center(child: Text("Error: ${controller.error}"));
                 }
 
-                if (controller.filteredAllFacilityServiceRequests.isEmpty) {
-                  return Text("No Service Requests",textAlign: TextAlign.center,);
-                }
+                  if (controller.filteredAllFacilityServiceRequests.isEmpty) {
+                    return Text("No Service Requests",textAlign: TextAlign.center,);
+                  }
 
                 return ListView.builder(
                   // Remove physics: NeverScrollableScrollPhysics() to allow scrolling
@@ -301,7 +301,9 @@ class IssueListScreen extends StatelessWidget {
                   itemCount: controller.filteredAllFacilityServiceRequests.length,
                   itemBuilder: (context, index) {
                     final request = controller.filteredAllFacilityServiceRequests[index];
-                    print(request.requestStatus+"ddddddddddd");
+                    // if (request.products == null || request.products!.isEmpty) {
+                    //   return const SizedBox.shrink();
+                    // }
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                       child: InkWell(
@@ -313,9 +315,11 @@ class IssueListScreen extends StatelessWidget {
                             ),
                           );
                         },
-                        child: (request.requestStatus == "PENDING" || request.requestStatus == "APPROVAL WAITING")
-                            ? SizedBox.shrink()
-                            : IssueCard(
+                        child:
+                        // (request.requestStatus == "PENDING" || request.requestStatus == "APPROVAL WAITING")
+                        //     ? SizedBox.shrink()
+                        //     :
+                        IssueCard(
                           request: request,
                           statusImageMap: statusImageMap,
                         ),
@@ -923,18 +927,20 @@ class SalesIssueListScreen extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.filteredAllServiceRequests.isEmpty) {
-            return Text("No Service Requests");
+          if (controller.filteredAllSalesServiceRequests.isEmpty) {
+            return Text("No Service Requests sale");
           }
 
           return ListView.builder(
             physics: ScrollPhysics(),
             // shrinkWrap: true,
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-            itemCount: controller.filteredAllServiceRequests.length,
+            itemCount: controller.filteredAllSalesServiceRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.filteredAllServiceRequests[index];
-
+              final request = controller.filteredAllSalesServiceRequests[index];
+              if (request.products!.isEmpty) {
+                return const SizedBox.shrink();
+              }
 
               print(index);
               return InkWell(
@@ -2883,11 +2889,11 @@ class _ServiceTechTabBodyScreenPendingState extends State<ServiceTechTabBodyScre
     // Schedule fetch after the build phase
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchServicePendingRequests(widget.userRouteNumber!);
+          .fetchServicePendingRequests(widget.userRegionId!);
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchServiceFacilityServiceRequests(widget.userRouteNumber!);
+          .fetchServiceFacilityServiceRequests(widget.userRegionId!);
     });
   }
   @override
