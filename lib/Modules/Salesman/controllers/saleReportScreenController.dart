@@ -82,8 +82,8 @@ for(var element in filterSalesByCardList){
   double totalReturnSalesAmount=0;
   double totalCancelledSalesAmount=0;
   bool isFetchingSalesReport = false;
-  double creditCustomerCountNew = 0;
-  int creditAmount = 0;
+  int creditCustomerCountNew = 0;
+  double creditAmount = 0;
 
   TextEditingController dashboardDateCt = TextEditingController(
     text: DateFormat('dd-MM-yyyy').format(DateTime.now()),);
@@ -216,8 +216,8 @@ for(var element in filterSalesByCardList){
       totalSalesByCashAmount = billsAggregation.getSum('CASH') ?? 0;
       totalSalesCoupon = billsAggregation.getSum('COUPON') ?? 0;
 
-       creditCustomerCountNew = (results[11].count ?? 0).toDouble();
-       creditAmount = (results[12].getSum('CREDIT') ?? 0).toInt();
+       creditCustomerCountNew = results[11].count ?? 0;
+       creditAmount = results[12].getSum('CREDIT') ?? 0;
 
 
       // Count results
