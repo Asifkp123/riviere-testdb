@@ -1546,7 +1546,12 @@ class CashierHomeScreen extends StatelessWidget {
                                                 builder: (context25,cashierPro,child) {
                                                   // reportPro.totalReturnSalesAmount+reportPro.totalCancelledSalesAmount
                                                   return Text_Widget(
-                                                    text: "${cashierPro.totalSalesByCashAmount-(cashierPro.cashierReturnAmount+cashierPro.cashierCancelAmount+cashierPro.totalPenalty)} AED",
+                                                    text: "${(cashierPro.totalSalesByCashAmount
+                                                        + cashierPro.totalPenalty
+                                                        + cashierPro.totalSalesByCardAmount
+                                                        + cashierPro.excessAmount)
+                                                        - (cashierPro.cashierCancelAmount + cashierPro.shortageAmount)
+                                                    } AED",
                                                     fontSize: 20,
                                                     fontweight: wt600,
                                                     color: whiteFFFF,
@@ -1633,8 +1638,15 @@ class CashierHomeScreen extends StatelessWidget {
                                                                 ),
                                                                 textAlign: TextAlign.center,
                                                                   onChanged: (text){
-                                                                    if(cashierPro.totalSalesByCashAmount>0){
-                                                                      if (text.isNotEmpty && double.tryParse(text) != null && double.parse(text) > cashierPro.totalSalesByCashAmount) {
+
+                                                                    double receivableAmount = (cashierPro.totalSalesByCashAmount
+                                                                        + cashierPro.totalPenalty
+                                                                        + cashierPro.totalSalesByCardAmount
+                                                                        + cashierPro.excessAmount)
+                                                                        - (cashierPro.cashierCancelAmount + cashierPro.shortageAmount);
+
+                                                                    if(receivableAmount>0){
+                                                                      if (text.isNotEmpty && double.tryParse(text) != null && double.parse(text) > receivableAmount) {
                                                                         ScaffoldMessenger.of(context58).showSnackBar(
                                                                           SnackBar(
                                                                             content: Text(
@@ -1648,10 +1660,10 @@ class CashierHomeScreen extends StatelessWidget {
                                                                             duration: const Duration(seconds: 2),
                                                                           ),
                                                                         );
-                                                                        cashierPro.receiveAmountCt.text = cashierPro.totalSalesByCashAmount.toString();
+                                                                        cashierPro.receiveAmountCt.clear();
                                                                       }
                                                                       cashierPro.calculateDailySettlementPendingAmount(
-                                                                          cashierPro.totalSalesByCashAmount, text);
+                                                                         text);
                                                                     }
                                                                   }
                                                               ),
@@ -1982,13 +1994,15 @@ class CashierHomeScreen extends StatelessWidget {
                 const SizedBox(height: 24),
 
                 // Warning Message
+                if (double.tryParse(pendingAmount) != null && double.parse(pendingAmount) > 0)
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: Colors.red[50],
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Row(
+                  child: const
+                  Row(
                     children: [
                       Icon(Icons.warning_amber_rounded, color: Colors.red, size: 20),
                       SizedBox(width: 12),

@@ -1755,7 +1755,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             children: [
                                               Text(
-                                                "Riviere Tissue",
+                                                "Cup Holder",
                                                 style: TextStyle(
                                                   fontSize: font17,
                                                   fontWeight: wt400,
