@@ -19,6 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Branch Manager (web)/views/HomeScreen/Route.dart';
 import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
+import '../../Sales Executive/models/salesReportModelForSe.dart';
 import '../../Store Operator/modals/class.dart';
 import '../models/searchRoute_Model.dart';
 import '../models/credit_settlement_model.dart';
@@ -2189,6 +2190,33 @@ bool isLoadingDailySettlement=false;
     notifyListeners();
     print("Total credit sales: $totalSalesByCreditAmount");
     print("${customersCreditList.length} customers found for staff $staffId");
+  }
+
+  /// fetch coupons
+  List<SalesReportModelForSe>couponReportList=[];
+  fetchCouponSales(String userId, DateTime startDate, DateTime endDate,) async {
+    final snapshot = await db.collection("BILLS")
+        .where("ADDED_BY_ID", isEqualTo: userId)
+        .where("STATUS", isEqualTo: "COMPLETED")
+        .where("COUPON", isGreaterThan: 0)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .get();
+
+    couponReportList.clear(); // clear old data
+
+
+    if (snapshot.docs.isNotEmpty) {
+      for (var element in snapshot.docs) {
+        Map<String, dynamic> map = element.data();
+        couponReportList.add(SalesReportModelForSe.fromMap(map));
+      }
+      notifyListeners();
+      print("ekjfewdlks");
+    } else {
+      print("No coupons found in this range.");
+    }
+
   }
 
   List<SearchTabsModel>cashierSearchedTabList=[];
