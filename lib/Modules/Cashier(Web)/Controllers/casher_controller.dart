@@ -650,6 +650,10 @@ print("route  "+route );
   List<int> cashierSalesReportCountList = [];
   double cashierReturnAmount=0;
   double cashierCancelAmount=0;
+  double shortageAmount=0;
+  int shortageCount=0;
+  int excessCount=0;
+  double excessAmount=0;
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate,{bool isSalesmenRequired=false}) async {
 
@@ -2518,6 +2522,7 @@ clearSearchTabInHome(String queryId,String userId) async {
   /// fetch shortage and excess........
 
   Future<void> fetchShortageOrExcess(String staffId, String type) async {
+    print("clikedddddddddddddd");
     customersByPaymentTypeList.clear();
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
