@@ -412,6 +412,7 @@ class ServiceAgreementServiceAgreementPDF {
       return num.tryParse(value.toString()) ?? 0;
     }
 
+    print("mnmnbmbmbmbmbmb ${agreement.agreementType}");
     // Add table headers
     // tableData.add(["ITEM", "SERIAL NUMBER", "SALE TYPE", "QTY"]);
     tableData.add(["ITEM", "SALE TYPE", "PRICE", "QTY", "TOTAL"]);
@@ -462,7 +463,7 @@ class ServiceAgreementServiceAgreementPDF {
               .toStringAsFixed(2),
         ]);
       }
-      if (_toNum(fiveGallon["FACILITY"]) > 0) {
+      if (_toNum(fiveGallon["FACILITY"]) > 0 && agreement.agreementType != 'LOST') {
         tableData.add([
           'Five Gallon',
           'Facility',
@@ -471,6 +472,17 @@ class ServiceAgreementServiceAgreementPDF {
           _toNum(fiveGallon["FACILITY"]).toString(),
           // (_toNum(fiveGallon['FACILITY_PRICE']) * _toNum(fiveGallon['FACILITY'])).toStringAsFixed(2),
           "0.00"
+        ]);
+      }
+      else{
+        tableData.add([
+          'Five Gallon',
+          'Facility',
+          // _toNum(fiveGallon['FACILITY_PRICE']).toString(),
+          '20',
+          _toNum(fiveGallon["FACILITY"]).toString(),
+          (_toNum(20) * _toNum(fiveGallon['FACILITY'])).toStringAsFixed(2),
+          // "0.00"
         ]);
       }
 
@@ -498,9 +510,9 @@ class ServiceAgreementServiceAgreementPDF {
           tableData.add([
             details['NAME'],
             plan,
-            plan == 'Facility' ? "0": _toNum(details['PRICE']).toString(),
+            plan == 'Facility' && agreement.agreementType != 'LOST' ? "0": _toNum(details['PRICE']).toString(),
             _toNum(details["QUANTITY"]).toString(),
-            plan == 'Facility' ? "0.00":(_toNum(details['PRICE']) * _toNum(details['QUANTITY'])).toStringAsFixed(2),
+            plan == 'Facility'  && agreement.agreementType != 'LOST' ? "0.00":(_toNum(details['PRICE']) * _toNum(details['QUANTITY'])).toStringAsFixed(2),
           ]);
         }
       });
@@ -546,7 +558,7 @@ class ServiceAgreementServiceAgreementPDF {
           agreement.agreementType == "New" || agreement.agreementType == "NEW")
           ? 'Total Amount:'
           : 'Return Amount:',
-      '${totalAmountCalc.toStringAsFixed(2)} AED',
+      'AED ${totalAmountCalc.toStringAsFixed(2)}',
     ]);
 
 
@@ -562,6 +574,7 @@ class ServiceAgreementServiceAgreementPDF {
         1: pw.Alignment.center,
         2: pw.Alignment.center,
         3: pw.Alignment.center,
+        4: pw.Alignment.centerRight,
       },
       headerStyle: pw.TextStyle(
         font: boldFont,

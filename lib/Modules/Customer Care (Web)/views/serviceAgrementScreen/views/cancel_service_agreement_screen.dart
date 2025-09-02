@@ -814,14 +814,21 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
     // -----------------------------
     final headings = [
       "SL.No",
+      "Emirates",
+      "Route",
+      "Date",
+      "Time",
+      "Customer Type",
+      "Customer Name",
+      "Customer ID",
+      "Mobile Number",
       "DSR",
       "Product",
       "Cancel",
       "SalesMan",
       "Sale Type",
       "Return Amount",
-      "Date of Agreement",
-      "Time of Agreement",
+
       "Remarks",
       "Pdf"
     ];
@@ -851,13 +858,19 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
                     1: FixedColumnWidth(100),
                     2: FixedColumnWidth(200),
                     3: FixedColumnWidth(100),
-                    4: FixedColumnWidth(150),
-                    5: FixedColumnWidth(150),
-                    6: FixedColumnWidth(150),
-                    7: FixedColumnWidth(150),
+                    4: FixedColumnWidth(100),
+                    5: FixedColumnWidth(200),
+                    6: FixedColumnWidth(200),
+                    7: FixedColumnWidth(200),
                     8: FixedColumnWidth(150),
-                    9: FixedColumnWidth(150),
-                    10: FixedColumnWidth(150),
+                    9: FixedColumnWidth(100),
+                    10: FixedColumnWidth(250),
+                    11: FixedColumnWidth(100),
+                    12: FixedColumnWidth(150),
+                    13: FixedColumnWidth(150),
+                    14: FixedColumnWidth(150),
+                    15: FixedColumnWidth(150),
+                    16: FixedColumnWidth(150),
 
                     // for (int i = 1; i < headings.length; i++)
                     //   i: i == 2? const FixedColumnWidth(200) :const FixedColumnWidth(150),
@@ -905,14 +918,21 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
 
                       final rowData = [
                         serialNumber,
+                        agreement.region,
+                        agreement.route,
+                        formattedDate,
+                        formattedTime,
+                        agreement.customerType,
+                        agreement.customerName,
+                        agreement.customerId,
+                        agreement.customerPhone,
                         agreement.dsrBottle.toString(),
                         productType,
                         productQty,
                         agreement.addedByName,
                         saleType,
                         "${agreement.totalPrice.abs()} AED",
-                        formattedDate,
-                        formattedTime,
+
                         agreement.remark,
                         "Download",
                       ];
