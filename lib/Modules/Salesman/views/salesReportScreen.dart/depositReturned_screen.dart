@@ -14,7 +14,8 @@ import '../../../Sales Executive/Dialogs/calenderDialogue.dart';
 import '../../controllers/saleReportScreenController.dart';
 
 class DepositReturnedScreen extends StatelessWidget {
-  const DepositReturnedScreen({super.key});
+  String userId;
+   DepositReturnedScreen({super.key,required this.userId});
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +50,7 @@ class DepositReturnedScreen extends StatelessWidget {
                             return SearchBar_Widget_SalseReport(
                               label: "Search ",
                               onChanged: (String query){
-                                salesExPro.searchCreditCustomerReportSalesman(query);
+                                salesExPro.searchDepositCustomer(query);
                               },
                             );
                           }
@@ -65,6 +66,7 @@ class DepositReturnedScreen extends StatelessWidget {
                               saleManPro.setReportDate(selectedDate);
                               DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                              saleManPro.fetchDepositCustomers(userId,firstDate,endDate);
                               // saleManPro.fetchCreditCustomerReportForSalesman(userId,firstDate,endDate);
                             },);
                         }
@@ -78,18 +80,18 @@ class DepositReturnedScreen extends StatelessWidget {
                 builder: (context36,salesExPro,child) {
                   return  Container_Widget(
                       backgroundColor: greenFCE6,
-                      title: 'Sales By Credit',
-                      paymentData: '${salesExPro.amountFormat(salesExPro.creditCustomerTotalAmount)} AED',
-                      countData: salesExPro.creditCustomerCount.toString(),
+                      title: 'Deposit Returned',
+                      paymentData: '${salesExPro.amountFormat(salesExPro.depositReturnedTotalAmount)} AED',
+                      countData: salesExPro.depositReturned.toString(),
                       textColor: violet13A2);
                 }
             ),
             sizedBoxHT10,
             Consumer<SaleReportScreenProvider>(
                 builder: (context45, provider, child) {
-                  return   provider.isLoadCreditReport?
+                  return   provider.isLoadDepositReturnedReport?
                   Image.asset('assets/loading.gif', scale: 4.5,):
-                  provider.filterCreditCustomerList.isEmpty?SizedBox(
+                  provider.filterDepositReturnedList.isEmpty?SizedBox(
                     height: height/2,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
@@ -106,15 +108,15 @@ class DepositReturnedScreen extends StatelessWidget {
                     ),
                   ):
                   ListView.builder(
-                      itemCount: provider.filterCreditCustomerList.length,
+                      itemCount: provider.filterDepositReturnedList.length,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemBuilder: (context88, index) {
-                        var item=provider.filterCreditCustomerList[index];
+                        var item=provider.filterDepositReturnedList[index];
 
                         return InkWell(
                           onTap: () {
-                            provider.salesReportListExpandSalesman(index,provider.filterCreditCustomerList);
+                            provider.salesReportListExpandSalesman(index,provider.filterDepositReturnedList);
                           },
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 300),
@@ -162,7 +164,7 @@ class DepositReturnedScreen extends StatelessWidget {
                                     ),
                                     if (!item.isExpandedList)
                                       Text_Widget(
-                                        text: "${item.totalAmount} AED", fontSize: font14,fontweight: FontWeight.w600,),
+                                        text: "${item.depositReturnAmount} AED", fontSize: font14,fontweight: FontWeight.w600,),
 
                                   ],
                                 ),
@@ -171,21 +173,20 @@ class DepositReturnedScreen extends StatelessWidget {
                                   child: Row(
                                     children: [
                                       Text_Widget(
-                                          text: "Bottle count", fontSize: font11),
+                                          text: "Building Name", fontSize: font11),
                                       Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 6),
-                                        margin: const EdgeInsets.symmetric(
-                                            horizontal: 5),
+                                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                                        margin: const EdgeInsets.only(left: 5),
                                         constraints:
-                                        BoxConstraints(maxWidth: width / 1.6),
+                                        BoxConstraints(maxWidth: width / 1.75),
                                         decoration: BoxDecoration(
                                           color: greyF3F3,
                                           borderRadius: BorderRadius.circular(16),
                                         ),
                                         child: Text_Widget(
-                                            text:item.bottleCount.toString(),
-                                            fontSize: font14,fontweight: FontWeight.w600
+                                          text: item.buildingName,
+                                          fontSize: font11,
+                                          color: blue3F9D,
                                         ),
                                       )
                                     ],
@@ -255,30 +256,6 @@ class DepositReturnedScreen extends StatelessWidget {
                                         child: Row(
                                           children: [
                                             Text_Widget(
-                                                text: "Building Name", fontSize: font11),
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 6),
-                                              margin: const EdgeInsets.only(left: 5),
-                                              constraints:
-                                              BoxConstraints(maxWidth: width / 1.75),
-                                              decoration: BoxDecoration(
-                                                color: greyF3F3,
-                                                borderRadius: BorderRadius.circular(16),
-                                              ),
-                                              child: Text_Widget(
-                                                text: item.buildingName,
-                                                fontSize: font11,
-                                                color: blue3F9D,
-                                              ),
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 6),
-                                        child: Row(
-                                          children: [
-                                            Text_Widget(
                                                 text: "Customer Type",
                                                 fontSize: font11),
                                             Container(
@@ -331,7 +308,7 @@ class DepositReturnedScreen extends StatelessWidget {
                                               ],
                                             ),
                                             Text_Widget(
-                                              text: "${item.totalAmount} AED", fontSize: font14,fontweight: FontWeight.w600,),
+                                              text: "${item.depositReturnAmount} AED", fontSize: font14,fontweight: FontWeight.w600,),
                                           ],
                                         ),
                                       ),
@@ -370,7 +347,85 @@ class DepositReturnedScreen extends StatelessWidget {
                                         ),
                                       ),
 
+                                      item.agreementType.isNotEmpty
+                                          ? Padding(
+                                        padding: const EdgeInsets.only(top: 8),
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                                              decoration: BoxDecoration(
+                                                  color: blueF3FF,
+                                                  borderRadius: BorderRadius.circular(26)),
+                                              child: Text_Widget(
+                                                text: '${capitalizeFirstLetter(item.agreementType)} Agreement',
+                                                fontSize: font10,
+                                                color: blue3F9D,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ) : const SizedBox.shrink(),
+                                      item.fiveGallonBottle.deposit != 0
+                                          ? Padding(
+                                        padding: const EdgeInsets.only(top: 5),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text_Widget(
+                                              text: 'Five Gallon - Deposit (${item.fiveGallonBottle.deposit})',
+                                              fontSize: font11,
+                                            ),
+                                          ],
+                                        ),
+                                      ) : const SizedBox.shrink(),
 
+                                      // Five Gallon Facility
+                                      item.fiveGallonBottle.facility != 0
+                                          ? Padding(
+                                        padding: const EdgeInsets.only(top: 5),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text_Widget(
+                                              text: 'Five Gallon - Facility (${item.fiveGallonBottle.facility})',
+                                              fontSize: font11,
+                                            ),
+                                          ],
+                                        ),
+                                      )
+                                          : const SizedBox.shrink(),
+
+                                      item.products.values
+                                          .where((e) => e.productCategory == "Accessories")
+                                          .toList()
+                                          .isNotEmpty
+                                          ? ListView.builder(
+                                          itemCount: item.products.values
+                                              .where((e) => e.productCategory == "Accessories")
+                                              .length,
+                                          padding: const EdgeInsets.only(top: 3),
+                                          physics: const NeverScrollableScrollPhysics(),
+                                          shrinkWrap: true,
+                                          itemBuilder: (BuildContext context5, int index) {
+                                            var items = item.products.values
+                                                .where((e) => e.productCategory == "Accessories")
+                                                .toSet()
+                                                .toList()[index];
+                                            return items.quantity!=0?
+                                            Padding(
+                                              padding: const EdgeInsets.only(top: 3),
+                                              child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Text_Widget(
+                                                    text: '${items.productName}(${items.quantity})',
+                                                    fontSize: font11,
+                                                  ),
+                                                ],
+                                              ),
+                                            ):const SizedBox.shrink();
+                                          }): const SizedBox.shrink(),
                                     ],
                                   ),
 
