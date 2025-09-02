@@ -82,6 +82,8 @@ for(var element in filterSalesByCardList){
   double totalReturnSalesAmount=0;
   double totalCancelledSalesAmount=0;
   bool isFetchingSalesReport = false;
+  double creditCustomerCountNew = 0;
+  int creditAmount = 0;
 
   TextEditingController dashboardDateCt = TextEditingController(
     text: DateFormat('dd-MM-yyyy').format(DateTime.now()),);
@@ -118,6 +120,8 @@ for(var element in filterSalesByCardList){
       totalSalesCouponCount = 0;
       totalReturnSalesAmount = 0;
       totalCancelledSalesAmount = 0;
+       creditCustomerCountNew = 0;
+       creditAmount = 0;
       print("user id " + userId);
 
       // Base query for BILLS collection
@@ -184,6 +188,23 @@ for(var element in filterSalesByCardList){
           sum('RETURN_AMOUNT'),
         ).get(),
 
+
+        db.collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+            .count()
+            .get(),
+
+        db.collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+            .aggregate(sum('CREDIT'))
+            .get(),
+
       ]);
 
       // Process results
@@ -194,6 +215,10 @@ for(var element in filterSalesByCardList){
       totalSalesByCorporateCustomers = results[9].getSum('GRAND_TOTAL') ?? 0;
       totalSalesByCashAmount = billsAggregation.getSum('CASH') ?? 0;
       totalSalesCoupon = billsAggregation.getSum('COUPON') ?? 0;
+
+       creditCustomerCountNew = (results[11].count ?? 0).toDouble();
+       creditAmount = (results[12].getSum('CREDIT') ?? 0).toInt();
+
 
       // Count results
       totalCountByCard = results[1].count ?? 0;

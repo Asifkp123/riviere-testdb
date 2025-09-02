@@ -739,9 +739,15 @@ class shortageExcess extends StatelessWidget {
           sizedBoxHT15,
           Consumer<CashierProvider>(
               builder: (context21, cashierPro, child) {
-                int count = cashierPro.customersByPaymentTypeList.length;
-                double totalAmount = cashierPro.customersByPaymentTypeList.fold(
-                    0.0, (sum, item) => sum + (item['price'] ?? 0.0)
+
+                int count = cashierPro.customersByPaymentTypeList.fold<int>(
+                  0,
+                      (sum, item) => sum + ((item['quantity'] ?? 0) as int),
+                );
+
+                double totalAmount = cashierPro.customersByPaymentTypeList.fold<double>(
+                  0.0,
+                      (sum, item) => sum + (((item['price'] ?? 0.0) as num).toDouble() * ((item['quantity'] ?? 0) as int)),
                 );
 
                 return Row(
@@ -840,6 +846,7 @@ class shortageExcess extends StatelessWidget {
                 return cashierPro.customersByPaymentTypeList.isNotEmpty
                     ? ListView.separated(
                   itemCount: cashierPro.customersByPaymentTypeList.length,
+                  padding: EdgeInsets.zero,
                   separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
                   itemBuilder: (context, index) => _buildPaymentRow(
                       cashierPro.customersByPaymentTypeList[index], index

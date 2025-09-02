@@ -5,7 +5,8 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/widgets/companyAdjustment.dart';
 import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/widgets/penaltyScreen.dart';
-import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/widgets/saleByOfflineCouponScreen.dart';
+// import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/widgets/saleByOfflineCouponScreen.dart';
+import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/saleByOfflineCouponScreen.dart';
 import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/widgets/saleByOnlineCouponScreen.dart';
 import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/widgets/salesByCardScreen.dart';
 import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/widgets/salesByCashScreen.dart';
@@ -25,6 +26,7 @@ import '../../../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/corporateCustomersScreen.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/penaltyScreen.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/salesByCardScreen.dart';
+import '../../../../../Salesman/views/salesReportScreen.dart/salesByCreditScreen.dart';
 import '../../../../Provider/Driver_provider.dart';
 import '../../../../Provider/saleReportScreenController_Driver.dart';
 
@@ -256,6 +258,54 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                         paymentData: "${amountFormat(reportPro.totalSalesByCashAmount)}AED",
                         countData: reportPro.totalSalesByCashAmountCount.toString(),
                         textColor: orange770A),
+                  );
+                }
+            ),
+            Consumer<SaleReportScreenProvider>(
+                builder: (context,reportPro,child) {
+                  return InkWell(
+                    onTap:(){
+                      DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
+                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                      reportPro.fetchCreditCustomerReportForSalesman(userId,firstDate,endDate);
+                      reportPro.setReportDate(day);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) =>salesByCreditScreen(userId: userId,)),);},
+                    child:  Container_Widget(
+                        backgroundColor: blueF1F5,
+                        title: 'Sales By Credit',
+                        paymentData: "${reportPro.amountFormat(reportPro.creditAmount.toDouble())} AED",
+                        countData: reportPro.creditCustomerCountNew.toString(),
+
+                        textColor: blueAFC2),
+                  );
+                }
+            ),
+            Consumer<SaleReportScreenProvider>(
+                builder: (context,sa,_) {
+                  return InkWell(
+                    onTap:(){
+                      // DateTime day = DateTime.now();
+                      // DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                      DateTime day = sa.selectedDashboardDate ?? DateTime.now();
+                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                      // sa.setSalesByCardDefault(day);
+                      // sa.paymentByCardListCollapse();
+                      sa.fetchCouponsData(userId,firstDate,endDate);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => saleByOfflineCouponScreen(userId: userId,)),);},
+
+                    child: Container_Widget(
+                        backgroundColor:blueE0F4,
+                        title: 'Sales By Coupon',
+                        paymentData:"${sa.amountFormat(sa.totalSalesCoupon.toDouble())}AED",
+                        countData: sa.totalSalesCouponCount.toString(),
+                        textColor: blue51C2),
                   );
                 }
             ),
