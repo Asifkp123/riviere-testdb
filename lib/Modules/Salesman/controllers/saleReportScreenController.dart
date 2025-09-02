@@ -66,6 +66,7 @@ for(var element in filterSalesByCardList){
     notifyListeners();
   }
   double totalSalesAmount=0;
+  double depositReturnedAmount=0;
   double totalSalesByCardAmount=0;
   int totalCountByCard=0;
   double totalSalesByCashAmount=0;
@@ -80,8 +81,6 @@ for(var element in filterSalesByCardList){
   int totalSalesCouponCount=0;
   double totalReturnSalesAmount=0;
   double totalCancelledSalesAmount=0;
-  double cancelledLostAmount=0;
-
   bool isFetchingSalesReport = false;
 
   TextEditingController dashboardDateCt = TextEditingController(
@@ -107,6 +106,7 @@ for(var element in filterSalesByCardList){
 
       // Initialize variables
       totalSalesAmount = 0;
+      depositReturnedAmount = 0;
       totalSalesByCardAmount = 0;
       totalSalesByCashAmount = 0;
       totalSalesByCashAmountCount = 0;
@@ -118,8 +118,6 @@ for(var element in filterSalesByCardList){
       totalSalesCouponCount = 0;
       totalReturnSalesAmount = 0;
       totalCancelledSalesAmount = 0;
-      cancelledLostAmount = 0;
-
       print("user id " + userId);
 
       // Base query for BILLS collection
@@ -181,16 +179,17 @@ for(var element in filterSalesByCardList){
             .where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer')
             .aggregate(sum('GRAND_TOTAL'))
             .get(),
-        serviceAgreementsBaseQuery
-            .where("AGREEMENTS", arrayContainsAny: ["CANCELLED","LOST"])
-            .aggregate(sum('TOTAL_PRICE'))
-            .get(),
+
+        billsBaseQuery.aggregate(
+          sum('RETURN_AMOUNT'),
+        ).get(),
 
       ]);
 
       // Process results
       final billsAggregation = results[0];
       totalSalesAmount = billsAggregation.getSum('GRAND_TOTAL') ?? 0;
+      depositReturnedAmount = billsAggregation.getSum('RETURN_AMOUNT') ?? 0;
       totalSalesByCardAmount = billsAggregation.getSum('CARD') ?? 0;
       totalSalesByCorporateCustomers = results[9].getSum('GRAND_TOTAL') ?? 0;
       totalSalesByCashAmount = billsAggregation.getSum('CASH') ?? 0;
@@ -207,8 +206,9 @@ for(var element in filterSalesByCardList){
       totalPenaltyCount = results[6].count ?? 0;
       totalReturnSalesAmount = results[7].getSum('TOTAL_PRICE') ?? 0;
       totalCancelledSalesAmount = results[8].getSum('TOTAL_PRICE') ?? 0;
-      cancelledLostAmount = results[10].getSum('TOTAL_PRICE') ?? 0;
-print("dffinfvdnvudni : $cancelledLostAmount");
+      final billsAggregation1 = results[10];
+      depositReturnedAmount = billsAggregation1.getSum('RETURN_AMOUNT') ?? 0;
+print("dffinfvdnvudni : $depositReturnedAmount");
       await getShortageExcessAmountsForCashPayable();
       notifyListeners();
 
