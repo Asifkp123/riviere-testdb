@@ -276,8 +276,8 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                     child:  Container_Widget(
                         backgroundColor: blueF1F5,
                         title: 'Sales By Credit',
-                        paymentData: "${reportPro.amountFormat(reportPro.creditCustomerTotalAmount)}AED",
-                        countData: reportPro.creditCustomerCount.toString(),
+                        paymentData: "${reportPro.amountFormat(reportPro.creditAmount.toDouble())} AED",
+                        countData: reportPro.creditCustomerCountNew.toString(),
 
                         textColor: blueAFC2),
                   );
