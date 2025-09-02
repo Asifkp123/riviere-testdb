@@ -651,8 +651,11 @@ print("route  "+route );
   List<int> cashierSalesReportCountList = [];
   double cashierReturnAmount=0;
   double cashierCancelAmount=0;
-  Future<void> fetchSeOrRouteSalesReport(
-      String userId, DateTime startDate, DateTime endDate,{bool isSalesmenRequired=false}) async {
+  double shortageAmount=0;
+  int shortageCount=0;
+  int excessCount=0;
+  double excessAmount=0;
+  Future<void> fetchSeOrRouteSalesReport(String userId, DateTime startDate, DateTime endDate,{bool isSalesmenRequired=false}) async {
 
     if (isFetchingSalesReport) {
       return;
@@ -677,6 +680,10 @@ print("route  "+route );
       totalSaleCreditCount = 0;
       totalSalesCouponAmount = 0;
       totalSalesCouponCount = 0;
+       shortageAmount=0;
+       shortageCount=0;
+       excessCount=0;
+       excessAmount=0;
       print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
       final results = await Future.wait([
         // Total Sales Amount
@@ -810,7 +817,93 @@ print("route  "+route );
             .count()
             .get(),
 
+       //
+       //  //15
+       //  // Shortage Amount
+       //  db.collection("SHORTAGE_OR_EXCESS")
+       //      .where("ADDED_BY", isEqualTo: userId)
+       //      .where("TYPE", isEqualTo: "Shortage")
+       //      .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+       //      .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+       //      .aggregate(sum('PRICE'))
+       //      .get(),
+       //
+       //  //16
+       //  // Shortage Count
+       //  db.collection("SHORTAGE_OR_EXCESS")
+       //      .where("ADDED_BY", isEqualTo: userId)
+       //      .where("TYPE", isEqualTo: "Shortage")
+       //      .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+       //      .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+       //      .count()
+       //      .get(),
+       //
+       // //17
+       // // Excess Amount
+       //  db.collection("SHORTAGE_OR_EXCESS")
+       //      .where("ADDED_BY", isEqualTo: userId)
+       //      .where("TYPE", isEqualTo: "Excess")
+       //      .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+       //      .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+       //      .aggregate(sum('PRICE'))
+       //      .get(),
+       //
+       //
+       // //18
+       // // Excess Count
+       //  db.collection("SHORTAGE_OR_EXCESS")
+       //      .where("ADDED_BY", isEqualTo: userId)
+       //      .where("TYPE", isEqualTo: "Excess")
+       //      .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+       //      .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+       //      .count()
+       //      .get(),
+       //
+
+
+
       ]);
+
+      QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
+          .collection("SHORTAGE_OR_EXCESS")
+          .where("ADDED_BY", isEqualTo: userId)
+          .where("TYPE", isEqualTo: "Shortage")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      for (var doc in shortageSnapshot.docs) {
+        final data = doc.data();
+        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
+
+        for (var product in otherProducts) {
+          int qty = product["quantity"] ?? 0;
+          double price = (product["PRICE"] ?? 0.0).toDouble();
+          shortageAmount += price * qty;
+          shortageCount += qty;
+        }
+      }
+
+
+      QuerySnapshot<Map<String, dynamic>> excessSnapshot = await db
+          .collection("SHORTAGE_OR_EXCESS")
+          .where("ADDED_BY", isEqualTo: userId)
+          .where("TYPE", isEqualTo: "Excess")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      for (var doc in excessSnapshot.docs) {
+        final data = doc.data();
+        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
+
+        for (var product in otherProducts) {
+          int qty = product["quantity"] ?? 0;
+          double price = (product["PRICE"] ?? 0.0).toDouble();
+          excessAmount += price * qty;
+          excessCount += qty;
+        }
+      }
 
       totalSalesAmount = results[0].getSum('GRAND_TOTAL') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
@@ -828,6 +921,11 @@ print("route  "+route );
       totalSalesCouponAmount = results[13].getSum('COUPON') ?? 0;
       totalSalesCouponCount = results[14].count ?? 0;
 
+      // shortageAmount = results[15].getSum('PRICE') ?? 0;
+      // shortageCount  = results[16].count ?? 0;
+      // excessAmount   = results[17].getSum('PRICE') ?? 0;
+      // excessCount    = results[18].count ?? 0;
+
 
       print("totalSalesCouponCount  $totalSalesCouponCount");
       print("totalSalesCouponAmount  $totalSalesCouponAmount");
@@ -835,15 +933,15 @@ print("route  "+route );
         print("nvmmmmmmmmmmmmmmmf  : $isSalesmenRequired");
         cashierSalesReportAmountList = [
           totalSalesAmount, // index 0 totel sale amount
-          (totalSalesByCashAmount + totalPenalty + totalSalesByCardAmount) - cashierCancelAmount, // index 1 total received amount
+          (totalSalesByCashAmount + totalPenalty + totalSalesByCardAmount + excessAmount) - (cashierCancelAmount + shortageAmount),  // index 1 total received amount
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
           totalSaleCreditAmount,// index 4 (Corporate Customers)
           totalSalesCouponAmount, // index 5 (Penalty)
           totalPenalty, // 7
-          totalPenalty,   // 8
-          totalPenalty,   // 8
+          shortageAmount,
+          excessAmount,
         ];
         cashierSalesReportCountList = [
           0, // index 0
@@ -854,21 +952,20 @@ print("route  "+route );
           totalSaleCreditCount,
           totalSalesCouponCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
-          totalPenaltyCount, // index 5 (Penalty)
-          totalPenaltyCount, // index 5 (Penalty)
+          shortageCount,
+          excessCount,
         ];
       } else {
         cashierSalesReportAmountList = [
           totalSalesAmount, // index 0
-          (totalSalesByCashAmount + totalPenalty + totalSalesByCardAmount) - cashierCancelAmount, // index 1 total received amount
+          (totalSalesByCashAmount + totalPenalty + totalSalesByCardAmount + excessAmount) - (cashierCancelAmount + shortageAmount),  // index 1 total received amount
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers, // index 4 (Corporate Customers)
           totalSalesCouponAmount, // index 5 (Penalty)
           totalPenalty, // 7
-          totalPenalty,   // 8
-          totalPenalty,   // 8
-          totalPenalty,   // 8
+          shortageAmount,
+          excessAmount,
         ];
         cashierSalesReportCountList = [
           0, // index 0
@@ -878,9 +975,8 @@ print("route  "+route );
           totalSalesByCorporateCustomersCount, // index 4 (Corporate Customers)
           totalSalesCouponCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
-          totalPenaltyCount, // index 5 (Penalty)
-          totalPenaltyCount, // index 5 (Penalty)
-          totalPenaltyCount, // index 5 (Penalty)
+          shortageCount,
+          excessCount,
         ];
       }
 
@@ -1697,12 +1793,29 @@ String searchFieldName(String fieldName){
     salesPendingAmount = totalSalesByCashAmount;
     notifyListeners();
   }
-  void calculateDailySettlementPendingAmount(double payableAmount, String enterAmount) {
+  // void calculateDailySettlementPendingAmount(double payableAmount, String enterAmount) {
+  //   final parsedAmount = double.tryParse(enterAmount.trim());
+  //   if (parsedAmount == null || parsedAmount > totalSalesByCashAmount) {
+  //     salesPendingAmount = payableAmount;
+  //   } else {
+  //     salesPendingAmount = payableAmount - parsedAmount;
+  //   }
+  //
+  //   notifyListeners();
+  // }
+  void calculateDailySettlementPendingAmount(String enterAmount) {
     final parsedAmount = double.tryParse(enterAmount.trim());
-    if (parsedAmount == null || parsedAmount > totalSalesByCashAmount) {
-      salesPendingAmount = payableAmount;
+
+    double receivableAmount = (totalSalesByCashAmount
+        + totalPenalty
+        + totalSalesByCardAmount
+        + excessAmount)
+        - (cashierCancelAmount + shortageAmount);
+
+    if (parsedAmount == null || parsedAmount > receivableAmount) {
+      salesPendingAmount = receivableAmount;
     } else {
-      salesPendingAmount = payableAmount - parsedAmount;
+      salesPendingAmount = receivableAmount - parsedAmount;
     }
 
     notifyListeners();
@@ -2391,11 +2504,13 @@ clearSearchTabInHome(String queryId,String userId) async {
   }
 
 
-  String dialyClosingStatus='';
+  String dialyClosingStatus = '';
+  StreamSubscription? streamSubscription;
+
   Future<void> fetchDailyClosingStatusUnified({
     required String regionID,
-    required String from, // 'ROUTE' or 'EXECUTIVE'
-    required String id,   // routeNumber or executiveID based on `from`
+    required String from,
+    required String id,
   }) async {
     DateTime today = DateTime.now();
     DateTime startOfDay = DateTime(today.year, today.month, today.day, 0, 0, 0);
@@ -2409,13 +2524,16 @@ clearSearchTabInHome(String queryId,String userId) async {
     print('End: $endOfDay');
 
     try {
+
+      await streamSubscription?.cancel();
+
       Query query = FirebaseFirestore.instance
           .collection('DAILY_CLOSING')
           .where('CLOSED_BY_REGION_ID', isEqualTo: regionID)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
           .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay);
 
-      // Apply the condition based on the 'from' type
+
       if (from == 'ROUTE') {
         query = query.where('ADDED_ROUTE_NUMBER', isEqualTo: id);
       } else if (from == 'EXECUTIVE') {
@@ -2424,24 +2542,31 @@ clearSearchTabInHome(String queryId,String userId) async {
         print('Invalid "from" value: $from');
         return;
       }
+      streamSubscription = query.snapshots().listen((querySnapshot) {
+        print("Documents found: ${querySnapshot.docs.length}");
 
-      final querySnapshot = await query.get();
-      print("Documents found: ${querySnapshot.docs.length}");
+        if (querySnapshot.docs.isNotEmpty) {
+          final doc = querySnapshot.docs.first;
+          final status = doc['STATUS'];
+          dialyClosingStatus = status;
+          notifyListeners();
+          print(' ERJKKERFRE ');
+          print('Status: $status');
+        } else {
+          print('No matching daily closing record found');
+        }
+      }, onError: (error) {
+        print(error.toString() + ' IJFEERF ');
+      });
 
-      if (querySnapshot.docs.isNotEmpty) {
-        final doc = querySnapshot.docs.first;
-        final status = doc['STATUS'];
-        dialyClosingStatus = status;
-        notifyListeners();
-        print(' ERJKKERFRE ');
-        print('Status: $status');
-      } else {
-        print('No matching daily closing record found');
-      }
-    }
-    catch (e) {
+    } catch (e) {
       print(e.toString() + ' IJFEERF ');
     }
+  }
+
+  void stopListening() {
+    streamSubscription?.cancel();
+    streamSubscription = null;
   }
 
 
@@ -2544,31 +2669,40 @@ clearSearchTabInHome(String queryId,String userId) async {
 
 
   /// fetch shortage and excess........
-
   Future<void> fetchShortageOrExcess(String staffId, String type) async {
+    print("clikedddddddddddddd");
     customersByPaymentTypeList.clear();
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
+    print("Fetching $type for staffId: $staffId from $firstDate to $endDate");
+
     try {
       QuerySnapshot<Map<String, dynamic>> snapshot = await db.collection('SHORTAGE_OR_EXCESS')
-          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .where("ADDED_BY", isEqualTo: staffId)
           .where("TYPE", isEqualTo: type)
           .where("ADDED_BY_TYPE", isEqualTo: "Driver")
           .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
 
+      // print("Total docs fetched: ${snapshot.docs.length}");
+
       for (var doc in snapshot.docs) {
         final data = doc.data();
+        // print("Processing docId: ${doc.id}, data: $data");
 
         List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
         String routeNumbers = (data["ROUTE_NUMBER"] as List<dynamic>?)?.join(', ') ?? '';
 
+        // print("Route numbers: $routeNumbers, otherProducts count: ${otherProducts.length}");
+
         for (var product in otherProducts) {
           int quantity = product["quantity"] ?? 0;
           double price = (product["PRICE"] ?? 0.0).toDouble();
+
+          // print("  ➝ Product: ${product["productName"]}, Qty: $quantity, Price: $price");
 
           customersByPaymentTypeList.add({
             'route': routeNumbers,
@@ -2578,12 +2712,15 @@ clearSearchTabInHome(String queryId,String userId) async {
           });
         }
       }
-    } catch (e) {
+    } catch (e, st) {
       print("Error fetching $type data: $e");
+      print("Stacktrace: $st");
     }
 
+    // print("Final customersByPaymentTypeList length: ${customersByPaymentTypeList.length}");
     notifyListeners();
   }
+
 
 
 

@@ -543,9 +543,9 @@ class CashierMainHomeScreen extends StatelessWidget {
                                               ),
                                               context,
                                             );
-                                            if(item.queryCategory == "ROUTE"){
-                                              cashierPro.setDriverSelected(true);
-                                            }
+                                            // if(item.queryCategory == "ROUTE"){
+                                            //   cashierPro.setDriverSelected(true);
+                                            // }
 
                                           } else {
                                             Navigator.of(context).pop(); // Close if no results
