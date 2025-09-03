@@ -589,11 +589,11 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                 return TextFormField_Widget(
                   controller: provider.enquiryCustomerMainRoadCt,
                   title: "Main Road",
-                  showMandatoryIcon: true,
+                  showMandatoryIcon: false,
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Main Road name';
-                    }
+                    // if (value == null || value.isEmpty) {
+                    //   return 'Please enter your Main Road name';
+                    // }
                     return null;
                   },
                 );
@@ -605,11 +605,11 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                 return TextFormField_Widget(
                   controller:provider.enquiryCustomerLandmarkCt,
                   title: "Landmark",
-                  showMandatoryIcon: true,
+                  showMandatoryIcon: false,
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Landmark';
-                    }
+                    // if (value == null || value.isEmpty) {
+                    //   return 'Please enter your Landmark';
+                    // }
                     return null;
                   },
                 );

@@ -1199,14 +1199,15 @@ for(var item in filterCorporateReportList){
           .aggregate(sum('RETURN_AMOUNT'))
           .get();
       depositReturnedTotalAmount = queryAmount.getSum('RETURN_AMOUNT') ?? 0;
-      print(depositReturnedTotalAmount.toString()+"dfgdhh");
+      print("${depositReturnedTotalAmount} dfgdhh");
 
       // Fetch report details
       final snapshot = await db.collection("SERVICE_AGREEMENTS")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+          // .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+          .where("RETURN_AMOUNT", isGreaterThan: 0)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
 
