@@ -85,7 +85,8 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                       }
                     });
 
-                  }),
+                  }
+                  ),
                   child: EnquiryHomeContainer_Widget(
                     items: item,
                   ));

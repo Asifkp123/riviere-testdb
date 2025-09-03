@@ -2496,7 +2496,8 @@ notifySalesShowCount(CustomerDetailsModel customerData){
      double couponAmount = couponsDataList.where((e) => e.isSelected)
          .fold(0.0, (total, product) => total + (product.couponPrice));
      salesDetailsGrandTotal = (customerData.customerPrice *dsrSaleCount)+
-       (productTotal +couponAmount+ extraAgreementGrandTotal+lostAgreementGrandTotal)-(returnAgreementGrandTotal+cancelAgreementGrandTotal);
+       // (productTotal +couponAmount+ extraAgreementGrandTotal+lostAgreementGrandTotal)-(returnAgreementGrandTotal+cancelAgreementGrandTotal);
+       (productTotal +couponAmount+ extraAgreementGrandTotal+lostAgreementGrandTotal)-(returnAgreementGrandTotal);
      salesGrandTotal=(customerData.customerPrice *dsrSaleCount)+(productTotal +couponAmount+ extraAgreementGrandTotal+lostAgreementGrandTotal);
      notifyListeners();
 
@@ -3879,12 +3880,11 @@ if(lostDepositFiveGallon==0&&lostFacilityFiveGallon==0){
 
 }
     double depositPrice = customerData.fiveGallonBottle.depositPrice ?? 0.0;
+double depositTotal=balanceBottle*depositPrice;
+    double cancelGrandTotal = depositTotal - (lostFiveGallonTotalPrice + totalLostAccessoriesAmount);
 
-    double cancelGrandTotal =
-        (balanceBottle * depositPrice) - (lostFiveGallonTotalPrice + totalLostAccessoriesAmount);
-
-    cancelAgreementGrandTotal = cancelGrandTotal;
-    // cancelAgreementGrandTotal = cancelGrandTotal > 0 ? cancelGrandTotal : 0.0;
+    // cancelAgreementGrandTotal = cancelGrandTotal;
+    cancelAgreementGrandTotal = cancelGrandTotal > 0 ? cancelGrandTotal : 0.0;
     // cancelAgreementLostGrandTotal = cancelGrandTotal < 0 ? cancelGrandTotal.abs() : 0.0;
     cancelAgreementLostGrandTotal = lostFiveGallonTotalPrice + totalLostAccessoriesAmount;
     notifyListeners();

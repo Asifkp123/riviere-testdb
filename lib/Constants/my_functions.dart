@@ -75,12 +75,24 @@ void showSuccessSnackbar(BuildContext context, String message) {
 
 }
 bool isBusy = false;
-Future<void> runOnce(Function action) async {
+
+Future<void> runOnce(Function() action) async {
   if (isBusy) return;
   isBusy = true;
-  await action();
-  isBusy = false;
-}
+
+  try {
+    await action();
+  } catch (error) {
+    // Handle specific errors if needed
+    print('Navigation error: $error');
+    // Could show user-friendly error message
+    rethrow; // Re-throw so caller can handle it too
+  } finally {
+    // Always runs - ensures button works again
+    await Future.delayed(const Duration(milliseconds: 200));
+    isBusy = false;
+  }
+  }
 
 void showGreenSnackbar(BuildContext context, String message) {
   final messenger = ScaffoldMessenger.of(context);
