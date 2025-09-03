@@ -720,6 +720,7 @@ for(var element in filterSalesByCardList){
       ) async {
     try {
       // Start loading state
+      print("useris..........."+userId);
       notifyCashPaymentsLoader(true);
       // Clear lists at beginning of function
       filterSalesByCashList.clear();
