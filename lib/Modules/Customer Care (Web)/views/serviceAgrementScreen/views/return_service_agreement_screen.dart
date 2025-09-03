@@ -31,11 +31,28 @@ import 'dart:typed_data';
 // import 'package:universal_html/html.dart' as html; // For web download
 import 'package:flutter/foundation.dart' show kIsWeb;
 
-class ReturnServiceAgreementScreen extends StatelessWidget {
+class ReturnServiceAgreementScreen extends StatefulWidget {
   String fromWhere;
    ReturnServiceAgreementScreen({super.key,required this.fromWhere});
 
   @override
+  State<ReturnServiceAgreementScreen> createState() => _ReturnServiceAgreementScreenState();
+}
+
+class _ReturnServiceAgreementScreenState extends State<ReturnServiceAgreementScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Call fetchPendingTasks when the widget is first initialized
+    // WidgetsBinding.instance.addPostFrameCallback((_) async {
+    //   final servicePro =    Provider.of<ServiceAgreementProvider>(context, listen: false);
+    //
+    //   servicePro.fetchCountOfTotalAgreements( widget.fromWhere);
+    //   servicePro.fetchActivityRegions();
+    //   servicePro.fetchInitalPendingTasks(widget.fromWhere,  "", context);
+    // });
+  }
+
   Widget build(BuildContext context) {
     final homeProvider = Provider.of<HomeScreenProvider>(context);
     final extraProvider = Provider.of<CustomerCareWebMainProvider>(context);
@@ -776,6 +793,13 @@ class ReturnServiceAgreementScreen extends StatelessWidget {
     // -----------------------------
     final headings = [
       "SL.No",
+
+      "Customer Name",
+      "Customer ID",
+      "Mobile Number",
+      "Route",
+      "Region",
+
       "DSR",
       "Product",
       "Return",
@@ -809,20 +833,25 @@ class ReturnServiceAgreementScreen extends StatelessWidget {
                     inside: BorderSide(color: Colors.transparent, width: 1),
                   ),
                   columnWidths: const {
-                    0: FixedColumnWidth(100),
-                    1: FixedColumnWidth(100),
-                    2: FixedColumnWidth(200),
-                    3: FixedColumnWidth(100),
-                    4: FixedColumnWidth(150),
-                    5: FixedColumnWidth(150),
-                    6: FixedColumnWidth(150),
-                    7: FixedColumnWidth(150),
-                    8: FixedColumnWidth(150),
-                    9: FixedColumnWidth(150),
-                    10: FixedColumnWidth(150),
+                    0: FixedColumnWidth(80),  // SL.No
+                    1: FixedColumnWidth(80),  // DSR
+                    2: FixedColumnWidth(160), // Product (wider, like flex: 2)
+                    3: FixedColumnWidth(80),  // Return
+                    4: FixedColumnWidth(120),
+                    // SalesMan
+                    5: FixedColumnWidth(120), // SalesMan
+                    6: FixedColumnWidth(120),
+                    7: FixedColumnWidth(120),
+                    8: FixedColumnWidth(120),
+                    9: FixedColumnWidth(120),
 
-                    // for (int i = 1; i < headings.length; i++)
-                    //   i: i == 2? const FixedColumnWidth(200) :const FixedColumnWidth(150),
+                    // SalesMan
+                    10: FixedColumnWidth(120), // Sale Type
+                    11: FixedColumnWidth(120), // Return Amount
+                    12: FixedColumnWidth(120), // Date of Agreement
+                    13: FixedColumnWidth(120), // Time of Agreement
+                    14: FixedColumnWidth(120), // Remarks
+                    15: FixedColumnWidth(100), // Pdf
                   },
                   children: [
                     _buildTableRow(headings, isHeading: true),
@@ -867,6 +896,13 @@ class ReturnServiceAgreementScreen extends StatelessWidget {
 
                       final rowData = [
                         serialNumber,
+
+                        agreement.customerName,
+                        agreement.customerId,
+                        agreement.customerPhone,
+                        agreement.route,
+                        agreement.region,
+
                         agreement.dsrBottle.toString(),
                         productType,
                         productQty,
@@ -896,7 +932,6 @@ class ReturnServiceAgreementScreen extends StatelessWidget {
     );
   }
 
-
   String _formatTime(DateTime dateTime) {
     int hour = dateTime.hour;
     final String period = hour >= 12 ? "PM" : "AM";
@@ -905,8 +940,8 @@ class ReturnServiceAgreementScreen extends StatelessWidget {
   }
 
   TableRow _buildTableRow(
-      List<String> cells, {
-        required bool isHeading,
+      List<String> cells,
+      {required bool isHeading,
         bool isOddRow = false,
         ServiceAgreementModel? agreement,
       }) {
@@ -919,17 +954,15 @@ class ReturnServiceAgreementScreen extends StatelessWidget {
         color: isHeading ? blueDDF3 : (isOddRow ? whiteF4F4 : whiteFFFF),
       ),
       children: cells.map((cell) {
-        if (cell == "Download" && agreement != null) {
-          return _buildDownloadCell(agreement);
-        }
-
         return Container(
-          // alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-          child: Text(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+          child: cell == "Download" && agreement != null
+              ? _buildDownloadCell(agreement)
+              : Text(
             cell,
             textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
+            maxLines: 3,
             style: GoogleFonts.poppins(
               fontWeight: wt500,
               fontSize: font12,
@@ -1007,7 +1040,7 @@ class ReturnServiceAgreementScreen extends StatelessWidget {
                 'Download',
                 style: GoogleFonts.poppins(
                   fontWeight: wt500,
-                  fontSize: font12,
+                  fontSize: font10,
                   color: Colors.white,
                 ),
               ),
@@ -1017,123 +1050,6 @@ class ReturnServiceAgreementScreen extends StatelessWidget {
       },
     );
   }
-
-  // Widget _buildAgreementsTable(List<ServiceAgreementModel> agreements) {
-  //
-  //   final headings = [
-  //     "SL.No",
-  //     "Customer Name",
-  //     "Customer ID",
-  //     "Mobile Number",
-  //     "Route",
-  //     "Customer Type",
-  //     "DSR",
-  //     "Date",
-  //     "Time",
-  //     "Emirates",
-  //     "Product Type",
-  //     "Deposit",
-  //     "Facility",
-  //     "SalesMan",
-  //     "Sale Type",
-  //     "Amount",
-  //     "Remarks",
-  //     "Pdf"
-  //   ];
-  //
-  //   return WillPopScope(
-  //     onWillPop: () async => false,
-  //     child: SingleChildScrollView(
-  //       scrollDirection: Axis.horizontal,
-  //       child: SingleChildScrollView(
-  //         scrollDirection: Axis.vertical,
-  //         child: Table(
-  //           border: const TableBorder.symmetric(
-  //             borderRadius: BorderRadius.only(
-  //                 topLeft: Radius.circular(10),
-  //                 topRight: Radius.circular(10)),
-  //             inside: BorderSide(color: Colors.transparent, width: 1),
-  //           ),
-  //           columnWidths: {
-  //             for (int i = 0; i < headings.length; i++)
-  //               i: const FixedColumnWidth(150),
-  //           },
-  //           children: [
-  //             _buildTableRow(headings, isHeading: true),
-  //             ...List.generate(agreements.length, (index) {
-  //               final agreement = agreements[index];
-  //
-  //
-  //               final DateTime dateTime = DateTime.fromMillisecondsSinceEpoch(agreement.addedByDateMillis);
-  //
-  //
-  //               final String formattedDate = "${dateTime.day.toString().padLeft(2, '0')}/${dateTime.month.toString().padLeft(2, '0')}/${dateTime.year}";
-  //               String formattedTime = "";
-  //               int hour = dateTime.hour;
-  //               String period = hour >= 12 ? "PM" : "AM";
-  //               hour = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
-  //               formattedTime = "$hour:${dateTime.minute.toString().padLeft(2, '0')} $period";
-  //
-  //
-  //               String productType = "";
-  //               String extraQuantity = "";
-  //
-  //               if (agreement.fiveGallonBottle != null) {
-  //                 productType = "5 Gallon Bottle";
-  //                 extraQuantity = agreement.fiveGallonBottle!["QUANTITY"]?.toString() ?? "";
-  //               } else if (agreement.products != null && agreement.products!.isNotEmpty) {
-  //
-  //                 final firstProductKey = agreement.products!.keys.first;
-  //                 productType = firstProductKey;
-  //                 extraQuantity = agreement.products![firstProductKey]["QUANTITY"]?.toString() ?? "";
-  //               }
-  //
-  //               String saleType = "";
-  //               if (agreement.fiveGallonBottle != null) {
-  //                 final int deposit = agreement.fiveGallonBottle!["DEPOSIT"] ?? 0;
-  //                 final int facility = agreement.fiveGallonBottle!["FACILITY"] ?? 0;
-  //
-  //                 if (deposit > 0 && facility > 0) {
-  //                   saleType = "DEPOSIT, FACILITY";
-  //                 } else if (deposit > 0) {
-  //                   saleType = "DEPOSIT";
-  //                 } else if (facility > 0) {
-  //                   saleType = "FACILITY";
-  //                 }
-  //               }
-  //
-  //
-  //               final List<String> rowData = [
-  //                 // (index + 1).toString(),
-  //                 agreement.serialNumber.toString(),
-  //                 agreement.customerName,
-  //                 agreement.customerId,
-  //                 agreement.customerPhone,
-  //                 agreement.route,
-  //                 agreement.customerType,
-  //                 agreement.dsrBottle.toString(), // DSR field
-  //                 formattedDate,
-  //                 formattedTime,
-  //                 agreement.region,
-  //                 productType,
-  //                 agreement.extraDeposit.toString(), // DSR field
-  //                 agreement.extraFacility.toString(), // DSR field
-  //                 // extraQuantity,
-  //                 agreement.addedByName,
-  //                 saleType, // Sale Type
-  //                 "${agreement.totalPrice} AED",
-  //                 "", // Remarks field
-  //                 "Download"
-  //               ];
-  //
-  //               return _buildTableRow(rowData, isHeading: false, isOddRow: index % 2 == 1,agreement: agreement);
-  //             }),
-  //           ],
-  //         ),
-  //       ),
-  //     ),
-  //   );
-  // }
 }
 
 // TableRow _buildTableRow(

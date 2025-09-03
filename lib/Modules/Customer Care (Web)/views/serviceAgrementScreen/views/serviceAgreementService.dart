@@ -6,8 +6,6 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:universal_html/html.dart' as html;
-// import 'dart:html' as html;
-
 import '../../../modalClass/modals.dart';
 
 class ServiceAgreementServiceAgreementPDF {
@@ -384,7 +382,6 @@ class ServiceAgreementServiceAgreementPDF {
       String fileName = 'agreement_${agreement.agreementId}_$randomNumber.pdf';
 
       if (kIsWeb) {
-
         final blob = html.Blob([pdfBytes]);
         final url = html.Url.createObjectUrlFromBlob(blob);
         final anchor = html.AnchorElement(href: url)
@@ -413,7 +410,6 @@ class ServiceAgreementServiceAgreementPDF {
     }
 
     // Add table headers
-    // tableData.add(["ITEM", "SERIAL NUMBER", "SALE TYPE", "QTY"]);
     tableData.add(["ITEM", "SALE TYPE", "PRICE", "QTY", "TOTAL"]);
 
     // Add Five Gallon Bottle items
@@ -425,33 +421,12 @@ class ServiceAgreementServiceAgreementPDF {
       if (fiveGallon["QUANTITY"] != null && (fiveGallon["QUANTITY"] as num) > 0) {
         tableData.add([
           'Five Gallon',
-          // '--',
           'Sale',
           '0',
           fiveGallon["QUANTITY"].toString(),
           '0'
         ]);
       }
-      // if (fiveGallon["DEPOSIT"] != null && (fiveGallon["DEPOSIT"] as num) > 0) {
-      //   tableData.add([
-      //     'Five Gallon',
-      //     // '--',
-      //     'Deposit',
-      //     fiveGallon['DEPOSIT_PRICE'].toString(),
-      //     fiveGallon["DEPOSIT"].toString(),
-      //     ((fiveGallon['DEPOSIT_PRICE'] as num) * (fiveGallon['DEPOSIT'] as num)).toStringAsFixed(2),
-      //   ]);
-      // }
-      // if (fiveGallon["FACILITY"] != null && (fiveGallon["FACILITY"] as num) > 0) {
-      //   tableData.add([
-      //     'Five Gallon',
-      //     // '--',
-      //     'Facility',
-      //     fiveGallon['FACILITY_PRICE'].toString(),
-      //     fiveGallon["FACILITY"].toString(),
-      //     ((fiveGallon['FACILITY_PRICE'] as num) * (fiveGallon['FACILITY'] as num)).toStringAsFixed(2),
-      //   ]);
-      // }
       if (_toNum(fiveGallon["DEPOSIT"]) > 0) {
         tableData.add([
           'Five Gallon',
@@ -466,70 +441,28 @@ class ServiceAgreementServiceAgreementPDF {
         tableData.add([
           'Five Gallon',
           'Facility',
-          // _toNum(fiveGallon['FACILITY_PRICE']).toString(),
           '0',
           _toNum(fiveGallon["FACILITY"]).toString(),
-          // (_toNum(fiveGallon['FACILITY_PRICE']) * _toNum(fiveGallon['FACILITY'])).toStringAsFixed(2),
           "0.00"
         ]);
       }
-
-
     }
 
     // Add other products
     if (agreement.products != null && agreement.products!.isNotEmpty) {
-      // agreement.products!.forEach((productName, details) {
-      //   if (details != null && details["QUANTITY"] != null && (details["QUANTITY"] as num) > 0) {
-      //     tableData.add([
-      //       productName,
-      //       // '--',
-      //       'Sale',
-      //       details['PRICE'].toString(),
-      //       details["QUANTITY"].toString(),
-      //       ((details['PRICE'] as num) * (details['QUANTITY'] as num)).toStringAsFixed(2),
-      //     ]);
-      //   }
-      // });
       agreement.products!.forEach((productName, details) {
         String plan = details['PLAN'];
-
-        if (details != null && _toNum(details["QUANTITY"]) > 0 && details['PLAN'] == 'Facility') {  //'Sale' will not be shown in service agreement
+        if (details != null && _toNum(details["QUANTITY"]) > 0 && details['PLAN'] == 'Facility') {
           tableData.add([
             details['NAME'],
             plan,
-            plan == 'Facility' ? "0": _toNum(details['PRICE']).toString(),
+            plan == 'Facility' ? "0" : _toNum(details['PRICE']).toString(),
             _toNum(details["QUANTITY"]).toString(),
-            plan == 'Facility' ? "0.00":(_toNum(details['PRICE']) * _toNum(details['QUANTITY'])).toStringAsFixed(2),
+            plan == 'Facility' ? "0.00" : (_toNum(details['PRICE']) * _toNum(details['QUANTITY'])).toStringAsFixed(2),
           ]);
         }
       });
-
     }
-
-    // // Add DSR Bottle if applicable
-    // if (agreement.dsrBottle > 0) {
-    //   tableData.add([
-    //     'DSR Bottle',
-    //     // '--',
-    //     'Sale',
-    //     '0',
-    //     agreement.dsrBottle.toString(),
-    //     '0'
-    //   ]);
-    // }
-    //
-    // // Add Required Bottle if applicable
-    // if (agreement.requiredBottle > 0) {
-    //   tableData.add([
-    //     'Required Bottle',
-    //     // '--',
-    //     'Sale',
-    //     '0',
-    //     agreement.requiredBottle.toString(),
-    //     '0'
-    //   ]);
-    // }
 
     double totalAmountCalc = tableData.fold(0.0, (sum, row) {
       double val = double.tryParse(row[4]) ?? 0.0;
@@ -538,9 +471,9 @@ class ServiceAgreementServiceAgreementPDF {
 
     // Total Row
     tableData.add([
-      '', // empty for first 3 columns
-      '',
-      '',
+      '', // Empty first column
+      '', // Empty second column
+      '', // Empty third column
       (agreement.agreementType == "Extra" || agreement.agreementType == "EXTRA" ||
           agreement.agreementType == "Lost" || agreement.agreementType == "LOST" ||
           agreement.agreementType == "New" || agreement.agreementType == "NEW")
@@ -549,8 +482,6 @@ class ServiceAgreementServiceAgreementPDF {
       '${totalAmountCalc.toStringAsFixed(2)} AED',
     ]);
 
-
-
     // Create the table
     return pw.Table.fromTextArray(
       border: const pw.TableBorder(horizontalInside: pw.BorderSide(color: PdfColors.grey300)),
@@ -558,10 +489,11 @@ class ServiceAgreementServiceAgreementPDF {
       headerHeight: 20,
       cellHeight: 18,
       cellAlignments: {
-        0: pw.Alignment.centerLeft,
-        1: pw.Alignment.center,
-        2: pw.Alignment.center,
-        3: pw.Alignment.center,
+        0: pw.Alignment.centerLeft, // Item
+        1: pw.Alignment.center,     // Sale Type
+        2: pw.Alignment.center,     // Price
+        3: pw.Alignment.centerRight, // Quantity or Total/Return label
+        4: pw.Alignment.centerRight, // Total value
       },
       headerStyle: pw.TextStyle(
         font: boldFont,
@@ -575,10 +507,7 @@ class ServiceAgreementServiceAgreementPDF {
       ),
       data: tableData,
     );
-
   }
-
-
 
   static Future<pw.ImageProvider?> _loadLogoImage() async {
     try {
