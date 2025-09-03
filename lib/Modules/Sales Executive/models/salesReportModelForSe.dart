@@ -30,6 +30,7 @@ class SalesReportModelForSe {
   String agreementType;
   FiveGallonBottleModel fiveGallonBottle;
   String approvedCreditCustomer;
+  double depositReturnAmount;
 
   SalesReportModelForSe({
     required this.customerId,
@@ -56,6 +57,7 @@ class SalesReportModelForSe {
     required this.agreementType,
     FiveGallonBottleModel? fiveGallonBottle,
     required this.approvedCreditCustomer,
+    required this.depositReturnAmount,
   }) : fiveGallonBottle = fiveGallonBottle ?? FiveGallonBottleModel(
     deposit: 0,
     facility: 0,
@@ -147,6 +149,7 @@ class SalesReportModelForSe {
       agreementType: map["AGREEMENT_TYPE"] ?? '',
       fiveGallonBottle: fiveGallonBottle,
       approvedCreditCustomer: map["APPROVED_CREDIT_CUSTOMER"] ?? '',
+      depositReturnAmount: (map["RETURN_AMOUNT"] ?? 0).toDouble(),
 
     );
   }

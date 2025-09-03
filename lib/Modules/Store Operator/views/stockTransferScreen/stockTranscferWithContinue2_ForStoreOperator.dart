@@ -680,7 +680,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
-                                      "Riviere Tissue",
+                                      "Cup Holder",
                                       style: TextStyle(
                                         fontSize: font17,
                                         fontWeight: wt400,
@@ -689,7 +689,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                                     ),
                                     GestureDetector(
                                       onTap: () {
-                                        value.toggleItemExpansion("Tissue",sectionType: "loaded");
+                                        value.toggleItemExpansion("cupholder",sectionType: "loaded");
                                       },
                                       child: Container(
                                         height: 33,
@@ -708,7 +708,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                                             );
                                           },
                                           child: Icon(
-                                            value.isItemExpanded("Tissue",sectionType: "loaded")
+                                            value.isItemExpanded("cupholder",sectionType: "loaded")
                                                 ? Icons.keyboard_arrow_up
                                                 : Icons.keyboard_arrow_down,
                                             key: ValueKey(value.isItemExpanded("Tissue",sectionType: "loaded")),
@@ -720,18 +720,18 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                if (value.isItemExpanded("Tissue",sectionType: "loaded"))
+                                if (value.isItemExpanded("cupholder",sectionType: "loaded"))
                                   Padding(
                                     padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
                                     child: ListView.builder(
                                       shrinkWrap: true,
                                       physics: NeverScrollableScrollPhysics(),
                                       itemCount: value.loadingList
-                                          .where((item) => item.subCategoryName  == "RiviereTissue")
+                                          .where((item) => item.subCategoryName  == "Cup holder")
                                           .length,
                                       itemBuilder: (context, index) {
                                         final petBottlesLoadingList = value.loadingList
-                                            .where((item) => item.subCategoryName  == "RiviereTissue")
+                                            .where((item) => item.subCategoryName  == "Cup holder")
                                             .toList();
                                         final item = petBottlesLoadingList[index];
                                         return Padding(
@@ -1588,7 +1588,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
-                                      "Riviere Tissue",
+                                      "Cup Holder",
                                       style: TextStyle(
                                         fontSize: font17,
                                         fontWeight: wt400,
@@ -1597,7 +1597,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                                     ),
                                     GestureDetector(
                                       onTap: () {
-                                        value.toggleItemExpansion("Tissue",sectionType: "unloaded");
+                                        value.toggleItemExpansion("cupholder",sectionType: "unloaded");
                                       },
                                       child: Container(
                                         height: 33,
@@ -1616,7 +1616,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                                             );
                                           },
                                           child: Icon(
-                                            value.isItemExpanded("Tissue",sectionType: "unloaded")
+                                            value.isItemExpanded("cupholder",sectionType: "unloaded")
                                                 ? Icons.keyboard_arrow_up
                                                 : Icons.keyboard_arrow_down,
                                             key: ValueKey(value.isItemExpanded("Rack",sectionType: "loaded")),
@@ -1628,18 +1628,18 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                if (value.isItemExpanded("Tissue",sectionType: "unloaded"))
+                                if (value.isItemExpanded("cupholder",sectionType: "unloaded"))
                                   Padding(
                                     padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
                                     child: ListView.builder(
                                       shrinkWrap: true,
                                       physics: NeverScrollableScrollPhysics(),
                                       itemCount: value.unloadedList
-                                          .where((item) => item.subCategoryName  == "RiviereTissue")
+                                          .where((item) => item.subCategoryName  == "Cup holder")
                                           .length,
                                       itemBuilder: (context, index) {
                                         final petBottlesLoadingList = value.unloadedList
-                                            .where((item) => item.subCategoryName  == "RiviereTissue")
+                                            .where((item) => item.subCategoryName  == "Cup holder")
                                             .toList();
                                         final item = petBottlesLoadingList[index];
                                         return Padding(

@@ -373,6 +373,7 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                             child: InkWell(
                               onTap: _isLayoutReady
                                   ? () {
+
                                 if (_debounce?.isActive ?? false) _debounce!.cancel();
                                 _debounce = Timer(const Duration(milliseconds: 300), () {
                                   servicePro.fetchCountOfTotalAgreements(selectedLabel);
@@ -404,6 +405,7 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                             child: InkWell(
                               onTap: _isLayoutReady
                                   ? () {
+                                print("jjjjjjjjjjjjjjjjjjjjj selectedLabel $selectedLabel");
                                 if (_debounce?.isActive ?? false) _debounce!.cancel();
                                 _debounce = Timer(const Duration(milliseconds: 300), () async {
 

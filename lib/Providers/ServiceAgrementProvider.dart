@@ -1035,7 +1035,7 @@ class ServiceAgreementProvider with ChangeNotifier {
     pendingTaskList.clear();
     filterpendingTaskList.clear();
 
-    selectedTabIndex = 0;
+    // selectedTabIndex = 0;
 
     print("All activity filters have been reset");
 

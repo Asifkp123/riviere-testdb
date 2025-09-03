@@ -25,6 +25,7 @@ import '../homeScreen/widgets/DigitalCouponSaleDetailsScreen.dart';
 import 'companyAdjustment.dart';
 import 'corporateCustomersScreen.dart';
 import 'coupon_book_sale_screen.dart';
+import 'depositReturned_screen.dart';
 import 'maintenance_charge_screen.dart';
 
 class salesReport_dashboardScreen extends StatelessWidget {
@@ -250,44 +251,73 @@ class salesReport_dashboardScreen extends StatelessWidget {
         //     ],
         //   ),
         // ),
-        Container(
-          // height:height/8.3,
-          width: width/1.1,
-          margin:  const EdgeInsets.only(top: 16,left: 16,right: 16,),
-          padding:  const EdgeInsets.symmetric(vertical: 14,),
-          decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(15),
-              color:whiteFFFF,
-              boxShadow: [BoxShadow(
-                color: grey.withOpacity(0.3),
-                spreadRadius: 0.6,
-                blurRadius: 2,
-                offset: const Offset(0, 1),
-              ),]
-          ),
-          child:
-          Column(
-            mainAxisAlignment:MainAxisAlignment.center,
-            children: [
-              Consumer<SaleReportScreenProvider>(
-                builder: (context22,reportPro,child) {
-                  return Text_Widget(text:
-                      "${amountFormat(reportPro.totalSalesAmount)}AED",
-                    fontSize:font32,
-                    fontweight: wt800,
-                    color: blue3F9D,
-                  );
-                }
-              ),
-              Text_Widget(text: 'Total Sales Amount',
-                fontSize:font14,
-                fontweight: wt500,
-                color: blue3F9D,
-              ),
+        Row(
+          children: [
+            Expanded(
+              child: Container(
+                // height:height/8.3,
+                // width: width/1.1,
+                margin:  const EdgeInsets.only(top: 16,left: 16,right: 16,),
+                padding:  const EdgeInsets.symmetric(vertical: 14,),
+                decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(15),
+                    color:whiteFFFF,
+                    boxShadow: [BoxShadow(
+                      color: grey.withOpacity(0.3),
+                      spreadRadius: 0.6,
+                      blurRadius: 2,
+                      offset: const Offset(0, 1),
+                    ),]
+                ),
+                child:
+                Column(
+                  mainAxisAlignment:MainAxisAlignment.center,
+                  children: [
+                    Consumer<SaleReportScreenProvider>(
+                      builder: (context22,reportPro,child) {
+                        return Text_Widget(text:
+                            "${amountFormat(reportPro.totalSalesAmount)}AED",
+                          fontSize:font32,
+                          fontweight: wt800,
+                          color: blue3F9D,
+                        );
+                      }
+                    ),
+                    Text_Widget(text: 'Total Sales Amount',
+                      fontSize:font14,
+                      fontweight: wt500,
+                      color: blue3F9D,
+                    ),
 
-            ],
-          ),
+                  ],
+                ),
+              ),
+            ),
+
+          ],
         ),
+        Consumer<SaleReportScreenProvider>(
+            builder: (context22,reportPro,child) {
+              return InkWell(
+                onTap: (){
+                  DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
+                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  reportPro.setDepositReturnDateDefault(day);
+                  reportPro.paymentByDepositCollapse();
+                  reportPro.fetchDepositCustomers(userId,firstDate,endDate);
+                  callNext(DepositReturnedScreen(userId: userId,), context);
+                },
+                child: Container_Widget(
+                    backgroundColor:greyDEDEDE,
+                    title: 'Deposit Returned',
+                    paymentData: "${reportPro.amountFormat(reportPro.depositReturnedAmount)}AED",
+                    countData: reportPro.depositReturnedCount.toString(),
+                    textColor:grey4F4F),
+              );
+            }
+        ),
+
         Consumer<SaleReportScreenProvider>(
             builder: (context22,reportPro,child) {
               return InkWell(
@@ -349,12 +379,12 @@ class salesReport_dashboardScreen extends StatelessWidget {
                 reportPro.setReportDate(day);
                   Navigator.push(
                    context,
-                 MaterialPageRoute(builder: (context) =>salesByCreditScreen(userId: userId,)),);},
+                 MaterialPageRoute(builder: (context) =>SalesByCreditScreen(userId: userId,)),);},
               child:  Container_Widget(
                   backgroundColor: blueF1F5,
                   title: 'Sales By Credit',
-                  paymentData: "${reportPro.amountFormat(reportPro.creditCustomerTotalAmount)}AED",
-                  countData: reportPro.creditCustomerCount.toString(),
+                  paymentData: "${reportPro.amountFormat(reportPro.creditAmount  )}AED",
+                  countData: reportPro.creditCustomerCountNew.toString(),
 
                   textColor: blueAFC2),
             );
@@ -552,11 +582,10 @@ class salesReport_dashboardScreen extends StatelessWidget {
           alignment: Alignment.center,
           child: Consumer<SaleReportScreenProvider>(
               builder: (context22,reportPro,child) {
-                print("fvdbmoifbuniubn ${reportPro.cancelledLostAmount}");
                 return Text_Widget(text: 'Total Cash Payable '
                   '${reportPro.amountFormat(reportPro.totalSalesByCashAmount
-                    + reportPro.cancelledLostAmount
-                    - (reportPro.totalReturnSalesAmount+reportPro.totalCancelledSalesAmount))} AED ',
+                    + reportPro.totalPenalty
+                    - (reportPro.depositReturnedAmount))} AED ',
                 fontSize:font14,
                 fontweight: wt700,
                 color: blue3F9D,
