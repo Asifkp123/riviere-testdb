@@ -2107,9 +2107,16 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         }),
 
 
+
+
                                       ],
                                     ),
                                   ),
+///for thas
+
+                                  // buildDeliveryDayDropdown(
+                                  //   context, log.searchController,),
+
 
                                 ],
                               ),

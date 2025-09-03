@@ -978,20 +978,23 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
       ),
       children: cells.map((cell) {
         if (cell == "Download" && agreement != null) {
-          return _buildDownloadCell(agreement);
+          return Center(child: _buildDownloadCell(agreement));
         }
 
-        return Container(
-          // alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-          child: Text(
-            cell,
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.poppins(
-              fontWeight: wt500,
-              fontSize: font12,
-              color: isHeading ? Colors.black : black1111,
+        return Center(
+          child: Container(
+            margin: const EdgeInsets.symmetric(vertical: 8,),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+            child: Text(
+              cell,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.poppins(
+                fontWeight: wt500,
+                fontSize: font12,
+                color: isHeading ? Colors.black : black1111,
+              ),
             ),
           ),
         );
@@ -1004,70 +1007,76 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
       builder: (context, servicePro, child) {
         final isLoading = servicePro.isDownloading(agreement.agreementId);
 
-        return Align(
-          alignment: Alignment.center,
-          child: InkWell(
-            onTap: () async {
-              servicePro.setDownloading(agreement.agreementId, true);
-              try {
-                final Uint8List pdfBytes = await ServiceAgreementServiceAgreementPDF
-                    .createAndDownloadServiceAgreementPdf(agreement: agreement);
+        return Center(
+          child: Container(
+            alignment: Alignment.center,
+            margin: const EdgeInsets.symmetric(vertical: 8,),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
 
-                // if (kIsWeb) {
-                //   final jsArray = pdfBytes.toJS;
-                //   final blob = web.Blob([jsArray].toJS, web.BlobPropertyBag(type: 'application/pdf'));
-                //   final url = web.URL.createObjectURL(blob);
-                //
-                //   final viewType = 'pdf-view-${agreement.agreementId}';
-                //   // ignore: undefined_prefixed_name
-                //   ///friday asif commented
-                //   // ui.platformViewRegistry.registerViewFactory(
-                //   //   viewType,
-                //   //       (int viewId) => web.HTMLIFrameElement()
-                //   //     ..src = url
-                //   //     ..style.border = 'none'
-                //   //     ..style.width = '100%'
-                //   //     ..style.height = '100%',
-                //   // );
-                //
-                //   showDialog(
-                //     context: context,
-                //     builder: (_) => AlertDialog(
-                //       contentPadding: EdgeInsets.zero,
-                //       content: SizedBox(
-                //         width: 600,
-                //         height: 800,
-                //         child: HtmlElementView(viewType: viewType),
-                //       ),
-                //     ),
-                //   );
-                // }
+            child: InkWell(
+              onTap: () async {
+                servicePro.setDownloading(agreement.agreementId, true);
+                try {
+                  final Uint8List pdfBytes = await ServiceAgreementServiceAgreementPDF
+                      .createAndDownloadServiceAgreementPdf(agreement: agreement);
 
-
-              } catch (e) {
-                print("Error generating PDF: $e");
-              } finally {
-                servicePro.setDownloading(agreement.agreementId, false);
-              }
-            },
-            child: Container(
-              decoration: BoxDecoration(
-                color: blue8ED0,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-              child: isLoading
-                  ? const SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-              )
-                  : Text(
-                'Download',
-                style: GoogleFonts.poppins(
-                  fontWeight: wt500,
-                  fontSize: font12,
-                  color: Colors.white,
+                  // if (kIsWeb) {
+                  //   final jsArray = pdfBytes.toJS;
+                  //   final blob = web.Blob([jsArray].toJS, web.BlobPropertyBag(type: 'application/pdf'));
+                  //   final url = web.URL.createObjectURL(blob);
+                  //
+                  //   final viewType = 'pdf-view-${agreement.agreementId}';
+                  //   ///friday asif commented
+                  //
+                  //   // ignore: undefined_prefixed_name
+                  //   // ui.platformViewRegistry.registerViewFactory(
+                  //   //   viewType,
+                  //   //       (int viewId) => web.HTMLIFrameElement()
+                  //   //     ..src = url
+                  //   //     ..style.border = 'none'
+                  //   //     ..style.width = '100%'
+                  //   //     ..style.height = '100%',
+                  //   // );
+                  //
+                  //   showDialog(
+                  //     context: context,
+                  //     builder: (_) => AlertDialog(
+                  //       contentPadding: EdgeInsets.zero,
+                  //       content: SizedBox(
+                  //         width: 600,
+                  //         height: 800,
+                  //         child: HtmlElementView(viewType: viewType),
+                  //       ),
+                  //     ),
+                  //   );
+                  // }
+                } catch (e) {
+                  print("Error generating PDF: $e");
+                } finally {
+                  servicePro.setDownloading(agreement.agreementId, false);
+                }
+              },
+              child: Container(
+                // height: 35,
+                // margin: const EdgeInsets.symmetric(vertical: 8,),
+                decoration: BoxDecoration(
+                  color: blue8ED0,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                child: isLoading
+                    ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                )
+                    : Text(
+                  'Download',
+                  style: GoogleFonts.poppins(
+                    fontWeight: wt500,
+                    fontSize: font12,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ),

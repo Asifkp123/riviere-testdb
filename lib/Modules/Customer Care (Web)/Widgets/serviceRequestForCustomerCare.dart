@@ -13,6 +13,7 @@ import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Admin(web)/models/adminModels.dart';
+import '../../Salesman/controllers/customerDetailScreenController.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 import '../modalClass/Ticket.dart';
 import '../utils/ComplaintForm.dart';
@@ -377,13 +378,25 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                       ),
                     ),
                     sizedBoxWT10,
-                    Consumer<CustomerCareWebMainProvider>(
-                      builder: (context1, value34, child) {
+                    Consumer2<CustomerCareWebMainProvider,CustomerDetailsProvider>(
+                      builder: (context1, value34,value35, child) {
                         return value34.submitServiceRequestloader
                             ? const CircularProgressIndicator(color: Colors.blue)
                             : Expanded(
                           child: PrimaryButton_Widget(
                             onPressed: () async {
+
+                              if(value35.inHandProductData["products"].isEmpty){
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("No products in hand"),
+                                    backgroundColor: Colors.red,
+                                    duration: Duration(seconds: 2),
+                                  ),
+                                );
+                                return;
+                              }
+
                               final jobRoleError = value34.jobRollValidation(
                                   selectedAgents: value34.selectedAgents);
 
