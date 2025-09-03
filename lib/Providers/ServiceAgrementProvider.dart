@@ -577,6 +577,7 @@ class ServiceAgreementProvider with ChangeNotifier {
 
   int totalAgreementsCount = 0;
   Future<void> fetchCountOfTotalAgreements(String callType) async {
+    print("Fetching count of total agreements for call type: $callType");
     totalAgreementsCount = 0;
 
     var query = db
@@ -748,11 +749,14 @@ class ServiceAgreementProvider with ChangeNotifier {
   final List<Map<String, dynamic>> tabOptions = [];
 
   void initializeTabOptions(BuildContext context, String fromWhere) {
+    print(fromWhere);
+    print("fromWherefromWhere");
     tabOptions.clear(); // Recommended to clear before re-adding
     tabOptions.addAll([
       {
         'label': 'New',
         'action': (BuildContext ctx, String source) async {
+          print("new function called timesssssss");
           await   fetchCountOfTotalAgreements("NEW");
           fetchActivityRegions();
           fetchInitalPendingTasks("NEW", source, ctx);
@@ -761,6 +765,8 @@ class ServiceAgreementProvider with ChangeNotifier {
       {
         'label': 'Extra',
         'action': (BuildContext ctx, String source) async {
+          print("EXTRA function called timesssssss");
+
           await    fetchCountOfTotalAgreements("EXTRA");
 
           fetchActivityRegions();
@@ -770,6 +776,8 @@ class ServiceAgreementProvider with ChangeNotifier {
       {
         'label': 'Return',
         'action': (BuildContext ctx, String source) async {
+          print("Return function called timesssssss");
+
           fetchActivityRegions();
           await    fetchCountOfTotalAgreements("RETURN");
 
@@ -779,6 +787,8 @@ class ServiceAgreementProvider with ChangeNotifier {
       {
         'label': 'Lost',
         'action': (BuildContext ctx, String source) async {
+          print("Lost function called timesssssss");
+
           fetchActivityRegions();
          await fetchCountOfTotalAgreements("LOST");
 
@@ -1025,7 +1035,7 @@ class ServiceAgreementProvider with ChangeNotifier {
     pendingTaskList.clear();
     filterpendingTaskList.clear();
 
-    selectedTabIndex = 0;
+    // selectedTabIndex = 0;
 
     print("All activity filters have been reset");
 

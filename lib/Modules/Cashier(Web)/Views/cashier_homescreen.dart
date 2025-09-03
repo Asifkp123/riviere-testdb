@@ -1550,7 +1550,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                         + cashierPro.totalPenalty
                                                         + cashierPro.totalSalesByCardAmount
                                                         + cashierPro.excessAmount)
-                                                        - (cashierPro.cashierCancelAmount + cashierPro.shortageAmount)
+                                                        - (cashierPro.depositReturnedAmount + cashierPro.shortageAmount)
                                                     } AED",
                                                     fontSize: 20,
                                                     fontweight: wt600,
@@ -1643,7 +1643,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                                         + cashierPro.totalPenalty
                                                                         + cashierPro.totalSalesByCardAmount
                                                                         + cashierPro.excessAmount)
-                                                                        - (cashierPro.cashierCancelAmount + cashierPro.shortageAmount);
+                                                                        - (cashierPro.depositReturnedAmount + cashierPro.shortageAmount);
 
                                                                     if(receivableAmount>0){
                                                                       if (text.isNotEmpty && double.tryParse(text) != null && double.parse(text) > receivableAmount) {

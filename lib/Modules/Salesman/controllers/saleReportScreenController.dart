@@ -67,6 +67,7 @@ for(var element in filterSalesByCardList){
   }
   double totalSalesAmount=0;
   double depositReturnedAmount=0;
+  int depositReturnedCount=0;
   double totalSalesByCardAmount=0;
   int totalCountByCard=0;
   double totalSalesByCashAmount=0;
@@ -109,6 +110,7 @@ for(var element in filterSalesByCardList){
       // Initialize variables
       totalSalesAmount = 0;
       depositReturnedAmount = 0;
+      depositReturnedCount = 0;
       totalSalesByCardAmount = 0;
       totalSalesByCashAmount = 0;
       totalSalesByCashAmountCount = 0;
@@ -184,7 +186,7 @@ for(var element in filterSalesByCardList){
             .aggregate(sum('GRAND_TOTAL'))
             .get(),
 
-        billsBaseQuery.aggregate(
+        serviceAgreementsBaseQuery.aggregate(
           sum('RETURN_AMOUNT'),
         ).get(),
 
@@ -204,13 +206,12 @@ for(var element in filterSalesByCardList){
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .aggregate(sum('CREDIT'))
             .get(),
-
+        serviceAgreementsBaseQuery.where("RETURN_AMOUNT", isGreaterThan: 0).count().get(),
       ]);
 
       // Process results
       final billsAggregation = results[0];
       totalSalesAmount = billsAggregation.getSum('GRAND_TOTAL') ?? 0;
-      depositReturnedAmount = billsAggregation.getSum('RETURN_AMOUNT') ?? 0;
       totalSalesByCardAmount = billsAggregation.getSum('CARD') ?? 0;
       totalSalesByCorporateCustomers = results[9].getSum('GRAND_TOTAL') ?? 0;
       totalSalesByCashAmount = billsAggregation.getSum('CASH') ?? 0;
@@ -233,7 +234,7 @@ for(var element in filterSalesByCardList){
       totalCancelledSalesAmount = results[8].getSum('TOTAL_PRICE') ?? 0;
       final billsAggregation1 = results[10];
       depositReturnedAmount = billsAggregation1.getSum('RETURN_AMOUNT') ?? 0;
-print("dffinfvdnvudni : $depositReturnedAmount");
+      depositReturnedCount = results[13].count ?? 0;
       await getShortageExcessAmountsForCashPayable();
       notifyListeners();
 
@@ -339,7 +340,7 @@ print("dffinfvdnvudni : $depositReturnedAmount");
 
       if (value.docs.isNotEmpty) {
         for (var element in value.docs) {
-          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          Map<String, dynamic> map = element.data();
           salesReportListForSalesman.add(SalesReportModelForSe.fromMap(map));
         }
 
@@ -697,6 +698,10 @@ print("dffinfvdnvudni : $depositReturnedAmount");
   );
   setSalesByCashDefault(DateTime date){
     salesByCashDateCt.text=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  setDepositReturnDateDefault(DateTime date){
+    reportDateController.text=DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
   }
   double totalCashPayments=0;
@@ -1158,7 +1163,91 @@ for(var item in filterCorporateReportList){
     reportDateController.text=outputDateFormat.format(selectDate);
     notifyListeners();
   }
+/// deposit returned customers
+  List<SalesReportModelForSe>depositReturnedList=[];
+  List<SalesReportModelForSe>filterDepositReturnedList=[];
+  int depositReturned=0;
+  double depositReturnedTotalAmount=0;
+  bool isLoadDepositReturnedReport=false;
+  loadDepositReturnedReport(bool value){
+    isLoadDepositReturnedReport=value;
+    notifyListeners();
+  }
+  Future<void> fetchDepositCustomers(String userId, DateTime startDate, DateTime endDate) async {
+    loadDepositReturnedReport(true);
+    depositReturnedTotalAmount = 0;
+    depositReturned = 0;
+    filterDepositReturnedList.clear();
+    depositReturnedList.clear();
 
+    try {
+      // Get count of credit customers
+      final queryCount = await db.collection("SERVICE_AGREEMENTS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+          .count()
+          .get();
+      depositReturned = queryCount.count ?? 0;
+
+      // Get total credit amount
+      final queryAmount = await db.collection("SERVICE_AGREEMENTS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("RETURN_AMOUNT", isGreaterThan: 0)
+          .aggregate(sum('RETURN_AMOUNT'))
+          .get();
+      depositReturnedTotalAmount = queryAmount.getSum('RETURN_AMOUNT') ?? 0;
+      print("${depositReturnedTotalAmount} dfgdhh");
+
+      // Fetch report details
+      final snapshot = await db.collection("SERVICE_AGREEMENTS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          // .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+          .where("RETURN_AMOUNT", isGreaterThan: 0)
+          .orderBy('ADDED_BY_DATE', descending: true)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        filterDepositReturnedList.clear();
+        depositReturnedList.clear();
+
+        for (var doc in snapshot.docs) {
+          Map<String, dynamic> map = doc.data();
+          depositReturnedList.add(SalesReportModelForSe.fromMap(map));
+        }
+
+        filterDepositReturnedList = List.from(depositReturnedList);
+      }
+
+      loadDepositReturnedReport(false);
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error fetching credit customer report: $e");
+      loadDepositReturnedReport(false);
+    }
+  }
+
+  searchDepositCustomer(String query,){
+    filterDepositReturnedList = depositReturnedList.where((element) =>
+    // filterList = originalList.where((element) =>
+    element.buildingName.toLowerCase().contains(query.toLowerCase()) ||
+        element.customerType.toLowerCase().contains(query.toLowerCase()) ||
+        element.customerName.toLowerCase().contains(query.toLowerCase()) ||
+        element.phone.toString().contains(query.toString()) ||
+        element.roomNumber.toString().contains(query) ||
+        element.floorNumber.toString().contains(query)).toList();
+    notifyListeners();
+  }
+  paymentByDepositCollapse(){
+    for(var element in filterDepositReturnedList){
+      element.isExpandedList=false;
+    }    notifyListeners();
+  }
 
   Future<void> fetchCreditCustomerReportForSalesman(String userId, DateTime startDate, DateTime endDate) async {
     loadCreditCustomerReport(true);

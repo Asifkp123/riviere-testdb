@@ -524,11 +524,11 @@ const SizedBox(height: 10,),
                 return TextFormField_Widget(
                   controller: provider.enquiryCustomerMainRoadCt,
                   title: "Main Road",
-                  showMandatoryIcon: true,
+                  showMandatoryIcon: false,
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Main Road ';
-                    }
+                    // if (value == null || value.isEmpty) {
+                    //   return 'Please enter your Main Road ';
+                    // }
                     return null;
                   },
                 );
@@ -540,11 +540,11 @@ const SizedBox(height: 10,),
                 return TextFormField_Widget(
                   controller:provider.enquiryCustomerLandmarkCt,
                   title: "Landmark",
-                  showMandatoryIcon: true,
+                  showMandatoryIcon: false,
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Landmark';
-                    }
+                    // if (value == null || value.isEmpty) {
+                    //   return 'Please enter your Landmark';
+                    // }
                     return null;
                   },
                 );
