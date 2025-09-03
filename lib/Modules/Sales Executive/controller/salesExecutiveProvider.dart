@@ -4988,6 +4988,8 @@ int totalCountByCard=0;
   bool isFetchingSalesReport = false;
   double totalCreditCustomerAmount=0;
   int totalCreditCustomerCount=0;
+  double bottleLossAmount=0;
+  int bottleLostCount=0;
   Future<void> fetchSalesReportForSalesExecutive(String userId,var startDate,var endDate) async {
     // Prevent multiple simultaneous executions
     if (isFetchingSalesReport) {
@@ -5009,6 +5011,8 @@ int totalCountByCard=0;
        totalCountByCouponCount=0;
        totalCreditCustomerAmount=0;
        totalCreditCustomerCount=0;
+      bottleLossAmount=0;
+      bottleLostCount=0;
       // Use Future.wait to run queries in parallel
       final results = await Future.wait([
         // Get total sales amount
@@ -5098,6 +5102,21 @@ int totalCountByCard=0;
             .where("APPROVED_CREDIT_CUSTOMER",isEqualTo:"YES")
             .aggregate(sum('CREDIT'))
             .get(),
+        db.collection("SERVICE_AGREEMENTS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .aggregate(sum('TOTAL_PRICE'))
+            .get(),
+
+        db.collection("SERVICE_AGREEMENTS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .count()
+            .get(),
 
       ]);
 
@@ -5113,7 +5132,8 @@ int totalCountByCard=0;
       totalCountByCouponCount = results[8].count ?? 0;
       totalCreditCustomerCount = results[9].count ?? 0;
       totalCreditCustomerAmount = results[10].getSum('CREDIT') ?? 0;
-
+      bottleLossAmount = results[11].getSum('TOTAL_PRICE') ?? 0;
+      bottleLostCount = results[12].count ?? 0;
 
       // totalCouponBookSaleAmount = results[5].getSum('COUPON_AMOUNT') ?? 0;
       // totalCouponBookSaleCount = (results[6].getSum('COUPON_COUNT') ?? 0).toInt();
