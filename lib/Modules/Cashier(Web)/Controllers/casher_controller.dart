@@ -649,8 +649,7 @@ print("route  "+route );
   double totalSalesCouponAmount = 0;
   List<double> cashierSalesReportAmountList = [];
   List<int> cashierSalesReportCountList = [];
-  double cashierReturnAmount=0;
-  double cashierCancelAmount=0;
+  double depositReturnedAmount=0;
   double shortageAmount=0;
   int shortageCount=0;
   int excessCount=0;
@@ -666,8 +665,7 @@ print("route  "+route );
       cashierSalesReportAmountList.clear();
       cashierSalesReportCountList.clear();
       isFetchingSalesReport = true;
-       cashierReturnAmount=0;
-       cashierCancelAmount=0;
+       depositReturnedAmount=0;
       totalSalesAmount = 0;
       totalSalesByCardAmount = 0;
       totalSalesByCashAmount = 0;
@@ -782,14 +780,6 @@ print("route  "+route );
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .count()
             .get(),
-
-    db.collection("SERVICE_AGREEMENTS")
-        .where("ADDED_BY_ID", isEqualTo: userId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        .where("AGREEMENT_TYPE", isEqualTo: "RETURN")
-        .aggregate(sum('TOTAL_PRICE'))
-        .get(),
 
         db.collection("SERVICE_AGREEMENTS")
         .where("ADDED_BY_ID", isEqualTo: userId)
@@ -916,10 +906,9 @@ print("route  "+route );
       totalSaleCreditCount = results[6].count ?? 0;
       totalPenalty = results[9].getSum('TOTAL_PRICE') ?? 0;
       totalPenaltyCount = results[10].count ?? 0;
-      cashierReturnAmount = results[11].getSum('TOTAL_PRICE') ?? 0;
-      cashierCancelAmount = results[12].getSum('TOTAL_PRICE') ?? 0;
-      totalSalesCouponAmount = results[13].getSum('COUPON') ?? 0;
-      totalSalesCouponCount = results[14].count ?? 0;
+      depositReturnedAmount = results[11].getSum('RETURN_AMOUNT') ?? 0;
+      totalSalesCouponAmount = results[12].getSum('COUPON') ?? 0;
+      totalSalesCouponCount = results[13].count ?? 0;
 
       // shortageAmount = results[15].getSum('PRICE') ?? 0;
       // shortageCount  = results[16].count ?? 0;
@@ -933,7 +922,7 @@ print("route  "+route );
         print("nvmmmmmmmmmmmmmmmf  : $isSalesmenRequired");
         cashierSalesReportAmountList = [
           totalSalesAmount, // index 0 totel sale amount
-          (totalSalesByCashAmount + totalPenalty + totalSalesByCardAmount + excessAmount) - (cashierCancelAmount + shortageAmount),  // index 1 total received amount
+          (totalSalesByCashAmount + totalPenalty + totalSalesByCardAmount + excessAmount) - (depositReturnedAmount + shortageAmount),  // index 1 total received amount
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
@@ -958,7 +947,7 @@ print("route  "+route );
       } else {
         cashierSalesReportAmountList = [
           totalSalesAmount, // index 0
-          (totalSalesByCashAmount + totalPenalty + totalSalesByCardAmount + excessAmount) - (cashierCancelAmount + shortageAmount),  // index 1 total received amount
+          (totalSalesByCashAmount + totalPenalty + totalSalesByCardAmount + excessAmount) - (depositReturnedAmount + shortageAmount),  // index 1 total received amount
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers, // index 4 (Corporate Customers)
@@ -1810,7 +1799,7 @@ String searchFieldName(String fieldName){
         + totalPenalty
         + totalSalesByCardAmount
         + excessAmount)
-        - (cashierCancelAmount + shortageAmount);
+        - (depositReturnedAmount + shortageAmount);
 
     if (parsedAmount == null || parsedAmount > receivableAmount) {
       salesPendingAmount = receivableAmount;

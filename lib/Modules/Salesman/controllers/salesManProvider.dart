@@ -3147,6 +3147,7 @@ notifyAgreementPdf(bool value){
          "REGION_ID": customerData.regionId,
          "REGION": customerData.region,
          "ROUTE_NUMBER": customerData.route,
+         "RETURN_AMOUNT": cancelAgreementGrandTotal,
          "AGREEMENT_ID": "Cl$key",
          "ADDED_BY_ID": userData["userId"] ?? "",
          "ADDED_BY_NAME": userData["userName"] ?? "",
@@ -3441,34 +3442,68 @@ notifyAgreementPdf(bool value){
      }
      notifyListeners();
    }
+  void decrementLostQuantity(CustomerDetailsModel customerData) {
+    double depositPrice = customerData.fiveGallonBottle.depositPrice;
 
-   void decrementLostQuantity(CustomerDetailsModel customerData) {
-     double depositPrice=customerData.fiveGallonBottle.depositPrice;
-     if (lostDepositQuantity > 0) {
-       lostDepositQuantity--;
-       showDSRSaleCount++;
-       if (fiveGallonLostDeposit > 0) {
-         fiveGallonLostDeposit--;
-       }
-       else if (fiveGallonLostFacility > 0) {
-         fiveGallonLostFacility--;
-         lostFiveGallonTotalPrice=fiveGallonLostFacility*depositPrice;
-         lostGrandTotal();
-       }
-       if(lostDepositQuantity>customerData.fiveGallonBottle.facility){
+    if (lostDepositQuantity > 0) {
+      lostDepositQuantity--;
+      showDSRSaleCount++;
 
-         print("decrement deposit $lostDepositQuantity ");
-         cancelledDepositFiveGallon++;
-         lostDepositFiveGallon--;
-       }
-       else{
-         print("decrement facility $lostDepositQuantity ");
-         cancelledFacilityFiveGallon++;
-         lostFacilityFiveGallon--;
-       }
-     }
-     notifyListeners();
-   }
+      if (fiveGallonLostFacility >0) {
+        print("entered to first");
+        // Mirror increment (facility first)
+        fiveGallonLostFacility--;
+        lostFiveGallonTotalPrice = fiveGallonLostFacility * depositPrice;
+        lostGrandTotal();
+      } else if (fiveGallonLostDeposit > 0) {
+        print("entered to second");
+        fiveGallonLostDeposit--;
+      }
+
+      if (lostDepositQuantity >=customerData.fiveGallonBottle.facility) {
+        // Deposit case
+        print("decrement deposit $lostDepositQuantity ");
+        cancelledDepositFiveGallon++;
+        lostDepositFiveGallon--;
+      } else {
+        // Facility case
+        print("decrement facility $lostDepositQuantity ");
+        cancelledFacilityFiveGallon++;
+        lostFacilityFiveGallon--;
+      }
+    }
+
+    notifyListeners();
+  }
+
+   // void decrementLostQuantity(CustomerDetailsModel customerData) {
+   //   double depositPrice=customerData.fiveGallonBottle.depositPrice;
+   //   if (lostDepositQuantity > 0) {
+   //     lostDepositQuantity--;
+   //     showDSRSaleCount++;
+   //     if (fiveGallonLostDeposit > 0) {
+   //       fiveGallonLostDeposit--;
+   //     }
+   //     else if (fiveGallonLostFacility > 0) {
+   //       fiveGallonLostFacility--;
+   //       lostFiveGallonTotalPrice=fiveGallonLostFacility*depositPrice;
+   //       lostGrandTotal();
+   //     }
+   //     if(lostDepositQuantity>customerData.fiveGallonBottle.facility){
+   //
+   //       print("decrement deposit $lostDepositQuantity ");
+   //       cancelledDepositFiveGallon++;
+   //       lostDepositFiveGallon--;
+   //     }
+   //     else{
+   //       print("decrement facility $lostDepositQuantity ");
+   //       cancelledFacilityFiveGallon++;
+   //       lostFacilityFiveGallon--;
+   //     }
+   //   }
+   //   notifyListeners();
+   // }
+
    void lostIncrementAccessoriesSale(String productId, CustomerDetailsModel customerData, String agreementType) {
      if (lostAccessoriesList == null) return;
 

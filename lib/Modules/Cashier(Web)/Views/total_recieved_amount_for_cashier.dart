@@ -216,7 +216,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                     + cashier.totalPenalty
                     + cashier.totalSalesByCardAmount
                     + cashier.excessAmount)
-                    - (cashier.cashierCancelAmount + cashier.shortageAmount))} AED",
+                    - (cashier.depositReturnedAmount + cashier.shortageAmount))} AED",
                 fontSize: 32,
                 fontweight: wt800,
                 color: greenCB00,
