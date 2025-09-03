@@ -5158,6 +5158,7 @@ loadSalesReport(bool value){
     loadSalesReport(true);
     filterSalesReportListForSe.clear();
     salesReportListForSe.clear();
+    print("userId.................."+userId);
     await db.collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
         .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
@@ -12866,7 +12867,7 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     String id = DateTime.now().millisecondsSinceEpoch.toString();
     String transferId = DateTime.now().millisecondsSinceEpoch.toString();
 
-    List<LoadedClass> petBottlesWithQuantity = loadingList
+    List<LoadedClass> petBottlesWithQuantity = productList
         .where((product) =>
     product.productCategory == "Pet Bottles" &&
         product.controller.text.isNotEmpty &&

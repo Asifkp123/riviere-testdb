@@ -74,7 +74,7 @@ class CashierHomeScreen extends StatelessWidget {
     yellowB500,
     yellowF49D,
     blue7BD9,
-    if (isSalesmenRequired) blue51C2,
+   blue51C2,
     red70000,    // Index 7 - Shortage
     greenC5000,  // Index 8 - Excess
   ];
@@ -87,7 +87,7 @@ class CashierHomeScreen extends StatelessWidget {
     "Corporate Customers",
     "Sales By Credit",
     "Sales By Coupon",
-    if (isSalesmenRequired) "Bottle Loss",
+    "Bottle Loss",
     "Shortage",  // Index 7
     "Excess",
     // Index 8
@@ -615,7 +615,7 @@ class CashierHomeScreen extends StatelessWidget {
                                           hoverColor: Colors.transparent,
                                           onTap: () async {
 
-                                            if (item.staffJobRole == "Driver") {
+                                            if (item.staffJobRole == "Driver"||item.staffJobRole == "Sales Executive") {
                                               cashierPro.setDriverSelected(true);
                                             } else {
                                               cashierPro.setDriverSelected(false);
@@ -933,7 +933,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   await cashierPro.fetchCustomersCredit(cashierPro.searchStaffId, startDate, endDate);
                                   callNext(SalesByCreditCutomersForCashier(fromWhere: 'CASHIER'), context);
                                 }
-                                else if (index == 7 && isSalesmenRequired) {
+                                else if (index == 7) {
                                   await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'LOST');
                                   callNext(BottleLossForCashier(fromWhere: 'CASHIER'), context);
                                 }

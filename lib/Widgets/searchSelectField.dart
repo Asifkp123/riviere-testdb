@@ -344,7 +344,7 @@ String userId;
                                     ),
                                     context,
                                   );
-
+                                  cashierPro.setDriverSelected(true);
                                 }
                                 else {
                                   String queryId = "QUERY${DateTime.now().millisecondsSinceEpoch}";

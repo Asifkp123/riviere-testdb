@@ -12,7 +12,7 @@ import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen
 import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/widgets/salesByCashScreen.dart';
 import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/widgets/salesByCreditScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/companyAdjustment.dart';
-
+import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesByCashScreen.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
@@ -21,7 +21,7 @@ import '../../../../../../Widgets/calendarTextfield_Widget.dart';
 import '../../../../../../Widgets/containerWidgets/container_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Sales Executive/views/salesReportScreen/salesByCardScreen.dart';
-import '../../../../../Sales Executive/views/salesReportScreen/salesByCashScreen copy.dart';
+// import '../../../../../Sales Executive/views/salesReportScreen/salesByCashScreen copy.dart';
 import '../../../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/corporateCustomersScreen.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/penaltyScreen.dart';
@@ -250,7 +250,7 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                       reportPro.setSalesByCashDefault(day);
                       reportPro.paymentByCashListCollapse();
                       reportPro.fetchSalesByCashForSalesman(userId,firstDate,endDate);
-                      callNext(SalesByCashScreen(userId: userId,from: '',), context);
+                      callNext(SalesByCashScreen(userId: userId,), context);
                     },
                     child: Container_Widget(
                         backgroundColor:orangeE6D2,
