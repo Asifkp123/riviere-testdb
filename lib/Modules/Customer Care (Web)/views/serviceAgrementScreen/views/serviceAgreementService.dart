@@ -16,22 +16,24 @@ class ServiceAgreementServiceAgreementPDF {
     try {
       // Create a PDF document
       final pdf = pw.Document();
+      ///asif commented
 
       // Load the logo image for PDF
-      final logoImage = await _loadLogoImage();
-      if (logoImage == null) {
-        print('Warning: Logo image could not be loaded.');
-      }
+      // final logoImage = await _loadLogoImage();
+      // if (logoImage == null) {
+      //   print('Warning: Logo image could not be loaded.');
+      // }
+      // // Load the background image for the second page
+      // final ByteData? backImageBytes = await rootBundle.load('assets/invoice_backside.png').catchError((e) {
+      //   print('Error loading background image: $e');
+      //   return null;
+      // });
+      // if (backImageBytes == null) {
+      //   throw Exception('Failed to load background image');
+      // }
 
-      // Load the background image for the second page
-      final ByteData? backImageBytes = await rootBundle.load('assets/invoice_backside.png').catchError((e) {
-        print('Error loading background image: $e');
-        return null;
-      });
-      if (backImageBytes == null) {
-        throw Exception('Failed to load background image');
-      }
-      final Uint8List backImage = backImageBytes.buffer.asUint8List();
+      // final Uint8List backImage = backImageBytes.buffer.asUint8List();
+      ///asif commented
 
       // Load Roboto font for Unicode support
       final regularFont = await PdfGoogleFonts.robotoRegular();
@@ -71,7 +73,10 @@ class ServiceAgreementServiceAgreementPDF {
                         pw.Column(
                           crossAxisAlignment: pw.CrossAxisAlignment.start,
                           children: [
-                            logoImage != null ? pw.Image(logoImage, width: 50) : pw.Container(),
+                            ///asif commented
+                            // logoImage != null ? pw.Image(logoImage, width: 50) : pw.Container(),
+                            ///asif commented
+
                             pw.SizedBox(height: 2),
                             pw.Text(
                               "Mineral-Water",
@@ -352,26 +357,28 @@ class ServiceAgreementServiceAgreementPDF {
           },
         ),
       );
+      ///asif commented
 
       // Add the second page with the background image
-      pdf.addPage(
-        pw.Page(
-          pageFormat: PdfPageFormat.a4,
-          build: (pw.Context context) {
-            return pw.Container(
-              width: double.infinity,
-              padding: const pw.EdgeInsets.symmetric(horizontal: 15, vertical: 20),
-              decoration: pw.BoxDecoration(
-                image: pw.DecorationImage(
-                  image: pw.MemoryImage(backImage),
-                  fit: pw.BoxFit.cover,
-                ),
-              ),
-              child: pw.Container(),
-            );
-          },
-        ),
-      );
+      // pdf.addPage(
+      //   pw.Page(
+      //     pageFormat: PdfPageFormat.a4,
+      //     build: (pw.Context context) {
+      //       return pw.Container(
+      //         width: double.infinity,
+      //         padding: const pw.EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+      //         decoration: pw.BoxDecoration(
+      //           image: pw.DecorationImage(
+      //             image: pw.MemoryImage(backImage),
+      //             fit: pw.BoxFit.cover,
+      //           ),
+      //         ),
+      //         child: pw.Container(),
+      //       );
+      //     },
+      //   ),
+      // );
+      ///asif commented
 
       // Save the PDF bytes
       final pdfBytes = await pdf.save();
