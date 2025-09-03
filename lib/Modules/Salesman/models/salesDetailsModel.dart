@@ -71,7 +71,23 @@ class SummaryDetailsModel {
   ); // Default value assigned
 
   factory SummaryDetailsModel.fromMap(Map<String, dynamic> map, String id) {
-    FiveGallonBottleModel fiveGallonBottle=FiveGallonBottleModel(
+
+    int safeInt(dynamic value) {
+      if (value == null) return 0;
+      if (value is int) return value;
+      if (value is double) return value.toInt();
+      return int.tryParse(value.toString()) ?? 0;
+    }
+
+    double safeDouble(dynamic value) {
+      if (value == null) return 0.0;
+      if (value is double) return value;
+      if (value is int) return value.toDouble();
+      return double.tryParse(value.toString()) ?? 0.0;
+    }
+
+
+    FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(
       deposit: 0,
       facility: 0,
       totalPrice: 0,
@@ -79,6 +95,7 @@ class SummaryDetailsModel {
       depositPrice: 0,
       facilityPrice: 0,
     );
+
     if (map['FIVE_GALLON_BOTTLE'] != null) {
       try {
         fiveGallonBottle = FiveGallonBottleModel.fromMap(
@@ -87,6 +104,7 @@ class SummaryDetailsModel {
         print('Error parsing FIVE_GALLON_BOTTLE: $e');
       }
     }
+
     Map<String, ProductsModel> products = {};
     if (map['PRODUCTS'] != null) {
       try {
@@ -107,35 +125,32 @@ class SummaryDetailsModel {
           couponsList[key] = CouponModel.fromMap(value as Map<String, dynamic>);
         });
       } catch (e) {
-        print('Error parsing PRODUCTS: $e');
+        print('Error parsing COUPON_DATA: $e');
       }
     }
+
     return SummaryDetailsModel(
       billId: map['BILL_ID'] ?? '',
       agreementType: map['AGREEMENT_TYPE'] ?? '',
-      dsrBottles: map['DSR_BOTTLES'] ?? 0,
-      returnBottles: map['RETURN_BOTTLES'] ?? 0,
-      grandTotal: (map['GRAND_TOTAL'] is String)
-          ? double.tryParse(map['GRAND_TOTAL'] ?? '0') ?? 0.0
-          : (map['GRAND_TOTAL'] ?? 0.0),
-      customerPrice: (map['CUSTOMER_PRICE'] is String)
-          ? double.tryParse(map['CUSTOMER_PRICE'] ?? '0') ?? 0.0
-          : (map['CUSTOMER_PRICE'] ?? 0.0),
-      fiveGallonBottle:fiveGallonBottle,
-      products:products,
-      agreementPrice: (map['TOTAL_PRICE'] is String)
-        ? double.tryParse(map['TOTAL_PRICE'] ?? '0') ?? 0.0
-        : (map['TOTAL_PRICE'] ?? 0.0),
-      addedDate:map['ADDED_BY_DATE'].toDate() ?? DateTime.now(),
-      paymentsTypes: map['PAYMENT_TYPE']??[],
-      filledfivegallonbottle: (map['FILLED_FIVE_GALLON_BOTTLE'] is String)
-          ? int.tryParse(map['FILLED_FIVE_GALLON_BOTTLE']) ?? 0
-          : (map['FILLED_FIVE_GALLON_BOTTLE'] ?? 0),
+      dsrBottles: safeInt(map['DSR_BOTTLES']),
+      returnBottles: safeInt(map['RETURN_BOTTLES']),
+      grandTotal: safeDouble(map['GRAND_TOTAL']),
+      customerPrice: safeDouble(map['CUSTOMER_PRICE']),
+      agreementPrice: safeDouble(map['TOTAL_PRICE']),
+      fiveGallonBottle: fiveGallonBottle,
+      products: products,
+      addedDate: (map['ADDED_BY_DATE'] != null)
+          ? map['ADDED_BY_DATE'].toDate()
+          : DateTime.now(),
+      paymentsTypes: List<String>.from(map['PAYMENT_TYPE'] ?? []),
+      filledfivegallonbottle: safeInt(map['FILLED_FIVE_GALLON_BOTTLE']),
       couponDataList: couponsList,
-      totalLostAmount:(map["LOST_AMOUNT"]?? 0).toDouble(),
-        totalBillAmount:(map["TOTAL_BILL_AMOUNT"]?? 0).toDouble()
+      totalLostAmount: safeDouble(map['LOST_AMOUNT']),
+      totalBillAmount: safeDouble(map['TOTAL_BILL_AMOUNT']),
     );
   }
+
+
 
   Map<String, dynamic> toMap() {
     return {
