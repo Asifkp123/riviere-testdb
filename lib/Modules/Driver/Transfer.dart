@@ -613,14 +613,12 @@ class SalesExecutiveDropdown extends StatelessWidget {
 
     return Consumer<DriverProvider>(
       builder: (context, provider, child) {
-        String routeId = provider.currentStaffDetails?.staffRouteId.isNotEmpty ?? false
-            ? provider.currentStaffDetails!.staffRouteId.first
-            : '';
+        String regionId = provider.currentStaffDetails?.staffRegionId ?? '';
 
-        print("Current routeId: $routeId");
+        print("Current regionId: $regionId");
         List<StaffDetailsClass> salesExecutives =
-            provider.regionSalesExecutives[routeId] ?? [];
-        print("Sales executives for $routeId: ${salesExecutives.length}");
+            provider.regionSalesExecutives[regionId] ?? [];
+        print("Sales executives for $regionId: ${salesExecutives.length}");
         for (var exec in salesExecutives) {
           print("Executive: ${exec.staffName}");
         }

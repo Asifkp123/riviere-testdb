@@ -905,21 +905,19 @@ class DriverProvider with ChangeNotifier {
       return;
     }
 
-    String routeId = currentStaffDetails!.staffRouteId.isNotEmpty
-        ? currentStaffDetails!.staffRouteId.first
-        : '';
+    String regionId = currentStaffDetails!.staffRegionId;
 
-    print("Selecting executive from routeId: $routeId");
-    if (!regionSalesExecutives.containsKey(routeId) ||
-        regionSalesExecutives[routeId]?.isEmpty == true) {
-      print("No executives found for routeId: $routeId");
+    print("Selecting executive from regionId: $regionId");
+    if (!regionSalesExecutives.containsKey(regionId) ||
+        regionSalesExecutives[regionId]?.isEmpty == true) {
+      print("No executives found for regionId: $regionId");
       _selectedExecutiveDetails = null;
       notifyListeners();
       return;
     }
 
     try {
-      final matchingExecutives = regionSalesExecutives[routeId]!
+      final matchingExecutives = regionSalesExecutives[regionId]!
           .where((exec) => exec.staffName == name);
 
       if (matchingExecutives.isNotEmpty) {
@@ -939,12 +937,12 @@ class DriverProvider with ChangeNotifier {
   }
 
 
-  Future<void> loadSalesExecutives(String routeId) async {
+  Future<void> loadSalesExecutives(String regionId) async {
     try {
    print("fetchingn starting............executive");
       final data = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
-          .where('STAFF_ROUTE_ID', arrayContains: routeId)
+          .where('STAFF_REGION_ID', isEqualTo: regionId)
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
           .get();
 
@@ -1029,7 +1027,7 @@ class DriverProvider with ChangeNotifier {
       }
 
       // Store in regionSalesExecutives with routeId as key
-      regionSalesExecutives[routeId] = executives;
+      regionSalesExecutives[regionId] = executives;
       // print("Filtered executives for route ID $routeId: ${executives.length} executives");
 
       for (var exec in executives) {
@@ -1039,7 +1037,7 @@ class DriverProvider with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print("Error loading sales executives: $e");
-      regionSalesExecutives[routeId] = [];
+      regionSalesExecutives[regionId] = [];
       notifyListeners();
     }
   }
