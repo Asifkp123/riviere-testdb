@@ -3334,10 +3334,18 @@ notifyAgreementPdf(bool value){
          facility = fiveGallonReturnFacility;
          totalPrice = returnAgreementGrandTotal;
          totalBillAmount = salesDetailsGrandTotal;
-         agreementMap['RETURN_AMOUNT']=returnAgreementGrandTotal;
-         salesMap['RETURN_AMOUNT']=returnAgreementGrandTotal;
-         agreementMap['GRAND_TOTAL']=salesGrandTotal-returnAgreementGrandTotal;
-         salesMap['GRAND_TOTAL']=salesGrandTotal-returnAgreementGrandTotal;
+         if(salesDetailsGrandTotal >0){
+           agreementMap['GRAND_TOTAL']=salesDetailsGrandTotal;
+           salesMap['GRAND_TOTAL']=salesDetailsGrandTotal;
+           agreementMap['RETURN_AMOUNT']=0;
+           salesMap['RETURN_AMOUNT']=0;
+         }else{
+           agreementMap['GRAND_TOTAL']=0;
+           salesMap['GRAND_TOTAL']=0;
+           agreementMap['RETURN_AMOUNT']=salesGrandTotal-returnAgreementGrandTotal;
+           salesMap['RETURN_AMOUNT']=salesGrandTotal-returnAgreementGrandTotal;
+         }
+
          break;
 
        case "LOST":
