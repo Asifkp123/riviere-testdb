@@ -2827,12 +2827,15 @@ notifyAgreementPdf(bool value){
        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
        updateHomeDate(DateFormat('E,dd MMM').format(day),day);
         String routeIdString = userData["routeId"]?? "";
+        String loginUserId = userData["userId"] ?? "";
         print("route id   : $routeIdString");
        // await processStockOperations("${customerData.route}_$key", routeIdString, userData["regionId"] ?? "", customerData.route);
        fetchSaleBuildings("pending",firstDate,endDate,userData["route"] ?? "",userData["regionId"] ?? "",userData["section"] ?? "",);
        if(userData["job_role"]=="Sales Executive"){
-         await salesExecutiveProvider.updateFiveGallonStock(loginUserId: userData["userId"] ?? "", billId:"${customerData.route}_$key");
+         await db.collection("STOCKS").doc(loginUserId).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
+         await salesExecutiveProvider.updateFiveGallonStock(loginUserId: loginUserId, billId:"${customerData.route}_$key");
        }else{
+         await db.collection("STOCKS").doc(routeIdString).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
          await decrementInStocks(routeIdString, userData["regionId"] ?? "", customerData.route,"${customerData.route}_$key");
        }
 
