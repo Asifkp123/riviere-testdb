@@ -366,7 +366,9 @@ class SalesManProvider extends ChangeNotifier{
       String? route = prefs.getString('route');
       String? section = prefs.getString('section');
       String? regionId = prefs.getString('regionId');
-      fetchSaleBuildings('pending',firstDate,endDate,route!,regionId!,section!);
+      String routeId = prefs.getStringList('routeId')?.first ?? '';
+
+      fetchSaleBuildings('pending',firstDate,endDate,routeId,route!,regionId!,section!);
     }
 
 
@@ -399,6 +401,7 @@ notifyListeners();
 
    // Optional: Method to initialize or refresh the section
    Future<void> initializeSection() async {
+     print("fkmmmmmmmmmmmmmmmmmm $_cachedSection ");
      if (_cachedSection == null) {
        await salesmanSection();
      }
@@ -419,6 +422,7 @@ notifyListeners();
        String type, // "cancelled", "completed", "pending"
        var startDate,
        var endDate,
+       String routeId,
        String routeNumber,
        String regionId,
        String section,
@@ -428,11 +432,11 @@ notifyListeners();
      clearHomeCts();
 
      if (type == "cancelled") {
-       salesBuildingsData = await fetchCancelledSaleCustomers(startDate, endDate, routeNumber, regionId, section);
+       salesBuildingsData = await fetchCancelledSaleCustomers(startDate, endDate,routeId, routeNumber, regionId, section);
      } else if (type == "completed") {
-       salesBuildingsData = await fetchCompletedSaleCustomers(startDate, endDate, routeNumber, regionId, section);
+       salesBuildingsData = await fetchCompletedSaleCustomers(startDate, endDate,routeId,routeNumber, regionId, section);
      } else if (type == "pending") {
-       salesBuildingsData = await fetchPendingSaleCustomers(startDate, endDate, routeNumber, regionId, section);
+       salesBuildingsData = await fetchPendingSaleCustomers(startDate, endDate,routeId,routeNumber, regionId, section);
      }
 
      // If another request started after this one, ignore the result
@@ -486,6 +490,7 @@ notifyListeners();
    Future<BuildingsData> fetchPendingSaleCustomers(
        var startDate,
        var endDate,
+       String routeId,
        String routeNumber,
        String regionId,
        String section
@@ -510,7 +515,7 @@ notifyListeners();
              .get(),
 
          // Query 2: Get bills
-         db.collection("BILLS")
+         db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
              .where("REGION_ID", isEqualTo: regionId)
@@ -571,6 +576,7 @@ notifyListeners();
    Future<BuildingsData> fetchCompletedSaleCustomers(
        var startDate,
        var endDate,
+       String routeId,
        String routeNumber,
        String regionId,
        String section
@@ -594,7 +600,7 @@ notifyListeners();
              .get(),
 
          // Query 2: Get completed bills with sorting at database level
-         db.collection("BILLS")
+         db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
              .where("REGION_ID", isEqualTo: regionId)
@@ -741,6 +747,7 @@ notifyListeners();
   Future<BuildingsData> fetchCancelledSaleCustomers(
       DateTime startDate,
       DateTime endDate,
+      String routeId,
       String routeNumber,
       String regionId,
       String section,
@@ -765,7 +772,7 @@ notifyListeners();
             .get(),
 
         // Query 2: Get ALL completed bills in one query (no batching needed)
-        db.collection('BILLS')
+        db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             .where("SECTION", isEqualTo: section)
@@ -2830,7 +2837,7 @@ notifyAgreementPdf(bool value){
         String loginUserId = userData["userId"] ?? "";
         print("route id   : $routeIdString");
        // await processStockOperations("${customerData.route}_$key", routeIdString, userData["regionId"] ?? "", customerData.route);
-       fetchSaleBuildings("pending",firstDate,endDate,userData["route"] ?? "",userData["regionId"] ?? "",userData["section"] ?? "",);
+       fetchSaleBuildings("pending",firstDate,endDate,routeIdString,userData["route"] ?? "",userData["regionId"] ?? "",userData["section"] ?? "",);
        if(userData["job_role"]=="Sales Executive"){
          await db.collection("STOCKS").doc(loginUserId).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
          await salesExecutiveProvider.updateFiveGallonStock(loginUserId: loginUserId, billId:"${customerData.route}_$key");
@@ -3969,7 +3976,8 @@ clearExtraAgreementControllers(){
     // Set final values
     // cancelAgreementGrandTotal = netAmount >= 0 ? netAmount :netAmount.abs();
     cancelAgreementGrandTotal = netAmount;
-    cancelAgreementLostGrandTotal = netAmount < 0 ? netAmount.abs() : 0.0;
+    // cancelAgreementLostGrandTotal = netAmount < 0 ? netAmount.abs() : 0.0;
+    cancelAgreementLostGrandTotal =netAmount.abs();
 
     print("Net amount: $netAmount");
     print("Final refund amount: $cancelAgreementGrandTotal");
