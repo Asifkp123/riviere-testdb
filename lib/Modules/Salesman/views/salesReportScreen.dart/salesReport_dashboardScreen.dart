@@ -582,10 +582,13 @@ class salesReport_dashboardScreen extends StatelessWidget {
           alignment: Alignment.center,
           child: Consumer<SaleReportScreenProvider>(
               builder: (context22,reportPro,child) {
-                return Text_Widget(text: 'Total Cash Payable '
+                /// bottle loss card or cash
+                return Text_Widget(
+                  text: 'Total Cash Payable '
                   '${reportPro.amountFormat(reportPro.totalSalesByCashAmount
-                    + reportPro.totalPenalty
-                    - (reportPro.depositReturnedAmount))} AED ',
+                    // + reportPro.totalPenalty
+                    - (reportPro.depositReturnedAmount.abs()))
+                  } AED ',
                 fontSize:font14,
                 fontweight: wt700,
                 color: blue3F9D,
