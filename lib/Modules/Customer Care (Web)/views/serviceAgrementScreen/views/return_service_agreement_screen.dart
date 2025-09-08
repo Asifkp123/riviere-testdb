@@ -1,71 +1,97 @@
-import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/backup.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/home_screen_provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/serviceAgreementService.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
-import 'package:riviere/Providers/MainProvider.dart';
-import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../Providers/ServiceAgrementProvider.dart';
-import '../../../../Customer Care Manager(web)/Controllers/home_screen_controller.dart';
-import '../../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
-import '../../../../Salesman/pdfGenerate/invoicePdfForSalesMan.dart';
-import '../../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../../modalClass/modals.dart';
-import '../../PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
 import 'PaginationForServiceAgrement.dart';
-import 'package:flutter/foundation.dart';
-import 'dart:ui' as ui;
-// import 'package:web/web.dart' as web;
-import 'dart:typed_data';
-// import 'dart:js_interop'; // needed for .toJS
-
-
-// import 'package:universal_html/html.dart' as html; // For web download
-import 'package:flutter/foundation.dart' show kIsWeb;
+import '../../../../../utils/memory_monitor.dart';
 
 class ReturnServiceAgreementScreen extends StatefulWidget {
-  String fromWhere;
-   ReturnServiceAgreementScreen({super.key,required this.fromWhere});
+  final String fromWhere;
+  ReturnServiceAgreementScreen({super.key, required this.fromWhere});
 
   @override
-  State<ReturnServiceAgreementScreen> createState() => _ReturnServiceAgreementScreenState();
+  State<ReturnServiceAgreementScreen> createState() =>
+      _ReturnServiceAgreementScreenState();
 }
 
-class _ReturnServiceAgreementScreenState extends State<ReturnServiceAgreementScreen> {
+class _ReturnServiceAgreementScreenState
+    extends State<ReturnServiceAgreementScreen> {
+  ServiceAgreementProvider? _cachedServiceProvider;
+  bool _isLayoutReady = false;
+  bool _isDataLoaded = false;
+
   @override
   void initState() {
     super.initState();
-    // Call fetchPendingTasks when the widget is first initialized
-    // WidgetsBinding.instance.addPostFrameCallback((_) async {
-    //   final servicePro =    Provider.of<ServiceAgreementProvider>(context, listen: false);
-    //
-    //   servicePro.fetchCountOfTotalAgreements( widget.fromWhere);
-    //   servicePro.fetchActivityRegions();
-    //   servicePro.fetchInitalPendingTasks(widget.fromWhere,  "", context);
-    // });
+    MemoryMonitor.logWidgetLifecycle(
+        'ReturnServiceAgreementScreen', 'initState');
+    // Show UI immediately
+    setState(() {
+      _isLayoutReady = true;
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Trigger data loading when screen becomes visible
+    if (_cachedServiceProvider == null && !_isDataLoaded) {
+      // _loadData();
+    }
+  }
+
+  void _loadData() {
+    if (mounted && !_isDataLoaded) {
+      _isDataLoaded = true; // Prevent multiple calls
+      MemoryMonitor.logWidgetLifecycle(
+          'ReturnServiceAgreementScreen', 'loadData');
+      _cachedServiceProvider =
+          Provider.of<ServiceAgreementProvider>(context, listen: false);
+
+      // Load data in background without blocking UI
+      Future.delayed(Duration(milliseconds: 100), () async {
+        try {
+          if (_cachedServiceProvider != null && mounted) {
+            MemoryMonitor.logProviderState(
+                'ServiceAgreementProvider', 'Loading return data');
+
+            // Preload regions in background
+            if (_cachedServiceProvider!.regionModelList.isEmpty) {
+              _cachedServiceProvider!.fetchActivityRegions();
+            }
+
+            // Load return data in background
+            _cachedServiceProvider!.fetchCountOfTotalAgreements("RETURN");
+            _cachedServiceProvider!
+                .fetchInitalPendingTasks("RETURN", widget.fromWhere, context);
+          }
+        } catch (e) {
+          print("Error loading return data: $e");
+          MemoryMonitor.logProviderState(
+              'ServiceAgreementProvider', 'Error: $e');
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
   }
 
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<HomeScreenProvider>(context);
-    final extraProvider = Provider.of<CustomerCareWebMainProvider>(context);
-    final servicePro = Provider.of<ServiceAgreementProvider>(context);
-
-    var height=MediaQuery.of(context).size.height;
-    var width=MediaQuery.of(context).size.width;
-    double screenWidth = MediaQuery.of(context).size.width;
-    double screenHeight = MediaQuery.of(context).size.height;
-    double baseFontSize = (screenWidth / 1920) * 15;
-    double baseIconSize = (screenWidth / 1920) * 20;
-    double basePadding = (screenWidth / 1920) * 10;
-    return  Padding(
+    // Use cached provider for better performance
+    final servicePro = _cachedServiceProvider ??
+        Provider.of<ServiceAgreementProvider>(context);
+    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -729,12 +755,9 @@ class _ReturnServiceAgreementScreenState extends State<ReturnServiceAgreementScr
           // ),
           Flexible(
             fit: FlexFit.tight,
-            child: servicePro.isLoadingFetchpendingTask
+            child: !_isLayoutReady
                 ? Center(child: CircularProgressIndicator())
-                : servicePro.pendingTaskList.isEmpty
-                ? Center(child: Text("No New service agreements found"))
-                : _buildAgreementsTable(servicePro.pendingTaskList, context: context ),
-
+                : _buildContent(servicePro),
           ),
           PaginationForServiceAgreemenetTaskWidget(callType: "RETURN")
         ],
@@ -742,194 +765,259 @@ class _ReturnServiceAgreementScreenState extends State<ReturnServiceAgreementScr
     );
   }
 
-  Widget _buildAgreementsTable(
-      List<ServiceAgreementModel> agreements, {
-        required BuildContext context,
-      }) {
-    final homeProvider = Provider.of<HomeScreenProviderForCC>(context, listen: false);
-    final newProvider = Provider.of<CustomerCareWebProvider>(context);
-
-    // -----------------------------
-    // Apply filters
-    // -----------------------------
-    var filteredAgreements = agreements.where((agreement) {
-      final agreementDate = DateTime.fromMicrosecondsSinceEpoch(agreement.addedByDateMillis);
-      return homeProvider.isDateInRange(agreementDate);
-    }).toList();
-
-    if (newProvider.searchQuery?.isNotEmpty ?? false) {
-      final query = newProvider.searchQuery!.toLowerCase();
-      filteredAgreements = filteredAgreements.where((agreement) {
-        return agreement.customerName.toLowerCase().contains(query) ||
-            agreement.customerId.toLowerCase().contains(query) ||
-            agreement.customerPhone.toLowerCase().contains(query) ||
-            agreement.addedByName.toLowerCase().contains(query) ||
-            agreement.customerType.toLowerCase().contains(query) ||
-            agreement.region.toLowerCase().contains(query) ||
-            agreement.route.toLowerCase().contains(query);
-      }).toList();
+  Widget _buildContent(ServiceAgreementProvider servicePro) {
+    // Show loading indicator only if we're actively loading and have no data
+    if (servicePro.isLoadingFetchpendingTask &&
+        servicePro.pendingTaskList.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(height: 16),
+            Text("Loading return agreements..."),
+          ],
+        ),
+      );
     }
 
-    // Update total items for pagination
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (context.mounted) {
-        Provider.of<CustomerCareWebProvider>(context, listen: false)
-            .setExtraTotalItems(filteredAgreements.length);
+    // Show empty state if no data
+    if (servicePro.pendingTaskList.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.inbox, size: 64, color: Colors.grey),
+            SizedBox(height: 16),
+            Text(
+              "No return agreements found",
+              style: TextStyle(fontSize: 18, color: Colors.grey),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Show data with loading overlay if still loading
+    return Stack(
+      children: [
+        _buildAgreementsTable(servicePro.pendingTaskList, context: context),
+        if (servicePro.isLoadingFetchpendingTask)
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: Container(
+              height: 4,
+              child: LinearProgressIndicator(),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildAgreementsTable(
+    List<ServiceAgreementModel> agreements, {
+    required BuildContext context,
+  }) {
+    try {
+      final homeProvider =
+          Provider.of<HomeScreenProviderForCC>(context, listen: false);
+      final newProvider = Provider.of<CustomerCareWebProvider>(context);
+
+      // -----------------------------
+      // Apply filters
+      // -----------------------------
+      var filteredAgreements = agreements.where((agreement) {
+        final agreementDate =
+            DateTime.fromMicrosecondsSinceEpoch(agreement.addedByDateMillis);
+        return homeProvider.isDateInRange(agreementDate);
+      }).toList();
+
+      if (newProvider.searchQuery?.isNotEmpty ?? false) {
+        final query = newProvider.searchQuery!.toLowerCase();
+        filteredAgreements = filteredAgreements.where((agreement) {
+          return agreement.customerName.toLowerCase().contains(query) ||
+              agreement.customerId.toLowerCase().contains(query) ||
+              agreement.customerPhone.toLowerCase().contains(query) ||
+              agreement.addedByName.toLowerCase().contains(query) ||
+              agreement.customerType.toLowerCase().contains(query) ||
+              agreement.region.toLowerCase().contains(query) ||
+              agreement.route.toLowerCase().contains(query);
+        }).toList();
       }
-    });
 
-    // -----------------------------
-    // Pagination
-    // -----------------------------
-    final startIndex = newProvider.extraStartIndex;
-    final endIndex = newProvider.extraEndIndex > filteredAgreements.length
-        ? filteredAgreements.length
-        : newProvider.extraEndIndex;
+      // Update total items for pagination
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) {
+          Provider.of<CustomerCareWebProvider>(context, listen: false)
+              .setExtraTotalItems(filteredAgreements.length);
+        }
+      });
 
-    final pagedAgreements = filteredAgreements.sublist(startIndex, endIndex);
+      // -----------------------------
+      // Pagination
+      // -----------------------------
+      final startIndex = newProvider.extraStartIndex;
+      final endIndex = newProvider.extraEndIndex > filteredAgreements.length
+          ? filteredAgreements.length
+          : newProvider.extraEndIndex;
 
-    // -----------------------------
-    // headings
-    // -----------------------------
-    final headings = [
-      "SL.No",
+      final pagedAgreements = filteredAgreements.sublist(startIndex, endIndex);
 
-      "Customer Name",
-      "Customer ID",
-      "Mobile Number",
-      "Route",
-      "Region",
+      // -----------------------------
+      // headings
+      // -----------------------------
+      final headings = [
+        "SL.No",
+        "Customer Name",
+        "Customer ID",
+        "Mobile Number",
+        "Route",
+        "Region",
+        "DSR",
+        "Product",
+        "Return",
+        "SalesMan",
+        "Sale Type",
+        "Return Amount",
+        "Date of Agreement",
+        "Time of Agreement",
+        "Remarks",
+        "Pdf"
+      ];
 
-      "DSR",
-      "Product",
-      "Return",
-      "SalesMan",
-      "Sale Type",
-      "Return Amount",
-      "Date of Agreement",
-      "Time of Agreement",
-      "Remarks",
-      "Pdf"
-    ];
-
-    // -----------------------------
-    // BUILD TABLE
-    // -----------------------------
-    return WillPopScope(
-      onWillPop: () async => false,
-      child: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
+      // -----------------------------
+      // BUILD TABLE
+      // -----------------------------
+      return WillPopScope(
+        onWillPop: () async => false,
+        child: Column(
+          children: [
+            Expanded(
               child: SingleChildScrollView(
-                scrollDirection: Axis.vertical,
-                child: Table(
-                  border: const TableBorder.symmetric(
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(10),
-                      topRight: Radius.circular(10),
+                scrollDirection: Axis.horizontal,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.vertical,
+                  child: Table(
+                    border: const TableBorder.symmetric(
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(10),
+                        topRight: Radius.circular(10),
+                      ),
+                      inside: BorderSide(color: Colors.transparent, width: 1),
                     ),
-                    inside: BorderSide(color: Colors.transparent, width: 1),
+                    columnWidths: const {
+                      0: FixedColumnWidth(80), // SL.No
+                      1: FixedColumnWidth(80), // DSR
+                      2: FixedColumnWidth(160), // Product (wider, like flex: 2)
+                      3: FixedColumnWidth(80), // Return
+                      4: FixedColumnWidth(120),
+                      // SalesMan
+                      5: FixedColumnWidth(120), // SalesMan
+                      6: FixedColumnWidth(120),
+                      7: FixedColumnWidth(120),
+                      8: FixedColumnWidth(120),
+                      9: FixedColumnWidth(120),
+
+                      // SalesMan
+                      10: FixedColumnWidth(120), // Sale Type
+                      11: FixedColumnWidth(120), // Return Amount
+                      12: FixedColumnWidth(120), // Date of Agreement
+                      13: FixedColumnWidth(120), // Time of Agreement
+                      14: FixedColumnWidth(120), // Remarks
+                      15: FixedColumnWidth(100), // Pdf
+                    },
+                    children: [
+                      _buildTableRow(headings, isHeading: true),
+                      ...List.generate(pagedAgreements.length, (index) {
+                        final agreement = pagedAgreements[index];
+
+                        final DateTime dateTime =
+                            DateTime.fromMillisecondsSinceEpoch(
+                                agreement.addedByDateMillis);
+
+                        final String formattedDate =
+                            "${dateTime.day.toString().padLeft(2, '0')}/${dateTime.month.toString().padLeft(2, '0')}/${dateTime.year}";
+                        final String formattedTime = _formatTime(dateTime);
+
+                        final saleType = agreement.derivedSaleType.isNotEmpty
+                            ? agreement.derivedSaleType
+                            : "";
+
+                        // Collect Products + Quantities
+                        final productNames = <String>[];
+                        final productQuantities = <String>[];
+
+                        if (agreement.fiveGallonBottle != null &&
+                            agreement.fiveGallonBottle!.isNotEmpty) {
+                          productNames.add("5 Gallon Bottle");
+                          productQuantities.add(agreement
+                                  .fiveGallonBottle!['QUANTITY']
+                                  ?.toString() ??
+                              "0");
+                        }
+
+                        if (agreement.products != null &&
+                            agreement.products!.isNotEmpty) {
+                          agreement.products!.forEach((_, product) {
+                            productNames.add(product['NAME'] ?? '');
+                            productQuantities
+                                .add(product['QUANTITY']?.toString() ?? '0');
+                          });
+                        }
+
+                        final productType = productNames.join("\n");
+                        final productQty = productQuantities.join("\n");
+
+                        // Serial Number continues across pages
+                        final serialNumber =
+                            (newProvider.extraStartIndex + index + 1)
+                                .toString();
+
+                        final rowData = [
+                          serialNumber,
+                          agreement.customerName,
+                          agreement.customerId,
+                          agreement.customerPhone,
+                          agreement.route,
+                          agreement.region,
+                          agreement.dsrBottle.toString(),
+                          productType,
+                          productQty,
+                          agreement.addedByName,
+                          saleType,
+                          "${agreement.totalPrice.abs()} AED",
+                          formattedDate,
+                          formattedTime,
+                          agreement.remark,
+                          "Download",
+                        ];
+
+                        return _buildTableRow(
+                          rowData,
+                          isHeading: false,
+                          isOddRow: index % 2 == 1,
+                          agreement: agreement,
+                        );
+                      }),
+                    ],
                   ),
-                  columnWidths: const {
-                    0: FixedColumnWidth(80),  // SL.No
-                    1: FixedColumnWidth(80),  // DSR
-                    2: FixedColumnWidth(160), // Product (wider, like flex: 2)
-                    3: FixedColumnWidth(80),  // Return
-                    4: FixedColumnWidth(120),
-                    // SalesMan
-                    5: FixedColumnWidth(120), // SalesMan
-                    6: FixedColumnWidth(120),
-                    7: FixedColumnWidth(120),
-                    8: FixedColumnWidth(120),
-                    9: FixedColumnWidth(120),
-
-                    // SalesMan
-                    10: FixedColumnWidth(120), // Sale Type
-                    11: FixedColumnWidth(120), // Return Amount
-                    12: FixedColumnWidth(120), // Date of Agreement
-                    13: FixedColumnWidth(120), // Time of Agreement
-                    14: FixedColumnWidth(120), // Remarks
-                    15: FixedColumnWidth(100), // Pdf
-                  },
-                  children: [
-                    _buildTableRow(headings, isHeading: true),
-
-                    ...List.generate(pagedAgreements.length, (index) {
-                      final agreement = pagedAgreements[index];
-
-                      final DateTime dateTime =
-                      DateTime.fromMillisecondsSinceEpoch(agreement.addedByDateMillis);
-
-                      final String formattedDate =
-                          "${dateTime.day.toString().padLeft(2, '0')}/${dateTime.month.toString().padLeft(2, '0')}/${dateTime.year}";
-                      final String formattedTime = _formatTime(dateTime);
-
-                      final saleType = agreement.derivedSaleType.isNotEmpty
-                          ? agreement.derivedSaleType
-                          : "";
-
-                      // Collect Products + Quantities
-                      final productNames = <String>[];
-                      final productQuantities = <String>[];
-
-                      if (agreement.fiveGallonBottle != null &&
-                          agreement.fiveGallonBottle!.isNotEmpty) {
-                        productNames.add("5 Gallon Bottle");
-                        productQuantities.add(agreement.fiveGallonBottle!['QUANTITY']?.toString() ?? "0");
-                      }
-
-                      if (agreement.products != null && agreement.products!.isNotEmpty) {
-                        agreement.products!.forEach((_, product) {
-                          productNames.add(product['NAME'] ?? '');
-                          productQuantities.add(product['QUANTITY']?.toString() ?? '0');
-                        });
-                      }
-
-                      final productType = productNames.join("\n");
-                      final productQty = productQuantities.join("\n");
-
-                      // Serial Number continues across pages
-                      final serialNumber =
-                      (newProvider.extraStartIndex + index + 1).toString();
-
-                      final rowData = [
-                        serialNumber,
-
-                        agreement.customerName,
-                        agreement.customerId,
-                        agreement.customerPhone,
-                        agreement.route,
-                        agreement.region,
-
-                        agreement.dsrBottle.toString(),
-                        productType,
-                        productQty,
-                        agreement.addedByName,
-                        saleType,
-                        "${agreement.totalPrice.abs()} AED",
-                        formattedDate,
-                        formattedTime,
-                        agreement.remark,
-                        "Download",
-                      ];
-
-                      return _buildTableRow(
-                        rowData,
-                        isHeading: false,
-                        isOddRow: index % 2 == 1,
-                        agreement: agreement,
-                      );
-                    }),
-                  ],
                 ),
               ),
             ),
-          ),
-        ],
-      ),
-    );
+          ],
+        ),
+      );
+    } catch (e) {
+      print("Error in _buildAgreementsTable: $e");
+      return Center(
+        child: Text(
+          "Error loading data: $e",
+          style: TextStyle(color: Colors.red),
+        ),
+      );
+    }
   }
 
   String _formatTime(DateTime dateTime) {
@@ -940,11 +1028,11 @@ class _ReturnServiceAgreementScreenState extends State<ReturnServiceAgreementScr
   }
 
   TableRow _buildTableRow(
-      List<String> cells,
-      {required bool isHeading,
-        bool isOddRow = false,
-        ServiceAgreementModel? agreement,
-      }) {
+    List<String> cells, {
+    required bool isHeading,
+    bool isOddRow = false,
+    ServiceAgreementModel? agreement,
+  }) {
     return TableRow(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.only(
@@ -959,16 +1047,16 @@ class _ReturnServiceAgreementScreenState extends State<ReturnServiceAgreementScr
           child: cell == "Download" && agreement != null
               ? _buildDownloadCell(agreement)
               : Text(
-            cell,
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
-            maxLines: 3,
-            style: GoogleFonts.poppins(
-              fontWeight: wt500,
-              fontSize: font12,
-              color: isHeading ? Colors.black : black1111,
-            ),
-          ),
+                  cell,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 3,
+                  style: GoogleFonts.poppins(
+                    fontWeight: wt500,
+                    fontSize: font12,
+                    color: isHeading ? Colors.black : black1111,
+                  ),
+                ),
         );
       }).toList(),
     );
@@ -977,76 +1065,89 @@ class _ReturnServiceAgreementScreenState extends State<ReturnServiceAgreementScr
   Widget _buildDownloadCell(ServiceAgreementModel agreement) {
     return Consumer<ServiceAgreementProvider>(
       builder: (context, servicePro, child) {
-        final isLoading = servicePro.isDownloading(agreement.agreementId);
+        try {
+          final isLoading = servicePro.isDownloading(agreement.agreementId);
 
-        return Align(
-          alignment: Alignment.center,
-          child: InkWell(
-            onTap: () async {
-              servicePro.setDownloading(agreement.agreementId, true);
-              try {
-                final Uint8List pdfBytes = await ServiceAgreementServiceAgreementPDF
-                    .createAndDownloadServiceAgreementPdf(agreement: agreement);
+          return Align(
+            alignment: Alignment.center,
+            child: InkWell(
+              onTap: () async {
+                servicePro.setDownloading(agreement.agreementId, true);
+                try {
+                  await ServiceAgreementServiceAgreementPDF
+                      .createAndDownloadServiceAgreementPdf(
+                          agreement: agreement);
 
-                // if (kIsWeb) {
-                //   final jsArray = pdfBytes.toJS;
-                //   final blob = web.Blob([jsArray].toJS, web.BlobPropertyBag(type: 'application/pdf'));
-                //   final url = web.URL.createObjectURL(blob);
-                //
-                //   final viewType = 'pdf-view-${agreement.agreementId}';
-                //   // ignore: undefined_prefixed_name
-                //   ///friday asif commented
-                //
-                //   // ui.platformViewRegistry.registerViewFactory(
-                //   //   viewType,
-                //   //       (int viewId) => web.HTMLIFrameElement()
-                //   //     ..src = url
-                //   //     ..style.border = 'none'
-                //   //     ..style.width = '100%'
-                //   //     ..style.height = '100%',
-                //   // );
-                //
-                //   showDialog(
-                //     context: context,
-                //     builder: (_) => AlertDialog(
-                //       contentPadding: EdgeInsets.zero,
-                //       content: SizedBox(
-                //         width: 600,
-                //         height: 800,
-                //         child: HtmlElementView(viewType: viewType),
-                //       ),
-                //     ),
-                //   );
-                // }
-              } catch (e) {
-                print("Error generating PDF: $e");
-              } finally {
-                servicePro.setDownloading(agreement.agreementId, false);
-              }
-            },
-            child: Container(
-              decoration: BoxDecoration(
-                color: blue8ED0,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-              child: isLoading
-                  ? const SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-              )
-                  : Text(
-                'Download',
-                style: GoogleFonts.poppins(
-                  fontWeight: wt500,
-                  fontSize: font10,
-                  color: Colors.white,
+                  // if (kIsWeb) {
+                  //   final jsArray = pdfBytes.toJS;
+                  //   final blob = web.Blob([jsArray].toJS, web.BlobPropertyBag(type: 'application/pdf'));
+                  //   final url = web.URL.createObjectURL(blob);
+                  //
+                  //   final viewType = 'pdf-view-${agreement.agreementId}';
+                  //   // ignore: undefined_prefixed_name
+                  //   ///friday asif commented
+                  //
+                  //   // ui.platformViewRegistry.registerViewFactory(
+                  //   //   viewType,
+                  //   //       (int viewId) => web.HTMLIFrameElement()
+                  //   //     ..src = url
+                  //   //     ..style.border = 'none'
+                  //   //     ..style.width = '100%'
+                  //   //     ..style.height = '100%',
+                  //   // );
+                  //
+                  //   showDialog(
+                  //     context: context,
+                  //     builder: (_) => AlertDialog(
+                  //       contentPadding: EdgeInsets.zero,
+                  //       content: SizedBox(
+                  //         width: 600,
+                  //         height: 800,
+                  //         child: HtmlElementView(viewType: viewType),
+                  //       ),
+                  //     ),
+                  //   );
+                  // }
+                } catch (e) {
+                  print("Error generating PDF: $e");
+                } finally {
+                  servicePro.setDownloading(agreement.agreementId, false);
+                }
+              },
+              child: Container(
+                decoration: BoxDecoration(
+                  color: blue8ED0,
+                  borderRadius: BorderRadius.circular(10),
                 ),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                child: isLoading
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2, color: Colors.white),
+                      )
+                    : Text(
+                        'Download',
+                        style: GoogleFonts.poppins(
+                          fontWeight: wt500,
+                          fontSize: font10,
+                          color: Colors.white,
+                        ),
+                      ),
               ),
             ),
-          ),
-        );
+          );
+        } catch (e) {
+          print("Error in _buildDownloadCell: $e");
+          return Center(
+            child: Text(
+              "Error",
+              style: TextStyle(color: Colors.red),
+            ),
+          );
+        }
       },
     );
   }
