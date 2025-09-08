@@ -213,7 +213,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                 flex: 3,
                                 child: GestureDetector(
                                   onTap: () {
-                                    value.isCreditCustomer=true;
+                                    value.isCreditCustomer=false;
                                     print("credit customer is ${value.isCreditCustomer}");
                                     value.updateIndex(customerCategoryList[2]);
                                     value.setSelectedCategory(customerCategoryList[2]);

@@ -186,9 +186,8 @@ for(var element in filterSalesByCardList){
             .aggregate(sum('GRAND_TOTAL'))
             .get(),
 
-        serviceAgreementsBaseQuery.aggregate(
-          sum('RETURN_AMOUNT'),
-        ).get(),
+        serviceAgreementsBaseQuery.where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"]).
+        aggregate(sum('RETURN_AMOUNT'),).get(),
 
 
         db.collection("BILLS")
@@ -206,7 +205,7 @@ for(var element in filterSalesByCardList){
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .aggregate(sum('CREDIT'))
             .get(),
-        serviceAgreementsBaseQuery.where("RETURN_AMOUNT", isGreaterThan: 0).count().get(),
+        serviceAgreementsBaseQuery.where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"]).count().get(),
       ]);
 
       // Process results
@@ -720,6 +719,7 @@ for(var element in filterSalesByCardList){
       ) async {
     try {
       // Start loading state
+      print("useris..........."+userId);
       notifyCashPaymentsLoader(true);
       // Clear lists at beginning of function
       filterSalesByCashList.clear();
@@ -1186,6 +1186,7 @@ for(var item in filterCorporateReportList){
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+          // .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
           .count()
           .get();
       depositReturned = queryCount.count ?? 0;
@@ -1195,11 +1196,11 @@ for(var item in filterCorporateReportList){
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .where("RETURN_AMOUNT", isGreaterThan: 0)
+          .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
           .aggregate(sum('RETURN_AMOUNT'))
           .get();
       depositReturnedTotalAmount = queryAmount.getSum('RETURN_AMOUNT') ?? 0;
-      print(depositReturnedTotalAmount.toString()+"dfgdhh");
+      print("${depositReturnedTotalAmount} dfgdhh");
 
       // Fetch report details
       final snapshot = await db.collection("SERVICE_AGREEMENTS")
@@ -1207,6 +1208,7 @@ for(var item in filterCorporateReportList){
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+          // .where("RETURN_AMOUNT", isGreaterThan: 0)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
 
@@ -1215,6 +1217,7 @@ for(var item in filterCorporateReportList){
         depositReturnedList.clear();
 
         for (var doc in snapshot.docs) {
+          print("qqqqqqqqeeeeeeeeeee : ${doc.id}");
           Map<String, dynamic> map = doc.data();
           depositReturnedList.add(SalesReportModelForSe.fromMap(map));
         }

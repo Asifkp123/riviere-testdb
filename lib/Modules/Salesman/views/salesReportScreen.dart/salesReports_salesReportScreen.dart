@@ -197,9 +197,12 @@ class SalesReportForSalesMan extends StatelessWidget {
                                   ),
                                   if (!item.isExpandedList)
                                     Text_Widget(
-                                      text: (item.agreements.contains("CANCELLED") && !item.agreements.contains("LOST"))
-                                          ? "${formatAmount(item.totalBillAmount)} AED"
-                                          : "${item.totalAmount} AED",
+                                      text:
+                                      // (item.agreements.contains("CANCELLED") && !item.agreements.contains("LOST"))
+                                      //     ?
+                      // "${formatAmount(item.totalBillAmount)} AED",
+                      "${item.totalBillAmount} AED",
+                                          // : "${item.totalAmount} AED",
 
                                       fontSize: font12,fontweight: FontWeight.w600,),
 
@@ -380,9 +383,10 @@ class SalesReportForSalesMan extends StatelessWidget {
                                             ],
                                           ),
                                           Text_Widget(
-                                            text: (item.agreements.contains("CANCELLED") && !item.agreements.contains("LOST"))
-                                                ? "${formatAmount(item.totalBillAmount)} AED"
-                                                : "${item.totalAmount} AED",
+                                            text:  "${item.totalBillAmount} AED",
+                                            // (item.agreements.contains("CANCELLED") && !item.agreements.contains("LOST"))
+                                            //     ? "${formatAmount(item.totalBillAmount)} AED"
+                                            //     : "${item.totalAmount} AED",
 
 
                                             fontSize: font14,fontweight: FontWeight.w600,),

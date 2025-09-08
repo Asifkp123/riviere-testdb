@@ -95,7 +95,6 @@ class SalesByCashScreen extends StatelessWidget {
                  return Container_Widget(
                     backgroundColor: orangeE6D2,
                     title: 'Sales By Cash',
-
                     paymentData: from=='SE'?'${salesExPro.amountFormat(salesExPro.totalSalesByCashAmount)} AED':'${amountFormat(reportPro.totalCashPayments)} AED',
                     countData: from=='SE'?salesExPro.totalCountByCash.toString():reportPro.totalCashPaymentsCount.toString(),
                     textColor: orange770A);

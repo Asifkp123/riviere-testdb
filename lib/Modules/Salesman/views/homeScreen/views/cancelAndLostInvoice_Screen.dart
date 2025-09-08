@@ -51,16 +51,15 @@ class CancelAndLostInvoiceScreen extends StatelessWidget {
         child: SingleChildScrollView(
           child: Consumer<SalesManProvider>(
               builder: (context56,salesmanPro,child) {
-
-
+print("cancelAgreementLostGrandTotal : ${salesmanPro.cancelAgreementLostGrandTotal}");
                 return Column(
                   children: [
                     Column(
                       children: [
                         salesmanPro.agreementSelectionIndex == 0
-                            ? CancelAgreement(customerData: customerData, totalAmount: totalAmount,
+                            ? CancelAgreement(customerData: customerData, totalAmount: salesmanPro.cancelAgreementLostGrandTotal,
                               userPhone: userPhone, agreementType: 'Lost', agreementList: salesmanPro.lostAccessoriesList,)
-                            : CancelAgreement(customerData: customerData, totalAmount: totalAmount,
+                            : CancelAgreement(customerData: customerData, totalAmount: salesmanPro.cancelAgreementGrandTotal,
                           userPhone: userPhone, agreementType: 'Cancel', agreementList: salesmanPro.cancelledAccessoriesList,),
                       ],
                     ),
@@ -422,7 +421,7 @@ class CancelAgreement extends StatelessWidget {
               width: double.infinity,
               child:Consumer<SalesManProvider>(
                   builder: (context11, salesManPro, child) {
-
+print("dnkjvnidfvind : ${salesManPro.cancelledDepositFiveGallon}");
                     List<SalesTableItem> tableItems = [];
                     if(agreementType=="Cancel"){
                       if (salesManPro.cancelledDepositFiveGallon != 0) {
@@ -723,8 +722,8 @@ class CancelAgreement extends StatelessWidget {
                                       ),
                                     ),
                                     TextSpan(
-                                      text:
-                                      "${tableItems.fold(0.0, (price, item) => price +item.amount).toStringAsFixed(2)} AED",
+                                      // text: "${tableItems.fold(0.0, (price, item) => price +item.amount).toStringAsFixed(2)} AED",
+                                      text: "$totalAmount AED",
                                       style: GoogleFonts
                                           .inter(
                                         fontSize:

@@ -22,6 +22,7 @@ import '../../../../Widgets/containerWidgets/dashBoardDatePicker.dart';
 import '../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../Salesman/views/salesReportScreen.dart/corporateCustomersScreen.dart';
 import '../../../Salesman/views/salesReportScreen.dart/creditCustomerDetailed_screen.dart';
+import '../../../Salesman/views/salesReportScreen.dart/penaltyScreen.dart';
 import '../../controller/salesExecutiveHomeScreenProvider.dart';
 import '../../coupon_book_for_executive.dart';
 
@@ -481,6 +482,77 @@ class ReportDashboard_Screen extends StatelessWidget {
             }),
           );
         }),
+
+        Consumer<SaleReportScreenProvider>(
+            builder: (context22,reportPro,child) {
+              return InkWell(
+                onTap:(){
+                  DateTime day = DateTime.now();
+                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  reportPro.paymentPenaltyCollapse();
+                  reportPro.setSalesPenaltyDateDefault(day);
+                  reportPro.fetchPenaltyReportForSalesman(userId,firstDate,endDate);
+                  callNext(PenaltyScreen(userId:userId,), context);
+                },
+              child: Consumer<SalesExecutiveProvider>(
+                  builder: (context22, saleExPro, child) {
+                  return  Container_Widget(
+                      backgroundColor: yellowFBFF,
+                  title: 'Penalty',
+                      paymentData: "${reportPro.amountFormat(saleExPro.bottleLossAmount)}AED",
+                      countData: saleExPro.bottleLostCount.toString(),
+                  textColor: yellowB500);
+                }
+              ),
+            );
+          }
+        ),
+
+        // InkWell(
+        //   onTap: () {
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(
+        //           builder: (context) => CorporateCustomersScreen()),
+        //     );
+        //   },
+        //   child: const Container_Widget(
+        //       backgroundColor: violetCCF0,
+        //       title: 'Penalty',
+        //       paymentData: '170 AED',
+        //       countData: '20',
+        //       textColor: violet2E9E),
+        // ),
+
+        // SizedBox(
+        //   width: width / 1.11,
+        //   child: Row(
+        //     children: [
+        //       Expanded(
+        //         child: Container(
+        //           margin: const EdgeInsets.only(right: 10),
+        //           height: 1,
+        //           color: greyB2B2,
+        //         ),
+        //       ),
+        //       Text_Widget(
+        //         text: 'Cash Payments',
+        //         fontSize: font14,
+        //         fontweight: wt600,
+        //         color: black0000,
+        //       ),
+        //       Expanded(
+        //         child: Container(
+        //           margin: const EdgeInsets.only(left: 10),
+        //           height: 1,
+        //           color: greyB2B2,
+        //         ),
+        //       ),
+        //     ],
+        //   ),
+        // ),
+
         sizedBoxHT10,
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),

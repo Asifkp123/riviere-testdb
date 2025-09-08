@@ -599,7 +599,7 @@ class AuthProviderForDriver with ChangeNotifier {
       DriverProvider driverProvider=Provider.of<DriverProvider>(context,listen: false);
       print("jcnjnusuvbsuhvbshub ");
       // driverProvider.getDamageDataHome();
-      driverProvider.loadSalesExecutives(driverRouteId);
+      driverProvider.loadSalesExecutives(driverRegionId);
       // driverProvider.fetchDailyClosingStatus(driverRouteId);
       driverProvider. fetchDriverStatus(driverRouteId);
       salesExecutiveProvider.fetchFiveGallonBottlePrice(driverRegion);

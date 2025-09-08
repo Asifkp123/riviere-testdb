@@ -592,11 +592,11 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                 return TextFormField_Widget(
                   controller: provider.enquiryCustomerMainRoadCt,
                   title: "Main Road",
-                  showMandatoryIcon: true,
+                  showMandatoryIcon: false,
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Main Road name';
-                    }
+                    // if (value == null || value.isEmpty) {
+                    //   return 'Please enter your Main Road name';
+                    // }
                     return null;
                   },
                 );
@@ -608,11 +608,11 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                 return TextFormField_Widget(
                   controller:provider.enquiryCustomerLandmarkCt,
                   title: "Landmark",
-                  showMandatoryIcon: true,
+                  showMandatoryIcon: false,
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Landmark';
-                    }
+                    // if (value == null || value.isEmpty) {
+                    //   return 'Please enter your Landmark';
+                    // }
                     return null;
                   },
                 );
@@ -622,217 +622,228 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
           const SizedBox(
             height: 10,
           ),
-          Consumer<SalesExecutiveProvider>(
-              builder: (context12,provider,child) {
-              return TextFormField_Widget(
-                controller: provider.enquiryCustomerCreditLimitCt,
-                keyboardType: TextInputType.number,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(6),
-                ],
-                showMandatoryIcon: true,
-                title: "Credit Limit",
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter Credit Limit';
-                  }
-                  return null;
-                },
-              );
-            }
-          ),
-          const SizedBox(
-            height: 10,
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(left: 16.0),
-                      child: Row(
-                        children: [
-                          Text(
-                            "Payment Mode",
-                            style: GoogleFonts.poppins(
-                                textStyle: TextStyle(
-                                    color: grey5454,
-                                    fontSize: font13,
-                                    fontWeight: wt400)),
-                          ),
-                          sizedBoxWT3,
-                          Text(
-                            ' *',
-                            style: GoogleFonts.poppins(
-                                textStyle: TextStyle(
-                                    color: red04700,
-                                    fontSize: font13,
-                                    fontWeight: wt400)),
-                          )
-                        ],
-                      ),
-                    ),
-                    const SizedBox(
-                      height: 2,
-                    ),
-                    Container(
-                      width: width,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: whiteFFFF,
-                      ),
-                      child: Consumer<SalesExecutiveProvider>(
-                          builder: (context12,provider,child) {
-                          return PopupMenuButton<String>(
-                            position: PopupMenuPosition.under,
-                            color: Colors.white,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                border: Border.all(color: Colors.white),
-                                borderRadius: BorderRadius.circular(14),
-                              ),
+            Consumer<SalesExecutiveProvider>(
+                builder: (context7, value, child) {
+              return value.isCreditCustomer?
+                Column(
+                children: [
+                  Consumer<SalesExecutiveProvider>(
+                      builder: (context12,provider,child) {
+                        return TextFormField_Widget(
+                          controller: provider.enquiryCustomerCreditLimitCt,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            LengthLimitingTextInputFormatter(6),
+                          ],
+                          showMandatoryIcon: true,
+                          title: "Credit Limit",
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter Credit Limit';
+                            }
+                            return null;
+                          },
+                        );
+                      }
+                  ),
+                  const SizedBox(
+                    height: 10,
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(left: 16.0),
                               child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    provider.paymentMode,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontFamily: "Poppins",
-                                      color: Colors.black,
-                                    ),
+                                    "Payment Mode",
+                                    style: GoogleFonts.poppins(
+                                        textStyle: TextStyle(
+                                            color: grey5454,
+                                            fontSize: font13,
+                                            fontWeight: wt400)),
                                   ),
-                                  const Icon(Icons.keyboard_arrow_down), // Dropdown icon
+                                  sizedBoxWT3,
+                                  Text(
+                                    ' *',
+                                    style: GoogleFonts.poppins(
+                                        textStyle: TextStyle(
+                                            color: red04700,
+                                            fontSize: font13,
+                                            fontWeight: wt400)),
+                                  )
                                 ],
                               ),
                             ),
-                            // Called when a menu item is selected
-                            onSelected: (String newValue) {
-                              provider.selectPaymentMode(newValue);
-                            },
-                            // Build the menu items
-                            itemBuilder: (BuildContext context) {
-                              return provider.paymentModesList.map<PopupMenuEntry<String>>((String value) {
-                                return PopupMenuItem<String>(
-                                  value: value,
-                                  child: Text(
-                                    value,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontFamily: "Poppins",
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                );
-                              }).toList();
-                            },
-                          );
-                        }
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              sizedBoxWT10,
-              Expanded(
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(left: 16.0),
-                      child: Row(
-                        children: [
-                          Text(
-                            "Payment Term",
-                            style: GoogleFonts.poppins(
-                                textStyle: TextStyle(
-                                    color: grey5454,
-                                    fontSize: font13,
-                                    fontWeight: wt400)),
-                          ),
-                          sizedBoxWT3,
-                          Text(
-                            ' *',
-                            style: GoogleFonts.poppins(
-                                textStyle: TextStyle(
-                                    color: red04700,
-                                    fontSize: font13,
-                                    fontWeight: wt400)),
-                          )
-                        ],
-                      ),
-                    ),
-                    const SizedBox(
-                      height: 2,
-                    ),
-                    Container(
-                      width: width,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: whiteFFFF,
-                      ),
-                      child: Consumer<SalesExecutiveProvider>(
-                          builder: (context12,provider,child) {
-                            return PopupMenuButton<String>(
-                              position: PopupMenuPosition.under,
-                              color: Colors.white,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  border: Border.all(color: Colors.white),
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      provider.paymentTerm,
-                                      style: const TextStyle(
-                                        fontSize: 14,
-                                        fontFamily: "Poppins",
-                                        color: Colors.black,
-                                      ),
-                                    ),
-                                    const Icon(Icons.keyboard_arrow_down), // Dropdown icon
-                                  ],
-                                ),
+                            const SizedBox(
+                              height: 2,
+                            ),
+                            Container(
+                              width: width,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                color: whiteFFFF,
                               ),
-                              onSelected: (String newValue) {
-                                provider.selectPaymentTerms(newValue);
-                              },
-                              itemBuilder: (BuildContext context) {
-                                return provider.paymentTermsList.map<PopupMenuEntry<String>>((String value) {
-                                  return PopupMenuItem<String>(
-                                    value: value,
-                                    child: Text(
-                                      value,
-                                      style: const TextStyle(
-                                        fontSize: 14,
-                                        fontFamily: "Poppins",
-                                        color: Colors.black,
+                              child: Consumer<SalesExecutiveProvider>(
+                                  builder: (context12,provider,child) {
+                                    return PopupMenuButton<String>(
+                                      position: PopupMenuPosition.under,
+                                      color: Colors.white,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          border: Border.all(color: Colors.white),
+                                          borderRadius: BorderRadius.circular(14),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text(
+                                              provider.paymentMode,
+                                              style: const TextStyle(
+                                                fontSize: 14,
+                                                fontFamily: "Poppins",
+                                                color: Colors.black,
+                                              ),
+                                            ),
+                                            const Icon(Icons.keyboard_arrow_down), // Dropdown icon
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                  );
-                                }).toList();
-                              },
-                            );
-                          }
+                                      // Called when a menu item is selected
+                                      onSelected: (String newValue) {
+                                        provider.selectPaymentMode(newValue);
+                                      },
+                                      // Build the menu items
+                                      itemBuilder: (BuildContext context) {
+                                        return provider.paymentModesList.map<PopupMenuEntry<String>>((String value) {
+                                          return PopupMenuItem<String>(
+                                            value: value,
+                                            child: Text(
+                                              value,
+                                              style: const TextStyle(
+                                                fontSize: 14,
+                                                fontFamily: "Poppins",
+                                                color: Colors.black,
+                                              ),
+                                            ),
+                                          );
+                                        }).toList();
+                                      },
+                                    );
+                                  }
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+                      sizedBoxWT10,
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(left: 16.0),
+                              child: Row(
+                                children: [
+                                  Text(
+                                    "Payment Term",
+                                    style: GoogleFonts.poppins(
+                                        textStyle: TextStyle(
+                                            color: grey5454,
+                                            fontSize: font13,
+                                            fontWeight: wt400)),
+                                  ),
+                                  sizedBoxWT3,
+                                  Text(
+                                    ' *',
+                                    style: GoogleFonts.poppins(
+                                        textStyle: TextStyle(
+                                            color: red04700,
+                                            fontSize: font13,
+                                            fontWeight: wt400)),
+                                  )
+                                ],
+                              ),
+                            ),
+                            const SizedBox(
+                              height: 2,
+                            ),
+                            Container(
+                              width: width,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                color: whiteFFFF,
+                              ),
+                              child: Consumer<SalesExecutiveProvider>(
+                                  builder: (context12,provider,child) {
+                                    return PopupMenuButton<String>(
+                                      position: PopupMenuPosition.under,
+                                      color: Colors.white,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          border: Border.all(color: Colors.white),
+                                          borderRadius: BorderRadius.circular(14),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text(
+                                              provider.paymentTerm,
+                                              style: const TextStyle(
+                                                fontSize: 14,
+                                                fontFamily: "Poppins",
+                                                color: Colors.black,
+                                              ),
+                                            ),
+                                            const Icon(Icons.keyboard_arrow_down), // Dropdown icon
+                                          ],
+                                        ),
+                                      ),
+                                      onSelected: (String newValue) {
+                                        provider.selectPaymentTerms(newValue);
+                                      },
+                                      itemBuilder: (BuildContext context) {
+                                        return provider.paymentTermsList.map<PopupMenuEntry<String>>((String value) {
+                                          return PopupMenuItem<String>(
+                                            value: value,
+                                            child: Text(
+                                              value,
+                                              style: const TextStyle(
+                                                fontSize: 14,
+                                                fontFamily: "Poppins",
+                                                color: Colors.black,
+                                              ),
+                                            ),
+                                          );
+                                        }).toList();
+                                      },
+                                    );
+                                  }
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(
+                    height: 15,
+                  ),
+                ],
+              ):const SizedBox.shrink();
+            }
           ),
-          const SizedBox(
-            height: 15,
-          ),
+
+
           Consumer<SalesExecutiveProvider>(
               builder: (context7, value, child) {
                 return !value.isExistingCustomer?Column(

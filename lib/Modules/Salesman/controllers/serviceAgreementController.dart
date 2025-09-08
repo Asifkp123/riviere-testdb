@@ -351,7 +351,7 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
            fiveGallonBottle:fiveGallonBottle,
            products: products,
          isExpanded: false,
-         totalPrice: map["TOTAL_PRICE"]??0,
+         totalPrice:( map["TOTAL_PRICE"]??0).toDouble(),
          serviceDay: map["DELIVERY_DAY"]??'',
          email: map["EMAIL_ID"]??'',
        ));

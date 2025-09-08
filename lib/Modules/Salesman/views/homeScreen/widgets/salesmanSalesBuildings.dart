@@ -384,7 +384,6 @@ class FloorTile extends StatelessWidget {
               ),
             ),
           ),
-
           // Enquiry list (visible when expanded)
           if (isExpanded)
             _buildEnquiriesList(context,addedById,addedByName,addedByPhone),
