@@ -178,11 +178,13 @@ class _ServiceAgreementWidgetState extends State<ServiceAgreementWidget> {
                             //         customerId: widget.customerId),
                             //     context);
 
-                              servicePro.fetchCountOfTotalAgreements("NEW");
-                              servicePro.fetchInitalPendingTasks("NEW",'',context);
+
                               servicePro.resetPendingFilters();
                               servicePro.fetchActivityRegions();
                               servicePro.initializeTabOptions(context, '');
+
+                              servicePro.fetchInitalPendingTasks("NEW",'',context);
+                              servicePro.fetchCountOfTotalAgreements("NEW",'',context);
                               callNext( const ServiceAgremenScreen(fromWhere: '',), context);
 
 

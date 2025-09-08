@@ -68,10 +68,10 @@
               child: servicePro.isLoadingFetchpendingTask
                   ? const Center(child: CircularProgressIndicator())
                   : servicePro.pendingTaskList.isEmpty
-                  ? const Center(child: Text("No service agreements found"))
+                  ? const Center(child: Text("No new service agreements found"))
                   : _buildAgreementsTable(servicePro.pendingTaskList, context: context),
             ),
-            PaginationForServiceAgreemenetTaskWidget(callType: "NEW"),
+            PaginationForServiceAgreemenetTaskWidget(callType: "NEW",fromWhere: widget.fromWhere,),
           ],
         ),
       );

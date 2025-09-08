@@ -724,9 +724,9 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
           Flexible(
             fit: FlexFit.tight,
             child: servicePro.isLoadingFetchpendingTask
-                ? Center(child: CircularProgressIndicator())
+                ? const Center(child: CircularProgressIndicator())
                 : servicePro.pendingTaskList.isEmpty
-                ? Center(child: Text("No New service agreements found"))
+                ? const Center(child: Text("No cancel agreements found"))
                 : _buildAgreementsTable(servicePro.pendingTaskList, context: context, ),
           ),
 
@@ -756,7 +756,7 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
           //     ],
           //   ),
           // ),
-          PaginationForServiceAgreemenetTaskWidget(callType: "CANCEL")
+          PaginationForServiceAgreemenetTaskWidget(callType: "CANCEL", fromWhere: fromWhere,)
         ],
 
       ),
@@ -896,6 +896,10 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
                       final productNames = <String>[];
                       final productQuantities = <String>[];
                       final productSaleType = <String>[];
+
+                      if(saleType.isNotEmpty) {
+                        productSaleType.add(saleType);
+                      }
 
                       if (agreement.fiveGallonBottle != null &&
                           agreement.fiveGallonBottle!.isNotEmpty) {
