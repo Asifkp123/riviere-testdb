@@ -3381,12 +3381,16 @@ notifyAgreementPdf(bool value){
          // deposit = cancelledDepositFiveGallon;
          // facility = cancelledFacilityFiveGallon;
          // totalPrice = cancelledFacilityFiveGallon * customerData.fiveGallonBottle.depositPrice;
-
+print("entered to lost and cancel $cancelAgreementGrandTotal");
+print("cancelAgreementGrandTotal lost and cancel $cancelAgreementGrandTotal");
+print("entered to cancelAgreementGrandTotal $cancelAgreementLostGrandTotal");
          deposit = fiveGallonLostDeposit;
          facility = fiveGallonLostFacility;
          totalPrice = cancelAgreementLostGrandTotal;
          totalBillAmount = cancelAgreementGrandTotal;
-         agreementMap['RETURN_AMOUNT']=cancelAgreementLostGrandTotal;
+         // agreementMap['RETURN_AMOUNT']=cancelAgreementLostGrandTotal;
+         // salesMap['RETURN_AMOUNT']=cancelAgreementLostGrandTotal;
+         agreementMap['RETURN_AMOUNT']=cancelAgreementGrandTotal;
          salesMap['RETURN_AMOUNT']=cancelAgreementLostGrandTotal;
          agreementMap['GRAND_TOTAL']=0;
          salesMap['GRAND_TOTAL']=0;
@@ -3988,7 +3992,7 @@ clearExtraAgreementControllers(){
     cancelAgreementGrandTotal = netAmount;
     cancelAgreementTotalAmount = netAmount > 0 ? netAmount : 0.0;
     // cancelAgreementLostGrandTotal = netAmount < 0 ? netAmount.abs() : 0.0;
-    cancelAgreementLostGrandTotal =netAmount.abs();
+    cancelAgreementLostGrandTotal =totalCharges;
 
     print("Net amount: $netAmount");
     print("Final refund amount: $cancelAgreementGrandTotal");
