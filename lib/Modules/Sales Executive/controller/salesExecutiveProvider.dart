@@ -6587,7 +6587,7 @@ loadSalesReport(bool value){
       if (hasLoadedItems) {
         DocumentReference loadedTransferRef = db.collection("STOCK_TRANSFER")
             .doc(LdocumentId);
-
+        String stocksDocumentId = (staffType == 'Sales Executive') ? selectedExecutiveId : selectedRouteId;
         var loadedData = {
           "ROUTE_NUMBER": userRoute,
           "REGION_NAME": userRegion,
@@ -6625,6 +6625,14 @@ loadSalesReport(bool value){
 
         }
         batch.set(loadedTransferRef, loadedData);
+                 if (stocksDocumentId.isNotEmpty) {
+            DocumentReference stocksRef = db.collection("STOCKS")
+                .doc(stocksDocumentId)
+                .collection("STOCK_TRANSFER")
+                .doc(LdocumentId);
+
+          batch.set(stocksRef, loadedData);
+        }
       }
 
 
