@@ -1205,6 +1205,12 @@ class DriverProvider with ChangeNotifier {
       }
 
       WriteBatch batch = db.batch();
+      String stocksDocumentId;
+      if (staffType == 'Sales Executive') {
+        stocksDocumentId = _selectedExecutiveDetails?.staffId ?? '';
+      } else {
+        stocksDocumentId = selectedRouteId;
+      }
 
       if (hasLoadedItems) {
         DocumentReference loadedTransferRef = db.collection("STOCK_TRANSFER")
@@ -1249,13 +1255,15 @@ class DriverProvider with ChangeNotifier {
         }
 
 
-        print("LOADED Products being sent to Firebase:");
-        for (int i = 0; i < loadedProducts.length; i++) {
-          var product = loadedProducts[i];
-          // print("  [$i] ${product['productName']} (${product['productCategory']}): ${product['quantity']}");
-        }
-
         batch.set(loadedTransferRef, loadedData);
+        if (stocksDocumentId.isNotEmpty) {
+          DocumentReference stocksRef = db.collection("STOCKS")
+              .doc(stocksDocumentId)
+              .collection("STOCK_TRANSFER")
+              .doc(LdocumentId);
+
+          batch.set(stocksRef, loadedData);
+        }
       }
 
 
