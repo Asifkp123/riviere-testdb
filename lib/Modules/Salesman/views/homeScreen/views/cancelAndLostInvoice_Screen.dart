@@ -51,8 +51,7 @@ class CancelAndLostInvoiceScreen extends StatelessWidget {
         child: SingleChildScrollView(
           child: Consumer<SalesManProvider>(
               builder: (context56,salesmanPro,child) {
-
-
+print("cancelAgreementLostGrandTotal : ${salesmanPro.cancelAgreementLostGrandTotal}");
                 return Column(
                   children: [
                     Column(

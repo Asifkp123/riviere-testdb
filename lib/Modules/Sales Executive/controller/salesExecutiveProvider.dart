@@ -96,6 +96,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 clearSalesDetailsControllers(BuildContext context){
   SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
   approvedFocBottles = 0;
+  facilityCountCt.text = '0';
+  depositCountCt.text = '0';
   focRequestStatus = "";
   checkGrandAmountEqual=false;
   isContinueEnquiry=false;
@@ -114,7 +116,8 @@ clearSalesDetailsControllers(BuildContext context){
   }
   for(var element in accessoriesList){
     element.isSelected=false;
-  }for(var element in petBottleList){
+  }
+  for(var element in petBottleList){
     element.isSelected=false;
   }
   notifyListeners();
@@ -2531,6 +2534,7 @@ if(fromWhere == "NEW"){
     await db.collection("BILLS").doc("${customerData.route}_$documentId").set(salesMap);
     await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
     await db.collection("SERVICE_AGREEMENTS").doc("Nw$documentId").set(serviceAgreementMap);
+    await db.collection("STOCKS").doc(loginUserId).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
 
     isContinueEnquiry = false;
     notifyListeners();
