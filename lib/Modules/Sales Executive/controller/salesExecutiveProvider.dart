@@ -4350,6 +4350,7 @@ homeListLoaderOn(){
   /// fetch foc request status
   String focRequestStatus = "";
   int approvedFocBottles = 0;
+  int numberOfFocBottles = 0;
   StreamSubscription? focSubscription;
 
   void fetchFocRequestStatus(String customerId) {
@@ -4365,16 +4366,19 @@ homeListLoaderOn(){
         final Map<String, dynamic> map =
         querySnapshot.docs.first.data();
 
-        approvedFocBottles = map["NUMBER_OF_BOTTLES"] ?? 0;
+        numberOfFocBottles = map["NUMBER_OF_BOTTLES"] ?? 0;
+        approvedFocBottles = map["APPROVED_FOC_BOTTLES"] ?? 0;
         focRequestStatus = map["STATUS"] ?? "";
         print("FOC Status Updated: $focRequestStatus");
       } else {
+        numberOfFocBottles = 0;
         approvedFocBottles = 0;
         focRequestStatus = "";
       }
       notifyListeners();
     }, onError: (e) {
       print("Error listening to FOC request status: $e");
+      numberOfFocBottles = 0;
       approvedFocBottles = 0;
       focRequestStatus = "";
       notifyListeners();
@@ -5062,16 +5066,17 @@ int totalCountByCard=0;
         db.collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("STATUS", isEqualTo: "COMPLETED")
+            .where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer')
             .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
             .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
-            .aggregate(sum('CREDIT'))
+            .aggregate(sum('GRAND_TOTAL'))
             .get(),
         db.collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
             .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
-            .where("CREDIT", isGreaterThan: 0)
+            .where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer')
             .count()
             .get(),
         db.collection("BILLS")
@@ -5130,7 +5135,7 @@ int totalCountByCard=0;
       totalCountByCard = results[2].count ?? 0;
       totalSalesByCashAmount = results[3].getSum('CASH') ?? 0;
       totalCountByCash = results[4].count ?? 0;
-      totalSalesByCorporateAmount = results[5].getSum('CREDIT') ?? 0;
+      totalSalesByCorporateAmount = results[5].getSum('GRAND_TOTAL') ?? 0;
       totalCountByCorporate = results[6].count ?? 0;
       totalSalesByCouponAmount = results[7].getSum('COUPON') ?? 0;
       totalCountByCouponCount = results[8].count ?? 0;
@@ -5141,6 +5146,8 @@ int totalCountByCard=0;
 
       // totalCouponBookSaleAmount = results[5].getSum('COUPON_AMOUNT') ?? 0;
       // totalCouponBookSaleCount = (results[6].getSum('COUPON_COUNT') ?? 0).toInt();
+      print("count"+totalCountByCorporate.toString());
+      print("amount"+totalSalesByCorporateAmount.toString());
      await getShortageExcessAmountsForCashPayable();
       notifyListeners();
     } finally {
@@ -6584,7 +6591,7 @@ loadSalesReport(bool value){
       if (hasLoadedItems) {
         DocumentReference loadedTransferRef = db.collection("STOCK_TRANSFER")
             .doc(LdocumentId);
-
+        String stocksDocumentId = (staffType == 'Sales Executive') ? selectedExecutiveId : selectedRouteId;
         var loadedData = {
           "ROUTE_NUMBER": userRoute,
           "REGION_NAME": userRegion,
@@ -6622,6 +6629,14 @@ loadSalesReport(bool value){
 
         }
         batch.set(loadedTransferRef, loadedData);
+                 if (stocksDocumentId.isNotEmpty) {
+            DocumentReference stocksRef = db.collection("STOCKS")
+                .doc(stocksDocumentId)
+                .collection("STOCK_TRANSFER")
+                .doc(LdocumentId);
+
+          batch.set(stocksRef, loadedData);
+        }
       }
 
 

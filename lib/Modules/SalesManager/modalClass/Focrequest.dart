@@ -65,8 +65,8 @@ class FOCCombinedModel {
       addedByName: focData['ADDED_BY_NAME'] as String?,
       addedByPhone: focData['ADDED_BY_PHONE'] as String?,
       numberOfBottles: focData['NUMBER_OF_BOTTLES'] is int
-          ? focData['REQUIRED_BOTTLES'] as int?
-          : (focData['REQUIRED_BOTTLES'] as num?)?.toInt(),
+          ? focData['NUMBER_OF_BOTTLES'] as int?
+          : (focData['NUMBER_OF_BOTTLES'] as num?)?.toInt(),
       region: focData['REGION'] as String?,
       regionId: focData['REGION_ID'] as String?,
       remarks: focData['REMARKS'] as String?,

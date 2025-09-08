@@ -810,51 +810,6 @@ print("route  "+route );
             .count()
             .get(),
 
-       //
-       //  //15
-       //  // Shortage Amount
-       //  db.collection("SHORTAGE_OR_EXCESS")
-       //      .where("ADDED_BY", isEqualTo: userId)
-       //      .where("TYPE", isEqualTo: "Shortage")
-       //      .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-       //      .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
-       //      .aggregate(sum('PRICE'))
-       //      .get(),
-       //
-       //  //16
-       //  // Shortage Count
-       //  db.collection("SHORTAGE_OR_EXCESS")
-       //      .where("ADDED_BY", isEqualTo: userId)
-       //      .where("TYPE", isEqualTo: "Shortage")
-       //      .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-       //      .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
-       //      .count()
-       //      .get(),
-       //
-       // //17
-       // // Excess Amount
-       //  db.collection("SHORTAGE_OR_EXCESS")
-       //      .where("ADDED_BY", isEqualTo: userId)
-       //      .where("TYPE", isEqualTo: "Excess")
-       //      .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-       //      .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
-       //      .aggregate(sum('PRICE'))
-       //      .get(),
-       //
-       //
-       // //18
-       // // Excess Count
-       //  db.collection("SHORTAGE_OR_EXCESS")
-       //      .where("ADDED_BY", isEqualTo: userId)
-       //      .where("TYPE", isEqualTo: "Excess")
-       //      .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-       //      .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
-       //      .count()
-       //      .get(),
-       //
-
-
-
       ]);
 
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
@@ -905,8 +860,8 @@ print("route  "+route );
       totalSalesByCorporateCustomersCount = results[4].count ?? 0;
       totalSalesByCashAmount = results[5].getSum('CASH') ?? 0;
       totalSalesByCashAmountCount = results[6].count ?? 0;
-      totalSaleCreditAmount = results[5].getSum('CREDIT') ?? 0;
-      totalSaleCreditCount = results[6].count ?? 0;
+      totalSaleCreditAmount = results[7].getSum('CREDIT') ?? 0;
+      totalSaleCreditCount = results[8].count ?? 0;
       totalPenalty = results[9].getSum('TOTAL_PRICE') ?? 0;
       totalPenaltyCount = results[10].count ?? 0;
       depositReturnedAmount = results[11].getSum('RETURN_AMOUNT') ?? 0;
@@ -919,8 +874,8 @@ print("route  "+route );
       // excessCount    = results[18].count ?? 0;
 
 
-      print("totalSalesCouponCount  $totalSalesCouponCount");
-      print("totalSalesCouponAmount  $totalSalesCouponAmount");
+      print("totalcreditCount  $totalSaleCreditCount");
+      print("totalcreditAmount  $totalSaleCreditAmount");
       if (isSalesmenRequired) {
         print("nvmmmmmmmmmmmmmmmf  : $isSalesmenRequired");
         cashierSalesReportAmountList = [

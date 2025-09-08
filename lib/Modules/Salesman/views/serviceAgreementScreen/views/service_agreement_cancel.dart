@@ -68,12 +68,12 @@ class ServiceAgrementCancel extends StatelessWidget {
           ),
           sizedBoxHT10,
           Consumer<ServiceAgreementProviderForSalesMan>(
-              builder: (context, provider, child) {
+              builder: (context89, provider, child) {
             return ListView.builder(
                 itemCount: 5,
                 shrinkWrap: true,
                 physics: NeverScrollableScrollPhysics(),
-                itemBuilder: (context, index) {
+                itemBuilder: (context69, index) {
                   return InkWell(
                     onTap: () {
                       provider.toggleCancel(index); // Toggle the specific index

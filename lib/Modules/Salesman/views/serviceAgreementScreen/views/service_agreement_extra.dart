@@ -140,7 +140,7 @@ import '../../../controllers/salesManProvider.dart';
                                       color: Colors.black),
                                   Text_Widget(
                                       text: item.agreementType == "LOST"
-                                          ? (item.fiveGallonBottle.facility * item.fiveGallonBottle.depositPrice).toString() + " AED"
+                                          ? "${item.fiveGallonBottle.facility * item.fiveGallonBottle.depositPrice} AED"
                                           : "0 AED",
                                       fontSize: font12h,
                                       fontweight: wt400,

@@ -189,7 +189,6 @@ for(var element in filterSalesByCardList){
         serviceAgreementsBaseQuery.where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"]).
         aggregate(sum('RETURN_AMOUNT'),).get(),
 
-
         db.collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)

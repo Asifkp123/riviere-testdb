@@ -6300,6 +6300,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       'APPROVED_BY_PHONE':addedByPhone,
       'APPROVED_TIME':DateTime.now(),
       'REQUIRED_BOTTLES': finalBottleCount,
+      'APPROVED_FOC_BOTTLES': finalBottleCount,
     },SetOptions(merge: true));
 
     var customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
