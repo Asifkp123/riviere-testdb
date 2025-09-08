@@ -895,22 +895,25 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
                       // Collect Products + Quantities
                       final productNames = <String>[];
                       final productQuantities = <String>[];
+                      final productSaleType = <String>[];
 
                       if (agreement.fiveGallonBottle != null &&
                           agreement.fiveGallonBottle!.isNotEmpty) {
                         productNames.add("5 Gallon Bottle");
-                        productQuantities.add(agreement.fiveGallonBottle!['QUANTITY']?.toString() ?? "0");
+                        productQuantities.add(agreement.fiveGallonBottle!['TOTAL_COUNT']?.toString() ?? "0");
                       }
 
                       if (agreement.products != null && agreement.products!.isNotEmpty) {
                         agreement.products!.forEach((_, product) {
                           productNames.add(product['NAME'] ?? '');
                           productQuantities.add(product['QUANTITY']?.toString() ?? '0');
+                          productSaleType.add(product['PLAN']?.toString().toUpperCase() ?? '');
                         });
                       }
 
                       final productType = productNames.join("\n");
                       final productQty = productQuantities.join("\n");
+                      final prodSaleType = productSaleType.join("\n");
 
                       // Serial Number continues across pages
                       final serialNumber =
@@ -930,7 +933,7 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
                         productType,
                         productQty,
                         agreement.addedByName,
-                        saleType,
+                        prodSaleType,//saleType,
                         "${agreement.totalPrice.abs()} AED",
 
                         agreement.remark,
