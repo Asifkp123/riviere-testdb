@@ -2916,6 +2916,8 @@ notifyAgreementPdf(bool value){
        "ROOM_NUMBER": customerData.roomNumber,
        "SECTION": customerData.section,
        "FLOOR": customerData.floor,
+       "CREDIT_CUSTOMER": customerData.isCreditCustomer,
+       "APPROVED_CREDIT_CUSTOMER": customerData.approvedCreditCustomer,
        "ADDED_BY_DATE": FieldValue.serverTimestamp(),
        "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
        "GRAND_TOTAL": grandTotalAmount,
