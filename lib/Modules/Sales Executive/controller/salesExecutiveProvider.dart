@@ -4350,6 +4350,7 @@ homeListLoaderOn(){
   /// fetch foc request status
   String focRequestStatus = "";
   int approvedFocBottles = 0;
+  int numberOfFocBottles = 0;
   StreamSubscription? focSubscription;
 
   void fetchFocRequestStatus(String customerId) {
@@ -4365,16 +4366,19 @@ homeListLoaderOn(){
         final Map<String, dynamic> map =
         querySnapshot.docs.first.data();
 
-        approvedFocBottles = map["NUMBER_OF_BOTTLES"] ?? 0;
+        numberOfFocBottles = map["NUMBER_OF_BOTTLES"] ?? 0;
+        approvedFocBottles = map["APPROVED_FOC_BOTTLES"] ?? 0;
         focRequestStatus = map["STATUS"] ?? "";
         print("FOC Status Updated: $focRequestStatus");
       } else {
+        numberOfFocBottles = 0;
         approvedFocBottles = 0;
         focRequestStatus = "";
       }
       notifyListeners();
     }, onError: (e) {
       print("Error listening to FOC request status: $e");
+      numberOfFocBottles = 0;
       approvedFocBottles = 0;
       focRequestStatus = "";
       notifyListeners();

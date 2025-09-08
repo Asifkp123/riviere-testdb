@@ -1540,7 +1540,8 @@ class CashierHomeScreen extends StatelessWidget {
                                                   // reportPro.totalReturnSalesAmount+reportPro.totalCancelledSalesAmount
                                                   return Text_Widget(
                                                     text: "${(cashierPro.totalSalesByCashAmount
-                                                        + cashierPro.totalPenalty
+                                                    /// it also add in total sales by cash Amount
+                                                        // + cashierPro.totalPenalty
                                                         + cashierPro.totalSalesByCardAmount
                                                         + cashierPro.excessAmount)
                                                         - (cashierPro.depositReturnedAmount + cashierPro.shortageAmount)
@@ -1633,7 +1634,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                                   onChanged: (text){
 
                                                                     double receivableAmount = (cashierPro.totalSalesByCashAmount
-                                                                        + cashierPro.totalPenalty
+                                                                        // + cashierPro.totalPenalty
                                                                         + cashierPro.totalSalesByCardAmount
                                                                         + cashierPro.excessAmount)
                                                                         - (cashierPro.depositReturnedAmount + cashierPro.shortageAmount);

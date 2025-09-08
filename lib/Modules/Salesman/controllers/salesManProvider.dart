@@ -2459,6 +2459,7 @@ if(totalEntered==grandTotal){
   returnAgreementGrandTotal=0;
   lostAgreementGrandTotal=0;
   cancelAgreementGrandTotal=0;
+     cancelAgreementTotalAmount=0;
      cancelAgreementLostGrandTotal=0;
   extraFiveGallonDepositQty=0;
   extraFiveGallonFacilityQty=0;
@@ -2755,9 +2756,11 @@ notifyAgreementPdf(bool value){
                String selectedType = selectedPaymentTypes.first.toUpperCase();
 
                for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
-                 salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal-(lostAgreementGrandTotal + returnAgreementGrandTotal) : 0;
+                 // salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal-(lostAgreementGrandTotal + returnAgreementGrandTotal) : 0;
+                 salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal: 0;
                  if(type=="CASH"){
-                   salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal-(lostAgreementGrandTotal + returnAgreementGrandTotal);
+                   // salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal-(lostAgreementGrandTotal + returnAgreementGrandTotal);
+                   salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal;
                  }
                }
                // paymentTypeList.add(selectedType);
@@ -2765,6 +2768,11 @@ notifyAgreementPdf(bool value){
              }
            }
 
+         }
+       }else{
+         if(cancelAgreementGrandTotal<0){
+           salesMap["CASH"] = cancelAgreementGrandTotal.abs();
+           paymentTypeListNew.add("CASH");
          }
        }
        salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
@@ -2908,6 +2916,8 @@ notifyAgreementPdf(bool value){
        "ROOM_NUMBER": customerData.roomNumber,
        "SECTION": customerData.section,
        "FLOOR": customerData.floor,
+       "CREDIT_CUSTOMER": customerData.isCreditCustomer,
+       "APPROVED_CREDIT_CUSTOMER": customerData.approvedCreditCustomer,
        "ADDED_BY_DATE": FieldValue.serverTimestamp(),
        "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
        "GRAND_TOTAL": grandTotalAmount,
@@ -3091,7 +3101,7 @@ notifyAgreementPdf(bool value){
      "ADDED_BY_DATE": FieldValue.serverTimestamp(),
      "ADDED_ADMIN_TYPE": (userData["job_role"]??"").toUpperCase(),
      "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
-     "TOTAL_PRICE": cancelAgreementGrandTotal,
+     "TOTAL_PRICE": cancelAgreementTotalAmount,
      "TOTAL_BILL_AMOUNT": cancelAgreementGrandTotal,
      "CANCELLED_REMARKS": cancelRemarkController.text,
      'SEARCHABLE_FIELD': [
@@ -3373,12 +3383,16 @@ notifyAgreementPdf(bool value){
          // deposit = cancelledDepositFiveGallon;
          // facility = cancelledFacilityFiveGallon;
          // totalPrice = cancelledFacilityFiveGallon * customerData.fiveGallonBottle.depositPrice;
-
+print("entered to lost and cancel $cancelAgreementGrandTotal");
+print("cancelAgreementGrandTotal lost and cancel $cancelAgreementGrandTotal");
+print("entered to cancelAgreementGrandTotal $cancelAgreementLostGrandTotal");
          deposit = fiveGallonLostDeposit;
          facility = fiveGallonLostFacility;
          totalPrice = cancelAgreementLostGrandTotal;
          totalBillAmount = cancelAgreementGrandTotal;
-         agreementMap['RETURN_AMOUNT']=cancelAgreementLostGrandTotal;
+         // agreementMap['RETURN_AMOUNT']=cancelAgreementLostGrandTotal;
+         // salesMap['RETURN_AMOUNT']=cancelAgreementLostGrandTotal;
+         agreementMap['RETURN_AMOUNT']=cancelAgreementGrandTotal;
          salesMap['RETURN_AMOUNT']=cancelAgreementLostGrandTotal;
          agreementMap['GRAND_TOTAL']=0;
          salesMap['GRAND_TOTAL']=0;
@@ -3882,6 +3896,7 @@ clearExtraAgreementControllers(){
      notifyListeners();
    }
 /// cancel agreement
+   double cancelAgreementTotalAmount=0;
    double cancelAgreementGrandTotal=0;
    double cancelAgreementLostGrandTotal=0;
    TextEditingController cancelRemarkController = TextEditingController();
@@ -3891,6 +3906,7 @@ clearExtraAgreementControllers(){
     lostDepositQuantity=0;
     cancelRemarkController.clear();
     cancelAgreementGrandTotal=0;
+     cancelAgreementTotalAmount=0;
      cancelAgreementLostGrandTotal=0;
     for(var element in lostAccessoriesList){
       element.salesCount=0;
@@ -3976,8 +3992,9 @@ clearExtraAgreementControllers(){
     // Set final values
     // cancelAgreementGrandTotal = netAmount >= 0 ? netAmount :netAmount.abs();
     cancelAgreementGrandTotal = netAmount;
+    cancelAgreementTotalAmount = netAmount > 0 ? netAmount : 0.0;
     // cancelAgreementLostGrandTotal = netAmount < 0 ? netAmount.abs() : 0.0;
-    cancelAgreementLostGrandTotal =netAmount.abs();
+    cancelAgreementLostGrandTotal =totalCharges;
 
     print("Net amount: $netAmount");
     print("Final refund amount: $cancelAgreementGrandTotal");
@@ -4164,12 +4181,13 @@ int lostFacilityFiveGallon=0;
       print("entered to verifyAgreementFixedOtp");
       switch(agreementType){
         case "Cancel":
+          notifyCancelAgreement();
           String key = DateTime.now().microsecondsSinceEpoch.toString();
           if(fiveGallonLostDeposit!=0||fiveGallonLostFacility!=0||getSelectedLostAgreementItems().any((e)=>e.salesCount>0)){
             selectedSaleAgreements.add(AgreementType.lost,);
           }
           addDailySales(customerData,key,fromWhere,phoneOrderId);
-          notifyCancelAgreement();
+
           // cancelGrandTotal(customerData);
           break;
         case "Extra":
