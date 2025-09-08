@@ -1242,6 +1242,14 @@ class DbProviderForStoreOperator with ChangeNotifier {
           unloadedData["TRANSFER_TO_ROUTE_ID"] = selectedRouteId;
         }
         batch.set(unloadedTransferRef, unloadedData);
+        if (stocksDocumentId.isNotEmpty) {
+          DocumentReference stocksRef = db.collection("STOCKS")
+              .doc(stocksDocumentId)
+              .collection("STOCK_TRANSFER")
+              .doc(LdocumentId);
+
+          batch.set(stocksRef, unloadedData);
+        }
       }
 
       try {
