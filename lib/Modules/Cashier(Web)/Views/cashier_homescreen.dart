@@ -1032,10 +1032,7 @@ class CashierHomeScreen extends StatelessWidget {
                                             Consumer<CashierProvider>(
                                               builder: (context32, cashierPro, child) {
                                                 return Text_Widget(
-                                                  text: index == 5
-                                                      ? "${cashierPro.totalCreditCount}"
-                                                      : "${cashierPro.cashierSalesReportCountList[index]}",
-
+                                                  text: "${cashierPro.cashierSalesReportCountList[index]}",
                                                   fontSize: 24,
                                                   fontweight: wt600,
                                                   color: index < countColors.length ? countColors[index] : blue51C2,
@@ -1059,11 +1056,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                 Consumer<CashierProvider>(
                                                   builder: (context32, cashierPro, child) {
                                                     return Text_Widget(
-                                                      text:
-                                                      index == 5 ? "${cashierPro.totalSalesByCreditAmount}"
-                                                          :
-                                                      "${cashierPro.cashierSalesReportAmountList[index]}",
-
+                                                      text: "${cashierPro.cashierSalesReportAmountList[index]}",
                                                       fontSize: 24,
                                                       fontweight: wt600,
                                                       color: index < colors.length ? colors[index] : blue51C2,

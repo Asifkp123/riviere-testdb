@@ -5791,6 +5791,29 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         String warehouseId = warehouseQuery.docs.first.id;
+        await FirebaseFirestore.instance
+            .collection("STOCKS")
+            .doc(warehouseId)
+            .collection("STOCK_TRANSFER")
+            .doc(documentId)
+            .set({
+          "ID": documentId,
+          "ADDED_DATE": DateTime.now(),
+          "ADDED_BY": currentStaffDetails?.staffId,
+          "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
+          "OTHER_PRODUCTS": productList,
+          "UNIT_NAME": selectedUnit,
+          "UNIT_ID": selectedUnitId,
+          "REGION_NAME": currentStaffDetails?.staffRegion,
+          "REGION_ID": currentStaffDetails?.staffRegionId,
+          "INVENTORY_STATUS": selectedCategory,
+          "REMARKS": remarckController.text,
+          "FILLED_FIVE_GALLON_BOTTLE": filledFiveGallonCount,
+          "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
+          "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+          ...((selectedUnit == "Purchase") ? {"PURCHASE_FROM": noonElectronics.text,} : {}),
+        });
         // print("Processing warehouse: $warehouseId for region: ${currentStaffDetails?.staffRegionId}");
 
         List<Future> productUpdateFutures = [];
