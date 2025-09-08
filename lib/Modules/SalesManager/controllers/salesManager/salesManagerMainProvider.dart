@@ -4092,10 +4092,10 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
         "OTHER_PRODUCTS": missingProductsList[index].productsList
             .map((product) => {
           "productId": product.productId,
-          "category": product.category,
+          "productCategory": product.category,
           "productName": product.productName,
           "quantity": product.quantity,
-          "price": product.price,
+          "PRICE": product.price,
         })
             .toList(), // Convert to List<Map<String, dynamic>>
       };

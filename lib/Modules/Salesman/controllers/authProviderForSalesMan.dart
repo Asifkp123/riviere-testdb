@@ -302,8 +302,10 @@ class AuthProviderForSalesMan with ChangeNotifier {
           DateTime firstDate = DateTime(day.year, day.month, day.day);
           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
           // salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",firstDate,endDate);
+      // salesManProvider.section!=staffSection;
+      salesManProvider.clearCachedSection();
            salesExecutiveProvider.fetchDeliveryDays();
-      salesManProvider.fetchSaleBuildings('pending',firstDate,endDate,staffRoute,staffRegionId,staffSection);
+      salesManProvider.fetchSaleBuildings('pending',firstDate,endDate,staffRouteId.first,staffRoute,staffRegionId,staffSection);
       salesExecutiveProvider.fetchNotificationForSalesMan(staffRegionId,staffRoute);
       pushAndRemoveUntil(NavBarScreenForSaleMan(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute,
         userDesignation: staffDesignation, routeId: staffRouteId.first,), context);
@@ -572,32 +574,37 @@ class AuthProviderForSalesMan with ChangeNotifier {
                       // finish(context);
                     }),
               ),
-              Container(
-                height: 35,
-                width: 100,
-                decoration: BoxDecoration(
-                  border: Border.all(color: violet3F9D),
-                  color: violet3F9D,
-                  borderRadius: BorderRadius.circular(
-                    10,
-                  ),
-                ),
-                child: TextButton(
-                    child: const Text(
-                      'Yes',
-                      style: TextStyle(color: Colors.white),
+              Consumer<SalesManProvider>(
+                builder: (context32,salesmanPro,child) {
+                  return Container(
+                    height: 35,
+                    width: 100,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: violet3F9D),
+                      color: violet3F9D,
+                      borderRadius: BorderRadius.circular(
+                        10,
+                      ),
                     ),
-                    onPressed: () async {
-                      SharedPreferences prefs =
-                      await SharedPreferences.getInstance();
-                      prefs.clear();
-                      mobileController.clear();
-                      otpController.clear();
-                      Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute(builder: (context) => LoginScreenForSalesMan()),
-                              (Route<dynamic> route) => false);
-                      notifyListeners();
-                    }),
+                    child: TextButton(
+                        child: const Text(
+                          'Yes',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                        onPressed: () async {
+                          SharedPreferences prefs =
+                          await SharedPreferences.getInstance();
+                          prefs.clear();
+                          mobileController.clear();
+                          otpController.clear();
+                          salesmanPro.clearCachedSection();
+                          Navigator.of(context).pushAndRemoveUntil(
+                              MaterialPageRoute(builder: (context) => const LoginScreenForSalesMan()),
+                                  (Route<dynamic> route) => false);
+                          notifyListeners();
+                        }),
+                  );
+                }
               ),
             ],
           ),

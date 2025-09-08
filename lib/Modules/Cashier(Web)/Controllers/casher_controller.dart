@@ -654,7 +654,10 @@ print("route  "+route );
   int shortageCount=0;
   int excessCount=0;
   double excessAmount=0;
-  Future<void> fetchSeOrRouteSalesReport(String userId, DateTime startDate, DateTime endDate,{bool isSalesmenRequired=false}) async {
+  Future<void> fetchSeOrRouteSalesReport(
+      String userId, DateTime startDate, DateTime endDate,
+      {bool isSalesmenRequired=false})
+  async {
 
     if (isFetchingSalesReport) {
       return;
@@ -950,7 +953,8 @@ print("route  "+route );
           (totalSalesByCashAmount + totalPenalty + totalSalesByCardAmount + excessAmount) - (depositReturnedAmount + shortageAmount),  // index 1 total received amount
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
-          totalSalesByCorporateCustomers, // index 4 (Corporate Customers)
+          totalSalesByCorporateCustomers,
+          totalSaleCreditAmount,// index 4 (Corporate Customers)
           totalSalesCouponAmount, // index 5 (Penalty)
           totalPenalty, // 7
           shortageAmount,
@@ -961,7 +965,8 @@ print("route  "+route );
           0, // index 1
           totalSalesByCashAmountCount, // index 2
           totalCountByCard, // index 3
-          totalSalesByCorporateCustomersCount, // index 4 (Corporate Customers)
+          totalSalesByCorporateCustomersCount,
+          totalSaleCreditCount,
           totalSalesCouponCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           shortageCount,
@@ -2671,27 +2676,27 @@ clearSearchTabInHome(String queryId,String userId) async {
       QuerySnapshot<Map<String, dynamic>> snapshot = await db.collection('SHORTAGE_OR_EXCESS')
           .where("ADDED_BY", isEqualTo: staffId)
           .where("TYPE", isEqualTo: type)
-          .where("ADDED_BY_TYPE", isEqualTo: "Driver")
+          // .where("ADDED_BY_TYPE", isEqualTo: "Driver")
           .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
 
-      // print("Total docs fetched: ${snapshot.docs.length}");
+      print("Total docs fetched: ${snapshot.docs.length}");
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
-        // print("Processing docId: ${doc.id}, data: $data");
+        print("Processing docId: ${doc.id}, data: $data");
 
         List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
         String routeNumbers = (data["ROUTE_NUMBER"] as List<dynamic>?)?.join(', ') ?? '';
 
-        // print("Route numbers: $routeNumbers, otherProducts count: ${otherProducts.length}");
+        print("Route numbers: $routeNumbers, otherProducts count: ${otherProducts.length}");
 
         for (var product in otherProducts) {
           int quantity = product["quantity"] ?? 0;
           double price = (product["PRICE"] ?? 0.0).toDouble();
 
-          // print("  ➝ Product: ${product["productName"]}, Qty: $quantity, Price: $price");
+          print("  ➝ Product: ${product["productName"]}, Qty: $quantity, Price: $price");
 
           customersByPaymentTypeList.add({
             'route': routeNumbers,
@@ -2706,7 +2711,7 @@ clearSearchTabInHome(String queryId,String userId) async {
       print("Stacktrace: $st");
     }
 
-    // print("Final customersByPaymentTypeList length: ${customersByPaymentTypeList.length}");
+    print("Final customersByPaymentTypeList length: ${customersByPaymentTypeList.length}");
     notifyListeners();
   }
 
