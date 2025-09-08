@@ -948,7 +948,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Text_Widget(text: "FOC : ${saleExPro.approvedFocBottles} Five Gallon Bottles", color: black1111, fontSize: font12),
+                          Text_Widget(text: "FOC : ${saleExPro.numberOfFocBottles} Five Gallon Bottles", color: black1111, fontSize: font12),
                        Container(
                          alignment: Alignment.center,
                          decoration:  BoxDecoration(

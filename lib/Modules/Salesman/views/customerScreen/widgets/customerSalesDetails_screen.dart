@@ -256,7 +256,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                           ],
                         ),
 
-                        if(customerData.classification=="Watchman")
+                        if(customerData.classification=="Watchman"&&salesExecutiveProvider.approvedFocBottles>0)
                         Padding(
                           padding: const EdgeInsets.only(top: 20),
                           child: Row(
