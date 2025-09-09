@@ -3686,13 +3686,9 @@ resetFocDate(){
           // print("Processing Bill: $billId");
 
           // Step 4: Process Five Gallon Bottles - FIXED
-          final bottleData = billData["FIVE_GALLON_BOTTLE"];
-          if (bottleData is Map<String, dynamic>) {
-            final totalCount = _safeIntConversion(bottleData["TOTAL_COUNT"]);
-            fiveGallonBottleCountForSm += totalCount;
-
-            // print("Five Gallon - Count: $totalCount | Total So Far: $fiveGallonBottleCountForSm");
-          }
+          final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"];
+          final bottleCount = _safeIntConversion(bottleData);
+          fiveGallonBottleCountForSm += bottleCount;
 
           // Step 5: Process Pet Bottles and Accessories
           final productData = billData["PRODUCTS"];
