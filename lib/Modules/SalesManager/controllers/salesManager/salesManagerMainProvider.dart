@@ -5312,19 +5312,18 @@ bool isDeliveryLoading = false;
     isLoadingForBuildingSettings = value;
     notifyListeners();
   }
-  Future<void> getBuildingSettings(String routeNumber,String deliveryDay) async {
+
+  Future<void> getBuildingSettings(String routeNumber, String deliveryDay) async {
     setLoadingForBuildingSettings(true);
     try {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String regionId = prefs.getString('regionId') ?? '';
+      final prefs = await SharedPreferences.getInstance();
+      final regionId = prefs.getString('regionId') ?? '';
 
       if (regionId.isEmpty) {
-        print('Region ID is empty');
-        notifyListeners();
-        return;
+        throw StateError('Region ID is empty'); // handled by catch/finally
       }
 
-      QuerySnapshot buildingsSnapshot = await db
+      final buildingsSnapshot = await db
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
@@ -5332,97 +5331,113 @@ bool isDeliveryLoading = false;
           .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
           .get();
 
-      Map<String, List<CustomerModel>> buildingGroupMap = {};
-      for (var doc in buildingsSnapshot.docs) {
-        CustomerModel customer = CustomerModel.fromJson(doc.data() as Map<String, dynamic>);
+      // Group by buildingId
+      final Map<String, List<CustomerModel>> buildingGroupMap = {};
+      if(buildingsSnapshot.docs.isEmpty){
+  buildingSettingsList=[];
+  return;
+}
+      for (final doc in buildingsSnapshot.docs) {
+        try {
+          final data = doc.data();
+          final customer = CustomerModel.fromJson(data);
+          final buildingId = (customer.buildingId ?? '').trim();
+          if (buildingId.isEmpty) continue;
 
-        if (customer.buildingNumber.isNotEmpty) {
-          if (!buildingGroupMap.containsKey(customer.buildingNumber)) {
-            buildingGroupMap[customer.buildingNumber] = [];
-          }
-          buildingGroupMap[customer.buildingNumber]!.add(customer);
+          (buildingGroupMap[buildingId] ??= []).add(customer);
+        } catch (e) {
+          // log but don't break the whole fetch
+          debugPrint('Skipping malformed customer doc ${doc.id}: $e');
         }
       }
 
-
+      // One row per building with summed dsrBottles
       buildingSettingsList = buildingGroupMap.entries.map((entry) {
-        int totalBuildingBottles = entry.value.fold(0, (sum, customer) => sum + customer.dsrBottles);
-        CustomerModel firstCustomer = entry.value.first;
+        final customers = entry.value;
+        final first = customers.first;
+
+        final totalBuildingBottles = customers.fold<int>(
+          0, (total, c) => total + (c.dsrBottles ?? 0),);
+
+        // Otherwise, rebuild an instance (as you did earlier):
         return CustomerModel(
-          addedAdminType: firstCustomer.addedAdminType,
-          customerPhoneNumbers: firstCustomer.customerPhoneNumbers,
-          addedByDate: firstCustomer.addedByDate,
-          addedByDateMillis: firstCustomer.addedByDateMillis,
-          addedById: firstCustomer.addedById,
-          addedByName: firstCustomer.addedByName,
-          addedByPhone: firstCustomer.addedByPhone,
-          addedDate: firstCustomer.addedDate,
-          bachelor: firstCustomer.bachelor,
-          buildingId: firstCustomer.buildingId,
-          buildingLocation: firstCustomer.buildingLocation,
-          buildingName: firstCustomer.buildingName,
-          buildingNameSearch: firstCustomer.buildingNameSearch,
-          buildingNumber: firstCustomer.buildingNumber,
-          coupons: firstCustomer.coupons,
-          couponAmount: firstCustomer.couponAmount,
-          couponCount: firstCustomer.couponCount,
-          couponPurchased: firstCustomer.couponPurchased,
-          currentPrize: firstCustomer.currentPrize,
-          currentSupplier: firstCustomer.currentSupplier,
-          currentWeeklyConsumption: firstCustomer.currentWeeklyConsumption,
-          customerCategory: firstCustomer.customerCategory,
-          customerId: firstCustomer.customerId,
-          customerName: firstCustomer.customerName,
-          customerPhone: firstCustomer.customerPhone,
-          customerPrice: firstCustomer.customerPrice,
-          customerStatus: firstCustomer.customerStatus,
-          deliveryDay: firstCustomer.deliveryDay,
-          dndStatus: firstCustomer.dndStatus,
-          // IMPORTANT: Override dsrBottles with total building bottles
-          dsrBottles: totalBuildingBottles,
-          emailId: firstCustomer.emailId,
-          enquiryDate: firstCustomer.enquiryDate,
-          enquiryId: firstCustomer.enquiryId,
-          enquiryStatus: firstCustomer.enquiryStatus,
-          existingCustomer: firstCustomer.existingCustomer,
-          fiveGallonBottle: firstCustomer.fiveGallonBottle,
-          floor: firstCustomer.floor,
-          followUpDate: firstCustomer.followUpDate,
-          followUpDateMillis: firstCustomer.followUpDateMillis,
-          landMark: firstCustomer.landMark,
-          latitude: firstCustomer.latitude,
-          location: firstCustomer.location,
-          longitude: firstCustomer.longitude,
-          mainRoad: firstCustomer.mainRoad,
-          nameSearch: firstCustomer.nameSearch,
-          numberOfDispenser: firstCustomer.numberOfDispenser,
-          paymentType: firstCustomer.paymentType,
-          products: firstCustomer.products,
-          recentlyAdded: firstCustomer.recentlyAdded,
-          region: firstCustomer.region,
-          regionId: firstCustomer.regionId,
-          remarks: firstCustomer.remarks,
-          requiredBottles: firstCustomer.requiredBottles,
-          roomNumber: firstCustomer.roomNumber,
-          routeNumber: firstCustomer.routeNumber,
-          saleDate: firstCustomer.saleDate,
-          saleDateMilli: firstCustomer.saleDateMilli,
-          sameAsMobile: firstCustomer.sameAsMobile,
-          streetName: firstCustomer.streetName,
-          totalAmount: firstCustomer.totalAmount,
-          whatsappNumber: firstCustomer.whatsappNumber,
-          section: firstCustomer.section
+          addedAdminType: first.addedAdminType,
+          customerPhoneNumbers: first.customerPhoneNumbers,
+          addedByDate: first.addedByDate,
+          addedByDateMillis: first.addedByDateMillis,
+          addedById: first.addedById,
+          addedByName: first.addedByName,
+          addedByPhone: first.addedByPhone,
+          addedDate: first.addedDate,
+          bachelor: first.bachelor,
+          buildingId: first.buildingId,
+          buildingLocation: first.buildingLocation,
+          buildingName: first.buildingName,
+          buildingNameSearch: first.buildingNameSearch,
+          buildingNumber: first.buildingNumber,
+          coupons: first.coupons,
+          couponAmount: first.couponAmount,
+          couponCount: first.couponCount,
+          couponPurchased: first.couponPurchased,
+          currentPrize: first.currentPrize,
+          currentSupplier: first.currentSupplier,
+          currentWeeklyConsumption: first.currentWeeklyConsumption,
+          customerCategory: first.customerCategory,
+          customerId: first.customerId,
+          customerName: first.customerName,
+          customerPhone: first.customerPhone,
+          customerPrice: first.customerPrice,
+          customerStatus: first.customerStatus,
+          deliveryDay: first.deliveryDay,
+          dndStatus: first.dndStatus,
+          dsrBottles: totalBuildingBottles, // <-- summed total per building
+          emailId: first.emailId,
+          enquiryDate: first.enquiryDate,
+          enquiryId: first.enquiryId,
+          enquiryStatus: first.enquiryStatus,
+          existingCustomer: first.existingCustomer,
+          fiveGallonBottle: first.fiveGallonBottle,
+          floor: first.floor,
+          followUpDate: first.followUpDate,
+          followUpDateMillis: first.followUpDateMillis,
+          landMark: first.landMark,
+          latitude: first.latitude,
+          location: first.location,
+          longitude: first.longitude,
+          mainRoad: first.mainRoad,
+          nameSearch: first.nameSearch,
+          numberOfDispenser: first.numberOfDispenser,
+          paymentType: first.paymentType,
+          products: first.products,
+          recentlyAdded: first.recentlyAdded,
+          region: first.region,
+          regionId: first.regionId,
+          remarks: first.remarks,
+          requiredBottles: first.requiredBottles,
+          roomNumber: first.roomNumber,
+          routeNumber: first.routeNumber,
+          saleDate: first.saleDate,
+          saleDateMilli: first.saleDateMilli,
+          sameAsMobile: first.sameAsMobile,
+          streetName: first.streetName,
+          totalAmount: first.totalAmount,
+          whatsappNumber: first.whatsappNumber,
+          section: first.section,
         );
       }).toList();
+
+    } on FirebaseException catch (e) {
+      // Helpful diagnostics (e.g., missing composite index)
+      debugPrint('Firebase error (${e.code}): ${e.message}');
+    } catch (e, st) {
+      debugPrint('getBuildingSettings error: $e\n$st');
+    } finally {
+      // ALWAYS reset loading & notify, even on early returns/errors
       setLoadingForBuildingSettings(false);
-      // Notify listeners about the updated list
       notifyListeners();
-    } catch (e) {
-      setLoadingForBuildingSettings(false);
-      // Print any errors that occur during the process
-      print('Error fetching buildings: $e');
     }
   }
+
 
   // Future<void> getBuildingSettings(String routeNumber) async {
   //   try {
@@ -5457,45 +5472,85 @@ bool isDeliveryLoading = false;
 
   // update building section...
 
-  Future<void> updateBuildingSection(String buildingId, String buildingRoute, String newSection) async {
+  Future<void> updateBuildingSection(
+      String buildingId, String buildingRoute, String newSection) async {
     try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      final regionId = prefs.getString('regionId') ?? '';
+      final userId = prefs.getString('userId') ?? '';
+      final userName = prefs.getString('userName') ?? '';
+      final jobRole = prefs.getString('job_role') ?? '';
+      final userPhone = prefs.getString('phoneNumber') ?? '';
 
-      final buildingData = db
+      // 🔹 Try to update BUILDINGS
+      final buildingData = await db
           .collection('BUILDINGS')
           .where('BUILDING_ID', isEqualTo: buildingId)
-          .where('ROUTE', isEqualTo: buildingRoute);
-      final querySnapshot = await buildingData.get();
+          .where('ROUTE', isEqualTo: buildingRoute)
+          .limit(1) // only one building needed
+          .get();
 
-      if (querySnapshot.docs.isNotEmpty) {
-        await  db
-            .collection('BUILDINGS')
-            .doc(querySnapshot.docs[0].id)
-            .set({
+      if (buildingData.docs.isNotEmpty) {
+        await db.collection('BUILDINGS').doc(buildingData.docs.first.id).set({
           'SECTION': 'Section $newSection',
-          'UPDATED_BY_TYPE': currentStaff?.staffJobRole,
-          'UPDATED_BY': currentStaff?.staffId,
+          'SECTION_UPDATED_BY_ID': userId,
+          'SECTION_UPDATED_BY': userName,
+          'SECTION_UPDATED_BY_PHONE': userPhone,
+          'UPDATED_BY_TYPE': jobRole,
           'UPDATED_TIME': DateTime.now(),
         }, SetOptions(merge: true));
 
-
-        final index = buildingSettingsList.indexWhere(
-                (building) => building.buildingId == buildingId
-        );
-
-        // if (index != -1) {
-        //   buildingSettingsList[index].section = 'Section $newSection';
-        //   notifyListeners();
-        // }
-
-        print('Building section updated successfully to Section $newSection');
+        print('✅ Building section updated to Section $newSection');
       } else {
-        print('No matching building found with ID: $buildingId and Route: $buildingRoute');
+        print('⚠️ No matching building found with ID: $buildingId and Route: $buildingRoute');
+        // 👉 Don’t return, continue to update CUSTOMERS
       }
+
+      // 🔹 Update CUSTOMERS
+      final customerData = await db
+          .collection('CUSTOMERS')
+          .where('BUILDING_ID', isEqualTo: buildingId)
+          .where('REGION_ID', isEqualTo: regionId)
+          .get();
+
+      if (customerData.docs.isEmpty) {
+        print('⚠️ No matching customers found for Building ID: $buildingId');
+        return;
+      }
+
+      // ⚡ Use WriteBatch for faster updates
+      WriteBatch batch = db.batch();
+      int count = 0;
+
+      for (var customer in customerData.docs) {
+        batch.set(customer.reference, {
+          'SECTION': 'Section $newSection',
+        }, SetOptions(merge: true));
+
+        count++;
+
+        // Firestore batch limit = 500
+        if (count == 500) {
+          await batch.commit();
+          batch = db.batch();
+          count = 0;
+        }
+      }
+
+      // Commit any remaining docs
+      if (count > 0) {
+        await batch.commit();
+      }
+
+      print("✅ All customers updated to Section $newSection");
+
     } catch (e) {
-      print('Error updating building section: $e');
-      throw e;
+      print('❌ Error updating building section: $e');
+      rethrow;
     }
   }
+
+
 
 
 
@@ -5505,6 +5560,8 @@ bool isDeliveryLoading = false;
 
   Future<void> getSalesmen(String routeNumber) async {
     try {
+       sectionASalesmanName = '';
+       sectionBSalesmanName = '';
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String regionId = '';
       var regionData = prefs.get('regionId');
@@ -5646,8 +5703,6 @@ bool isDeliveryLoading = false;
 
         }
       }
-
-
       buildingNames = uniqueBuildingsMap.values.toList();
 
       // for prograss bar count
@@ -5725,15 +5780,15 @@ bool isDeliveryLoading = false;
 
 
 
-  final Map<int, String> _buildingSections = {};
+  final Map<String, dynamic> _buildingSections = {};
 
   // Get section for a building, default is empty (center/black)
-  String getSection(int buildingNumber) {
+  String getSection(String buildingNumber) {
     return _buildingSections[buildingNumber] ?? "";
   }
 
   // Set section for a building
-  void setSection(int buildingNumber, String section) {
+  void setSection(String buildingNumber, String section) {
     _buildingSections[buildingNumber] = section;
     notifyListeners();
   }
