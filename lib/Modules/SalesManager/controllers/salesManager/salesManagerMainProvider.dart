@@ -3764,7 +3764,8 @@ resetFocDate(){
     required String regionName,
     required DateTime startDate,
     required DateTime endDate,
-  }) async {
+  })
+  async {
     double totalSales = 0.0;
 
     try {
@@ -3818,12 +3819,9 @@ resetFocDate(){
       for (var bill in billSnapshot.docs) {
         final billData = bill.data();
 
-        // Step 4: Add Five Gallon Bottle sales
-        final bottleData = billData["FIVE_GALLON_BOTTLE"];
-        if (bottleData is Map<String, dynamic>) {
-          final count = _safeIntConversion(bottleData["TOTAL_COUNT"]);
-          totalSales += count * fiveGallonPrice;
-        }
+        final bottleCount = _safeIntConversion(billData["FILLED_FIVE_GALLON_BOTTLE"]);
+        final bottleAmount = bottleCount * fiveGallonPrice;
+        totalSales += bottleAmount;
 
         // Step 5: Add Pet Bottles & Accessories sales
         final productData = billData["PRODUCTS"];
