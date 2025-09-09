@@ -101,20 +101,20 @@ class BuildingSettings extends StatelessWidget {
                         ? Center(child: Text("No Buildings Found",style: GoogleFonts.poppins(fontSize: 15,color: Colors.grey,fontWeight: FontWeight.w500),))
                         : ListView.builder(
                   itemCount: provider.buildingSettingsList.length,
-                  itemBuilder: (context, index) {
+                  itemBuilder: (context86, index) {
                     final building = provider.buildingSettingsList[index];
                     final buildingNumber = building.buildingNumber;
-                    final number = buildingNumber.isNotEmpty && RegExp(r'^\d+$').hasMatch(buildingNumber)
-                        ? int.parse(buildingNumber)
-                        : 0;
-                    final currentSection = provider.getSection(number);
+                    final number = buildingNumber.isNotEmpty?buildingNumber:"--";
+
+                    final currentSection = provider.getSection(buildingNumber);
 
                     Color cardColor = Colors.black;
 
                     AlignmentGeometry alignment = Alignment.center;
                     if (currentSection == "A") {
                       alignment = Alignment.centerLeft;
-                    } else if (currentSection == "B") {
+                    }
+                    else if (currentSection == "B") {
                       alignment = Alignment.centerRight;
                     }
 
@@ -138,7 +138,7 @@ class BuildingSettings extends StatelessWidget {
                                 context: context,
                                 builder: (BuildContext context) {
                                   return AlertDialog(
-                                    title: Text('Confirm Section Change'),
+                                    title: const Text('Confirm Section Change'),
                                     content: Text('Are you sure you want to move Building $number to Section $targetSection?'),
                                     actions: <Widget>[
                                       TextButton(
@@ -147,7 +147,7 @@ class BuildingSettings extends StatelessWidget {
                                       ),
                                       TextButton(
                                         onPressed: () => Navigator.of(context).pop(true),
-                                        child: Text('Confirm'),
+                                        child: const Text('Confirm'),
                                       ),
                                     ],
                                   );
@@ -175,16 +175,16 @@ class BuildingSettings extends StatelessWidget {
                           background: Container(
                             alignment: Alignment.centerLeft,
                             color: Colors.grey.withOpacity(0.3),
-                            child: Padding(
-                              padding: const EdgeInsets.only(left: 20),
+                            child: const Padding(
+                              padding: EdgeInsets.only(left: 20),
                               child: Icon(Icons.arrow_forward, color: orange770A),
                             ),
                           ),
                           secondaryBackground: Container(
                             alignment: Alignment.centerRight,
                             color: Colors.grey.withOpacity(0.3),
-                            child: Padding(
-                              padding: const EdgeInsets.only(right: 20),
+                            child: const Padding(
+                              padding: EdgeInsets.only(right: 20),
                               child: Icon(Icons.arrow_back, color: blue56CF),
                             ),
                           ),
@@ -208,7 +208,8 @@ class BuildingSettings extends StatelessWidget {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
-                                        text: "$number",
+                                        text: number,
+                                        // text: "555",
                                         fontSize: font17,
                                         fontweight: wt700,
                                         color: currentSection == "A" ? blue56CF :

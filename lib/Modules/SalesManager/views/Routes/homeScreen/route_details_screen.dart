@@ -528,8 +528,7 @@ class RouteDetailsScreen extends StatelessWidget {
                         onTap: () {
                           final today = DateFormat('EEEE').format(managerProvider.routeSelectedDate);
                           managerProvider.getBuildingSettings(routeNumber,today);
-                          callNext( BuildingSettings(), context); }
-                    );
+                          callNext( BuildingSettings(), context); });
                   }
                 ),
                 sizedBoxHT20,
