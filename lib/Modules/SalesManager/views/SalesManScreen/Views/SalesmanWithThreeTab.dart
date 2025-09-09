@@ -1348,15 +1348,6 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                           ),
                         );
                       },
-                    ):const Center(
-                      child: Text(
-                        "No data",
-                        style: TextStyle(
-                          color: grey5454,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
                     );
                   },
                 ),
