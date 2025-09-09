@@ -955,9 +955,12 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
           },
         )
             : const Center(
-          child: Text_Widget(
-            text:
-            "No Enquiry on selected date",fontSize: 15,
+          child: Padding(
+            padding: EdgeInsets.all(30),
+            child: Text_Widget(
+              text:
+              "No enquiries found",fontSize: 15,
+            ),
           ),
         );
       },
@@ -1061,7 +1064,10 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
             );
           },
         )
-            : Text_Widget(text: "No Sales for Selected Date",fontSize: 15,);
+            :  const Padding(
+          padding: EdgeInsets.all(30),
+              child: Text_Widget(text: "No sales found",fontSize: 15,),
+            );
       },
     );
   }
@@ -1187,7 +1193,10 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
               ),
             );
           },
-        ) : const Text_Widget(text: "No Follow up",fontSize: 15,);
+        ) : const Padding(
+          padding: EdgeInsets.all(30),
+          child: Text_Widget(text: "No follow-ups found",fontSize: 15,),
+        );
       }
     );
 

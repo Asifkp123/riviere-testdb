@@ -1580,7 +1580,10 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
       builder: (context, smProvider, child) {
 
         if (smProvider.isStatusLoading) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: Padding(
+            padding: EdgeInsets.all(30),
+            child: CircularProgressIndicator(color: blue0DED,),
+          ));
         } else if (smProvider.filterdriverEnquiryList.isNotEmpty) {
           return ListView.builder(
             shrinkWrap: true,
@@ -1686,7 +1689,10 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
           );
         } else {
           return const Center(
-            child: Text("No saved enquiries found"),
+            child: Padding(
+              padding: EdgeInsets.all(30),
+              child: Text_Widget(text: "No enquiries found", fontSize: 15,color: Colors.black87,),
+            ),
           );
         }
       },
@@ -1699,6 +1705,13 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
         return Stack(
           children: [
             // Main content
+
+            smProvider.isStatusLoading ? const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(30),
+                  child: CircularProgressIndicator(color: blue0DED,),
+                )
+            ):
             smProvider.filterdriverEnquiryList.isNotEmpty
                 ? ListView.builder(
               shrinkWrap: true,
@@ -1764,14 +1777,12 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                 );
               },
             )
-                : const Center(
-              child: Text("No sale enquiries found"),
-            ),
+                :  const Padding(
+                              padding: EdgeInsets.all(30),
+                              child: Text_Widget(text: "No Sales found", fontSize: 15,color: Colors.black87,),
+                            ),
             // Loader
-            if (smProvider.isStatusLoading)
-              const Center(
-                child: CircularProgressIndicator(),
-              ),
+
           ],
         );
       },
@@ -1784,6 +1795,12 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
         return Stack(
           children: [
             // Main content
+            smProvider.isStatusLoading ? const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(30),
+                  child: CircularProgressIndicator(color: blue0DED,),
+                )
+            ):
             smProvider.filterdriverEnquiryList.isNotEmpty
                 ? ListView.builder(
               shrinkWrap: true,
@@ -1879,14 +1896,11 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                 );
               },
             )
-                : const Center(
-              child: Text("No followup enquiries found"),
-            ),
+                : const   Padding(
+        padding: EdgeInsets.all(30),
+        child: Text_Widget(text: "No follow-ups found", fontSize: 15,color: Colors.black87,),
+        ),
             // Loader
-            if (smProvider.isStatusLoading)
-              const Center(
-                child: CircularProgressIndicator(),
-              ),
           ],
         );
       },

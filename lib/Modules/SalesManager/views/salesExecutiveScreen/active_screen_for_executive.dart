@@ -32,7 +32,6 @@ Widget activeExecutive(BuildContext context,String addedid,String addedName,Stri
             physics: const NeverScrollableScrollPhysics(),
             itemBuilder: (context, index) {
               final item = admin.salesExecutiveListAcitve[index];
-              print("image..."+item.settingsimage.toString());
               return   InkWell(
                 onTap: () {
                   final todayMidnight = DateTime(

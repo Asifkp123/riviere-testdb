@@ -708,6 +708,7 @@ class _LoopScreenState extends State<LoopScreen> {
             // provider.uploadBase64Images();
             // updateCouponId();
             // addCouponsToDb();
+            // newRegion();
           },
             child: Container(height:
               50,width: 150,
@@ -1215,6 +1216,19 @@ addCouponsToDb(){
     db.collection("COUPONS").add(couponsMap);
   }
 
+}
+
+newRegion() async {
+  final db = FirebaseFirestore.instance;
+  final query=await db.collection("REGIONS").get();
+  if(query.docs.isNotEmpty){
+    for(var ele in query.docs){
+      Map<String,dynamic>map =ele.data();
+      await db.collection("WEB_REGIONS").doc(ele.id).set(map);
+      
+    }
+  }
+  
 }
 
 updateCouponId() async {

@@ -608,8 +608,8 @@ class RouteDetailsScreen extends StatelessWidget {
           ListView.builder(
             itemCount: managerProvider.filteredExecutivesForRoute.length,
             shrinkWrap: true,
-            physics: ScrollPhysics(),
-            itemBuilder: (context, index) {
+            physics: const ScrollPhysics(),
+            itemBuilder: (context2, index) {
               final executive = managerProvider.filteredExecutivesForRoute[index];
             return Padding(
               padding: const EdgeInsets.symmetric(vertical: 5),
