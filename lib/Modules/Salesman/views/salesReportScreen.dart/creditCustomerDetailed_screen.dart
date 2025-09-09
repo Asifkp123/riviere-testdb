@@ -165,7 +165,7 @@ class CreditCustomerDetailedScreen extends StatelessWidget {
                                     ),
                                     if (!item.isExpandedList)
                                       Text_Widget(
-                                        text: "${item.totalAmount} AED", fontSize: font14,fontweight: FontWeight.w600,),
+                                        text: "${item.credit} AED", fontSize: font14,fontweight: FontWeight.w600,),
                   
                                   ],
                                 ),
@@ -334,7 +334,7 @@ class CreditCustomerDetailedScreen extends StatelessWidget {
                                               ],
                                             ),
                                             Text_Widget(
-                                              text: "${item.totalAmount} AED", fontSize: font14,fontweight: FontWeight.w600,),
+                                              text: "${item.credit} AED", fontSize: font14,fontweight: FontWeight.w600,),
                                           ],
                                         ),
                                       ),

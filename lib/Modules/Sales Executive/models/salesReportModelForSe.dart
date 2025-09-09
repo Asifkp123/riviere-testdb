@@ -31,6 +31,10 @@ class SalesReportModelForSe {
   FiveGallonBottleModel fiveGallonBottle;
   String approvedCreditCustomer;
   double depositReturnAmount;
+  double cash;
+  double card;
+  double coupon;
+  double credit;
 
   SalesReportModelForSe({
     required this.customerId,
@@ -58,6 +62,10 @@ class SalesReportModelForSe {
     FiveGallonBottleModel? fiveGallonBottle,
     required this.approvedCreditCustomer,
     required this.depositReturnAmount,
+    required this.cash,
+    required this.card,
+    required this.coupon,
+    required this.credit,
   }) : fiveGallonBottle = fiveGallonBottle ?? FiveGallonBottleModel(
     deposit: 0,
     facility: 0,
@@ -150,6 +158,10 @@ class SalesReportModelForSe {
       fiveGallonBottle: fiveGallonBottle,
       approvedCreditCustomer: map["APPROVED_CREDIT_CUSTOMER"] ?? '',
       depositReturnAmount: (map["RETURN_AMOUNT"] ?? 0).toDouble(),
+      cash: (map["CASH"] ?? 0).toDouble(),
+      card: (map["CARD"] ?? 0).toDouble(),
+      coupon: (map["COUPON"] ?? 0).toDouble(),
+      credit: (map["CREDIT"] ?? 0).toDouble(),
 
     );
   }

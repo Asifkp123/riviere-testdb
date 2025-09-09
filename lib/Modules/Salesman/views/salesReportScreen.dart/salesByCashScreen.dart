@@ -166,7 +166,7 @@ class SalesByCashScreen extends StatelessWidget {
                                     ),
                                     if (!item.isExpandedList)
                                       Text_Widget(
-                                        text: "${item.totalAmount} AED", fontSize: font12,fontweight: FontWeight.w600,),
+                                        text: "${item.cash} AED", fontSize: font12,fontweight: FontWeight.w600,),
 
                                   ],
                                 ),
@@ -344,7 +344,7 @@ class SalesByCashScreen extends StatelessWidget {
                                               ],
                                             ),
                                             Text_Widget(
-                                              text: "${item.totalAmount} AED", fontSize: font14,fontweight: FontWeight.w600,),
+                                              text: "${item.cash} AED", fontSize: font14,fontweight: FontWeight.w600,),
                                           ],
                                         ),
                                       ),

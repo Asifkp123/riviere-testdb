@@ -221,7 +221,7 @@ class SalesByCardScreenForSalesman extends StatelessWidget {
                                 ),
                                 if (!item.isExpandedList)
                                   Text_Widget(
-                                    text: "${item.totalAmount} AED", fontSize: font12,fontweight: FontWeight.w600,),
+                                    text: "${item.card} AED", fontSize: font12,fontweight: FontWeight.w600,),
 
                               ],
                             ),
@@ -399,7 +399,7 @@ class SalesByCardScreenForSalesman extends StatelessWidget {
                                           ],
                                         ),
                                         Text_Widget(
-                                          text: "${item.totalAmount} AED", fontSize: font14,fontweight: FontWeight.w600,),
+                                          text: "${item.card} AED", fontSize: font14,fontweight: FontWeight.w600,),
                                       ],
                                     ),
                                   ),
