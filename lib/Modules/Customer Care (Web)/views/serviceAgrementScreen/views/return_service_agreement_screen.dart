@@ -69,7 +69,7 @@ class _ReturnServiceAgreementScreenState
             }
 
             // Load return data in background
-            _cachedServiceProvider!.fetchCountOfTotalAgreements("RETURN");
+            _cachedServiceProvider!.fetchCountOfTotalAgreements("RETURN", widget.fromWhere, context);
             _cachedServiceProvider!
                 .fetchInitalPendingTasks("RETURN", widget.fromWhere, context);
           }
@@ -759,7 +759,7 @@ class _ReturnServiceAgreementScreenState
                 ? Center(child: CircularProgressIndicator())
                 : _buildContent(servicePro),
           ),
-          PaginationForServiceAgreemenetTaskWidget(callType: "RETURN")
+          PaginationForServiceAgreemenetTaskWidget(callType: "RETURN",fromWhere: widget.fromWhere,)
         ],
       ),
     );
@@ -948,12 +948,17 @@ class _ReturnServiceAgreementScreenState
                         // Collect Products + Quantities
                         final productNames = <String>[];
                         final productQuantities = <String>[];
+                        final productSaleType = <String>[];
+
+                        if(saleType.isNotEmpty) {
+                          productSaleType.add(saleType);
+                        }
 
                         if (agreement.fiveGallonBottle != null &&
                             agreement.fiveGallonBottle!.isNotEmpty) {
                           productNames.add("5 Gallon Bottle");
                           productQuantities.add(agreement
-                                  .fiveGallonBottle!['QUANTITY']
+                                  .fiveGallonBottle!['TOTAL_COUNT']
                                   ?.toString() ??
                               "0");
                         }
@@ -962,13 +967,14 @@ class _ReturnServiceAgreementScreenState
                             agreement.products!.isNotEmpty) {
                           agreement.products!.forEach((_, product) {
                             productNames.add(product['NAME'] ?? '');
-                            productQuantities
-                                .add(product['QUANTITY']?.toString() ?? '0');
+                            productQuantities.add(product['QUANTITY']?.toString() ?? '0');
+                            productSaleType.add(product['PLAN']?.toString().toUpperCase() ?? '');
                           });
                         }
 
                         final productType = productNames.join("\n");
                         final productQty = productQuantities.join("\n");
+                        final prodSaleType = productSaleType.join("\n");
 
                         // Serial Number continues across pages
                         final serialNumber =
@@ -986,7 +992,7 @@ class _ReturnServiceAgreementScreenState
                           productType,
                           productQty,
                           agreement.addedByName,
-                          saleType,
+                          prodSaleType,//saleType,
                           "${agreement.totalPrice.abs()} AED",
                           formattedDate,
                           formattedTime,

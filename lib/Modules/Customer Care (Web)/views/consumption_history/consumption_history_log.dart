@@ -589,6 +589,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                 children: List.generate(tValue.filterConsumptionList.length, (index) {
                                                   print(tValue.fiveGallonListNew.length.toString() +"kaakakakakakak");
                                                   var activity = tValue.filterConsumptionList[index];
+
                                                   // print("khkjkjhkj ${tValue.filterConsumptionList[index].productModel.first.productName}");
                                                   // print("11111111 ${tValue.filterConsumptionList[index].productModel.first.productID}");
                                                   //
@@ -599,8 +600,21 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                   final startIndex = tValue.consumptionCurrentPageIndex * tValue.consumptionPageSize;
                                                   // Collect all products with non-zero quantities
                                                   List<Map<String, dynamic>> productsList = [];
+                                                  Map<String, dynamic> filledProductsList = {};
                                                   print("ioiuhjkj $productsList");
                                                   print("ioiuhjkasdasdj111111111 ${tValue.fiveGallonListNew.length.toString() +"kaakakakakakak"}");
+                                                  print("iouyutttttttttttttt ${activity.filledFiveGallonCount}");
+
+                                                  //filled five gallon
+                                                  if(activity.filledFiveGallonCount !="" && activity.filledFiveGallonCount !='0'){
+                                                    filledProductsList ={
+                                                      'name': 'Filled Five Gallon Bottle',
+                                                      'quantity': activity.filledFiveGallonCount.toString(),
+                                                      'price': ((double.tryParse(activity.customerPrice)?? 0) * (double.tryParse(activity.filledFiveGallonCount)??0)),
+                                                    };
+                                                  }
+
+
                                                   // Accessories
                                                   for (var product in tValue.accessoriesListNew) {
                                                     var matchedProduct = activity.productModel.firstWhere(
@@ -666,6 +680,10 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                       });
                                                     }
                                                   }
+
+
+                                                  print("ioiuhjkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj $productsList");
+
                                                   return TableRow(
                                                     decoration: BoxDecoration(color: colorRow),
                                                     children: [
@@ -676,25 +694,33 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                         child: Container(
                                                           width: width / 6,
                                                           alignment: Alignment.centerLeft,
-                                                          height: activity.productModel.isNotEmpty ? null : height / 15,
+                                                          height: activity.productModel.isNotEmpty ? null : height,
                                                           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                           child: activity.productModel.isNotEmpty
                                                               ? Column(
                                                             crossAxisAlignment: CrossAxisAlignment.start,
-                                                            children: activity.productModel.map((product) {
+                                                            children: [
+                                                              filledProductsList.isNotEmpty?
+                                                              Padding(
+                                                                padding: EdgeInsets.symmetric(vertical: 2),
+                                                                child: Text(
+                                                                  filledProductsList['name'],
+                                                                  style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
+                                                                  overflow: TextOverflow.ellipsis,
+                                                                ),
+                                                              ):
+                                                               SizedBox(),
+                                                              ...activity.productModel.map((product) {
                                                               return Padding(
                                                                 padding: EdgeInsets.symmetric(vertical: 2),
                                                                 child: Text(
                                                                   product.productName,
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
-                                                                  ),
+                                                                  style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
                                                                   overflow: TextOverflow.ellipsis,
                                                                 ),
                                                               );
-                                                            }).toList(),
+                                                            }).toList()
+                                                    ],
                                                           )
                                                               : Text(
                                                             "No Products",
@@ -711,33 +737,37 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                         child: Container(
                                                           width: width / 10,
                                                           alignment: Alignment.centerLeft,
-                                                          height: activity.productModel.isNotEmpty ? null : height / 15,
+                                                          height: activity.productModel.isNotEmpty ? null : height,
                                                           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                           child: activity.productModel.isNotEmpty
                                                               ? Column(
                                                             crossAxisAlignment: CrossAxisAlignment.start,
-                                                            children: activity.productModel.map((product) {
+                                                            children:
+                                                            [
+                                                              filledProductsList.isNotEmpty?
+                                                              Padding(
+                                                                padding: EdgeInsets.symmetric(vertical: 2),
+                                                                child: Text(
+                                                                  filledProductsList['quantity'],
+                                                                  style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
+                                                                  overflow: TextOverflow.ellipsis,
+                                                                ),
+                                                              ):
+                                                              SizedBox(),
+                                                              ...activity.productModel.map((product) {
                                                               return Padding(
                                                                 padding: EdgeInsets.symmetric(vertical: 2),
                                                                 child: Text(
                                                                   product.quantity.toString(),
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
-                                                                  ),
+                                                                  style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
                                                                   textAlign: TextAlign.center,
                                                                 ),
                                                               );
-                                                            }).toList(),
+                                                            }).toList(),]
                                                           )
                                                               : Text(
                                                             "—",
-                                                            style: GoogleFonts.poppins(
-                                                              color: Colors.grey,
-                                                              fontWeight: FontWeight.w400,
-                                                              fontSize: width / 140,
-                                                            ),
+                                                            style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
                                                           ),
                                                         ),
                                                       ),
@@ -747,33 +777,37 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                         child: Container(
                                                           width: width / 10,
                                                           alignment: Alignment.centerLeft,
-                                                          height: activity.productModel.isNotEmpty ? null : height / 15,
+                                                          height: activity.productModel.isNotEmpty ? null : height,
                                                           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                           child: activity.productModel.isNotEmpty
                                                               ? Column(
                                                             crossAxisAlignment: CrossAxisAlignment.start,
-                                                            children: activity.productModel.map((product) {
+                                                            children:
+                                                            [
+                                                              filledProductsList.isNotEmpty?
+                                                              Padding(
+                                                                padding: EdgeInsets.symmetric(vertical: 2),
+                                                                child: Text(
+                                                                  filledProductsList['price'],
+                                                                  style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
+                                                                  overflow: TextOverflow.ellipsis,
+                                                                ),
+                                                              ):
+                                                              SizedBox(),
+                                                              ...activity.productModel.map((product) {
                                                               return Padding(
                                                                 padding: EdgeInsets.symmetric(vertical: 2),
                                                                 child: Text(
                                                                   "${double.parse(product.quantity.toString()) * double.parse(product.price)}",
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
-                                                                  ),
+                                                                  style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
                                                                   textAlign: TextAlign.center,
                                                                 ),
                                                               );
-                                                            }).toList(),
+                                                            }).toList(),]
                                                           )
                                                               : Text(
                                                             "—",
-                                                            style: GoogleFonts.poppins(
-                                                              color: Colors.grey,
-                                                              fontWeight: FontWeight.w400,
-                                                              fontSize: width / 140,
-                                                            ),
+                                                            style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
                                                           ),
                                                         ),
                                                       ),
