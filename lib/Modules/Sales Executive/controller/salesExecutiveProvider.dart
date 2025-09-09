@@ -13805,19 +13805,20 @@ List<AllProductDetailsModel>allProductDetailsList=[];
   bool isLoadingAmounts = false;
 
   Future<void> getShortageExcessAmountsForCashPayable() async {
+
     try {
       final prefs = await SharedPreferences.getInstance();
       String? loginUserId = prefs.getString('userId');
       isLoadingAmounts = true;
       notifyListeners();
-
+      adjustedPayableAmount = 0.0;
       shortageAmountItems.clear();
       totalShortageAmount = 0.0;
       totalExcessAmount = 0.0;
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, minutes: 59, seconds: 59));
+      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
       QuerySnapshot querySnapshot = await db
           .collection("SHORTAGE_OR_EXCESS")
           .where("ADDED_BY", isEqualTo: loginUserId)

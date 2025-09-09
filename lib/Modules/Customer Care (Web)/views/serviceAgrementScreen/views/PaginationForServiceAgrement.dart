@@ -6,8 +6,9 @@ import '../../../../../utils/memory_monitor.dart';
 
 class PaginationForServiceAgreemenetTaskWidget extends StatefulWidget {
   final String callType;
+  final String fromWhere;
 
-  PaginationForServiceAgreemenetTaskWidget({required this.callType, super.key});
+  PaginationForServiceAgreemenetTaskWidget({required this.callType,required this.fromWhere, super.key});
 
   @override
   State<PaginationForServiceAgreemenetTaskWidget> createState() =>
@@ -49,7 +50,7 @@ class _PaginationForServiceAgreemenetTaskWidgetState
             if (mounted &&
                 val.pendingTaskDocCount == 0 &&
                 !val.isLoadingFetchpendingTask) {
-              val.fetchCountOfTotalAgreements(widget.callType).then((_) {
+              val.fetchCountOfTotalAgreements(widget.callType,widget.fromWhere,context).then((_) {
                 if (mounted) {
                   val.pendingTaskDocCount =
                       val.totalAgreementsCount; // Sync the counts
@@ -63,9 +64,24 @@ class _PaginationForServiceAgreemenetTaskWidgetState
           });
         }
 
-        int totalPages =
-            (val.pendingTaskDocCount / val.pendingTaskPageSize).ceil();
-        int currentPage = val.pendingTaskCurrentPageIndex;
+        // int totalPages =
+        //     (val.pendingTaskDocCount / val.pendingTaskPageSize).ceil();
+        // int currentPage = val.pendingTaskCurrentPageIndex;
+        // int totalPages = val.pendingTaskDocCount > 0
+        //     ? (val.pendingTaskDocCount / val.pendingTaskPageSize).ceil().clamp(1, double.infinity).toInt()
+        //     : 0;
+        //
+        // int currentPage = totalPages > 0 ? val.pendingTaskCurrentPageIndex : 0;
+        int totalPages = (val.pendingTaskDocCount / val.pendingTaskPageSize).ceil();
+
+        // Force at least 1 page if there are items
+        if (val.pendingTaskDocCount > 0 && totalPages == 0) {
+          totalPages = 1;
+        }
+
+        int currentPage = totalPages > 0 ? val.pendingTaskCurrentPageIndex : 0;
+
+
 
         return Container(
           height: MediaQuery.of(context).size.height / 12,
@@ -105,9 +121,67 @@ class _PaginationForServiceAgreemenetTaskWidgetState
     );
   }
 
+  // List<Widget> buildPagination(
+  //     int currentPage, int totalPages, ServiceAgreementProvider servicePro) {
+  //   print("hhhjhjhjjhjhhhhhhhhhh $currentPage  totalPages=$totalPages");
+  //   List<Widget> widgets = [];
+  //
+  //   int visiblePages = 5;
+  //   int startPage = 1;
+  //   int endPage = totalPages;
+  //
+  //   if (totalPages <= visiblePages) {
+  //     startPage = 1;
+  //     endPage = totalPages;
+  //   } else {
+  //     if (currentPage <= 3) {
+  //       startPage = 1;
+  //       endPage = 5;
+  //     } else if (currentPage >= totalPages - 2) {
+  //       startPage = totalPages - 4;
+  //       endPage = totalPages;
+  //     } else {
+  //       startPage = currentPage - 2;
+  //       endPage = currentPage + 2;
+  //     }
+  //   }
+  //
+  //   if (startPage > 1) {
+  //     widgets.add(_pageNumber(1, currentPage, servicePro));
+  //     if (startPage > 2) {
+  //       widgets.add(_dots());
+  //     }
+  //   }
+  //
+  //   for (int i = startPage; i <= endPage; i++) {
+  //     widgets.add(_pageNumber(i, currentPage, servicePro));
+  //   }
+  //
+  //   if (endPage < totalPages) {
+  //     if (endPage < totalPages - 1) {
+  //       widgets.add(_dots());
+  //     }
+  //     widgets.add(_pageNumber(totalPages, currentPage, servicePro));
+  //   }
+  //
+  //   return widgets;
+  // }
+
   List<Widget> buildPagination(
       int currentPage, int totalPages, ServiceAgreementProvider servicePro) {
+
+    print("hhhjhjhjjhjhhhhhhhhhh $currentPage  totalPages=$totalPages   servicePro.pendingTaskDocCount ${servicePro.pendingTaskDocCount}");
     List<Widget> widgets = [];
+
+    // If no pages but count > 0, still show page 1
+    if (totalPages == 0 && servicePro.pendingTaskDocCount > 0) {
+      totalPages = 1;
+    }
+
+    if (totalPages == 0) {
+      // No items at all → no pagination
+      return [const Text("No pages")];
+    }
 
     int visiblePages = 5;
     int startPage = 1;
@@ -149,6 +223,7 @@ class _PaginationForServiceAgreemenetTaskWidgetState
 
     return widgets;
   }
+
 
   Widget _pageNumber(
       int page, int currentPage, ServiceAgreementProvider servicePro) {

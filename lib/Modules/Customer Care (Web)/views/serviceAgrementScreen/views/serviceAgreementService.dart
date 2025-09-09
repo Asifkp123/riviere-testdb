@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -12,6 +13,10 @@ class ServiceAgreementServiceAgreementPDF {
   static Future<Uint8List> createAndDownloadServiceAgreementPdf({
     required ServiceAgreementModel agreement,
   }) async {
+    final font = await PdfGoogleFonts.interRegular();
+    final fontBold = await PdfGoogleFonts.interBold();
+    final fontMedium = await PdfGoogleFonts.interMedium();
+
     print("asdkjasndadskasd");
     try {
       // Create a PDF document
@@ -418,7 +423,8 @@ class ServiceAgreementServiceAgreementPDF {
 
     print("mnmnbmbmbmbmbmb ${agreement.agreementType}");
     // Add table headers
-    tableData.add(["ITEM", "SALE TYPE", "PRICE", "QTY", "TOTAL"]);
+    // tableData.add(["ITEM", "SERIAL NUMBER", "SALE TYPE", "QTY"]);
+    // tableData.add(["ITEM", "SALE TYPE", "PRICE", "QTY", "TOTAL"]);
 
     // Add Five Gallon Bottle items
     if (agreement.fiveGallonBottle != null) {
@@ -435,7 +441,7 @@ class ServiceAgreementServiceAgreementPDF {
           '0'
         ]);
       }
-      if (_toNum(fiveGallon["DEPOSIT"]) > 0) {
+      if (_toNum(fiveGallon["DEPOSIT"]) > 0 && agreement.agreementType != 'LOST') {
         tableData.add([
           'Five Gallon',
           'Deposit',
@@ -443,6 +449,18 @@ class ServiceAgreementServiceAgreementPDF {
           _toNum(fiveGallon["DEPOSIT"]).toString(),
           (_toNum(fiveGallon['DEPOSIT_PRICE']) * _toNum(fiveGallon['DEPOSIT']))
               .toStringAsFixed(2),
+        ]);
+      }
+      else if(_toNum(fiveGallon["DEPOSIT"]) > 0 && agreement.agreementType == 'LOST'){
+        tableData.add([
+          'Five Gallon',
+          'Deposit',
+          // _toNum(fiveGallon['DEPOSIT_PRICE']).toString(),
+          '0',
+          _toNum(fiveGallon["DEPOSIT"]).toString(),
+          // (_toNum(fiveGallon['DEPOSIT_PRICE']) * _toNum(fiveGallon['DEPOSIT']))
+          //     .toStringAsFixed(2),
+          '0.00'
         ]);
       }
       if (_toNum(fiveGallon["FACILITY"]) > 0 && agreement.agreementType != 'LOST') {
@@ -454,7 +472,7 @@ class ServiceAgreementServiceAgreementPDF {
           "0.00"
         ]);
       }
-      else{
+      else if(_toNum(fiveGallon["FACILITY"]) > 0 && agreement.agreementType == 'LOST'){
         tableData.add([
           'Five Gallon',
           'Facility',
@@ -490,44 +508,147 @@ class ServiceAgreementServiceAgreementPDF {
       return sum + val;
     });
 
-    // Total Row
-    tableData.add([
-      '', // Empty first column
-      '', // Empty second column
-      '', // Empty third column
-      (agreement.agreementType == "Extra" || agreement.agreementType == "EXTRA" ||
-          agreement.agreementType == "Lost" || agreement.agreementType == "LOST" ||
-          agreement.agreementType == "New" || agreement.agreementType == "NEW")
-          ? 'Total Amount:'
-          : 'Return Amount:',
-      'AED ${totalAmountCalc.toStringAsFixed(2)}',
-    ]);
+    // // Total Row
+    // tableData.add([
+    //   '', // empty for first 3 columns
+    //   '',
+    //   '',
+    //   (agreement.agreementType == "Extra" || agreement.agreementType == "EXTRA" ||
+    //       agreement.agreementType == "Lost" || agreement.agreementType == "LOST" ||
+    //       agreement.agreementType == "New" || agreement.agreementType == "NEW")
+    //       ? 'Total Amount:'
+    //       : 'Return Amount:',
+    //   'AED ${totalAmountCalc.toStringAsFixed(2)}',
+    // ]);
+
+
 
     // Create the table
-    return pw.Table.fromTextArray(
+    return pw.Table(
+      // border: const pw.TableBorder(
+      //   top: pw.BorderSide(color: PdfColors.grey, width: 1),
+      //   bottom: pw.BorderSide(color: PdfColors.grey, width: 1),
+      //   left: pw.BorderSide(color: PdfColors.grey, width: 1),
+      //   right: pw.BorderSide(color: PdfColors.grey, width: 1),
+      //   horizontalInside: pw.BorderSide(color: PdfColors.grey, width: 1),
+      // ),
       border: const pw.TableBorder(horizontalInside: pw.BorderSide(color: PdfColors.grey300)),
-      headerDecoration: const pw.BoxDecoration(color: PdfColors.white),
-      headerHeight: 20,
-      cellHeight: 18,
-      cellAlignments: {
-        0: pw.Alignment.centerLeft, // Item
-        1: pw.Alignment.center,     // Sale Type
-        2: pw.Alignment.center,     // Price
-        3: pw.Alignment.centerRight, // Quantity or Total/Return label
-        4: pw.Alignment.centerRight, // Total value
-      },
-      headerStyle: pw.TextStyle(
-        font: boldFont,
-        color: PdfColors.black,
-        fontSize: 8,
-      ),
-      cellStyle: pw.TextStyle(
-        font: regularFont,
-        color: PdfColors.black,
-        fontSize: 7,
-      ),
-      data: tableData,
+      children: [
+        // Header Row
+        pw.TableRow(
+          decoration: const pw.BoxDecoration(color: PdfColors.white),
+          children: [
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('ITEM',
+                  style: pw.TextStyle(font: boldFont, fontSize: 8)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('SALE TYPE',
+                  style: pw.TextStyle(font: boldFont, fontSize: 8)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('RATE',
+                  style: pw.TextStyle(font: boldFont, fontSize: 8)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('QTY',
+                  style: pw.TextStyle(font: boldFont, fontSize: 8)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('AMOUNT',
+                  style: pw.TextStyle(font: boldFont, fontSize: 8)),
+            ),
+          ],
+        ),
+        // Data Rows
+        ...tableData.map((itemRow) => pw.TableRow(
+          children: [
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[0],
+                  style: pw.TextStyle(font: regularFont, fontSize: 7)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[1],
+                  style: pw.TextStyle(font: regularFont, fontSize: 7)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[2],
+                  style: pw.TextStyle(font: regularFont, fontSize: 7)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[3],
+                  style: pw.TextStyle(font: regularFont, fontSize: 7)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('${itemRow[4]} AED',
+                  style: pw.TextStyle(font: boldFont, fontSize: 7)),
+            ),
+          ],
+        )),
+
+        // Total Row
+        pw.TableRow(
+          decoration: const pw.BoxDecoration(color: PdfColors.white),
+          children: [
+            pw.SizedBox(),
+            pw.SizedBox(),
+            pw.SizedBox(),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(
+                  (agreement.agreementType == "Extra" || agreement.agreementType == "EXTRA" ||
+                      agreement.agreementType == "Lost" || agreement.agreementType == "LOST" ||
+                      agreement.agreementType == "New" || agreement.agreementType == "NEW")
+                      ? 'Total Amount:'
+                      : 'Return Amount:',
+                  style: pw.TextStyle(font: boldFont, fontSize: 8)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('${totalAmountCalc.toStringAsFixed(2)} AED',
+                  style: pw.TextStyle(font: boldFont, fontSize: 8)),
+            ),
+          ],
+        ),
+      ],
     );
+
+
+    // return pw.Table.fromTextArray(
+    //   border: const pw.TableBorder(horizontalInside: pw.BorderSide(color: PdfColors.grey300)),
+    //   headerDecoration: const pw.BoxDecoration(color: PdfColors.white),
+    //   headerHeight: 20,
+    //   cellHeight: 18,
+    //   cellAlignments: {
+    //     0: pw.Alignment.centerLeft,
+    //     1: pw.Alignment.center,
+    //     2: pw.Alignment.center,
+    //     3: pw.Alignment.center,
+    //     4: pw.Alignment.centerRight,
+    //   },
+    //   headerStyle: pw.TextStyle(
+    //     font: boldFont,
+    //     color: PdfColors.black,
+    //     fontSize: 8,
+    //   ),
+    //   cellStyle: pw.TextStyle(
+    //     font: regularFont,
+    //     color: PdfColors.black,
+    //     fontSize: 7,
+    //   ),
+    //   data: tableData,
+    // );
+
   }
 
   static Future<pw.ImageProvider?> _loadLogoImage() async {

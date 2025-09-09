@@ -15242,7 +15242,7 @@ print("5555555555555555555555555555555555555555555555555555555555555555555555dfs
         .where("CUSTOMER_ID", isEqualTo: customerId)
         .where("STATUS", isEqualTo: "COMPLETED");
 
-    print("gggggggggggggg fromDate=$fromDate  toDate=$toDate");
+    print("gggggggggggggg fromDate=$fromDate  toDate=$toDate  customerId= $customerId");
 
     if (fromDate != null) {
       query = query.where("ADDED_BY_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate));

@@ -743,12 +743,15 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                     InkWell(
                                       onTap: () async {
                                         // print("calledsdfw2222");
-                                      await  servicePro.fetchCountOfTotalAgreements("NEW");
-                                        servicePro.fetchInitalPendingTasks("NEW",'home',context);
+
+
                                         servicePro.resetPendingFilters();
                                         servicePro.fetchActivityRegions();
                                         servicePro.initializeTabOptions(context, 'home');
+                                        await  servicePro.fetchCountOfTotalAgreements("NEW",'home',context);
+                                      servicePro.fetchInitalPendingTasks("NEW",'home',context);
                                         servicePro.isAgreementFilterBool = false;
+
                                         callNext( const ServiceAgremenScreen(fromWhere: 'home',), context);
                                       },
                                       child: Container(

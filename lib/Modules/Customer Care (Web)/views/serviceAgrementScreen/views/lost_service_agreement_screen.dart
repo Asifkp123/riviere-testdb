@@ -708,7 +708,7 @@ class LostServiceAgreementScreen extends StatelessWidget {
             child: servicePro.isLoadingFetchpendingTask
                 ? const Center(child: CircularProgressIndicator())
                 : servicePro.pendingTaskList.isEmpty
-                ? const Center(child: Text("No New service agreements found"))
+                ? const Center(child: Text("No lost agreements found"))
                 : _buildAgreementsTable(servicePro.pendingTaskList, context: context, ),
           ),
 
@@ -738,7 +738,7 @@ class LostServiceAgreementScreen extends StatelessWidget {
           //     ],
           //   ),
           // ),
-          PaginationForServiceAgreemenetTaskWidget(callType: "LOST")
+          PaginationForServiceAgreemenetTaskWidget(callType: "LOST", fromWhere: fromWhere,)
         ],
       ),
     );
