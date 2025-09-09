@@ -718,7 +718,7 @@ for(var element in filterSalesByCardList){
       ) async {
     try {
       // Start loading state
-      print("useris..........."+userId);
+      print("useris...........$userId");
       notifyCashPaymentsLoader(true);
       // Clear lists at beginning of function
       filterSalesByCashList.clear();
@@ -760,7 +760,7 @@ for(var element in filterSalesByCardList){
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
 
-          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          Map<String, dynamic> map = element.data();
           salesByCashList.add(SalesReportModelForSe.fromMap(map));
         }
 

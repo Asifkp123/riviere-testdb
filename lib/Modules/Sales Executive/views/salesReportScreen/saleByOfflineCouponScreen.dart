@@ -174,7 +174,7 @@ class saleByOfflineCouponScreen extends StatelessWidget {
                                     ),
                                     if (!item.isExpandedList)
                                       Text_Widget(
-                                        text: "${item.totalAmount} AED", fontSize: font14,fontweight: FontWeight.w600,),
+                                        text: "${item.coupon} AED", fontSize: font14,fontweight: FontWeight.w600,),
 
                                   ],
                                 ),
@@ -343,7 +343,7 @@ class saleByOfflineCouponScreen extends StatelessWidget {
                                               ],
                                             ),
                                             Text_Widget(
-                                              text: "${item.totalAmount} AED", fontSize: font14,fontweight: FontWeight.w600,),
+                                              text: "${item.coupon} AED", fontSize: font14,fontweight: FontWeight.w600,),
                                           ],
                                         ),
                                       ),

@@ -67,7 +67,7 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
           managerProvider.salesMenForRouteSelect(routeNumber),
           managerProvider.driverForRouteSelect(routeNumber),
           managerProvider.getSalesmen(routeNumber),
-          managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), routeNumber),
+          managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(),'route', routeNumber),
           managerProvider.fetchTodayDeliveriesCount(regionId,routeNumber, firstDate, endDate),
         ]);
 
@@ -264,7 +264,7 @@ class RouteCache {
       p1.salesMenForRouteSelect(r),
       p1.driverForRouteSelect(r),
       p1.getSalesmen(r),
-      p2.fetchServiceAgreementsForSalesMan(day, r),
+      p2.fetchServiceAgreementsForSalesMan(day, 'route',r),
 
     ]);
   }

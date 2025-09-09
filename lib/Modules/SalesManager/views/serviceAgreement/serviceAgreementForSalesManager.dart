@@ -41,20 +41,21 @@ import '../../controllers/salesmanager_Home_Screen_Controller.dart';
             fontWeight: FontWeight.w600,
             onBackPressed: () {
               back(context);
-              if(from == "salesMen") {
-                managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), route, agreementType: "NEW",staffId: staffId);
-              } else if(from == "route") {
-                managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), route);
-              }
+              // if(from == "salesMen") {
+              //   managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), route, agreementType: "NEW",staffId: staffId);
+              // }
+              // else if(from == "route") {
+              //   managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), route);
+              // }
             },
           ),
           body: WillPopScope(
             onWillPop: () async {
-              if(from == "salesMen") {
-                managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), route, agreementType: "NEW",staffId: staffId);
-              } else if(from == "route") {
-                managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), route);
-              }
+              // if(from == "salesMen") {
+              //   managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), route, agreementType: "NEW",staffId: staffId);
+              // } else if(from == "route") {
+              //   managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), route);
+              // }
               return true;
             },
             child: Padding(
@@ -65,15 +66,19 @@ import '../../controllers/salesmanager_Home_Screen_Controller.dart';
                     children: [
                       ServiceScreenTabbar(
                         onCategorySelected: (category) {
-
+print("ussssssssssssss $userId");
+print("staffId $staffId");
+print("from $from");
                           DateTime day = categoryProvider.selectedDate;
                           categoryProvider.setSelectedCategory(category);
-                          categoryProvider.updateSelectDateExtra(day,route);
-                          if(from == "salesMen") {
-                            categoryProvider.fetchServiceAgreementsForSalesMan(DateTime.now(), route, agreementType: category.toUpperCase(),staffId: staffId);
-                          } else if(from == "route") {
-                            categoryProvider.fetchServiceAgreementsForSalesMan(day, route, agreementType: category.toUpperCase());
-                          }
+                          categoryProvider.updateSelectDateExtra(day,from!,route);
+                          categoryProvider.fetchServiceAgreementsForSalesMan(day,from!, route, agreementType: category.toUpperCase(),staffId:staffId );
+                          // if(from == "salesMen") {
+                          //   categoryProvider.fetchServiceAgreementsForSalesMan(DateTime.now(), route, agreementType: category.toUpperCase(),staffId: staffId);
+                          // }
+                          // else if(from == "route") {
+                          //   categoryProvider.fetchServiceAgreementsForSalesMan(day, route, agreementType: category.toUpperCase(),staffId:staffId );
+                          // }
                           // categoryProvider.fetchServiceAgreementsForSalesMan(day, route, agreementType: category.toUpperCase());
                         },
                         ServiceNew: categoryProvider.serviceAgreementsBySalesMan.length,
@@ -84,7 +89,7 @@ import '../../controllers/salesmanager_Home_Screen_Controller.dart';
                       ),
                       sizedBoxHT10,
                       Expanded(
-                        child: ServiceAgreementForSalesManager(userId: userId, userName: userName, userPhone: userPhone,route: route,),
+                        child: ServiceAgreementForSalesManager(userId: userId, userName: userName, userPhone: userPhone,route: route,staffId: staffId ,from: from!,),
                       ),
                     ],
                   );
@@ -101,9 +106,10 @@ import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 }
 
 class ServiceAgreementForSalesManager extends StatelessWidget {
-  String userId,userName,userPhone,route;
+  String userId,userName,userPhone,route,staffId;
+  String? from;
   ServiceAgreementForSalesManager({super.key,required this.
-  userId,required this.userName,required this.userPhone,required this.route,});
+  userId,required this.userName,required this.userPhone,required this.route,required this.staffId,this.from});
 
   @override
   Widget build(BuildContext context) {
@@ -125,10 +131,11 @@ class ServiceAgreementForSalesManager extends StatelessWidget {
                       initialDate:DateTime.now() ,
                       iconColor: blue3F9D,
                       onDateSelected: (DateTime selectedDate) async {
+                        print("kmjjdnvjdnvndi  ");
                         DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                         DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
-                        serviceProvider.fetchServiceAgreementsForSalesMan(selectedDate, route, agreementType: serviceProvider.selectedServiceCategory.toUpperCase());
-                        serviceProvider.updateSelectDateExtra(selectedDate, route);
+                        serviceProvider.fetchServiceAgreementsForSalesMan(selectedDate,from??"", route, agreementType: serviceProvider.selectedServiceCategory.toUpperCase(),staffId: staffId);
+                        serviceProvider.updateSelectDateExtra(selectedDate, from??"",route);
                       },
                     );
                   },

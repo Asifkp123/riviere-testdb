@@ -707,6 +707,7 @@ class _LoopScreenState extends State<LoopScreen> {
             final provider = Provider.of<AdminProvider>(context, listen: false);
             // provider.uploadBase64Images();
             // updateCouponId();
+            // addCouponsToDb();
           },
             child: Container(height:
               50,width: 150,
@@ -1207,8 +1208,8 @@ addCouponsToDb(){
       "COUPON_OFFER_PRICE": couponOfferPrices[i],
       "DESCRIPTION": descriptions[i],
       "SYMBOL": "AED",
-      "REGION": "Abu Dhabi",
-      "REGION_ID": "R1739871723728000",
+      "REGION": "Test Region",
+      "REGION_ID": "1756891204994000",
     };
 
     db.collection("COUPONS").add(couponsMap);
