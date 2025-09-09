@@ -12,7 +12,7 @@ import '../../Salesman/models/buildingDataModel.dart';
 import '../../Store Operator/modals/class.dart';
 import '../Dialogs/model/modelClass.dart';
 import 'authProviderForDriver.dart';
-
+import 'dart:math' as math;
 class DriverProvider with ChangeNotifier {
 
   bool _isLoading = true;
@@ -1205,6 +1205,12 @@ class DriverProvider with ChangeNotifier {
       }
 
       WriteBatch batch = db.batch();
+      String stocksDocumentId;
+      if (staffType == 'Sales Executive') {
+        stocksDocumentId = _selectedExecutiveDetails?.staffId ?? '';
+      } else {
+        stocksDocumentId = selectedRouteId;
+      }
 
       if (hasLoadedItems) {
         DocumentReference loadedTransferRef = db.collection("STOCK_TRANSFER")
@@ -1249,13 +1255,15 @@ class DriverProvider with ChangeNotifier {
         }
 
 
-        print("LOADED Products being sent to Firebase:");
-        for (int i = 0; i < loadedProducts.length; i++) {
-          var product = loadedProducts[i];
-          // print("  [$i] ${product['productName']} (${product['productCategory']}): ${product['quantity']}");
-        }
-
         batch.set(loadedTransferRef, loadedData);
+        if (stocksDocumentId.isNotEmpty) {
+          DocumentReference stocksRef = db.collection("STOCKS")
+              .doc(stocksDocumentId)
+              .collection("STOCK_TRANSFER")
+              .doc(LdocumentId);
+
+          batch.set(stocksRef, loadedData);
+        }
       }
 
 
@@ -6483,69 +6491,190 @@ class DriverProvider with ChangeNotifier {
 
   }
 
-
-  Future<BuildingsData> fetchSharedPendingBuildings(DateTime startDate, DateTime endDate,String routeNumber,String regionId,) async {
+  Future<BuildingsData> fetchSharedPendingBuildings(
+      DateTime startDate,
+      DateTime endDate,
+      String routeNumber,
+      String regionId
+      ) async {
+    final stopwatch = Stopwatch()..start();
     isBuildingLoad = true;
     notifyListeners();
-    String today = DateFormat('EEEE').format(startDate);
-    print("route number is : $routeNumber");
-    // 1. Get all BUILDING_IDs from DRIVER_SALES (shared buildings)
-    final driverSalesSnapshot = await db.collection("DRIVER_SALES")
-        .where("REGION_ID",isEqualTo: regionId)
-        .where("ROUTE_NUMBER",isEqualTo: routeNumber)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-        .get();
 
-    List<String> buildingIds = driverSalesSnapshot.docs
-        .map((doc) => (doc.data()["BUILDING_ID"] ?? "").toString())
-        .toSet()
-        .toList();
-    if (buildingIds.isEmpty) {
+    try {
+      String today = DateFormat('EEEE').format(startDate);
+      print("🚀 Starting ultra-fast fetch for route: $routeNumber");
+
+      // 1. PARALLEL FETCH - Get both DRIVER_SALES and BILLS simultaneously
+      final Future<QuerySnapshot> driverSalesFuture = db.collection("DRIVER_SALES")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+
+      final Future<QuerySnapshot> billsFuture = db.collection("BILLS")
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+
+      // Execute both queries in parallel
+      final results = await Future.wait([driverSalesFuture, billsFuture]);
+      final driverSalesSnapshot = results[0];
+      final billSnapshot = results[1];
+
+      print("⏱️ Parallel queries completed in ${stopwatch.elapsedMilliseconds}ms");
+
+      if (driverSalesSnapshot.docs.isEmpty) {
+        print("❌ No driver sales found");
+        return BuildingsData(buildings: {});
+      }
+
+      // 2. FAST PROCESSING - Extract data efficiently
+      Set<String> buildingIdsSet = {};
+      Set<String> sectionsSet = {};
+      Set<String> billedCustomerIds = {};
+
+      // Process driver sales data
+      for (var doc in driverSalesSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final buildingId = data["BUILDING_ID"]?.toString().trim();
+        final section = data["SECTION"]?.toString().trim();
+
+        if (buildingId?.isNotEmpty == true) buildingIdsSet.add(buildingId!);
+        if (section?.isNotEmpty == true) sectionsSet.add(section!);
+      }
+
+      // Process bills data (while we have it)
+      for (var doc in billSnapshot.docs) {
+        final customerId = (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString().trim();
+        if (customerId?.isNotEmpty == true) billedCustomerIds.add(customerId!);
+      }
+
+      List<String> buildingIds = buildingIdsSet.toList();
+      List<String> sections = sectionsSet.toList();
+
+      if (buildingIds.isEmpty) {
+        print("❌ No valid building IDs");
+        return BuildingsData(buildings: {});
+      }
+
+      print("📍 Processed ${buildingIds.length} buildings, ${sections.length} sections, ${billedCustomerIds.length} billed customers in ${stopwatch.elapsedMilliseconds}ms");
+
+      // 3. OPTIMIZED CUSTOMER FETCH
+      List<Map<String, dynamic>> allCustomers = [];
+
+      if (buildingIds.length <= 10 && sections.length <= 10) {
+        // FASTEST PATH - Single query
+        print("⚡ Ultra-fast single query");
+        final customerSnapshot = await db.collection('CUSTOMERS')
+            .where("DELIVERY_DAY", isEqualTo: today)
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("SECTION", whereIn: sections)
+            .where("BUILDING_ID", whereIn: buildingIds)
+            .get();
+
+        allCustomers = customerSnapshot.docs.map((doc) {
+          final data = doc.data();
+          data['id'] = doc.id;
+          return data;
+        }).toList();
+
+      } else if (buildingIds.length <= 10) {
+        // FAST PATH - Building query + client filter
+        print("🏢 Fast building query with client filtering");
+        final customerSnapshot = await db.collection('CUSTOMERS')
+            .where("DELIVERY_DAY", isEqualTo: today)
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("BUILDING_ID", whereIn: buildingIds)
+            .get();
+
+        allCustomers = customerSnapshot.docs
+            .map((doc) {
+          final data = doc.data();
+          data['id'] = doc.id;
+          return data;
+        })
+            .where((data) {
+          final section = data["SECTION"]?.toString().trim() ?? "";
+          return sections.isEmpty || sectionsSet.contains(section);
+        })
+            .toList();
+
+      } else {
+        // PARALLEL BATCH PROCESSING - Execute multiple queries simultaneously
+        print("🚀 Ultra-fast parallel batch processing");
+
+        List<Future<QuerySnapshot>> customerFutures = [];
+        List<List<String>> buildingChunks = [];
+
+        // Create all batch queries
+        for (int i = 0; i < buildingIds.length; i += 10) {
+          final chunk = buildingIds.sublist(i, math.min(i + 10, buildingIds.length));
+          buildingChunks.add(chunk);
+
+          customerFutures.add(
+              db.collection('CUSTOMERS')
+                  .where("DELIVERY_DAY", isEqualTo: today)
+                  .where("REGION_ID", isEqualTo: regionId)
+                  .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+                  .where("BUILDING_ID", whereIn: chunk)
+                  .get()
+          );
+        }
+
+        // Execute all queries in parallel
+        final customerSnapshots = await Future.wait(customerFutures);
+        final Set<String> processedCustomerIds = {};
+        for (var snapshot in customerSnapshots) {
+          for (var doc in snapshot.docs) {
+            final data = doc.data() as Map<String, dynamic>?;
+
+            if (data != null) {
+              final customerId = data["CUSTOMER_ID"]?.toString().trim() ?? "";
+              final section = data["SECTION"]?.toString().trim() ?? "";
+
+              if (customerId.isNotEmpty &&
+                  (sections.isEmpty || sectionsSet.contains(section)) &&
+                  !processedCustomerIds.contains(customerId)) {
+
+                // Add document ID safely
+                data['id'] = doc.id;
+
+                allCustomers.add(data); // no need for !
+                processedCustomerIds.add(customerId);
+              }
+            }
+          }
+        }
+
+      }
+
+      print("👥 Customer fetch completed in ${stopwatch.elapsedMilliseconds}ms - Found ${allCustomers.length} customers");
+
+      // 4. FINAL FILTERING - Remove billed customers
+      List<Map<String, dynamic>> pendingCustomers = allCustomers
+          .where((data) {
+        final customerId = data["CUSTOMER_ID"]?.toString().trim() ?? "";
+        return customerId.isNotEmpty && !billedCustomerIds.contains(customerId);
+      })
+          .toList();
+
+      stopwatch.stop();
+      print("✅ ULTRA-FAST COMPLETION: ${pendingCustomers.length} pending customers in ${stopwatch.elapsedMilliseconds}ms");
+
+      return BuildingsData.fromEnquiries(pendingCustomers, buildingIds);
+
+    } catch (e, stackTrace) {
+      stopwatch.stop();
+      print('❌ Error after ${stopwatch.elapsedMilliseconds}ms: $e');
+      return BuildingsData(buildings: {});
+    } finally {
       isBuildingLoad = false;
       notifyListeners();
-      return BuildingsData(buildings: {});
     }
-
-    List<String> sections = driverSalesSnapshot.docs
-        .map((doc) => (doc.data()["SECTION"] ?? "").toString())
-        .toSet()
-        .toList();
-    // 2. Get customers in those shared buildings from customers_test
-    final customerSnapshot = await db.collection('CUSTOMERS')
-        .where("DELIVERY_DAY", isEqualTo: today)
-        .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-        .where("SECTION", whereIn: sections)
-        .where("BUILDING_ID", whereIn: buildingIds)
-        .get();
-
-    List<Map<String, dynamic>> rawData = customerSnapshot.docs.map((doc) {
-      final data = doc.data();
-      data['id'] = doc.id;
-      return data;
-    }).toList();
-
-    // 3. Get list of CUSTOMER_IDs who have made a sale
-    final billSnapshot = await db.collection("BILLS")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-        .get();
-
-    List<String> billedCustomerIds = billSnapshot.docs
-        .map((doc) => (doc.data()["CUSTOMER_ID"] ?? "").toString())
-        .where((id) => id.isNotEmpty)
-        .toSet()
-        .toList();
-
-    // 4. Filter customers who have not made a sale yet
-    List<Map<String, dynamic>> pendingCustomers = rawData
-        .where((data) => !billedCustomerIds.contains((data["CUSTOMER_ID"] ?? "").toString()))
-        .toList();
-
-    isBuildingLoad = false;
-    notifyListeners();
-
-    return BuildingsData.fromEnquiries(pendingCustomers, buildingIds);
   }
 
   Future<void> fetchSharedToDriverCompletedBuilding (var startDate,var endDate,String routeNumber) async {

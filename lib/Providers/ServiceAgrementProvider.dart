@@ -339,6 +339,7 @@ class ServiceAgreementProvider with ChangeNotifier {
   List<String> _dateRanges = ["Select Week"];
   List<String> get dateRangesdd => _dateRanges;
   void updateWeeksForMonth(String? month) {
+    print("monthhhhhhhhhhhhhhhhhhh $month");
     if (month == null || month == "Select Month") {
       _dateRanges = ["Select Week"];
       selectedWeek = "Select Week";
@@ -373,6 +374,8 @@ class ServiceAgreementProvider with ChangeNotifier {
         currentWeekStart = weekEnd.add(Duration(days: 1));
       }
 
+      print("kjhgfgffkkddddddddddddddd $_dateRanges");
+      print("kjhgfgffkkdddddddddddddddwwwwwww $dateRangesdd");
       selectedWeek = "Select Week"; // Reset week selection when month changes
     }
     notifyListeners();
@@ -404,6 +407,7 @@ class ServiceAgreementProvider with ChangeNotifier {
   // }
 
   void selectMonth(String month) {
+    print("kkkkkkkkkkkkkjjghghgg $month");
     selectedMonth = month;
 
     if (selectedMonth == "Select Month") {
@@ -489,12 +493,12 @@ class ServiceAgreementProvider with ChangeNotifier {
     }
   }
 
-  void fetchInitalPendingTasks(
-      String type, String fromwhere, BuildContext context) {
+   fetchInitalPendingTasks(
+      String type, String fromwhere, BuildContext context) async {
     // Set some initial filter values
 
     // Apply the filter and fetch data
-    applyInitialPendingFilter(type, fromwhere, context);
+   await applyInitialPendingFilter(type, fromwhere, context);
   }
 
   // Future<void> applyInitialPendingFilter(String callType) async {
@@ -586,7 +590,7 @@ class ServiceAgreementProvider with ChangeNotifier {
   int totalAgreementsCount = 0;
   bool isAgreementFilterBool = false;
 
-  Future<void> fetchCountOfTotalAgreements(String callType) async {
+  Future<void> fetchCountOfTotalAgreements(String callType, String fromWhere, BuildContext context) async {
     if (isLoadingFetchpendingTask) {
       print("Already loading, skipping count fetch for $callType");
       return;
@@ -595,31 +599,98 @@ class ServiceAgreementProvider with ChangeNotifier {
     print("Fetching count of total agreements for call type: $callType");
     totalAgreementsCount = 0;
 
+    // var query = db
+    //     .collection("SERVICE_AGREEMENTS")
+    //     .where("AGREEMENT_TYPE", isEqualTo: callType);
+    //
+    // if (fromDate != null) {
+    //   query = query.where("ADDED_BY_DATE", isGreaterThanOrEqualTo: fromDate);
+    //   isAgreementFilterBool = true;
+    //   print("Applied fromDate filter............: $fromDate");
+    // }
+    // if (toDate != null) {
+    //   DateTime endOfDay =
+    //       DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+    //   query = query.where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+    //   isAgreementFilterBool = true;
+    //   print("Applied toDate filter...........: $endOfDay");
+    // }
+    //
+    // final countQuery1 = query.count();
+    // final countSnapshot1 = await countQuery1.get();
+    // print("countSnapshot1.count ${countSnapshot1.count}");
+    //
+    // if (selectedPendingTaskRegion.value != null &&
+    //     selectedPendingTaskRegion.value!.isNotEmpty &&
+    //     selectedPendingTaskRegion.value != "Select Region") {
+    //   query = query.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+    //   isAgreementFilterBool = true;
+    //   print("Applied region filter: ${selectedPendingTaskRegion.value}");
+    // }
+    //
+    // if (selectedPendingTaskRoute.value != null &&
+    //     selectedPendingTaskRoute.value!.isNotEmpty &&
+    //     selectedPendingTaskRoute.value != "Select Route") {
+    //   query = query.where("ROUTE_NUMBER",
+    //       isEqualTo: selectedPendingTaskRoute.value);
+    //   isAgreementFilterBool = true;
+    //   print("Applied route filter: ${selectedPendingTaskRoute.value}");
+    // }
+    ///
     var query = db
         .collection("SERVICE_AGREEMENTS")
         .where("AGREEMENT_TYPE", isEqualTo: callType);
+    // .where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
+    // print("Initial query with SPECIFIED_ASSIGNED_ID: $userID");
+
+    // query.get().then((value) {
+    //   print("Fetched ${value.docs.length} documents with applied filters callType $callType");
+    // });
+
+    if (fromWhere != "home") {
+      final activityLogsPro =
+      Provider.of<ActivityLogsProvider>(context, listen: false);
+
+      print("heree" + activityLogsPro.selectedCustomerID.toString());
+
+      query = query.where(
+        "CUSTOMER_ID",
+        isEqualTo: activityLogsPro.selectedCustomerID,
+      );
+    }
+    // Apply search filter
+    // if (pendingSearchController.text.isNotEmpty) {
+    //   query = query.where("SEARCHABLE_FIELD",
+    //       arrayContainsAny: [pendingSearchController.text]);
+    //   print("Applied search filter: ${pendingSearchController.text}");
+    // }
+
+    // Apply date range filters
 
     if (fromDate != null) {
       query = query.where("ADDED_BY_DATE", isGreaterThanOrEqualTo: fromDate);
       isAgreementFilterBool = true;
-      print("Applied fromDate filter: $fromDate");
+      print("Applied fromDate filter............: $fromDate");
     }
     if (toDate != null) {
       DateTime endOfDay =
-          DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+      DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
       query = query.where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
       isAgreementFilterBool = true;
-      print("Applied toDate filter: $endOfDay");
+      print("Applied toDate filter...............: $endOfDay");
     }
 
+    // Apply region filter
     if (selectedPendingTaskRegion.value != null &&
         selectedPendingTaskRegion.value!.isNotEmpty &&
         selectedPendingTaskRegion.value != "Select Region") {
-      query = query.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+      query =
+          query.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
       isAgreementFilterBool = true;
       print("Applied region filter: ${selectedPendingTaskRegion.value}");
     }
 
+    // Apply route filter
     if (selectedPendingTaskRoute.value != null &&
         selectedPendingTaskRoute.value!.isNotEmpty &&
         selectedPendingTaskRoute.value != "Select Route") {
@@ -629,9 +700,11 @@ class ServiceAgreementProvider with ChangeNotifier {
       print("Applied route filter: ${selectedPendingTaskRoute.value}");
     }
 
+    // Get total count of matching documents
     print("pendingTaskPageSize: $pendingTaskPageSize");
     final countQuery = query.count();
     final countSnapshot = await countQuery.get();
+    print("countSnapshot.count ${countSnapshot.count}");
     totalAgreementsCount = countSnapshot.count ?? 0;
     pendingTaskDocCount = totalAgreementsCount; // Sync the counts
     print("Total documents found: $totalAgreementsCount");
@@ -725,10 +798,10 @@ class ServiceAgreementProvider with ChangeNotifier {
       }
       print("pendingTaskPageSize: $pendingTaskPageSize");
       // Get total count of matching documents
-      // final countQuery = query.count();
-      // final countSnapshot = await countQuery.get();
-      // int totalDocs = countSnapshot.count ?? 0;
-      // print("Total documents found: $totalDocs");
+      final countQuery = query.count();
+      final countSnapshot = await countQuery.get();
+      int totalDocs = countSnapshot.count ?? 0;
+      print("Total documents found:........... $totalDocs");
 
       // Final query with ordering and pagination
       query = query
@@ -843,7 +916,7 @@ class ServiceAgreementProvider with ChangeNotifier {
       final futures = <Future>[];
 
       // Add count fetch
-      futures.add(fetchCountOfTotalAgreements(agreementType));
+      futures.add(fetchCountOfTotalAgreements(agreementType, source, ctx));
 
       // Add regions fetch (only if not already loaded)
       if (regionModelList.isEmpty) {
@@ -1085,7 +1158,7 @@ class ServiceAgreementProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void resetPendingFilters() {
+   resetPendingFilters() {
     print("======= RESETTING FILTERS =======");
 
     // Reset date filters
@@ -1127,8 +1200,8 @@ class ServiceAgreementProvider with ChangeNotifier {
 
   Future<void> resetAndFetchPendingTaskProvider(
       String callType, String fromwhere, BuildContext context) async {
-    resetPendingFilters();
-    await fetchCountOfTotalAgreements(callType);
+    await resetPendingFilters();
+    await fetchCountOfTotalAgreements(callType, fromwhere, context);
 
     fetchInitalPendingTasks(callType, fromwhere, context);
   }

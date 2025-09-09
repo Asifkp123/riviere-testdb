@@ -1001,7 +1001,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       String loadedTransferId = DateTime.now().add(Duration(milliseconds: 1)).millisecondsSinceEpoch.toString();
       String unloadedTransferId = DateTime.now().add(Duration(milliseconds: 2)).millisecondsSinceEpoch.toString();
       String commonId = DateTime.now().add(Duration(milliseconds: 3)).millisecondsSinceEpoch.toString();
-
+      String stocksDocumentId = (staffType == 'Sales Executive') ? _selectedExecutiveDetails?.staffId ?? '' : selectedRouteId;
       List<Map<String, dynamic>> loadedProducts = [];
       List<Map<String, dynamic>> unloadedProducts = [];
 
@@ -1192,6 +1192,14 @@ class DbProviderForStoreOperator with ChangeNotifier {
         }
 
         batch.set(loadedTransferRef, loadedData);
+        if (stocksDocumentId.isNotEmpty) {
+          DocumentReference stocksRef = db.collection("STOCKS")
+              .doc(stocksDocumentId)
+              .collection("STOCK_TRANSFER")
+              .doc(LdocumentId);
+
+          batch.set(stocksRef, loadedData);
+        }
       }
 
       if (hasUnloadedItems) {
@@ -1234,6 +1242,14 @@ class DbProviderForStoreOperator with ChangeNotifier {
           unloadedData["TRANSFER_TO_ROUTE_ID"] = selectedRouteId;
         }
         batch.set(unloadedTransferRef, unloadedData);
+        if (stocksDocumentId.isNotEmpty) {
+          DocumentReference stocksRef = db.collection("STOCKS")
+              .doc(stocksDocumentId)
+              .collection("STOCK_TRANSFER")
+              .doc(LdocumentId);
+
+          batch.set(stocksRef, unloadedData);
+        }
       }
 
       try {

@@ -328,7 +328,7 @@ class BuildingTileForSm extends StatelessWidget {
                                 builder: (context23,salesmanHomePro,child) {
                                   return Row(
                                     children: [
-                                      if(fromWhere=='BUILDINGS'&&salesmanHomePro.selectedStatusCategory=="Pending")
+                                      if(fromWhere=='BUILDINGS'&&(salesmanHomePro.selectedStatusCategory=="Pending"&&building.hasYesStatus))
                                         Consumer<SalesManagerMainProvider>(
                                             builder: (context23,salesmanPro,child) {
                                               return IconTextButton_Widget(

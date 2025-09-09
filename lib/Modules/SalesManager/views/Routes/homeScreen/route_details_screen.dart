@@ -132,10 +132,9 @@ class RouteDetailsScreen extends StatelessWidget {
                               // homePro.updateSelectedDate(date);
                               final first = DateTime(date.year, date.month, date.day);
                               final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-
                               try {
                                 await Future.wait<void>([
-                                managerProviderServive.fetchServiceAgreementsForSalesMan(first, routeNumber),
+                                managerProviderServive.fetchServiceAgreementsForSalesMan(first,'route', routeNumber),
                                 managerProvider.fetchTodayDeliveriesCount(regionId,routeNumber, first, last),
                                 managerProvider.getBuildingsAndFloorsByRoute(routeNumber,today),
 
@@ -439,7 +438,7 @@ class RouteDetailsScreen extends StatelessWidget {
                     final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
                     // managerProviderServive.CheckServiceAgreementsForSalesMan(route: "8181",selectedDate: DateTime.now(),);
                     await managerProviderServive.fetchServiceAgreementsForSalesMan(
-                        DateTime.now(),
+                        DateTime.now(),'route',
                         routeNumber,
                         agreementType: "NEW"
                     );
@@ -503,21 +502,24 @@ class RouteDetailsScreen extends StatelessWidget {
                 // SizedBox():
                 _buildSectionWithHeader(
                   title: 'Sales Executives',
-                  onAddTap: () => callNext(AddSalesExecutive(), context),
+                  onAddTap: (){},
+                  // onAddTap: () => callNext(AddSalesExecutive(), context),
                   child: _buildSalesExecutiveContent(context),
                 ),
                 // managerProvider.salesMenForRoute.isEmpty?
                 // SizedBox():
                 _buildSectionWithHeader(
                   title: 'Salesman',
-                  onAddTap: () => callNext(AddSalesmanScreen(), context),
+                  onAddTap: (){},
+                  // onAddTap: () => callNext(AddSalesmanScreen(), context),
                   child: _buildSalesmanContent(context),
                 ),
                 // managerProvider.driverForRoute.isEmpty?
                 //     SizedBox():
                 _buildSectionWithHeader(
                   title: 'Driver',
-                  onAddTap: () => callNext(AddDriverForRoute(), context),
+                  onAddTap: (){},
+                  // onAddTap: () => callNext(AddDriverForRoute(), context),
                   child: _buildDriverContent(context,),
                 ),
                 sizedBoxHT10,
@@ -528,8 +530,7 @@ class RouteDetailsScreen extends StatelessWidget {
                         onTap: () {
                           final today = DateFormat('EEEE').format(managerProvider.routeSelectedDate);
                           managerProvider.getBuildingSettings(routeNumber,today);
-                          callNext( BuildingSettings(), context); }
-                    );
+                          callNext( BuildingSettings(), context); });
                   }
                 ),
                 sizedBoxHT20,
@@ -652,7 +653,7 @@ class RouteDetailsScreen extends StatelessWidget {
         itemCount: managerProvider.salesMenForRoute.length,
         shrinkWrap: true,
         physics: ScrollPhysics(),
-        itemBuilder: (context, index) {
+        itemBuilder: (context2, index) {
           // DateTime date = DateTime.now();
           final executive = managerProvider.salesMenForRoute[index];
           return Padding(
@@ -668,6 +669,13 @@ class RouteDetailsScreen extends StatelessWidget {
                   DateTime date=DateTime.now();
                   final first = DateTime(date.year, date.month, date.day);
                   final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                  final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+                  await managerProviderServive.fetchServiceAgreementsForSalesMan(
+                    DateTime.now(),'salesman',
+                    executive.staffRoute.first,
+                    agreementType: "NEW",
+                    staffId: executive.staffId,
+                  );
                   await managerProvider.fetchTodayDeliveriesCount(regionId,routeNumber, first, last,form: "salesMen",userId: executive.staffId);
                   print("222222222222222");
 
@@ -689,6 +697,7 @@ class RouteDetailsScreen extends StatelessWidget {
                     addedById: addedById,addedRegion: addedRegion,
                     routeId: routeId, staffRegionId: executive.staffRegionId,staffSection: executive.section,from: "route",
                   ), context);
+
                 },
 
 
@@ -725,7 +734,7 @@ class RouteDetailsScreen extends StatelessWidget {
       ListView.builder(
         itemCount: managerProvider.driverForRoute.length,
         shrinkWrap: true,
-        physics: ScrollPhysics(),
+        physics: const ScrollPhysics(),
         itemBuilder: (context, index) {
           final executive = managerProvider.driverForRoute[index];
           return Padding(

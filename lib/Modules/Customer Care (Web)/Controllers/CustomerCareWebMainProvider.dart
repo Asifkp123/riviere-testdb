@@ -15462,7 +15462,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         .where("CUSTOMER_ID", isEqualTo: customerId)
         .where("STATUS", isEqualTo: "COMPLETED");
 
-    print("gggggggggggggg fromDate=$fromDate  toDate=$toDate");
+    print("gggggggggggggg fromDate=$fromDate  toDate=$toDate  customerId= $customerId");
 
     if (fromDate != null) {
       query = query.where("ADDED_BY_DATE",

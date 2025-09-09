@@ -331,6 +331,29 @@ class _LoopScreenState extends State<LoopScreen> {
     });
   }
 
+  Future<void> addRegionForAllProducts(String newRegionName) async {
+    try {
+      final db = FirebaseFirestore.instance;
+
+      Map<String, dynamic> newRegionData = {
+        "OFFER_PRICE": 9,
+        "OFF_PRICE": 10,
+        "PRICE": 10,
+      };
+
+      final querySnapshot = await db.collection("PRODUCTS").get();
+
+      for (var doc in querySnapshot.docs) {
+        await db.collection("PRODUCTS").doc(doc.id).update({
+          "PRODUCT_PRICE.$newRegionName": newRegionData,
+        });
+      }
+
+      print("✅ Region $newRegionName added for ALL products");
+    } catch (e) {
+      print("❌ Error: $e");
+    }
+  }
 
   Future<void> addDummyRooms(List<String> dubaiBuildings,) async {
     WriteBatch batch = FirebaseFirestore.instance.batch();
@@ -684,6 +707,7 @@ class _LoopScreenState extends State<LoopScreen> {
             final provider = Provider.of<AdminProvider>(context, listen: false);
             // provider.uploadBase64Images();
             // updateCouponId();
+            // addCouponsToDb();
           },
             child: Container(height:
               50,width: 150,
@@ -738,10 +762,11 @@ class _LoopScreenState extends State<LoopScreen> {
                     onPressed: (){
                       // resetAllStockValues();
                       // clearStockById("Route1755322966011");
-                      clearStockById("1754367004213");
+                      // clearStockById("Route1750674302724");
                       // clearStockById("1754367004213");
                       // deleteProduct("1752650742112");
-                      // deleteBillsByRoute("001");
+                      // deleteBillsByRoute("8181");
+                      addRegionForAllProducts("Al Barsha");
 
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
@@ -899,21 +924,25 @@ Future<void> deleteBillsByRoute(String routeNumber) async {
     final querySnapshot = await FirebaseFirestore.instance
     // .collection('BILLS')
     //     .collection('CUSTOMERS')
-    .collection('SERVICE_AGREEMENTS')
-    //  .collection('STOCK_TRANSFER')
+    //     .collection('CREDIT_SETTLEMENT')
+    // .collection('SERVICE_AGREEMENTS')
+     .collection('STOCK_TRANSFER')
     // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
     // .where('SALES_EXECUTIVE_NAME', isEqualTo: routeNumber)
+    // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
+    // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
     // .where('DELIVERY_DAY', isEqualTo: "Tuesday")
-    .where('CUSTOMER_NAME', isEqualTo: "Ali")
+    // .where('CUSTOMER_NAME', isEqualTo: "Ali")
         .get();
 
     for (final doc in querySnapshot.docs) {
       await FirebaseFirestore.instance
       // .collection('BILLS')
+      //     .collection('CREDIT_SETTLEMENT')
       // .collection('CUSTOMERS')
-      // .collection('STOCK_TRANSFER')
-      .collection('SERVICE_AGREEMENTS')
+      .collection('STOCK_TRANSFER')
+      // .collection('SERVICE_AGREEMENTS')
           .doc(doc.id)
           .delete();
 
@@ -1179,8 +1208,8 @@ addCouponsToDb(){
       "COUPON_OFFER_PRICE": couponOfferPrices[i],
       "DESCRIPTION": descriptions[i],
       "SYMBOL": "AED",
-      "REGION": "Abu Dhabi",
-      "REGION_ID": "R1739871723728000",
+      "REGION": "Test Region",
+      "REGION_ID": "1756891204994000",
     };
 
     db.collection("COUPONS").add(couponsMap);

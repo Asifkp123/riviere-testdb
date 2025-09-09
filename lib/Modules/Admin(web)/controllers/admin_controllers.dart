@@ -443,13 +443,134 @@ class AdminProvider with ChangeNotifier {
 
   TextEditingController regionNameController = TextEditingController();
 
+  // void addRegionsForAdmin(BuildContext context, String from, String oldId) {
+  //   String id = oldId;
+  //   HashMap<String, Object> addRegion = HashMap();
+  //   String stockId = DateTime.now().millisecondsSinceEpoch.toString();
+  //
+  //   String regionName = regionNameController.text.trim();
+  //   print("Region Name from controller: $regionName");
+  //
+  //   if (from == "NEW") {
+  //     id = DateTime.now().microsecondsSinceEpoch.toString();
+  //     addRegion["REGION_ID"] = id;
+  //     addRegion["ADDED_DATE"] = DateTime.now();
+  //   }
+  //
+  //   addRegion["REGION_NAME"] = regionName;
+  //   addRegion["ADDED_BY"] = "";
+  //
+  //   // ✅ Set region data
+  //   db
+  //       .collection("REGIONS")
+  //       .doc(id)
+  //       .set(addRegion, SetOptions(merge: true))
+  //       .then((value) async {
+  //     // ✅ Show immediate success SnackBar
+  //     if (from == "NEW") {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(
+  //           content: Text("Successfully Added New Region"),
+  //           backgroundColor: Colors.green,
+  //         ),
+  //       );
+  //     } else {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(
+  //           content: Text("Region Edited Successfully"),
+  //           backgroundColor: Colors.green,
+  //         ),
+  //       );
+  //       getRegionsForAdmin();
+  //       // ✅ Add edit log
+  //       HashMap<String, Object> logmap = HashMap();
+  //       logmap["EDITED_BY"] = "";
+  //       logmap["EDITED_TIME"] = DateTime.now();
+  //
+  //       db
+  //           .collection("REGIONS")
+  //           .doc(oldId)
+  //           .collection("LOGS")
+  //           .doc(id)
+  //           .set(logmap, SetOptions(merge: true));
+  //     }
+  //
+  //     // 🕓 Background Firebase logic (can take time, won't block UI)
+  //     try {
+  //       String filledBottleId = "";
+  //       String emptyBottleId = "";
+  //
+  //       final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
+  //       await db.collection("PRODUCTS").get();
+  //
+  //       for (var doc in productsSnapshot.docs) {
+  //         final productMap = doc.data();
+  //         if (productMap["PRODUCT_NAME"] == "Filled Five Gallon Bottle") {
+  //           filledBottleId = productMap["PRODUCT_ID"];
+  //         }
+  //         if (productMap["PRODUCT_NAME"] == "Empty Five Gallon Bottle") {
+  //           emptyBottleId = productMap["PRODUCT_ID"];
+  //         }
+  //       }
+  //
+  //       Map<String, dynamic> stockData = {
+  //         "TYPE": "WAREHOUSE",
+  //         "REGION_NAME": regionName,
+  //         "REGION_ID": id,
+  //         "TYPE_NAME": "WAREHOUSE",
+  //         "TYPE_ID": id,
+  //         "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
+  //         "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
+  //         "FILLED_FIVE_GALLON_BOTTLE_ID": filledBottleId,
+  //         "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyBottleId,
+  //         "TOTAL_FILLED_STOCK": 0,
+  //       };
+  //
+  //       print("Stock data being saved: $stockData");
+  //
+  //       await db.collection("STOCKS").doc(stockId).set(
+  //         stockData,
+  //         SetOptions(merge: true),
+  //       );
+  //       print("Region stock updated with ID: $stockId");
+  //
+  //       final QuerySnapshot<Map<String, dynamic>> snapshot =
+  //       await db.collection("PRODUCTS").get();
+  //
+  //       if (snapshot.docs.isNotEmpty) {
+  //         for (var element in snapshot.docs) {
+  //           final productMap = element.data();
+  //           await db
+  //               .collection("STOCKS")
+  //               .doc(stockId)
+  //               .collection("PRODUCTS")
+  //               .doc(element.id)
+  //               .set({
+  //             "PRODUCT_ID": productMap["PRODUCT_ID"],
+  //             "LAST_UPDATE": DateTime.now(),
+  //             "NAME": productMap["PRODUCT_NAME"],
+  //             "PRODUCT_CATEGORY_ID": productMap["PRODUCT_CATEGORY_ID"],
+  //             "PRODUCT_CATEGORY_NAME": productMap["PRODUCT_CATEGORY_NAME"],
+  //             "STOCK": 0,
+  //             "MINIMUM_STOCK": 0,
+  //             "TOTAL_STOCK": 0,
+  //           }, SetOptions(merge: true));
+  //         }
+  //       }
+  //     } catch (e) {
+  //       print("Error while updating stocks: $e");
+  //     }
+  //
+  //    // Refresh region list
+  //     notifyListeners();
+  //   });
+  // }
   void addRegionsForAdmin(BuildContext context, String from, String oldId) {
     String id = oldId;
     HashMap<String, Object> addRegion = HashMap();
     String stockId = DateTime.now().millisecondsSinceEpoch.toString();
 
     String regionName = regionNameController.text.trim();
-    print("Region Name from controller: $regionName");
 
     if (from == "NEW") {
       id = DateTime.now().microsecondsSinceEpoch.toString();
@@ -460,29 +581,37 @@ class AdminProvider with ChangeNotifier {
     addRegion["REGION_NAME"] = regionName;
     addRegion["ADDED_BY"] = "";
 
-    // ✅ Set region data
     db
         .collection("REGIONS")
         .doc(id)
         .set(addRegion, SetOptions(merge: true))
         .then((value) async {
-      // ✅ Show immediate success SnackBar
+      // ✅ Snackbar crash avoid fix
       if (from == "NEW") {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Successfully Added New Region"),
-            backgroundColor: Colors.green,
-          ),
-        );
+        Future.delayed(Duration.zero, () {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text("Successfully Added New Region"),
+                backgroundColor: Colors.green,
+              ),
+            );
+          }
+        });
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Region Edited Successfully"),
-            backgroundColor: Colors.green,
-          ),
-        );
+        Future.delayed(Duration.zero, () {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text("Region Edited Successfully"),
+                backgroundColor: Colors.green,
+              ),
+            );
+          }
+        });
+
         getRegionsForAdmin();
-        // ✅ Add edit log
+
         HashMap<String, Object> logmap = HashMap();
         logmap["EDITED_BY"] = "";
         logmap["EDITED_TIME"] = DateTime.now();
@@ -495,7 +624,6 @@ class AdminProvider with ChangeNotifier {
             .set(logmap, SetOptions(merge: true));
       }
 
-      // 🕓 Background Firebase logic (can take time, won't block UI)
       try {
         String filledBottleId = "";
         String emptyBottleId = "";
@@ -526,13 +654,10 @@ class AdminProvider with ChangeNotifier {
           "TOTAL_FILLED_STOCK": 0,
         };
 
-        print("Stock data being saved: $stockData");
-
         await db.collection("STOCKS").doc(stockId).set(
           stockData,
           SetOptions(merge: true),
         );
-        print("Region stock updated with ID: $stockId");
 
         final QuerySnapshot<Map<String, dynamic>> snapshot =
         await db.collection("PRODUCTS").get();
@@ -561,7 +686,6 @@ class AdminProvider with ChangeNotifier {
         print("Error while updating stocks: $e");
       }
 
-     // Refresh region list
       notifyListeners();
     });
   }

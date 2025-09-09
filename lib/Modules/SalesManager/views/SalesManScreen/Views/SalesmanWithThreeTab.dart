@@ -101,7 +101,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
       _currentCategory!,
       widget.staffId,
       widget.staffId,
-      widget.staffRegionId,widget.staffRoutes,widget.staffSection,
+      widget.staffRegionId, widget.routeId??"",
+      widget.staffRoutes,widget.staffSection,
       context,
       selectedDate, // Add the selectedDate
     );
@@ -117,7 +118,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
           _currentCategory!,
           widget.staffId,
           widget.staffId,
-          widget.staffRegionId,
+          widget.staffRegionId, widget.routeId??"",
           widget.staffRoutes,
           widget.staffSection,
           context,
@@ -142,7 +143,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
           category,
           widget.staffId,
           widget.staffId,
-          widget.staffRegionId,
+          widget.staffRegionId, widget.routeId??"",
           widget.staffRoutes,
           widget.staffSection,
           context,
@@ -177,7 +178,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
 
     if (phoneOrderProvider.selectedSalesMenCategory != _currentCategory) {
       _currentCategory = phoneOrderProvider.selectedSalesMenCategory;
-      contentFuture = getContentForSelectedCategory(_currentCategory!, widget.addedById,widget.staffId, widget.staffRegionId, widget.staffRoutes,widget.staffSection,context,selectedDate);
+      contentFuture = getContentForSelectedCategory(_currentCategory!, widget.addedById,widget.staffId, widget.staffRegionId,  widget.routeId??"",widget.staffRoutes,widget.staffSection,context,selectedDate);
     }
     void showChangeRouteDialog(BuildContext context) {
       showDialog(
@@ -605,6 +606,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                         widget.addedById,
                         widget.staffId,
                         widget.staffRegionId,
+                        widget.routeId??"",
                         widget.staffRoutes,
                         widget.staffSection,
                         context,
@@ -882,7 +884,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                           ),
                         );
                       },
-                    ):Center(
+                    ):const Center(
                       child: Text(
                         "No data",
                         style: TextStyle(
@@ -895,32 +897,44 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
 
                   },
                 ),
-
-
-                sizedBoxHT10,
-                sizedBoxHT10,
+                sizedBoxHT20,
                 InkWell(
                   onTap: () async{
-                    final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-                    if(widget.from == "salesMen"){
+                    print("tapped............. ${widget.from}");
+                    if(widget.from=="salesMen"){
+                      final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
                       await managerProviderServive.fetchServiceAgreementsForSalesMan(
-                        DateTime.now(),
-                          widget.staffRoutes,
+                        DateTime.now(),'salesman',
+                        widget.staffRoutes,
                         agreementType: "NEW",
                         staffId: widget.staffId,
                       );
-                      callNext(ServiceAgreementScreenForSalesManager(route:widget.staffRoutes,
-                        userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,staffId: widget.staffId,from: "salesMen",), context);
-                    }else if(widget.from == "route"){
-                      await managerProviderServive.fetchServiceAgreementsForSalesMan(
-                        DateTime.now(),
-                        widget.staffRoutes,
-                        agreementType: "NEW",
-                        // staffId: widget.staffId,
-                      );
-                      callNext(ServiceAgreementScreenForSalesManager(route:widget.staffRoutes,
-                        userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,from: "route", staffId: '',), context);
                     }
+
+                    callNext(ServiceAgreementScreenForSalesManager(route:widget.staffRoutes,
+                      userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,staffId: widget.staffId,from: "salesman",), context);
+
+
+                    // if(widget.from == "salesMen"){
+                    //   await managerProviderServive.fetchServiceAgreementsForSalesMan(
+                    //     DateTime.now(),
+                    //       widget.staffRoutes,
+                    //     agreementType: "NEW",
+                    //     staffId: widget.staffId,
+                    //   );
+                    //   callNext(ServiceAgreementScreenForSalesManager(route:widget.staffRoutes,
+                    //     userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,staffId: widget.staffId,from: "salesMen",), context);
+                    // }
+                    // else if(widget.from == "route"){
+                    //   await managerProviderServive.fetchServiceAgreementsForSalesMan(
+                    //     DateTime.now(),
+                    //     widget.staffRoutes,
+                    //     agreementType: "NEW",
+                    //     staffId: widget.staffId,
+                    //   );
+                    //   callNext(ServiceAgreementScreenForSalesManager(route:widget.staffRoutes,
+                    //     userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,from: "route", staffId: '',), context);
+                    // }
 
                   },
                   child: Container(
@@ -946,7 +960,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Text(
-                                      value.serviceAgreementsCount.toString(),
+                                      value.salesmanServiceAgreementsCount.toString(),
                                       style: GoogleFonts.inter(
                                         color: black1111,
                                         fontWeight: FontWeight.w600,
@@ -1157,7 +1171,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                 sizedBoxHT18,
 
             Consumer<SalesmanProvider_SalesManager>(
-            builder: (context, provider, child) {
+            builder: (context55, provider, child) {
             return
             FutureBuilder<Widget>(
             future: contentFuture,
@@ -1241,7 +1255,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
   //   }
   // }
   Future<Widget> getContentForSelectedCategory(
-      String categoryn, String id, String staffId, String regionId,String route,String section, BuildContext context, DateTime selectedDate) async {
+      String categoryn, String id, String staffId, String regionId,String routeId,String route,String section, BuildContext context, DateTime selectedDate) async {
     final salesmanProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
     bool showPhoneOrderButton = categoryn != "Pending" && categoryn != "Cancelled";
 
@@ -1253,7 +1267,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
       switch (categoryn) {
         case "Pending":
           print('Fetching Pending data for ID: $id');
-          await salesmanProvider.fetchRequiredBottlesForPendingBuilding(firstDate, endDate, id, regionId,route,section);
+          await salesmanProvider.fetchRequiredBottlesForPendingBuilding(firstDate, endDate, id, regionId,routeId,route,section);
           if (salesmanProvider.filterSalesBuildingsSMData == null ||
               salesmanProvider.filterSalesBuildingsSMData!.buildings.isEmpty) {
             print('No buildings fetched for Pending');
@@ -1266,7 +1280,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
             addedRegion: widget.addedRegion, userJobRole: '',
           );
         case "Completed":
-          await salesmanProvider.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate, staffId, regionId,route);
+          await salesmanProvider.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate, staffId, regionId,routeId,route,section);
           if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
             salesmanProvider.collapseAllBuildings();
           }
@@ -1277,7 +1291,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
             addedRegion: widget.addedRegion,
           );
         case "Cancelled":
-          await salesmanProvider.fetchCancelledForBuilding(firstDate, endDate,staffId, regionId,route);
+          await salesmanProvider.fetchCancelledForBuilding(firstDate, endDate,staffId, regionId,routeId,route,section);
           if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
             salesmanProvider.collapseAllBuildings();
           }

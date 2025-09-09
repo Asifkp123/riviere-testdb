@@ -724,7 +724,7 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
             child: servicePro.isLoadingFetchpendingTask
                 ? Center(child: CircularProgressIndicator())
                 : servicePro.pendingTaskList.isEmpty
-                ? Center(child: Text("No New service agreements found"))
+                ? Center(child: Text("No extra agreements found"))
                 : _buildAgreementsTable(servicePro.pendingTaskList, context: context),
           ),
           // Container(
@@ -753,7 +753,7 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
           //     ],
           //   ),
           // ),
-          PaginationForServiceAgreemenetTaskWidget(callType: "EXTRA")
+          PaginationForServiceAgreemenetTaskWidget(callType: "EXTRA", fromWhere: fromWhere,)
         ],
       ),
     );

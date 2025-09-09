@@ -205,10 +205,114 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                           },
                         ),
                         sizedBoxWT5,
-                        Selector<ServiceAgreementProvider, String>(
-                          selector: (context, provider) =>
-                              provider.selectedWeek ?? 'Select Week',
-                          builder: (context, selectedWeek, child) {
+                        // Selector<ServiceAgreementProvider, String>(
+                        //   selector: (context, provider) =>
+                        //       provider.selectedWeek ?? 'Select Week',
+                        //   builder: (context, selectedWeek, child) {
+                        //     return Container(
+                        //       width: width / 7,
+                        //       height: 40,
+                        //       decoration: BoxDecoration(
+                        //         color: Colors.white,
+                        //         borderRadius: BorderRadius.circular(30),
+                        //         border: Border.all(color: Colors.grey.shade400),
+                        //       ),
+                        //       child: Padding(
+                        //         padding:
+                        //             const EdgeInsets.symmetric(horizontal: 10),
+                        //         child: Center(
+                        //           child: DropdownButtonHideUnderline(
+                        //             child: DropdownButton2<String>(
+                        //               iconStyleData: const IconStyleData(
+                        //                 icon: Icon(
+                        //                   Icons.keyboard_arrow_down_outlined,
+                        //                   color: grey4F4F,
+                        //                   size: 20,
+                        //                 ),
+                        //               ),
+                        //               isExpanded: true,
+                        //               items:
+                        //                   servicePro.dateRangesdd.map((item) {
+                        //                 return DropdownMenuItem(
+                        //                   value: item,
+                        //                   child: Column(
+                        //                     mainAxisAlignment:
+                        //                         MainAxisAlignment.spaceBetween,
+                        //                     crossAxisAlignment:
+                        //                         CrossAxisAlignment.start,
+                        //                     children: [
+                        //                       Text(
+                        //                         item,
+                        //                         style: const TextStyle(
+                        //                           fontSize: 14,
+                        //                           color: cl000000,
+                        //                         ),
+                        //                       ),
+                        //                       const Divider(
+                        //                         color: clF2F2F2,
+                        //                         thickness: 1,
+                        //                       ),
+                        //                     ],
+                        //                   ),
+                        //                 );
+                        //               }).toList(),
+                        //               value: selectedWeek,
+                        //               onChanged: _isLayoutReady
+                        //                   ? (value) {
+                        //                       try {
+                        //                         // Execute immediately without delay
+                        //                         servicePro
+                        //                             .selectCusWeekDate(value!);
+                        //                         servicePro.weekClear();
+                        //                       } catch (e) {
+                        //                         print(
+                        //                             "Error in week selection: $e");
+                        //                       }
+                        //                     }
+                        //                   : null,
+                        //               buttonStyleData:
+                        //                   ButtonStyleData(width: width / 8),
+                        //               dropdownStyleData: DropdownStyleData(
+                        //                   maxHeight: height / 3),
+                        //               menuItemStyleData: MenuItemStyleData(
+                        //                   height: height / 12),
+                        //               selectedItemBuilder:
+                        //                   (BuildContext context) {
+                        //                 return servicePro.dateRangesdd
+                        //                     .map((item) {
+                        //                   return Container(
+                        //                     alignment: Alignment.centerLeft,
+                        //                     child: Text(
+                        //                       item,
+                        //                       style: TextStyle(
+                        //                         fontFamily: 'Poppins',
+                        //                         color: selectedWeek ==
+                        //                                 "Select Week"
+                        //                             ? clB4B4B4
+                        //                             : cl000000,
+                        //                         fontWeight: FontWeight.w500,
+                        //                         fontSize: 14,
+                        //                       ),
+                        //                     ),
+                        //                   );
+                        //                 }).toList();
+                        //               },
+                        //             ),
+                        //           ),
+                        //         ),
+                        //       ),
+                        //     );
+                        //   },
+                        // ),
+                        Selector<ServiceAgreementProvider, Tuple2<String, List<String>>>(
+                          selector: (context, provider) => Tuple2(
+                            provider.selectedWeek ?? 'Select Week',
+                            provider.dateRangesdd,
+                          ),
+                          builder: (context, data, child) {
+                            final selectedWeek = data.item1;
+                            final weekList = data.item2;
+
                             return Container(
                               width: width / 7,
                               height: 40,
@@ -218,8 +322,7 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                                 border: Border.all(color: Colors.grey.shade400),
                               ),
                               child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 10),
+                                padding: const EdgeInsets.symmetric(horizontal: 10),
                                 child: Center(
                                   child: DropdownButtonHideUnderline(
                                     child: DropdownButton2<String>(
@@ -231,15 +334,12 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                                         ),
                                       ),
                                       isExpanded: true,
-                                      items:
-                                          servicePro.dateRangesdd.map((item) {
+                                      items: weekList.map((item) {
                                         return DropdownMenuItem(
                                           value: item,
                                           child: Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
                                               Text(
                                                 item,
@@ -259,35 +359,26 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                                       value: selectedWeek,
                                       onChanged: _isLayoutReady
                                           ? (value) {
-                                              try {
-                                                // Execute immediately without delay
-                                                servicePro
-                                                    .selectCusWeekDate(value!);
-                                                servicePro.weekClear();
-                                              } catch (e) {
-                                                print(
-                                                    "Error in week selection: $e");
-                                              }
-                                            }
+                                        try {
+                                          servicePro.selectCusWeekDate(value!);
+                                          servicePro.weekClear();
+                                        } catch (e) {
+                                          print("Error in week selection: $e");
+                                        }
+                                      }
                                           : null,
-                                      buttonStyleData:
-                                          ButtonStyleData(width: width / 8),
-                                      dropdownStyleData: DropdownStyleData(
-                                          maxHeight: height / 3),
-                                      menuItemStyleData: MenuItemStyleData(
-                                          height: height / 12),
-                                      selectedItemBuilder:
-                                          (BuildContext context) {
-                                        return servicePro.dateRangesdd
-                                            .map((item) {
+                                      buttonStyleData: ButtonStyleData(width: width / 8),
+                                      dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
+                                      menuItemStyleData: MenuItemStyleData(height: height / 12),
+                                      selectedItemBuilder: (BuildContext context) {
+                                        return weekList.map((item) {
                                           return Container(
                                             alignment: Alignment.centerLeft,
                                             child: Text(
                                               item,
                                               style: TextStyle(
                                                 fontFamily: 'Poppins',
-                                                color: selectedWeek ==
-                                                        "Select Week"
+                                                color: selectedWeek == "Select Week"
                                                     ? clB4B4B4
                                                     : cl000000,
                                                 fontWeight: FontWeight.w500,
@@ -304,6 +395,7 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                             );
                           },
                         ),
+
                         sizedBoxWT5,
                         Selector<ServiceAgreementProvider, String>(
                           selector: (context, provider) =>
@@ -376,8 +468,8 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                                               try {
                                                 // Execute immediately without delay
                                                 servicePro.selectMonth(value!);
-                                                servicePro
-                                                    .updateWeeksForMonth(value);
+                                                print("fffffffffffffffffff $value");
+                                                servicePro.updateWeeksForMonth(value);
                                                 servicePro.monthClear();
                                               } catch (e) {
                                                 print(
@@ -439,16 +531,16 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                               ignoring: !_isLayoutReady,
                               child: InkWell(
                                 onTap: _isLayoutReady
-                                    ? () {
+                                    ? () async {
                                         try {
                                           // Execute immediately without delay
-                                          servicePro
-                                              .fetchCountOfTotalAgreements(
-                                                  selectedLabel);
-                                          servicePro.fetchInitalPendingTasks(
-                                              selectedLabel,
+                                          print("kjhhhhhhhhhhhhhh selectedLabel=$selectedLabel");
+
+                                          await servicePro.fetchInitalPendingTasks(
+                                              selectedLabel.toUpperCase(),
                                               widget.fromWhere,
                                               context);
+                                          await servicePro.fetchCountOfTotalAgreements(selectedLabel.toUpperCase(),widget.fromWhere, context);
                                         } catch (e) {
                                           print("Error in Apply button: $e");
                                         }

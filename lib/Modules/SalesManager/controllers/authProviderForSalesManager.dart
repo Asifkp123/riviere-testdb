@@ -157,6 +157,10 @@ class AuthProviderForSalesManager with ChangeNotifier {
     _mobileNumber = number;
     notifyListeners();
   }
+  void setLoading(bool value) {
+    _isLoading = value;
+    notifyListeners();
+  }
 
   void updateOTP(String otpValue) {
     otpController.text = otpValue;
@@ -608,6 +612,7 @@ print("generate otp $generatedOTP");
 
                       mobileController.clear();
                       _mobileNumber = '';
+
                       // You'll need to create or use an existing Login screen for drivers
                       Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(

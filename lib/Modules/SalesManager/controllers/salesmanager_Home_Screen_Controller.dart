@@ -1374,10 +1374,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   // Getter
   String get selectDateExtra => _selectDateExtra;
 
-  void updateSelectDateExtra(DateTime date, String route, {String? staffId}) {
+  void updateSelectDateExtra(DateTime date,String fromWhere, String route, {String? staffId}) {
     _selectDateExtra = DateFormat('dd/MM/yyyy').format(date);
     if (_selectedCategory != null && _selectedCategory.isNotEmpty) {
-      fetchServiceAgreementsForSalesMan(date, route,
+      fetchServiceAgreementsForSalesMan(date, route,fromWhere,
           agreementType: _selectedCategory.toUpperCase(), staffId: staffId);
     }
     notifyListeners();
@@ -1662,56 +1662,87 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       print("Error fetching service agreements: $e");
     }
   }
-
+int salesmanServiceAgreementsCount = 0;
   Future<void> fetchServiceAgreementsForSalesMan(
-      DateTime selectedDate, String route,
-      {String? agreementType, String? staffId}) async {
+      DateTime selectedDate,
+      String fromWhere,
+      String route, {
+        String? agreementType,
+        String? staffId,
+      }) async {
     print("Fetching service agreements for date: $selectedDate, route: $route, agreementType: $agreementType, staffId: $staffId");
+
     serviceAgreementsBySalesMan.clear();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String regionId = prefs.getString('regionId') ?? '';
-
-    serviceAgreementsCount = 0;
+    salesmanServiceAgreementsCount = 0;
     DateTime startOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
     DateTime endOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59);
 
     Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
     Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
+    print("entered to fromWhere $fromWhere ");
+    Query query;
+    if (fromWhere == "salesman") {
+      print("entered to salesman ");
+      print("entered to agreementType $agreementType ");
+      // serviceAgreementsCount
+   final queryCount=await  db.collection("SERVICE_AGREEMENTS")
+          .where('ADDED_BY_ID', isEqualTo: staffId)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startTimestamp)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endTimestamp)
+          .where('ROUTE_NUMBER', isEqualTo: route)
+          .where('REGION_ID', isEqualTo: regionId).count().get();
+      salesmanServiceAgreementsCount=queryCount.count!;
+      print("serviceAgreementsCount $salesmanServiceAgreementsCount");
+      notifyListeners();
 
-    QuerySnapshot billQuerySnapshot;
-
-    // Query builder - base query
-    Query query = db
-        .collection("SERVICE_AGREEMENTS")
-        .where("ADDED_ADMIN_TYPE", whereIn: ["SALES EXECUTIVE", "SALESMAN"])
-        .where("AGREEMENT_TYPE", isEqualTo: agreementType)
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startTimestamp)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endTimestamp)
-        .where('ROUTE_NUMBER', isEqualTo: route)
-        .where('REGION_ID', isEqualTo: regionId);
-
-
-    if (staffId != null && staffId.isNotEmpty) {
-      query = query.where('ADDED_BY_ID', isEqualTo: staffId);
+      query = db
+          .collection("SERVICE_AGREEMENTS")
+          .where('ADDED_BY_ID', isEqualTo: staffId)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startTimestamp)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endTimestamp)
+          .where('ROUTE_NUMBER', isEqualTo: route)
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('AGREEMENT_TYPE', isEqualTo: agreementType)
+          .orderBy('ADDED_BY_DATE', descending: true);
+    } else {
+      serviceAgreementsCount = 0;
+      final queryCount=await  db.collection("SERVICE_AGREEMENTS")
+          .where("ADDED_ADMIN_TYPE", whereIn: ["SALES EXECUTIVE", "SALESMAN"])
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startTimestamp)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endTimestamp)
+          .where('ROUTE_NUMBER', isEqualTo: route)
+          .where('REGION_ID', isEqualTo: regionId).count().get();
+      serviceAgreementsCount=queryCount.count!;
+      notifyListeners();
+      query = db
+          .collection("SERVICE_AGREEMENTS")
+          .where("ADDED_ADMIN_TYPE", whereIn: ["SALES EXECUTIVE", "SALESMAN"])
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startTimestamp)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endTimestamp)
+          .where('ROUTE_NUMBER', isEqualTo: route)
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('AGREEMENT_TYPE', isEqualTo: agreementType)
+          .orderBy('ADDED_BY_DATE', descending: true);
     }
 
-    billQuerySnapshot = await query
-        .orderBy('ADDED_BY_DATE', descending: true)
-        .get();
+    // ✅ Execute query
+    final QuerySnapshot snapshot = await query.get();
 
-    if (billQuerySnapshot.docs.isNotEmpty) {
+    if (snapshot.docs.isNotEmpty) {
       serviceAgreementsBySalesMan.clear();
-      for (var element in billQuerySnapshot.docs) {
+      for (var element in snapshot.docs) {
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
 
+        // Parse products
         Map<String, ProductsModel> products = {};
-        if (map['PRODUCTS'] != null) {
+        if (map['PRODUCTS'] is Map<String, dynamic>) {
           try {
             final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
             productsMap.forEach((key, value) {
-              if (value["CATEGORY"] == 'Accessories') {
-                products[key] =
-                    ProductsModel.fromMap(value as Map<String, dynamic>);
+              if (value is Map<String, dynamic> && value["CATEGORY"] == 'Accessories') {
+                products[key] = ProductsModel.fromMap(value);
               }
             });
           } catch (e) {
@@ -1719,6 +1750,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           }
         }
 
+        // Parse five gallon bottle
         FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(
           deposit: 0,
           facility: 0,
@@ -1728,47 +1760,58 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           facilityPrice: 0,
         );
 
-        if (map['FIVE_GALLON_BOTTLE'] != null) {
+        if (map['FIVE_GALLON_BOTTLE'] is Map<String, dynamic>) {
           try {
-            fiveGallonBottle = FiveGallonBottleModel.fromMap(
-                map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
+            fiveGallonBottle = FiveGallonBottleModel.fromMap(map['FIVE_GALLON_BOTTLE']);
           } catch (e) {
             print('Error parsing FIVE_GALLON_BOTTLE: $e');
           }
         }
 
-        serviceAgreementsBySalesMan.add(ServiceAgreementModelForSalesmanager(
-          billId: map["BILL_ID"] ?? '',
-          customerId: map["CUSTOMER_ID"] ?? '',
-          customerName: map["CUSTOMER_NAME"] ?? '',
-          customerPhone: map["CUSTOMER_PHONE"] ?? '',
-          agreementType: map["AGREEMENT_TYPE"] ?? '',
-          buildingName: map["BUILDING_NAME"] ?? '',
-          buildingNumber: map["BUILDING_NUMBER"] ?? '',
-          buildingId: map["BUILDING_ID"] ?? '',
-          region: map["REGION"] ?? '',
-          landMark: map["LANDMARK"] ?? "",
-          roomNumber: map["ROOM_NUMBER"] ?? '',
-          route: map["ROUTE_NUMBER"] ?? '',
-          floor: map["FLOOR"] ?? '',
-          addedDate: map["ADDED_BY_DATE"].toDate(),
-          fiveGallonBottle: fiveGallonBottle,
-          products: products,
-          isExpanded: false,
-          totalPrice: map["TOTAL_PRICE"] ?? 0,
-          serviceDay: map["DELIVERY_DAY"] ?? '',
-          email: map["EMAIL_ID"] ?? '', addedByName: '', addedBy: '',
-        ));
+        // Parse addedDate safely
+        DateTime? addedDate;
+        if (map["ADDED_BY_DATE"] is Timestamp) {
+          addedDate = (map["ADDED_BY_DATE"] as Timestamp).toDate();
+        }
+
+        serviceAgreementsBySalesMan.add(
+          ServiceAgreementModelForSalesmanager(
+            billId: map["BILL_ID"] ?? '',
+            customerId: map["CUSTOMER_ID"] ?? '',
+            customerName: map["CUSTOMER_NAME"] ?? '',
+            customerPhone: map["CUSTOMER_PHONE"] ?? '',
+            agreementType: map["AGREEMENT_TYPE"] ?? '',
+            buildingName: map["BUILDING_NAME"] ?? '',
+            buildingNumber: map["BUILDING_NUMBER"] ?? '',
+            buildingId: map["BUILDING_ID"] ?? '',
+            region: map["REGION"] ?? '',
+            landMark: map["LANDMARK"] ?? "",
+            roomNumber: map["ROOM_NUMBER"] ?? '',
+            route: map["ROUTE_NUMBER"] ?? '',
+            floor: map["FLOOR"] ?? '',
+            addedDate: addedDate ?? DateTime.now(),
+            fiveGallonBottle: fiveGallonBottle,
+            products: products,
+            isExpanded: false,
+            totalPrice: map["TOTAL_PRICE"] ?? 0,
+            serviceDay: map["DELIVERY_DAY"] ?? '',
+            email: map["EMAIL_ID"] ?? '',
+            addedByName: map["ADDED_BY_NAME"] ?? '',
+            addedBy: map["ADDED_BY_ID"] ?? '',
+          ),
+        );
       }
-      serviceAgreementsCount = serviceAgreementsBySalesMan.length;
+      // serviceAgreementsCount = serviceAgreementsBySalesMan.length;
       print("Service Agreements Count: $serviceAgreementsCount");
-      notifyListeners();
     } else {
       serviceAgreementsBySalesMan.clear();
-      serviceAgreementsCount = 0;
-      notifyListeners();
+      // serviceAgreementsCount = 0;
     }
+
+    notifyListeners();
   }
+
+
 
   List<DsrClearanceRequestsModelForSM> dsrClearanceRequestsList = [];
   List<DsrClearanceRequestsModelForSM> filterDsrClearanceRequestsList = [];

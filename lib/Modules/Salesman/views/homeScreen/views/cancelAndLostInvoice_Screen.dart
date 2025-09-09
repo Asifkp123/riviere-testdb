@@ -52,6 +52,7 @@ class CancelAndLostInvoiceScreen extends StatelessWidget {
           child: Consumer<SalesManProvider>(
               builder: (context56,salesmanPro,child) {
 print("cancelAgreementLostGrandTotal : ${salesmanPro.cancelAgreementLostGrandTotal}");
+print("cancelAgreementGrandTotal : ${salesmanPro.cancelAgreementGrandTotal}");
                 return Column(
                   children: [
                     Column(
@@ -59,7 +60,7 @@ print("cancelAgreementLostGrandTotal : ${salesmanPro.cancelAgreementLostGrandTot
                         salesmanPro.agreementSelectionIndex == 0
                             ? CancelAgreement(customerData: customerData, totalAmount: salesmanPro.cancelAgreementLostGrandTotal,
                               userPhone: userPhone, agreementType: 'Lost', agreementList: salesmanPro.lostAccessoriesList,)
-                            : CancelAgreement(customerData: customerData, totalAmount: salesmanPro.cancelAgreementGrandTotal,
+                            : CancelAgreement(customerData: customerData, totalAmount: salesmanPro.cancelAgreementTotalAmount,
                           userPhone: userPhone, agreementType: 'Cancel', agreementList: salesmanPro.cancelledAccessoriesList,),
                       ],
                     ),
