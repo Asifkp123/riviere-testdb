@@ -3686,13 +3686,9 @@ resetFocDate(){
           // print("Processing Bill: $billId");
 
           // Step 4: Process Five Gallon Bottles - FIXED
-          final bottleData = billData["FIVE_GALLON_BOTTLE"];
-          if (bottleData is Map<String, dynamic>) {
-            final totalCount = _safeIntConversion(bottleData["TOTAL_COUNT"]);
-            fiveGallonBottleCountForSm += totalCount;
-
-            // print("Five Gallon - Count: $totalCount | Total So Far: $fiveGallonBottleCountForSm");
-          }
+          final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"];
+          final bottleCount = _safeIntConversion(bottleData);
+          fiveGallonBottleCountForSm += bottleCount;
 
           // Step 5: Process Pet Bottles and Accessories
           final productData = billData["PRODUCTS"];
@@ -3768,7 +3764,8 @@ resetFocDate(){
     required String regionName,
     required DateTime startDate,
     required DateTime endDate,
-  }) async {
+  })
+  async {
     double totalSales = 0.0;
 
     try {
@@ -3822,12 +3819,9 @@ resetFocDate(){
       for (var bill in billSnapshot.docs) {
         final billData = bill.data();
 
-        // Step 4: Add Five Gallon Bottle sales
-        final bottleData = billData["FIVE_GALLON_BOTTLE"];
-        if (bottleData is Map<String, dynamic>) {
-          final count = _safeIntConversion(bottleData["TOTAL_COUNT"]);
-          totalSales += count * fiveGallonPrice;
-        }
+        final bottleCount = _safeIntConversion(billData["FILLED_FIVE_GALLON_BOTTLE"]);
+        final bottleAmount = bottleCount * fiveGallonPrice;
+        totalSales += bottleAmount;
 
         // Step 5: Add Pet Bottles & Accessories sales
         final productData = billData["PRODUCTS"];
