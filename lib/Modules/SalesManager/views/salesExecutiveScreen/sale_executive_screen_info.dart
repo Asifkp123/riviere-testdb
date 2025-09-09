@@ -101,7 +101,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
               currentTab = "Follow-Up";
             }
             return Consumer<SalesExecutiveScreenProvider>(
-                builder: (context1, value1, chaild) {
+                builder: (context1, value1, child) {
               return Scaffold(
                 backgroundColor: whiteF4F4,
                 appBar: Appbar_Widget(
@@ -406,7 +406,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                             // : SizedBox.shrink(),
                         sizedBoxHT10,
                         Container(
-                          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 18),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 18),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
                             color: whiteFFFF,
@@ -502,7 +502,8 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                             builder: (context45,  sale, _) {
                             return CustomTabbarForSalesExecutiveEnquiries(
                               onCategorySelected: (category) {
-                                value1.onCategorySelected(category);},
+                                value1.onCategorySelected(category);
+                                },
                               EnquiriesCount:sale.enquiriesCount,
                               followUpCount: sale.enquiriesCount,
                               SalesCount: sale.enquiriesCount,

@@ -1418,7 +1418,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     try {
     isExecutiveLoading = true;
     notifyListeners();
-print("dfbuybrgrebyue : $filterDate");
+print("dfbuybrgrebyue : $regionId");
     salesExecutiveEnquiryList.clear();
     salesExecutiveEnquiryList.clear();
     enquiriesCount=0;
@@ -6753,11 +6753,11 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
   Future<void> getDriverEnquiry(
       String staffId,
       String status,
-      String region, {
+      String regionId, {
         bool filterByDate = false,
         DateTime? filterDate,
       }) async {
-    print("Staff ID: $staffId, Status: $status, Region: $region");
+    print("Staff ID: $staffId, Status: $status, printRegion: $regionId");
     try {
       isStatusLoading = true;
       notifyListeners();
@@ -6776,7 +6776,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       Query query = FirebaseFirestore.instance
           .collection("ENQUIRIES")
           .where("ADDED_BY_ID", isEqualTo: staffId)
-          .where("REGION", isEqualTo: region);
+          .where("REGION_ID", isEqualTo: regionId);
 
       // Adjust query based on status
       if (status == "FOLLOW_UP") {

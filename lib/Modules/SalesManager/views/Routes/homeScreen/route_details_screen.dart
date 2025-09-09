@@ -34,6 +34,7 @@ import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../../modalClass/deliveryOrdelModel.dart';
 import '../../SalesManScreen/Views/SalesmanWithThreeTab.dart';
 import '../../SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
+import '../../salesExecutiveScreen/sale_executive_screen_info.dart';
 import '../../serviceAgreement/serviceAgreementForSalesManager.dart';
 import '../add_sales_executive.dart';
 import '../Addsalesman_FoRoute.dart';
@@ -525,7 +526,7 @@ class RouteDetailsScreen extends StatelessWidget {
                   title: 'Sales Executives',
                   onAddTap: (){},
                   // onAddTap: () => callNext(AddSalesExecutive(), context),
-                  child: _buildSalesExecutiveContent(context),
+                  child: _buildSalesExecutiveContent(context,addedById),
                 ),
                 // managerProvider.salesMenForRoute.isEmpty?
                 // SizedBox():
@@ -615,47 +616,80 @@ class RouteDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSalesExecutiveContent(BuildContext context) {
+  Widget _buildSalesExecutiveContent(BuildContext context,String addedById) {
     final managerProvider = Provider.of<SalesManagerMainProvider>(context);
     final salesExecutivePro = Provider.of<SalesExecutiveScreenProvider>(context);
 
 
     if (managerProvider.filteredExecutivesForRoute.isEmpty) {
-      return Center(child: Text('No Sales Executives found for this route'));
+      return const Center(child: Text('No Sales Executives found for this route'));
     }
 
     return _buildOptimizedSection(
       child:
-          ListView.builder(
-            itemCount: managerProvider.filteredExecutivesForRoute.length,
-            shrinkWrap: true,
-            physics: const ScrollPhysics(),
-            itemBuilder: (context2, index) {
-              final executive = managerProvider.filteredExecutivesForRoute[index];
-              print("image............"+ executive.settingsimage.toString());
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 5),
+      Consumer<SalesManagerMainProvider>(
+          builder: (context1,admin,child) {
+              return ListView.builder(
+                itemCount: managerProvider.filteredExecutivesForRoute.length,
+                shrinkWrap: true,
+                physics: const ScrollPhysics(),
+                itemBuilder: (context2, index) {
+                  final executive = managerProvider.filteredExecutivesForRoute[index];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 5),
 
-                child: InkWell(
-                  onTap: ()async {
-                    managerProvider.getRouteNumbersForChange(regionId);
-                    managerProvider.getDriverEnquiry(addedById,'SAVED',addedRegion,filterByDate: true,
-                      filterDate: DateTime.now(),);
-                    salesExecutivePro.onCategorySelected("Enquiries");
-                    managerProvider.listenToUnseenNotificationCount(routeNumber,regionId,executive!.staffId);
-                    callNext(SaleExecutiveForRoute(executive: executive,isSalesExecutive: true,route: routeNumber,regionId: regionId,), context);
-                  },
-                  child: Container(
-                    child: _buildContainersCard(
-                      context,
-                      staffData: executive,
-                      executiveMemoryImage: executive.settingsimage,
-                      personName: executive.staffName,
-                    ),
-                  ),
-                ));
+                    child: InkWell(
+                      onTap: () {
+                        final todayMidnight = DateTime(
+                          DateTime.now().year,
+                          DateTime.now().month,
+                          DateTime.now().day,
+                        );
+                        admin.getSalesExecutiveEnquiry(
+                          executive.staffId,
+                          'SAVED',executive.staffRegionId,
+                          filterByDate: true, filterDate:todayMidnight,
+                        );
+                        admin.getPhoneOrdersCount(addedById);
+                        callNext(SaleExecutiveScreenInfo(
+                          staffName: executive.staffName,
+                          staffImage: executive.settingsimage,
+                          staffPhoneNumber: executive.staffPhoneNumber,
+                          staffRoutes: executive.staffRoute.join(", "),
+                          staffEID: executive.staffEmiratesId,
+                          staffEMPID: executive.staffEmployeeId,
+                          staffId: executive.staffId,
+                          status: executive.staffId,
+                          staffLatitude:executive.stafflatitude,
+                          staffLongitude:executive.stafflongitude,
+                          staffRegion: executive.staffRegion,
+                          staffRegionId: executive.staffRegionId,
 
-          },),
+                        ), context);
+                      },
+
+                      // onTap: ()async {
+                      //   managerProvider.getRouteNumbersForChange(regionId);
+                      //   managerProvider.getDriverEnquiry(addedById,'SAVED',regionId,filterByDate: true,
+                      //     filterDate: DateTime.now(),);
+                      //   salesExecutivePro.onCategorySelected("Enquiries");
+                      //   managerProvider.listenToUnseenNotificationCount(routeNumber,regionId,executive!.staffId);
+                      //   callNext(SaleExecutiveForRoute(executive: executive,isSalesExecutive: true,route: routeNumber,regionId: regionId,), context);
+                      //
+                      // },
+                      child: Container(
+                        child: _buildContainersCard(
+                          context,
+                          staffData: executive,
+                          executiveMemoryImage: executive.settingsimage,
+                          personName: executive.staffName,
+                        ),
+                      ),
+                    ));
+
+              },);
+            }
+          ),
 
     );
   }
@@ -685,7 +719,7 @@ class RouteDetailsScreen extends StatelessWidget {
                 onTap: () async {
                   managerProvider.getRouteNumbersForChange(regionId);
                   print("1111111111111111");
-                  managerProvider.getDriverEnquiry(addedById,'SAVED',addedRegion,filterByDate: true,
+                  managerProvider.getDriverEnquiry(addedById,'SAVED',regionId,filterByDate: true,
                     filterDate: DateTime.now(),);
                   // final today = DateFormat('EEEE').format(date);
                   DateTime date=DateTime.now();
