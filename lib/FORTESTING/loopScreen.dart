@@ -331,6 +331,29 @@ class _LoopScreenState extends State<LoopScreen> {
     });
   }
 
+  Future<void> addRegionForAllProducts(String newRegionName) async {
+    try {
+      final db = FirebaseFirestore.instance;
+
+      Map<String, dynamic> newRegionData = {
+        "OFFER_PRICE": 9,
+        "OFF_PRICE": 10,
+        "PRICE": 10,
+      };
+
+      final querySnapshot = await db.collection("PRODUCTS").get();
+
+      for (var doc in querySnapshot.docs) {
+        await db.collection("PRODUCTS").doc(doc.id).update({
+          "PRODUCT_PRICE.$newRegionName": newRegionData,
+        });
+      }
+
+      print("✅ Region $newRegionName added for ALL products");
+    } catch (e) {
+      print("❌ Error: $e");
+    }
+  }
 
   Future<void> addDummyRooms(List<String> dubaiBuildings,) async {
     WriteBatch batch = FirebaseFirestore.instance.batch();
@@ -742,7 +765,8 @@ class _LoopScreenState extends State<LoopScreen> {
                       // clearStockById("Route1750674302724");
                       // clearStockById("1754367004213");
                       // deleteProduct("1752650742112");
-                      deleteBillsByRoute("8181");
+                      // deleteBillsByRoute("8181");
+                      addRegionForAllProducts("Al Barsha");
 
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(

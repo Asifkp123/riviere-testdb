@@ -32,6 +32,7 @@ Widget activeExecutive(BuildContext context,String addedid,String addedName,Stri
             physics: const NeverScrollableScrollPhysics(),
             itemBuilder: (context, index) {
               final item = admin.salesExecutiveListAcitve[index];
+              print("image..."+item.settingsimage.toString());
               return   InkWell(
                 onTap: () {
                   final todayMidnight = DateTime(
@@ -79,11 +80,11 @@ Widget activeExecutive(BuildContext context,String addedid,String addedName,Stri
                               borderRadius: BorderRadius.circular(17),
                               color: Colors.grey[300], // Background color
                             ),
-                            child: item.staffImage != null && item.staffImage!.isNotEmpty
+                            child: item.settingsimage != null
                                 ? ClipRRect(
                               borderRadius: BorderRadius.circular(17),
-                              child: Image.network(
-                               item.staffImage,
+                              child: Image(
+                                  image: item.settingsimage!,
                                 fit: BoxFit.cover,
                                 errorBuilder: (context, error, stackTrace) {
                                   return const Icon(
