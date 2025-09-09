@@ -354,8 +354,7 @@ class _VacationedSalesManDetailsScreenState extends State<VacationedSalesManDeta
                   onTap: () async {
                     final managerProviderService = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
                     await managerProviderService.fetchServiceAgreementsForSalesMan(
-                      DateTime.now(),
-                      "",
+                      DateTime.now(),'salesman',"",
                       agreementType: "NEW",
                       staffId: widget.staffId,
                     );

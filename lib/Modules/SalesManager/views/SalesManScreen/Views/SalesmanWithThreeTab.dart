@@ -899,26 +899,40 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                 InkWell(
                   onTap: () async{
                     print("tapped............. ${widget.from}");
-                    final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-                    if(widget.from == "salesMen"){
+                    if(widget.from=="salesMen"){
+                      final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
                       await managerProviderServive.fetchServiceAgreementsForSalesMan(
-                        DateTime.now(),
-                          widget.staffRoutes,
-                        agreementType: "NEW",
-                        staffId: widget.staffId,
-                      );
-                      callNext(ServiceAgreementScreenForSalesManager(route:widget.staffRoutes,
-                        userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,staffId: widget.staffId,from: "salesMen",), context);
-                    }else if(widget.from == "route"){
-                      await managerProviderServive.fetchServiceAgreementsForSalesMan(
-                        DateTime.now(),
+                        DateTime.now(),'salesman',
                         widget.staffRoutes,
                         agreementType: "NEW",
                         staffId: widget.staffId,
                       );
-                      callNext(ServiceAgreementScreenForSalesManager(route:widget.staffRoutes,
-                        userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,from: "route", staffId: '',), context);
                     }
+
+                    callNext(ServiceAgreementScreenForSalesManager(route:widget.staffRoutes,
+                      userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,staffId: widget.staffId,from: "salesman",), context);
+
+
+                    // if(widget.from == "salesMen"){
+                    //   await managerProviderServive.fetchServiceAgreementsForSalesMan(
+                    //     DateTime.now(),
+                    //       widget.staffRoutes,
+                    //     agreementType: "NEW",
+                    //     staffId: widget.staffId,
+                    //   );
+                    //   callNext(ServiceAgreementScreenForSalesManager(route:widget.staffRoutes,
+                    //     userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,staffId: widget.staffId,from: "salesMen",), context);
+                    // }
+                    // else if(widget.from == "route"){
+                    //   await managerProviderServive.fetchServiceAgreementsForSalesMan(
+                    //     DateTime.now(),
+                    //     widget.staffRoutes,
+                    //     agreementType: "NEW",
+                    //     staffId: widget.staffId,
+                    //   );
+                    //   callNext(ServiceAgreementScreenForSalesManager(route:widget.staffRoutes,
+                    //     userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,from: "route", staffId: '',), context);
+                    // }
 
                   },
                   child: Container(
@@ -944,7 +958,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Text(
-                                      value.serviceAgreementsCount.toString(),
+                                      value.salesmanServiceAgreementsCount.toString(),
                                       style: GoogleFonts.inter(
                                         color: black1111,
                                         fontWeight: FontWeight.w600,
