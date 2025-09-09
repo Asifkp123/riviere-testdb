@@ -799,7 +799,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["STAFF_EMPLOYEE_ID"]?.toString() ?? '',
             map["STAFF_EMIRATES_ID"]?.toString() ?? '',
             map["STAFF_NAME"]?.toString() ?? '',
-            map["STAFF_IMAGE"]?.toString() ?? '',
+            map["STAFF_IMAGE_BASE64"]?.toString() ?? '',
             map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
             map["STAFF_WHATSAPP_NUMBER"]?.toString() ?? '',
             map['STAFF_LATITUDE'] ?.toString() ?? '',
