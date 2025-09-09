@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -626,7 +628,7 @@ class RouteDetailsScreen extends StatelessWidget {
                       context,
                       staffData: executive,
                       personImage: executive.staffImage.isNotEmpty ?
-                      executive.staffImage : 'assets/images/personimg.png',
+                      executive.settingsimage.toString() : 'assets/images/personimg.png',
                       personName: executive.staffName,
                     ),
                   ),
@@ -928,18 +930,34 @@ class RouteDetailsScreen extends StatelessWidget {
           Row(
             children: [
               Container(
-                height: 70,
+                height: 80,
                 width: width / 4.9,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(17),
-                  image: DecorationImage(
-                    image: personImage.startsWith('http')
-                        ? NetworkImage(personImage)
-                        : AssetImage(personImage) as ImageProvider,
-                    fit: BoxFit.cover,
-                  ),
+                  color: Colors.grey[300], // Background color
                 ),
-
+                child: personImage != null
+                    ? ClipRRect(
+                  borderRadius: BorderRadius.circular(17),
+                  child: Image(
+                    image: personImage.startsWith('http')
+                        ? NetworkImage(personImage) as ImageProvider
+                        : AssetImage(personImage),
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return const Icon(
+                        Icons.account_circle,
+                        size: 50,
+                        color: Colors.grey,
+                      );
+                    },
+                  ),
+                )
+                    : const Icon(
+                  Icons.account_circle,
+                  size: 50,
+                  color: Colors.grey,
+                ),
               ),
               sizedBoxWT5,
               Expanded(

@@ -4414,7 +4414,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           data['STAFF_EMPLOYEE_ID'] ?? '',
           data['STAFF_EMIRATES_ID']?.toString() ?? '',
           data['STAFF_NAME'] ?? '',
-          data['STAFF_IMAGE'] ?? '',
+          data['STAFF_IMAGE_BASE64'] ?? '',
           data['STAFF_PHONE_NUMBER']?.toString() ?? '',
           data['STAFF_WHATSAPP_NUMBER']?.toString() ?? '',
           data['STAFF_LATITUDE']?.toString() ?? '',
