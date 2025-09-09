@@ -110,11 +110,11 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                                   borderRadius: BorderRadius.circular(17),
                                   color: Colors.grey[300], // Background color
                                 ),
-                                child: item.staffImage != null && item.staffImage!.isNotEmpty
+                                child: item.settingsimage != null
                                     ? ClipRRect(
                                   borderRadius: BorderRadius.circular(17),
-                                  child: Image.network(
-                                    item.staffImage,
+                                  child: Image(
+                                    image: item.settingsimage!,
                                     fit: BoxFit.cover,
                                     errorBuilder: (context, error, stackTrace) {
                                       return const Icon(
