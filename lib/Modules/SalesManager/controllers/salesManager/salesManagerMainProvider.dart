@@ -527,7 +527,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       bool matchesDsr = true;
 
       // Route filter
-      if (routes.isNotEmpty &&
+      if (routes!.isNotEmpty &&
           routes != "Select Route" &&
           customer.customerRoute != routes) {
         matchesRoute = false;
@@ -1927,12 +1927,11 @@ print("dfbuybrgrebyue : $filterDate");
   }
 
   // Routes DropDown......
+  String? _routes;
+  List<String> routeNumber = [];
+  List<String> allRoutesSalesExecutive = [];
 
-  String _routes = "Select Route";
-  List<String> routeNumber = ["Select Route"];
-  List<String> allRoutesSalesExecutive = ["Select Route"];
-
-  String get routes => _routes;
+  String? get routes => _routes;
 
   void setRoutes(String newRoute) {
     _routes = newRoute;
@@ -1941,8 +1940,20 @@ print("dfbuybrgrebyue : $filterDate");
 
   Future<void> getRouteNumbersForSalesExecutive() async {
     try {
+
+      final prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('regionId');
+      print("Fetching routes for regionId: $regionId");
+
+      if (regionId == null) {
+        print("RegionId not found in SharedPreferences");
+        return;
+      }
+
+
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("ROUTES")
+          .where("REGION_ID", isEqualTo: regionId)
           .get();
 
       final fetchedRoutes = querySnapshot.docs.map((doc) {
@@ -1950,8 +1961,9 @@ print("dfbuybrgrebyue : $filterDate");
         return data['ROUTE_NO'] as String;
       }).toList();
 
-      allRoutesSalesExecutive = ["Select Route", ...fetchedRoutes];
+      allRoutesSalesExecutive = fetchedRoutes;
       routeNumber = List.from(allRoutesSalesExecutive);
+
       notifyListeners();
     } catch (e) {
       print("Error fetching route numbers: $e");
@@ -1959,19 +1971,27 @@ print("dfbuybrgrebyue : $filterDate");
   }
 
 
-  String _salesExecutives = "Select Sales Executive";
-  List<String> salesExecutiveList = ["Select Sales Executive"];
+
+
+  String? _salesExecutives;
+  List<String> salesExecutiveList = [];
   Map<String, String> salesExecutivesMap = {};
-  String get salesExecutivees => _salesExecutives;
+  String? get salesExecutivees => _salesExecutives;
 
   Future<void> getSalesExecutiveName() async {
+    final prefs = await SharedPreferences.getInstance();
+    String? userName = prefs.getString('userName');
+    String? regionId = prefs.getString('regionId');
+    print("userName: $userName, regionId: $regionId");
+
     try {
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+          .where('STAFF_REGION_ID', isEqualTo: regionId)
           .get();
 
-      salesExecutiveList = ["Select Sales Executive"];
+      salesExecutiveList = [];
       salesExecutivesMap.clear();
 
       for (var doc in querySnapshot.docs) {
@@ -1988,6 +2008,7 @@ print("dfbuybrgrebyue : $filterDate");
       print("Error fetching Sales Executives: $e");
     }
   }
+
 
   Future<void> setSalesExecutives(String newValue) async {
     _salesExecutives = newValue;

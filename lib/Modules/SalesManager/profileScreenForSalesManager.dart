@@ -98,6 +98,8 @@ class ProfileScreenForSalesManager extends StatelessWidget {
                   builder: (context15, authProSe, child) {
                     return ElevatedButton(
                       onPressed: () {
+                        authProSe.setLoading(false);
+                        authProSe.otpController.clear();
                         authProSe.logOutAlertSM(context);
                       },
                       style: ElevatedButton.styleFrom(

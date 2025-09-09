@@ -84,7 +84,7 @@ class NewCustomersForSalesManager extends StatelessWidget {
                                       : "";
 
                               return Autocomplete<String>(
-                                initialValue: TextEditingValue(text: selected),
+                                initialValue: TextEditingValue(),
                                 optionsBuilder:
                                     (TextEditingValue textEditingValue) {
                                   if (textEditingValue.text.isEmpty) {
@@ -207,7 +207,7 @@ class NewCustomersForSalesManager extends StatelessWidget {
 
                               return Autocomplete<String>(
                                 initialValue:
-                                    TextEditingValue(text: selectedRoute),
+                                    TextEditingValue(),
                                 optionsBuilder:
                                     (TextEditingValue textEditingValue) {
                                   if (textEditingValue.text.isEmpty) {
