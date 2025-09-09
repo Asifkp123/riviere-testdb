@@ -2841,6 +2841,14 @@ clearPhoneOrderCount(){
 
   fetchPhoneOrdersForSalesMan(String routeNumber, String orderStatus, String id) async {
     print("Fetching phone orders for route: $routeNumber, status: $orderStatus, id: $id");
+    final prefs = await SharedPreferences.getInstance();
+
+    String? userId = prefs.getString('userId');
+    String? userName = prefs.getString('userName');
+    String? phoneNumber = prefs.getString('phoneNumber');
+    String? route =  prefs.getString('route');
+    String? region =   prefs.getString('region');
+    String? regionId = prefs.getString('regionId');
     isLoadingPhoneOrder = true;
     saleManagerPhoneOrdersList.clear();
     filterSaleManagerPhoneOrdersList.clear();
@@ -2857,7 +2865,8 @@ clearPhoneOrderCount(){
           querySnapshot = await db
               .collection("PHONE_ORDERS")
               .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
-              .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+              // .where("REGION_ID", isEqualTo: regionId)
+              // .where('ROUTE_NUMBER', isEqualTo: routeNumber)
               .where('ORDER_BY_ID', isEqualTo: id)
               .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
               .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -2867,7 +2876,8 @@ clearPhoneOrderCount(){
         case "COMPLETED":
           querySnapshot = await db
               .collection("PHONE_ORDERS")
-              .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+              // .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+              // .where("REGION_ID", isEqualTo: regionId)
               .where('ORDER_BY_ID', isEqualTo: id)
               .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
               .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -2878,7 +2888,8 @@ clearPhoneOrderCount(){
         case "CANCELLED":
           querySnapshot = await db
               .collection("PHONE_ORDERS")
-              .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+              // .where("REGION_ID", isEqualTo: regionId)
+              // .where("ROUTE_NUMBER", isEqualTo: routeNumber)
               .where('ORDER_BY_ID', isEqualTo: id)
               .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
               .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -4498,7 +4509,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           (data['STAFF_EMPLOYEE_ID'] ?? '').toString(),
           (data['STAFF_EMIRATES_ID'] ?? '').toString(),
           (data['STAFF_NAME'] ?? '').toString(),
-          (data['STAFF_IMAGE'] ?? '').toString(),
+          (data['STAFF_IMAGE_BASE64'] ?? '').toString(),
           (data['STAFF_PHONE_NUMBER'] ?? '').toString(),
           (data['STAFF_WHATSAPP_NUMBER'] ?? '').toString(),
           (data['STAFF_LATITUDE'] ?? '').toString(),
@@ -4514,8 +4525,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
         );
       }).toList();
 
-      debugPrint(
-          "Found ${salesMenForRoute.length} salesman for route $routeNumber");
+      debugPrint("Found ${salesMenForRoute.length} salesman for route $routeNumber");
 
       notifyListeners();
     } catch (e) {
@@ -4589,7 +4599,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           data['STAFF_EMPLOYEE_ID'] ?? '',
           data['STAFF_EMIRATES_ID'] ?? '',
           data['STAFF_NAME'] ?? '',
-          data['STAFF_IMAGE'] ?? '',
+          data['STAFF_IMAGE_BASE64'] ?? '',
           data['STAFF_PHONE_NUMBER'] ?? '',
           data['STAFF_WHATSAPP_NUMBER'] ?? '',
           data['STAFF_LATITUDE']?.toString() ?? '',

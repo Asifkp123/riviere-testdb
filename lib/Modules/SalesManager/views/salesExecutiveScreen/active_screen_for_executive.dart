@@ -48,7 +48,7 @@ Widget activeExecutive(BuildContext context,String addedid,String addedName,Stri
                   admin.getPhoneOrdersCount(addedid);
                   callNext(SaleExecutiveScreenInfo(
                     staffName: item.staffName,
-                    staffImage: item.staffImage,
+                    staffImage: item.settingsimage,
                     staffPhoneNumber: item.staffPhoneNumber,
                     staffRoutes: item.staffRoute.join(", "),
                     staffEID: item.staffEmiratesId,

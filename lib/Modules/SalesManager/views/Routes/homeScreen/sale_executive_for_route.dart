@@ -171,19 +171,31 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                           Row(
                             children: [
                               Container(
-                                height: height / 10,
-                                width: height / 10,
+                                height: 80,
+                                width: width / 4.9,
                                 decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  image: DecorationImage(
-                                    image: widget.executive != null &&
-                                            widget.executive!.staffImage.isNotEmpty
-                                        ? NetworkImage(widget.executive!.staffImage)
-                                            as ImageProvider
-                                        : const AssetImage(
-                                            "assets/images/Rahman.png"),
+                                  borderRadius: BorderRadius.circular(17),
+                                  color: Colors.grey[300], // Background color
+                                ),
+                                child: widget.executive!.settingsimage != null
+                                    ? ClipRRect(
+                                  borderRadius: BorderRadius.circular(17),
+                                  child: Image(
+                                    image: widget.executive!.settingsimage!,
                                     fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return const Icon(
+                                        Icons.account_circle,
+                                        size: 50,
+                                        color: Colors.grey,
+                                      );
+                                    },
                                   ),
+                                )
+                                    : const Icon(
+                                  Icons.account_circle,
+                                  size: 50,
+                                  color: Colors.grey,
                                 ),
                               ),
                               sizedBoxWT5,

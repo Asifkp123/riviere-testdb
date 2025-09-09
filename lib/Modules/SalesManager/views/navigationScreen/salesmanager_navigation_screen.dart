@@ -161,6 +161,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                       case 0:
                         SalesManagerHomeScreenProvider smHomePro=Provider.of<SalesManagerHomeScreenProvider>(context,listen: false);
                         smHomePro.updateSelectedDate(day);
+                        smHomePro.fetchTodayDeliveriesCount(sMRegionId, firstDate, endDate);
                         break;
                       case 1:
                         // sale.getSalesManagerRoutes(sMRegionId);
