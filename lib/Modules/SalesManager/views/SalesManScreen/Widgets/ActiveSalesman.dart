@@ -50,7 +50,7 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                     try {
                       await Future.wait([
                         // salesmanBySmPro.fetchTodayDeliveriesCount(item.staffRegionId, item.staffRoute.first, start, end,),
-                         managerProvider.fetchTodayDeliveriesCount(item.staffRegionId, item.staffRoute.first, start, end,form: "salesMen",userId: item.staffId),
+                        managerProviderServive.fetchTodayDeliveriesCountSalesMan(item.staffRegionId, item.staffRoute.first, start, end,),
                         managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), 'salesman',item.staffRoute.first,staffId: item.staffId),
                       ]);
 
@@ -63,7 +63,7 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                       callNext(
                         SalesmanDetailsWithThreeTab(
                           staffName: item.staffName,
-                          staffImage: item.staffImage,
+                          staffImage: item.settingsimage,
                           staffPhoneNumber: item.staffPhoneNumber,
                           staffRoutes: item.staffRoute.join(", "),
                           staffEID: item.staffEmiratesId,

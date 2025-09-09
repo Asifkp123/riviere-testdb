@@ -13500,7 +13500,10 @@ List<AllProductDetailsModel>allProductDetailsList=[];
           .collection("MARK_DAMAGE")
           .where("ADDED_BY", isEqualTo: userId)
           .get();
-
+      if (querySnapshot.docs.isEmpty) {
+        print("No damage data found for today.");
+        return;
+      }
       bool foundTodayData = false;
 
       for (var doc in querySnapshot.docs) {
@@ -13555,7 +13558,10 @@ List<AllProductDetailsModel>allProductDetailsList=[];
           .where("ADDED_EXECUTIVE_ID", isEqualTo: userId)
           .where("STATUS", isEqualTo: "Closed")
           .get();
-
+      if (querySnapshot.docs.isEmpty) {
+        print("No damage data found for today.");
+        return;
+      }
       bool foundTodayData = false;
 
       for (var doc in querySnapshot.docs) {

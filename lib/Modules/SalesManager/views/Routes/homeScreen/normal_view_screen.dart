@@ -102,11 +102,11 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildRouteHeader(routeNumber),
-          sizedBoxHT10,
+          // sizedBoxHT10,
           Column(
             children: [
-              _buildDaysHeader(),
-              _buildDataRow(context, routeNumber),
+              // _buildDaysHeader(),
+              // _buildDataRow(context, routeNumber),
             ],
           ),
         ],

@@ -45,7 +45,7 @@ class SaleExecutiveScreenInfo extends StatefulWidget {
   final String staffPhoneNumber;
   final String staffEID;
   final String staffRoutes;
-  final String staffImage;
+  final  MemoryImage? staffImage;
   final String staffId;
   final String status;
   final String staffLatitude;
@@ -127,20 +127,32 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Container(
-                                    height: height / 10,
-                                    width: width / 5,
+                                    height: 80,
+                                    width: width / 4.9,
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(17),
-                                      image: widget.staffImage != null && widget.staffImage.isNotEmpty
-                                          ? DecorationImage(
-                                        image: NetworkImage(widget.staffImage),
-                                        fit: BoxFit.cover,
-                                      )
-                                          : null,
+                                      color: Colors.grey[300], // Background color
                                     ),
-                                    child: (widget.staffImage == null || widget.staffImage.isEmpty)
-                                        ? Icon(Icons.account_circle, size: width / 6, color: Colors.grey)
-                                        : null,
+                                    child: widget.staffImage!= null
+                                        ? ClipRRect(
+                                      borderRadius: BorderRadius.circular(17),
+                                      child: Image(
+                                        image: widget.staffImage!,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (context, error, stackTrace) {
+                                          return const Icon(
+                                            Icons.account_circle,
+                                            size: 50,
+                                            color: Colors.grey,
+                                          );
+                                        },
+                                      ),
+                                    )
+                                        : const Icon(
+                                      Icons.account_circle,
+                                      size: 50,
+                                      color: Colors.grey,
+                                    ),
                                   ),
 
                                   sizedBoxWT5,

@@ -55,6 +55,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       await smHomePro.fetchAllTabsCount(addedById, regionId, firstDate, endDate);
+      await smHomePro.fetchTodayDeliveriesCount(regionId, firstDate, endDate);
     } catch (e) {
       print("Refresh error: $e");
       ScaffoldMessenger.of(context).showSnackBar(
@@ -499,7 +500,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                           const SizedBox(
                             width: 10,
                           ),
-            
+
                           SizedBox(
                             width: MediaQuery.of(context).size.width * .56,
                             height: 33,
@@ -545,11 +546,11 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-            
+
                                 ]
                             ),
                           ),
-            
+
                           const SizedBox(
                             width: 5,
                           ),
@@ -578,7 +579,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         provider.deliveredProgressItems.isEmpty) {
                       return Image.asset('assets/loading.gif', scale: 4.5);
                     }
-            
+
                     return ListView.separated(
                       separatorBuilder: (_, __) => const SizedBox(height: 10),
                       itemCount: productType.length,
@@ -588,7 +589,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         if (provider.totalProgressItems[index] <= 0.0) {
                           return const SizedBox.shrink();
                         }
-            
+
                         // 1. Build the single data item this row needs
                         final chartData = [
                           ChartData(
@@ -597,7 +598,21 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             pending:   provider.pendingProgressItems[index],
                           ),
                         ];
-            
+
+                        final currentDelivered = provider.deliveredProgressItems[index];
+                        final currentCancelled = provider.cancelledProgressItems[index];
+                        final currentPending = provider.pendingProgressItems[index];
+
+                        // Check which segments exist for this specific row
+                        bool hasDelivered = currentDelivered > 0;
+                        bool hasCancelled = currentCancelled > 0;
+                        bool hasPending = currentPending > 0;
+
+                        // Determine if only one segment exists
+                        bool onlyDelivered = hasDelivered && !hasCancelled && !hasPending;
+                        bool onlyCancelled = !hasDelivered && hasCancelled && !hasPending;
+                        bool onlyPending = !hasDelivered && !hasCancelled && hasPending;
+
                         // print("chartData  ${chartData[index].delivered} ${chartData[index].cancelled} ${chartData[index].pending}");
                         return Container(
                           width: width,
@@ -628,7 +643,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 10),
-            
+
                               // 2. Stacked bar (three segments)
                               SizedBox(
                                 width: MediaQuery.of(context).size.width * 0.54,
@@ -646,9 +661,9 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                     xValueMapper: (ChartData d, _) => '',
                                       yValueMapper: (ChartData d, _) => d.delivered,
                                       pointColorMapper: (_, __) => green34C7,
-                                      borderRadius: const BorderRadius.horizontal(
-                                          left: Radius.circular(4),
-                                      ),
+                                      borderRadius: onlyDelivered
+                                          ? BorderRadius.circular(4)  // All corners when only delivered
+                                          : const BorderRadius.horizontal(left: Radius.circular(4)), // Left only when mixed
                                       dataLabelSettings: DataLabelSettings(
                                         isVisible: true,
                                         showZeroValue: false,
@@ -667,10 +682,13 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                       xValueMapper: (ChartData d, _) => '',
                                       yValueMapper: (ChartData d, _) => d.cancelled,
                                       pointColorMapper: (_, __) => Colors.red.shade400,
+                                      borderRadius: onlyCancelled
+                                          ? BorderRadius.circular(4)  // All corners when only cancelled
+                                          : BorderRadius.zero,
                                       dataLabelSettings: DataLabelSettings(
                                         isVisible: true,
                                         showZeroValue: false,
-            
+
                                         labelPosition: ChartDataLabelPosition.outside,   // ← outside
                                         labelAlignment: ChartDataLabelAlignment.middle,
                                         textStyle: GoogleFonts.inter(
@@ -678,7 +696,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                           fontWeight: FontWeight.w600,
                                           fontSize: 8,
                                         ),
-            
+
                                       ),
                                     ),
                                     // pending
@@ -687,8 +705,9 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                       xValueMapper: (ChartData d, _) => '',
                                       yValueMapper: (ChartData d, _) => d.pending,
                                       pointColorMapper: (_, __) => blue32AD,
-                                      borderRadius: const BorderRadius.horizontal(
-                                          right: Radius.circular(4)),
+                                      borderRadius: onlyPending
+                                          ? BorderRadius.circular(4)  // All corners when only pending
+                                          : const BorderRadius.horizontal(right: Radius.circular(4)), // Right only when mixed
                                       dataLabelSettings: DataLabelSettings(
                                         isVisible: true,
                                         showZeroValue: false,
@@ -704,7 +723,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                   ],
                                 ),
                               ),
-            
+
                               const SizedBox(width: 5),
                               Container(
                                 padding:

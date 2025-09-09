@@ -8036,6 +8036,7 @@ class DriverProvider with ChangeNotifier {
   String damageButtonText = "Mark Damage";
 
   Future<void> checkTodayDamageData() async {
+    print("Checking today's damage data...");
     try {
       DateTime today = DateTime.now();
       String todayDateString = "${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}";
@@ -8043,12 +8044,16 @@ class DriverProvider with ChangeNotifier {
       String? userId = prefs.getString('userId');
       List<String> routeIdList = prefs.getStringList('routeId') ?? [];
       String routeId = routeIdList.first;
+      print("Checking damage for userId: $userId, routeId: $routeId, today: $todayDateString");
       QuerySnapshot querySnapshot = await db
           .collection("MARK_DAMAGE")
           .where("ROUTE_ID", arrayContains: routeId)
           .where("ADDED_BY", isEqualTo: userId)
           .get();
-
+      if (querySnapshot.docs.isEmpty) {
+        print("No damage data found for today.");
+        return;
+      }
       bool foundTodayData = false;
 
       for (var doc in querySnapshot.docs) {
@@ -8083,7 +8088,7 @@ class DriverProvider with ChangeNotifier {
       print("Button text: $damageButtonText");
 
     } catch (e) {
-      print("Error checking today damage data: $e");
+      print("Error checking today damage dataAAAAAAAAAAAA: $e");
       hasTodayDamageData = false;
       damageButtonText = "Mark Damage";
       notifyListeners();
@@ -8105,7 +8110,10 @@ class DriverProvider with ChangeNotifier {
           .where("ADDED_ROUTE_ID", isEqualTo: routeId)
           .where("STATUS", isEqualTo: "Closed")
           .get();
-
+      if (querySnapshot.docs.isEmpty) {
+        print("No damage data found for today.");
+        return;
+      }
       bool foundTodayData = false;
 
       for (var doc in querySnapshot.docs) {
@@ -8138,7 +8146,7 @@ class DriverProvider with ChangeNotifier {
       print("Today closing data exists: $hasTodayClosingData");
       print("Button text: $damageButtonText");
     } catch (e) {
-      print("Error checking today closing data: $e");
+      print("Error checking today closing dataaaaaaaaaaaaaaaaa: $e");
       hasTodayClosingData = false;
       notifyListeners();
     }
@@ -8693,7 +8701,10 @@ bool isShortageLoading = false;
 
         notificationList.clear();
         unreadCount = 0;
-
+        if (querySnapshot.docs.isEmpty) {
+          print("No notifications found for today.");
+          return;
+        }
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
