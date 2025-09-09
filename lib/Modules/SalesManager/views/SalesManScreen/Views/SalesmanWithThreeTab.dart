@@ -882,7 +882,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                           ),
                         );
                       },
-                    ):Center(
+                    ):const Center(
                       child: Text(
                         "No data",
                         style: TextStyle(
@@ -895,12 +895,10 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
 
                   },
                 ),
-
-
-                sizedBoxHT10,
-                sizedBoxHT10,
+                sizedBoxHT20,
                 InkWell(
                   onTap: () async{
+                    print("tapped............. ${widget.from}");
                     final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
                     if(widget.from == "salesMen"){
                       await managerProviderServive.fetchServiceAgreementsForSalesMan(
@@ -916,7 +914,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                         DateTime.now(),
                         widget.staffRoutes,
                         agreementType: "NEW",
-                        // staffId: widget.staffId,
+                        staffId: widget.staffId,
                       );
                       callNext(ServiceAgreementScreenForSalesManager(route:widget.staffRoutes,
                         userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,from: "route", staffId: '',), context);

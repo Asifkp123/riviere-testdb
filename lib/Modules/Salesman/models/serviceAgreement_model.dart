@@ -74,6 +74,34 @@ facilityPrice: 0,
       email: order.email,
     );
   }
+  factory ServiceAgreementModelForSalesman.fromMap(Map<String, dynamic> map) {
+    return ServiceAgreementModelForSalesman(
+      billId: map["BILL_ID"] ?? '',
+      customerId: map["CUSTOMER_ID"] ?? '',
+      customerName: map["CUSTOMER_NAME"] ?? '',
+      customerPhone: map["CUSTOMER_PHONE"] ?? '',
+      agreementType: map["AGREEMENT_TYPE"] ?? '',
+      buildingName: map["BUILDING_NAME"] ?? '',
+      buildingNumber: map["BUILDING_NUMBER"] ?? '',
+      buildingId: map["BUILDING_ID"] ?? '',
+      region: map["REGION"] ?? '',
+      landMark: map["LANDMARK"] ?? '',
+      roomNumber: map["ROOM_NUMBER"] ?? '',
+      route: map["ROUTE_NUMBER"] ?? '',
+      floor: map["FLOOR"] ?? '',
+      addedDate: (map["ADDED_BY_DATE"] is DateTime)
+          ? map["ADDED_BY_DATE"]
+          : map["ADDED_BY_DATE"].toDate(),
+      fiveGallonBottle: map["FIVE_GALLON_BOTTLE"] != null
+          ? FiveGallonBottleModel.fromMap(map["FIVE_GALLON_BOTTLE"])
+          : null,
+      products: Map<String, dynamic>.from(map["PRODUCTS"] ?? {}),
+      isExpanded: false,
+      totalPrice: (map["TOTAL_PRICE"] ?? 0).toDouble(),
+      serviceDay: map["DELIVERY_DAY"] ?? '',
+      email: map["EMAIL_ID"] ?? '',
+    );
+  }
 }
 class PhoneOrderModelForSalesManager{
   String billId;
