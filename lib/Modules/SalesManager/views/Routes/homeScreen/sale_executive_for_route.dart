@@ -48,6 +48,7 @@ import 'StatisticsView/salesManagerDriverAssigned.dart';
 import 'customers_for_route.dart';
 
 class SaleExecutiveForRoute extends StatefulWidget {
+  final String userId;
   final StaffDetailsClass? executive;
   final bool isSalesMen;
   final bool isSalesExecutive;
@@ -59,6 +60,7 @@ class SaleExecutiveForRoute extends StatefulWidget {
   final String? staffId;
   SaleExecutiveForRoute({
     super.key,
+    required this.userId,
     this.executive,
     this.isSalesMen = false,
     this.isSalesExecutive = false,
@@ -934,49 +936,69 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                           builder: (context, provider,salesmanPro ,child) {
                                           return InkWell(
                                                   onTap:() async {
-                                              print(widget.executive!.staffJobRole+"fffffff");
-                                              await provider.fetchPhoneOrdersForSalesManagerByRoute(widget.executive!.staffRoute.first,'PENDING',widget.executive!.staffId);
-                                              provider.unseenNotificationsCount=0;
-                                              await provider.markOrdersAsViewed(widget.executive!.staffId );
-
-                                              print(widget.executive!.staffId);
-                                              print(provider.filterSaleManagerPhoneOrdersList.length);
-                                              print("werftyuuuuuuuuertyuio");
-                                              Navigator.push(
-                                              context,
-                                              MaterialPageRoute(
-                                              builder: (context) =>
-                                              PhoneOrdersScreen(userPhone:widget.executive!.staffPhoneNumber,userDesignation:widget.executive!.staffJobRole ,
-                                              userName:widget.executive!.staffName ,userId:widget.executive!.staffId ,route: widget.executive!.staffRoute.first,from:widget.executive!.staffJobRole,whereFrom: 'route',
-                                              ),
-                                              ));
-
-
+                                                    provider.clearPhoneOrderCount();
+                                                    await provider.fetchPhoneOrdersForSalesMan(widget.executive!.staffRoute.first??"",'PENDING',widget.executive!.staffId);
+                                                    Navigator.push(
+                                                        context,
+                                                        MaterialPageRoute(
+                                                          builder: (context) =>
+                                                              PhoneOrdersScreen(userPhone:widget.executive!.staffPhoneNumber,userDesignation:widget.executive!.staffJobRole ,
+                                                                userName:widget.executive!.staffName ,userId:widget.staffId!,route:widget.executive!.staffRoute.first,from:'Salesman',whereFrom: 'Salesman',
+                                                              ),
+                                                        ));
+                                                    await provider.markOrdersAsViewedForSm(widget.userId);
+                                                    // print(widget.executive!.staffJobRole+"fffffff");
+                                              // // await provider.fetchPhoneOrdersForSalesManagerByRoute(widget.executive!.staffRoute.first,'PENDING',widget.executive!.staffId);
+                                              // // provider.unseenNotificationsCount=0;
+                                              //
+                                              // print(widget.executive!.staffId);
+                                              // print(provider.filterSaleManagerPhoneOrdersList.length);
+                                              // print("werftyuuuuuuuuertyuio");
+                                              // Navigator.push(
+                                              // context,
+                                              // MaterialPageRoute(
+                                              // builder: (context) =>
+                                              // PhoneOrdersScreen(userPhone:widget.executive!.staffPhoneNumber,userDesignation:widget.executive!.staffJobRole ,
+                                              // userName:widget.executive!.staffName ,userId:widget.executive!.staffId ,route: widget.executive!.staffRoute.first,from:widget.executive!.staffJobRole,whereFrom: 'route',
+                                              // ),
+                                              // ));
+                                              //
+                                              // await provider.markOrdersAsViewedForSm(widget.userId);
 
                                               },
                                                   child: _buildIconColumn(
-        
                                                   iconWidget: Stack(
                                                   alignment: Alignment.topRight,
                                                   children: [
                                                   const Center(child: Icon(Icons.phone, color: Colors.white)),
-                                            provider.unseenNotificationsCount > 0
-                                                ?Positioned(
-                                              right: 1,
-                                              top: -3,
-                                              child: Container(
-                                                padding: EdgeInsets.all(3),
-                                                decoration: const BoxDecoration(
-                                                  color: Colors.red,
-                                                  shape: BoxShape.circle,
-                                                ),
-                                                child: Text(
-                                                  provider.unseenNotificationsCount.toString(),
-                                                  style: const TextStyle(color: Colors.white, fontSize: 8),
-                                                ),
-                                              ),
-                                            )
-                                                : const SizedBox.shrink(),
+                                                    Consumer<SalesManProvider>(
+                                                        builder: (context12,salesManPro,child) {
+
+                                                          return StreamBuilder<int>(
+                                                              stream: salesManPro.getNotViewedPendingOrdersStreamSalesMen(widget.executive!.staffRoute.first,widget.executive!.staffRegionId,widget.userId),
+                                                              initialData: 0,
+                                                              builder: (context, snapshot) {
+                                                                int notViewedCount = snapshot.data ?? 0;
+                                                                return notViewedCount>0?
+                                                                Positioned(
+                                                                  right: 2,
+                                                                  top: -2,
+                                                                  child: Container(
+                                                                    padding: const EdgeInsets.all(3),
+                                                                    decoration: const BoxDecoration(
+                                                                      color: Colors.red,
+                                                                      shape: BoxShape.circle,
+                                                                    ),
+                                                                    child: Text(
+                                                                      notViewedCount.toString(),
+                                                                      style: const TextStyle(color: Colors.white, fontSize: 8),
+                                                                    ),
+                                                                  ),
+                                                                ):const SizedBox.shrink();
+                                                              }
+                                                          );
+                                                        }
+                                                    ),
 
                                                   ],
                                                   ),
@@ -1020,7 +1042,6 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                           );
                                         }
                                       ),
-        
                                       InkWell(
                                         onTap: () {
         

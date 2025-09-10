@@ -490,7 +490,7 @@ print("generate otp $generatedOTP");
       smMainPro.fetchProductSalesReportForSm(regionId: staffRegionId, regionName: staffRegion, startDate: firstDate, endDate: endDate);
       smMainPro.finalTotalProductSales(staffRegionId,staffRegion,firstDate,endDate);
       // smMainPro.fetchSalesManagerRoutes(staffRegionId);
-      smMainPro.getRouteNumbersForChange(staffRegionId);
+      // smMainPro.getRouteNumbersForChange(staffRegionId);
       smMainPro.activateOnVacationStaff(staffRegionId);
 
       // smMainPro.fetchFOCData(staffRegion);

@@ -491,7 +491,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                     width: 5,
                                   ),
                                   StreamBuilder<int>(
-                                      stream: salesManPro.getNotViewedPendingOrdersStream(userRoute,userRegionId),
+                                      stream: salesManPro.getNotViewedPendingOrdersStreamSalesMen(userRoute,userRegionId,userId),
                                       initialData: 0,
                                       builder: (context, snapshot) {
                                         int notViewedCount =

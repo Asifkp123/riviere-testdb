@@ -23,7 +23,7 @@ class CustomCustomerTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 11),
       decoration: BoxDecoration(
         border: Border.all(
           color: const Color(0xFFE6E6E6),
@@ -33,16 +33,17 @@ class CustomCustomerTabBar extends StatelessWidget {
         color: Colors.white,
       ),
       width: double.infinity,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: categories.asMap().entries.map((entry) {
-          int index = entry.key;
-          String category = entry.value;
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: categories.asMap().entries.map((entry) {
+            int index = entry.key;
+            String category = entry.value;
 
-          return Expanded(
-            child: Padding(
+            return Padding(
               padding:
-                  const EdgeInsets.symmetric(horizontal: 5), // Adds spacing
+                  const EdgeInsets.symmetric(horizontal: 7), // Adds spacing
               child: CategoryTab(
                 title: category,
                 isSelected: selectedCategory == category,
@@ -53,9 +54,9 @@ class CustomCustomerTabBar extends StatelessWidget {
                   onTabIndexChanged(index);
                 },
               ),
-            ),
-          );
-        }).toList(),
+            );
+          }).toList(),
+        ),
       ),
     );
   }

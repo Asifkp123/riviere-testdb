@@ -563,25 +563,36 @@ class InventoryScreenNew extends StatelessWidget {
                                       color: whiteFFFF,
                                     ),
                                     child: PopupMenuButton<AllProductDetailsModel>(
-                                      position: PopupMenuPosition.under, // Changed to 'under' for better alignment
+                                      constraints: const BoxConstraints(
+                                        maxHeight: 300, // Maximum height for the entire menu
+                                        minWidth: 200,  // Minimum width for the menu
+                                      ),
+                                      position: PopupMenuPosition.under,
                                       color: Colors.white,
                                       onSelected: (AllProductDetailsModel product) {
                                         print("Selected product 12333 : ${product.productName}");
-                                        salesExPro.selectedRouteInStockTransfer="Select Route";
+                                        salesExPro.selectedRouteInStockTransfer = "Select Route";
                                         salesExPro.updateProductSelection(product, userId, regionId);
                                         salesExPro.notifyListeners();
                                       },
                                       itemBuilder: (BuildContext context) {
                                         return salesExPro.allProductDetailsList.map((AllProductDetailsModel product) {
                                           return PopupMenuItem<AllProductDetailsModel>(
-                                            value: product, // Assign the product as the value
-                                            child: Text(
-                                              product.productName,
-                                              style: const TextStyle(
-                                                fontSize: 14, // Use constant or define font14
-                                                fontWeight: FontWeight.w500,
-                                                fontFamily: "Poppins",
-                                                color: Colors.black,
+                                            height: 48, // Changed from 200 to 48 (reasonable height)
+                                            value: product,
+                                            child: Container(
+                                              width: double.infinity,
+                                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                                              child: Text(
+                                                product.productName,
+                                                style: const TextStyle(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontFamily: "Poppins",
+                                                  color: Colors.black,
+                                                ),
+                                                overflow: TextOverflow.ellipsis, // Handle long text
+                                                maxLines: 1,
                                               ),
                                             ),
                                           );
@@ -604,6 +615,8 @@ class InventoryScreenNew extends StatelessWidget {
                                                   fontFamily: "Poppins",
                                                   color: salesExPro.selectedProduct == null ? Colors.grey : Colors.black,
                                                 ),
+                                                overflow: TextOverflow.ellipsis,
+                                                maxLines: 1,
                                               ),
                                             ),
                                           ),

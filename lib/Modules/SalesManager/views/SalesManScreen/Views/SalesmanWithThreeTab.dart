@@ -1490,7 +1490,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                             }
                           ),
                         ),
-                        SizedBox(
+                        const SizedBox(
                           width: 5,
                         ),
                         Expanded(
@@ -1521,7 +1521,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
 
                           ),
                         ),
-                        SizedBox(
+                        const SizedBox(
                           width: 5,
                         ),
                         Expanded(
@@ -1550,46 +1550,61 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                             }
                           ),
                         ),
-                        SizedBox(
+                        const SizedBox(
                           width: 5,
                         ),
                         Expanded(
                           child: Consumer2<SaleReportScreenProvider,SalesManagerMainProvider>(
                               builder: (context12,salesReportPro,value,child) {
                                 return InkWell(
-                                  onTap: () {
+                                  onTap: () async {
                                     DateTime day = DateTime.now();
                                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                    SalesExecutiveScreenProvider salesExPro=Provider.of<SalesExecutiveScreenProvider>(context,listen: false);
+                                    salesExPro.setPhoneOrderCategory('Pending');
                                     salesReportPro.setSalesDashboardDateDefault();
-                                    salesReportPro.fetchDashboardReportForSalesman(widget.staffId,firstDate,endDate);
+                                    // salesReportPro.fetchDashboardReportForSalesman(widget.staffId,firstDate,endDate);
                                     salesReportPro.selectCategory('Dashboard');
                                     value.fetchPhoneOrdersForSalesMan(widget.staffRoutes,'PENDING',widget.staffId);
                                     callNext(PhoneOrdersScreen(userName: widget.addedByName,
                                       userId: widget.staffId,
                                       userPhone: widget.addedByPhone,
                                       userDesignation: 'SALESMAN',route: widget.staffRoutes,from:'Salesman',whereFrom: ''),context);
+                                    await value.markOrdersAsViewedForSm(widget.addedById);
                                   },
                                   child:   _buildIconColumn(
-
                                     iconWidget: Stack(
                                       alignment: Alignment.topRight,
                                       children: [
-                                        Center(child: Icon(Icons.phone, color: Colors.white)),
-                                        Positioned(
-                                          right: 2,
-                                          top: -2,
-                                          child: Container(
-                                            padding: EdgeInsets.all(3),
-                                            decoration: BoxDecoration(
-                                              color: Colors.red,
-                                              shape: BoxShape.circle,
-                                            ),
-                                            child: Text(
-                                              value.phoneOrderCount.toString(),
-                                              style: TextStyle(color: Colors.white, fontSize: 8),
-                                            ),
-                                          ),
+                                        const Center(child: Icon(Icons.phone, color: Colors.white)),
+                                        Consumer<SalesManProvider>(
+                                            builder: (context12,salesManPro,child) {
+
+                                            return StreamBuilder<int>(
+                                                stream: salesManPro.getNotViewedPendingOrdersStreamSalesMen(widget.staffRoutes,widget.staffRegionId,widget.addedById),
+                                                initialData: 0,
+                                                builder: (context, snapshot) {
+                                                  int notViewedCount = snapshot.data ?? 0;
+                                                return notViewedCount>0?
+                                                  Positioned(
+                                                  right: 2,
+                                                  top: -2,
+                                                  child: Container(
+                                                    padding: const EdgeInsets.all(3),
+                                                    decoration: const BoxDecoration(
+                                                      color: Colors.red,
+                                                      shape: BoxShape.circle,
+                                                    ),
+                                                    child: Text(
+                                                      notViewedCount.toString(),
+                                                      style: const TextStyle(color: Colors.white, fontSize: 8),
+                                                    ),
+                                                  ),
+                                                ):const SizedBox.shrink();
+                                              }
+                                            );
+                                          }
                                         ),
                                       ],
                                     ),

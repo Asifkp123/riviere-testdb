@@ -556,7 +556,7 @@ class RouteDetailsScreen extends StatelessWidget {
                   }
                 ),
                 sizedBoxHT20,
-                BuildingWithFloorsCardList(addedByPhone: '',addedById: '',addedByName: '',region: addedRegion,regionId: '',),
+                BuildingWithFloorsCardList(addedByPhone: '',addedById: '',addedByName: '',region: addedRegion,regionId: regionId,),
                 sizedBoxHT10,
               ]),
             ),
@@ -652,6 +652,7 @@ class RouteDetailsScreen extends StatelessWidget {
                         );
                         admin.getPhoneOrdersCount(addedById);
                         callNext(SaleExecutiveScreenInfo(
+                          userId: addedById,
                           staffName: executive.staffName,
                           staffImage: executive.settingsimage,
                           staffPhoneNumber: executive.staffPhoneNumber,
@@ -810,8 +811,9 @@ class RouteDetailsScreen extends StatelessWidget {
                     routeStr = executive.staffRoute[0];
                   }
                   print("Selected route: " + routeStr);
-                  managerProvider.listenToUnseenNotificationCount(routeNumber,regionId,executive!.staffId);
+                  // managerProvider.listenToUnseenNotificationCount(routeNumber,regionId,executive!.staffId);
                   callNext(SaleExecutiveForRoute(
+                    userId: addedById,
                     executive: executive,
                     isDriver: true,
                     route: routeStr,

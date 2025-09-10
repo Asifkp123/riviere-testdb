@@ -12,7 +12,7 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import 'DriverView.dart';
 
-Widget activeDrivers(BuildContext context) {
+Widget activeDrivers(BuildContext context,String addedById) {
   var width = MediaQuery.of(context).size.width;
   var height = MediaQuery.of(context).size.height;
 
@@ -44,6 +44,7 @@ Widget activeDrivers(BuildContext context) {
                         driver.fetchDriverStatus(item.staffRouteId.first);
                         driver.getDamageDataForSalesManager(item.staffRouteId.first);
                         callNext(Driverview(
+                          addedById: addedById,
                           staffName: item.staffName??"",
                           staffImage: item.staffImage??"",
                           staffPhoneNumber: item.staffPhoneNumber??"",

@@ -66,6 +66,7 @@ class SalesManagerSalesExecutiveScreen extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                           builder: (context) => SaleExecutiveScreenInfo(
+                            userId: addedById,
                             staffEMPID: salseExicutive.staffEmployeeId ?? '',
                             staffEID: salseExicutive.staffEmiratesId??'',
                             staffPhoneNumber: salseExicutive.staffPhoneNumber??'',
