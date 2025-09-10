@@ -59,9 +59,11 @@ class appbarWithblue extends StatelessWidget {
                 sizedBoxWT15,
                 Consumer4<CustomerCareWebMainProvider, ActivityLogsProvider, CustomerDetailsProvider,SalesExecutiveProvider>(
                     builder: (context1, carePro, activityLogPro, customerPro,salesExePro, value) {
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: carePro.recentSearches.asMap().entries.map((entry) {
+                    return Expanded(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: carePro.recentSearches.asMap().entries.map((entry) {
                         int index = entry.key;
                         CustomerSearch customer = entry.value;
 
@@ -234,6 +236,8 @@ class appbarWithblue extends StatelessWidget {
                           ),
                         );
                       }).toList(),
+                        ),
+                      ),
                     );
                   }
                 ),

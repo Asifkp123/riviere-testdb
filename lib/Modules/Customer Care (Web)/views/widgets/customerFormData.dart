@@ -33,6 +33,7 @@ class CustomerFormData {
   final TextEditingController manualPumpFacilityController = TextEditingController();
   final TextEditingController bottleRackSaleController = TextEditingController();
   final TextEditingController bottleRackFacilityController = TextEditingController();
+  final TextEditingController serviceDayController = TextEditingController();
 
   // Existing focus nodes
   final FocusNode customerNameFocus = FocusNode();
@@ -66,6 +67,7 @@ class CustomerFormData {
   final FocusNode manualPumpFacilityFocusNode = FocusNode();
   final FocusNode bottleRackSaleFocusNode = FocusNode();
   final FocusNode bottleRackFacilityFocusNode = FocusNode();
+  final FocusNode serviceDayFocus = FocusNode();
   final FocusNode customerTypeFocusNode = FocusNode();
   final FocusNode customerfocFocus = FocusNode();
   final FocusNode focFocus = FocusNode();
@@ -138,6 +140,7 @@ class CustomerFormData {
     manualPumpFacilityController.dispose();
     bottleRackSaleController.dispose();
     bottleRackFacilityController.dispose();
+    serviceDayController.dispose();
 
     // Dispose existing focus nodes
     customerNameFocus.dispose();
@@ -169,6 +172,7 @@ class CustomerFormData {
     manualPumpFacilityFocusNode.dispose();
     bottleRackSaleFocusNode.dispose();
     bottleRackFacilityFocusNode.dispose();
+    serviceDayFocus.dispose();
     customerTypeFocusNode.dispose();
 
     // Dispose accessory focus nodes

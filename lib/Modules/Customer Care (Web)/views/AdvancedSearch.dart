@@ -275,11 +275,10 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     final serviceDayQuery = _customerFormData.serviceDayController.text.trim();
     final roomNumberQuery = _customerFormData.roomNumberController.text.trim();
     final landmarkQuery = _customerFormData.landMarkController.text.trim();
-    final whatsappNumberQuery =
-        _customerFormData.whatsappNumberController.text.trim();
-    final customerCategoryQuery =
-        _customerFormData.customerCategoryController.text.trim();
+    final whatsappNumberQuery = _customerFormData.whatsappNumberController.text.trim();
+    final customerCategoryQuery = _customerFormData.customerCategoryController.text.trim();
     final buildingNoQuery = _customerFormData.buildingNoController.text.trim();
+    final mainRoadQuery = _customerFormData.mainRoadController.text.trim();
     print(whatsappNumberQuery + "aslsllslslsslslls");
     if (nameQuery.isEmpty &&
         emailQuery.isEmpty &&
@@ -296,6 +295,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
         whatsappNumberQuery.isEmpty &&
         customerCategoryQuery.isEmpty &&
         buildingNoQuery.isEmpty &&
+        mainRoadQuery.isEmpty &&
         routeQuery.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -334,12 +334,15 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     if (buildingNoQuery.isNotEmpty)
       searchCriteria.add(' Building Number: $buildingNoQuery');
 
+    if (mainRoadQuery.isNotEmpty)
+      searchCriteria.add('Main Road: $mainRoadQuery');
+
     try {
       provider.setSearchLoader();
       final results = await provider.searchCustomers(
         nameQuery: nameQuery.isNotEmpty ? nameQuery : null,
         emailQuery: emailQuery.isNotEmpty ? emailQuery : null,
-        placeQuery: placeQuery.isNotEmpty ? placeQuery : null,
+        placeQuery: placeQuery.isNotEmpty ? null : null,
         phoneQuery: phoneQuery.isNotEmpty ? phoneQuery : null,
         streetQuery: streetQuery.isNotEmpty ? streetQuery : null,
         buildingQuery: buildingQuery.isNotEmpty ? buildingQuery : null,
@@ -356,10 +359,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
             customerCategoryQuery.isNotEmpty ? customerCategoryQuery : null,
         buildingNoQuery: buildingNoQuery.isNotEmpty ? buildingNoQuery : null,
         locationNameQuery: placeQuery.isNotEmpty ? placeQuery : null,
-        mainRoadQuery:
-            _customerFormData.mainRoadController.text.trim().isNotEmpty
-                ? _customerFormData.mainRoadController.text.trim()
-                : null,
+        mainRoadQuery: mainRoadQuery.isNotEmpty ? mainRoadQuery : null,
       );
 
       setState(() {
@@ -985,98 +985,117 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                         carePro.searchResults[index];
                                     return GestureDetector(
                                       onTap: () async {
-                                        carePro.tempCustomerMessageController
-                                            .clear();
-                                        carePro.messageController.clear();
-                                        carePro.messageSavedBool= false;
+    if(carePro.isLoadingCustomerData ) {
+      return;
+    }
 
-                                        carePro.notifyListeners();
+                                        if(carePro.isLoadingCustomerData ==false) {
 
-                                        var customers = await carePro
-                                            .fetchCustomerDetailsNewStructure(
-                                          customer.customerPhone!,
-                                          context,
-                                        );
-                                        salesExePro.weeklyAverageConsumption(customers!.first['CUSTOMER_ID'].toString());
+                                          print("finction called");
+                                          carePro.tempCustomerMessageController
+                                              .clear();
+                                          carePro.messageController.clear();
+                                          carePro.messageSavedBool = false;
 
-                                        if (customers != null) {
-                                          String? region = customers
-                                                  .first['REGION']
-                                                  ?.toString() ??
-                                              '-';
-                                          String? cusID = customers
-                                                  .first['CUSTOMER_ID']
-                                                  ?.toString() ??
-                                              '-';
-                                          String? routID = customers
-                                                  .first['ROUTE_ID']
-                                                  ?.toString() ??
-                                              '-';
-                                          String? routNumber = customers
-                                                  .first['ROUTE_NUMBER']
-                                                  ?.toString() ??
-                                              '-';
-                                          String? customerPrice = customers
-                                                  .first['CUSTOMER_PRICE']
-                                                  ?.toString() ??
-                                              '-';
-                                          int? dstBottles =
-                                              customers.first['DSR_BOTTLES'] ??
-                                                  '0';
+                                          carePro.notifyListeners();
 
-                                          showLoadingDialog(context);
-
-                                          await carePro.setCustomerID(
-                                            cusID,
-                                            context,
-                                            region.isNotEmpty ? region : '-',
-                                            routID.isNotEmpty ? routID : '-',
-                                            routNumber.isNotEmpty
-                                                ? routNumber
-                                                : '-',
-                                            customerPrice.isNotEmpty
-                                                ? customerPrice
-                                                : '-',
-                                            dstBottles != null ? dstBottles : 0,
-
-                                          );
-
-                                          print(
-                                              "Customer ID set: ${activityLogPro.selectedCustomerID}");
-                                          // carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
-                                          carePro.fetchLast3ConsumptionHistory(activityLogPro.selectedCustomerID);
-                                          carePro.fetchAllConsumptionHistory(activityLogPro.selectedCustomerID);
-                                          carePro.getGreetingMessage();
-                                          carePro.getAllProducts(
-                                              region, customerPrice);
-                                          activityLogPro
-                                              .applyInitalActivityLogs("");
-                                          activityLogPro
-                                              .fetchLastThreeActivityLogs(
-                                                  activityLogPro
-                                                      .selectedCustomerID);
-                                          activityLogPro.getUserName();
-                                          salesExePro
-                                              .fetchPetBottlesAndAccessories(
-                                                  carePro.regionList[0]
-                                                      .regionName);
-                                          await customerPro
-                                              .loadInHandProductData(
-                                                  activityLogPro
-                                                      .selectedCustomerID);
-
-                                          finish(context);
-
-                                          callNext(
-                                            ExistingCustomer_Details(
-                                              customer: customer.id,
-                                              region: customer.region!,
-                                              customers: customers,
-                                            ),
+                                          var customers = await carePro
+                                              .fetchCustomerDetailsNewStructure(
+                                            customer.customerPhone!,
                                             context,
                                           );
+                                          salesExePro.weeklyAverageConsumption(
+                                              customers!.first['CUSTOMER_ID']
+                                                  .toString());
+
+                                          if (customers != null) {
+                                            String? region = customers
+                                                .first['REGION']
+                                                ?.toString() ??
+                                                '-';
+                                            String? cusID = customers
+                                                .first['CUSTOMER_ID']
+                                                ?.toString() ??
+                                                '-';
+                                            String? routID = customers
+                                                .first['ROUTE_ID']
+                                                ?.toString() ??
+                                                '-';
+                                            String? routNumber = customers
+                                                .first['ROUTE_NUMBER']
+                                                ?.toString() ??
+                                                '-';
+                                            String? customerPrice = customers
+                                                .first['CUSTOMER_PRICE']
+                                                ?.toString() ??
+                                                '-';
+                                            int? dstBottles =
+                                                customers
+                                                    .first['DSR_BOTTLES'] ??
+                                                    '0';
+
+                                            showLoadingDialog(context);
+
+                                            await carePro.setCustomerID(
+                                              cusID,
+                                              context,
+                                              region.isNotEmpty ? region : '-',
+                                              routID.isNotEmpty ? routID : '-',
+                                              routNumber.isNotEmpty
+                                                  ? routNumber
+                                                  : '-',
+                                              customerPrice.isNotEmpty
+                                                  ? customerPrice
+                                                  : '-',
+                                              dstBottles != null
+                                                  ? dstBottles
+                                                  : 0,
+
+                                            );
+
+                                            print(
+                                                "Customer ID set: ${activityLogPro
+                                                    .selectedCustomerID}");
+                                            // carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
+                                            carePro
+                                                .fetchLast3ConsumptionHistory(
+                                                activityLogPro
+                                                    .selectedCustomerID);
+                                            carePro.fetchAllConsumptionHistory(
+                                                activityLogPro
+                                                    .selectedCustomerID);
+                                            carePro.getGreetingMessage();
+                                            carePro.getAllProducts(
+                                                region, customerPrice);
+                                            activityLogPro
+                                                .applyInitalActivityLogs("");
+                                            activityLogPro
+                                                .fetchLastThreeActivityLogs(
+                                                activityLogPro
+                                                    .selectedCustomerID);
+                                            activityLogPro.getUserName();
+                                            salesExePro
+                                                .fetchPetBottlesAndAccessories(
+                                                carePro.regionList[0]
+                                                    .regionName);
+                                            await customerPro
+                                                .loadInHandProductData(
+                                                activityLogPro
+                                                    .selectedCustomerID);
+
+                                            finish(context);
+
+                                            callNext(
+                                              ExistingCustomer_Details(
+                                                customer: customer.id,
+                                                region: customer.region!,
+                                                customers: customers,
+                                              ),
+                                              context,
+                                            );
+                                          }
                                         }
-                                      },
+                                        },
                                       child: resultContainerWidget(
                                           customer: customer),
                                     );

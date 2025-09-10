@@ -842,94 +842,192 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                             )
                           ),
                           const SizedBox(height: 67,),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: carePro.recentSearches.asMap().entries.map((entry) {
-                              int index = entry.key;
-                              CustomerSearch customer = entry.value;
+                          // Row(
+                          //   mainAxisAlignment: MainAxisAlignment.center,
+                          //   children: carePro.recentSearches.asMap().entries.map((entry) {
+                          //     int index = entry.key;
+                          //     CustomerSearch customer = entry.value;
+                          //
+                          //     return InkWell(
+                          //       onTap: () async {
+                          //
+                          //         handleSearch(context, customer.customerPhone, carePro, activityLogPro, custDetailPro, salesExePro);
+                          //       },
+                          //       child: Padding(
+                          //         padding: const EdgeInsets.only(right: 20, top: 20),
+                          //         child: Stack(
+                          //           children: [
+                          //             Container(
+                          //               width: width / 4.6,
+                          //               height: height / 11,
+                          //               decoration: BoxDecoration(
+                          //                 color: whiteFFFF,
+                          //                 borderRadius: BorderRadius.circular(8),
+                          //                 boxShadow: [
+                          //                   BoxShadow(
+                          //                     color: Colors.grey.withOpacity(0.5),
+                          //                     spreadRadius: -4,
+                          //                     blurRadius: 13,
+                          //                     offset: const Offset(0, 5),
+                          //                   ),
+                          //                 ],
+                          //               ),
+                          //               child: Row(
+                          //                 mainAxisAlignment: MainAxisAlignment.start,
+                          //                 children: [
+                          //                   const Padding(
+                          //                     padding: EdgeInsets.all(8.0),
+                          //                     child: CircleAvatar(
+                          //                       backgroundColor: blue3F9D,
+                          //                       radius: 15,
+                          //                       child: Icon(
+                          //                         Icons.person_2_outlined,
+                          //                         color: whiteFFFF,
+                          //                         size: 20,
+                          //                       ),
+                          //                     ),
+                          //                   ),
+                          //                   sizedBoxWT5,
+                          //                   Column(
+                          //                     mainAxisAlignment: MainAxisAlignment.center,
+                          //                     crossAxisAlignment: CrossAxisAlignment.start,
+                          //                     children: [
+                          //                       Text_Widget(
+                          //                         text: customer.custId,
+                          //                         fontSize: font12,
+                          //                         fontweight: wt500,
+                          //                         color: blue3F9D,
+                          //                       ),
+                          //                       Text_Widget(
+                          //                         text: customer.customerName,
+                          //                         fontSize: font10,
+                          //                         fontweight: wt500,
+                          //                         color: blue3F9D,
+                          //                       ),
+                          //                     ],
+                          //                   )
+                          //                 ],
+                          //               ),
+                          //             ),
+                          //             Positioned(
+                          //               right: 8,
+                          //               top: 8,
+                          //               child: GestureDetector(
+                          //                 onTap: () {
+                          //                   carePro.removeRecentSearch(index);
+                          //                 },
+                          //                 child: const Icon(
+                          //                   Icons.cancel,
+                          //                   color: blue8ED0,
+                          //                 ),
+                          //               ),
+                          //             ),
+                          //           ],
+                          //         ),
+                          //       ),
+                          //     );
+                          //   }).toList(),
+                          // )
 
-                              return InkWell(
-                                onTap: () async {
-
-                                  handleSearch(context, customer.customerPhone, carePro, activityLogPro, custDetailPro, salesExePro);
-                                },
-                                child: Padding(
-                                  padding: const EdgeInsets.only(right: 20, top: 20),
-                                  child: Stack(
-                                    children: [
-                                      Container(
-                                        width: width / 4.6,
-                                        height: height / 11,
-                                        decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius: BorderRadius.circular(8),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.grey.withOpacity(0.5),
-                                              spreadRadius: -4,
-                                              blurRadius: 13,
-                                              offset: const Offset(0, 5),
-                                            ),
-                                          ],
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.start,
-                                          children: [
-                                            const Padding(
-                                              padding: EdgeInsets.all(8.0),
-                                              child: CircleAvatar(
-                                                backgroundColor: blue3F9D,
-                                                radius: 15,
-                                                child: Icon(
-                                                  Icons.person_2_outlined,
-                                                  color: whiteFFFF,
-                                                  size: 20,
-                                                ),
-                                              ),
-                                            ),
-                                            sizedBoxWT5,
-                                            Column(
-                                              mainAxisAlignment: MainAxisAlignment.center,
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Text_Widget(
-                                                  text: customer.custId,
-                                                  fontSize: font12,
-                                                  fontweight: wt500,
-                                                  color: blue3F9D,
-                                                ),
-                                                Text_Widget(
-                                                  text: customer.customerName,
-                                                  fontSize: font10,
-                                                  fontweight: wt500,
-                                                  color: blue3F9D,
+                          Container(
+                            // color: Colors.red,
+                            height: 220, // Fixed height for 2 rows with smaller items
+                            child: GridView.count(
+                              crossAxisCount: 5, // 5 items per row
+                              crossAxisSpacing: 20, // Spacing between items horizontally
+                              mainAxisSpacing: 10, // Reduced spacing between items vertically
+                           childAspectRatio: 5,
+                              shrinkWrap: true, // Ensure the GridView takes only the space it needs
+                              physics: const NeverScrollableScrollPhysics(), // Disable scrolling if you want it to fit within a parent
+                              children: carePro.recentSearches.take(10).toList().asMap().entries.map((entry) {
+                                int index = entry.key;
+                                CustomerSearch customer = entry.value;
+                                // print("Index: $index, Total: ${carePro.recentSearches.length}, Customer: ${customer.customerName}");
+                                // print( width / 4.6);
+                                // print( height / 20);
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                                  child: InkWell(
+                                    onTap: () async {
+                                      handleSearch(context, customer.customerPhone, carePro, activityLogPro, custDetailPro, salesExePro);
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 10), // Adjust padding if needed
+                                      child: Stack(
+                                        children: [
+                                          Container(
+                                            width: width / 4.6, // Adjust width to fit 5 items
+                                            height: height / 10, // Even smaller height for each item
+                                            decoration: BoxDecoration(
+                                              color: whiteFFFF,
+                                              borderRadius: BorderRadius.circular(8),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.grey.withOpacity(0.5),
+                                                  spreadRadius: -4,
+                                                  blurRadius: 13,
+                                                  offset: const Offset(0, 5),
                                                 ),
                                               ],
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                      Positioned(
-                                        right: 8,
-                                        top: 8,
-                                        child: GestureDetector(
-                                          onTap: () {
-                                            carePro.removeRecentSearch(index);
-                                          },
-                                          child: const Icon(
-                                            Icons.cancel,
-                                            color: blue8ED0,
+                                            ),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.start,
+                                              children: [
+                                                const Padding(
+                                                  padding: EdgeInsets.all(8.0),
+                                                  child: CircleAvatar(
+                                                    backgroundColor: blue3F9D,
+                                                    radius: 15,
+                                                    child: Icon(
+                                                      Icons.person_2_outlined,
+                                                      color: whiteFFFF,
+                                                      size: 20,
+                                                    ),
+                                                  ),
+                                                ),
+                                                sizedBoxWT5,
+                                                Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text_Widget(
+                                                      text: customer.custId,
+                                                      fontSize: font12,
+                                                      fontweight: wt500,
+                                                      color: blue3F9D,
+                                                    ),
+                                                    Text_Widget(
+                                                      text: customer.customerName,
+                                                      fontSize: font10,
+                                                      fontweight: wt500,
+                                                      color: blue3F9D,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
                                           ),
-                                        ),
+                                          Positioned(
+                                            right: 8,
+                                            top: 8,
+                                            child: GestureDetector(
+                                              onTap: () {
+                                                carePro.removeRecentSearch(index);
+                                              },
+                                              child: const Icon(
+                                                Icons.cancel,
+                                                color: blue8ED0,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ],
+                                    ),
                                   ),
-                                ),
-                              );
-                            }).toList(),
+                                );
+                              }).toList(),
+                            ),
                           )
-
-
                         ],
                       ),
                     ),
