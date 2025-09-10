@@ -1199,7 +1199,7 @@ for(var item in filterCorporateReportList){
           .aggregate(sum('RETURN_AMOUNT'))
           .get();
       depositReturnedTotalAmount = queryAmount.getSum('RETURN_AMOUNT') ?? 0;
-      print("${depositReturnedTotalAmount} dfgdhh");
+      print("$depositReturnedTotalAmount dfgdhh");
 
       // Fetch report details
       final snapshot = await db.collection("SERVICE_AGREEMENTS")
