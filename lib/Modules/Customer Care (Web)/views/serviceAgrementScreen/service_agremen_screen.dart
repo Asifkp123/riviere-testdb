@@ -631,8 +631,7 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
   Widget _buildTabContent(String selectedLabel, String fromWhere) {
     switch (selectedLabel) {
       case "New":
-        return NewServiceAgreementScreen(
-            key: const ValueKey('new'), fromWhere: fromWhere);
+        return NewServiceAgreementScreen(key: const ValueKey('new'), fromWhere: fromWhere);
       case "Extra":
         return ExtraServiceAgreementScreen(
             key: const ValueKey('extra'), fromWhere: fromWhere);
