@@ -429,13 +429,13 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                         onPressed: () async {
                           // print("cliked......................");
                           if (item.addedByType == "Driver") {
-                            exeProv.stockTransferApprove(item.docId);
+                            exeProv.stockTransferApprove(item.transferId,item.transferToExecutiveId,item.routeId.first);
                             await exeProv.incrementReceiverStockExecutive(routeId: item.routeId.first,driverId:item.addedById,routeNumber:item.routeNumber.first,regionId:item.regionId,from: "driver");
                           } else if (item.addedByType == "Sales Executive") {
-                            exeProv.stockTransferApprove(item.docId);
+                            exeProv.stockTransferApprove(item.transferId,item.transferToExecutiveId,item.routeId.first,senderExecutiveId: item.addedById);
                             await exeProv.incrementReceiverStockExecutive(executiveId: item.addedById,from: "executive");
                           } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
-                            exeProv.stockTransferApprove(item.docId);
+                            exeProv.stockTransferApprove(item.transferId,item.transferToExecutiveId,item.routeId.first);
                             await exeProv.incrementReceiverStockExecutive(executiveId: item.transferToExecutiveId,regionId:item.regionId,from: "region");
                           }
 

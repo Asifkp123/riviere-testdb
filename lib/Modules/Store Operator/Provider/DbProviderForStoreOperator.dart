@@ -1150,7 +1150,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       for (var product in unloadedProducts) {
         product['transferId'] = transferId;
       }
-
+    String sentOperatorId = currentStaffDetails?.staffId??'';
       WriteBatch batch = db.batch();
 
       if (hasLoadedItems) {
@@ -1195,6 +1195,14 @@ class DbProviderForStoreOperator with ChangeNotifier {
         if (stocksDocumentId.isNotEmpty) {
           DocumentReference stocksRef = db.collection("STOCKS")
               .doc(stocksDocumentId)
+              .collection("STOCK_TRANSFER")
+              .doc(LdocumentId);
+
+          batch.set(stocksRef, loadedData);
+        }
+        if (sentOperatorId.isNotEmpty) {
+          DocumentReference stocksRef = db.collection("STOCKS")
+              .doc(sentOperatorId)
               .collection("STOCK_TRANSFER")
               .doc(LdocumentId);
 
@@ -1246,7 +1254,15 @@ class DbProviderForStoreOperator with ChangeNotifier {
           DocumentReference stocksRef = db.collection("STOCKS")
               .doc(stocksDocumentId)
               .collection("STOCK_TRANSFER")
-              .doc(LdocumentId);
+              .doc(UdocumentId);
+
+          batch.set(stocksRef, unloadedData);
+        }
+        if (sentOperatorId.isNotEmpty) {
+          DocumentReference stocksRef = db.collection("STOCKS")
+              .doc(sentOperatorId)
+              .collection("STOCK_TRANSFER")
+              .doc(UdocumentId);
 
           batch.set(stocksRef, unloadedData);
         }

@@ -764,10 +764,10 @@ class _LoopScreenState extends State<LoopScreen> {
                       // resetAllStockValues();
                       // clearStockById("Route1755322966011");
                       // clearStockById("Route1750674302724");
-                      // clearStockById("1754367004213");
+                      clearStockById("1749710106477");
                       // deleteProduct("1752650742112");
                       // deleteBillsByRoute("8181");
-                      addRegionForAllProducts("Al Barsha");
+                      // addRegionForAllProducts("Test Region");
 
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
@@ -928,11 +928,11 @@ Future<void> deleteBillsByRoute(String routeNumber) async {
     //     .collection('CREDIT_SETTLEMENT')
     // .collection('SERVICE_AGREEMENTS')
      .collection('STOCK_TRANSFER')
-    // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+    .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
     // .where('SALES_EXECUTIVE_NAME', isEqualTo: routeNumber)
     // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
     // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
-        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+    //     .where('ROUTE_NUMBER', isEqualTo: routeNumber)
     // .where('DELIVERY_DAY', isEqualTo: "Tuesday")
     // .where('CUSTOMER_NAME', isEqualTo: "Ali")
         .get();

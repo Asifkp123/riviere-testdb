@@ -787,7 +787,7 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                         print("cliked route..........................."+item.routeNumber!);
                         print("cliked trnasfer to route..........................."+item.transferToRouteNumber!);
                         await driverProv.approveTransfer(item);
-                        await driverProv.incrementReceiverStockDriver(senderDriverId: item.routeId,transferToRouteId: item.addedBy,routeNumber:item.routeNumber,from:"driver",transferToRouteNumber: item.transferToRouteNumber);
+                        await driverProv.incrementReceiverStockDriver(senderDriverId: item.routeId,transferToRouteId: item.addedBy,routeNumber:item.routeNumber,from:"driver",transferToRouteNumber: item.transferToRouteNumber,regionId: item.regionId);
                       } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
                         await driverProv.approveTransfer(item);
                         print("cliked route..........................."+item.routeNumber!);
