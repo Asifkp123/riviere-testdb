@@ -880,7 +880,7 @@ print("route  "+route );
         print("nvmmmmmmmmmmmmmmmf  : $isSalesmenRequired");
         cashierSalesReportAmountList = [
           totalSalesAmount, // index 0 totel sale amount
-          (totalSalesByCashAmount + totalPenalty + totalSalesByCardAmount + excessAmount) - (depositReturnedAmount + shortageAmount),  // index 1 total received amount
+          (totalSalesByCashAmount + totalSalesByCardAmount + excessAmount) - (depositReturnedAmount + shortageAmount),  // index 1 total received amount
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
@@ -905,7 +905,7 @@ print("route  "+route );
       } else {
         cashierSalesReportAmountList = [
           totalSalesAmount, // index 0
-          (totalSalesByCashAmount + totalPenalty + totalSalesByCardAmount + excessAmount) - (depositReturnedAmount + shortageAmount),  // index 1 total received amount
+          (totalSalesByCashAmount + totalSalesByCardAmount + excessAmount) - (depositReturnedAmount + shortageAmount),  // index 1 total received amount
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,

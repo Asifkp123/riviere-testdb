@@ -1542,7 +1542,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                     text: "${(cashierPro.totalSalesByCashAmount
                                                     /// it also add in total sales by cash Amount
                                                         // + cashierPro.totalPenalty
-                                                        + cashierPro.totalSalesByCardAmount
+                                                        // + cashierPro.totalSalesByCardAmount
                                                         + cashierPro.excessAmount)
                                                         - (cashierPro.depositReturnedAmount + cashierPro.shortageAmount)
                                                     } AED",
