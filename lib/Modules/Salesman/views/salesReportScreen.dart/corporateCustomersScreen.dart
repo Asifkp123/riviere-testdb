@@ -193,36 +193,43 @@ class CorporateCustomersScreenSM extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Row(
-                                      children: [
-                                        Text_Widget(
-                                            text: "Customer Name", fontSize: font11),
-                                        Container(
-                                          padding:
-                                          const EdgeInsets.symmetric(horizontal: 6),
-                                          margin: const EdgeInsets.symmetric(horizontal: 5),
-                                          constraints:
-                                          BoxConstraints(maxWidth: width / 1.6),
-                                          decoration: BoxDecoration(
-                                            color: greyF3F3,
-                                            borderRadius: BorderRadius.circular(16),
+                                    // Left side: Wrap to allow name to go multiline
+                                    Expanded(
+                                      child: Wrap(
+                                        crossAxisAlignment: WrapCrossAlignment.center,
+                                        spacing: 5,
+                                        children: [
+                                          Text_Widget(text: "Customer Name", fontSize: font11),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                                            decoration: BoxDecoration(
+                                              color: greyF3F3,
+                                              borderRadius: BorderRadius.circular(12),
+                                            ),
+                                            child: Text(
+                                              item.customerName,
+                                              // "gufgirgunrtgu rjgjrgoj jreigjer rejgierjg",
+                                              maxLines: 1,
+                                              softWrap: true,
+                                              style: const TextStyle(fontSize: 11, color: blue3F9D),
+                                            ),
                                           ),
-                                          child: Text_Widget(
-                                            text: item.customerName,
-                                            fontSize: font11,
-                                            color: blue3F9D,
-                                          ),
-                                        )
-                                      ],
+                                        ],
+                                      ),
                                     ),
+
+                                    // Right side: Amount
                                     if (!item.isExpandedList)
                                       Text_Widget(
-                                        text: "${item.totalAmount} AED", fontSize: font14,fontweight: FontWeight.w600,),
-
+                                        text: "${item.totalAmount} AED",
+                                        fontSize: font14,
+                                        fontweight: FontWeight.w600,
+                                      ),
                                   ],
                                 ),
+
                                 Padding(
                                   padding: const EdgeInsets.only(top: 6),
                                   child: Row(
