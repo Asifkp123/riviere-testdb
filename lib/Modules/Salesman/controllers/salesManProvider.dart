@@ -2124,7 +2124,8 @@ List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
             ...pendingQuery.docs,
             ...rescheduledQuery.docs,
           ];
-        } else {
+        }
+        else {
           final snapshot = await db
               .collection("PHONE_ORDERS")
               .where("REGION_ID", isEqualTo: regionId)

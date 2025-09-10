@@ -172,6 +172,8 @@ class BuildingTile extends StatelessWidget {
                                       image: "assets/icons/shareDeliverIcon (2).png",
                                       label: 'Change Day or Route ',
                                       onPressed: () {
+                                        print("rrrrrrrrrrrrrrrrrr : $regionId");
+                                        value.clearChangeRoute();
                                         value.getRouteNumbersForChange(regionId);
                                         showDialog(
                                           context: context,
@@ -1145,16 +1147,16 @@ class RouteDayDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
     final provider = Provider.of<SalesManagerMainProvider>(context);
     const Color blueTab = Color(0xFF008ED0);
-
     return Dialog(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
       ),
       child: Container(
         decoration: BoxDecoration(
-            color: Color(0xffF4F4F4),
+            color: const Color(0xffF4F4F4),
             borderRadius: BorderRadius.circular(12)
         ),
         padding: const EdgeInsets.all(16),
@@ -1526,68 +1528,72 @@ class _CustomDropDownButtonState extends State<CustomDropDownButton> {
             borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
             border: Border.all(color: widget.borderColor ?? Colors.transparent),
           ),
-          child: DropdownButtonFormField<String>(
-            decoration: InputDecoration(
-              prefixIcon: widget.showPrefixIcon
-                  ? Image.asset('assets/icons/coupan.png', scale: 4)
-                  : null,
-              hintStyle: TextStyle(
-                color: grey9B9B,
-                fontSize: font14,
-                fontWeight: FontWeight.w400,
-              ),
-              filled: true,
-              fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(
-                vertical: 5,
-                horizontal: 15,
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderSide: const BorderSide(color: Colors.transparent),
-                borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide.none,
-                borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
-              ),
-            ),
-            hint: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                widget.label ?? "",
-                style: TextStyle(
-                  color: widget.textColor ?? grey9B9B,
-                  fontSize: widget.fontSize ?? font14,
-                  fontWeight: widget.fontWeight ?? FontWeight.w400,
+          child:ButtonTheme(
+            alignedDropdown: true,
+            child: DropdownButtonFormField<String>(
+               menuMaxHeight: 200,
+              decoration: InputDecoration(
+                prefixIcon: widget.showPrefixIcon
+                    ? Image.asset('assets/icons/coupan.png', scale: 4)
+                    : null,
+                hintStyle: TextStyle(
+                  color: grey9B9B,
+                  fontSize: font14,
+                  fontWeight: FontWeight.w400,
+                ),
+                filled: true,
+                fillColor: Colors.white,
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: 5,
+                  horizontal: 15,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderSide: const BorderSide(color: Colors.transparent),
+                  borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderSide: BorderSide.none,
+                  borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
                 ),
               ),
-            ),
-            value: selectedBuilding,
-            isExpanded: true,
-            icon: const Icon(
-              Icons.keyboard_arrow_down_outlined,
-              color: Colors.black,
-            ),
-            iconSize: 24,
-            style: widget.itemStyle ??
-                GoogleFonts.poppins(
-                  textStyle: TextStyle(color: black0000, fontSize: font12),
+              hint: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  widget.label ?? "",
+                  style: TextStyle(
+                    color: widget.textColor ?? grey9B9B,
+                    fontSize: widget.fontSize ?? font14,
+                    fontWeight: widget.fontWeight ?? FontWeight.w400,
+                  ),
                 ),
-            onChanged: (String? newValue) {
-              setState(() {
-                selectedBuilding = newValue; // Update selectedBuilding
-              });
-              if (widget.onChanged != null) {
-                widget.onChanged!(newValue); // Call onChanged callback
-              }
-            },
-            items: widget.items.map<DropdownMenuItem<String>>((String value) {
-              return DropdownMenuItem<String>(
-                value: value,
-                child: Text(value),
-              );
-            }).toList(),
-            dropdownColor: whiteFFFF,
+              ),
+              value: selectedBuilding,
+              isExpanded: true,
+              icon: const Icon(
+                Icons.keyboard_arrow_down_outlined,
+                color: Colors.black,
+              ),
+              iconSize: 24,
+              style: widget.itemStyle ??
+                  GoogleFonts.poppins(
+                    textStyle: TextStyle(color: black0000, fontSize: font12),
+                  ),
+              onChanged: (String? newValue) {
+                setState(() {
+                  selectedBuilding = newValue; // Update selectedBuilding
+                });
+                if (widget.onChanged != null) {
+                  widget.onChanged!(newValue); // Call onChanged callback
+                }
+              },
+              items: widget.items.map<DropdownMenuItem<String>>((String value) {
+                return DropdownMenuItem<String>(
+                  value: value,
+                  child: Text(value),
+                );
+              }).toList(),
+              dropdownColor: whiteFFFF,
+            ),
           ),
         ),
       ],

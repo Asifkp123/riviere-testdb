@@ -48,6 +48,7 @@ import 'StatisticsView/salesManagerDriverAssigned.dart';
 import 'customers_for_route.dart';
 
 class SaleExecutiveForRoute extends StatefulWidget {
+  final String userId;
   final StaffDetailsClass? executive;
   final bool isSalesMen;
   final bool isSalesExecutive;
@@ -59,6 +60,7 @@ class SaleExecutiveForRoute extends StatefulWidget {
   final String? staffId;
   SaleExecutiveForRoute({
     super.key,
+    required this.userId,
     this.executive,
     this.isSalesMen = false,
     this.isSalesExecutive = false,
@@ -171,19 +173,31 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                           Row(
                             children: [
                               Container(
-                                height: height / 10,
-                                width: height / 10,
+                                height: 80,
+                                width: width / 4.9,
                                 decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  image: DecorationImage(
-                                    image: widget.executive != null &&
-                                            widget.executive!.staffImage.isNotEmpty
-                                        ? NetworkImage(widget.executive!.staffImage)
-                                            as ImageProvider
-                                        : const AssetImage(
-                                            "assets/images/Rahman.png"),
+                                  borderRadius: BorderRadius.circular(17),
+                                  color: Colors.grey[300], // Background color
+                                ),
+                                child: widget.executive!.settingsimage != null
+                                    ? ClipRRect(
+                                  borderRadius: BorderRadius.circular(17),
+                                  child: Image(
+                                    image: widget.executive!.settingsimage!,
                                     fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return const Icon(
+                                        Icons.account_circle,
+                                        size: 50,
+                                        color: Colors.grey,
+                                      );
+                                    },
                                   ),
+                                )
+                                    : const Icon(
+                                  Icons.account_circle,
+                                  size: 50,
+                                  color: Colors.grey,
                                 ),
                               ),
                               sizedBoxWT5,
@@ -922,49 +936,69 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                           builder: (context, provider,salesmanPro ,child) {
                                           return InkWell(
                                                   onTap:() async {
-                                              print(widget.executive!.staffJobRole+"fffffff");
-                                              await provider.fetchPhoneOrdersForSalesManagerByRoute(widget.executive!.staffRoute.first,'PENDING',widget.executive!.staffId);
-                                              provider.unseenNotificationsCount=0;
-                                              await provider.markOrdersAsViewed(widget.executive!.staffId );
-
-                                              print(widget.executive!.staffId);
-                                              print(provider.filterSaleManagerPhoneOrdersList.length);
-                                              print("werftyuuuuuuuuertyuio");
-                                              Navigator.push(
-                                              context,
-                                              MaterialPageRoute(
-                                              builder: (context) =>
-                                              PhoneOrdersScreen(userPhone:widget.executive!.staffPhoneNumber,userDesignation:widget.executive!.staffJobRole ,
-                                              userName:widget.executive!.staffName ,userId:widget.executive!.staffId ,route: widget.executive!.staffRoute.first,from:widget.executive!.staffJobRole,whereFrom: 'route',
-                                              ),
-                                              ));
-
-
+                                                    provider.clearPhoneOrderCount();
+                                                    await provider.fetchPhoneOrdersForSalesMan(widget.executive!.staffRoute.first??"",'PENDING',widget.executive!.staffId);
+                                                    Navigator.push(
+                                                        context,
+                                                        MaterialPageRoute(
+                                                          builder: (context) =>
+                                                              PhoneOrdersScreen(userPhone:widget.executive!.staffPhoneNumber,userDesignation:widget.executive!.staffJobRole ,
+                                                                userName:widget.executive!.staffName ,userId:widget.staffId!,route:widget.executive!.staffRoute.first,from:'Salesman',whereFrom: 'Salesman',
+                                                              ),
+                                                        ));
+                                                    await provider.markOrdersAsViewedForSm(widget.userId);
+                                                    // print(widget.executive!.staffJobRole+"fffffff");
+                                              // // await provider.fetchPhoneOrdersForSalesManagerByRoute(widget.executive!.staffRoute.first,'PENDING',widget.executive!.staffId);
+                                              // // provider.unseenNotificationsCount=0;
+                                              //
+                                              // print(widget.executive!.staffId);
+                                              // print(provider.filterSaleManagerPhoneOrdersList.length);
+                                              // print("werftyuuuuuuuuertyuio");
+                                              // Navigator.push(
+                                              // context,
+                                              // MaterialPageRoute(
+                                              // builder: (context) =>
+                                              // PhoneOrdersScreen(userPhone:widget.executive!.staffPhoneNumber,userDesignation:widget.executive!.staffJobRole ,
+                                              // userName:widget.executive!.staffName ,userId:widget.executive!.staffId ,route: widget.executive!.staffRoute.first,from:widget.executive!.staffJobRole,whereFrom: 'route',
+                                              // ),
+                                              // ));
+                                              //
+                                              // await provider.markOrdersAsViewedForSm(widget.userId);
 
                                               },
                                                   child: _buildIconColumn(
-        
                                                   iconWidget: Stack(
                                                   alignment: Alignment.topRight,
                                                   children: [
                                                   const Center(child: Icon(Icons.phone, color: Colors.white)),
-                                            provider.unseenNotificationsCount > 0
-                                                ?Positioned(
-                                              right: 1,
-                                              top: -3,
-                                              child: Container(
-                                                padding: EdgeInsets.all(3),
-                                                decoration: const BoxDecoration(
-                                                  color: Colors.red,
-                                                  shape: BoxShape.circle,
-                                                ),
-                                                child: Text(
-                                                  provider.unseenNotificationsCount.toString(),
-                                                  style: const TextStyle(color: Colors.white, fontSize: 8),
-                                                ),
-                                              ),
-                                            )
-                                                : const SizedBox.shrink(),
+                                                    Consumer<SalesManProvider>(
+                                                        builder: (context12,salesManPro,child) {
+
+                                                          return StreamBuilder<int>(
+                                                              stream: salesManPro.getNotViewedPendingOrdersStreamSalesMen(widget.executive!.staffRoute.first,widget.executive!.staffRegionId,widget.userId),
+                                                              initialData: 0,
+                                                              builder: (context, snapshot) {
+                                                                int notViewedCount = snapshot.data ?? 0;
+                                                                return notViewedCount>0?
+                                                                Positioned(
+                                                                  right: 2,
+                                                                  top: -2,
+                                                                  child: Container(
+                                                                    padding: const EdgeInsets.all(3),
+                                                                    decoration: const BoxDecoration(
+                                                                      color: Colors.red,
+                                                                      shape: BoxShape.circle,
+                                                                    ),
+                                                                    child: Text(
+                                                                      notViewedCount.toString(),
+                                                                      style: const TextStyle(color: Colors.white, fontSize: 8),
+                                                                    ),
+                                                                  ),
+                                                                ):const SizedBox.shrink();
+                                                              }
+                                                          );
+                                                        }
+                                                    ),
 
                                                   ],
                                                   ),
@@ -1008,7 +1042,6 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                           );
                                         }
                                       ),
-        
                                       InkWell(
                                         onTap: () {
         
@@ -1580,7 +1613,10 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
       builder: (context, smProvider, child) {
 
         if (smProvider.isStatusLoading) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: Padding(
+            padding: EdgeInsets.all(30),
+            child: CircularProgressIndicator(color: blue0DED,),
+          ));
         } else if (smProvider.filterdriverEnquiryList.isNotEmpty) {
           return ListView.builder(
             shrinkWrap: true,
@@ -1686,7 +1722,10 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
           );
         } else {
           return const Center(
-            child: Text("No saved enquiries found"),
+            child: Padding(
+              padding: EdgeInsets.all(30),
+              child: Text_Widget(text: "No enquiries found", fontSize: 15,color: Colors.black87,),
+            ),
           );
         }
       },
@@ -1699,6 +1738,13 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
         return Stack(
           children: [
             // Main content
+
+            smProvider.isStatusLoading ? const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(30),
+                  child: CircularProgressIndicator(color: blue0DED,),
+                )
+            ):
             smProvider.filterdriverEnquiryList.isNotEmpty
                 ? ListView.builder(
               shrinkWrap: true,
@@ -1764,14 +1810,12 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                 );
               },
             )
-                : const Center(
-              child: Text("No sale enquiries found"),
-            ),
+                :  const Padding(
+                              padding: EdgeInsets.all(30),
+                              child: Text_Widget(text: "No Sales found", fontSize: 15,color: Colors.black87,),
+                            ),
             // Loader
-            if (smProvider.isStatusLoading)
-              const Center(
-                child: CircularProgressIndicator(),
-              ),
+
           ],
         );
       },
@@ -1784,6 +1828,12 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
         return Stack(
           children: [
             // Main content
+            smProvider.isStatusLoading ? const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(30),
+                  child: CircularProgressIndicator(color: blue0DED,),
+                )
+            ):
             smProvider.filterdriverEnquiryList.isNotEmpty
                 ? ListView.builder(
               shrinkWrap: true,
@@ -1879,14 +1929,11 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                 );
               },
             )
-                : const Center(
-              child: Text("No followup enquiries found"),
-            ),
+                : const   Padding(
+        padding: EdgeInsets.all(30),
+        child: Text_Widget(text: "No follow-ups found", fontSize: 15,color: Colors.black87,),
+        ),
             // Loader
-            if (smProvider.isStatusLoading)
-              const Center(
-                child: CircularProgressIndicator(),
-              ),
           ],
         );
       },

@@ -17,8 +17,9 @@ import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../Customers/widgets/searchWidgetWithAutoComplete.dart';
 
 class DriversMainScreen extends StatelessWidget {
+  String addedById;
   final TextEditingController _searchController = TextEditingController();
-  DriversMainScreen({super.key});
+  DriversMainScreen({super.key,required this.addedById});
 
   @override
   Widget build(BuildContext context) {
@@ -135,7 +136,7 @@ class DriversMainScreen extends StatelessWidget {
                   //   },
                   // ),
                   sizedBoxHT10,
-                  _getContentForSelectedCategory(selected, context)
+                  _getContentForSelectedCategory(selected, addedById,context)
                 ],
               ),
             ),
@@ -145,14 +146,14 @@ class DriversMainScreen extends StatelessWidget {
     );
   }
 
-  Widget _getContentForSelectedCategory(String category, BuildContext context) {
+  Widget _getContentForSelectedCategory(String category,String addedById, BuildContext context) {
     switch (category) {
       case "Active ":
-        return activeDrivers(context);
+        return activeDrivers(context,addedById);
       case "Vacation":
         return VacationDrivers(context);
       default:
-        return activeDrivers(context);
+        return activeDrivers(context,addedById);
       // const Center(child: Text("No Data Available"));
     }
   }

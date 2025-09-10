@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -32,6 +34,7 @@ import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../../modalClass/deliveryOrdelModel.dart';
 import '../../SalesManScreen/Views/SalesmanWithThreeTab.dart';
 import '../../SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
+import '../../salesExecutiveScreen/sale_executive_screen_info.dart';
 import '../../serviceAgreement/serviceAgreementForSalesManager.dart';
 import '../add_sales_executive.dart';
 import '../Addsalesman_FoRoute.dart';
@@ -302,6 +305,20 @@ class RouteDetailsScreen extends StatelessWidget {
                             pending:   provider.pendingProgressItems[index],
                           ),
                         ];
+                        // Dynamic border radius conditions for current row
+                        final currentDelivered = provider.deliveredProgressItems[index];
+                        final currentCancelled = provider.cancelledProgressItems[index];
+                        final currentPending = provider.pendingProgressItems[index];
+
+                        // Check which segments exist for this specific row
+                        bool hasDelivered = currentDelivered > 0;
+                        bool hasCancelled = currentCancelled > 0;
+                        bool hasPending = currentPending > 0;
+
+                        // Determine if only one segment exists
+                        bool onlyDelivered = hasDelivered && !hasCancelled && !hasPending;
+                        bool onlyCancelled = !hasDelivered && hasCancelled && !hasPending;
+                        bool onlyPending = !hasDelivered && !hasCancelled && hasPending;
 
                         return Container(
                           width: width,
@@ -349,8 +366,9 @@ class RouteDetailsScreen extends StatelessWidget {
                                       xValueMapper: (ChartData d, _) => '',
                                       yValueMapper: (ChartData d, _) => d.delivered,
                                       pointColorMapper: (_, __) => green34C7,
-                                      borderRadius: const BorderRadius.horizontal(
-                                          left: Radius.circular(4)),
+                                      borderRadius: onlyDelivered
+                                          ? BorderRadius.circular(4)  // All corners when only delivered
+                                          : const BorderRadius.horizontal(left: Radius.circular(4)), // Left only when mixed
                                       dataLabelSettings: DataLabelSettings(
                                         isVisible: true,
                                         showZeroValue: false,
@@ -368,6 +386,9 @@ class RouteDetailsScreen extends StatelessWidget {
                                       xValueMapper: (ChartData d, _) => '',
                                       yValueMapper: (ChartData d, _) => d.cancelled,
                                       pointColorMapper: (_, __) => Colors.red.shade400,
+                                      borderRadius: onlyCancelled
+                                          ? BorderRadius.circular(4)  // All corners when only cancelled
+                                          : BorderRadius.zero,
                                       dataLabelSettings: DataLabelSettings(
                                         isVisible: true,
                                         showZeroValue: false,
@@ -385,8 +406,9 @@ class RouteDetailsScreen extends StatelessWidget {
                                       xValueMapper: (ChartData d, _) => '',
                                       yValueMapper: (ChartData d, _) => d.pending,
                                       pointColorMapper: (_, __) => blue32AD,
-                                      borderRadius: const BorderRadius.horizontal(
-                                          right: Radius.circular(4)),
+                                      borderRadius: onlyPending
+                                          ? BorderRadius.circular(4)  // All corners when only pending
+                                          : const BorderRadius.horizontal(right: Radius.circular(4)), // Right only when mixed
                                       dataLabelSettings: DataLabelSettings(
                                         isVisible: true,
                                         showZeroValue: false,
@@ -504,7 +526,7 @@ class RouteDetailsScreen extends StatelessWidget {
                   title: 'Sales Executives',
                   onAddTap: (){},
                   // onAddTap: () => callNext(AddSalesExecutive(), context),
-                  child: _buildSalesExecutiveContent(context),
+                  child: _buildSalesExecutiveContent(context,addedById),
                 ),
                 // managerProvider.salesMenForRoute.isEmpty?
                 // SizedBox():
@@ -534,7 +556,7 @@ class RouteDetailsScreen extends StatelessWidget {
                   }
                 ),
                 sizedBoxHT20,
-                BuildingWithFloorsCardList(addedByPhone: '',addedById: '',addedByName: '',region: addedRegion,regionId: '',),
+                BuildingWithFloorsCardList(addedByPhone: '',addedById: '',addedByName: '',region: addedRegion,regionId: regionId,),
                 sizedBoxHT10,
               ]),
             ),
@@ -594,53 +616,88 @@ class RouteDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSalesExecutiveContent(BuildContext context) {
+  Widget _buildSalesExecutiveContent(BuildContext context,String addedById) {
     final managerProvider = Provider.of<SalesManagerMainProvider>(context);
     final salesExecutivePro = Provider.of<SalesExecutiveScreenProvider>(context);
 
 
     if (managerProvider.filteredExecutivesForRoute.isEmpty) {
-      return Center(child: Text('No Sales Executives found for this route'));
+      return const Center(child: Text('No Sales Executives found for this route'));
     }
 
     return _buildOptimizedSection(
       child:
-          ListView.builder(
-            itemCount: managerProvider.filteredExecutivesForRoute.length,
-            shrinkWrap: true,
-            physics: ScrollPhysics(),
-            itemBuilder: (context, index) {
-              final executive = managerProvider.filteredExecutivesForRoute[index];
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 5),
+      Consumer<SalesManagerMainProvider>(
+          builder: (context1,admin,child) {
+              return ListView.builder(
+                itemCount: managerProvider.filteredExecutivesForRoute.length,
+                shrinkWrap: true,
+                physics: const ScrollPhysics(),
+                itemBuilder: (context2, index) {
+                  final executive = managerProvider.filteredExecutivesForRoute[index];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 5),
 
-                child: InkWell(
-                  onTap: ()async {
-                    managerProvider.getRouteNumbersForChange(regionId);
-                    managerProvider.getDriverEnquiry(addedById,'SAVED',addedRegion,filterByDate: true,
-                      filterDate: DateTime.now(),);
-                    salesExecutivePro.onCategorySelected("Enquiries");
-                    managerProvider.listenToUnseenNotificationCount(routeNumber,regionId,executive!.staffId);
-                    callNext(SaleExecutiveForRoute(executive: executive,isSalesExecutive: true,route: routeNumber,regionId: regionId,), context);
-                  },
-                  child: Container(
-                    child:  _buildContainersCard(
-                      context,
-                      staffData: executive,
-                      personImage: executive.staffImage.isNotEmpty ?
-                      executive.staffImage : 'assets/images/personimg.png',
-                      personName: executive.staffName,
-                    ),
-                  ),
-                ));
+                    child: InkWell(
+                      onTap: () {
+                        final todayMidnight = DateTime(
+                          DateTime.now().year,
+                          DateTime.now().month,
+                          DateTime.now().day,
+                        );
+                        admin.getSalesExecutiveEnquiry(
+                          executive.staffId,
+                          'SAVED',executive.staffRegionId,
+                          filterByDate: true, filterDate:todayMidnight,
+                        );
+                        admin.getPhoneOrdersCount(addedById);
+                        callNext(SaleExecutiveScreenInfo(
+                          userId: addedById,
+                          staffName: executive.staffName,
+                          staffImage: executive.settingsimage,
+                          staffPhoneNumber: executive.staffPhoneNumber,
+                          staffRoutes: executive.staffRoute.join(", "),
+                          staffEID: executive.staffEmiratesId,
+                          staffEMPID: executive.staffEmployeeId,
+                          staffId: executive.staffId,
+                          status: executive.staffId,
+                          staffLatitude:executive.stafflatitude,
+                          staffLongitude:executive.stafflongitude,
+                          staffRegion: executive.staffRegion,
+                          staffRegionId: executive.staffRegionId,
 
-          },),
+                        ), context);
+                      },
+
+                      // onTap: ()async {
+                      //   managerProvider.getRouteNumbersForChange(regionId);
+                      //   managerProvider.getDriverEnquiry(addedById,'SAVED',regionId,filterByDate: true,
+                      //     filterDate: DateTime.now(),);
+                      //   salesExecutivePro.onCategorySelected("Enquiries");
+                      //   managerProvider.listenToUnseenNotificationCount(routeNumber,regionId,executive!.staffId);
+                      //   callNext(SaleExecutiveForRoute(executive: executive,isSalesExecutive: true,route: routeNumber,regionId: regionId,), context);
+                      //
+                      // },
+                      child: Container(
+                        child: _buildContainersCard(
+                          context,
+                          staffData: executive,
+                          executiveMemoryImage: executive.settingsimage,
+                          personName: executive.staffName,
+                        ),
+                      ),
+                    ));
+
+              },);
+            }
+          ),
 
     );
   }
 
   Widget _buildSalesmanContent(BuildContext context) {
     final managerProvider = Provider.of<SalesManagerMainProvider>(context);
+    final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
 
 
     if (managerProvider.salesExecutives.isEmpty) {
@@ -663,7 +720,7 @@ class RouteDetailsScreen extends StatelessWidget {
                 onTap: () async {
                   managerProvider.getRouteNumbersForChange(regionId);
                   print("1111111111111111");
-                  managerProvider.getDriverEnquiry(addedById,'SAVED',addedRegion,filterByDate: true,
+                  managerProvider.getDriverEnquiry(addedById,'SAVED',regionId,filterByDate: true,
                     filterDate: DateTime.now(),);
                   // final today = DateFormat('EEEE').format(date);
                   DateTime date=DateTime.now();
@@ -685,7 +742,7 @@ class RouteDetailsScreen extends StatelessWidget {
                     staffEMPID: executive.staffEmployeeId ?? '',
                     staffEID: executive.staffEmiratesId??'',
                     staffPhoneNumber: executive.staffPhoneNumber??'',
-                    staffImage: executive.staffImage??'',
+                    staffImage: executive.settingsimage,
                     staffName: executive.staffName??'',
                     staffRoutes: executive.staffRoute.join(",")??"",
                     staffId: executive.staffId??'',
@@ -707,8 +764,7 @@ class RouteDetailsScreen extends StatelessWidget {
                   child:  _buildContainersCard(
                     context,
                     staffData: executive,
-                    personImage: executive.staffImage.isNotEmpty ?
-                    executive.staffImage : 'assets/images/personimg.png',
+                    executiveMemoryImage: executive.settingsimage,
                     personName: executive.staffName,
                   ),
                 ),
@@ -755,8 +811,9 @@ class RouteDetailsScreen extends StatelessWidget {
                     routeStr = executive.staffRoute[0];
                   }
                   print("Selected route: " + routeStr);
-                  managerProvider.listenToUnseenNotificationCount(routeNumber,regionId,executive!.staffId);
+                  // managerProvider.listenToUnseenNotificationCount(routeNumber,regionId,executive!.staffId);
                   callNext(SaleExecutiveForRoute(
+                    userId: addedById,
                     executive: executive,
                     isDriver: true,
                     route: routeStr,
@@ -771,8 +828,7 @@ class RouteDetailsScreen extends StatelessWidget {
                   child:  _buildContainersCard(
                     context,
                     staffData: executive,
-                    personImage: executive.staffImage.isNotEmpty ?
-                    executive.staffImage : 'assets/images/personimg.png',
+                    executiveMemoryImage: executive.settingsimage,
                     personName: executive.staffName,
                   ),
                 ),
@@ -922,8 +978,8 @@ class RouteDetailsScreen extends StatelessWidget {
 
   Widget _buildContainersCard(BuildContext context,{
     required StaffDetailsClass staffData,
-        required String personImage,
-        required String personName,
+    required MemoryImage? executiveMemoryImage,
+    required String personName,
       }) {
     final width = MediaQuery.of(context).size.width;
 
@@ -938,18 +994,27 @@ class RouteDetailsScreen extends StatelessWidget {
           Row(
             children: [
               Container(
-                height: 70,
+                height: 80,
                 width: width / 4.9,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(17),
-                  image: DecorationImage(
-                    image: personImage.startsWith('http')
-                        ? NetworkImage(personImage)
-                        : AssetImage(personImage) as ImageProvider,
-                    fit: BoxFit.cover,
-                  ),
+                  color: Colors.grey[300], // Background color
                 ),
+          child: executiveMemoryImage != null
+              ? Image(
+            image: executiveMemoryImage,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              print("MemoryImage error: $error");
+              return _buildDefaultImage();
+            },
 
+                )
+                    : const Icon(
+                  Icons.account_circle,
+                  size: 50,
+                  color: Colors.grey,
+                ),
               ),
               sizedBoxWT5,
               Expanded(
@@ -2405,4 +2470,17 @@ class SegmentLinearIndicatorCustom {
         originalCount: originalCount ?? this.originalCount,
         color: color ?? this.color,
       );
+}
+Widget _buildDefaultImage() {
+  return Image.asset(
+    'assets/images/personimg.png',
+    fit: BoxFit.cover,
+    errorBuilder: (context, error, stackTrace) {
+      return const Icon(
+        Icons.account_circle,
+        size: 50,
+        color: Colors.grey,
+      );
+    },
+  );
 }
