@@ -156,10 +156,16 @@ class AuthProviderForSalesMan with ChangeNotifier {
       notifyListeners();
     });
   }
+
+  StreamSubscription? otpSub;
+
   void checkValueForKey(String targetKey, String pin, BuildContext context) {
     isLoading = true;
     notifyListeners();
-    mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
+
+    otpSub = mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
+      if (!context.mounted) return; // ✅ prevent crash
+
       if (databaseEvent.snapshot.exists) {
         Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
 
@@ -170,8 +176,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
           if (keyControllerValue == targetKey) {
             if (valueControllerValue == pin) {
               userAuthorizedForSalesMan(mobileController.text, context);
-
-            }else{
+            } else {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   backgroundColor: Colors.red,
@@ -182,12 +187,13 @@ class AuthProviderForSalesMan with ChangeNotifier {
               otpController.clear();
               notifyListeners();
             }
+            otpSub?.cancel(); // ✅ cancel after one use
           }
         });
       }
     });
-
   }
+
 
   String? packageName;
   Future<void> getPackageName() async {
