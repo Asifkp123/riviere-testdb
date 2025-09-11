@@ -620,7 +620,6 @@ class CashierHomeScreen extends StatelessWidget {
                                             } else {
                                               cashierPro.setDriverSelected(false);
                                             }
-
                                             DateTime day = DateTime.now();
                                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                                             DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);

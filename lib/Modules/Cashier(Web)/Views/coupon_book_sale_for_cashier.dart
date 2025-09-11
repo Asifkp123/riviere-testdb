@@ -449,7 +449,9 @@ class CouponBookSaleForCashier extends StatelessWidget {
             flex: 1,
             child: Align(
               alignment: Alignment.center,
-              child: Text('${row.totalBillAmount.toStringAsFixed(2)} AED',  style:GoogleFonts.poppins(
+              // child: Text('${row.totalBillAmount.toStringAsFixed(2)} AED',
+              child: Text('${row.coupon.toStringAsFixed(2)} AED',
+                style:GoogleFonts.poppins(
                 textStyle:  TextStyle(
                   fontSize: 14,
                   fontWeight:wt500,

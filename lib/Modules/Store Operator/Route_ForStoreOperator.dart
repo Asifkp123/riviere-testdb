@@ -254,7 +254,7 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                                                 quantityBoxColor: whiteF7F7,
                                                 bottleText: item.productName,
                                                 packageImagePath: 'assets/icons/package-received.png',
-                                                // productId: item.productId,
+                                                productId: item.productId,
                                               ),
                                             );
                                           },
@@ -346,7 +346,7 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                                                 quantityBoxColor: whiteF7F7,
                                                 bottleText: item.productName,
                                                 packageImagePath: 'assets/icons/package-received.png',
-                                                // productId: item.productId,
+                                                productId: item.productId,
                                               ),
                                             );
                                           },
@@ -904,7 +904,7 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                           ? value.filledFiveGallonList.first.productName
                           : 'loading.....',
                       packageImagePath: 'assets/icons/package-received.png',
-                      bottleType: "FILLED",
+                      // bottleType: "FILLED",
                       // productId: value.fiveGallonList.first.productId,
                     ),
                     sizedBoxHT10,
@@ -917,7 +917,7 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                           ? value.emptyFiveGallonList.first.productName
                           : 'Loading...',
                       packageImagePath: 'assets/icons/package-received.png',
-                      bottleType: "EMPTY",
+                      // bottleType: "EMPTY",
                       // productId: '',
                     ),
                     sizedBoxHT10,
@@ -1147,7 +1147,7 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                                                 bottleText: item.productName,
                                                 packageImagePath:
                                                 'assets/icons/package-received.png',
-                                                productId: item.productId,
+                                                // productId: item.productId,
                                                 // productId: item.productId,
                                               ),
                                             );
@@ -1239,7 +1239,7 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                                                 quantityBoxColor: whiteF7F7,
                                                 bottleText: item.productName,
                                                 packageImagePath: 'assets/icons/package-received.png',
-                                                productId: item.productId,
+                                                // productId: item.productId,
                                               ),
                                             );
                                           },
@@ -1329,7 +1329,7 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                                                 quantityBoxColor: whiteF7F7,
                                                 bottleText: item.productName,
                                                 packageImagePath: 'assets/icons/package-received.png',
-                                                productId: item.productId,
+                                                // productId: item.productId,
                                               ),
                                             );
                                           },
@@ -1419,7 +1419,7 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                                                 quantityBoxColor: whiteF7F7,
                                                 bottleText: item.productName,
                                                 packageImagePath: 'assets/icons/package-received.png',
-                                                productId: item.productId,
+                                                // productId: item.productId,
                                               ),
                                             );
                                           },
@@ -1509,7 +1509,7 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                                                 quantityBoxColor: whiteF7F7,
                                                 bottleText: item.productName,
                                                 packageImagePath: 'assets/icons/package-received.png',
-                                                productId: item.productId,
+                                                // productId: item.productId,
                                               ),
                                             );
                                           },
@@ -1599,7 +1599,7 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                                                 quantityBoxColor: whiteF7F7,
                                                 bottleText: item.productName,
                                                 packageImagePath: 'assets/icons/package-received.png',
-                                                productId: item.productId,
+                                                // productId: item.productId,
                                               ),
                                             );
                                           },
@@ -1689,7 +1689,7 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                                                 quantityBoxColor: whiteF7F7,
                                                 bottleText: item.productName,
                                                 packageImagePath: 'assets/icons/package-received.png',
-                                                productId: item.productId,
+                                                // productId: item.productId,
                                               ),
                                             );
                                           },
