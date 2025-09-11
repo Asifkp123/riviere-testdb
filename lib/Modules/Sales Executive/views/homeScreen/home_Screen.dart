@@ -490,7 +490,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                           Consumer2<SalesManProvider,SalesExecutiveProvider>(
                               builder: (context15,salesManPro,saleExPro,child) {
                               return StreamBuilder<int>(
-                                  stream: salesManPro.getNotViewedPendingOrdersStream(saleExPro.homeSelectedRoute,regionId),
+                                  stream: salesManPro.getNotViewedPendingOrdersStreamSalesMen(saleExPro.homeSelectedRoute,regionId,userId),
                                   initialData: 0,
                                   builder: (context, snapshot) {
                                     int notViewedCount = snapshot.data ?? 0;

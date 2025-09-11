@@ -6994,7 +6994,7 @@ class DriverProvider with ChangeNotifier {
       String routeNumber,
       String regionId
       ) async {
-    final stopwatch = Stopwatch()..start();
+
     isBuildingLoad = true;
     notifyListeners();
 
@@ -7011,6 +7011,8 @@ class DriverProvider with ChangeNotifier {
           .get();
 
       final Future<QuerySnapshot> billsFuture = db.collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER",isEqualTo: routeNumber)
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
           .get();
@@ -7019,8 +7021,6 @@ class DriverProvider with ChangeNotifier {
       final results = await Future.wait([driverSalesFuture, billsFuture]);
       final driverSalesSnapshot = results[0];
       final billSnapshot = results[1];
-
-      print("⏱️ Parallel queries completed in ${stopwatch.elapsedMilliseconds}ms");
 
       if (driverSalesSnapshot.docs.isEmpty) {
         print("❌ No driver sales found");
@@ -7056,7 +7056,7 @@ class DriverProvider with ChangeNotifier {
         return BuildingsData(buildings: {});
       }
 
-      print("📍 Processed ${buildingIds.length} buildings, ${sections.length} sections, ${billedCustomerIds.length} billed customers in ${stopwatch.elapsedMilliseconds}ms");
+      print("📍 Processed ${buildingIds.length} buildings, ${sections.length} sections, ${billedCustomerIds.length} billed customers in ");
 
       // 3. OPTIMIZED CUSTOMER FETCH
       List<Map<String, dynamic>> allCustomers = [];
@@ -7149,7 +7149,6 @@ class DriverProvider with ChangeNotifier {
 
       }
 
-      print("👥 Customer fetch completed in ${stopwatch.elapsedMilliseconds}ms - Found ${allCustomers.length} customers");
 
       // 4. FINAL FILTERING - Remove billed customers
       List<Map<String, dynamic>> pendingCustomers = allCustomers
@@ -7159,14 +7158,9 @@ class DriverProvider with ChangeNotifier {
       })
           .toList();
 
-      stopwatch.stop();
-      print("✅ ULTRA-FAST COMPLETION: ${pendingCustomers.length} pending customers in ${stopwatch.elapsedMilliseconds}ms");
-
       return BuildingsData.fromEnquiries(pendingCustomers, buildingIds);
 
     } catch (e, stackTrace) {
-      stopwatch.stop();
-      print('❌ Error after ${stopwatch.elapsedMilliseconds}ms: $e');
       return BuildingsData(buildings: {});
     } finally {
       isBuildingLoad = false;
@@ -7174,11 +7168,11 @@ class DriverProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchSharedToDriverCompletedBuilding (var startDate,var endDate,String routeNumber) async {
+  Future<void> fetchSharedToDriverCompletedBuilding (var startDate,var endDate,String routeNumber,String regionId) async {
     sharedBuildingCustomersCount=0;
     isBuildingLoad = true;
     notifyListeners();
-    sharedBuildingsData = await fetchSharedCompletedBuildings(startDate,endDate,routeNumber);
+    sharedBuildingsData = await fetchSharedCompletedBuildings(startDate,endDate,routeNumber,regionId);
     filterSharedBuildingsData=sharedBuildingsData;
     sharedBuildingCustomersCount=sharedBuildingsData?.buildings.values.fold<int>(0, (total, building) {
       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
@@ -7188,49 +7182,76 @@ class DriverProvider with ChangeNotifier {
     debugPrint("fetchSharedCompletedBuildings : $sharedBuildingCustomersCount");
 
   }
-  Future<BuildingsData> fetchSharedCompletedBuildings(DateTime startDate, DateTime endDate,String routeNumber) async {
+
+  Future<BuildingsData> fetchSharedCompletedBuildings(
+      DateTime startDate,
+      DateTime endDate,
+      String routeNumber,
+      String regionId,
+      ) async {
     isBuildingLoad = true;
     notifyListeners();
+
     debugPrint("route number completed is : $routeNumber");
-    final driverSalesSnapshot = await db.collection("DRIVER_SALES")
-        .where("ROUTE_NUMBER",isEqualTo: routeNumber)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+
+    // Run DRIVER_SALES and BILLS queries in parallel (saves time)
+    final driverSalesFuture = db.collection("DRIVER_SALES")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+        .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
         .get();
 
-    List<String> buildingIds = driverSalesSnapshot.docs
+    final billFuture = db.collection("BILLS")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .get();
+
+    // Wait for both together
+    final results = await Future.wait([driverSalesFuture, billFuture]);
+    final driverSalesSnapshot = results[0];
+    final billSnapshot = results[1];
+
+    // Get unique building IDs
+    final buildingIds = driverSalesSnapshot.docs
         .map((doc) => (doc.data()["BUILDING_ID"] ?? "").toString())
+        .where((id) => id.isNotEmpty)
         .toSet()
         .toList();
+
     if (buildingIds.isEmpty) {
       isBuildingLoad = false;
       notifyListeners();
       return BuildingsData(buildings: {});
     }
-    // 2. Get customers in those shared buildings from customers_test
-    final customerSnapshot = await db.collection('CUSTOMERS')
-        .where("BUILDING_ID", whereIn: buildingIds)
-        .get();
 
-    List<Map<String, dynamic>> rawData = customerSnapshot.docs.map((doc) {
-      final data = doc.data();
-      data['id'] = doc.id;
-      return data;
-    }).toList();
+    // Fetch customers in buildings (handle Firestore whereIn limit of 10 by batching)
+    List<Map<String, dynamic>> rawData = [];
+    for (var i = 0; i < buildingIds.length; i += 10) {
+      final chunk = buildingIds.sublist(i, i + 10 > buildingIds.length ? buildingIds.length : i + 10);
+      final customerSnapshot = await db.collection('CUSTOMERS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .where("BUILDING_ID", whereIn: chunk)
+          .get();
 
-    // 3. Get list of CUSTOMER_IDs who have made a sale
-    final billSnapshot = await db.collection("BILLS")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-        .get();
+      rawData.addAll(customerSnapshot.docs.map((doc) {
+        final data = doc.data();
+        data['id'] = doc.id;
+        return data;
+      }));
+    }
 
-    List<String> billedCustomerIds = billSnapshot.docs
+    // Get billed customer IDs
+    final billedCustomerIds = billSnapshot.docs
         .map((doc) => (doc.data()["CUSTOMER_ID"] ?? "").toString())
         .where((id) => id.isNotEmpty)
-        .toSet()
-        .toList();
-    // 4. Filter customers who have not made a sale yet
-    List<Map<String, dynamic>> completedCustomers = rawData
+        .toSet();
+
+    // Keep only completed customers (fast lookup using Set)
+    final completedCustomers = rawData
         .where((data) => billedCustomerIds.contains((data["CUSTOMER_ID"] ?? "").toString()))
         .toList();
 
@@ -7239,11 +7260,12 @@ class DriverProvider with ChangeNotifier {
 
     return BuildingsData.fromEnquiries(completedCustomers, buildingIds);
   }
-  Future<void> fetchSharedToDriverCancelledBuilding (var startDate,var endDate,String routeNumber) async {
+
+  Future<void> fetchSharedToDriverCancelledBuilding (var startDate,var endDate,String routeNumber,String regionId) async {
     sharedBuildingCustomersCount=0;
     isBuildingLoad = true;
     notifyListeners();
-    sharedBuildingsData = await fetchSharedCancelledBuildings(startDate,endDate,routeNumber);
+    sharedBuildingsData = await fetchSharedCancelledBuildings(startDate,endDate,routeNumber,regionId);
     filterSharedBuildingsData=sharedBuildingsData;
     sharedBuildingCustomersCount=sharedBuildingsData?.buildings.values.fold<int>(0, (total, building) {
       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
@@ -7253,50 +7275,76 @@ class DriverProvider with ChangeNotifier {
     debugPrint("fetchSharedCompletedBuildings : $sharedBuildingCustomersCount");
 
   }
-  Future<BuildingsData> fetchSharedCancelledBuildings(DateTime startDate, DateTime endDate,String routeNumber) async {
+  Future<BuildingsData> fetchSharedCancelledBuildings(
+      DateTime startDate,
+      DateTime endDate,
+      String routeNumber,
+      String regionId,
+      ) async {
     isBuildingLoad = true;
     notifyListeners();
-    debugPrint("route number completed is : $routeNumber");
-    final driverSalesSnapshot = await db.collection("DRIVER_SALES")
-        .where("ROUTE_NUMBER",isEqualTo: routeNumber)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+
+    debugPrint("route number cancelled is : $routeNumber");
+
+    // Run DRIVER_SALES and CANCELLED BILLS queries in parallel
+    final driverSalesFuture = db.collection("DRIVER_SALES")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+        .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
         .get();
 
-    List<String> buildingIds = driverSalesSnapshot.docs
+    final billFuture = db.collection("BILLS")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+        .where("STATUS", isEqualTo: "CANCELLED")
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .get();
+
+    final results = await Future.wait([driverSalesFuture, billFuture]);
+    final driverSalesSnapshot = results[0];
+    final billSnapshot = results[1];
+
+    // Get unique building IDs
+    final buildingIds = driverSalesSnapshot.docs
         .map((doc) => (doc.data()["BUILDING_ID"] ?? "").toString())
+        .where((id) => id.isNotEmpty)
         .toSet()
         .toList();
+
     if (buildingIds.isEmpty) {
       isBuildingLoad = false;
       notifyListeners();
       return BuildingsData(buildings: {});
     }
-    // 2. Get customers in those shared buildings from customers_test
-    final customerSnapshot = await db.collection('CUSTOMERS')
-        .where("BUILDING_ID", whereIn: buildingIds)
-        .get();
 
-    List<Map<String, dynamic>> rawData = customerSnapshot.docs.map((doc) {
-      final data = doc.data();
-      data['id'] = doc.id;
-      return data;
-    }).toList();
+    // Fetch customers in batches (to avoid Firestore whereIn limit of 10)
+    List<Map<String, dynamic>> rawData = [];
+    for (var i = 0; i < buildingIds.length; i += 10) {
+      final chunk = buildingIds.sublist(i, i + 10 > buildingIds.length ? buildingIds.length : i + 10);
 
-    // 3. Get list of CUSTOMER_IDs who have made a sale
-    final billSnapshot = await db.collection("BILLS")
-        .where("STATUS",isEqualTo:"CANCELLED")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-        .get();
+      final customerSnapshot = await db.collection("CUSTOMERS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .where("BUILDING_ID", whereIn: chunk)
+          .get();
 
-    List<String> billedCustomerIds = billSnapshot.docs
+      rawData.addAll(customerSnapshot.docs.map((doc) {
+        final data = doc.data();
+        data["id"] = doc.id;
+        return data;
+      }));
+    }
+
+    // Get cancelled customer IDs
+    final billedCustomerIds = billSnapshot.docs
         .map((doc) => (doc.data()["CUSTOMER_ID"] ?? "").toString())
         .where((id) => id.isNotEmpty)
-        .toSet()
-        .toList();
-    // 4. Filter customers who have not made a sale yet
-    List<Map<String, dynamic>> cancelledCustomers = rawData
+        .toSet();
+
+    // Keep only customers with cancelled bills
+    final cancelledCustomers = rawData
         .where((data) => billedCustomerIds.contains((data["CUSTOMER_ID"] ?? "").toString()))
         .toList();
 
@@ -7305,6 +7353,7 @@ class DriverProvider with ChangeNotifier {
 
     return BuildingsData.fromEnquiries(cancelledCustomers, buildingIds);
   }
+
   searchSharedCustomerOrBuildings(String searchQuery){
     filterSharedBuildingsData = sharedBuildingsData?.searchEnquiries(searchQuery);
     if(filterSharedBuildingsData!.buildings.isNotEmpty){

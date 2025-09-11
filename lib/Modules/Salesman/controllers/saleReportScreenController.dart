@@ -204,7 +204,9 @@ for(var element in filterSalesByCardList){
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .aggregate(sum('CREDIT'))
             .get(),
-        serviceAgreementsBaseQuery.where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"]).count().get(),
+        serviceAgreementsBaseQuery.where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+            .where("FIVE_GALLON_BOTTLE.DEPOSIT", isGreaterThan: 0)
+            .count().get(),
       ]);
 
       // Process results
@@ -1185,7 +1187,7 @@ for(var item in filterCorporateReportList){
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
-          // .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+          .where("FIVE_GALLON_BOTTLE.DEPOSIT", isGreaterThan: 0)
           .count()
           .get();
       depositReturned = queryCount.count ?? 0;
@@ -1199,7 +1201,7 @@ for(var item in filterCorporateReportList){
           .aggregate(sum('RETURN_AMOUNT'))
           .get();
       depositReturnedTotalAmount = queryAmount.getSum('RETURN_AMOUNT') ?? 0;
-      print("${depositReturnedTotalAmount} dfgdhh");
+      print("$depositReturnedTotalAmount dfgdhh");
 
       // Fetch report details
       final snapshot = await db.collection("SERVICE_AGREEMENTS")
@@ -1207,7 +1209,7 @@ for(var item in filterCorporateReportList){
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
-          // .where("RETURN_AMOUNT", isGreaterThan: 0)
+          .where("FIVE_GALLON_BOTTLE.DEPOSIT", isGreaterThan: 0)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
 

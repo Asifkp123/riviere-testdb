@@ -381,51 +381,52 @@ class DepositReturnedScreen extends StatelessWidget {
                                       ) : const SizedBox.shrink(),
 
                                       // Five Gallon Facility
-                                      item.fiveGallonBottle.facility != 0
-                                          ? Padding(
-                                        padding: const EdgeInsets.only(top: 5),
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Text_Widget(
-                                              text: 'Five Gallon - Facility (${item.fiveGallonBottle.facility})',
-                                              fontSize: font11,
-                                            ),
-                                          ],
-                                        ),
-                                      )
-                                          : const SizedBox.shrink(),
+                                      // item.fiveGallonBottle.facility != 0
+                                      //     ? Padding(
+                                      //   padding: const EdgeInsets.only(top: 5),
+                                      //   child: Row(
+                                      //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      //     children: [
+                                      //       Text_Widget(
+                                      //         text: 'Five Gallon - Facility (${item.fiveGallonBottle.facility})',
+                                      //         fontSize: font11,
+                                      //       ),
+                                      //     ],
+                                      //   ),
+                                      // )
+                                      //     : const SizedBox.shrink(),
+                                      //
+                                      // item.products.values
+                                      //     .where((e) => e.productCategory == "Accessories")
+                                      //     .toList()
+                                      //     .isNotEmpty
+                                      //     ? ListView.builder(
+                                      //     itemCount: item.products.values
+                                      //         .where((e) => e.productCategory == "Accessories")
+                                      //         .length,
+                                      //     padding: const EdgeInsets.only(top: 3),
+                                      //     physics: const NeverScrollableScrollPhysics(),
+                                      //     shrinkWrap: true,
+                                      //     itemBuilder: (BuildContext context5, int index) {
+                                      //       var items = item.products.values
+                                      //           .where((e) => e.productCategory == "Accessories")
+                                      //           .toSet()
+                                      //           .toList()[index];
+                                      //       return items.quantity!=0?
+                                      //       Padding(
+                                      //         padding: const EdgeInsets.only(top: 3),
+                                      //         child: Row(
+                                      //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      //           children: [
+                                      //             Text_Widget(
+                                      //               text: '${items.productName}(${items.quantity})',
+                                      //               fontSize: font11,
+                                      //             ),
+                                      //           ],
+                                      //         ),
+                                      //       ):const SizedBox.shrink();
+                                      //     }): const SizedBox.shrink(),
 
-                                      item.products.values
-                                          .where((e) => e.productCategory == "Accessories")
-                                          .toList()
-                                          .isNotEmpty
-                                          ? ListView.builder(
-                                          itemCount: item.products.values
-                                              .where((e) => e.productCategory == "Accessories")
-                                              .length,
-                                          padding: const EdgeInsets.only(top: 3),
-                                          physics: const NeverScrollableScrollPhysics(),
-                                          shrinkWrap: true,
-                                          itemBuilder: (BuildContext context5, int index) {
-                                            var items = item.products.values
-                                                .where((e) => e.productCategory == "Accessories")
-                                                .toSet()
-                                                .toList()[index];
-                                            return items.quantity!=0?
-                                            Padding(
-                                              padding: const EdgeInsets.only(top: 3),
-                                              child: Row(
-                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                children: [
-                                                  Text_Widget(
-                                                    text: '${items.productName}(${items.quantity})',
-                                                    fontSize: font11,
-                                                  ),
-                                                ],
-                                              ),
-                                            ):const SizedBox.shrink();
-                                          }): const SizedBox.shrink(),
                                     ],
                                   ),
 

@@ -262,7 +262,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
               switch (driverPro.currentTabAssigned) {
                 case "Pending":
                   salesmanPro.toggleDismiss();
-                  // final prefs = await SharedPreferences.getInstance();
+                  final prefs = await SharedPreferences.getInstance();
                   // List<String>? staffRouteId = prefs.getStringList('routeId');
                   salesmanPro.clearSaleDetailsControllers();
                   salesmanPro.clearExtraAgreementControllers();
@@ -278,16 +278,18 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                     salesmanPro.showOtherProducts(customerDetailsModel);
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                     salesmanPro.notifySalesShowCount(customerDetailsModel);
+                    if(prefs.getString('job_role')!='Sales Manager'){
+                      callNext(
+                        SalesDetailsScreen(
+                          customerData: customerDetailsModel,
+                          addedByPhone: addedByPhone,
+                          addedById: addedById,
+                          addedByName: addedByName, fromWhere: 'DRIVER', phoneOrderId: '', userDesignation: userDesignation,
+                        ),
+                        context,
+                      );
+                    }
 
-                    callNext(
-                      SalesDetailsScreen(
-                        customerData: customerDetailsModel,
-                        addedByPhone: addedByPhone,
-                        addedById: addedById,
-                        addedByName: addedByName, fromWhere: 'DRIVER', phoneOrderId: '', userDesignation: userDesignation,
-                      ),
-                      context,
-                    );
                   }
                   else {
                     ScaffoldMessenger.of(context).showSnackBar(
