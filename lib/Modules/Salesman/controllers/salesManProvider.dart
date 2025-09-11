@@ -2186,7 +2186,8 @@ List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
             .orderBy("PHONE_ORDER_RESCHEDULED_DATE_TIME", descending: true)
             .get();
         queryDocs = snapshot.docs;
-      } else {
+      }
+      else {
         final snapshot = await db
             .collection("PHONE_ORDERS")
             .where("REGION_ID", isEqualTo: regionId)
