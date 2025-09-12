@@ -733,7 +733,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                       builder: (context12,salesManPro,child) {
 
                                         return StreamBuilder<int>(
-                                            stream: salesManPro.getNotViewedPendingOrdersStreamSalesMen(widget.staffRoutes,widget.staffRegionId,widget.userId),
+                                            stream: salesManPro.getNotViewedPendingOrdersStreamSalesMan(widget.staffRoutes,widget.staffRegionId,widget.userId),
                                             initialData: 0,
                                             builder: (context, snapshot) {
                                               int notViewedCount = snapshot.data ?? 0;

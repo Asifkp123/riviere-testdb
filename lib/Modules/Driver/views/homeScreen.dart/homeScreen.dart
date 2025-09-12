@@ -450,7 +450,7 @@ class HomeScreen_Driver extends StatelessWidget {
                             onTap: () async {
                               await salesManPro.fetchPhoneOrdersForSalesMan(userRegionId,userDesignation,userRoute, "PENDING");
                               salesHomePro.selectCategoryPhoneOrder('Pending');
-                              print(userRegionId+"  dckmdckmdc "+userRouteId);
+                              print("$userRegionId  dckmdckmdc $userRouteId");
                               callNext(
                                   PhoneOrderScreen(
                                     addedByName: userName,
@@ -491,7 +491,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                     width: 5,
                                   ),
                                   StreamBuilder<int>(
-                                      stream: salesManPro.getNotViewedPendingOrdersStreamSalesMen(userRoute,userRegionId,userId),
+                                      stream: salesManPro.getNotViewedPendingOrdersStreamSalesMan(userRoute,userRegionId,userId),
                                       initialData: 0,
                                       builder: (context, snapshot) {
                                         int notViewedCount =

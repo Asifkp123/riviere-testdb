@@ -470,6 +470,7 @@ print("generate otp $generatedOTP");
 
       prefs.setString('userName', staffName);
       prefs.setString('userId', staffId);
+      print("staffid $staffId");
       prefs.setString('employeeId', staffEmployeeId);
       prefs.setString('phoneNumber', phoneNumber!);
       prefs.setString('region', staffRegion);
