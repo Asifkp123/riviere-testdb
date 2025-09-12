@@ -558,6 +558,7 @@ Widget pending(BuildContext context, String addedById,
                            addedById: addedById,
                            addedByName: addedByName,
                            docId: task.id,
+                           cutomerRoute: task.routeNumber,
                            context: context
                          );
                         },

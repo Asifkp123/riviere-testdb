@@ -361,7 +361,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     required String docId,
     required String addedByName,
     required String regionId,
-  }) async {
+    required String cutomerRoute,
+  })
+  async {
     try {
       updatingTaskIds.add(docId);
       notifyListeners();
@@ -403,6 +405,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             'REQUESTED_TYPE_NAME': addedByName,
             'REQUESTED_DATE': DateTime.now(),
             'CALL_TYPE_STATUS': 'REQUESTED',
+            "ASSIGNED_ROUTE":cutomerRoute,
           }, SetOptions(merge: true));
 
           pendingCustomerCareList.removeWhere((task) => task.id == docId);
