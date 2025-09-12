@@ -2585,6 +2585,11 @@ DateTime selectedDateForCashier=DateTime.now();
   double totalPenalty = 0;
   int totalPenaltyCount = 0;
 
+  double shortageAmount = 0;
+  int shortageCount = 0;
+  double excessAmount = 0;
+  int excessCount = 0;
+
   List<double> cashierSalesReportAmountList = [];
   List<int> cashierSalesReportCountList = [];
 
@@ -2609,6 +2614,10 @@ DateTime selectedDateForCashier=DateTime.now();
       totalPenaltyCount = 0;
       totalStaffCount = 0;
       totalCompletedStaffCount = 0;
+      shortageAmount=0;
+      shortageCount=0;
+      excessCount=0;
+      excessAmount=0;
       QuerySnapshot<Map<String, dynamic>> allBillsDebug = await db
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
@@ -2710,6 +2719,51 @@ DateTime selectedDateForCashier=DateTime.now();
 
       ]);
 
+      QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
+          .collection("SHORTAGE_OR_EXCESS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TYPE", isEqualTo: "Shortage")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      for (var doc in shortageSnapshot.docs) {
+        final data = doc.data();
+        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
+
+        for (var product in otherProducts) {
+          int qty = product["quantity"] ?? 0;
+          double price = (product["PRICE"] ?? 0.0).toDouble();
+          shortageAmount += price * qty;
+          shortageCount += qty;
+        }
+      }
+
+
+      QuerySnapshot<Map<String, dynamic>> excessSnapshot = await db
+          .collection("SHORTAGE_OR_EXCESS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TYPE", isEqualTo: "Excess")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      for (var doc in excessSnapshot.docs) {
+        final data = doc.data();
+        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
+
+        for (var product in otherProducts) {
+          int qty = product["quantity"] ?? 0;
+          double price = (product["PRICE"] ?? 0.0).toDouble();
+          excessAmount += price * qty;
+          excessCount += qty;
+        }
+      }
+
+
+
+
+
       totalSalesAmount = results[0].getSum('GRAND_TOTAL') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       totalCountByCard = results[2].count ?? 0;
@@ -2747,6 +2801,50 @@ DateTime selectedDateForCashier=DateTime.now();
       isFetchingSalesReport = false;
     }
   }
+
+  Future<void> fetchShortageOrExcessForHeadCashier(String regionId, String type) async {
+    print("Fetching $type for region: $regionId");
+    customersByPaymentTypeList.clear();
+    DateTime day = DateTime.now();
+    DateTime firstDate = DateTime(day.year, day.month, day.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+    try {
+      QuerySnapshot<Map<String, dynamic>> snapshot = await db.collection('SHORTAGE_OR_EXCESS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TYPE", isEqualTo: type)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      print("Total docs fetched: ${snapshot.docs.length}");
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
+        String routeNumbers = (data["ROUTE_NUMBER"] as List<dynamic>?)?.join(', ') ?? '';
+
+        for (var product in otherProducts) {
+          int quantity = product["quantity"] ?? 0;
+          double price = (product["PRICE"] ?? 0.0).toDouble();
+
+          customersByPaymentTypeList.add({
+            'route': routeNumbers,
+            'product_name': product["productName"] ?? "",
+            'quantity': quantity,
+            'price': price,
+          });
+        }
+      }
+    } catch (e, st) {
+      print("Error fetching $type data: $e");
+      print("Stacktrace: $st");
+    }
+
+    print("Final customersByPaymentTypeList length: ${customersByPaymentTypeList.length}");
+    notifyListeners();
+  }
+
 
   // String selectedCashierDate = '';
   // DateTime selectedCashierDateTime=DateTime.now();
