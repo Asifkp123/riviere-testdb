@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:collection';
+import 'dart:convert';
 import 'dart:math';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
@@ -1544,6 +1545,15 @@ bool customerDetailsLoading=false;
          _phoneOrderProductsList = productsMap.values
              .map((productData) => PhoneOrderProducts.fromMap(productData as Map<String, dynamic>))
              .toList();
+         _phoneOrderProductsList.sort((a, b) {
+           if (a.category == "Five Gallon Bottle" && b.category != "Five Gallon Bottle") {
+             return -1; // a comes first
+           } else if (a.category != "Five Gallon Bottle" && b.category == "Five Gallon Bottle") {
+             return 1; // b comes first
+           } else {
+             return 0; // keep order
+           }
+         });
        } else {
          _phoneOrderProductsList = [];
        }
@@ -1663,7 +1673,6 @@ bool customerDetailsLoading=false;
 
         // Ensure agreements is a List<String>
         final agreements = List<String>.from(billData["AGREEMENTS"] ?? []);
-
         if (agreements.contains("CANCELLED") || agreements.contains("LOST")) {
           // Fetch from SERVICE_AGREEMENTS instead
           final agreementsSnap = await db
@@ -1680,6 +1689,7 @@ bool customerDetailsLoading=false;
             }
           }
         } else {
+          print("kmdvdmvdm ");
           bills.add(SummaryDetailsModel.fromMap(billData, billId));
         }
       }
@@ -1839,6 +1849,7 @@ bool customerDetailsLoading=false;
     phoneMap["REGION"] = customerData.region;
     phoneMap["REGION_ID"] = customerData.regionId;
     phoneMap["ROUTE_NUMBER"] = customerData.route;
+    phoneMap["ASSIGNED_ROUTE"] = customerData.route;
 
     // 🔹 Delivery / Order Info
     phoneMap["DELIVERED_TIME_CREATED"] = "YES";
@@ -1971,8 +1982,8 @@ bool isLoadingInvoice=false;
      try {
        ServiceAgreementProviderForSalesMan serviceProvider=Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
        serviceProvider.isLoadingPdf(false);
-        print("njcfncnsnfncdnu : "+phoneOrderId);
-       DateTime firstDate = DateTime(salesManHomeDateTime.year, salesManHomeDateTime.month,salesManHomeDateTime.day);
+       DateTime day=DateTime.now();
+       DateTime firstDate = DateTime(day.year, day.month,day.day);
        DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
        final customerDetailsModel = await getCustomerDetails(customerId,);
        if (customerDetailsModel == null) {
@@ -2075,13 +2086,18 @@ reschedulePhoneOrderDelivery(String phoneOrderId,) async {
 
 List<SalesManPhoneOrderModel>saleManPhoneOrdersList=[];
 List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
-
+bool phoneOrderLoader=false;
+notifyPhoneOrderLoader(bool value){
+  phoneOrderLoader=value;
+  notifyListeners();
+}
   fetchPhoneOrdersForSalesMan(
       String regionId,
       String jobRole,
       String routeNumber,
       String orderStatus,
       ) async {
+    notifyPhoneOrderLoader(true);
     saleManPhoneOrdersList.clear();
     filterSaleManPhoneOrdersList.clear();
 
@@ -2129,7 +2145,7 @@ List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
           final snapshot = await db
               .collection("PHONE_ORDERS")
               .where("REGION_ID", isEqualTo: regionId)
-              .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+              .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
               .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
               .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
               .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -2138,7 +2154,7 @@ List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
           final rescheduleSnapshot = await db
               .collection("PHONE_ORDERS")
               .where("REGION_ID", isEqualTo: regionId)
-              .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+              .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
               .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
               .where('PHONE_ORDER_RESCHEDULED_DATE_TIME', isGreaterThanOrEqualTo: firstDate)
               .where('PHONE_ORDER_RESCHEDULED_DATE_TIME', isLessThanOrEqualTo: endDate)
@@ -2165,7 +2181,7 @@ List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
           final snapshot = await db
               .collection("PHONE_ORDERS")
               .where("REGION_ID", isEqualTo: regionId)
-              .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+              .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
               .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
               .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
               .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate)
@@ -2176,14 +2192,15 @@ List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
         break;
         case "RESCHEDULED":
       if (jobRole == "Sales Executive") {
+        print("dnvunudvudbvuyb "+userId!);
         final snapshot = await db
             .collection("PHONE_ORDERS")
             .where("REGION_ID", isEqualTo: regionId)
             .where("ASSIGNED_STAFF_ID", arrayContains: userId)
             .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
-            .where('PHONE_ORDER_RESCHEDULED_DATE_TIME', isGreaterThanOrEqualTo: firstDate)
-            .where('PHONE_ORDER_RESCHEDULED_DATE_TIME', isLessThanOrEqualTo: endDate)
-            .orderBy("PHONE_ORDER_RESCHEDULED_DATE_TIME", descending: true)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy("ADDED_DATE", descending: true)
             .get();
         queryDocs = snapshot.docs;
       }
@@ -2191,11 +2208,11 @@ List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
         final snapshot = await db
             .collection("PHONE_ORDERS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
             .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
-            .where('PHONE_ORDER_RESCHEDULED_DATE_TIME', isGreaterThanOrEqualTo: firstDate)
-            .where('PHONE_ORDER_RESCHEDULED_DATE_TIME', isLessThanOrEqualTo: endDate)
-            .orderBy("PHONE_ORDER_RESCHEDULED_DATE_TIME", descending: true)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy("ADDED_DATE", descending: true)
             .get();
         queryDocs = snapshot.docs;
       }
@@ -2215,7 +2232,7 @@ List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
         } else {
           final snapshot = await db
               .collection("PHONE_ORDERS")
-              .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+              .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
               .where("REGION_ID", isEqualTo: regionId)
               .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
               .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -2239,9 +2256,11 @@ List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
         saleManPhoneOrdersList.add(SalesManPhoneOrderModel.fromMap(map, orderStatus));
       }
 
-
       filterSaleManPhoneOrdersList = saleManPhoneOrdersList;
       notifyListeners();
+      notifyPhoneOrderLoader(false);
+    }else{
+      notifyPhoneOrderLoader(false);
     }
   }
 
@@ -2264,8 +2283,47 @@ List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
        return snapshot.size;
      });
    }
-   Stream<int> getNotViewedPendingOrdersStreamSalesMen(String routeNumber, String regionId, String currentUserId) {
+  Stream<int> getNotViewedPendingOrdersStreamSalesExecutive(String routeNumber, String regionId, String currentUserId) {
+    DateTime now = DateTime.now();
+    DateTime firstDate = DateTime(now.year, now.month, now.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
+    return db
+        .collection("PHONE_ORDERS")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ASSIGNED_STAFF_ID", isEqualTo: currentUserId)
+        .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .snapshots()
+        .map((snapshot) {
+
+      int notViewedCount = 0;
+
+      for (int i = 0; i < snapshot.docs.length; i++) {
+        var doc = snapshot.docs[i];
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        List<dynamic> viewedBy = data['VIEWED_BY'] ?? [];
+
+        bool foundCurrentUser = false;
+
+        for (int j = 0; j < viewedBy.length; j++) {
+          if (viewedBy[j].toString() == currentUserId) {
+            foundCurrentUser = true;
+            break;
+          }
+        }
+
+        if (!foundCurrentUser) {
+          notViewedCount++;
+        }
+      }
+
+      return notViewedCount;
+    });
+  }
+
+   Stream<int> getNotViewedPendingOrdersStreamSalesMan(String routeNumber, String regionId, String currentUserId) {
      DateTime now = DateTime.now();
      DateTime firstDate = DateTime(now.year, now.month, now.day);
      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
@@ -2273,7 +2331,7 @@ List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
      return db
          .collection("PHONE_ORDERS")
          .where("REGION_ID", isEqualTo: regionId)
-         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+         .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
          .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)

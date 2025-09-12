@@ -14,9 +14,31 @@ class CompletedOrdersList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
     return Consumer<SalesManProvider>(
         builder: (context84,salesmanPro,child) {
-        return ListView.separated(
+        return salesmanPro.phoneOrderLoader?
+        Image.asset('assets/loading.gif', scale: 4.5,):
+        salesmanPro.filterSaleManPhoneOrdersList.isEmpty?SizedBox(
+          height: height/2,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const SizedBox(height: 24),
+              Text(
+                "No Phone Orders Yet",
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.grey[500],
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ):ListView.separated(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
             itemBuilder: (context58, index) =>  CompletedOrderDetailCard(

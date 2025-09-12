@@ -187,7 +187,7 @@ class SalesByCashScreen extends StatelessWidget {
                                   child: Row(
                                     children: [
                                       Text_Widget(
-                                          text: "Bottle count", fontSize: font11),
+                                          text: "Water", fontSize: font11),
                                       Container(
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 6),
@@ -200,7 +200,7 @@ class SalesByCashScreen extends StatelessWidget {
                                           borderRadius: BorderRadius.circular(16),
                                         ),
                                         child: Text_Widget(
-                                            text:item.bottleCount.toString(),
+                                            text:item.waterQuantity.toString(),
                                             fontSize: font14,fontweight: FontWeight.w600
                                         ),
                                       )

@@ -1582,7 +1582,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                             builder: (context12,salesManPro,child) {
 
                                             return StreamBuilder<int>(
-                                                stream: salesManPro.getNotViewedPendingOrdersStreamSalesMen(widget.staffRoutes,widget.staffRegionId,widget.addedById),
+                                                stream: salesManPro.getNotViewedPendingOrdersStreamSalesMan(widget.staffRoutes,widget.staffRegionId,widget.addedById),
                                                 initialData: 0,
                                                 builder: (context, snapshot) {
                                                   int notViewedCount = snapshot.data ?? 0;

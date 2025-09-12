@@ -36,7 +36,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
             return Column(
               children: [
                 StreamBuilder<int>(
-                    stream: salesManPro.getNotViewedPendingOrdersStreamSalesMen(route,regionId,userId),
+                    stream: salesManPro.getNotViewedPendingOrdersStreamSalesMan(route,regionId,userId),
                     initialData: 0,
                     builder: (context, snapshot) {
                       int notViewedCount = snapshot.data ?? 0;
@@ -139,8 +139,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                           String? jobRole = prefs.getString('job_role');
 
                                           salesManPro.buildingSearchClear();
-                                          print("Routenumber"+routeNumber!);
-                                          await salesManPro.fetchPhoneOrdersForSalesMan(regionId!,jobRole!,routeNumber, "PENDING");
+                                          await salesManPro.fetchPhoneOrdersForSalesMan(regionId!,jobRole!,routeNumber??"", "PENDING");
                                           salesHomePro.selectCategoryPhoneOrder('Pending');
                                           callNext(PhoneOrderScreen(
                                             addedByName: userName,

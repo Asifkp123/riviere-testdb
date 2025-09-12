@@ -434,7 +434,7 @@ class Driverview extends StatelessWidget {
                                             builder: (context12,salesManPro,child) {
 
                                               return StreamBuilder<int>(
-                                                  stream: salesManPro.getNotViewedPendingOrdersStreamSalesMen(staffRoute,staffregionId,addedById),
+                                                  stream: salesManPro.getNotViewedPendingOrdersStreamSalesMan(staffRoute,staffregionId,addedById),
                                                   initialData: 0,
                                                   builder: (context, snapshot) {
                                                     int notViewedCount = snapshot.data ?? 0;

@@ -975,7 +975,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                                         builder: (context12,salesManPro,child) {
 
                                                           return StreamBuilder<int>(
-                                                              stream: salesManPro.getNotViewedPendingOrdersStreamSalesMen(widget.executive!.staffRoute.first,widget.executive!.staffRegionId,widget.userId),
+                                                              stream: salesManPro.getNotViewedPendingOrdersStreamSalesMan(widget.executive!.staffRoute.first,widget.executive!.staffRegionId,widget.userId),
                                                               initialData: 0,
                                                               builder: (context, snapshot) {
                                                                 int notViewedCount = snapshot.data ?? 0;

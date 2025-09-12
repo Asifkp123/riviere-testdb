@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/EditCustomerProfileScreen/editCustomerDetails.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/salesScreen_ForSalesman.dart';
@@ -237,12 +238,16 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                     text: 'Weekly Average Consumption',
                                     fontSize: font10),
                                 sizedBoxHT3,
-                                Text_Widget(
-                                  text:
-                                      customerData.weeklyConsumption.toString(),
-                                  fontSize: font16,
-                                  fontweight: wt700,
-                                  color: blue8ED0,
+                                Consumer<SalesExecutiveProvider>(
+                                  builder: (context3,sxP,child) {
+                                    return Text_Widget(
+                                      text:
+                                      sxP.customerAverageConsumption.toString(),
+                                      fontSize: font16,
+                                      fontweight: wt700,
+                                      color: blue8ED0,
+                                    );
+                                  }
                                 ),
                               ],
                             ),
