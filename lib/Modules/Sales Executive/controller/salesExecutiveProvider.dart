@@ -28,6 +28,7 @@ import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../main.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../SalesManager/views/Routes/homeScreen/statistics_view_screen.dart';
+import '../../Salesman/models/ticketPendingModel.dart';
 import '../../Store Operator/modals/class.dart';
 import '../../store manager (Web)/modal/modalClass.dart';
 import '../models/EnquiryModel.dart';
@@ -14503,7 +14504,34 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     }
   }
 
+  String _selectedTaskCategory = "Pending";
 
+  String get selectedTaskCategory => _selectedTaskCategory;
+
+  void setTaskCategory(String category) {
+    _selectedTaskCategory = category;
+    notifyListeners();
+  }
+  /// route pending tasks
+  List<TicketModelSm> ticketPendingTasksForSe = [];
+  Future<void> fetchAssignedPendingTicketsForSe(String regionId, String userId) async {
+    print("ncdjncdnvindi $userId");
+    ticketPendingTasksForSe.clear();
+    final querySnapshot = await db
+        .collection("CUSTOMER_CARE_LOGS")
+        .where("CALL_TYPE", isEqualTo: "TICKET")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      ticketPendingTasksForSe.clear();
+      for (var doc in querySnapshot.docs) {
+        ticketPendingTasksForSe.add(TicketModelSm.fromMap(doc.data()));
+      }
+      notifyListeners();
+    }
+  }
 
 }
 

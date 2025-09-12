@@ -6426,7 +6426,6 @@ void selectCoupon(String couponId) {
   }
 
   /// route pending tasks
-  ///
   List<TicketModelSm> ticketPendingTasks = [];
   Future<void> fetchAssignedPendingTickets(String regionId, String routeNumber) async {
     ticketPendingTasks.clear();

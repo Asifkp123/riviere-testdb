@@ -49,11 +49,24 @@ class Servicerequestlistscreen extends StatelessWidget {
               padding: const EdgeInsets.all(15.0),
               child: Column(
                 children: [
-                  Servicerequesttabbar(
-                    onCategorySelected: (category) {
-                      Provider.of<Servicerequestcontrollers>(context, listen: false).setCategory(category);
+                  // Servicerequesttabbar(
+                  //   onCategorySelected: (category) {
+                  //     Provider.of<Servicerequestcontrollers>(context, listen: false).setCategory(category);
+                  //   },
+                  // ),
+                  Consumer<Servicerequestcontrollers>(
+                    builder: (context8, controller, _) {
+                      return ReusableTabBar(
+                        categories: const ["Pending", "Completed"],
+                        selectedCategory: controller.selectedCategory,
+                        onCategorySelected: (value) {
+                          controller.setCategory(value); // provider logic
+                          // you can add more screen-specific logic here if needed
+                        },
+                      );
                     },
                   ),
+
                   sizedBoxHT10,
                 ],
               ),
@@ -74,52 +87,68 @@ class Servicerequestlistscreen extends StatelessWidget {
   Widget getContentForSelectedCategory(String category,BuildContext context) {
     switch (category) {
       case "Pending":
-        return Column(
-          children: [
-            Pendingservicerequestlist(
-              addedByName: addedbyName,
-              addedByPhone: addedbyPhone,
-              addedById: addedById,
-              addedRoute: addedRoute,
-            ),
-            const SizedBox(height: 15,),
-            Consumer<Servicerequestcontrollers>(
-              builder: (context3,servicePro,child,) {
-                return ListView.builder(
-                  shrinkWrap: true,
-                  padding: const EdgeInsets.only(left: 10,right: 10,bottom: 15),
-                  itemCount:servicePro.returnProductTaskList.length,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemBuilder: (BuildContext context52,int index) {
-                    var item =servicePro.returnProductTaskList[index];
-                    return ReturnProductTaskCard(
-                      returnTask: item,
-                    );
+        return Consumer2<SalesManProvider,Servicerequestcontrollers>(
+          builder: (context34,salesmanPro,servicePro,child) {
+            if (servicePro.pendingserviceRequests.isEmpty&&servicePro.returnProductTaskList.isEmpty&&salesmanPro.ticketPendingTasks.isEmpty) {
+              return const Center(child: Padding(
+                padding: EdgeInsets.only(top: 20),
+                child: Text("No Pending Requests"),
+              ));
+            }
+            return Column(
+              children: [
+                Pendingservicerequestlist(
+                  addedByName: addedbyName,
+                  addedByPhone: addedbyPhone,
+                  addedById: addedById,
+                  addedRoute: addedRoute,
+                ),
+                Consumer<Servicerequestcontrollers>(
+                  builder: (context3,servicePro,child,) {
+                    return servicePro.returnProductTaskList.isEmpty?const SizedBox.shrink():
+                      Padding(
+                        padding: const EdgeInsets.only(top: 15),
+                        child: ListView.builder(
+                        shrinkWrap: true,
+                        padding: const EdgeInsets.only(left: 10,right: 10,bottom: 15),
+                        itemCount:servicePro.returnProductTaskList.length,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemBuilder: (BuildContext context52,int index) {
+                          var item =servicePro.returnProductTaskList[index];
+                          return ReturnProductTaskCard(
+                            returnTask: item,
+                          );
+                        }
+                                            ),
+                      );
                   }
-                );
-              }
-            ),
-            const SizedBox(height: 15,),
-            Consumer<SalesManProvider>(
-                builder: (context3,sPro,child,) {
-                return sPro.ticketPendingTasks.isNotEmpty?
-                  ListView.builder(
-                    shrinkWrap: true,
-                    padding: const EdgeInsets.only(left: 10,right: 10,bottom: 15),
-                    itemCount:sPro.ticketPendingTasks.length,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemBuilder: (BuildContext context52,int index) {
-                      var myTicketModelSm =sPro.ticketPendingTasks[index];
-                    return TicketCard(
-                      ticket: myTicketModelSm,
-                      width: MediaQuery.of(context).size.width,
-                    );
-                  }
-                ):const SizedBox.shrink();
-              }
-            ),
+                ),
 
-          ],
+                Consumer<SalesManProvider>(
+                    builder: (context3,sPro,child,) {
+                    return sPro.ticketPendingTasks.isNotEmpty?
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: ListView.builder(
+                          shrinkWrap: true,
+                          padding: const EdgeInsets.only(left: 10,right: 10,bottom: 15),
+                          itemCount:sPro.ticketPendingTasks.length,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemBuilder: (BuildContext context52,int index) {
+                            var myTicketModelSm =sPro.ticketPendingTasks[index];
+                          return TicketCard(
+                            ticket: myTicketModelSm,
+                            width: MediaQuery.of(context).size.width,
+                          );
+                        }
+                                            ),
+                      ):const SizedBox.shrink();
+                  }
+                ),
+
+              ],
+            );
+          }
         );
       case "Completed":
         return Approvedservicerequestlist(
