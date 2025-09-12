@@ -41,7 +41,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
   ];
 
 
-  final ScrollController scrollController = ScrollController();
+  final ScrollController pageScrollController = ScrollController();
+  final ScrollController calendarScrollController = ScrollController();
   List<String> listItems = [
     "assets/images/user-group.png",
     "assets/images/waterbottle.png",
@@ -83,7 +84,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
           backgroundColor: Colors.white,
           strokeWidth: 3.0,
           child: SingleChildScrollView(
-            controller: scrollController,
+            controller: pageScrollController,
             physics: const AlwaysScrollableScrollPhysics(),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.start,
@@ -110,7 +111,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             staffRegion: addedRegion,
                             selectedDate: managerPro.homeSelectedDate,
                             currentMonth: managerPro.homeCurrentMonth,
-                            scrollController: scrollController,
+                            scrollController: calendarScrollController,
                             onMonthChanged: (DateTime newMonth) {
                               managerPro.setCurrentMonth(newMonth);
                               managerPro.setCurrentDate(DateTime(newMonth.year, newMonth.month, 1));

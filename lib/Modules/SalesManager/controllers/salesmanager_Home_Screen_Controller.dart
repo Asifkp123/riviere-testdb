@@ -12,6 +12,7 @@ import '../modalClass/deliveryOrdelModel.dart';
 import '../modalClass/modalClass.dart';
 import '../modalClass/serviceAgreementModelForSalesManager.dart';
 import '../modelsScreen/percentage_Model.dart';
+import '../views/homeScreen.dart/assignedToMe_Screen.dart';
 import '../views/homeScreen.dart/salesManager_Alert_Screen.dart';
 
 class SalesManagerHomeScreenProvider with ChangeNotifier {
@@ -369,25 +370,52 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       final docSnapshot = await docRef.get();
 
       if (docSnapshot.exists) {
-        await docRef.set({
-          'REQUESTED_TYPE_ID': addedById,
-          'REQUESTED_REGION_ID': regionId,
-          'REQUESTED_TYPE_NAME': addedByName,
-          'REQUESTED_DATE': DateTime.now(),
-          'CALL_TYPE_STATUS': 'REQUESTED',
-        }, SetOptions(merge: true));
+        Map<String, dynamic> taskData = docSnapshot.data() as Map<String, dynamic>;
 
-        pendingCustomerCareList.removeWhere((task) => task.id == docId);
-        filteredPendingCustomerCareList.removeWhere((task) => task.id == docId);
+        if (taskData['CALL_TYPE'] == 'SHIFT_LOCATION') {
+          String shiftedRegionId = taskData['SHIFTED_REGION_ID'] ?? '';
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Task successfully updated.'),
-            backgroundColor: Colors.green,
-          ),
-        );
+          if (shiftedRegionId.isNotEmpty) {
+           await fetchRoutes(shiftedRegionId);
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => RouteSelectionScreen(
+                  taskId: docId,
+                  shiftedRegionId: shiftedRegionId,
+                  addedById: addedById,
+                  addedByName: addedByName,
+                ),
+              ),
+            );
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('Shifted region ID not found'),
+                backgroundColor: Colors.red,
+              ),
+            );
+          }
+        } else {
+          await docRef.set({
+            'REQUESTED_TYPE_ID': addedById,
+            'REQUESTED_REGION_ID': regionId,
+            'REQUESTED_TYPE_NAME': addedByName,
+            'REQUESTED_DATE': DateTime.now(),
+            'CALL_TYPE_STATUS': 'REQUESTED',
+          }, SetOptions(merge: true));
+
+          pendingCustomerCareList.removeWhere((task) => task.id == docId);
+          filteredPendingCustomerCareList.removeWhere((task) => task.id == docId);
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Task successfully updated.'),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
       } else {
-        print('Document does not exist, so not updating.');
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Document does not exist.'),
@@ -397,7 +425,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }
     } catch (e) {
       print('Error updating task: $e');
-
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error updating task.'),
@@ -409,6 +436,117 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  Future<void> assignRouteToTask({
+    required BuildContext context,
+    required String taskId,
+  }) async {
+    if (selectedRouteId == null || selectedRouteName == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Please select a route first'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    try {
+      isAssigningRoute = true;
+      notifyListeners();
+
+      final docRef = FirebaseFirestore.instance.collection('CUSTOMER_CARE_LOGS').doc(taskId);
+
+      await docRef.set({
+        'SHIFTED_ROUTE': selectedRouteName,
+        'SHIFTED_ROUTE_ID': selectedRouteId,
+        'SHIFTED_STATUS': 'ASSIGNED',
+        'REQUESTED_DATE': DateTime.now(),
+        'CALL_TYPE_STATUS': 'REQUESTED',
+      }, SetOptions(merge: true));
+
+      pendingCustomerCareList.removeWhere((task) => task.id == taskId);
+      filteredPendingCustomerCareList.removeWhere((task) => task.id == taskId);
+
+      clearRouteSelection();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Route assigned successfully'),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      Navigator.pop(context);
+
+    } catch (e) {
+      print('Error assigning route: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error assigning route'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      isAssigningRoute = false;
+      notifyListeners();
+    }
+  }
+  // Future<void> updateTaskOnAssign({
+  //   required BuildContext context,
+  //   required String addedById,
+  //   required String docId,
+  //   required String addedByName,
+  //   required String regionId,
+  // })
+  // async {
+  //   try {
+  //     updatingTaskIds.add(docId);
+  //     notifyListeners();
+  //
+  //     final docRef = FirebaseFirestore.instance.collection('CUSTOMER_CARE_LOGS').doc(docId);
+  //     final docSnapshot = await docRef.get();
+  //
+  //     if (docSnapshot.exists) {
+  //       await docRef.set({
+  //         'REQUESTED_TYPE_ID': addedById,
+  //         'REQUESTED_REGION_ID': regionId,
+  //         'REQUESTED_TYPE_NAME': addedByName,
+  //         'REQUESTED_DATE': DateTime.now(),
+  //         'CALL_TYPE_STATUS': 'REQUESTED',
+  //       }, SetOptions(merge: true));
+  //
+  //       pendingCustomerCareList.removeWhere((task) => task.id == docId);
+  //       filteredPendingCustomerCareList.removeWhere((task) => task.id == docId);
+  //
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(
+  //           content: Text('Task successfully updated.'),
+  //           backgroundColor: Colors.green,
+  //         ),
+  //       );
+  //     } else {
+  //       print('Document does not exist, so not updating.');
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(
+  //           content: Text('Document does not exist.'),
+  //           backgroundColor: Colors.red,
+  //         ),
+  //       );
+  //     }
+  //   } catch (e) {
+  //     print('Error updating task: $e');
+  //
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(
+  //         content: Text('Error updating task.'),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //   } finally {
+  //     updatingTaskIds.remove(docId);
+  //     notifyListeners();
+  //   }
+  // }
 
 
   List<CustomerCareTaskModel> newAssignedList = [];
@@ -2158,5 +2296,59 @@ int salesmanServiceAgreementsCount = 0;
 
     notifyListeners();
   }
+
+
+  /// fetch routes for task ....
+
+  List<RouteModelTask> routesList = [];
+  bool routesLoading = false;
+  String? selectedRouteId;
+  String? selectedRouteName;
+  bool isAssigningRoute = false;
+
+  Future<void> fetchRoutes(String regionId) async {
+    try {
+      routesLoading = true;
+      notifyListeners();
+
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('ROUTES')
+          .where('REGION_ID', isEqualTo: regionId)
+          .get();
+
+      routesList.clear();
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        RouteModelTask route = RouteModelTask.fromJson(data);
+        routesList.add(route);
+      }
+
+      print("Fetched ${routesList.length} routes for region: $regionId");
+    } catch (e) {
+      print("Error fetching routes: $e");
+    } finally {
+      routesLoading = false;
+      notifyListeners();
+    }
+  }
+  void selectRoute(String routeId, String routeName) {
+    if (selectedRouteId == routeId) {
+      selectedRouteId = null;
+      selectedRouteName = null;
+    } else {
+
+      selectedRouteId = routeId;
+      selectedRouteName = routeName;
+    }
+    notifyListeners();
+  }
+
+  void clearRouteSelection() {
+    selectedRouteId = null;
+    selectedRouteName = null;
+    routesList.clear();
+    notifyListeners();
+  }
+
 
 }
