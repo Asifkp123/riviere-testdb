@@ -233,38 +233,74 @@ class _LoginForm extends StatelessWidget {
     );
   }
 
- Widget _buildLoginButton(BuildContext context) {
+ // Widget _buildLoginButton(BuildContext context) {
+ //    return SizedBox(
+ //      width: double.infinity,
+ //      height: 50,
+ //      child: Consumer<AuthProviderForCashier>(
+ //          builder: (context35,authProvider,child) {
+ //          return ElevatedButton(
+ //            onPressed: (){
+ //          if(!authProvider.isOtpSent){
+ //          if (authProvider.fixedOtpList.contains(authProvider.mobileController.text)){
+ //            authProvider.notifyOtpSendValue(true);
+ //          }
+ //          else{
+ //            authProvider.sendOTP(context);
+ //          }
+ //          }else{
+ //            authProvider.login(context);
+ //          }
+ //            },
+ //
+ //            style: ElevatedButton.styleFrom(
+ //              backgroundColor: const Color(0xFF2C4BA6),
+ //              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+ //            ),
+ //            child:authProvider.isLoading?const SizedBox(
+ //                height: 18,
+ //                width: 18,
+ //                child: CircularProgressIndicator(color: Colors.white,))
+ //                :Text(!authProvider.isOtpSent ? "Send OTP":"Log In",
+ //                style: const TextStyle(fontSize: 18, color: Colors.white)),
+ //          );
+ //        }
+ //      ),
+ //    );
+ //  }
+  Widget _buildLoginButton(BuildContext context) {
     return SizedBox(
       width: double.infinity,
       height: 50,
       child: Consumer<AuthProviderForCashier>(
-          builder: (context35,authProvider,child) {
+        builder: (context35, authProvider, child) {
           return ElevatedButton(
-            onPressed: (){
-          if(!authProvider.isOtpSent){
-          if (authProvider.fixedOtpList.contains(authProvider.mobileController.text)){
-            authProvider.notifyOtpSendValue(true);
-          }
-          else{
-            authProvider.sendOTP(context);
-          }
-          }else{
-            authProvider.login(context);
-          }
+            onPressed: () async {
+              if (!authProvider.isOtpSent) {
+                final isCashier = await authProvider.checkIfCashier(context);
+                if (isCashier) {
+                  authProvider.sendOTP(context);
+                }
+              } else {
+                authProvider.login(context);
+              }
             },
-
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF2C4BA6),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
-            child:authProvider.isLoading?const SizedBox(
-                height: 18,
-                width: 18,
-                child: CircularProgressIndicator(color: Colors.white,))
-                :Text(!authProvider.isOtpSent ? "Send OTP":"Log In",
-                style: const TextStyle(fontSize: 18, color: Colors.white)),
+            child: authProvider.isLoading
+                ? const SizedBox(
+              height: 18,
+              width: 18,
+              child: CircularProgressIndicator(color: Colors.white),
+            )
+                : Text(
+              !authProvider.isOtpSent ? "Send OTP" : "Log In",
+              style: const TextStyle(fontSize: 18, color: Colors.white),
+            ),
           );
-        }
+        },
       ),
     );
   }
