@@ -8,6 +8,8 @@ import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardS
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/statCard.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/totalAmountCard.dart';
 
+import '../../../../Cashier(Web)/Views/penalty_for_cashier.dart';
+
 class StatsGridForHeadCashier extends StatelessWidget {
   String  adminRegionId;
    StatsGridForHeadCashier({super.key,required this.adminRegionId});
@@ -136,7 +138,40 @@ class StatsGridForHeadCashier extends StatelessWidget {
               count: mainprovider.totalPenaltyCount.toString(),
               amount: mainprovider.totalPenalty.toString(),
               color: Color(0xFFFFF0F0)),
+
         ),
+
+        InkWell(
+          onTap: () async {
+            await mainprovider.fetchShortageOrExcessForHeadCashier(
+                adminRegionId, 'Shortage');
+            callNext(
+                HeadCashierShortageExcess(dataType: 'Shortage', adminRegionId: adminRegionId), context);
+          },
+          child: StatCardForHeadCashier(
+              icon: "assets/finantialManager/penalty.png",
+              themeColor: Colors.redAccent,
+              title: 'Shortage',
+              count: mainprovider.shortageCount.toString(),
+              amount: mainprovider.shortageAmount.toString(),
+              color: Color(0xFFFFF5F5)),
+        ),
+        InkWell(
+          onTap: () async {
+            print('adminRegionId $adminRegionId');
+            await mainprovider.fetchShortageOrExcessForHeadCashier(
+                adminRegionId, 'Excess');
+            callNext(HeadCashierShortageExcess(dataType: 'Excess', adminRegionId: adminRegionId), context);
+          },
+          child: StatCardForHeadCashier(
+              icon: "assets/finantialManager/penalty.png",
+              themeColor: Colors.green,
+              title: 'Excess',
+              count: mainprovider.excessCount.toString(),
+              amount: mainprovider.excessAmount.toString(),
+              color: Color(0xFFF0FFF4)),
+        ),
+
       ],
     );
   }

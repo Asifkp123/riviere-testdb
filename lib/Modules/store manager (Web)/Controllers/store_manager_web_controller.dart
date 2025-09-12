@@ -6595,7 +6595,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         currentStaffDetails?.staffRegionId ?? '',
         selectedRegionId
       ];
-
+      String snetRegionId =selectedRegionId;
       // Check loaded products
       List<
           LoadedClassStoreManager> loadedProductsWithQuantity = warehouseLoadedList
@@ -6681,13 +6681,14 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
 
+      // Firestore instance
       WriteBatch batch = db.batch();
 
-      // Add loaded products document
       if (hasLoadedItems) {
-        DocumentReference loadedDocRef = db.collection("STOCK_TRANSFER").doc(
-            loadedDocumentId);
-        batch.set(loadedDocRef, {
+        DocumentReference loadedDocRef =
+        db.collection("STOCK_TRANSFER").doc(loadedDocumentId);
+
+        final loadedDataMap = {
           "ROUTE_NUMBER": currentStaffDetails?.staffRoute ?? [],
           "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
           "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
@@ -6697,8 +6698,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "FILLED_FIVE_GALLON_BOTTLE":
           int.tryParse(loadedFiveGallonBottleWareHouseController.text) ?? 0,
           "EMPTY_FIVE_GALLON_BOTTLE":
-          int.tryParse(loadedEmptyFiveGallonBottleWareHouseController.text) ??
-              0,
+          int.tryParse(loadedEmptyFiveGallonBottleWareHouseController.text) ?? 0,
           "OTHER_PRODUCTS": loadedProductsWareHouse,
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
@@ -6714,8 +6714,52 @@ class StoreManagerWebProvider with ChangeNotifier {
             selectedRegionId,
             currentStaffDetails?.staffRegionId ?? ''
           ]
-        });
+        };
+
+        batch.set(loadedDocRef, loadedDataMap);
+
+        final stocksDocSnap = await db
+            .collection("STOCKS")
+            .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId ?? '')
+            .where("TYPE_NAME", isEqualTo: "WAREHOUSE")
+            .get();
+
+        if (stocksDocSnap.docs.isNotEmpty) {
+          final correctStocksDocId = stocksDocSnap.docs.first.id;
+          DocumentReference stocksRef = db
+              .collection("STOCKS")
+              .doc(correctStocksDocId)
+              .collection("STOCK_TRANSFER")
+              .doc(loadedDocumentId);
+
+          batch.set(stocksRef, loadedDataMap);
+        }
+        else {
+          print(" STOCKS document not found for REGION_ID: ${currentStaffDetails?.staffRegionId}");
+        }
+
+        final stocksDocSnapTranferTo = await db
+            .collection("STOCKS")
+            .where("REGION_ID", isEqualTo: selectedRegionId)
+            .where("TYPE_NAME", isEqualTo: "WAREHOUSE")
+            .get();
+
+        if (stocksDocSnapTranferTo.docs.isNotEmpty) {
+          final correctStocksDocId = stocksDocSnapTranferTo.docs.first.id;
+          DocumentReference stocksRef = db
+              .collection("STOCKS")
+              .doc(correctStocksDocId)
+              .collection("STOCK_TRANSFER")
+              .doc(loadedDocumentId);
+
+          batch.set(stocksRef, loadedDataMap);
+        }
+        else {
+          print(" STOCKS document not found for REGION_ID: ${currentStaffDetails?.staffRegionId}");
+        }
       }
+
+
 
       // Add unloaded products document
       if (hasUnloadedItems) {
@@ -7450,7 +7494,6 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
   bool isLoadingStock = false;
-
   Future<void> addStockTranferStoreManager() async {
     print("Selected Route: $selectedRoute");
     print("Selected Route ID: $selectedRouteId");
@@ -7495,8 +7538,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           .add(Duration(milliseconds: 3))
           .millisecondsSinceEpoch
           .toString();
+      String operatorId = currentStaffDetails?.staffId ??'';
       String stocksDocumentId = (staffType == 'Sales Executive') ? selectedExecutiveId : currentRouteId;
-
       List<Map<String, dynamic>> loadedProducts = [];
       List<Map<String, dynamic>> unloadedProducts = [];
 
@@ -7629,6 +7672,14 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           batch.set(stocksRef, loadedDataMap);
         }
+        if (operatorId.isNotEmpty) {
+          DocumentReference stocksRef = db.collection("STOCKS")
+              .doc(operatorId)
+              .collection("STOCK_TRANSFER")
+              .doc(LdocumentId);
+
+          batch.set(stocksRef, loadedDataMap);
+        }
       }
 
       if (hasUnloadedItems) {
@@ -7680,90 +7731,15 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           batch.set(stocksRef, unloadedDataMap);
         }
-      }
+        if (operatorId.isNotEmpty) {
+          DocumentReference stocksRef = db.collection("STOCKS")
+              .doc(operatorId)
+              .collection("STOCK_TRANSFER")
+              .doc(UdocumentId);
 
-      // if (hasLoadedItems) {
-      //   DocumentReference loadedTransferRef = db.collection("STOCK_TRANSFER")
-      //       .doc(LdocumentId);
-      //
-      //   batch.set(loadedTransferRef, {
-      //     "ROUTE_NUMBER":  currentStaffDetails?.staffRoute,
-      //     "ROUTE_ID": currentStaffDetails?.staffRouteId,
-      //     "REGION_NAME": currentStaffDetails?.staffRegion,
-      //     "REGION_ID": currentStaffDetails?.staffRegionId,
-      //     "TRANSFER_TYPE": "LOADED",
-      //     "TRANSFER_ID": (unloadedProductsWithQuantity.isNotEmpty ||
-      //         (int.tryParse(unloadedFiveGallonBottleController.text) ?? 0) >
-      //             0 ||
-      //         (int.tryParse(unloadedEmptyFiveGallonBottleController.text) ??
-      //             0) > 0) ? commonId : loadedTransferId,
-      //     "ID": LdocumentId,
-      //     "FILLED_FIVE_GALLON_BOTTLE": int.tryParse(
-      //         loadingFiveGallonBottleController.text) ?? 0,
-      //     "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(
-      //         loadedEmptyFiveGallonBottleController.text) ?? 0,
-      //     "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
-      //     "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
-      //     "OTHER_PRODUCTS": loadedProducts,
-      //     "ADDED_BY": currentStaffDetails?.staffId,
-      //     "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
-      //     "ADDED_BY_NAME": currentStaffDetails?.staffName,
-      //     "ADDED_DATE": DateTime.now(),
-      //     "TRANSFER_TO": staffType,
-      //     "TRANSFER_STATUS": "Pending",
-      //     "DAILY_CLOSING_STATUS": "Pending",
-      //     "DAILY_CLOSING_UPDATED_BY_DATE": "",
-      //     "DAILY_CLOSING_UPDATED_BY_TYPE": "",
-      //     "APPROVED_DATE": '',
-      //     "APPROVED_BY": '',
-      //     "APPROVED_USER_TYPE": '',
-      //     if (staffType == 'Sales Executive') "SALES_EXECUTIVE_NAME": selectedExecutive,
-      //     if (staffType == 'Sales Executive') "TRANSFER_TO_EXECUTIVE_ID": selectedExecutiveId,
-      //     if (staffType == 'Route') "TRANSFER_TO_ROUTE_NUMBER": currentRoute,
-      //     if (staffType == 'Route') "TRANSFER_TO_ROUTE_ID": currentRouteId,
-      //   });
-      // }
-      //
-      // if (hasUnloadedItems) {
-      //   DocumentReference unloadedTransferRef = db.collection("STOCK_TRANSFER")
-      //       .doc(UdocumentId);
-      //
-      //
-      //   batch.set(unloadedTransferRef, {
-      //     "ROUTE_NUMBER":  currentStaffDetails?.staffRoute,
-      //     "ROUTE_ID": currentStaffDetails?.staffRouteId,
-      //     "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
-      //     "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
-      //     "TRANSFER_TYPE": "UNLOADED",
-      //     "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
-      //     "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
-      //     "TRANSFER_ID": (loadedProductsWithQuantity.isNotEmpty ||
-      //         (int.tryParse(loadingFiveGallonBottleController.text) ?? 0) > 0 ||
-      //         (int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0) >
-      //             0) ? commonId : unloadedTransferId,
-      //     "ID": UdocumentId,
-      //     "FILLED_FIVE_GALLON_BOTTLE": int.tryParse(
-      //         unloadedFiveGallonBottleController.text) ?? 0,
-      //     "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(
-      //         unloadedEmptyFiveGallonBottleController.text) ?? 0,
-      //     "OTHER_PRODUCTS": unloadedProducts,
-      //     "ADDED_BY": currentStaffDetails?.staffId,
-      //     "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
-      //     "ADDED_DATE": DateTime.now(),
-      //     "TRANSFER_TO": staffType,
-      //     "TRANSFER_STATUS": "Pending",
-      //     "DAILY_CLOSING_STATUS": "Pending",
-      //     "DAILY_CLOSING_UPDATED_BY_DATE": "",
-      //     "DAILY_CLOSING_UPDATED_BY_TYPE": "",
-      //     "APPROVED_DATE": '',
-      //     "APPROVED_BY": '',
-      //     "APPROVED_USER_TYPE": '',
-      //     if (staffType == 'Sales Executive') "SALES_EXECUTIVE_NAME": selectedExecutive,
-      //     if (staffType == 'Sales Executive') "TRANSFER_TO_EXECUTIVE_ID": selectedExecutiveId,
-      //     if (staffType == 'Route') "TRANSFER_TO_ROUTE_NUMBER": currentRoute,
-      //     if (staffType == 'Route') "TRANSFER_TO_ROUTE_ID": currentRouteId,
-      //   });
-      // }
+          batch.set(stocksRef, unloadedDataMap);
+        }
+      }
 
       try {
         await batch.commit();

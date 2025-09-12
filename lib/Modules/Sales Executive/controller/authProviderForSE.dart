@@ -424,22 +424,26 @@ userAuthorizedForSE(phoneNumber, context);
     });
 
   }
+  StreamSubscription? _otpSub;
+
   void checkValueForKey(String targetKey, String pin, BuildContext context) {
     _isLoading = true;
     notifyListeners();
-    mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
-      if (databaseEvent.snapshot.exists) {
-        Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
 
-        map.forEach((key, value) {
-          String keyControllerValue = key.toString();
-          String valueControllerValue = value.toString();
+    _otpSub = mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
+      if (!context.mounted) return; // ✅ prevents crash
+
+      if (databaseEvent.snapshot.exists) {
+        final map = databaseEvent.snapshot.value as Map;
+
+        for (final entry in map.entries) {
+          final keyControllerValue = entry.key.toString();
+          final valueControllerValue = entry.value.toString();
 
           if (keyControllerValue == targetKey) {
             if (valueControllerValue == pin) {
-
               userAuthorizedForSE(mobileController.text, context);
-            }else{
+            } else {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   backgroundColor: Colors.red,
@@ -450,12 +454,14 @@ userAuthorizedForSE(phoneNumber, context);
               otpController.clear();
               notifyListeners();
             }
+            _otpSub?.cancel(); // ✅ cancel after handling
+            break;
           }
-        });
+        }
       }
     });
-
   }
+
 
   String? packageName;
 

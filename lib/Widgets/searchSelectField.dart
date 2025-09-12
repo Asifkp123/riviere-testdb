@@ -359,11 +359,17 @@ String userId;
 
                                   // await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber.first);
                                   await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, selectedRoute);
+                                  final firstSalesman = cashierPro.searchedSalesMansList.first;
+                                  if (firstSalesman.staffJobRole == "Driver" || firstSalesman.staffJobRole == "Sales Executive") {
+                                    cashierPro.setDriverSelected(true);
+                                  } else {
+                                    cashierPro.setDriverSelected(false);
+                                  }
                                   if (cashierPro.searchedSalesMansList.isNotEmpty) {
                                     cashierPro.fetchCreditAmount(cashierPro.searchedSalesMansList.first.staffId);
                                     cashierPro.checkSettlementStatus(cashierPro.searchedSalesMansList.first.staffId,firstDate,endDate);
                                     final firstDoc = cashierPro.searchedSalesMansList.first.docId;
-                                    cashierPro.setDriverSelected(true);
+                                    // cashierPro.setDriverSelected(true);
                                     await cashierPro.fetchSeOrRouteSalesReport(firstDoc, firstDate, endDate,isSalesmenRequired: true);
                                     cashierPro.setSearchFocused(false);
                                     cashierPro.setSalesmanSelection();

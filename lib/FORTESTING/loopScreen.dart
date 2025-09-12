@@ -764,10 +764,10 @@ class _LoopScreenState extends State<LoopScreen> {
                       // resetAllStockValues();
                       // clearStockById("Route1755322966011");
                       // clearStockById("Route1750674302724");
-                      // clearStockById("1754367004213");
+                      clearStockById("1750674498325");
                       // deleteProduct("1752650742112");
                       // deleteBillsByRoute("8181");
-                      addRegionForAllProducts("Al Barsha");
+                      // addRegionForAllProducts("Test Region");
 
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
@@ -923,11 +923,11 @@ Future<void> clearStockById(String documentId) async {
 Future<void> deleteBillsByRoute(String routeNumber) async {
   try {
     final querySnapshot = await FirebaseFirestore.instance
-    // .collection('BILLS')
+    .collection('BILLS')
     //     .collection('CUSTOMERS')
     //     .collection('CREDIT_SETTLEMENT')
     // .collection('SERVICE_AGREEMENTS')
-     .collection('STOCK_TRANSFER')
+    //  .collection('STOCK_TRANSFER')
     // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
     // .where('SALES_EXECUTIVE_NAME', isEqualTo: routeNumber)
     // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
@@ -939,10 +939,10 @@ Future<void> deleteBillsByRoute(String routeNumber) async {
 
     for (final doc in querySnapshot.docs) {
       await FirebaseFirestore.instance
-      // .collection('BILLS')
+      .collection('BILLS')
       //     .collection('CREDIT_SETTLEMENT')
       // .collection('CUSTOMERS')
-      .collection('STOCK_TRANSFER')
+      // .collection('STOCK_TRANSFER')
       // .collection('SERVICE_AGREEMENTS')
           .doc(doc.id)
           .delete();

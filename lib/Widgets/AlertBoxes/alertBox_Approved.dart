@@ -200,7 +200,7 @@ class AlertBoxApproveForSalesExecutive extends StatelessWidget {
                   builder: (context23,saleExPro,child) {
                     return InkWell(
                       onTap: () {
-                        saleExPro.stockTransferApprove(stockTransferId);
+                        saleExPro.stockTransferApprove(stockTransferId,'','');
                         finish(context);
                         showDialog(
                           context: context,
