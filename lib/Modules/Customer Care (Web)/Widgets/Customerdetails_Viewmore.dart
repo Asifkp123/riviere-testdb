@@ -1535,6 +1535,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
   void _fetchNames() {
     final value = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     String route = value.getCustomerValue("ROUTE_NUMBER", "-");
+    print("fetched route is.......... $route");
 
     value.fetchSalesExecutiveName(route).then((name) {
       setState(() {

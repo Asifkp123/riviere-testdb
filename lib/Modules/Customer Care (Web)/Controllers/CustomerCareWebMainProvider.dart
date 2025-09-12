@@ -7493,7 +7493,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         ///shib commented dont delete
         //fetching dsr bottle count
-        // String dsrCount = '0';
+        String dsrCount = '-';
         // if(map["CUSTOMER_ID"] != null){
         //   String customerId = map["CUSTOMER_ID"];
         //   await db.collection("CUSTOMERS").doc(customerId).get().then((value){
@@ -7505,6 +7505,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         //     }
         //   });
         // }
+
+              if(map['DSR_BOTTLES'] != null){
+                dsrCount = map['DSR_BOTTLES'].toString();
+              }
 
         String callType =
             map["CALL_TYPE"]?.toString().toUpperCase() ?? "EXISTING CUSTOMER";
@@ -8022,8 +8026,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["SHIFTED_STREET_NAME"] ?? "-",
           map["SHIFTED_REGION"] ?? "-",
           map["SHIFTED_ROUTE"] ?? "-",
-          map["WEEKLY_CONSUMPTION"] ?? "-",
-          // dsrCount,
+          // map["WEEKLY_CONSUMPTION"] ?? "-",
+          dsrCount,
           map["LOCATION"] ?? "-",
           map["STREET_NAME"] ?? "-",
           map["MAIN_ROAD"] ?? "-",
