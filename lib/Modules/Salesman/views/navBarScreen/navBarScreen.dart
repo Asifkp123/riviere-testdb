@@ -58,8 +58,8 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
   }
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
-    DriverProvider driverProvider = Provider.of<DriverProvider>(context);
+    final homeProvider =Provider.of<SalesmenHomescreenProvider>(context,listen: false);
+    DriverProvider driverProvider=Provider.of<DriverProvider>(context,listen: false);
 
     final List<Widget> pages = [
       HomeScreenForSalesMan(
@@ -264,6 +264,8 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                 builder: (context78, provider, child) {
                   return  IconButton(
                     onPressed: () {
+                      SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
+                      salesmanPro.fetchAssignedPendingTickets(widget.regionId,widget.route);
                       provider.fetchPendingServiceRequests(widget.route);
                       provider.fetchReturnProductTask(widget.regionId,widget.route);
                       callNext(Servicerequestlistscreen(

@@ -27,6 +27,7 @@ import '../models/advanceSearchModel.dart';
 import '../models/buildingDataModel.dart';
 import '../models/multiAgreement_Model.dart';
 import '../models/salesDetailsModel.dart';
+import '../models/ticketPendingModel.dart';
 import '../views/homeScreen/views/cancelAndLostInvoice_Screen.dart';
 import '../views/homeScreen/widgets/sale Cancel Page.dart';
 import '../widgets/completedSalesDetails.dart';
@@ -6424,6 +6425,28 @@ void selectCoupon(String couponId) {
     );
   }
 
+  /// route pending tasks
+  ///
+  List<TicketModelSm> ticketPendingTasks = [];
+  Future<void> fetchAssignedPendingTickets(String regionId, String routeNumber) async {
+    ticketPendingTasks.clear();
+    final querySnapshot = await db
+        .collection("CUSTOMER_CARE_LOGS")
+        .where("CALL_TYPE", isEqualTo: "TICKET")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      ticketPendingTasks.clear();
+      for (var doc in querySnapshot.docs) {
+        ticketPendingTasks.add(TicketModelSm.fromMap(doc.data()));
+      }
+      notifyListeners();
+    }
+  }
+
+  
 
 }
 
