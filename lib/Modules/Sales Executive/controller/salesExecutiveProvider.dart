@@ -4327,7 +4327,7 @@ homeListLoaderOn(){
     final aggSnap = await db
         .collection('BILLS')
         .where('CUSTOMER_ID', isEqualTo: customerId)
-        .aggregate(sum('DSR_BOTTLES'))
+        .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
         .get();
 
     final totalBottles = aggSnap.getSum('DSR_BOTTLES')?.toDouble() ?? 0.0;
@@ -4337,7 +4337,7 @@ homeListLoaderOn(){
     final countAgg = await db
         .collection('BILLS')
         .where('CUSTOMER_ID', isEqualTo: customerId)
-        .where('DSR_BOTTLES', isGreaterThan: 0)
+        .where('FILLED_FIVE_GALLON_BOTTLE', isGreaterThan: 0)
         .aggregate(count())
         .get();
 
