@@ -607,11 +607,11 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                   alignment:Alignment.topLeft,child:
                 customerData.urgentOrder == "Yes"?
                   Text_Widget(
-                  text: "Very urgent: yes",
+                  text: "Very urgent",
                   fontSize: font14,
                   fontweight: wt500,
                   color: Colors.red,
-                ):SizedBox()
+                ):const SizedBox.shrink()
                 ),
               ],
             ),

@@ -98,6 +98,8 @@ class AuthProviderForSalesMan with ChangeNotifier {
     _connectivityTimer?.cancel();
     _connectivitySubscription?.cancel();
     otpController.dispose();
+    otpSub?.cancel();
+    otpSub = null;
     super.dispose();
   }
 
@@ -157,21 +159,27 @@ class AuthProviderForSalesMan with ChangeNotifier {
     });
   }
 
-  StreamSubscription? otpSub;
+  StreamSubscription<DatabaseEvent>? otpSub;
 
   void checkValueForKey(String targetKey, String pin, BuildContext context) {
     isLoading = true;
     notifyListeners();
 
-    otpSub = mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
-      if (!context.mounted) return; // ✅ prevent crash
+    // Cancel any old subscription before starting a new one
+    otpSub?.cancel();
+    otpSub = null;
+
+    otpSub = mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) async {
+      if (!context.mounted) return; // ✅ prevents crash if widget is gone
 
       if (databaseEvent.snapshot.exists) {
-        Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
+        final map = Map<dynamic, dynamic>.from(
+          databaseEvent.snapshot.value as Map,
+        );
 
-        map.forEach((key, value) {
-          String keyControllerValue = key.toString();
-          String valueControllerValue = value.toString();
+        for (final entry in map.entries) {
+          final keyControllerValue = entry.key.toString();
+          final valueControllerValue = entry.value.toString();
 
           if (keyControllerValue == targetKey) {
             if (valueControllerValue == pin) {
@@ -187,9 +195,15 @@ class AuthProviderForSalesMan with ChangeNotifier {
               otpController.clear();
               notifyListeners();
             }
-            otpSub?.cancel(); // ✅ cancel after one use
+
+            // ✅ safely cancel after one use
+            if (otpSub != null) {
+              await otpSub!.cancel();
+              otpSub = null;
+            }
+            break; // stop looping once found
           }
-        });
+        }
       }
     });
   }

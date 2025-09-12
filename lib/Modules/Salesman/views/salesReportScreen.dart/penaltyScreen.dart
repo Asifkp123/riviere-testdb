@@ -234,7 +234,7 @@ class PenaltyScreen extends StatelessWidget {
                                       Row(
                                         children: [
                                           Text_Widget(
-                                              text: "Bottle count", fontSize: font11),
+                                              text: "Water", fontSize: font11),
                                           Container(
                                             padding: const EdgeInsets.symmetric(
                                                 horizontal: 8),
@@ -247,7 +247,7 @@ class PenaltyScreen extends StatelessWidget {
                                               borderRadius: BorderRadius.circular(16),
                                             ),
                                             child: Text_Widget(
-                                              text:item.bottleCount.toString(),
+                                              text:item.waterQuantity.toString(),
                                               fontSize: font12,fontweight: FontWeight.w600,
                                             ),
                                           ),
