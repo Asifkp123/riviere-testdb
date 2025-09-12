@@ -291,6 +291,20 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
               ],
             ),
           ),
+          if(sales.hasMore && sales.filterSalesExecutiveListActive.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: blue3598,
+                ),
+                onPressed: sales.isLoadingStaff ? null : () {
+                  sales.getAllStaffActive(addedRegion, "Salesman", loadMore: true);
+                },
+                child:
+                Text_Widget(text: "Load More", fontSize: 14, fontweight: FontWeight.w500, color: whiteFFFF),
+              ),
+            ),
         ],
       );
     }

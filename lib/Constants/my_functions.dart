@@ -249,7 +249,6 @@ Widget buildHorizontalCalendar({
     }
   }
 
-  // Call scroll after widget is built
   WidgetsBinding.instance.addPostFrameCallback((_) => scrollToSelectedDate());
 
   return Column(
