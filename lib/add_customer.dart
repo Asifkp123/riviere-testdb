@@ -6,7 +6,7 @@ class MobileNumberProvider extends ChangeNotifier {
   final TextEditingController mobile1Controller = TextEditingController();
   final TextEditingController mobile2Controller = TextEditingController();
   final TextEditingController mobile3Controller = TextEditingController();
-  final List<String> _mobileNumbers = [];
+  // final List<String> mobileNumbers = [];
   final Set<int> _selectedWhatsAppIndexes = {};
   String? _manualWhatsappNumber;
   String? _lastSelectedWhatsappNumber;
@@ -14,20 +14,30 @@ class MobileNumberProvider extends ChangeNotifier {
   bool mobilenumer2 = false;
   bool mobilenumer3 = false;
   bool mobilenumer4 = false;
-  List<String> get mobileNumbers => List.unmodifiable(_mobileNumbers);
-  Set<int> get selectedWhatsAppIndexes =>
-      Set.unmodifiable(_selectedWhatsAppIndexes);
+  // List<String> get mobileNumbers => List.unmodifiable(mobileNumbers);
+  List<String> mobileNumbers =[];
+  void addMobileNumberOnlyOne(String number) {
+    if (mobileNumbers.isEmpty) {
+      mobileNumbers.add(number); // first time -> add
+    } else {
+      mobileNumbers[0] = number; // later -> update
+    }
+    print("mobileNumbers ${mobileNumbers.length}");
+    notifyListeners();
+  }
+
+
+  Set<int> get selectedWhatsAppIndexes => Set.unmodifiable(_selectedWhatsAppIndexes);
   String? get manualWhatsappNumber => _manualWhatsappNumber;
   String? get lastSelectedWhatsappNumber => _lastSelectedWhatsappNumber;
 
   void addMobileNumber(String number) {
     if (number.length == 10 &&
-        !_mobileNumbers.contains(number) &&
-        _mobileNumbers.length < 4) {
-      _mobileNumbers.add(number);
+        !mobileNumbers.contains(number) && mobileNumbers.length < 4) {
+      mobileNumbers.add(number);
 
       // Update corresponding bool based on count
-      switch (_mobileNumbers.length) {
+      switch (mobileNumbers.length) {
         case 1:
           mobilenumer1 = true;
           mobile1Controller.text = number;
@@ -50,30 +60,30 @@ class MobileNumberProvider extends ChangeNotifier {
   }
 
   void removeMobileNumber(int index) {
-    if (index >= 0 && index < _mobileNumbers.length) {
-      final removed = _mobileNumbers.removeAt(index);
+    if (index >= 0 && index < mobileNumbers.length) {
+      final removed = mobileNumbers.removeAt(index);
       _selectedWhatsAppIndexes.remove(index);
-      _selectedWhatsAppIndexes.removeWhere((i) => i >= _mobileNumbers.length);
+      _selectedWhatsAppIndexes.removeWhere((i) => i >= mobileNumbers.length);
 
       if (_lastSelectedWhatsappNumber == removed) {
         _lastSelectedWhatsappNumber = null;
       }
 
       // Recalculate bools
-      mobilenumer1 = _mobileNumbers.length >= 1;
-      mobilenumer2 = _mobileNumbers.length >= 2;
-      mobilenumer3 = _mobileNumbers.length >= 3;
-      mobilenumer4 = _mobileNumbers.length >= 4;
+      mobilenumer1 = mobileNumbers.length >= 1;
+      mobilenumer2 = mobileNumbers.length >= 2;
+      mobilenumer3 = mobileNumbers.length >= 3;
+      mobilenumer4 = mobileNumbers.length >= 4;
 
       notifyListeners();
     }
   }
 
   // void removeMobileNumber(int index) {
-  //   if (index >= 0 && index < _mobileNumbers.length) {
-  //     final removed = _mobileNumbers.removeAt(index);
+  //   if (index >= 0 && index < mobileNumbers.length) {
+  //     final removed = mobileNumbers.removeAt(index);
   //     _selectedWhatsAppIndexes.remove(index);
-  //     _selectedWhatsAppIndexes.removeWhere((i) => i >= _mobileNumbers.length);
+  //     _selectedWhatsAppIndexes.removeWhere((i) => i >= mobileNumbers.length);
 
   //     if (_lastSelectedWhatsappNumber == removed) {
   //       _lastSelectedWhatsappNumber = null;
@@ -116,7 +126,7 @@ class MobileNumberProvider extends ChangeNotifier {
     _isPrimaryWhatsapp = true;
       _selectedWhatsAppIndexes.clear();
       _selectedWhatsAppIndexes.add(index);
-      _lastSelectedWhatsappNumber = _mobileNumbers[index];
+      _lastSelectedWhatsappNumber = mobileNumbers[index];
       notifyListeners();
     // }
 
@@ -135,7 +145,7 @@ class MobileNumberProvider extends ChangeNotifier {
 
   void setManualWhatsApp(String number) {
     print("fdfdfdfdddddfddff $number");
-    if (!_mobileNumbers.contains(number) &&
+    if (!mobileNumbers.contains(number) &&
         number.length == 10) {
       _selectedWhatsAppIndexes.clear();
       _manualWhatsappNumber = number;
@@ -154,7 +164,7 @@ class MobileNumberProvider extends ChangeNotifier {
      mobilenumer2 = false;
      mobilenumer3 = false;
      mobilenumer4 = false;
-    _mobileNumbers.clear();
+    mobileNumbers.clear();
      mobileController.clear();
      mobile1Controller.clear();
      mobile2Controller.clear();
