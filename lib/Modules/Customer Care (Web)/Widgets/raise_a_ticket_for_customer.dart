@@ -146,17 +146,27 @@ class RaiseATicketForCustomer extends StatelessWidget {
                         height: height / 23,
                         width: formElementWidth,
                         decoration: BoxDecoration(
-                          color: whiteFFFF,
+                          color: Colors.blue.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Align(
                           alignment: Alignment.centerLeft,
-                          child: Text_Widget(
-                            text: "Upload Photo",
-                            fontSize: font11,
-                            fontweight: wt400,
-                            color: black1111,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                text: "Upload Photo",
+                                fontSize: font11,
+                                fontweight: wt400,
+                                color: blue3598,
+                              ),
+                              Icon(
+                                Icons.image_outlined,
+                                color: blue3598,
+                              ),
+                            ],
                           ),
+
                         ),
                       ),
                     );

@@ -573,18 +573,18 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
         if (provider.hasError) {
           return Center(child: Text('Error: ${provider.errorMessage}'));
         }
-        if (provider.fetchPhoneOrderJobRolesList.isEmpty) {
+        if (provider.fetchReturnJobRolesList.isEmpty) {
           return const Center(child: Text('No job roles available'));
         }
 
         return Column(
           children: [
-            for (int i = 0; i < provider.fetchPhoneOrderJobRolesList.length; i += 4)
+            for (int i = 0; i < provider.fetchReturnJobRolesList.length; i += 4)
               Row(
                 children: [
-                  for (int j = 0; j < 4 && (i + j) < provider.fetchPhoneOrderJobRolesList.length; j++) ...[
+                  for (int j = 0; j < 4 && (i + j) < provider.fetchReturnJobRolesList.length; j++) ...[
                     _buildCheckbox(context, provider, i + j,routeNo),
-                    if (j < 4 && (i + j + 1) < provider.fetchPhoneOrderJobRolesList.length) sizedBoxWT25,
+                    if (j < 4 && (i + j + 1) < provider.fetchReturnJobRolesList.length) sizedBoxWT25,
                   ],
                 ],
               ),
@@ -600,13 +600,13 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
         Transform.scale(
           scale: 0.99,
           child: Checkbox(
-            value: provider.fetchPhoneOrderJobRolesList[index].isJobRollSelected,
+            value: provider.fetchReturnJobRolesList[index].isJobRollSelected,
             activeColor: blue8ED0,
             onChanged: (bool? newValue) async {
 
               provider.selectSingleRolePhoneOrder(index);
 
-              if(provider.fetchPhoneOrderJobRolesList[index].jobRollName=='Sales Executive'){
+              if(provider.fetchReturnJobRolesList[index].jobRollName=='Sales Executive'){
                 print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
                 await provider.fetchSalesExecitiveData('',context,"",routeNo);
                 print("im seletceddddddd1111111111 ");
@@ -620,7 +620,7 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
           ),
         ),
         Text_Widget(
-          text: provider.fetchPhoneOrderJobRolesList[index].jobRollName,
+          text: provider.fetchReturnJobRolesList[index].jobRollName,
           fontSize: font11,
           fontweight: wt500,
           color: black1111,
