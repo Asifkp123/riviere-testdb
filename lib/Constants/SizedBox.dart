@@ -179,3 +179,4 @@ Widget sizedBoxWT250 = const SizedBox(
 Widget sizedBoxHT300 = const SizedBox(
   height: 300,
 );
+Widget emptySizedBox =const SizedBox.shrink();

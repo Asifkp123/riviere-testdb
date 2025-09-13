@@ -102,6 +102,8 @@ class AuthProviderForSE with ChangeNotifier {
     _connectivityTimer?.cancel();
     _connectivitySubscription?.cancel();
     otpController.dispose();
+    _otpSub?.cancel();
+    _otpSub = null;
     super.dispose();
   }
 
@@ -424,17 +426,23 @@ userAuthorizedForSE(phoneNumber, context);
     });
 
   }
-  StreamSubscription? _otpSub;
+  StreamSubscription<DatabaseEvent>? _otpSub;
 
   void checkValueForKey(String targetKey, String pin, BuildContext context) {
     _isLoading = true;
     notifyListeners();
 
-    _otpSub = mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
-      if (!context.mounted) return; // ✅ prevents crash
+    // Cancel any existing subscription before starting a new one
+    _otpSub?.cancel();
+    _otpSub = null;
+
+    _otpSub = mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) async {
+      if (!context.mounted) return; // ✅ prevents crashes if widget unmounted
 
       if (databaseEvent.snapshot.exists) {
-        final map = databaseEvent.snapshot.value as Map;
+        final map = Map<String, dynamic>.from(
+          databaseEvent.snapshot.value as Map,
+        );
 
         for (final entry in map.entries) {
           final keyControllerValue = entry.key.toString();
@@ -454,7 +462,12 @@ userAuthorizedForSE(phoneNumber, context);
               otpController.clear();
               notifyListeners();
             }
-            _otpSub?.cancel(); // ✅ cancel after handling
+
+            // ✅ Safely cancel the subscription after handling
+            if (_otpSub != null) {
+              await _otpSub!.cancel();
+              _otpSub = null;
+            }
             break;
           }
         }

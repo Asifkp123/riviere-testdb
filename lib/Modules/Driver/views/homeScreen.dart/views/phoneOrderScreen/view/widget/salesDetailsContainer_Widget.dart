@@ -18,6 +18,7 @@ import '../../../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart'
 import '../../../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../../Admin(web)/controllers/admin_controllers.dart';
+import '../../../../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../../../../Salesman/controllers/serviceAgreementController.dart';
 
@@ -548,6 +549,8 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                       return InkWell(
                         onTap: () {
                           mainPro.toggleDismiss();
+                          SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
+                          provider.weeklyAverageConsumption(customerData.customerId);
                           smPro.setDndStatusForCustomer(customerData.enableDndStatus!);
                         callNext(CustomerDetailsScreenForSalesman(customerData: customerData,addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
                         },

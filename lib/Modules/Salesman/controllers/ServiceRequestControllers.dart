@@ -1316,8 +1316,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _isLoading = false;
 
       notifyListeners();
-      print("Fetched ${_pendingserviceRequests
-          .length} pending service requests for addedById: ");
+      print("Fetched ${_pendingserviceRequests.length} pending service requests for addedById: ");
     } catch (e) {
       print('Error fetching service requests: $e');
       _pendingServiceRequestsCount = 0; // Reset count on error

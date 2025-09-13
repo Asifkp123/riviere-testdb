@@ -189,13 +189,13 @@
       // Handle FIVE_GALLON_BOTTLE with DEPOSIT and FACILITY
       if (agreement.fiveGallonBottle != null && agreement.fiveGallonBottle!.isNotEmpty) {
         // Check for DEPOSIT
-        if (agreement.fiveGallonBottle!.containsKey('DEPOSIT')) {
+        if (agreement.fiveGallonBottle!.containsKey('DEPOSIT') && (double.tryParse(agreement.fiveGallonBottle!['DEPOSIT']!.toString()??'0')! >0)) {
           productNames.add("Five Gallon (Deposit)");
           productQuantities.add(agreement.fiveGallonBottle!['DEPOSIT']?.toString() ?? "0");
           productSaleTypes.add("Deposit");
         }
         // Check for FACILITY
-        if (agreement.fiveGallonBottle!.containsKey('FACILITY')) {
+        if (agreement.fiveGallonBottle!.containsKey('FACILITY') && (double.tryParse(agreement.fiveGallonBottle!['FACILITY']!.toString()??'0')! >0)) {
           productNames.add("Five Gallon (Facility)");
           productQuantities.add(agreement.fiveGallonBottle!['FACILITY']?.toString() ?? "0");
           productSaleTypes.add("Facility");

@@ -927,6 +927,7 @@ class AgreementCard extends StatelessWidget {
             ],
           ],
 
+
           sizedBoxHT10,
 
           // Optional: show grand total below lines (remove if not needed)

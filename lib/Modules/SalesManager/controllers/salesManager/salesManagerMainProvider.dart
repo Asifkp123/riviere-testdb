@@ -730,67 +730,140 @@ class SalesManagerMainProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
   bool get isLoadingStaff => _isLoadingEmployee;
 
-  Future<void> getAllStaffActive(String region, String jobRole) async {
+  // Future<void> getAllStaffActive(String region, String jobRole) async {
+  //   try {
+  //     _isLoadingEmployee = true;
+  //     notifyListeners();
+  //
+  //     salesExecutiveListAcitve.clear();
+  //     filterSalesExecutiveListActive.clear();
+  //
+  //     var datas = await db
+  //         .collection("STAFF_DETAILS")
+  //         .where("STAFF_JOB_ROLE", isEqualTo: jobRole)
+  //         .where("STAFF_REGION", isEqualTo: region)
+  //         .get();
+  //
+  //     if (datas.docs.isNotEmpty) {
+  //       salesExecutiveListAcitve.clear();
+  //       filterSalesExecutiveListActive.clear();
+  //       for (var element in datas.docs) {
+  //         Map<String, dynamic> map = element.data();
+  //         if (map['VACATION_STATUS']?.toString() == "On Vacation") {
+  //           continue;
+  //         }
+  //         List<String> routes = [];
+  //         List<String> routeIds = [];
+  //
+  //         if (map["STAFF_ROUTE"] is List) {
+  //           routes = List<String>.from(map["STAFF_ROUTE"]);
+  //         } else if (map["STAFF_ROUTE"] != null) {
+  //           routes = [map["STAFF_ROUTE"].toString()];
+  //         }
+  //
+  //         if (map["STAFF_ROUTE_ID"] is List) {
+  //           routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
+  //         } else if (map["STAFF_ROUTE_ID"] != null) {
+  //           routeIds = [map["STAFF_ROUTE_ID"].toString()];
+  //         }
+  //         String addedDate = '';
+  //         if (map['ADDED_TIME'] != null) {
+  //           if (map['ADDED_TIME'] is Timestamp) {
+  //             addedDate = DateFormat('dd-MM-yyyy').format((map['ADDED_TIME'] as Timestamp).toDate());
+  //           } else if (map['ADDED_TIME'] is String) {
+  //             addedDate = map['ADDED_TIME'];
+  //           }
+  //         }
+  //         String vacationFrom = '';
+  //         String vacationTo = '';
+  //
+  //         if (map['VACATION_FROM'] != null && map['VACATION_FROM'] is Timestamp) {
+  //           vacationFrom = DateFormat('dd-MM-yyyy').format((map['VACATION_FROM'] as Timestamp).toDate());
+  //         }
+  //
+  //         if (map['VACATION_TO'] != null && map['VACATION_TO'] is Timestamp) {
+  //           vacationTo = DateFormat('dd-MM-yyyy').format((map['VACATION_TO'] as Timestamp).toDate());
+  //         }
+  //
+  //         final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
+  //         StaffDetailsClass staff = StaffDetailsClass(
+  //           map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+  //           map['SECTION'] ??'',
+  //           map['TRANSFER_TO_ROUTE_ID'] ?? '',
+  //           map["STAFF_JOB_ROLE"]?.toString() ?? '',
+  //           map["STAFF_ID"]?.toString() ?? '',
+  //           map["STAFF_REGION"]?.toString() ?? '',
+  //           map["STAFF_REGION_ID"]?.toString() ?? '',
+  //           map["STAFF_EMPLOYEE_ID"]?.toString() ?? '',
+  //           map["STAFF_EMIRATES_ID"]?.toString() ?? '',
+  //           map["STAFF_NAME"]?.toString() ?? '',
+  //           map["STAFF_IMAGE_BASE64"]?.toString() ?? '',
+  //           map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
+  //           map["STAFF_WHATSAPP_NUMBER"]?.toString() ?? '',
+  //           map['STAFF_LATITUDE'] ?.toString() ?? '',
+  //           map['STAFF_LONGITUDE'] ?.toString() ?? '',
+  //           routes,
+  //           routeIds,
+  //           map["ACTIVE_CUSTOMER"]?.toString() ?? '',
+  //           map['VACATION_STATUS'] ?? '',
+  //           addedDate, vacationFrom,
+  //           vacationTo,
+  //           isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
+  //           double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
+  //
+  //         );
+  //         salesExecutiveListAcitve.add(staff);
+  //       }
+  //       filterSalesExecutiveListActive=salesExecutiveListAcitve;
+  //       notifyListeners();
+  //     } else {
+  //       print("No staff found for the given region and job role.");
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching staff details: $e");
+  //   } finally {
+  //     _isLoadingEmployee = false;
+  //     notifyListeners();
+  //   }
+  // }
+  DocumentSnapshot? _lastDocument;
+  bool _hasMore = true;
+  bool get hasMore => _hasMore;
+  Future<void> getAllStaffActive(String region, String jobRole, {bool loadMore = false,}) async {
+    print("Fetching staff for region: $region, jobRole: $jobRole, loadMore: $loadMore");
+    if (_isLoadingEmployee) return;
     try {
       _isLoadingEmployee = true;
       notifyListeners();
 
-      salesExecutiveListAcitve.clear();
-      filterSalesExecutiveListActive.clear();
-
-      var datas = await db
+      Query query = FirebaseFirestore.instance
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: jobRole)
           .where("STAFF_REGION", isEqualTo: region)
+          .orderBy("ADDED_TIME", descending: true)
+          .limit(5);
 
-          // .where("STAFF_REGION", isEqualTo: "Dubai")
-          .get();
-
-      if (datas.docs.isNotEmpty) {
+      if (loadMore && _lastDocument != null) {
+        query = query.startAfterDocument(_lastDocument!);
+      } else {
         salesExecutiveListAcitve.clear();
         filterSalesExecutiveListActive.clear();
+        _lastDocument = null;
+        _hasMore = true;
+      }
+      print("Initial query constructed.");
+      final datas = await query.get();
+
+      if (datas.docs.isNotEmpty) {
+        _lastDocument = datas.docs.last;
+     print("Last document updated for pagination.");
         for (var element in datas.docs) {
-          Map<String, dynamic> map = element.data();
-          if (map['VACATION_STATUS']?.toString() == "On Vacation") {
-            continue;
-          }
-          List<String> routes = [];
-          List<String> routeIds = [];
+          final map = element.data() as Map<String, dynamic>;
+          if (map['VACATION_STATUS']?.toString() == "On Vacation") continue;
 
-          if (map["STAFF_ROUTE"] is List) {
-            routes = List<String>.from(map["STAFF_ROUTE"]);
-          } else if (map["STAFF_ROUTE"] != null) {
-            routes = [map["STAFF_ROUTE"].toString()];
-          }
-
-          if (map["STAFF_ROUTE_ID"] is List) {
-            routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
-          } else if (map["STAFF_ROUTE_ID"] != null) {
-            routeIds = [map["STAFF_ROUTE_ID"].toString()];
-          }
-          String addedDate = '';
-          if (map['ADDED_TIME'] != null) {
-            if (map['ADDED_TIME'] is Timestamp) {
-              addedDate = DateFormat('dd-MM-yyyy').format((map['ADDED_TIME'] as Timestamp).toDate());
-            } else if (map['ADDED_TIME'] is String) {
-              addedDate = map['ADDED_TIME'];
-            }
-          }
-          String vacationFrom = '';
-          String vacationTo = '';
-
-          if (map['VACATION_FROM'] != null && map['VACATION_FROM'] is Timestamp) {
-            vacationFrom = DateFormat('dd-MM-yyyy').format((map['VACATION_FROM'] as Timestamp).toDate());
-          }
-
-          if (map['VACATION_TO'] != null && map['VACATION_TO'] is Timestamp) {
-            vacationTo = DateFormat('dd-MM-yyyy').format((map['VACATION_TO'] as Timestamp).toDate());
-          }
-
-          final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
-          StaffDetailsClass staff = StaffDetailsClass(
+          final staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
-            map['SECTION'] ??'',
+            map['SECTION'] ?? '',
             map['TRANSFER_TO_ROUTE_ID'] ?? '',
             map["STAFF_JOB_ROLE"]?.toString() ?? '',
             map["STAFF_ID"]?.toString() ?? '',
@@ -802,24 +875,36 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["STAFF_IMAGE_BASE64"]?.toString() ?? '',
             map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
             map["STAFF_WHATSAPP_NUMBER"]?.toString() ?? '',
-            map['STAFF_LATITUDE'] ?.toString() ?? '',
-            map['STAFF_LONGITUDE'] ?.toString() ?? '',
-            routes,
-            routeIds,
+            map['STAFF_LATITUDE']?.toString() ?? '',
+            map['STAFF_LONGITUDE']?.toString() ?? '',
+            (map["STAFF_ROUTE"] is List)
+                ? List<String>.from(map["STAFF_ROUTE"])
+                : (map["STAFF_ROUTE"] != null ? [map["STAFF_ROUTE"].toString()] : []),
+            (map["STAFF_ROUTE_ID"] is List)
+                ? List<String>.from(map["STAFF_ROUTE_ID"])
+                : (map["STAFF_ROUTE_ID"] != null ? [map["STAFF_ROUTE_ID"].toString()] : []),
             map["ACTIVE_CUSTOMER"]?.toString() ?? '',
             map['VACATION_STATUS'] ?? '',
-            addedDate, vacationFrom,
-            vacationTo,
+            (map['ADDED_TIME'] is Timestamp)
+                ? DateFormat('dd-MM-yyyy').format((map['ADDED_TIME'] as Timestamp).toDate())
+                : (map['ADDED_TIME'] ?? ''),
+            (map['VACATION_FROM'] is Timestamp)
+                ? DateFormat('dd-MM-yyyy').format((map['VACATION_FROM'] as Timestamp).toDate())
+                : '',
+            (map['VACATION_TO'] is Timestamp)
+                ? DateFormat('dd-MM-yyyy').format((map['VACATION_TO'] as Timestamp).toDate())
+                : '',
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
-
           );
+
           salesExecutiveListAcitve.add(staff);
         }
-        filterSalesExecutiveListActive=salesExecutiveListAcitve;
-        notifyListeners();
+
+        filterSalesExecutiveListActive = salesExecutiveListAcitve;
+        activeCountSalesMen = salesExecutiveListAcitve.length;
       } else {
-        print("No staff found for the given region and job role.");
+        _hasMore = false;
       }
     } catch (e) {
       print("Error fetching staff details: $e");

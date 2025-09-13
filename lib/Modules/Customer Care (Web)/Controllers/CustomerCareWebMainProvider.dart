@@ -7632,7 +7632,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         ///shib commented dont delete
         //fetching dsr bottle count
-        // String dsrCount = '0';
+        String dsrCount = '-';
         // if(map["CUSTOMER_ID"] != null){
         //   String customerId = map["CUSTOMER_ID"];
         //   await db.collection("CUSTOMERS").doc(customerId).get().then((value){
@@ -7644,6 +7644,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         //     }
         //   });
         // }
+
+              if(map['DSR_BOTTLES'] != null){
+                dsrCount = map['DSR_BOTTLES'].toString();
+              }
 
         String callType =
             map["CALL_TYPE"]?.toString().toUpperCase() ?? "EXISTING CUSTOMER";
@@ -8161,8 +8165,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             map["SHIFTED_STREET_NAME"] ?? "-",
             map["SHIFTED_REGION"] ?? "-",
             map["SHIFTED_ROUTE"] ?? "-",
-            map["WEEKLY_CONSUMPTION"] ?? "-",
-            // dsrCount,
+            //map["WEEKLY_CONSUMPTION"] ?? "-",
+             dsrCount,
             map["LOCATION"] ?? "-",
             map["STREET_NAME"] ?? "-",
             map["MAIN_ROAD"] ?? "-",
@@ -9774,6 +9778,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
           serialNumber: 1,
           remark: data["CANCELLED_REMARKS"] as String? ?? "",
+          addedByPhone: data['ADDED_BY_PHONE']as String? ?? "",
+          serviceDay: data['DELIVERY_DAY']as String? ?? "",
         );
       }).toList();
 
@@ -9869,6 +9875,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
         serialNumber: 1,
         remark: data["CANCELLED_REMARKS"] as String? ?? "",
+        addedByPhone: data['ADDED_BY_PHONE']as String? ?? "",
+        serviceDay: data['DELIVERY_DAY']as String? ?? "",
       ));
     }
 
@@ -14846,14 +14854,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<String> fetchSalesExecutiveName(String routeNumber) async {
+  Future<String> fetchSalesExecutiveName(String routeNumber, String region) async {
     print("Fetching Sales Manager for Route ID: $routeNumber");
     String salesExecutive = '';
     try {
       QuerySnapshot querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+          .where('STAFF_REGION', isEqualTo: region)
           .where('STAFF_ROUTE', arrayContains: routeNumber)
+          .where('STATUS', isEqualTo: 'ACTIVE')
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
@@ -14872,14 +14882,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     return salesExecutive;
   }
 
-  Future<String> fetchSalesManName(String routeNumber) async {
+  Future<String> fetchSalesManName(String routeNumber, String region, String section) async {
     print("Fetching Sales Manager for Route ID11111111111111: $routeNumber");
     String salesExecutive = '';
     try {
       QuerySnapshot querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
+          .where('STAFF_REGION', isEqualTo: region)
           .where('STAFF_ROUTE', arrayContains: routeNumber)
+          .where('SECTION', isEqualTo: section)
+          .where('STATUS', isEqualTo: 'ACTIVE')
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {

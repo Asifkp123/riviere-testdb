@@ -291,7 +291,35 @@ class AuthProviderForCashier with ChangeNotifier {
     });
 
   }
+  Future<bool> checkIfCashier(BuildContext context) async {
+    if (_mobileNumber.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please enter your mobile number"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
+    }
 
+    final QuerySnapshot adminSnapshot = await db
+        .collection("STAFF_DETAILS")
+        .where("STAFF_PHONE_NUMBER", isEqualTo: _mobileNumber)
+        .where("STAFF_JOB_ROLE", isEqualTo: "Cashier")
+        .get();
+
+    if (adminSnapshot.docs.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Mobile number not found or not a Cashier"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
+    }
+
+    return true;
+  }
   Future<void> userAuthorizedForCashier(String? phoneNumber, BuildContext context) async {
     final QuerySnapshot staffSnapshot = await db
         .collection("STAFF_DETAILS")
