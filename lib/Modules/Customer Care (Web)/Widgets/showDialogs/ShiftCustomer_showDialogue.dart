@@ -179,7 +179,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                   child: Wrap(
                                     spacing: 10,
                                     runSpacing: 10,
-                                    children: provider.regionsList.asMap().entries.map((entry) {
+                                    children: provider.regionList.asMap().entries.map((entry) {
                                       final index = entry.key;
                                       final region = entry.value;
                                       return GestureDetector(
