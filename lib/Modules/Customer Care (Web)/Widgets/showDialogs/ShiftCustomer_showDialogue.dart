@@ -179,13 +179,14 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                   child: Wrap(
                                     spacing: 10,
                                     runSpacing: 10,
-                                    children: provider.regionsList.asMap().entries.map((entry) {
+                                    children: provider.regionList.asMap().entries.map((entry) {
                                       final index = entry.key;
                                       final region = entry.value;
                                       return GestureDetector(
                                         onTap: () {
                                           provider.selectRegion(index);
                                           provider.toggleRegion(region.regionName,region.regionId);
+                                          provider.getRoutesByRegionCCForRoute(context, region.regionName);
                                         },
                                         child: Container(
                                           width: 210,
@@ -353,12 +354,12 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                 color: grey9B9B,
                                               ),
                                               children: const [
-                                                TextSpan(
-                                                  text: ' *',
-                                                  style: TextStyle(
-                                                    color: Colors.red,
-                                                  ),
-                                                ),
+                                                // TextSpan(
+                                                //   text: ' *',
+                                                //   style: TextStyle(
+                                                //     color: Colors.red,
+                                                //   ),
+                                                // ),
                                               ],
                                             ),
                                           ),
@@ -406,12 +407,12 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                 controller: provider.buildingNumberShiftCustomerController,
                                                 decoration: textFieldDecoration,
                                                 style: textFieldStyle,
-                                                validator: (value) {
-                                                  if (value == null || value.isEmpty) {
-                                                    return 'This cannot be empty';
-                                                  }
-                                                  return null;
-                                                },
+                                                // validator: (value) {
+                                                //   if (value == null || value.isEmpty) {
+                                                //     return 'This cannot be empty';
+                                                //   }
+                                                //   return null;
+                                                // },
                                               ),
                                             ),
                                           ),
@@ -887,7 +888,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
 
                                               return;
                                             }
-                                            final selectedRegion = provider.regionsList.any((region) => region.isSelected);
+                                            final selectedRegion = provider.regionList.any((region) => region.isSelected);
 
                                             if (!selectedRegion) {
                                               ScaffoldMessenger.of(context).showSnackBar(

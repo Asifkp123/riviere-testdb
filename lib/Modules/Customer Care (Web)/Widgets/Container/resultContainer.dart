@@ -270,6 +270,21 @@ class resultContainerWidget extends StatelessWidget {
                                     fontweight: wt500,
                                     color: black1111,
                                   ),
+
+
+                                  sizedBoxHT15,
+                                  Text_Widget(
+                                    text: "Email ID",
+                                    fontSize: font10,
+                                    fontweight: wt400,
+                                    color: grey9B9B,
+                                  ),
+                                  Text_Widget(
+                                    text: customer.email ?? 'N/A',
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                    color: black1111,
+                                  ),
                                 ],
                               ),
                               sizedBoxWT25,

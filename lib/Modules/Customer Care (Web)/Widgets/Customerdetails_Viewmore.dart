@@ -1906,13 +1906,16 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                 ),
                             ],
                           ),
+                          if(salesExecutiveName != "No Name" && salesExecutiveName != "NIL" && salesExecutiveName != "Error" && salesExecutiveName != "-")
                           sizedBoxHT20,
+                          if(salesExecutiveName != "No Name" && salesExecutiveName != "NIL" && salesExecutiveName != "Error" && salesExecutiveName != "-")
                           Text_Widget(
                             text: "Sales Executive",
                             fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
+                          if(salesExecutiveName != "No Name" && salesExecutiveName != "NIL" && salesExecutiveName != "Error" && salesExecutiveName != "-")
                           Row(
                             children: [
                               Text_Widget(
