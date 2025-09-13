@@ -19,6 +19,10 @@ class DetailedMapWebScreen extends StatelessWidget {
       provider.showSnackBar('Please select a location first', context);
       return;
     }
+    final initialLocation = provider.selectedLocation!;
+    final initialAddress = provider.address;
+
+    print("first pickedAddress $initialAddress");
     double screenWidth = MediaQuery.of(context).size.width;
     double screenHeight = MediaQuery.of(context).size.height;
     showDialog(
@@ -140,10 +144,18 @@ class DetailedMapWebScreen extends StatelessWidget {
                           elevation: 0,
                         ),
                         onPressed: () {
-                          Navigator.pop(dialogContext);
-                          Navigator.pop(dialogContext);
-                          onLocationPicked?.call(provider.selectedLocation!, provider.address);
+                          print("pickedAddress  second ${provider.address}");
+
+print("pickedLocation $initialLocation ");
+print("pickedAddress $initialAddress ");
+                          // first return value before popping screens
+                          onLocationPicked?.call(initialLocation, initialAddress);
+
                           provider.showSnackBar('Location picked successfully', context);
+
+                          // then close both dialog and screen
+                          Navigator.pop(dialogContext); // close dialog
+                          Navigator.pop(context);
                         },
                         child: const Text(
                           'Confirm',

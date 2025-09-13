@@ -196,7 +196,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     required String hint,
     required FocusNode focusNode,
     FocusNode? nextFocus,
-    bool isRequired = false,
+    bool? isRequired,
     TextInputType keyboardType = TextInputType.text, // Default: Text input
     Widget? suffix,
     bool readOnly = false,
@@ -208,6 +208,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     String? Function(String?)? validator,
     InputDecoration? decoration, // NEW: Option to allow only numbers
   }) {
+    final requiredFlag = isRequired ?? true;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -223,7 +224,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                   color: Color(0xFF545454),
                 ),
               ),
-              if (isRequired)
+              if (requiredFlag)
                 const Text(
                   ' *',
                   style: TextStyle(
@@ -278,7 +279,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
               border: InputBorder.none,
               suffixIcon: suffix,
             ),
-            validator: isRequired
+            validator: requiredFlag
                 ? (value) => (value == null || value.isEmpty)
                     ? 'This field is required'
                     : null
@@ -1230,9 +1231,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+
                               MobileNumberForm(
-                                onNumbersChanged: (List<String> mobileNumbers,
-                                    Set<int> whatsappIndexes,
+                                onNumbersChanged: (List<String> mobileNumbers, Set<int> whatsappIndexes,
                                     [List<String> manualWhatsappNumbers = const []]) {
                                   print("kkkkkkkkkkkkkkkkkk mobileNumbers=$mobileNumbers  whatsappIndexes=$whatsappIndexes");
                                   final log = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
@@ -1326,7 +1327,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               const Row(
                                 children: [
                                   Text(
-                                    "Route",
+                                    "Route ",
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w500,
@@ -2036,7 +2037,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 //     .buildingNumberController,
                                 label: "Building Number",
                                 hint: "Number",
-                                isRequired: true,
+                                isRequired: false,
                                 focusNode:
                                     _customerFormData.buildingNumberFocus,
                                 nextFocus: _customerFormData.floorFocus,
@@ -3361,6 +3362,7 @@ class MobileNumberForm extends StatelessWidget {
     }
   }
   String getMobileLabelText(int count) {
+    print("voimvimdivnini $count");
     switch (count) {
       case 0:
         return 'Primary Mobile Number';
@@ -3387,6 +3389,7 @@ class MobileNumberForm extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<MobileNumberProvider>(
       builder: (context, provider, _) {
+        print("shhhhhhhhhhhhhhhh ${provider.mobileNumbers}");
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -3432,6 +3435,7 @@ class MobileNumberForm extends StatelessWidget {
         VoidCallback? onAddPressed,
         Function(String)? onChanged,
       }) {
+    print("fgwerhhhhherger   $label");
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -3535,57 +3539,57 @@ class MobileNumberForm extends StatelessWidget {
 
         // 👇 show only when primary
         if (label == "Primary Mobile Number")
-          ///working
-          // Consumer<MobileNumberProvider>(
-          //   builder: (context, provider, _) {
-          //     final log =
-          //     Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-          //
-          //     return Row(
-          //       children: [
-          //         Radio<int?>(
-          //           value: 0, // primary index
-          //           groupValue: provider.selectedIndex,
-          //           onChanged: (int? val) {
-          //             if (provider.selectedIndex == val) {
-          //               provider.unselectWhatsAppIndex(0);
-          //             } else {
-          //               log.whatsAppNumberController.text =
-          //                   controller.text; // primary mobile
-          //               provider.selectWhatsAppIndex(0);
-          //             }
-          //           },
-          //         ),
-          //         const Text("Same as Whatsapp Number"),
-          //       ],
-          //     );
-          //   },
-          // ),
-    Consumer<MobileNumberProvider>(
-    builder: (context, provider, _) {
-    final log = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+        ///working
+        // Consumer<MobileNumberProvider>(
+        //   builder: (context, provider, _) {
+        //     final log =
+        //     Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+        //
+        //     return Row(
+        //       children: [
+        //         Radio<int?>(
+        //           value: 0, // primary index
+        //           groupValue: provider.selectedIndex,
+        //           onChanged: (int? val) {
+        //             if (provider.selectedIndex == val) {
+        //               provider.unselectWhatsAppIndex(0);
+        //             } else {
+        //               log.whatsAppNumberController.text =
+        //                   controller.text; // primary mobile
+        //               provider.selectWhatsAppIndex(0);
+        //             }
+        //           },
+        //         ),
+        //         const Text("Same as Whatsapp Number"),
+        //       ],
+        //     );
+        //   },
+        // ),
+          Consumer<MobileNumberProvider>(
+            builder: (context, provider, _) {
+              final log = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
 
-    return Row(
-    children: [
-      Checkbox(
-        value: provider.isPrimaryWhatsapp, // ✅ controlled by bool
-        onChanged: (bool? checked) {
-          if (checked == true) {
-            log.whatsAppNumberController.text = controller.text;
-            provider.selectPrimaryAsWhatsapp(controller.text);
-          } else {
-            provider.unselectPrimaryAsWhatsapp();
-          }
-        },
-      ),
+              return Row(
+                children: [
+                  Checkbox(
+                    value: provider.isPrimaryWhatsapp, // ✅ controlled by bool
+                    onChanged: (bool? checked) {
+                      if (checked == true) {
+                        log.whatsAppNumberController.text = controller.text;
+                        provider.selectPrimaryAsWhatsapp(controller.text);
+                      } else {
+                        provider.unselectPrimaryAsWhatsapp();
+                      }
+                    },
+                  ),
 
-       Text("Same as Whatsapp Number"),
-    ],
-    );
-    },
-    ),
+                  Text("Same as Whatsapp Number"),
+                ],
+              );
+            },
+          ),
 
-    ],
+      ],
     );
   }
 
