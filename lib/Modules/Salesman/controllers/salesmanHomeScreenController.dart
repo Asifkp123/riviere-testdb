@@ -685,6 +685,7 @@ class SalesmenHomescreenProvider with ChangeNotifier {
 
   void onItemTapped(int index) {
     _selectedIndex = index;
+    print("_selectedIndex $_selectedIndex");
     notifyListeners();
   }
 
