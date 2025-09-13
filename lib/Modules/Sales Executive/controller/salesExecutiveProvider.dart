@@ -14512,10 +14512,10 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     _selectedTaskCategory = category;
     notifyListeners();
   }
+
   /// route pending tasks
   List<TicketModelSm> ticketPendingTasksForSe = [];
   Future<void> fetchAssignedPendingTicketsForSe(String regionId, String userId) async {
-    print("ncdjncdnvindi $userId");
     ticketPendingTasksForSe.clear();
     final querySnapshot = await db
         .collection("CUSTOMER_CARE_LOGS")
