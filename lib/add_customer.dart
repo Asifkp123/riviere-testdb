@@ -145,13 +145,18 @@ class MobileNumberProvider extends ChangeNotifier {
 
   void setManualWhatsApp(String number) {
     print("fdfdfdfdddddfddff $number");
-    if (!_mobileNumbers.contains(number) &&
-        number.length == 10) {
+    if (!_mobileNumbers.contains(number) && number.length == 10) {
       _selectedWhatsAppIndexes.clear();
       _manualWhatsappNumber = number;
+      print("fdfdfdfdddddfddff $_manualWhatsappNumber");
       _lastSelectedWhatsappNumber = null;
       notifyListeners();
     }
+  }
+
+  setSingleWhatsappNo(String number){
+    _manualWhatsappNumber = number;
+    notifyListeners();
   }
 
   void removeManualWhatsApp() {

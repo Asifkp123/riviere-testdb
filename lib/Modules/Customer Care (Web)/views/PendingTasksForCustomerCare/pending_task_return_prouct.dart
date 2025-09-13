@@ -179,34 +179,34 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                             ),
                           ),
                         ),
-                        sizedBoxWT5,
-                        Container(
-                          height: height / 16.5,
-                          width: width / 5.8,
-                          decoration: BoxDecoration(
-                              color: blueF3FF,
-                              borderRadius: BorderRadius.circular(8)),
-                          child: Padding(
-                            padding: const EdgeInsets.all(5),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Text_Widget(
-                                    text: "Completed",
-                                    fontSize: width / 138,
-                                    fontweight: FontWeight.w500),
-                                sizedBoxWT30,
-                                Text_Widget(
-                                  text: value.returnProduct_AttentingCount.toString(),
-                                  fontSize: width / 98,
-                                  fontweight: FontWeight.w700,
-                                  color: blue3F9D,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                        // sizedBoxWT5,
+                        // Container(
+                        //   height: height / 16.5,
+                        //   width: width / 5.8,
+                        //   decoration: BoxDecoration(
+                        //       color: blueF3FF,
+                        //       borderRadius: BorderRadius.circular(8)),
+                        //   child: Padding(
+                        //     padding: const EdgeInsets.all(5),
+                        //     child: Row(
+                        //       mainAxisAlignment: MainAxisAlignment.start,
+                        //       crossAxisAlignment: CrossAxisAlignment.center,
+                        //       children: [
+                        //         Text_Widget(
+                        //             text: "Completed",
+                        //             fontSize: width / 138,
+                        //             fontweight: FontWeight.w500),
+                        //         sizedBoxWT30,
+                        //         Text_Widget(
+                        //           text: value.returnProduct_CompletedCount.toString(),
+                        //           fontSize: width / 98,
+                        //           fontweight: FontWeight.w700,
+                        //           color: blue3F9D,
+                        //         ),
+                        //       ],
+                        //     ),
+                        //   ),
+                        // ),
                         sizedBoxWT5,
                         InkWell(
                           onTap: () {
@@ -947,14 +947,15 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
   }
 
   Widget _buildStatusCell(ActivityModel activity, double width, double height, BuildContext context, Color colorRow) {
-    String currentStatus = activity.phoneOrderDeliveryStatus.toUpperCase();
-    // if (!["PENDING", "COMPLETED"].contains(currentStatus)) {
-    //   currentStatus = "PENDING";
-    // }
-    if (!["PENDING", "COMPLETED", "COMPLETED"].contains(currentStatus)) {
+    String currentStatus = activity.calledStatus.toUpperCase();
+    print("Current status for activity ID ${activity.id}: $currentStatus");
+    if (!["PENDING", "ATTENDING"].contains(currentStatus)) {
       currentStatus = "PENDING";
     }
-    final List<String> statusOptions = ["PENDING", "COMPLETED", "COMPLETED"];
+    // if (!["PENDING", "COMPLETED", "ATTENDING"].contains(currentStatus)) {
+    //   currentStatus = "PENDING";
+    // }
+    final List<String> statusOptions = ["PENDING", "ATTENDING"];
 
 
     return Center(
