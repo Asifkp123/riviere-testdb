@@ -15,15 +15,25 @@ class MobileNumberProvider extends ChangeNotifier {
   bool mobilenumer3 = false;
   bool mobilenumer4 = false;
   List<String> get mobileNumbers => List.unmodifiable(_mobileNumbers);
-  Set<int> get selectedWhatsAppIndexes =>
-      Set.unmodifiable(_selectedWhatsAppIndexes);
+  // List<String> _mobileNumbers =[];
+  void addMobileNumberOnlyOne(String number) {
+    if (_mobileNumbers.isEmpty) {
+      _mobileNumbers.add(number); // first time -> add
+    } else {
+      _mobileNumbers[0] = number; // later -> update
+    }
+    print("_mobileNumbers ${_mobileNumbers.length}");
+    notifyListeners();
+  }
+
+
+  Set<int> get selectedWhatsAppIndexes => Set.unmodifiable(_selectedWhatsAppIndexes);
   String? get manualWhatsappNumber => _manualWhatsappNumber;
   String? get lastSelectedWhatsappNumber => _lastSelectedWhatsappNumber;
 
   void addMobileNumber(String number) {
     if (number.length == 10 &&
-        !_mobileNumbers.contains(number) &&
-        _mobileNumbers.length < 4) {
+        !_mobileNumbers.contains(number) && _mobileNumbers.length < 4) {
       _mobileNumbers.add(number);
 
       // Update corresponding bool based on count
@@ -168,23 +178,15 @@ class MobileNumberProvider extends ChangeNotifier {
 
   void changeMobileNumber(String index, String number){
     switch(index){
-      case '0' : mobileNumbers[0] == number;
+      case '0' : _mobileNumbers[0] == number;
       break;
-      case '1' : mobileNumbers[1] == number;
+      case '1' : _mobileNumbers[1] == number;
       break;
-      case '2' : mobileNumbers[2] == number;
+      case '2' : _mobileNumbers[2] == number;
       break;
     }
     notifyListeners();
   }
 
-  void addMobileNumberOnlyOne(String number) {
-    if (_mobileNumbers.isEmpty) {
-      _mobileNumbers.add(number); // first time -> add
-    } else {
-      _mobileNumbers[0] = number; // later -> update
-    }
-    print("_mobileNumbers ${_mobileNumbers.length}");
-    notifyListeners();
-  }
+
 }

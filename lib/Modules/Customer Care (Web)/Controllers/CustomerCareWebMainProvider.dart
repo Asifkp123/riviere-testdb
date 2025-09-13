@@ -2327,9 +2327,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //
   //   notifyListeners();
   // }
+
   updateMobileNumbers(List<String> numbers, Set<int> whatsappIndexes,
       [List<String> manualWhatsappNumbers = const []]) {
-    print("entered updateMobileNumbers in customercarewebmainprovider");
+    print("entered updateMobileNumbers in $numbers  ");
+    print("entered manualWhatsappNumbers in $manualWhatsappNumbers  ");
     customerMobileNumbers = numbers;
     selectedWhatsAppIndexes = whatsappIndexes;
 
