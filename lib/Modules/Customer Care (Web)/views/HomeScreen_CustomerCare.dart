@@ -1163,6 +1163,7 @@ print(routID);
         activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
         activityLogPro.getUserName();
         salesProvider.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
+        salesProvider.weeklyAverageConsumption(activityLogPro.selectedCustomerID);
 
         await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
         print("Navigating to ExistingCustomer_Details");

@@ -451,7 +451,8 @@ class CustomerCareWebProvider with ChangeNotifier {
           dsrBottle: data["DSR_BOTTLES"] ?? 0,
           requiredBottle: data["REQUIRED_BOTTLES"] ?? 0, serialNumber: 1,
           remark: data["CANCELLED_REMARKS"] as String? ?? "",
-
+          addedByPhone: data['ADDED_BY_PHONE']as String? ?? "",
+          serviceDay: data['DELIVERY_DAY']as String? ?? "",
         );
 
       }).toList();
@@ -583,7 +584,8 @@ class CustomerCareWebProvider with ChangeNotifier {
         dsrBottle: data["DSR_BOTTLES"] ?? 0,
         requiredBottle: data["REQUIRED_BOTTLES"] ?? 0, serialNumber: 1,
         remark: data["CANCELLED_REMARKS"] as String? ?? "",
-
+        addedByPhone: data['ADDED_BY_PHONE']as String? ?? "",
+        serviceDay: data['DELIVERY_DAY']as String? ?? "",
       ));
     }
 
@@ -1650,7 +1652,8 @@ class CustomerCareWebProvider with ChangeNotifier {
           products: data['PRODUCTS'],
           fiveGallonBottle: data['FIVE_GALLON_BOTTLE'], serialNumber: 1,
           remark: data["CANCELLED_REMARKS"] as String? ?? "",
-
+          addedByPhone: data['ADDED_BY_PHONE']as String? ?? "",
+          serviceDay: data['DELIVERY_DAY']as String? ?? "",
 
         );
 

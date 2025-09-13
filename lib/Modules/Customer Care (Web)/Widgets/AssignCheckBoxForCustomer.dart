@@ -677,7 +677,7 @@ void selectStaffListPhoneOrderSalesExecutive(BuildContext context, String custom
                       GestureDetector(
                         onTap: () {
                           if (provider.fetchPhoneOrderJobRolesList.isNotEmpty) {
-                            provider.fetchPhoneOrderJobRolesList[2].isJobRollSelected = false;
+                            provider.fetchPhoneOrderJobRolesList[1].isJobRollSelected = false;
                             provider.selectedExecutive.clear();
                             provider.selectSalesExecutiveAll = false;
                             provider.notifyListeners();
@@ -702,7 +702,7 @@ void selectStaffListPhoneOrderSalesExecutive(BuildContext context, String custom
                         itemBuilder: (context, index) {
                           if (index == 0) {
                             // All Option
-                            final isSelected = provider.selectedAll;
+                            final isSelected = provider.selectSalesExecutiveAll;
                             return GestureDetector(
                               onTap: () {
                                 provider.selectAllExecutive();

@@ -103,7 +103,7 @@ class _ThreeDropDown_ContainersState extends State<ThreeDropDown_Containers> {
                           ),
                           items: provider.offerslList.map((offer) {
                             return Image.network(
-                              offer.offerImage,
+                              "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${offer.offerImage}",
                               scale: 5,
                             );
                           }).toList(),
