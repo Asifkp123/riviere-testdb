@@ -15,6 +15,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../controller/salesExecutiveHomeScreenProvider.dart';
 import '../../customers_Screen.dart';
 import '../homeScreen/home_Screen.dart';
+import '../homeScreen/view/TaskScreenForSe/taskScreenForSe.dart';
 import '../notifications/notification_main_screen.dart';
 import '../vehicleStatusScreen/vehicleStatus_Screen.dart';
 
@@ -113,6 +114,37 @@ class BottomNavigation extends StatelessWidget {
                       ],
                     ),
                     actions: [
+                      Consumer<SalesExecutiveProvider>(
+                        builder: (context78, sePro, child) {
+                          return  IconButton(
+                            onPressed: () {
+                              sePro.fetchAssignedPendingTicketsForSe(regionId,userId);
+                              // SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
+                              // salesmanPro.fetchAssignedPendingTickets(widget.regionId,widget.route);
+                              // provider.fetchPendingServiceRequests(widget.route);
+                              // provider.fetchReturnProductTask(widget.regionId,widget.route);
+                              // callNext(Servicerequestlistscreen(
+                              //   addedById: widget.userId,
+                              //   addedbyName: widget.userName,
+                              //   addedbyPhone: widget.userPhone,
+                              //   addedRoute: widget.route,
+                              // ), context);
+                              callNext(TaskScreenForSe(), context);
+                            },
+                            icon: Badge.count(
+                              backgroundColor: Colors.red,
+                              padding: const EdgeInsets.all(1),
+                              isLabelVisible:false,count: 0,
+                              child: const Icon(
+                                Icons.task_outlined,
+                                color: blue3F9D, // Ensure blue3F9D is defined in your project
+                              ),
+                            ),
+
+                          );
+                        },
+                      ),
+
                       StreamBuilder<int>(
                           stream: provider.getUnreadNotificationsCountForSalesExecutive(regionId,provider.homeSelectedRoute,userId),
                           initialData: 0,

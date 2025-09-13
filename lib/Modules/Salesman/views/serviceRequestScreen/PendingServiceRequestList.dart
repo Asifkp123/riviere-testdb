@@ -80,13 +80,6 @@ class IssueListScreen extends StatelessWidget {
           return Center(child: Text("Error: ${controller.error}"));
         }
 
-        if (controller.pendingserviceRequests.isEmpty&&controller.returnProductTaskList.isEmpty) {
-          return const Center(child: Padding(
-            padding: EdgeInsets.only(top: 20),
-            child: Text("No Pending Service Requests"),
-          ));
-        }
-
         return ListView.builder(
           physics: const ScrollPhysics(),
           shrinkWrap: true,

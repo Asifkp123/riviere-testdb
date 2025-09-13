@@ -51,3 +51,44 @@ class Servicerequesttabbar extends StatelessWidget {
     );
   }
 }
+
+class ReusableTabBar extends StatelessWidget {
+  final String selectedCategory;
+  final List<String> categories; // e.g. ["Pending", "Completed"]
+  final void Function(String) onCategorySelected;
+
+  const ReusableTabBar({
+    super.key,
+    required this.selectedCategory,
+    required this.categories,
+    required this.onCategorySelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: categories.map((category) {
+        return Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: BasicButton_Widget(
+              radius: 7,
+              height: 40,
+              text: category,
+              text1: '',
+              onPressed: () => onCategorySelected(category), // ✅ Only callback
+              backgroundColor: selectedCategory == category
+                  ? blue3F9D
+                  : whiteFFFF,
+              textColor: selectedCategory == category
+                  ? Colors.white
+                  : Colors.black,
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+}
+

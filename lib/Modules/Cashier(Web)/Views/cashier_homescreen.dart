@@ -614,7 +614,7 @@ class CashierHomeScreen extends StatelessWidget {
                                           splashColor: Colors.transparent,
                                           hoverColor: Colors.transparent,
                                           onTap: () async {
-
+                                            if (cashierPro.isFetchingSalesReport) return;
                                             if (item.staffJobRole == "Driver"||item.staffJobRole == "Sales Executive") {
                                               cashierPro.setDriverSelected(true);
                                             } else {
