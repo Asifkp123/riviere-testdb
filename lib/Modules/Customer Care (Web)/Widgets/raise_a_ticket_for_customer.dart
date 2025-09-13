@@ -163,6 +163,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
                               Icon(
                                 Icons.image_outlined,
                                 color: blue3598,
+                                size: 15,
                               ),
                             ],
                           ),
