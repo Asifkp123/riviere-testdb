@@ -1287,6 +1287,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<List<BuildingModel>> getBuldingNameByLocationCCForNew(
       String region, String route, String location) async {
     try {
+      print("jjjjjjjjjjddj region $region    route $route    location $location");
       filteredBuildingsList.clear();
       buildingsList.clear();
       final QuerySnapshot querySnapshot = await db

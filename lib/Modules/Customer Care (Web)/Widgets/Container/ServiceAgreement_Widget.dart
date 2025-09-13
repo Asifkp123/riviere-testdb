@@ -871,10 +871,9 @@ class AgreementCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Keep same behavior as your snippet (microseconds):
-    final agreementDate =
-    DateTime.fromMicrosecondsSinceEpoch(agreement.addedByDateMillis);
-    final formattedDate =
-    DateFormat('dd-MM-yyyy  hh:mm a').format(agreementDate);
+    // final agreementDate = DateTime.fromMicrosecondsSinceEpoch(agreement.addedByDateMillis);
+    print("dffffffffffffffffffffdddddddddddd ${agreement.addedByDateMillis}");
+    final formattedDate = DateFormat('dd-MM-yyyy  hh:mm a').format(DateTime.fromMicrosecondsSinceEpoch(agreement.addedByDateMillis));
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
@@ -912,19 +911,20 @@ class AgreementCard extends StatelessWidget {
                 count: _getCount(agreement, "DEPOSIT"),
                 price: showLinePrice
                     ? _resolveLinePrice(type: "DEPOSIT", agreement: agreement)
-                    : null,
+                    : "0",
               ),
               sizedBoxHT6,
             ],
-            if (_hasFacility(agreement)) ...[
-              _lineRow(
-                leftLabel: "Facility",
-                count: _getCount(agreement, "FACILITY"),
-                price: showLinePrice
-                    ? _resolveLinePrice(type: "FACILITY", agreement: agreement)
-                    : null,
-              ),
-            ],
+            ///SHIB COMMENTED
+            // if (_hasFacility(agreement)) ...[
+            //   _lineRow(
+            //     leftLabel: "Facility",
+            //     count: _getCount(agreement, "FACILITY"),
+            //     price: showLinePrice
+            //         ? _resolveLinePrice(type: "FACILITY", agreement: agreement)
+            //         : null,
+            //   ),
+            // ],
           ],
 
 
@@ -942,7 +942,7 @@ class AgreementCard extends StatelessWidget {
                 ),
               ),
               Text_Widget(
-                text: "${agreement.totalPrice.toStringAsFixed(2)} AED",
+                text: agreement.totalAmountOFFiveGallonFacility,
                 fontSize: font14,
                 fontweight: wt500,
                 color: black1111,
@@ -965,7 +965,8 @@ class AgreementCard extends StatelessWidget {
   }
 
   // Right-aligned "count | total" unit, with a thin divider between them
-  Widget _rightBlock({required int count, double? price}) {
+  Widget _rightBlock({required int count, required String price}) {
+    print("hghhghiiiiiiii price=$price");
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -980,7 +981,8 @@ class AgreementCard extends StatelessWidget {
           Container(height: 16, width: 1, color: grey5454),
           sizedBoxWT10,
           Text_Widget(
-            text: "${price.toStringAsFixed(2)} AED",
+            // text: "${(double.tryParse(price) ?? 0).toStringAsFixed(2)} AED",
+            text: price,
             fontSize: font14,
             fontweight: wt500,
             color: black1111,
@@ -994,7 +996,7 @@ class AgreementCard extends StatelessWidget {
   Widget _lineRow({
     required String leftLabel,
     required int count,
-    double? price,
+    required String price,
   }) {
     return Row(
       children: [
@@ -1023,7 +1025,7 @@ class AgreementCard extends StatelessWidget {
       (a.fiveGallonBottle?[key] ?? 0) as int;
 
   // Example price splitter: proportional to counts (adjust to your business rules)
-  double _resolveLinePrice({
+  String _resolveLinePrice({
     required String type, // "DEPOSIT" or "FACILITY"
     required ServiceAgreementModel agreement,
   }) {
@@ -1031,12 +1033,14 @@ class AgreementCard extends StatelessWidget {
     final facilityCount = _getCount(agreement, "FACILITY");
     final totalCount = depositCount + facilityCount;
 
-    if (totalCount == 0) return 0;
-    if (type == "DEPOSIT" && facilityCount == 0) return agreement.totalPrice;
-    if (type == "FACILITY" && depositCount == 0) return agreement.totalPrice;
+    print("qqqqqqqqqqq totalCount= $totalCount");
+    if (totalCount == 0) return "0";
+    // if (type == "DEPOSIT" && facilityCount == 0) return agreement.totalPrice.toString();
+    // if (type == "FACILITY" && depositCount == 0) return agreement.totalPrice.toString();
 
     final share =
         (type == "DEPOSIT" ? depositCount : facilityCount) / totalCount;
-    return agreement.totalPrice * share;
+    // return agreement.totalPrice * share;
+    return agreement.totalAmountOFFiveGallonFacility;
   }
 }

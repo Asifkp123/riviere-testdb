@@ -1133,6 +1133,9 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                             (LatLng location, String address,) {
                                           print('Picked location: $location, Address: $address 111111111111111111111111111  ${mapPro.address}');
                                           // Optionally, you can update your UI or state here with the picked location
+                                          // Future.delayed(Duration(seconds: 1),(){
+                                          //   mapPro.setSelectedAddress(address);
+                                          // });
                                           log.customerBuildingLocation.text =address;
                                               // mapPro.selectedLocation != null
                                               //     ? ' ${mapPro.address}'
@@ -1556,7 +1559,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                       try {
                                         await locValue
                                             .getBuldingNameByLocationCCForNew(
-                                                _selectedRegion,
+                                                locValue.regionName,//_selectedRegion,
                                                 locValue.routeNo,
                                                 selection);
                                       } catch (e) {
