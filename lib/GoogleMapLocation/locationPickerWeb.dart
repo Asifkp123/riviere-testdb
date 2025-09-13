@@ -146,7 +146,7 @@ class DetailedMapWebScreen extends StatelessWidget {
                         onPressed: () {
                           print("pickedAddress  second ${provider.address}");
 
-print("pickedLocation $initialLocation ");
+print("pickedLocation $initialLocation");
 print("pickedAddress $initialAddress ");
                           // first return value before popping screens
                           onLocationPicked?.call(initialLocation, initialAddress);

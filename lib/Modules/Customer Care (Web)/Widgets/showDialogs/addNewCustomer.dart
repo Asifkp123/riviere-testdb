@@ -2942,10 +2942,10 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           listen: false);
 
                                   final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
-                                  if(log.mobileNumberController.text.isNotEmpty && !mobPro.mobileNumbers.contains(log.mobileNumberController.text)){
-                                    // mobPro.mobileNumbers.add(log.mobileNumberController.text);
-                                    mobPro.addMobileNumber(log.mobileNumberController.text);
-                                  }
+                                  // if(log.mobileNumberController.text.isNotEmpty && !mobPro.mobileNumbers.contains(log.mobileNumberController.text)){
+                                  //   // mobPro.mobileNumbers.add(log.mobileNumberController.text);
+                                  //   mobPro.addMobileNumber(log.mobileNumberController.text);
+                                  // }
                                   await log.updateMobileNumbers(mobPro.mobileNumbers, mobPro.selectedWhatsAppIndexes, [mobPro.manualWhatsappNumber ?? '']);
                                       // mobileNumbers, whatsappIndexes, manualWhatsappNumbers);
 
@@ -3415,6 +3415,7 @@ class MobileNumberForm extends StatelessWidget {
                   // }
                   if(provider.mobileController.text.isNotEmpty && provider.mobileController.text.length == 10){
                     context.read<CustomerCareWebMainProvider>().mobileNumberController.text = provider.mobileController.text;
+                    provider.addMobileNumberOnlyOne(provider.mobileController.text);
                   }
                 }
 

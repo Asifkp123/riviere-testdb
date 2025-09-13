@@ -274,7 +274,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                         _buildHeaderCell("Assigned to", width / 10, width),
                                                         _buildHeaderCell("Follow Up By", width / 10, width),
                                                         _buildHeaderCell("Called By", width / 10, width),
-                                                        _buildHeaderCell("", width / 10, width), // Edit column
+                                                        _buildHeaderCell("", width / 9, width), // Edit column
                                                       ],
                                                     ),
                                                   ),
@@ -360,8 +360,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                                       _buildDataCell(activity.assignedTo, width / 10, width, height),
                                                                       // Edit button
                                                                       activity.calledStatus.toUpperCase()=="COMPLETED"?SizedBox(width: width*.1,):_buildEditCell(activity, width, height, context),
-                                                                    ],
-                                                                  ),
+                                                                    ],                                                                  ),
                                                                 );
                                                               }),
                                                             );
@@ -373,11 +372,12 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                               ),
                                             ),
                                           ),
-                                          Expanded(flex: 1,
+                                          Expanded(flex: 0,
                                             child: Container(
                                               alignment: Alignment.topCenter,
-                                              width: 130,
+                                              // width: 130,
                                               decoration: BoxDecoration(
+                                                // color: Colors.red,
                                                 border: Border(left: BorderSide(color: Colors.grey.shade300, width: 1)),
                                               ),
                                               child: SingleChildScrollView(
@@ -389,7 +389,9 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                     // Header
                                                     Container(
                                                           height: 54,
-                                                      width: double.infinity,
+                                                      width: width/15,
+
+                                                      // width: double.infinity,
                                                       decoration: const BoxDecoration(color: blueDDF3),
                                                       child: Center(
                                                         child: Text(
@@ -407,7 +409,9 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                     for (int i = 0; i < val.pendingTaskList.length; i++)
                                                       Container(
                                                         height: height / 15,
-                                                        width: double.infinity,
+                                                        width: width/15,
+
+                                                        // width: double.infinity,
                                                         decoration: BoxDecoration(
                                                           color: i % 2 == 1 ? whiteF4F4 : whiteFFFF,
                                                         ),
@@ -428,6 +432,8 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                             //                                     final validValue = statusOptions.contains(cell) ? cell : null;
                                                                                 return Container(
                                                                                   height: height/25,
+                                                                                  width: width/10,
+
                                                                                   padding: const EdgeInsets.symmetric(horizontal: 8),
                                                                                   decoration: BoxDecoration(
                                                                                     borderRadius: BorderRadius.circular(12),
