@@ -638,7 +638,11 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                   if (!value.mobilenumer1 &&
                                       value.mobileNumbers.isEmpty) {
                                     return const SizedBox();
-                                  } else {
+                                  }else if (!value.mobilenumer1 &&
+                                      value.mobileNumbers.isNotEmpty) {
+                                    return const SizedBox();
+                                  }
+                                  else {
                                     return value.mobilenumer1 &&
                                         !value.mobilenumer2
                                         ? Column(
@@ -1438,7 +1442,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                   children: [
                                     Consumer<MobileNumberProvider>(
                                       builder: (context, value, child) {
-                                        return value.mobileNumbers.isEmpty
+                                        return !value.mobilenumer1///value.mobileNumbers.isEmpty
                                             ? _buildFormField(
                                             controller: log
                                                 .whatsAppNumberController,

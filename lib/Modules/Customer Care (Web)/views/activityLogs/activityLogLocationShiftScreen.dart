@@ -721,8 +721,10 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                                 tableCellText(activity.time, width, height),
                                                 tableCellText(activity.shiftedRegion, width, height),
                                                 tableCellText(activity.shiftedRoute, width, height),
-                                                tableCellText("${activity.shiftedStreet}, ${activity.shiftedLandmark}", width, height),
-                                                tableCellText(activity.shiftedLandmark, width, height),
+                                                tableCellText(activity.shiftedStreet.isNotEmpty && activity.shiftedStreet != '-'
+                                                    ? "${activity.shiftedStreet}, ${activity.shiftedLandmark}"
+                                                   : activity.shiftedLandmark, width, height),
+                                                tableCellText(activity.shiftingLocation, width, height),
                                                 // tableCellText(convertToDMS(activity.shiftedLocLat, activity.shiftedLocLong), width, height),
                                                 tableCellText(activity.shiftedBuildingName, width, height),
                                                 tableCellText(activity.shiftedFloor, width, height),

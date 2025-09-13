@@ -35,6 +35,11 @@ class MapProvider with ChangeNotifier {
     _initializeMap();
   }
 
+  setSelectedAddress(String address){
+    _address = address;
+    notifyListeners();
+  }
+
    clearMapControllers(){
     _selectedLocation = null;
     _address = '';

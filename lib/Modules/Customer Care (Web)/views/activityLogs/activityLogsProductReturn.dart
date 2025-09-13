@@ -328,9 +328,10 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                     TableCell(
                                                       child: Container(
                                                         width: width / 6,
+
                                                         alignment: Alignment.centerLeft,
-                                                        height: returnedProductsList.isNotEmpty ? null : height / 15,
-                                                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                        height: returnedProductsList.isNotEmpty ? null : height,
+                                                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: returnedProductsList.isNotEmpty?8:4),
                                                         child: returnedProductsList.isNotEmpty
                                                             ? Column(
                                                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -364,8 +365,8 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                       child: Container(
                                                         width: width / 10,
                                                         alignment: Alignment.centerLeft,
-                                                        height: returnedProductsList.isNotEmpty ? null : height / 15,
-                                                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                        height: returnedProductsList.isNotEmpty ? null : height,
+                                                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: returnedProductsList.isNotEmpty?8:4),
                                                         child: returnedProductsList.isNotEmpty
                                                             ? Column(
                                                           crossAxisAlignment: CrossAxisAlignment.start,

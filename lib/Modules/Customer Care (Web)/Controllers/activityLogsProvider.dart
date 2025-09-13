@@ -1347,7 +1347,7 @@ int selectedCustomerDsrBottles=0;
           data["SHIFTED_BUILDING_NAME"]?.toString() ?? "-",
           data["SHIFTED_BUILDING_NUMBER"]?.toString() ?? "-",
           data["SHIFTED_FLOOR"]?.toString() ?? "-",
-          data["SHIFTING_LOCATION"]?.toString() ?? data["SHIFTED_LAND_MARK"]?.toString() ?? "-",
+          data["SHIFTED_LAND_MARK"]?.toString() ?? "-",
           data["SHIFTED_ROOM_NUMBER"]?.toString() ?? "-",
           data["SHIFTED_STREET_NAME"]?.toString() ?? "-",
           data["SHIFTED_REGION"]?.toString() ?? "-",
