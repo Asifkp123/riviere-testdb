@@ -1441,8 +1441,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                       builder: (context, value, child) {
                                         return value.mobileNumbers.isEmpty
                                             ? _buildFormField(
-                                            controller: log
-                                                .whatsAppNumberController,
+                                            controller: log.whatsAppNumberController,
                                             label: 'WhatsApp Number',
                                             hint: 'Enter WhatsApp number',
                                             focusNode: _customerFormData
@@ -1450,8 +1449,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                             isRequired: true,
                                             onChanged: (number)=>value.setManualWhatsApp(number)
                                           // onAddPressed: _addWhatsappNumber,
-                                        )
-                                            :  mobileNumber(
+                                        ):mobileNumber(
                                           // number: "1234567891",
                                           number: value.mobileNumbers[0],
                                           lable: "Mobile Number 1",
