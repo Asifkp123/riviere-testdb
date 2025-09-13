@@ -1179,6 +1179,20 @@ int selectedCustomerDsrBottles=0;
           }
         }
 
+        DateTime? returnDate;
+        if (data["RETURN_DATE"] != null) {
+          if (data["RETURN_DATE"] is Timestamp) {
+            returnDate = (data["RETURN_DATE"] as Timestamp).toDate();
+          } else if (data["RETURN_DATE"] is String) {
+            try {
+              returnDate = DateTime.parse(data["RETURN_DATE"]);
+            } catch (e) {
+              returnDate = null;
+            }
+          }
+        }
+
+
         String formattedNextDeliveryDate = "-";
         if (data["VACATION_NEXT_DELIVERY_DATE"] != null) {
           if (data["VACATION_NEXT_DELIVERY_DATE"] is Timestamp) {
@@ -1407,7 +1421,9 @@ int selectedCustomerDsrBottles=0;
           data["RETURN_STATUS"]?.toString() ?? "PENDING",
             productReturnData,
           data['CALL_TYPE_STATUS'] ?? "PENDING",
-            transactionBytes
+            transactionBytes,
+            returnDate
+
         ));
 
         print("Processed document: ${data["CUSTOMER_ID"] ?? "Unknown"}");
