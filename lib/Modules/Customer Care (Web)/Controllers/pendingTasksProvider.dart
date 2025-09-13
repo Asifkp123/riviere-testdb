@@ -2207,6 +2207,7 @@ print("pro.selectedComplaintType");
   }
   Future<void> updatePhoneOrderStatus(String id, String newStatus) async {
     try {
+      print("Updating phone order status for id: $id to newStatus: $newStatus");
       final activityIndex = pendingTaskList.indexWhere((task) => task.id == id);
       if (activityIndex != -1) {
         ActivityModel activity = pendingTaskList[activityIndex];
@@ -2227,7 +2228,7 @@ print("pro.selectedComplaintType");
             activity.attentingBy = userName;
 
             await docRef.update({
-              'CALLED_STATUS': 'COMPLETED',
+              'CALLED_STATUS': 'Attending',
               'COMPLETED_BY_ID': userId,
               // Optional: clear caller info
 
@@ -2240,10 +2241,26 @@ print("pro.selectedComplaintType");
           activity.calledBy = "";
 
           await docRef.update({
+            'CALLED_STATUS': 'Pending',
+            'CHANGED_BY':userId,
+            'PENDING_BY_NAME':userName,
+            'PENDING_BY': FieldValue.delete(),
+            'PENDING_BY_ID': FieldValue.delete(),
+            'CALLED_BY_NAME': FieldValue.delete(),
+            'CALLED_BY_ID': FieldValue.delete(),
+          });
+        }
+        else if (newStatus == "COMPLETED") {
+          // Reset both attended and called info
+          activity.attentingBy = "";
+          activity.calledBy = "";
+
+          await docRef.update({
+              'CALLED_STATUS': 'Completed',
             'CHANGED_BY':userId,
             'CHANGED_BY_NAME':userName,
-            'ATTENDED_BY': FieldValue.delete(),
-            'ATTENDED_BY_ID': FieldValue.delete(),
+            'COMPLETED_BY': FieldValue.delete(),
+            'COMPLETED_BY_ID': FieldValue.delete(),
             'CALLED_BY_NAME': FieldValue.delete(),
             'CALLED_BY_ID': FieldValue.delete(),
           });
@@ -4024,6 +4041,7 @@ finish(context);
   ///Pending task return counts
   int returnProduct_PendingCount = 0;
   int returnProduct_AttentingCount = 0;
+  int returnProduct_CompletedCount = 0;
 
   final assignTypes = [
     'MARK VACATION',       // → onVacationCount
@@ -4251,6 +4269,7 @@ print("serviceRequest_AttendingCount");
   Future<void> fetchAllPendingReturnProductCount() async {
     returnProduct_PendingCount = 0;
     returnProduct_AttentingCount = 0;
+    returnProduct_CompletedCount =0;
 
     final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
@@ -4265,10 +4284,17 @@ print("serviceRequest_AttendingCount");
           .where("CALLED_STATUS", isEqualTo: 'Attending')
           .count()
           .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
+          .where("CALLED_STATUS", isEqualTo: 'Completed')
+          .count()
+          .get(),
     ]);
 
-    otherCall_PendingCount = results[0].count??0;
-    otherCall_AttentingCount = results[1].count??0;
+    returnProduct_PendingCount = results[0].count??0;
+    returnProduct_AttentingCount = results[1].count??0;
+    print("pending,......................."+returnProduct_PendingCount.toString());
+    print("attent,,,,,,,,,,,,,,,,,,,"+returnProduct_AttentingCount.toString());
 
     notifyListeners();
   }
