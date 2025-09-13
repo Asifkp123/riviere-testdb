@@ -13357,12 +13357,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
+  ///shib commented
+  // void selectRegion(int index) {
+  //   print(index);
+  //   for (int i = 0; i < _regionsList.length; i++) {
+  //     _regionsList[i].isSelected = (i == index);
+  //   }
+  //   _regionsList = List.from(_regionsList); // Force new reference
+  //   notifyListeners();
+  // }
+  ///shib commented
   void selectRegion(int index) {
     print(index);
-    for (int i = 0; i < _regionsList.length; i++) {
-      _regionsList[i].isSelected = (i == index);
+    for (int i = 0; i < regionList.length; i++) {
+      regionList[i].isSelected = (i == index);
     }
-    _regionsList = List.from(_regionsList); // Force new reference
+    regionList = List.from(regionList); // Force new reference
     notifyListeners();
   }
 
