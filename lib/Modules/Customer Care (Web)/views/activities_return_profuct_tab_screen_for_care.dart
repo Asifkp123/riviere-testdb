@@ -42,15 +42,7 @@ class ActivitiesReturnProductTabScreenForCare extends StatelessWidget {
 
                 child: Consumer<CustomerCareWebMainProvider>(
                   builder: (context, value, child) {
-                    int deliveredCount = value.activityList
-                        .where((activity) => activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "completed")
-                        .length;
-                    int cancelledCount = value.activityList
-                        .where((activity) => activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "cancelled")
-                        .length;
-                    int pendingCount = value.activityList
-                        .where((activity) => activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "pending")
-                        .length;
+
 
                     return Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -539,30 +531,51 @@ class ActivitiesReturnProductTabScreenForCare extends StatelessWidget {
                                                     ),
                                                   ),
 
-                                                  tableCellText(activity.date, width, height),
-                                                  tableCellText(activity.time, width, height),
+                                                  // tableCellText(activity.createdDateTime, width, height),
+                                                  // tableCellText(activity.createdDateTime, width, height),
+
+                                                  tableCellText(
+                                                      DateFormat('dd-MM-yyyy').format(activity.createdDateTime),
+                                                      width,
+                                                      height
+                                                  ),
+                                                  tableCellText(
+                                                      DateFormat('hh:mm a').format(activity.createdDateTime),
+                                                      width,
+                                                      height
+                                                  ),
 
                                                   tableCellText(activity.assignedTo, width, height),
                                                   tableCellText(
-                                                    (() {
-                                                      final value = activity.productReturnData?['returnDate'];
-                                                      if (value == null) return "-";
-
-                                                      if (value is Timestamp) {
-                                                        return DateFormat('dd-MM-yyyy').format(value.toDate());
-                                                      } else if (value is String) {
-                                                        try {
-                                                          return DateFormat('dd-MM-yyyy').format(DateTime.parse(value));
-                                                        } catch (e) {
-                                                          return "-";
-                                                        }
-                                                      } else {
-                                                        return "-";
-                                                      }
-                                                    })(),
-                                                    width,
-                                                    height,
+                                                      DateFormat('dd-MM-yyyy').format(activity.createdDateTime),
+                                                      width,
+                                                      height
                                                   ),
+                                                  tableCellText(
+                                                      DateFormat('hh:mm a').format(activity.createdDateTime),
+                                                      width,
+                                                      height
+                                                  ),
+                                                  // tableCellText(
+                                                  //   (() {
+                                                  //     final value = activity.productReturnData?['returnDate'];
+                                                  //     if (value == null) return "-";
+                                                  //
+                                                  //     if (value is Timestamp) {
+                                                  //       return DateFormat('dd-MM-yyyy').format(value.toDate());
+                                                  //     } else if (value is String) {
+                                                  //       try {
+                                                  //         return DateFormat('dd-MM-yyyy').format(DateTime.parse(value));
+                                                  //       } catch (e) {
+                                                  //         return "-";
+                                                  //       }
+                                                  //     } else {
+                                                  //       return "-";
+                                                  //     }
+                                                  //   })(),
+                                                  //   width,
+                                                  //   height,
+                                                  // ),
                                                   tableCellText(activity.customerMessage, width, height),
                                                   // _buildEditCell(activity, width, height, context),
                                                   TableCell(

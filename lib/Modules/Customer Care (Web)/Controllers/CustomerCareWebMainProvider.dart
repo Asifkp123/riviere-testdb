@@ -3802,6 +3802,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool searchLoader = false;
   List<Customer> searchResults = []; // To store search results
   int loadMoreCount = 250; // To track how many times load more has been called
+  int searchCurrentPage = 0; // Track current page for pagination
+  int pageSize = 50; // Items per page
+  bool hasMoreResults = true; // Track if there are more results to load
 
   bool navLoader = false;
 
@@ -3811,12 +3814,32 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   void increaseLoadMoreCount() {
-    loadMoreCount += 10;
+    if (hasMoreResults) {
+      searchCurrentPage++;
+      print(
+          'DEBUG: Load more clicked - searchCurrentPage: $searchCurrentPage, hasMoreResults: $hasMoreResults');
+      notifyListeners();
+    } else {
+      print('DEBUG: Load more clicked but hasMoreResults is false');
+    }
+  }
+
+  void resetPagination() {
+    searchCurrentPage = 0;
+    hasMoreResults = true;
+    searchResults.clear();
+  }
+
+  void startNewSearch() {
+    resetPagination();
+    print(
+        'DEBUG: Starting new search - hasMoreResults: $hasMoreResults, searchCurrentPage: $searchCurrentPage');
     notifyListeners();
   }
 
   void clearSearchResults() {
     searchResults.clear();
+    resetPagination();
     notifyListeners();
   }
 
@@ -4144,7 +4167,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       SearchForHits searchParams = SearchForHits(
         indexName: 'customer care advanced search',
         query: combinedQuery,
-        hitsPerPage: loadMoreCount,
+        hitsPerPage: pageSize,
+        page: searchCurrentPage,
         filters: combinedFilter,
       );
 
@@ -4157,12 +4181,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final hits = response.results.first['hits'] as List;
       print('DEBUG: Raw hits count: ${hits.length}');
 
+      List fallbackHits = []; // Declare fallbackHits at function scope
+
       // If no results with filters, try without filters as fallback
       if (hits.isEmpty) {
         final fallbackSearchParams = SearchForHits(
           indexName: 'customer care advanced search',
           query: combinedQuery,
-          hitsPerPage: 100,
+          hitsPerPage: pageSize,
+          page: searchCurrentPage,
         );
 
         final fallbackResponse = await _client.search(
@@ -4171,7 +4198,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           ),
         );
 
-        final fallbackHits = fallbackResponse.results.first['hits'] as List;
+        fallbackHits = fallbackResponse.results.first['hits'] as List;
         print('DEBUG: Fallback hits count: ${fallbackHits.length}');
 
         // Debug: Show sample data structure and count records with STREET_NAME
@@ -4403,15 +4430,35 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
 
-        searchResults =
+        List<Customer> newResults =
             filteredHits.map((hit) => Customer.fromMap(hit)).toList();
+        if (searchCurrentPage == 0) {
+          searchResults = newResults;
+        } else {
+          searchResults.addAll(newResults);
+        }
         print('DEBUG: Final filtered results count: ${searchResults.length}');
       } else {
-        searchResults = hits
+        List<Customer> newResults = hits
             .map((hit) => Customer.fromMap(hit as Map<String, dynamic>))
             .toList();
+        if (searchCurrentPage == 0) {
+          searchResults = newResults;
+        } else {
+          searchResults.addAll(newResults);
+        }
         print('DEBUG: Final direct results count: ${searchResults.length}');
       }
+
+      // Check if we have more results to load
+      // If we got exactly pageSize results, there might be more
+      // If we got fewer than pageSize, we've reached the end
+      List hitsToCheck =
+          hits.isEmpty && fallbackHits.isNotEmpty ? fallbackHits : hits;
+      hasMoreResults = hitsToCheck.length == pageSize;
+      print(
+          'DEBUG: Has more results: $hasMoreResults, Hits returned: ${hitsToCheck.length}, Page size: $pageSize, Using fallback: ${hits.isEmpty && fallbackHits.isNotEmpty}');
+      print('DEBUG: Total accumulated results: ${searchResults.length}');
 
       return searchResults;
     } catch (e) {
@@ -5702,8 +5749,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return "UNKNOWN";
     }
 
-    if (status == "VACATION") {
+    // if (status == "VACATION") {
       final vacationFrom = customerDetailsForExistingCustomer?['VACATION_FROM'];
+
       final vacationTo = customerDetailsForExistingCustomer?['VACATION_TO'];
 
       if (vacationFrom is Timestamp && vacationTo is Timestamp) {
@@ -5716,9 +5764,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         } else {
           return "ACTIVE";
         }
-      }
+      // }
       // If date info is missing, treat as ACTIVE
-      return "ACTIVE";
+      // return "ACTIVE";
     }
 
     return status; // For all other statuses
@@ -6552,14 +6600,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .collection("CUSTOMER_CARE_LOGS")
             .orderBy("CREATED_AT", descending: true)
             .limit(activityPageSize);
-      } else if (callType == "MARK VACATION") {
+      }
+      else if (callType == "MARK VACATION") {
         query = db
             .collection("CUSTOMER_CARE_LOGS")
             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
             .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
             .orderBy("CREATED_AT", descending: true)
             .limit(activityPageSize);
-      } else {
+      } else if (callType == "PRODUCT RETURN") {
+        query = db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN")
+            .orderBy("CREATED_AT", descending: true)
+            .limit(activityPageSize);
+      }
+      else {
         query = db
             .collection("CUSTOMER_CARE_LOGS")
             .where("CALL_TYPE", isEqualTo: callType)
@@ -7647,9 +7703,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         //   });
         // }
 
-              if(map['DSR_BOTTLES'] != null){
-                dsrCount = map['DSR_BOTTLES'].toString();
-              }
+        if (map['DSR_BOTTLES'] != null) {
+          dsrCount = map['DSR_BOTTLES'].toString();
+        }
 
         String callType =
             map["CALL_TYPE"]?.toString().toUpperCase() ?? "EXISTING CUSTOMER";
@@ -8126,7 +8182,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             print("Error handling image data: $e");
           }
         }
-
+        DateTime? returnDate;
+        if (map["RETURN_DATE"] != null) {
+          if (map["RETURN_DATE"] is Timestamp) {
+            returnDate = (map["RETURN_DATE"] as Timestamp).toDate();
+          } else if (map["RETURN_DATE"] is String) {
+            try {
+              returnDate = DateTime.parse(map["RETURN_DATE"]);
+            } catch (e) {
+              returnDate = null;
+            }
+          }
+        }
         // Add to activity list
         activityList.add(ActivityModel(
             startSerialNumber + i,
@@ -8168,7 +8235,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             map["SHIFTED_REGION"] ?? "-",
             map["SHIFTED_ROUTE"] ?? "-",
             //map["WEEKLY_CONSUMPTION"] ?? "-",
-             dsrCount,
+            dsrCount,
             map["LOCATION"] ?? "-",
             map["STREET_NAME"] ?? "-",
             map["MAIN_ROAD"] ?? "-",
@@ -8224,7 +8291,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             map["RETURN_STATUS"] ?? "PENDING",
             productReturnData,
             map['CALL_TYPE_STATUS'] ?? "PENDING",
-            transactionBytes));
+            transactionBytes,returnDate));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");
         print("Stack trace: $stacktrace");
@@ -9780,8 +9847,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
           serialNumber: 1,
           remark: data["CANCELLED_REMARKS"] as String? ?? "",
-          addedByPhone: data['ADDED_BY_PHONE']as String? ?? "",
-          serviceDay: data['DELIVERY_DAY']as String? ?? "",
+          addedByPhone: data['ADDED_BY_PHONE'] as String? ?? "",
+          serviceDay: data['DELIVERY_DAY'] as String? ?? "",
         );
       }).toList();
 
@@ -9877,8 +9944,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
         serialNumber: 1,
         remark: data["CANCELLED_REMARKS"] as String? ?? "",
-        addedByPhone: data['ADDED_BY_PHONE']as String? ?? "",
-        serviceDay: data['DELIVERY_DAY']as String? ?? "",
+        addedByPhone: data['ADDED_BY_PHONE'] as String? ?? "",
+        serviceDay: data['DELIVERY_DAY'] as String? ?? "",
       ));
     }
 
@@ -10376,8 +10443,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final customerRef = db.collection('CUSTOMERS').doc(customerId);
 
       batch.update(customerRef, {
-        'VACATION_STATUS': 'YES',
-        'CUSTOMER_STATUS': 'VACATION',
+        // 'VACATION_STATUS': 'YES',
+        // 'CUSTOMER_STATUS': 'VACATION',
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_NEXT_DELIVERY_DATE':
@@ -14866,7 +14933,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<String> fetchSalesExecutiveName(String routeNumber, String region) async {
+  Future<String> fetchSalesExecutiveName(
+      String routeNumber, String region) async {
     print("Fetching Sales Manager for Route ID: $routeNumber");
     String salesExecutive = '';
     try {
@@ -14894,7 +14962,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     return salesExecutive;
   }
 
-  Future<String> fetchSalesManName(String routeNumber, String region, String section) async {
+  Future<String> fetchSalesManName(
+      String routeNumber, String region, String section) async {
     print("Fetching Sales Manager for Route ID11111111111111: $routeNumber");
     String salesExecutive = '';
     try {
@@ -17708,6 +17777,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'RETURN_STATUS': 'PENDING',
         'ADDED_ADMIN_TYPE': type,
         "CALLED_STATUS": "Pending",
+        "RETURN_DATE": returnProductDateNew,
       };
 
       if (compressedImage != null) {
