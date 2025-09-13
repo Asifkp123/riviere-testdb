@@ -50,6 +50,7 @@ class SalesDetailsScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
+    SalesManProvider salesmanPro=Provider.of<SalesManProvider>(context,listen: false);
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -1149,6 +1150,7 @@ class SalesDetailsScreen extends StatelessWidget {
                     ),
                   ),
 
+                  if(salesmanPro.salesDetailsGrandTotal-salesmanPro.bankTransferAmount>0)
                   if(customerData.approvedCreditCustomer!="YES")
                   Consumer<SalesManProvider>(
                     builder: (context56, salesmanPro, child) {
@@ -1178,10 +1180,10 @@ class SalesDetailsScreen extends StatelessWidget {
                                 childAspectRatio: 3.5,
                                 physics: const NeverScrollableScrollPhysics(),
                                 children: [
-                                  buildPaymentCheckbox(context, 'Cash'),
-                                  buildPaymentCheckbox(context, 'Card'),
+                                  buildPaymentCheckbox(context, 'Cash',fromWhere),
+                                  buildPaymentCheckbox(context, 'Card',fromWhere),
                                   if (salesmanPro.salesDetailsGrandTotal >= 6.5)
-                                  buildPaymentCheckbox(context, 'Coupon'),
+                                  buildPaymentCheckbox(context, 'Coupon',fromWhere),
                                 ],
                               ),
                               
@@ -1227,7 +1229,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                               borderSide: BorderSide(color: Colors.black12)
                                             ),
                                           ),
-                                           onChanged: (value) => salesmanPro.checkGrandTotalAmount(context,payment,customerData),
+                                           onChanged: (value) => salesmanPro.checkGrandTotalAmount(context,payment,customerData,fromWhere),
                                           keyboardType: TextInputType.number,
                                           inputFormatters: [
                                             FilteringTextInputFormatter.deny(RegExp(r'[-,]')),
@@ -1247,7 +1249,7 @@ class SalesDetailsScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                      ):const SizedBox.shrink();
+                      ):emptySizedBox;
                     },
                   ),
                   Consumer<MainProvider>(builder: (context458, value, child) {
@@ -1267,7 +1269,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                   onPressed: () {}),
                             ],
                           )
-                        : const SizedBox.shrink();
+                        : emptySizedBox;
                   }),
 
 
@@ -1326,7 +1328,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                     ),
                                   ],
                                                                 ),
-                                ):const SizedBox.shrink();
+                                ):emptySizedBox;
                             }
                         ),
                         Consumer<SalesManProvider>(
@@ -1349,7 +1351,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                   ),
                                 ],
                                                         ),
-                              ):const SizedBox.shrink();
+                              ):emptySizedBox;
                           }
                         ),
                         Consumer<SalesManProvider>(
@@ -1380,7 +1382,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                       );
 
                                     }),
-                              ):const SizedBox.shrink();
+                              ):emptySizedBox;
                             }
                         ),
                         Consumer<SalesManProvider>(
@@ -1415,7 +1417,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                       );
 
                                     }),
-                              ):const SizedBox.shrink();
+                              ):emptySizedBox;
                             }
                         ),
 
@@ -1464,7 +1466,7 @@ class SalesDetailsScreen extends StatelessWidget {
                         //             ),
                         //           ],
                         //         ),
-                        //       ):const SizedBox.shrink();
+                        //       ):emptySizedBox;
                         //     }
                         // ),
                         Consumer<SalesManProvider>(
@@ -1484,7 +1486,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                       fontSize: font14,
                                     )
                                   ],),
-                                ):const SizedBox.shrink();
+                                ):emptySizedBox;
                             }
                         ),
                         Consumer<SalesManProvider>(
@@ -1505,7 +1507,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                     )
                                   ],
                                                             ),
-                                ):const SizedBox.shrink();
+                                ):emptySizedBox;
                             }
                         ),
                         Consumer<SalesManProvider>(
@@ -1535,7 +1537,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                       );
 
                                     }),
-                              ):const SizedBox.shrink();
+                              ):emptySizedBox;
                             }
                         ),
                         /// return
@@ -1564,7 +1566,6 @@ class SalesDetailsScreen extends StatelessWidget {
                                   ):const SizedBox();
                             }
                         ),
-
                         Consumer<SalesManProvider>(
                             builder: (context34,salesmanPro,child) {
                               return salesmanPro.fiveGallonReturnDeposit!=0?Row(
@@ -1583,7 +1584,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                     color: Colors.black,
                                   ),
                                 ],
-                              ):const SizedBox.shrink();
+                              ):emptySizedBox;
                             }
                         ),
                         Consumer<SalesManProvider>(
@@ -1607,7 +1608,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                              ):const SizedBox.shrink();
+                              ):emptySizedBox;
                             }
                         ),
                         Consumer<SalesManProvider>(
@@ -1642,7 +1643,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                       );
 
                                     }),
-                              ):const SizedBox.shrink();
+                              ):emptySizedBox;
                             }
                         ),
                         /// lost
@@ -1692,7 +1693,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                              ):const SizedBox.shrink();
+                              ):emptySizedBox;
                             }
                         ),
                         Consumer<SalesManProvider>(
@@ -1713,7 +1714,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                     color: Colors.black,
                                   ),
                                 ],
-                              ):const SizedBox.shrink();
+                              ):emptySizedBox;
                             }
                         ),
                         Consumer<SalesManProvider>(
@@ -1747,7 +1748,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                       );
 
                                     }),
-                              ):const SizedBox.shrink();
+                              ):emptySizedBox;
                             }
                         ),
                         Consumer<SalesManProvider>(
@@ -1856,10 +1857,33 @@ class SalesDetailsScreen extends StatelessWidget {
                                     }
                                 ),
                               ],
-                            ):const SizedBox.shrink();
+                            ):emptySizedBox;
                           }
                         ),
+                        Consumer<SalesManProvider>(
+                            builder: (context12,salesManPro,child) {
+                              return salesManPro.bankTransferAmount>0?
+                                Padding(
+                                padding: const EdgeInsets.only(top: 5),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Bank Transfer Amount',
+                                      fontSize: font14, color: red3B30,
+                                    ),
+                                    Text_Widget(
+                                      text:"${salesManPro.bankTransferAmount} AED",
+                                      fontSize: font14,fontweight: FontWeight.w500,
+                                      color: red3B30,
+                                    ),
+                                  ],
+                                ),
+                              ):emptySizedBox;
+                            }
+                        ),
                         sizedBoxHT5,
+
                         const Divider(
                           color: grey9B9B,
                           thickness: 1,
@@ -1877,6 +1901,28 @@ class SalesDetailsScreen extends StatelessWidget {
                               builder: (context23,saleManPro,child) {
                                 return Text_Widget(
                                  text: "${saleManPro.salesDetailsGrandTotal} AED",
+                                 // text: "${saleManPro.salesDetailsGrandTotal-saleManPro.returnAgreementGrandTotal} AED",
+                                  fontSize: font14,
+                                  fontweight: wt600,
+                                );
+                              }
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT5,
+                        if(fromWhere=="PHONE_ORDER"&&salesmanPro.salesDetailsGrandTotal-salesmanPro.bankTransferAmount>0)
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text_Widget(
+                              text: 'Payable Amount',
+                              fontSize: font14,
+                              fontweight: wt600,
+                            ),
+                            Consumer<SalesManProvider>(
+                              builder: (context23,saleManPro,child) {
+                                return Text_Widget(
+                                 text: "${saleManPro.salesDetailsGrandTotal-saleManPro.bankTransferAmount} AED",
                                  // text: "${saleManPro.salesDetailsGrandTotal-saleManPro.returnAgreementGrandTotal} AED",
                                   fontSize: font14,
                                   fontweight: wt600,
@@ -1957,7 +2003,8 @@ class SalesDetailsScreen extends StatelessWidget {
     SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
     ServiceAgreementProviderForSE agreementPro=Provider.of<ServiceAgreementProviderForSE>(context,listen: false);
     SalesExecutiveProvider salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
-    if (salesmanPro.salesDetailsGrandTotal > 0) {
+
+    if (salesmanPro.salesDetailsGrandTotal > 0&&salesmanPro.salesDetailsGrandTotal-salesmanPro.bankTransferAmount>0) {
       if (salesmanPro.selectedPaymentTypes.isEmpty && customerData.approvedCreditCustomer != "YES") {
         salesExPro.showSnackbar(context, "Please select payment type");
         return;
@@ -2029,7 +2076,7 @@ class SalesDetailsScreen extends StatelessWidget {
 
 
 
-    Widget buildPaymentCheckbox(BuildContext context,String paymentType) {
+    Widget buildPaymentCheckbox(BuildContext context,String paymentType,String fromWhere) {
       return Consumer<SalesManProvider>(
         builder: (context32,provider,child) {
           return Row(
@@ -2046,7 +2093,7 @@ class SalesDetailsScreen extends StatelessWidget {
                     //   provider.checkGrandTotalAmount(context,paymentType,customerData);
                     // }
                     if(!value! && provider.selectedPaymentTypes.length > 1) {
-                      provider.checkGrandTotalAmount(context, paymentType, customerData);
+                      provider.checkGrandTotalAmount(context, paymentType, customerData,fromWhere);
                     }
 
                   },

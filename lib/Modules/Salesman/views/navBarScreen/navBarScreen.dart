@@ -58,8 +58,8 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
   }
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
-    DriverProvider driverProvider = Provider.of<DriverProvider>(context);
+    final homeProvider =Provider.of<SalesmenHomescreenProvider>(context);
+    DriverProvider driverProvider=Provider.of<DriverProvider>(context);
 
     final List<Widget> pages = [
       HomeScreenForSalesMan(
@@ -264,6 +264,8 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                 builder: (context78, provider, child) {
                   return  IconButton(
                     onPressed: () {
+                      SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
+                      salesmanPro.fetchAssignedPendingTickets(widget.regionId,widget.route);
                       provider.fetchPendingServiceRequests(widget.route);
                       provider.fetchReturnProductTask(widget.regionId,widget.route);
                       callNext(Servicerequestlistscreen(
@@ -417,14 +419,13 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                       salesManPro.fetchSaleBuildings('pending',firstDate, endDate,routeId,widget.route,widget.regionId,section);
                       break;
                     case 1:
+
                       DateTime day = DateTime.now();
                       DateTime firstDate =
                           DateTime(day.year, day.month, day.day);
-                      DateTime endDate = firstDate.add(
-                          const Duration(hours: 23, seconds: 59, minutes: 59));
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                       salesReportPro.setSalesDashboardDateDefault();
-                      salesReportPro.fetchDashboardReportForSalesman(
-                          widget.userId, firstDate, endDate);
+                      salesReportPro.fetchDashboardReportForSalesman(widget.userId, firstDate, endDate);
                       salesReportPro.selectCategory('Dashboard');
                       salesManPro.fetchCreditAmount(widget.userId);
                       salesManPro.fetchTotalPaidCreditAmount();

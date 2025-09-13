@@ -27,6 +27,7 @@ import '../models/advanceSearchModel.dart';
 import '../models/buildingDataModel.dart';
 import '../models/multiAgreement_Model.dart';
 import '../models/salesDetailsModel.dart';
+import '../models/ticketPendingModel.dart';
 import '../views/homeScreen/views/cancelAndLostInvoice_Screen.dart';
 import '../views/homeScreen/widgets/sale Cancel Page.dart';
 import '../widgets/completedSalesDetails.dart';
@@ -1528,10 +1529,14 @@ bool customerDetailsLoading=false;
    bool _phoneOrderProductsLoading = false;
    bool get phoneOrderProductsLoading => _phoneOrderProductsLoading;
    int orderedFiveGallonBottles=0;
+   String phoneOrderPaymentStatus='';
+   double bankTransferAmount=0;
    Future<void> fetchPhoneOrderProducts(String phoneOrderId) async {
      try {
+       phoneOrderPaymentStatus='';
        _phoneOrderProductsList.clear();
        orderedFiveGallonBottles=0;
+       bankTransferAmount=0;
        _phoneOrderProductsLoading = true;
        notifyListeners();
 
@@ -1539,6 +1544,8 @@ bool customerDetailsLoading=false;
 
        if (docSnapshot.exists) {
          final data = docSnapshot.data()!;
+         bankTransferAmount=(data["BANK_TRANSFER_AMOUNT"]??0).toDouble();
+         phoneOrderPaymentStatus=data["PHONE_ORDER_PAYMENT_STATUS"]??"";
          orderedFiveGallonBottles= data["FIVE_GALLON_BOTTLE"]??0;
          final productsMap = data['PRODUCTS'] as Map<String, dynamic>? ?? {};
 
@@ -2192,7 +2199,7 @@ notifyPhoneOrderLoader(bool value){
         break;
         case "RESCHEDULED":
       if (jobRole == "Sales Executive") {
-        print("dnvunudvudbvuyb "+userId!);
+
         final snapshot = await db
             .collection("PHONE_ORDERS")
             .where("REGION_ID", isEqualTo: regionId)
@@ -2243,10 +2250,6 @@ notifyPhoneOrderLoader(bool value){
         }
         break;
     }
-
-    print("Query Results:");
-    print("Documents found: ${queryDocs.length}");
-
     if (queryDocs.isNotEmpty) {
       saleManPhoneOrdersList.clear();
       filterSaleManPhoneOrdersList.clear();
@@ -2455,7 +2458,7 @@ notifyPhoneOrderLoader(bool value){
    bool checkGrandAmountEqual=false;
    int numberOfCoupons=0;
 
-   void checkGrandTotalAmount(BuildContext context, String field, CustomerDetailsModel customerData) {
+   void checkGrandTotalAmount(BuildContext context, String field, CustomerDetailsModel customerData,String fromWhere) {
      final double cashAmount = double.tryParse(paymentControllers["Cash"]?.text ?? '') ?? 0.0;
      final double cardAmount = double.tryParse(paymentControllers["Card"]?.text ?? '') ?? 0.0;
      final int couponCount = int.tryParse(paymentControllers["Coupon"]?.text ?? '') ?? 0;
@@ -2473,39 +2476,72 @@ notifyPhoneOrderLoader(bool value){
      // errorText2 = null;
      // errorText3 = null;
      checkGrandAmountEqual = false;
-double grandTotal = salesDetailsGrandTotal-returnAgreementGrandTotal;
-     if (couponCount > dsrSaleCount) {
-       errorText3 = "Coupon count cannot exceed $dsrSaleCount";
-       paymentControllers["Coupon"]?.clear();
-       checkGrandAmountEqual = true;
-     }
-     else if (totalEntered != grandTotal) {
-       if (field == "Cash") {
-         errorText1 = "Amount must equal Total";
-       } else if (field == "Card") {
-         errorText2 = "Amount must equal Total";
-       } else if (field == "Coupon") {
-         errorText3 = "Amount must equal Total";
-       }
-       checkGrandAmountEqual = true;
-     }
-     print("totalEntered $totalEntered ");
-     print("grandTotal $grandTotal ");
-if(totalEntered==grandTotal){
-  print(" jcnsjncisniusvvnij ");
-  errorText1 = null;
-  errorText2 = null;
-  errorText3 = null;
-  checkGrandAmountEqual = false;
+if(fromWhere=="PHONE_ORDER"){
+  double grandTotal = salesDetailsGrandTotal-(returnAgreementGrandTotal+bankTransferAmount);
+  if (couponCount > dsrSaleCount) {
+    errorText3 = "Coupon count cannot exceed $dsrSaleCount";
+    paymentControllers["Coupon"]?.clear();
+    checkGrandAmountEqual = true;
+  }
+  else if (totalEntered != grandTotal) {
+    if (field == "Cash") {
+      errorText1 = "Amount must equal Total";
+    } else if (field == "Card") {
+      errorText2 = "Amount must equal Total";
+    } else if (field == "Coupon") {
+      errorText3 = "Amount must equal Total";
+    }
+    checkGrandAmountEqual = true;
+  }
+  print("totalEntered $totalEntered ");
+  print("grandTotal $grandTotal ");
+  if(totalEntered==grandTotal){
+    print(" jcnsjncisniusvvnij ");
+    errorText1 = null;
+    errorText2 = null;
+    errorText3 = null;
+    checkGrandAmountEqual = false;
+  }else{
+    checkGrandAmountEqual = true;
+  }
 }else{
-  checkGrandAmountEqual = true;
+  double grandTotal = salesDetailsGrandTotal-returnAgreementGrandTotal;
+  if (couponCount > dsrSaleCount) {
+    errorText3 = "Coupon count cannot exceed $dsrSaleCount";
+    paymentControllers["Coupon"]?.clear();
+    checkGrandAmountEqual = true;
+  }
+  else if (totalEntered != grandTotal) {
+    if (field == "Cash") {
+      errorText1 = "Amount must equal Total";
+    } else if (field == "Card") {
+      errorText2 = "Amount must equal Total";
+    } else if (field == "Coupon") {
+      errorText3 = "Amount must equal Total";
+    }
+    checkGrandAmountEqual = true;
+  }
+  print("totalEntered $totalEntered ");
+  print("grandTotal $grandTotal ");
+  if(totalEntered==grandTotal){
+    print(" jcnsjncisniusvvnij ");
+    errorText1 = null;
+    errorText2 = null;
+    errorText3 = null;
+    checkGrandAmountEqual = false;
+  }else{
+    checkGrandAmountEqual = true;
+  }
 }
+
      notifyListeners();
    }
 
 
 
    clearSaleDetailsControllers(){
+     phoneOrderPaymentStatus='';
+     bankTransferAmount=0;
      returnDsrCt.text="0";
   selectedPaymentTypes = [];
      selectedSaleAgreements = [];
@@ -2787,6 +2823,7 @@ notifyAgreementPdf(bool value){
        List<String> paymentTypeListNew = [];
        // if(customerData.classification=="Corporate Customer"){
        if(isCancelAgreement != "YES"){
+
          if(customerData.approvedCreditCustomer=="YES"){
            salesMap["CREDIT"] = salesDetailsGrandTotal;
            paymentTypeListNew.add("CREDIT");
@@ -2817,10 +2854,18 @@ notifyAgreementPdf(bool value){
 
                for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
                  // salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal-(lostAgreementGrandTotal + returnAgreementGrandTotal) : 0;
-                 salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal: 0;
-                 if(type=="CASH"){
-                   // salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal-(lostAgreementGrandTotal + returnAgreementGrandTotal);
-                   salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal;
+                 if(fromWhere=="PHONE_ORDER"&&salesDetailsGrandTotal-bankTransferAmount>0){
+                   salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal-bankTransferAmount: 0;
+                   if(type=="CASH"){
+                     // salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal-(lostAgreementGrandTotal + returnAgreementGrandTotal);
+                     salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal;
+                   }
+                 }else{
+                   salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal: 0;
+                   if(type=="CASH"){
+                     // salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal-(lostAgreementGrandTotal + returnAgreementGrandTotal);
+                     salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal;
+                   }
                  }
                }
                // paymentTypeList.add(selectedType);
@@ -6424,6 +6469,27 @@ void selectCoupon(String couponId) {
     );
   }
 
+  /// route pending tasks
+  List<TicketModelSm> ticketPendingTasks = [];
+  Future<void> fetchAssignedPendingTickets(String regionId, String routeNumber) async {
+    ticketPendingTasks.clear();
+    final querySnapshot = await db
+        .collection("CUSTOMER_CARE_LOGS")
+        .where("CALL_TYPE", isEqualTo: "TICKET")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      ticketPendingTasks.clear();
+      for (var doc in querySnapshot.docs) {
+        ticketPendingTasks.add(TicketModelSm.fromMap(doc.data()));
+      }
+      notifyListeners();
+    }
+  }
+
+  
 
 }
 
