@@ -2980,18 +2980,22 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                     // }
                                                     // print("dddddbbbbbbbbbb ${mobPro.mobileNumbers.length}");
                                                     print("dddddbbbbbbbbbb ${mobPro.mobileNumbers.length}");
+                                                    print("jjjjjjjjjjjjjjjjjjjj ${mobPro.selectedWhatsAppIndexes}");
+                                                    print("tyyyyyyyyyyyyyyyyyyy ${mobPro.manualWhatsappNumber}");
 
                                                     await log.updateMobileNumbers(mobPro.mobileNumbers, mobPro.selectedWhatsAppIndexes, [mobPro.manualWhatsappNumber ?? '']);
                                                     print("hhhhhhhhhhhh ${mobPro.mobileNumbers.length}");
-                                                    print("qqqqqqqqqqqqqqqq ${log.whatsappNumbers.length}");
+                                                    print("qqqqqqqqqqqqqqqq ${log.whatsappNumbers}");
+                                                    for(var ee in log.whatsappNumbers){
+                                                      print("qssssssssssssss ${ee}");
+                                                    }
                                                     final validationResult = validateForm(
                                                         mobileNumbers: log.customerMobileNumbers,
                                                         whatsappNumbers: log.whatsappNumbers,
                                                         log: log);
                                                     print("jkhkjkhkjwweewe validationResult = $validationResult mobileNumberController.text = ${log.mobileNumberController.text}");
                                                     if (validationResult['isValid']){
-                                                      if (_formKey.currentState!
-                                                          .validate()) {
+                                                      if (_formKey.currentState!.validate()) {
                                                         log.addNewCustomerForCC(
                                                             context,
                                                             value100.selectedCustomerID,
@@ -3718,8 +3722,10 @@ class MobileNumberForm extends StatelessWidget {
                     value: provider.isPrimaryWhatsapp, // ✅ controlled by bool
                     onChanged: (bool? checked) {
                       if (checked == true) {
+                        print("cjdnicniudnun ");
                         log.whatsAppNumberController.text = controller.text;
                         provider.selectPrimaryAsWhatsapp(controller.text);
+                        provider.setSingleWhatsappNo(controller.text);
                       } else {
                         provider.unselectPrimaryAsWhatsapp();
                       }
