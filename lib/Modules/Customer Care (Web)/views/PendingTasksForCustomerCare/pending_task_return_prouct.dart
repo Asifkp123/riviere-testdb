@@ -468,7 +468,7 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                   SizedBox(
                                                     width: width / 10,
                                                     child: Text(
-                                                      "Date Of Delivery",
+                                                      "Date Of Return",
                                                       style: GoogleFonts.poppins(
                                                         color: Colors.black,
                                                         fontWeight: FontWeight.w500,
@@ -478,12 +478,15 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                   ),
                                                   SizedBox(
                                                     width: width / 10,
-                                                    child: Text(
-                                                      "Edit",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
+                                                    child: Container(
+                                                      padding: const EdgeInsets.only(left: 56),
+                                                      child: Text(
+                                                        "Edit",
+                                                        style: GoogleFonts.poppins(
+                                                          color: Colors.black,
+                                                          fontWeight: FontWeight.w500,
+                                                          fontSize: width / 120,
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
@@ -825,6 +828,34 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                                   ),
                                                                 ),
                                                               ),
+                                                              // Container(
+                                                              //   width: width / 10,
+                                                              //   height: height / 15,
+                                                              //   alignment: Alignment.centerLeft,
+                                                              //   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                              //   child: Text(
+                                                              //         () {
+                                                              //       if (activity.phoneOrderDeliveryDate == null ||
+                                                              //           activity.phoneOrderDeliveryDate.isEmpty) {
+                                                              //         return "N/A";
+                                                              //       }
+                                                              //       try {
+                                                              //         final parsedDate =
+                                                              //         DateTime.parse(activity.phoneOrderDeliveryDate);
+                                                              //         return DateFormat('dd-MM-yyyy').format(parsedDate);
+                                                              //       } catch (e) {
+                                                              //         print(
+                                                              //             'Error parsing date: ${activity.phoneOrderDeliveryDate}, Error: $e');
+                                                              //         return "Invalid Date";
+                                                              //       }
+                                                              //     }(),
+                                                              //     style: GoogleFonts.poppins(
+                                                              //       color: Colors.black,
+                                                              //       fontWeight: FontWeight.w400,
+                                                              //       fontSize: width / 140,
+                                                              //     ),
+                                                              //   ),
+                                                              // ),
                                                               Container(
                                                                 width: width / 10,
                                                                 height: height / 15,
@@ -832,19 +863,16 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                 child: Text(
                                                                       () {
-                                                                    if (activity.phoneOrderDeliveryDate == null ||
-                                                                        activity.phoneOrderDeliveryDate.isEmpty) {
-                                                                      return "N/A";
-                                                                    }
-                                                                    try {
-                                                                      final parsedDate =
-                                                                      DateTime.parse(activity.phoneOrderDeliveryDate);
-                                                                      return DateFormat('dd-MM-yyyy').format(parsedDate);
-                                                                    } catch (e) {
-                                                                      print(
-                                                                          'Error parsing date: ${activity.phoneOrderDeliveryDate}, Error: $e');
-                                                                      return "Invalid Date";
-                                                                    }
+                                                                        try {
+                                                                          if (activity.returnDate != null) {
+                                                                            return DateFormat('dd-MM-yyyy').format(activity.returnDate!);
+                                                                          } else {
+                                                                            return "N/A";
+                                                                          }
+                                                                        } catch (e) {
+                                                                          print('Error formatting returnDate: ${activity.returnDate}, Error: $e');
+                                                                          return "Invalid Date";
+                                                                        }
                                                                   }(),
                                                                   style: GoogleFonts.poppins(
                                                                     color: Colors.black,
@@ -853,7 +881,9 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                                   ),
                                                                 ),
                                                               ),
-                                                              activity.phoneOrderDeliveryStatus.toUpperCase()=="COMPLETED"?SizedBox(width: width*.1,): _buildEditCell(activity, width, height, context),
+
+                                                              activity.phoneOrderDeliveryStatus.toUpperCase()=="COMPLETED"?
+                                                              SizedBox(width: width*.1,): _buildEditCell(activity, width, height, context),
                                                               //  _buildEditCell(activity, width, height, context),
                                                               _buildStatusCell(activity, width, height, context, colorRow),
                                                             ],

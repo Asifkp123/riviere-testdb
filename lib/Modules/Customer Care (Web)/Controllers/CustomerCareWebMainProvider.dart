@@ -6411,14 +6411,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .collection("CUSTOMER_CARE_LOGS")
             .orderBy("CREATED_AT", descending: true)
             .limit(activityPageSize);
-      } else if (callType == "MARK VACATION") {
+      }
+      else if (callType == "MARK VACATION") {
         query = db
             .collection("CUSTOMER_CARE_LOGS")
             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
             .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
             .orderBy("CREATED_AT", descending: true)
             .limit(activityPageSize);
-      } else {
+      } else if (callType == "PRODUCT RETURN") {
+        query = db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN")
+            .orderBy("CREATED_AT", descending: true)
+            .limit(activityPageSize);
+      }
+      else {
         query = db
             .collection("CUSTOMER_CARE_LOGS")
             .where("CALL_TYPE", isEqualTo: callType)
@@ -7985,7 +7993,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             print("Error handling image data: $e");
           }
         }
-
+        DateTime? returnDate;
+        if (map["RETURN_DATE"] != null) {
+          if (map["RETURN_DATE"] is Timestamp) {
+            returnDate = (map["RETURN_DATE"] as Timestamp).toDate();
+          } else if (map["RETURN_DATE"] is String) {
+            try {
+              returnDate = DateTime.parse(map["RETURN_DATE"]);
+            } catch (e) {
+              returnDate = null;
+            }
+          }
+        }
         // Add to activity list
         activityList.add(ActivityModel(
           startSerialNumber + i,
@@ -8083,7 +8102,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["RETURN_STATUS"] ?? "PENDING",
           productReturnData,
             map['CALL_TYPE_STATUS'] ?? "PENDING",
-            transactionBytes));
+            transactionBytes,returnDate));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");
         print("Stack trace: $stacktrace");
@@ -17556,6 +17575,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'RETURN_STATUS': 'PENDING',
         'ADDED_ADMIN_TYPE': type,
         "CALLED_STATUS": "Pending",
+        "RETURN_DATE": returnProductDateNew,
       };
 
       if (compressedImage != null) {

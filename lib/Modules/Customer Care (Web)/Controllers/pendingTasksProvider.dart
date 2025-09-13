@@ -1709,6 +1709,7 @@ print("pro.selectedComplaintType");
   }
 
   void processFetchedActivities(List<DocumentSnapshot> docs) {
+    print("Processing ${docs.length} fetched documents for page $pendingTaskCurrentPageIndex");
     pendingTaskList.clear();
     filterpendingTaskList.clear();
 
@@ -1957,6 +1958,20 @@ print("pro.selectedComplaintType");
           print("Error handling image data: $e");
         }
       }
+      DateTime? returnDate;
+      if (map["RETURN_DATE"] != null) {
+        print("Raw RETURN_DATE for doc ${doc.id}: ${map["RETURN_DATE"]} (${map["RETURN_DATE"].runtimeType})");
+        if (map["RETURN_DATE"] is Timestamp) {
+          returnDate = (map["RETURN_DATE"] as Timestamp).toDate();
+        } else if (map["RETURN_DATE"] is String) {
+          try {
+            returnDate = DateTime.parse(map["RETURN_DATE"]);
+          } catch (e) {
+            returnDate = null;
+          }
+        }
+      }
+
 
       pendingTaskList.add(ActivityModel(
         startSerialNumber + i,
@@ -2050,7 +2065,9 @@ print("pro.selectedComplaintType");
           map["RETURN_STATUS"]?.toString() ??"PENDING",
           productReturnData,
           map['CALL_TYPE_STATUS'] ?? "PENDING",
-          transactionBytes
+          transactionBytes,
+          returnDate,
+        // DateTime.now()
       ));
     }
 

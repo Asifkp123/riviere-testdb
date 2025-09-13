@@ -243,6 +243,7 @@ class ActivityModel {
   final Map<String, dynamic>? productReturnData; // {fiveGallonBottle: {quantity: X}, products: {productId: {quantity: Y}}}
   String otherCallStatus;
   Uint8List? transactionImage;
+  DateTime? returnDate;
 
 
 
@@ -340,6 +341,8 @@ class ActivityModel {
       this.productReturnData,
       this.otherCallStatus,
       this.transactionImage,
+      this.returnDate,
+
       );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map, {int sl = 1, String? docId}) {
@@ -430,6 +433,17 @@ class ActivityModel {
         } catch (e) {
           formattedDate = map["DATE"];
         }
+      }
+    }
+
+    DateTime? returnDate;
+    if (map["RETURN_DATE"] != null && map["RETURN_DATE"] is Timestamp) {
+      returnDate = (map["RETURN_DATE"] as Timestamp).toDate();
+    } else if (map["RETURN_DATE"] != null && map["RETURN_DATE"] is String) {
+      try {
+        returnDate = DateTime.parse(map["RETURN_DATE"]);
+      } catch (e) {
+        print("Error parsing RETURN_DATE: $e");
       }
     }
 
@@ -726,7 +740,8 @@ class ActivityModel {
       map["RETURN_STATUS"]?.toString() ??"PENDING",
         productReturnData,
       map['CALL_TYPE_STATUS'] ?? "PENDING",
-        transactionBytes
+        transactionBytes,
+      returnDate,
 
     );
   }
