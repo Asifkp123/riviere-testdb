@@ -187,4 +187,14 @@ class MobileNumberProvider extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  void addMobileNumberOnlyOne(String number) {
+    if (_mobileNumbers.isEmpty) {
+      _mobileNumbers.add(number); // first time -> add
+    } else {
+      _mobileNumbers[0] = number; // later -> update
+    }
+    print("_mobileNumbers ${_mobileNumbers.length}");
+    notifyListeners();
+  }
 }

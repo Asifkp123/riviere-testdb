@@ -250,6 +250,10 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                               onLocationPicked: (LatLng location, String address) {
                                                 print('Picked location: $location, Address: $address');
                                                 // Optionally, you can update your UI or state here with the picked location
+                                                Future.delayed(Duration(seconds: 1),(){
+                                                  mapPro.setSelectedAddress(address);
+                                                });
+
                                               },
                                             ),
                                             context,
