@@ -270,9 +270,12 @@ class _ServiceAgreementWidgetState extends State<ServiceAgreementWidget> {
 
     // Count total agreements
     int total = 0;
-    agreements.forEach((key, list) {
-      total += list.length;
-    });
+    if(agreements.isNotEmpty){
+      agreements.forEach((key, list) {
+        total += list.length;
+      });
+    }
+
 
     // Add summary if there are many agreements
     if (total > 2) {
@@ -290,16 +293,18 @@ class _ServiceAgreementWidgetState extends State<ServiceAgreementWidget> {
     }
 
     // Add each type that has agreements
-    agreements.forEach((type, typeAgreements) {
-      if (typeAgreements.isEmpty) return;
+    if(agreements.isNotEmpty){
+      agreements.forEach((type, typeAgreements) {
+        if (typeAgreements.isEmpty) return;
 
-      // Take only the first agreement per type to keep the widget compact
-      final displayedAgreements = typeAgreements.take(1).toList();
+        // Take only the first agreement per type to keep the widget compact
+        final displayedAgreements = typeAgreements.take(1).toList();
 
-      for (var agreement in displayedAgreements) {
-        sections.add(AgreementCard(agreement: agreement,));
-      }
-    });
+        for (var agreement in displayedAgreements) {
+          sections.add(AgreementCard(agreement: agreement,));
+        }
+      });
+    }
 
     return sections;
   }

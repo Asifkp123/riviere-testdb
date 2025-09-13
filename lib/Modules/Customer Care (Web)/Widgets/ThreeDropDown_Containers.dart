@@ -52,7 +52,7 @@ class _ThreeDropDown_ContainersState extends State<ThreeDropDown_Containers> {
         InkWell(
           onTap: _toggleDropdown1,
           child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
             // height: height / 14,
             width: width / 1.95,
             decoration: BoxDecoration(
