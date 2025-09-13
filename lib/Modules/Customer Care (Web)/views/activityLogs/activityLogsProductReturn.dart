@@ -328,7 +328,7 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                     TableCell(
                                                       child: Container(
                                                         width: width / 6,
-
+                                                        color: Colors.yellow,
                                                         alignment: Alignment.centerLeft,
                                                         height: returnedProductsList.isNotEmpty ? null : height,
                                                         padding: EdgeInsets.symmetric(horizontal: 8, vertical: returnedProductsList.isNotEmpty?8:4),
@@ -363,6 +363,7 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                     /// Quantity Column
                                                     TableCell(
                                                       child: Container(
+                                                        color: Colors.yellow,
                                                         width: width / 10,
                                                         alignment: Alignment.centerLeft,
                                                         height: returnedProductsList.isNotEmpty ? null : height,
@@ -520,6 +521,7 @@ class ActivityLogsProductReturn extends StatelessWidget {
       child: Container(
         alignment: Alignment.centerLeft,
         height: customHeight ?? height / 15,
+        color: Colors.green,
         child: Text(
           text,
           style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),

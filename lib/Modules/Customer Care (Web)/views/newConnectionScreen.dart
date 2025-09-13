@@ -3535,8 +3535,8 @@ class MobileNumberForm extends StatelessWidget {
                 context,
                 controller: provider.mobileController,
                 // label: 'Primary Mobile Number',
-                label: getMobileLabelText(provider.mobileNumbers.length),
-                hint: getMobileHintText(provider.mobileNumbers.length),
+                label: !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty?'Primary Mobile Number':getMobileLabelText(provider.mobileNumbers.length),
+                hint: !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty?'Enter mobile number':getMobileHintText(provider.mobileNumbers.length),
                 focusNode: _mobileFocus,
                 isRequired: true,
                 onAddPressed: () {
