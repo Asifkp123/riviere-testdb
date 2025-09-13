@@ -42,15 +42,7 @@ class ActivitiesReturnProductTabScreenForCare extends StatelessWidget {
 
                 child: Consumer<CustomerCareWebMainProvider>(
                   builder: (context, value, child) {
-                    int deliveredCount = value.activityList
-                        .where((activity) => activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "completed")
-                        .length;
-                    int cancelledCount = value.activityList
-                        .where((activity) => activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "cancelled")
-                        .length;
-                    int pendingCount = value.activityList
-                        .where((activity) => activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "pending")
-                        .length;
+
 
                     return Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,

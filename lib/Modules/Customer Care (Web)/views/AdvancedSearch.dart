@@ -38,7 +38,6 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
   List<Customer> searchResults = [];
   int displayedResultsCount = 10;
 
-
   @override
   void dispose() {
     _customerFormData.dispose();
@@ -275,8 +274,10 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     final serviceDayQuery = _customerFormData.serviceDayController.text.trim();
     final roomNumberQuery = _customerFormData.roomNumberController.text.trim();
     final landmarkQuery = _customerFormData.landMarkController.text.trim();
-    final whatsappNumberQuery = _customerFormData.whatsappNumberController.text.trim();
-    final customerCategoryQuery = _customerFormData.customerCategoryController.text.trim();
+    final whatsappNumberQuery =
+        _customerFormData.whatsappNumberController.text.trim();
+    final customerCategoryQuery =
+        _customerFormData.customerCategoryController.text.trim();
     final buildingNoQuery = _customerFormData.buildingNoController.text.trim();
     final mainRoadQuery = _customerFormData.mainRoadController.text.trim();
     print(whatsappNumberQuery + "aslsllslslsslslls");
@@ -591,7 +592,6 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   keyboardType: TextInputType.phone,
                                   width: formWidth,
                                 ),
-
                                 Row(
                                   children: [
                                     Expanded(
@@ -610,7 +610,6 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                     ),
                                   ],
                                 ),
-
                                 _buildFormField(
                                   controller: _customerFormData.emailController,
                                   label: "Email",
@@ -761,7 +760,6 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                           Expanded(
                             child: Column(
                               children: [
-
                                 buildRegionDropdown(context, _customerFormData),
                                 Row(
                                   children: [
@@ -815,8 +813,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                     ),
                                   ],
                                 ),
-                                buildDeliveryDayDropdown(context, _customerFormData.serviceDayController),
-
+                                buildDeliveryDayDropdown(context,
+                                    _customerFormData.serviceDayController),
                                 _buildFormField(
                                   controller:
                                       _customerFormData.customerIdController,
@@ -838,7 +836,6 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   isRequired: true,
                                   width: formWidth,
                                 ),
-
                               ],
                             ),
                           ),
@@ -906,6 +903,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                           color: Colors.blue))
                                   : InkWell(
                                       onTap: () async {
+                                        value
+                                            .startNewSearch(); // Reset pagination for new search
                                         await _performSearch();
                                       },
                                       child: Container(
@@ -976,21 +975,18 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   physics: const NeverScrollableScrollPhysics(),
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 16, vertical: 10),
-                                  itemCount: carePro.searchResults.length >
-                                          carePro.loadMoreCount
-                                      ? carePro.loadMoreCount
-                                      : carePro.searchResults.length,
+                                  itemCount: carePro.searchResults.length,
                                   itemBuilder: (context, index) {
                                     final customer =
                                         carePro.searchResults[index];
                                     return GestureDetector(
                                       onTap: () async {
-    if(carePro.isLoadingCustomerData ) {
-      return;
-    }
+                                        if (carePro.isLoadingCustomerData) {
+                                          return;
+                                        }
 
-                                        if(carePro.isLoadingCustomerData ==false) {
-
+                                        if (carePro.isLoadingCustomerData ==
+                                            false) {
                                           print("finction called");
                                           carePro.tempCustomerMessageController
                                               .clear();
@@ -1010,29 +1006,28 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
 
                                           if (customers != null) {
                                             String? region = customers
-                                                .first['REGION']
-                                                ?.toString() ??
+                                                    .first['REGION']
+                                                    ?.toString() ??
                                                 '-';
                                             String? cusID = customers
-                                                .first['CUSTOMER_ID']
-                                                ?.toString() ??
+                                                    .first['CUSTOMER_ID']
+                                                    ?.toString() ??
                                                 '-';
                                             String? routID = customers
-                                                .first['ROUTE_ID']
-                                                ?.toString() ??
+                                                    .first['ROUTE_ID']
+                                                    ?.toString() ??
                                                 '-';
                                             String? routNumber = customers
-                                                .first['ROUTE_NUMBER']
-                                                ?.toString() ??
+                                                    .first['ROUTE_NUMBER']
+                                                    ?.toString() ??
                                                 '-';
                                             String? customerPrice = customers
-                                                .first['CUSTOMER_PRICE']
-                                                ?.toString() ??
+                                                    .first['CUSTOMER_PRICE']
+                                                    ?.toString() ??
                                                 '-';
-                                            int? dstBottles =
-                                                customers
+                                            int? dstBottles = customers
                                                     .first['DSR_BOTTLES'] ??
-                                                    '0';
+                                                '0';
 
                                             showLoadingDialog(context);
 
@@ -1050,17 +1045,15 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                               dstBottles != null
                                                   ? dstBottles
                                                   : 0,
-
                                             );
 
                                             print(
-                                                "Customer ID set: ${activityLogPro
-                                                    .selectedCustomerID}");
+                                                "Customer ID set: ${activityLogPro.selectedCustomerID}");
                                             // carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
                                             carePro
                                                 .fetchLast3ConsumptionHistory(
-                                                activityLogPro
-                                                    .selectedCustomerID);
+                                                    activityLogPro
+                                                        .selectedCustomerID);
                                             carePro.fetchAllConsumptionHistory(
                                                 activityLogPro
                                                     .selectedCustomerID);
@@ -1071,17 +1064,17 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                                 .applyInitalActivityLogs("");
                                             activityLogPro
                                                 .fetchLastThreeActivityLogs(
-                                                activityLogPro
-                                                    .selectedCustomerID);
+                                                    activityLogPro
+                                                        .selectedCustomerID);
                                             activityLogPro.getUserName();
                                             salesExePro
                                                 .fetchPetBottlesAndAccessories(
-                                                carePro.regionList[0]
-                                                    .regionName);
+                                                    carePro.regionList[0]
+                                                        .regionName);
                                             await customerPro
                                                 .loadInHandProductData(
-                                                activityLogPro
-                                                    .selectedCustomerID);
+                                                    activityLogPro
+                                                        .selectedCustomerID);
 
                                             finish(context);
 
@@ -1095,7 +1088,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                             );
                                           }
                                         }
-                                        },
+                                      },
                                       child: resultContainerWidget(
                                           customer: customer),
                                     );
@@ -1111,8 +1104,9 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                           _performSearch();
                                         },
                                         child: Center(
-                                          child: carePro.searchResults.length >=
-                                                  carePro.loadMoreCount
+                                          child: carePro.hasMoreResults &&
+                                                  carePro
+                                                      .searchResults.isNotEmpty
                                               ? Container(
                                                   height: 50,
                                                   width: 150,
@@ -1504,12 +1498,14 @@ void showLoadingDialog(BuildContext context) {
             // Image.asset('assets/loading.gif', scale: 4.5,),
             const CircularProgressIndicator(),
             const SizedBox(height: 16),
-            Text("Loading...",
+            Text(
+              "Loading...",
               style: GoogleFonts.poppins(
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
                 color: const Color(0xFF545454),
-              ),)
+              ),
+            )
           ],
         ),
       );
@@ -1615,7 +1611,6 @@ Widget buildRegionDropdown(
                             // Update the controller
                             _customerFormData.emiratesController.text =
                                 newValue;
-
                           }
                         },
                       ),
