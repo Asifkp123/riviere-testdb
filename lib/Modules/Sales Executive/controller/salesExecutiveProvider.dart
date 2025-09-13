@@ -4324,28 +4324,37 @@ homeListLoaderOn(){
     customerAverageConsumption = 0.0;
 
     // 1. Get total bottles sum
-    final aggSnap = await db
-        .collection('BILLS')
-        .where('CUSTOMER_ID', isEqualTo: customerId)
-        .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
-        .get();
+    try{
+      final aggSnap = await db
+          .collection('BILLS')
+          .where('CUSTOMER_ID', isEqualTo: customerId)
+          .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+          .get();
 
-    final totalBottles = aggSnap.getSum('DSR_BOTTLES')?.toDouble() ?? 0.0;
-    if (totalBottles == 0.0) return 0.0;
+      final totalBottles = aggSnap.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toDouble() ?? 0.0;
+      print("fffffffffffffffffffff totalBottles $totalBottles");
+      if (totalBottles == 0.0) return 0.0;
 
-    // 2. Get delivery count (only when DSR_BOTTLES > 0)
-    final countAgg = await db
-        .collection('BILLS')
-        .where('CUSTOMER_ID', isEqualTo: customerId)
-        .where('FILLED_FIVE_GALLON_BOTTLE', isGreaterThan: 0)
-        .aggregate(count())
-        .get();
+      // 2. Get delivery count (only when DSR_BOTTLES > 0)
+      final countAgg = await db
+          .collection('BILLS')
+          .where('CUSTOMER_ID', isEqualTo: customerId)
+          .where('FILLED_FIVE_GALLON_BOTTLE', isGreaterThan: 0)
+          .aggregate(count())
+          .get();
 
-    final deliveryCount = countAgg.count ?? 0;
-    if (deliveryCount == 0) return 0.0;
+      final deliveryCount = countAgg.count ?? 0;
+      print("ggggggggggggggggggggxzsd deliveryCount $deliveryCount");
+      if (deliveryCount == 0) return 0.0;
 
-    // 3. Calculate average
-    customerAverageConsumption = totalBottles / deliveryCount;
+      // 3. Calculate average
+      customerAverageConsumption = totalBottles / deliveryCount;
+    }
+    catch(e){
+      print("kjkjkuyuyyyyyyyyyyyy $e");
+    }
+
+
     print(customerAverageConsumption);
     print("customerAverageConsumption");
     notifyListeners();

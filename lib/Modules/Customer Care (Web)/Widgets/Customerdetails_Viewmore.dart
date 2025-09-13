@@ -1535,9 +1535,11 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
   void _fetchNames() {
     final value = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     String route = value.getCustomerValue("ROUTE_NUMBER", "-");
+    String region = value.getCustomerValue("REGION", "-");
+    String section = value.getCustomerValue("SECTION", "-");
     print("fetched route is.......... $route");
 
-    value.fetchSalesExecutiveName(route).then((name) {
+    value.fetchSalesExecutiveName(route, region).then((name) {
       setState(() {
         salesExecutiveName = name ?? "No Name";
       });
@@ -1547,7 +1549,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
       });
     });
 
-    value.fetchSalesManName(route).then((name) {
+    value.fetchSalesManName(route,region,section).then((name) {
       setState(() {
         salesManName = name ?? "No Name";
       });

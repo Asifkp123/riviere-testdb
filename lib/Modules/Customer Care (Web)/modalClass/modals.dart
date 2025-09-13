@@ -140,6 +140,7 @@ class ServiceAgreementModel {
   final String buildingNumber;
   final String addedById;
   final String addedByName;
+  final String addedByPhone;
   final double totalPrice;
   final int dsrBottle;
   final int requiredBottle;
@@ -147,9 +148,11 @@ class ServiceAgreementModel {
   final Map<String, dynamic>? products;
   final Map<String, dynamic>? fiveGallonBottle;
   final String remark;
+  final String serviceDay;
   final int extraDeposit; // New variable
   final int extraFacility; // New variable
   final String totalAmountOFFiveGallonFacility; // New variable
+
 
   String get derivedSaleType {
     if (fiveGallonBottle == null && products == null) return "";
@@ -186,6 +189,7 @@ class ServiceAgreementModel {
     required this.buildingNumber,
     required this.addedById,
     required this.addedByName,
+    required this.addedByPhone,
     required this.totalPrice,
     required this.dsrBottle,
     required this.requiredBottle,
@@ -193,6 +197,7 @@ class ServiceAgreementModel {
     this.products,
     this.fiveGallonBottle,
     required this.remark,
+    required this.serviceDay,
     int? extraDeposit, // Allow null for initialization
     int? extraFacility, // Allow null for initialization
   })  : extraDeposit = extraDeposit ?? fiveGallonBottle?["DEPOSIT"] ?? 0, // Initialize from map or default to 0

@@ -1149,6 +1149,8 @@ class ServiceAgreementProvider with ChangeNotifier {
             : int.tryParse(map["REQUIRED_BOTTLES"]?.toString() ?? "") ?? 0,
         serialNumber: startSerialNumber + i,
         remark: map["CANCELLED_REMARKS"] as String? ?? "",
+        addedByPhone: map['ADDED_BY_PHONE']as String? ?? "",
+        serviceDay: map['DELIVERY_DAY']as String? ?? "",
       );
 
       pendingTaskList.add(model);

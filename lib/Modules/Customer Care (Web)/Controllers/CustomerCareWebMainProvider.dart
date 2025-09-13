@@ -9639,6 +9639,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
           serialNumber: 1,
           remark: data["CANCELLED_REMARKS"] as String? ?? "",
+          addedByPhone: data['ADDED_BY_PHONE']as String? ?? "",
+          serviceDay: data['DELIVERY_DAY']as String? ?? "",
         );
       }).toList();
 
@@ -9734,6 +9736,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
         serialNumber: 1,
         remark: data["CANCELLED_REMARKS"] as String? ?? "",
+        addedByPhone: data['ADDED_BY_PHONE']as String? ?? "",
+        serviceDay: data['DELIVERY_DAY']as String? ?? "",
       ));
     }
 
@@ -14711,14 +14715,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<String> fetchSalesExecutiveName(String routeNumber) async {
+  Future<String> fetchSalesExecutiveName(String routeNumber, String region) async {
     print("Fetching Sales Manager for Route ID: $routeNumber");
     String salesExecutive = '';
     try {
       QuerySnapshot querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+          .where('STAFF_REGION', isEqualTo: region)
           .where('STAFF_ROUTE', arrayContains: routeNumber)
+          .where('STATUS', isEqualTo: 'ACTIVE')
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
@@ -14737,14 +14743,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     return salesExecutive;
   }
 
-  Future<String> fetchSalesManName(String routeNumber) async {
+  Future<String> fetchSalesManName(String routeNumber, String region, String section) async {
     print("Fetching Sales Manager for Route ID11111111111111: $routeNumber");
     String salesExecutive = '';
     try {
       QuerySnapshot querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
+          .where('STAFF_REGION', isEqualTo: region)
           .where('STAFF_ROUTE', arrayContains: routeNumber)
+          .where('SECTION', isEqualTo: section)
+          .where('STATUS', isEqualTo: 'ACTIVE')
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
