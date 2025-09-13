@@ -178,6 +178,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
 
 
 
+
   Widget _buildFormField({
     required TextEditingController controller,
     required String label,
@@ -931,16 +932,11 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               MobileNumberForm(
-                                onNumbersChanged: (List<String> mobileNumbers,
-                                    Set<int> whatsappIndexes,
-                                    [List<String> manualWhatsappNumbers =
-                                        const []]) {
-                                  final log =
-                                      Provider.of<CustomerCareWebMainProvider>(
-                                          context,
-                                          listen: false);
-                                  log.updateMobileNumbers(mobileNumbers,
-                                      whatsappIndexes, manualWhatsappNumbers);
+                                onNumbersChanged: (List<String> mobileNumbers, Set<int> whatsappIndexes,
+                                    [List<String> manualWhatsappNumbers = const []]) {
+                                  print("kkkkkkkkkkkkkkkkkk mobileNumbers=$mobileNumbers  whatsappIndexes=$whatsappIndexes");
+                                  final log = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+                                  log.updateMobileNumbers(mobileNumbers, whatsappIndexes, manualWhatsappNumbers);
                                 },
                               ),
                               Consumer<MobileNumberProvider>(
@@ -952,6 +948,10 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                       value.mobileNumbers.isNotEmpty) {
                                     return const SizedBox();
                                   }
+                                  if(value.mobilenumer1 &&
+                                      !value.mobilenumer2 ){
+                                    return const SizedBox(height: 20,);
+                                  }
 
                                   // Show WhatsApp field if 1 and 2 are true and 3 is false
                                   if (value.mobilenumer1 &&
@@ -959,7 +959,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                       !value.mobilenumer3) {
                                     return Column(
                                       children: [
-                                        sizedBoxHT10,
+                                        sizedBoxHT18,
                                         _buildFormField(
                                             controller:
                                             log.whatsAppNumberController,
@@ -970,6 +970,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                             isRequired: true,
                                             onChanged: (number)=>value.setManualWhatsApp(number)
                                         ),
+                                        sizedBoxHT17,
                                       ],
                                     );
                                   }
@@ -978,7 +979,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                   if (value.mobilenumer3) {
                                     return Column(
                                       children: [
-                                        sizedBoxHT10,
+                                        sizedBoxHT15,
                                         mobileNumber(
                                           // number: "1234567891",
                                           number: value.mobileNumbers[2],
@@ -1002,11 +1003,6 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                               ),
                               Consumer<CustomerCareWebMainProvider>(
                                   builder: (context, routeValue, child) {
-                                print("2222222222222222222222222222");
-
-                                print(routeValue.availableRoutes.length
-                                        .toString() +
-                                    "routeValue.availableRoutes.length");
                                 return routeValue.routesLoading
                                     ?  CircularProgressIndicator()
                                     : KeyboardAutocompleteTextFieldNewForRoute(
@@ -1129,17 +1125,15 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                     callNext(
                                       DetailedMapWebScreen(
                                         onLocationPicked:
-                                            (LatLng location, String address) {
-                                          print(
-                                              'Picked location: $location, Address: $address 11111111111111111111111111111111111');
+                                            (LatLng location, String address,) {
+                                          print('Picked location: $location, Address: $address 111111111111111111111111111  ${mapPro.address}');
                                           // Optionally, you can update your UI or state here with the picked location
-                                          log.customerBuildingLocation.text =
-                                              mapPro.selectedLocation != null
-                                                  ? ' ${mapPro.address}'
-                                                  : 'No location selected';
-                                          FocusScope.of(context).requestFocus(
-                                              _customerFormData
-                                                  .streetNameFocus);
+                                          log.customerBuildingLocation.text =address;
+                                              // mapPro.selectedLocation != null
+                                              //     ? ' ${mapPro.address}'
+                                              //     : 'No location selected';
+                                          FocusScope.of(context).requestFocus(_customerFormData.streetNameFocus);
+                                          mapPro.notifyListeners();
                                         },
                                       ),
                                       context,
@@ -1197,8 +1191,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                       BorderRadius.circular(12),
                                                 ),
                                                 child: TextFormField(
-                                                  controller: log
-                                                      .weeklyConsumptionController,
+                                                  controller: log.weeklyConsumptionController,
                                                   focusNode: _customerFormData
                                                       .weeklyConsumptionFocus,
                                                   keyboardType:
@@ -1229,19 +1222,19 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                     pro.fetchBottlePriceCalculation(
                                                         value);
                                                   },
-                                                  validator: (value) {
-                                                    if (value == null ||
-                                                        value.isEmpty) {
-                                                      return 'Please enter Bottle Count';
-                                                    }
-                                                    int? bottleCount =
-                                                        int.tryParse(value);
-                                                    if (bottleCount == null ||
-                                                        bottleCount <= 0) {
-                                                      return 'Please enter a valid number greater than zero';
-                                                    }
-                                                    return null;
-                                                  },
+                                                  // validator: (value) {
+                                                  //   if (value == null ||
+                                                  //       value.isEmpty) {
+                                                  //     return 'Please enter Bottle Count';
+                                                  //   }
+                                                  //   int? bottleCount =
+                                                  //       int.tryParse(value);
+                                                  //   if (bottleCount == null ||
+                                                  //       bottleCount <= 0) {
+                                                  //     return 'Please enter a valid number greater than zero';
+                                                  //   }
+                                                  //   return null;
+                                                  // },
                                                   onFieldSubmitted: (_) {
                                                     print(
                                                         "onFieldSubmitted triggered");
@@ -1342,19 +1335,19 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                     // pro.fetchBottlePriceCalculation(
                                                     //     value);
                                                   },
-                                                  validator: (value) {
-                                                    if (value == null ||
-                                                        value.isEmpty) {
-                                                      return 'Please enter Amount';
-                                                    }
-                                                    int? bottleCount =
-                                                    int.tryParse(value);
-                                                    if (bottleCount == null ||
-                                                        bottleCount <= 0) {
-                                                      return 'Please enter a valid number greater than zero';
-                                                    }
-                                                    return null;
-                                                  },
+                                                  // validator: (value) {
+                                                  //   if (value == null ||
+                                                  //       value.isEmpty) {
+                                                  //     return 'Please enter Amount';
+                                                  //   }
+                                                  //   int? bottleCount =
+                                                  //   int.tryParse(value);
+                                                  //   if (bottleCount == null ||
+                                                  //       bottleCount <= 0) {
+                                                  //     return 'Please enter a valid number greater than zero';
+                                                  //   }
+                                                  //   return null;
+                                                  // },
                                                   onFieldSubmitted: (_) {
                                                     print(
                                                         "onFieldSubmitted triggered");
@@ -1579,7 +1572,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                 //     .buildingNumberController,
                                 label: "Building Number",
                                 hint: "Number",
-                                isRequired: true,
+                                isRequired: false,
                                 focusNode:
                                     _customerFormData.buildingNumberFocus,
                                 nextFocus: _customerFormData.floorFocus,
@@ -1649,13 +1642,6 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                       ],
                     ),
 
-                    _buildFormField(
-                      controller: log.remarkController,
-                      label: "Remarks",
-                      hint: "Enter any additional notes",
-                      focusNode: _customerFormData.remarkFocus,
-                      nextFocus: null,
-                    ),
                     Text_Widget(
                       text: "Current Supplier",
                       fontSize: font11,
@@ -1759,6 +1745,14 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                           },
                         ),
                       ],
+                    ),
+
+                    _buildFormField(
+                      controller: log.remarkController,
+                      label: "Remarks",
+                      hint: "Enter any additional notes",
+                      focusNode: _customerFormData.remarkFocus,
+                      nextFocus: null,
                     ),
 
                     // Order section
@@ -3534,20 +3528,20 @@ class MobileNumberForm extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             buildFormField(
-              context,
-              controller: provider.mobileController,
-              // label: 'Primary Mobile Number',
-              label: getMobileLabelText(provider.mobileNumbers.length),
-              hint: getMobileHintText(provider.mobileNumbers.length),
-              focusNode: _mobileFocus,
-              isRequired: true,
-              onAddPressed: () {
-                String number = provider.mobileController.text.trim();
-                provider.addMobileNumber(number);
-                provider.mobileController.clear();
+                context,
+                controller: provider.mobileController,
+                // label: 'Primary Mobile Number',
+                label: getMobileLabelText(provider.mobileNumbers.length),
+                hint: getMobileHintText(provider.mobileNumbers.length),
+                focusNode: _mobileFocus,
+                isRequired: true,
+                onAddPressed: () {
+                  String number = provider.mobileController.text.trim();
+                  provider.addMobileNumber(number);
+                  provider.mobileController.clear();
 
-                _updateCallback(context);
-              },
+                  _updateCallback(context);
+                },
                 onChanged: (value) {
                   print("iuiiuyytr $value   controller.text=${provider.mobileController.text}");
                   // if (controller.text.isNotEmpty) {
@@ -3576,6 +3570,7 @@ class MobileNumberForm extends StatelessWidget {
         VoidCallback? onAddPressed,
         Function(String)? onChanged,
       }) {
+    print("kmvovmdovodmvomo   $label");
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -3616,7 +3611,6 @@ class MobileNumberForm extends StatelessWidget {
                   controller: controller,
                   focusNode: focusNode,
                   keyboardType: TextInputType.phone,
-
                   inputFormatters: [
                     LengthLimitingTextInputFormatter(10),
                     FilteringTextInputFormatter.digitsOnly,
@@ -3646,8 +3640,8 @@ class MobileNumberForm extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide.none,
                     ),
-                    contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 13),
+                    contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
                     filled: true,
                     fillColor: Colors.white,
                   ),
@@ -3677,6 +3671,59 @@ class MobileNumberForm extends StatelessWidget {
               ),
           ],
         ),
+
+        // 👇 show only when primary
+        if (label == "Primary Mobile Number")
+        ///working
+        // Consumer<MobileNumberProvider>(
+        //   builder: (context, provider, _) {
+        //     final log =
+        //     Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+        //
+        //     return Row(
+        //       children: [
+        //         Radio<int?>(
+        //           value: 0, // primary index
+        //           groupValue: provider.selectedIndex,
+        //           onChanged: (int? val) {
+        //             if (provider.selectedIndex == val) {
+        //               provider.unselectWhatsAppIndex(0);
+        //             } else {
+        //               log.whatsAppNumberController.text =
+        //                   controller.text; // primary mobile
+        //               provider.selectWhatsAppIndex(0);
+        //             }
+        //           },
+        //         ),
+        //         const Text("Same as Whatsapp Number"),
+        //       ],
+        //     );
+        //   },
+        // ),
+          Consumer<MobileNumberProvider>(
+            builder: (context, provider, _) {
+              final log = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+
+              return Row(
+                children: [
+                  Checkbox(
+                    value: provider.isPrimaryWhatsapp, // ✅ controlled by bool
+                    onChanged: (bool? checked) {
+                      if (checked == true) {
+                        log.whatsAppNumberController.text = controller.text;
+                        provider.selectPrimaryAsWhatsapp(controller.text);
+                      } else {
+                        provider.unselectPrimaryAsWhatsapp();
+                      }
+                    },
+                  ),
+
+                  Text("Same as Whatsapp Number"),
+                ],
+              );
+            },
+          ),
+
       ],
     );
   }

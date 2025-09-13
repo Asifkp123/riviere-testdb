@@ -1149,6 +1149,39 @@ class SalesDetailsScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if(salesmanPro.bankTransferAmount>0)
+                  Consumer<SalesManProvider>(
+                      builder: (context56, salesmanPro, child) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: Card(
+                      color: Colors.yellow[100], // light yellow background
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.info,
+                              color: Colors.yellow[800], // dark yellow icon
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text_Widget(text: "Received AED ${salesmanPro.bankTransferAmount} from the customer via bank transfer.",
+                                  fontSize: 14, fontweight: FontWeight.w500,color: Colors.yellow[800],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }
+              ),
 
                   if(salesmanPro.salesDetailsGrandTotal-salesmanPro.bankTransferAmount>0)
                   if(customerData.approvedCreditCustomer!="YES")
