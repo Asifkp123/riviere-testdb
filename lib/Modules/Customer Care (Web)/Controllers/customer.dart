@@ -46,29 +46,27 @@ class Customer {
   factory Customer.fromMap(Map<String, dynamic> map) {
     return Customer(
       id: map['CUSTOMER_ID'] ?? '',
-      customerName: map['CUSTOMER_NAME'], // Use original for display
-      customerPhone: map['CUSTOMER_PHONE'],
-      email: map['EMAIL_ID'], // Use original for display
-      streetName: map['STREET_NAME'], // Use original for display
-      mainRoad: map['MAIN_ROAD'], // Use original for display
-      landMark: map['LAND_MARK'], // Use original for display
-      buildingName: map['BUILDING_NAME'], // Use original for display
-      floor: map['FLOOR'],
-      roomNumber: map['ROOM_NUMBER'],
-      location: map['LOCATION'],
-      region: map['REGION'],
-      customer_category: map['CUSTOMER_CATEGORY'],
-      customer_status: map['CUSTOMER_STATUS'],
-      route_number: map['ROUTE_NUMBER'],
-      weekly_consumption: map['WEEKLY_CONSUMPTION'],
-      custWhatsppNumber: map['WHATSAPP_NUMBER'],
-      deliveryDay: map['DELIVERY_DAY'],
-      building_numbert: map['BUILDING_NUMBER'],
-      // customer_price: map['CUSTOMER_PRICE'],
+      customerName: map['CUSTOMER_NAME'] ?? '',
+      customerPhone: map['CUSTOMER_PHONE'] ?? '',
+      email: map['EMAIL_ID'] ?? '',
+      streetName: map['STREET_NAME'] ?? '',
+      mainRoad: map['MAIN_ROAD'] ?? '',
+      landMark: map['LAND_MARK'] ?? '',
+      buildingName: map['BUILDING_NAME'] ?? '',
+      floor: map['FLOOR'] ?? '',
+      roomNumber: map['ROOM_NUMBER'] ?? '',
+      location: map['LOCATION'] ?? '',
+      region: map['REGION'] ?? '',
+      customer_category: map['CUSTOMER_CATEGORY'] ?? '',
+      customer_status: map['CUSTOMER_STATUS'] ?? '',
+      route_number: map['ROUTE_NUMBER'] ?? '',
+      weekly_consumption: map['WEEKLY_CONSUMPTION'] ?? '',
+      custWhatsppNumber: map['WHATSAPP_NUMBER'] ?? '',
+      deliveryDay: map['DELIVERY_DAY'] ?? '',
+      building_numbert: map['BUILDING_NUMBER'] ?? '',
       customer_price: map['CUSTOMER_PRICE'] is String
           ? double.tryParse(map['CUSTOMER_PRICE']) ?? 0.0
-          : (map['CUSTOMER_PRICE'] as double?),
-
+          : (map['CUSTOMER_PRICE'] as double?) ?? 0.0,
     );
   }
 
@@ -94,7 +92,6 @@ class Customer {
       "DELIVERY_DAY":deliveryDay,
       "BUILDING_NUMBER": building_numbert,
       "CUSTOMER_PRICE": customer_price,
-
     };
   }
 }
