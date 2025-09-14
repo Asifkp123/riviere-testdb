@@ -912,18 +912,23 @@ class ExistingCustomer_Details extends StatelessWidget {
                                     ///otherCall
                                     InkWell(
                                       onTap: () {
+
                                         for (var role in value.jobRollsList) {
                                           role.isJobRollSelected = false;
                                         }
+
                                         value. selectedAgents.clear();
                                         value. remarkForCallOtherCT.clear();
                                         value. selectedAll = false;
                                         value. selectedOtherCallImage = null;
+                                        value.fetchOtherCallJobRoles();
                                         showDialog(
                                           context: context,
                                           builder: (context) {
                                             return OtherCallForCustomerCare(
                                               cusId: value123.selectedCustomerID,
+                                              route: value123.selectedCustomerRouteName,
+                                              routeId: value123.selectedCustomerRouteId,
                                             );
                                           },
                                         );

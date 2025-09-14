@@ -7,12 +7,13 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../Controllers/CustomerCareWebMainProvider.dart';
+import '../modalClass/jobRoles.dart';
 import 'AssignCheckBoxForCustomer.dart';
 
 class OtherCallForCustomerCare extends StatelessWidget {
-  final String cusId;
+  final String cusId,route,routeId;
 
-  const OtherCallForCustomerCare({super.key, required this.cusId});
+  const OtherCallForCustomerCare({super.key, required this.cusId,required this.route,required this.routeId});
 
   @override
 
@@ -181,7 +182,8 @@ class OtherCallForCustomerCare extends StatelessWidget {
                 ),
               ],
             ),
-             Assigncheckboxforcustomer(from: '',),
+             // Assigncheckboxforcustomer(from: '',),
+            AssignCheckBoxForOtherCall(from: '', routeId: routeId, routeNo: route,),
             sizedBoxHT5,
             Consumer<CustomerCareWebMainProvider>(
                 builder: (context1, provider, child) {
@@ -237,12 +239,30 @@ class OtherCallForCustomerCare extends StatelessWidget {
                       onTap: () async {
                         final jobRoleError = value19.jobRollValidation(selectedAgents: value19.selectedAgents);
 
-                        if (jobRoleError == null) {
+                        final selectedJobRoll = value19.fetchOtherCallJobRolesList.firstWhere(
+                              (role) => role.isJobRollSelected == true,
+                          orElse: () => JobRolls(
+                            isJobRollSelected: false,
+                            jobRollID: "",
+                            jobRollName: 'No Role',
+                          ),
+                        );
+
+                        print("jxhvgadasdsdmmmmmmmmmmmmmmmmmmmm ${value19.radioVal}");
+                        if (!selectedJobRoll.isJobRollSelected) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text("Please select a job role"),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        }
+                        // if (jobRoleError == null) {
                           if (value19.messageController.text.isNotEmpty) {
                             final result = await value19.addOtherCallToFirestore(
                               customerId: cusId,
                               remark: value19.remarkForCallOtherCT.text,
-                              customerMessage: value19.messageController.text,
+                              customerMessage: value19.messageController.text,routeNumber: route,
                               context: context,
                             );
 
@@ -269,15 +289,15 @@ class OtherCallForCustomerCare extends StatelessWidget {
                               ),
                             );
                           }
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(jobRoleError),
-                              backgroundColor: Colors.red,
-                              duration: const Duration(seconds: 2),
-                            ),
-                          );
-                        }
+                        // } else {
+                        //   ScaffoldMessenger.of(context).showSnackBar(
+                        //     SnackBar(
+                        //       content: Text(jobRoleError),
+                        //       backgroundColor: Colors.red,
+                        //       duration: const Duration(seconds: 2),
+                        //     ),
+                        //   );
+                        // }
 
       },
                       child: Container(
