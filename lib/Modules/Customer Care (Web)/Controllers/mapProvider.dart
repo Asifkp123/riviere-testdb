@@ -35,6 +35,11 @@ class MapProvider with ChangeNotifier {
     _initializeMap();
   }
 
+  setSelectedAddress(String address){
+    _address = address;
+    notifyListeners();
+  }
+
    clearMapControllers(){
     _selectedLocation = null;
     _address = '';
@@ -109,7 +114,8 @@ class MapProvider with ChangeNotifier {
     } catch (e) {
       debugPrint('Error in _getCurrentLocation: $e');
 
-      const defaultLocation = LatLng(11.0526464, 76.0741888);
+      // const defaultLocation = LatLng(11.0526464, 76.0741888);
+      const defaultLocation = LatLng(24.31284440170705, 54.52558042438964);
       await updateSelectedLocation(defaultLocation);
       await animateCamera(defaultLocation, 15);
       debugPrint('Falling back to default location: $defaultLocation');
@@ -152,7 +158,7 @@ class MapProvider with ChangeNotifier {
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        // debugPrint('Nominatim details: $data');
+        debugPrint('Nominatim details: $data');
 
         if (data['address'] != null) {
           _address = data['name'];

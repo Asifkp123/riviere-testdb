@@ -2231,7 +2231,10 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 // text: value.getFormattedDate("DELIVARY_DATE", "-"),
-                                text: value.getNextDeliveryDate(value.getCustomerValue("DELIVERY_DAY", "-")),
+
+                                text:(value.getCustomerValue("DELIVERY_DAY", "-") != "-" &&
+          value.getCustomerValue("DELIVERY_DAY", "-").trim().isNotEmpty)?
+                                value.getNextDeliveryDate(value.getCustomerValue("DELIVERY_DAY", "-")):'-',
                                 fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
@@ -2915,13 +2918,15 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           Row(
                             children: [
                               Text_Widget(
-                                text: value.getCustomerValue("DELIVERY_DAY", "-"),
+                                text:
+                                value.getCustomerValue("DELIVERY_DAY", "-"),
                                 fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
                               sizedBoxWT5,
-                              if(value.getCustomerValue("DELIVERY_DAY", "-") != "-")
+                              if (value.getCustomerValue("DELIVERY_DAY", "-") != "-" &&
+                                  value.getCustomerValue("DELIVERY_DAY", "-").trim().isNotEmpty)
                                 buildCopyIcon(
                                   textToCopy: value.getCustomerValue("DELIVERY_DAY", "-"),
                                   context: context, // required to show SnackBar

@@ -312,7 +312,7 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                 return TableRow(
                                                   decoration: BoxDecoration(color: colorRow),
                                                   children: [
-                                                    tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 20),
+                                                    tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 15),
                                                     // tableCellText(activity.customerRegion, width, height),
                                                     // tableCellText(activity.customerRoute, width, height),
                                                     tableCellText(activity.agentName, width, height),
@@ -327,34 +327,40 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                     /// Products Column
                                                     TableCell(
                                                       child: Container(
-                                                        width: width / 6,
-                                                        alignment: Alignment.centerLeft,
-                                                        height: returnedProductsList.isNotEmpty ? null : height / 15,
-                                                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                        child: returnedProductsList.isNotEmpty
-                                                            ? Column(
-                                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                                          children: returnedProductsList.map((product) {
-                                                            return Padding(
-                                                              padding: EdgeInsets.symmetric(vertical: 2),
-                                                              child: Text(
-                                                                product['name']!,
-                                                                style: GoogleFonts.poppins(
-                                                                  color: Colors.black,
-                                                                  fontWeight: FontWeight.w400,
-                                                                  fontSize: width / 140,
+                                                        height: height/15,
+                                                        alignment: Alignment.center,
+                                                        child: Container(
+                                                          width: width / 6,
+
+                                                          alignment: Alignment.centerLeft,
+                                                          height: returnedProductsList.isNotEmpty ? null : height,
+                                                          padding: EdgeInsets.symmetric( vertical: 4),
+                                                          child: returnedProductsList.isNotEmpty
+                                                              ? Column(
+                                                            mainAxisAlignment: MainAxisAlignment.center,
+                                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                                            children: returnedProductsList.map((product) {
+                                                              return Padding(
+                                                                padding: EdgeInsets.symmetric(vertical: 2),
+                                                                child: Text(
+                                                                  product['name']!,
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w500,
+                                                                    fontSize: width / 135,
+                                                                  ),
+                                                                  overflow: TextOverflow.ellipsis,
                                                                 ),
-                                                                overflow: TextOverflow.ellipsis,
-                                                              ),
-                                                            );
-                                                          }).toList(),
-                                                        )
-                                                            : Text(
-                                                          "No Products",
-                                                          style: GoogleFonts.poppins(
-                                                            color: Colors.grey,
-                                                            fontWeight: FontWeight.w400,
-                                                            fontSize: width / 140,
+                                                              );
+                                                            }).toList(),
+                                                          )
+                                                              : Text(
+                                                            "No Products",
+                                                            style: GoogleFonts.poppins(
+                                                              color: Colors.grey,
+                                                              fontWeight: FontWeight.w500,
+                                                              fontSize: width / 135,
+                                                            ),
                                                           ),
                                                         ),
                                                       ),
@@ -362,34 +368,36 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                     /// Quantity Column
                                                     TableCell(
                                                       child: Container(
-                                                        width: width / 10,
-                                                        alignment: Alignment.centerLeft,
-                                                        height: returnedProductsList.isNotEmpty ? null : height / 15,
-                                                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                        child: returnedProductsList.isNotEmpty
-                                                            ? Column(
-                                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                                          children: returnedProductsList.map((product) {
-                                                            return Padding(
-                                                              padding: EdgeInsets.symmetric(vertical: 2),
-                                                              child: Text(
-                                                                product['quantity']!,
-                                                                style: GoogleFonts.poppins(
-                                                                  color: Colors.black,
-                                                                  fontWeight: FontWeight.w400,
-                                                                  fontSize: width / 140,
+                                                        height: height/15,
+                                                        alignment: Alignment.center,
+                                                        child: Container(
+
+                                                          width: width / 10,
+                                                          alignment: Alignment.centerLeft,
+                                                          height: returnedProductsList.isNotEmpty ? null : height,
+                                                          padding: EdgeInsets.symmetric(vertical: 4),
+                                                          child: returnedProductsList.isNotEmpty
+                                                              ? Column(
+                                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                                            mainAxisAlignment: MainAxisAlignment.center,
+                                                            children: returnedProductsList.map((product) {
+                                                              return Padding(
+                                                                padding: EdgeInsets.symmetric(vertical: 2),
+                                                                child: Text(
+                                                                  product['quantity']!,
+                                                                  style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
+                                                                  textAlign: TextAlign.center,
                                                                 ),
-                                                                textAlign: TextAlign.center,
-                                                              ),
-                                                            );
-                                                          }).toList(),
-                                                        )
-                                                            : Text(
-                                                          "—",
-                                                          style: GoogleFonts.poppins(
-                                                            color: Colors.grey,
-                                                            fontWeight: FontWeight.w400,
-                                                            fontSize: width / 140,
+                                                              );
+                                                            }).toList(),
+                                                          )
+                                                              : Text(
+                                                            "—",
+                                                            style: GoogleFonts.poppins(
+                                                              color: Colors.grey,
+                                                              fontWeight: FontWeight.w400,
+                                                              fontSize: width / 140,
+                                                            ),
                                                           ),
                                                         ),
                                                       ),
@@ -519,6 +527,7 @@ class ActivityLogsProductReturn extends StatelessWidget {
       child: Container(
         alignment: Alignment.centerLeft,
         height: customHeight ?? height / 15,
+
         child: Text(
           text,
           style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),

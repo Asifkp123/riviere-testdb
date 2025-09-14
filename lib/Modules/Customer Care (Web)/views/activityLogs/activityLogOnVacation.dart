@@ -574,10 +574,10 @@ class ActivityLogOnVacation extends StatelessWidget {
                                       width: width / 9,
                                       child: Text("Next Delivery Date", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     ),
-                                    SizedBox(
-                                      width: width / 9,
-                                      child: Text("Assign to", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    ),
+                                    // SizedBox(
+                                    //   width: width / 9,
+                                    //   child: Text("Assign to", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                    // ),
                                     SizedBox(
                                       width: width / 9,
                                       child: Text("Message", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
@@ -650,7 +650,7 @@ class ActivityLogOnVacation extends StatelessWidget {
                                               5: FixedColumnWidth(width / 9), // Vacation End Date
                                               6: FixedColumnWidth(width / 9), // Next Delivery Date
                                               7: FixedColumnWidth(width / 9), // Assign to
-                                              8: FixedColumnWidth(width / 9), // Message
+                                              // 8: FixedColumnWidth(width / 9), // Message
                                             },
                                             children: List.generate(tValue.activityLogsList.length, (index) {
                                               var activity = tValue.activityLogsList[index];
@@ -658,7 +658,7 @@ class ActivityLogOnVacation extends StatelessWidget {
                                               return TableRow(
                                                 decoration: BoxDecoration(color: colorRow),
                                                 children: [
-                                                  tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 20),
+                                                  tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 15),
                                                   // tableCellText(activity.customerRegion, width, height),
                                                   // tableCellText(activity.customerRoute, width, height),
                                                   tableCellText(activity.agentName, width, height),
@@ -672,7 +672,7 @@ class ActivityLogOnVacation extends StatelessWidget {
                                                   tableCellText(activity.vacationFromDate, width, height),
                                                   tableCellText(activity.vacationToDate, width, height),
                                                   tableCellText(activity.customerNextDeliveryDate, width, height),
-                                                  tableCellText(activity.assignedTo, width, height),
+                                                  // tableCellText(activity.assignedTo, width, height),
                                                   tableCellText(activity.customerMessage, width, height),
                                                 ],
                                               );

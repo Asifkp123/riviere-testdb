@@ -403,8 +403,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    CustomerCareWebMainProvider log =
-        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    CustomerCareWebMainProvider log = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     return KeyboardListener(
       autofocus: true,
       focusNode: formFocusNode,
@@ -638,7 +637,11 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                   if (!value.mobilenumer1 &&
                                       value.mobileNumbers.isEmpty) {
                                     return const SizedBox();
-                                  } else {
+                                  }else if (!value.mobilenumer1 &&
+                                      value.mobileNumbers.isNotEmpty) {
+                                    return const SizedBox();
+                                  }
+                                  else {
                                     return value.mobilenumer1 &&
                                         !value.mobilenumer2
                                         ? Column(
@@ -934,6 +937,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                               MobileNumberForm(
                                 onNumbersChanged: (List<String> mobileNumbers, Set<int> whatsappIndexes,
                                     [List<String> manualWhatsappNumbers = const []]) {
+                                  // provider.addMobileNumberOnlyOne(provider.mobileController.text);
                                   print("kkkkkkkkkkkkkkkkkk mobileNumbers=$mobileNumbers  whatsappIndexes=$whatsappIndexes");
                                   final log = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
                                   log.updateMobileNumbers(mobileNumbers, whatsappIndexes, manualWhatsappNumbers);
@@ -1003,9 +1007,10 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                               ),
                               Consumer<CustomerCareWebMainProvider>(
                                   builder: (context, routeValue, child) {
-                                return routeValue.routesLoading
-                                    ?  CircularProgressIndicator()
-                                    : KeyboardAutocompleteTextFieldNewForRoute(
+                                return
+                                  // routeValue.routesLoading
+                                  //   ?  CircularProgressIndicator()
+                                  KeyboardAutocompleteTextFieldNewForRoute(
                                         hint: 'Select Route',
                                         nextFocusNode:
                                             _customerFormData.locationFocus,
@@ -1128,6 +1133,9 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                             (LatLng location, String address,) {
                                           print('Picked location: $location, Address: $address 111111111111111111111111111  ${mapPro.address}');
                                           // Optionally, you can update your UI or state here with the picked location
+                                          // Future.delayed(Duration(seconds: 1),(){
+                                          //   mapPro.setSelectedAddress(address);
+                                          // });
                                           log.customerBuildingLocation.text =address;
                                               // mapPro.selectedLocation != null
                                               //     ? ' ${mapPro.address}'
@@ -1438,10 +1446,9 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                   children: [
                                     Consumer<MobileNumberProvider>(
                                       builder: (context, value, child) {
-                                        return value.mobileNumbers.isEmpty
+                                        return !value.mobilenumer1///value.mobileNumbers.isEmpty
                                             ? _buildFormField(
-                                            controller: log
-                                                .whatsAppNumberController,
+                                            controller: log.whatsAppNumberController,
                                             label: 'WhatsApp Number',
                                             hint: 'Enter WhatsApp number',
                                             focusNode: _customerFormData
@@ -1449,8 +1456,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                             isRequired: true,
                                             onChanged: (number)=>value.setManualWhatsApp(number)
                                           // onAddPressed: _addWhatsappNumber,
-                                        )
-                                            :  mobileNumber(
+                                        ):mobileNumber(
                                           // number: "1234567891",
                                           number: value.mobileNumbers[0],
                                           lable: "Mobile Number 1",
@@ -1553,7 +1559,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                       try {
                                         await locValue
                                             .getBuldingNameByLocationCCForNew(
-                                                _selectedRegion,
+                                                locValue.regionName,//_selectedRegion,
                                                 locValue.routeNo,
                                                 selection);
                                       } catch (e) {
@@ -2971,19 +2977,28 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                     print(  "value100.selectedCustomerID");
 
                                                     final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
-                                                    if(log.mobileNumberController.text.isNotEmpty && !mobPro.mobileNumbers.contains(log.mobileNumberController.text)){
-                                                      // mobPro.mobileNumbers.add(log.mobileNumberController.text);
-                                                      mobPro.addMobileNumber(log.mobileNumberController.text);
-                                                    }
+                                                    // if(log.mobileNumberController.text.isNotEmpty && !mobPro.mobileNumbers.contains(log.mobileNumberController.text)){
+                                                    //   // mobPro.mobileNumbers.add(log.mobileNumberController.text);
+                                                    //   mobPro.addMobileNumber(log.mobileNumberController.text);
+                                                    // }
+                                                    // print("dddddbbbbbbbbbb ${mobPro.mobileNumbers.length}");
+                                                    print("dddddbbbbbbbbbb ${mobPro.mobileNumbers.length}");
+                                                    print("jjjjjjjjjjjjjjjjjjjj ${mobPro.selectedWhatsAppIndexes}");
+                                                    print("tyyyyyyyyyyyyyyyyyyy ${mobPro.manualWhatsappNumber}");
+
                                                     await log.updateMobileNumbers(mobPro.mobileNumbers, mobPro.selectedWhatsAppIndexes, [mobPro.manualWhatsappNumber ?? '']);
+                                                    print("hhhhhhhhhhhh ${mobPro.mobileNumbers.length}");
+                                                    print("qqqqqqqqqqqqqqqq ${log.whatsappNumbers}");
+                                                    for(var ee in log.whatsappNumbers){
+                                                      print("qssssssssssssss ${ee}");
+                                                    }
                                                     final validationResult = validateForm(
                                                         mobileNumbers: log.customerMobileNumbers,
                                                         whatsappNumbers: log.whatsappNumbers,
                                                         log: log);
                                                     print("jkhkjkhkjwweewe validationResult = $validationResult mobileNumberController.text = ${log.mobileNumberController.text}");
                                                     if (validationResult['isValid']){
-                                                      if (_formKey.currentState!
-                                                          .validate()) {
+                                                      if (_formKey.currentState!.validate()) {
                                                         log.addNewCustomerForCC(
                                                             context,
                                                             value100.selectedCustomerID,
@@ -3522,6 +3537,7 @@ class MobileNumberForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    CustomerCareWebMainProvider log = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     return Consumer<MobileNumberProvider>(
       builder: (context, provider, _) {
         return Column(
@@ -3531,8 +3547,8 @@ class MobileNumberForm extends StatelessWidget {
                 context,
                 controller: provider.mobileController,
                 // label: 'Primary Mobile Number',
-                label: getMobileLabelText(provider.mobileNumbers.length),
-                hint: getMobileHintText(provider.mobileNumbers.length),
+                label: !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty?'Primary Mobile Number':getMobileLabelText(provider.mobileNumbers.length),
+                hint: !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty?'Enter mobile number':getMobileHintText(provider.mobileNumbers.length),
                 focusNode: _mobileFocus,
                 isRequired: true,
                 onAddPressed: () {
@@ -3543,15 +3559,15 @@ class MobileNumberForm extends StatelessWidget {
                   _updateCallback(context);
                 },
                 onChanged: (value) {
-                  print("iuiiuyytr $value   controller.text=${provider.mobileController.text}");
                   // if (controller.text.isNotEmpty) {
                   //   context.read<MobileNumberProvider>().unselectWhatsAppIndex(0); // force clear if needed
                   // }
-                  if(provider.mobileController.text.isNotEmpty && provider.mobileController.text.length == 10){
+                  if(provider.mobileController.text.length == 10){
+                    print("kdcmicunviunuen ${provider.mobileController.text }");
                     context.read<CustomerCareWebMainProvider>().mobileNumberController.text = provider.mobileController.text;
+                    provider.addMobileNumberOnlyOne(provider.mobileController.text);
                   }
                 }
-
             ),
             const SizedBox(height: 16),
           ],
@@ -3570,7 +3586,6 @@ class MobileNumberForm extends StatelessWidget {
         VoidCallback? onAddPressed,
         Function(String)? onChanged,
       }) {
-    print("kmvovmdovodmvomo   $label");
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -3710,8 +3725,10 @@ class MobileNumberForm extends StatelessWidget {
                     value: provider.isPrimaryWhatsapp, // ✅ controlled by bool
                     onChanged: (bool? checked) {
                       if (checked == true) {
+                        print("cjdnicniudnun ");
                         log.whatsAppNumberController.text = controller.text;
                         provider.selectPrimaryAsWhatsapp(controller.text);
+                        provider.setSingleWhatsappNo(controller.text);
                       } else {
                         provider.unselectPrimaryAsWhatsapp();
                       }
@@ -3986,8 +4003,7 @@ Map<String, dynamic> validateForm(
   // Validate Mobile Numbers
   if (mobileNumbers.isEmpty) {
     validationResult['isValid'] = false;
-    validationResult['errors']['mobileNumber'] =
-    'At least one mobile number is required';
+    validationResult['errors']['mobileNumber'] = 'At least one mobile number is required';
   } else {
     for (String number in mobileNumbers) {
       if (number.length != 10 || !RegExp(r'^\d{10}$').hasMatch(number)) {

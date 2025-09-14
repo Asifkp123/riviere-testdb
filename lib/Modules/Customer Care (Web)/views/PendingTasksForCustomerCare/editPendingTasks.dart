@@ -554,9 +554,12 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                           print(
                                               "Bottle Price updated: ${pro.weeklyConsumptionController.text}     pro.bottlePriceController.text= ${pro.bottlePriceController.text}");
                                           return Text(
+                                            // '${pro.weeklyConsumptionController.text == "0" ? pro.waterPrice :
+                                            // pro.bottlePriceController.text == '0' ? (double.parse(pro.weeklyConsumptionController.text)*pro.waterPrice)
+                                            // :pro.bottlePriceController.text.toString()} AED',
                                             '${pro.weeklyConsumptionController.text == "0" ? pro.waterPrice :
-                                            pro.bottlePriceController.text == '0' ? (double.parse(pro.weeklyConsumptionController.text)*pro.waterPrice)
-                                            :pro.bottlePriceController.text.toString()} AED',
+                                            pro.bottlePriceController.text == '0' ? (double.tryParse(pro.weeklyConsumptionController.text ?? "0") ?? 0.0) * pro.waterPrice
+                                                : pro.bottlePriceController.text.toString()} AED',
                                             style: GoogleFonts.poppins(
                                               textStyle: TextStyle(
                                                 color: Color(

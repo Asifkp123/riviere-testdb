@@ -71,6 +71,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     fetchComplaintTypes();
     getRegionsForAddNewCustomer();
     fetchPhoneOrderJobRoles();
+    fetchReturnJobRoles();
     fetchComplaintCategories();
     // fetchTicketImage();
     initRecentSearches();
@@ -1290,6 +1291,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<List<BuildingModel>> getBuldingNameByLocationCCForNew(
       String region, String route, String location) async {
     try {
+      print("jjjjjjjjjjddj region $region    route $route    location $location");
       filteredBuildingsList.clear();
       buildingsList.clear();
       final QuerySnapshot querySnapshot = await db
@@ -2330,9 +2332,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //
   //   notifyListeners();
   // }
+
   updateMobileNumbers(List<String> numbers, Set<int> whatsappIndexes,
       [List<String> manualWhatsappNumbers = const []]) {
-    print("entered updateMobileNumbers in customercarewebmainprovider");
+    print("entered updateMobileNumbers in $numbers  ");
+    print("entered manualWhatsappNumbers in $manualWhatsappNumbers  ");
     customerMobileNumbers = numbers;
     selectedWhatsAppIndexes = whatsappIndexes;
 
@@ -11587,6 +11591,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool hasError = false;
   List<JobRolls> jobRollsList = [];
   List<JobRolls> fetchPhoneOrderJobRolesList = [];
+  List<JobRolls> fetchReturnJobRolesList = [];
   List<JobRolls> fetchShiftLocationJobRolesList = [];
   String? errorMessageNew;
 
@@ -11781,7 +11786,59 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  Future<void> fetchReturnJobRoles() async {
+    try {
+      // Set loading state
+      isLoadingJobRoles = true;
+      hasError = false;
+      errorMessageNew = null;
+      notifyListeners();
 
+      fetchReturnJobRolesList.clear();
+      notifyListeners();
+
+      // Manually add job role
+      JobRolls manualJobRole = JobRolls(
+        isJobRollSelected: false,
+        jobRollID: '123456789',
+        jobRollName: "Route",
+      );
+      fetchReturnJobRolesList.add(manualJobRole);
+
+      // Fetch data from Firestore
+      final QuerySnapshot snapshot = await db.collection("JOBROLLS").get();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          if (data['JOBROLL_TITLE'] != null) {
+            String jobRollTitle = data['JOBROLL_TITLE'].toString();
+            // Filter for only "Customer Care"
+            if (jobRollTitle == "Customer Care") {
+              JobRolls jobRoll = JobRolls(
+                isJobRollSelected: false,
+                jobRollID: data['JOBROLL_ID'].toString(),
+                jobRollName: jobRollTitle,
+              );
+              fetchReturnJobRolesList.add(jobRoll);
+            }
+          }
+        }
+        print(
+            'Fetched ${fetchReturnJobRolesList.first.jobRollName} job roles');
+      } else {
+        print('No job roles found in Firestore');
+      }
+    } catch (e) {
+      print('Error fetching job roles: $e');
+      jobRollsList = [];
+      hasError = true;
+      errorMessage = e.toString();
+    } finally {
+      isLoadingJobRoles = false;
+      notifyListeners();
+    }
+  }
   Future<void> fetchShiftLocationJobRoles() async {
     try {
       // Set loading state
@@ -14520,7 +14577,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // _selectedDate =  DateTime.parse(item.phoneOrderDeliveryDate);
     if (item.phoneOrderDeliveryDate != null &&
-        item.phoneOrderDeliveryDate.isNotEmpty) {
+        item.phoneOrderDeliveryDate.isNotEmpty && item.phoneOrderDeliveryDate != '-') {
       try {
         _selectedDate = DateTime.parse(item.phoneOrderDeliveryDate);
       } catch (e) {
@@ -15136,6 +15193,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     for (int i = 0; i < fetchPhoneOrderJobRolesList.length; i++) {
       fetchPhoneOrderJobRolesList[i].isJobRollSelected = (i == selectedIndex);
+    }
+    notifyListeners();
+  }
+
+  void selectSingleRoleProductReturn(int selectedIndex) {
+    if (selectedIndex < 0 ||
+        selectedIndex >= fetchReturnJobRolesList.length) return;
+
+    for (int i = 0; i < fetchReturnJobRolesList.length; i++) {
+      fetchReturnJobRolesList[i].isJobRollSelected = (i == selectedIndex);
     }
     notifyListeners();
   }
@@ -17707,7 +17774,7 @@ print("returnProduct_PendingCount");
       final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
       // Get selected job role
-      final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
+      final selectedJobRoll = fetchReturnJobRolesList.firstWhere(
         (role) => role.isJobRollSelected,
         orElse: () => JobRolls(
             isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),

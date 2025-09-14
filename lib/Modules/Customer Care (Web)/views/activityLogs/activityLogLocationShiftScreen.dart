@@ -704,7 +704,7 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                             return TableRow(
                                               decoration: BoxDecoration(color: colorRow),
                                               children: [
-                                                tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 20),
+                                                tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 15),
                                                 tableCellText(activity.agentName, width, height),
                                                 // tableCellText(activity.customerCategory, width, height),
                                                 // tableCellText(activity.customerName, width, height),
@@ -721,9 +721,11 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                                 tableCellText(activity.time, width, height),
                                                 tableCellText(activity.shiftedRegion, width, height),
                                                 tableCellText(activity.shiftedRoute, width, height),
-                                                tableCellText("${activity.shiftedStreet}, ${activity.shiftedLandmark}", width, height),
-                                                // tableCellText(activity.shiftedLandmark, width, height),
-                                                tableCellText(convertToDMS(activity.shiftedLocLat, activity.shiftedLocLong), width, height),
+                                                tableCellText(activity.shiftedStreet.isNotEmpty && activity.shiftedStreet != '-'
+                                                    ? "${activity.shiftedStreet}, ${activity.shiftedLandmark}"
+                                                   : activity.shiftedLandmark, width, height),
+                                                tableCellText(activity.shiftingLocation, width, height),
+                                                // tableCellText(convertToDMS(activity.shiftedLocLat, activity.shiftedLocLong), width, height),
                                                 tableCellText(activity.shiftedBuildingName, width, height),
                                                 tableCellText(activity.shiftedFloor, width, height),
                                                 tableCellText(activity.shiftedRoomNo, width, height),

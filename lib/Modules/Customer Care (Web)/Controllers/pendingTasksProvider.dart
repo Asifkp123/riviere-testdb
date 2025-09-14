@@ -2213,7 +2213,7 @@ print("pro.selectedComplaintType");
         ActivityModel activity = pendingTaskList[activityIndex];
         print("activityIndex: $activityIndex");
 
-        activity.phoneOrderDeliveryStatus = newStatus;
+        activity.calledStatus = newStatus;
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
         String? userName = prefs.getString('user_name');
@@ -2250,21 +2250,21 @@ print("pro.selectedComplaintType");
             'CALLED_BY_ID': FieldValue.delete(),
           });
         }
-        else if (newStatus == "COMPLETED") {
-          // Reset both attended and called info
-          activity.attentingBy = "";
-          activity.calledBy = "";
-
-          await docRef.update({
-              'CALLED_STATUS': 'Completed',
-            'CHANGED_BY':userId,
-            'CHANGED_BY_NAME':userName,
-            'COMPLETED_BY': FieldValue.delete(),
-            'COMPLETED_BY_ID': FieldValue.delete(),
-            'CALLED_BY_NAME': FieldValue.delete(),
-            'CALLED_BY_ID': FieldValue.delete(),
-          });
-        }
+        // else if (newStatus == "COMPLETED") {
+        //   // Reset both attended and called info
+        //   activity.attentingBy = "";
+        //   activity.calledBy = "";
+        //
+        //   await docRef.update({
+        //       'CALLED_STATUS': 'Completed',
+        //     'CHANGED_BY':userId,
+        //     'CHANGED_BY_NAME':userName,
+        //     'COMPLETED_BY': FieldValue.delete(),
+        //     'COMPLETED_BY_ID': FieldValue.delete(),
+        //     'CALLED_BY_NAME': FieldValue.delete(),
+        //     'CALLED_BY_ID': FieldValue.delete(),
+        //   });
+        // }
 
         notifyListeners();
       }
@@ -4284,15 +4284,16 @@ print("serviceRequest_AttendingCount");
           .where("CALLED_STATUS", isEqualTo: 'Attending')
           .count()
           .get(),
-      collection
-          .where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
-          .where("CALLED_STATUS", isEqualTo: 'Completed')
-          .count()
-          .get(),
+      // collection
+      //     .where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
+      //     .where("CALLED_STATUS", isEqualTo: 'Completed')
+      //     .count()
+      //     .get(),
     ]);
 
     returnProduct_PendingCount = results[0].count??0;
     returnProduct_AttentingCount = results[1].count??0;
+    // returnProduct_CompletedCount = results[2].count??0;
     print("pending,......................."+returnProduct_PendingCount.toString());
     print("attent,,,,,,,,,,,,,,,,,,,"+returnProduct_AttentingCount.toString());
 
