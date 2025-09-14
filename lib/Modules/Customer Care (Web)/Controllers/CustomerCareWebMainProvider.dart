@@ -393,7 +393,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'tab': 'PRODUCT RETURN',
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
+        carePro.fetchAllActivitiesReturnProductCount();
+
         carePro.fetchInitalActivities("PRODUCT RETURN");
+
       },
     },
     {
@@ -17532,17 +17535,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     final results = await Future.wait([
       collection
           .where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
-          .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED')
+          .where("RETURN_STATUS", isEqualTo: 'COMPLETED')
           .count()
           .get(),
       collection
           .where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
-          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING')
+          .where("RETURN_STATUS", isEqualTo: 'PENDING')
           .count()
           .get(),
       collection.where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN').count().get(),
     ]);
-
+print(returnProduct_CompletedCount);
+print(returnProduct_PendingCount);
+print("returnProduct_PendingCount");
     returnProduct_CompletedCount = results[0].count ?? 0;
     returnProduct_PendingCount = results[1].count ?? 0;
     returnProduct_AllCount = results[2].count ?? 0;
