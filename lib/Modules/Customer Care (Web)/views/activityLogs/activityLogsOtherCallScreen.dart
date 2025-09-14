@@ -638,7 +638,7 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                               return TableRow(
                                                 decoration: BoxDecoration(color: colorRow),
                                                 children: [
-                                                  tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 20),
+                                                  tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 15),
                                                   // tableCellText(activity.customerRegion ?? "N/A", width, height),
                                                   // tableCellText(activity.customerRoute ?? "N/A", width, height),
                                                   tableCellText(activity.agentName ?? "N/A", width, height),

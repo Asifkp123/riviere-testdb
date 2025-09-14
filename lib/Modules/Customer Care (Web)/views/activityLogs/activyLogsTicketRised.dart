@@ -684,7 +684,7 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                               return TableRow(
                                                 decoration: BoxDecoration(color: colorRow),
                                                 children: [
-                                                  tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 20),
+                                                  tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 15),
                                                   // tableCellText(activity.customerRegion, width, height),
                                                   // tableCellText(activity.customerRoute, width, height),
                                                   tableCellText(activity.agentName, width, height),

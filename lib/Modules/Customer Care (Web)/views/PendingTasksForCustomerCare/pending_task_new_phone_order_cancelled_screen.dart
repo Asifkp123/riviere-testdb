@@ -558,7 +558,7 @@ print(" activity.calledStatus ");
                                         tableCellText(activity.assignedTo, width, height),
                                         tableCellText(
                                               () {
-                                            if (activity.phoneOrderDeliveryDate == null || activity.phoneOrderDeliveryDate.isEmpty) {
+                                            if (activity.phoneOrderDeliveryDate == null || activity.phoneOrderDeliveryDate.isEmpty || activity.phoneOrderDeliveryDate == '-') {
                                               return "N/A";
                                             }
                                             try {

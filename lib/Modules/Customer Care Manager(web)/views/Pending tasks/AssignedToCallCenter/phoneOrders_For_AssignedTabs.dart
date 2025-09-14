@@ -1024,7 +1024,9 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   child: Text(
                                                                         () {
                                                                       if (activity.phoneOrderDeliveryDate == null ||
-                                                                          activity.phoneOrderDeliveryDate.isEmpty) {
+                                                                          activity.phoneOrderDeliveryDate.isEmpty ||
+                                                                          activity.phoneOrderDeliveryDate == '-'
+                                                                      ) {
                                                                         return "N/A";
                                                                       }
                                                                       try {

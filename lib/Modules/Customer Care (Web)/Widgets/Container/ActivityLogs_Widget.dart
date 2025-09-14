@@ -711,7 +711,7 @@ class ActivityLogs_Widget extends StatelessWidget {
         ),
         child: Center(
           child: Text_Widget(
-            text: title=="Shift - Location"?log.shiftedStatus:title=="Mark Vacation"?log.vacationStatus:
+            text: title=="Shift - Location"?log.shiftedStatus:title=="Mark Vacation"?log.calledStatus=="-"? "Pending" :log.calledStatus:
             title=="Call Back"?log.calledStatus:
             title=="Ticket Raised"?log.calledStatus=="-"? "Pending" :log.calledStatus:
 
@@ -827,7 +827,7 @@ class ActivityLogs_Widget extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-        height: height / 6.6,
+        height: height / 6.2,
         width: width / 2.6,
         decoration: BoxDecoration(
           color: whiteFFFF,
@@ -887,18 +887,23 @@ class ActivityLogs_Widget extends StatelessWidget {
     Row(
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
-    Text_Widget(
-    text: title=="Shift - Location"?
-    log.shiftingLocation:
-    title=="Mark Vacation"?
-    log.customerMessage:
-    title=="Ticket Raised"?log.customerMessage:
-    title=="Call Back"?log.customerMessage:
-    title=="New Connection"?log.customerName
-        :log.complaintBrief,
-    fontSize: font12,
-    fontweight: wt400,
-    color: black1111,
+    SizedBox(
+      width: width / 3.5,
+      child: Text_Widget(
+      text: title=="Shift - Location"?
+      log.shiftingLocation:
+      title=="Mark Vacation"?
+      log.customerMessage:
+      title=="Ticket Raised"?log.customerMessage:
+      title=="Call Back"?log.customerMessage:
+      title=="New Connection"?log.customerName
+          :log.complaintBrief,
+      textOverflow: TextOverflow.ellipsis,
+
+      fontSize: font12,
+      fontweight: wt400,
+      color: black1111,
+      ),
     ),
     Padding(
     padding: const EdgeInsets.only(right: 30),
