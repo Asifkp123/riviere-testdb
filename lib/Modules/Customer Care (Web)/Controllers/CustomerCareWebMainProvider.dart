@@ -8293,7 +8293,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             map["RETURN_STATUS"] ?? "PENDING",
             productReturnData,
             map['CALL_TYPE_STATUS'] ?? "PENDING",
-            transactionBytes,returnDate));
+            transactionBytes,
+          returnDate,
+          map["remark"]?.toString() ??"-",
+        ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");
         print("Stack trace: $stacktrace");
@@ -12227,7 +12230,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         break;
     }
     try {
-      firestore.Query baseQuery = db.collection('CUSTOMERS');
+      firestore.Query baseQuery = db.collection('CUSTOMERS').where("CUSTOMER_STATUS", isNotEqualTo: "PENDING");
 
       final query = _searchQuery?.toLowerCase().trim() ?? '';
       if (query.isNotEmpty) {

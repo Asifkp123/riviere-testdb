@@ -1422,7 +1422,8 @@ int selectedCustomerDsrBottles=0;
             productReturnData,
           data['CALL_TYPE_STATUS'] ?? "PENDING",
             transactionBytes,
-            returnDate
+            returnDate,
+          data["remark"]?.toString() ??"-",
 
         ));
 
