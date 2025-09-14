@@ -604,7 +604,7 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
             activeColor: blue8ED0,
             onChanged: (bool? newValue) async {
 
-              provider.selectSingleRolePhoneOrder(index);
+              provider.selectSingleRoleProductReturn(index);
 
               if(provider.fetchReturnJobRolesList[index].jobRollName=='Sales Executive'){
                 print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
@@ -665,8 +665,8 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                         ),
                         GestureDetector(
                           onTap: () {
-                            if (provider.fetchPhoneOrderJobRolesList.isNotEmpty) {
-                              provider.fetchPhoneOrderJobRolesList[2].isJobRollSelected = false;
+                            if (provider.fetchReturnJobRolesList.isNotEmpty) {
+                              provider.fetchReturnJobRolesList[2].isJobRollSelected = false;
                               provider.selectedExecutive.clear();
                               provider.selectSalesExecutiveAll = false;
                               provider.notifyListeners();

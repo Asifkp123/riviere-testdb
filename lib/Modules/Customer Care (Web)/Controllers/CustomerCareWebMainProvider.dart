@@ -14574,7 +14574,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // _selectedDate =  DateTime.parse(item.phoneOrderDeliveryDate);
     if (item.phoneOrderDeliveryDate != null &&
-        item.phoneOrderDeliveryDate.isNotEmpty) {
+        item.phoneOrderDeliveryDate.isNotEmpty && item.phoneOrderDeliveryDate != '-') {
       try {
         _selectedDate = DateTime.parse(item.phoneOrderDeliveryDate);
       } catch (e) {
@@ -15190,6 +15190,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     for (int i = 0; i < fetchPhoneOrderJobRolesList.length; i++) {
       fetchPhoneOrderJobRolesList[i].isJobRollSelected = (i == selectedIndex);
+    }
+    notifyListeners();
+  }
+
+  void selectSingleRoleProductReturn(int selectedIndex) {
+    if (selectedIndex < 0 ||
+        selectedIndex >= fetchReturnJobRolesList.length) return;
+
+    for (int i = 0; i < fetchReturnJobRolesList.length; i++) {
+      fetchReturnJobRolesList[i].isJobRollSelected = (i == selectedIndex);
     }
     notifyListeners();
   }
@@ -17759,7 +17769,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
       // Get selected job role
-      final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
+      final selectedJobRoll = fetchReturnJobRolesList.firstWhere(
         (role) => role.isJobRollSelected,
         orElse: () => JobRolls(
             isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
