@@ -897,6 +897,41 @@ class TicketCard extends StatelessWidget {
              ),
              const SizedBox(height: 5,),
            ],
+         ):
+    ticket.callType=="OTHERCALL"?Column(
+           children: [
+             Row(
+               children: [
+              const CircleAvatar(
+                radius: 15,
+                backgroundColor:greyE8E8,
+                  child: Icon(Icons.call,size: 18,)),
+                 const SizedBox(width: 6,),
+                 Expanded(
+                   child: Text_Widget(
+                     text: 'Other call',
+                     fontSize: font14,
+                     color: Colors.black87,
+                     fontweight: wt500,
+                   ),
+                 ),
+               ],
+             ),
+             const SizedBox(height: 5,),
+             Row(
+               children: [
+                 SizedBox(width: width*.085,),
+                 Expanded(
+                   child: Text_Widget(
+                     text: ticket.complaintBrief,
+                     fontSize: font12,
+                     color: Colors.black87,
+                     fontweight: wt400,
+                   ),
+                 ),
+               ],
+             ),
+           ],
          ):Column(
            children: [
              Row(
