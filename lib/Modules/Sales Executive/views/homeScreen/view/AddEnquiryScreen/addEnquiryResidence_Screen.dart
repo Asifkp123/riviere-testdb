@@ -477,7 +477,8 @@ const SizedBox(height: 10,),
                     },
                   ), context);
 
-                }, validator: (value) {
+                },
+                validator: (value) {
                 if (value == null || value.isEmpty) {
                   return 'Please select Building Location';
                 }

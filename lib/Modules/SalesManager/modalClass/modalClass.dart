@@ -704,3 +704,29 @@ class RouteModelTask {
     );
   }
 }
+
+class ExecutiveModelTask {
+  final String userName;
+  final String userPhone;
+  final String userId;
+  final String regionId;
+  final String regionName;
+
+  ExecutiveModelTask({
+    required this.userName,
+    required this.userPhone,
+    required this.userId,
+    required this.regionId,
+    required this.regionName,
+  });
+
+  factory ExecutiveModelTask.fromJson(Map<String, dynamic> json) {
+    return ExecutiveModelTask(
+      userName: json['STAFF_NAME'] ?? '',
+      userPhone: json['STAFF_PHONE_NUMBER'] ?? '',
+      userId: json['STAFF_ID'] ?? '',
+      regionId: json['STAFF_REGION_ID'] ?? '',
+      regionName: json['REGION_NAME'] ?? '',
+    );
+  }
+}

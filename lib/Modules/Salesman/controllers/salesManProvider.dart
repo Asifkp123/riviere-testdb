@@ -1489,8 +1489,42 @@ if(extraQty!=0){
     '9:00 AM - 11:00 AM',
     '11:00 AM - 1:00 PM',
     '2:00 PM - 4:00 PM',
-    '4:00 PM - 6:00 PM'
+    '4:00 PM - 6:00 PM',
   ];
+  List<String> getAvailableSlots() {
+    final now = DateTime.now();
+
+    final slotTimes = <Map<String, dynamic>>[
+      {
+        'label': '9:00 AM - 11:00 AM',
+        'start': DateTime(now.year, now.month, now.day, 9, 0),
+        'end': DateTime(now.year, now.month, now.day, 11, 0),
+      },
+      {
+        'label': '11:00 AM - 1:00 PM',
+        'start': DateTime(now.year, now.month, now.day, 11, 0),
+        'end': DateTime(now.year, now.month, now.day, 13, 0),
+      },
+      {
+        'label': '2:00 PM - 4:00 PM',
+        'start': DateTime(now.year, now.month, now.day, 14, 0),
+        'end': DateTime(now.year, now.month, now.day, 16, 0),
+      },
+      {
+        'label': '4:00 PM - 6:00 PM',
+        'start': DateTime(now.year, now.month, now.day, 16, 0),
+        'end': DateTime(now.year, now.month, now.day, 18, 0),
+      },
+    ];
+
+    // Cast slot['end'] to DateTime before calling isAfter
+    return slotTimes
+        .where((slot) => (slot['end'] as DateTime).isAfter(now))
+        .map((slot) => slot['label'] as String)
+        .toList();
+  }
+
+
   String phoneOrderSelectDate="";
   DateTime? phoneOrderSelectDatetime;
   TextEditingController phoneOrderRemarkCt = TextEditingController();
@@ -2051,7 +2085,7 @@ editDeliveryTime(String customerId,String phoneOrderId,BuildContext context){
 
 editDeliveryVariableSet(String deliveryTime){
   rescheduledDeliveryTime=deliveryTime;
-  int index=timeOptions.indexWhere((e)=>e==deliveryTime);
+  int index=getAvailableSlots().indexWhere((e)=>e==deliveryTime);
   selectedScheduleIndex=index;
   notifyListeners();
 }
@@ -2098,20 +2132,21 @@ notifyPhoneOrderLoader(bool value){
   phoneOrderLoader=value;
   notifyListeners();
 }
+
+String phoneOrderDate="";
+  void updatePhoneOrderDate(DateTime date) {
+    phoneOrderDate = DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
   fetchPhoneOrdersForSalesMan(
       String regionId,
       String jobRole,
       String routeNumber,
-      String orderStatus,
+      String orderStatus,DateTime firstDate,DateTime endDate,
       ) async {
     notifyPhoneOrderLoader(true);
     saleManPhoneOrdersList.clear();
     filterSaleManPhoneOrdersList.clear();
-
-    DateTime now = DateTime.now();
-    DateTime firstDate = DateTime(now.year, now.month, now.day);
-    DateTime endDate =
-    firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     final prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('userId');
@@ -6475,9 +6510,11 @@ void selectCoupon(String couponId) {
     ticketPendingTasks.clear();
     final querySnapshot = await db
         .collection("CUSTOMER_CARE_LOGS")
-        .where("CALL_TYPE", isEqualTo: "TICKET")
+        // .where("CALL_TYPE", whereIn: ["TICKET","SHIFT_LOCATION","OTHERCALL","PRODUCT RETURN","NEW_CONNECTION"])
+        .where("CALL_TYPE", whereIn: ["TICKET","SHIFT_LOCATION","OTHERCALL","NEW_CONNECTION"])
         .where("REGION_ID", isEqualTo: regionId)
-        .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+        .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+        .where("CALLED_STATUS", isEqualTo: "Pending")
         .get();
 
     if (querySnapshot.docs.isNotEmpty) {

@@ -146,7 +146,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
                             salesManPro.deliveryTimeSelection(newValue);
                           },
                           itemBuilder: (BuildContext context) {
-                            return salesManPro.timeOptions.map((String time) {
+                            return salesManPro.getAvailableSlots().map((String time) {
                               return PopupMenuItem<String>(
                                 value: time,
                                 child: Text(

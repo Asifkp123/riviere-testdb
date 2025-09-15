@@ -2067,6 +2067,7 @@ print("pro.selectedComplaintType");
           map['CALL_TYPE_STATUS'] ?? "PENDING",
           transactionBytes,
           returnDate,
+        map["remark"]?.toString() ??"-",
         // DateTime.now()
       ));
     }

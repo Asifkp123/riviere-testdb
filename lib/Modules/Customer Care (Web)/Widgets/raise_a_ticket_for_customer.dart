@@ -124,6 +124,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
                         value12.pickTicketImage(context, "ticket","",0);
                       },
                       child: Container(
+
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         height: height / 4,
                         width: formElementWidth,
@@ -143,10 +144,11 @@ class RaiseATicketForCustomer extends StatelessWidget {
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                        height: height / 23,
-                        width: formElementWidth,
+                        height: height / 15.5,
+                        width: width/4,
+                        // width: formElementWidth,
                         decoration: BoxDecoration(
-                          color: Colors.blue.withOpacity(0.15),
+                          color: blueDBF3,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Align(
@@ -157,13 +159,13 @@ class RaiseATicketForCustomer extends StatelessWidget {
                               Text_Widget(
                                 text: "Upload Photo",
                                 fontSize: font11,
-                                fontweight: wt400,
-                                color: blue3598,
+                                fontweight: wt500,
+                                color: violet3F9D,
                               ),
                               Icon(
-                                Icons.image_outlined,
-                                color: blue3598,
-                                size: 15,
+                                Icons.add_photo_alternate_outlined,
+                                color: blue3F9D,
+                                size: 18,
                               ),
                             ],
                           ),

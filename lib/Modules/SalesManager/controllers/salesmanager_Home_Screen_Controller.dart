@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -365,20 +367,24 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   })
   async {
     try {
+      clearTaskControllers();
       updatingTaskIds.add(docId);
       notifyListeners();
-
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('regionId');
       final docRef = FirebaseFirestore.instance.collection('CUSTOMER_CARE_LOGS').doc(docId);
       final docSnapshot = await docRef.get();
 
       if (docSnapshot.exists) {
         Map<String, dynamic> taskData = docSnapshot.data() as Map<String, dynamic>;
-
-        if (taskData['CALL_TYPE'] == 'SHIFT_LOCATION') {
+String callType=taskData['CALL_TYPE']??"";
+        if (callType== 'SHIFT_LOCATION') {
           String shiftedRegionId = taskData['SHIFTED_REGION_ID'] ?? '';
-
+          taskAssignedBySm='Route';
+          isNeedCheckBox(false);
+          isAssignedTaskTo(false);
           if (shiftedRegionId.isNotEmpty) {
-           await fetchRoutes(shiftedRegionId);
+           await fetchRoutes(regionId!);
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -386,7 +392,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
                   taskId: docId,
                   shiftedRegionId: shiftedRegionId,
                   addedById: addedById,
-                  addedByName: addedByName,
+                  addedByName: addedByName, callType: callType,
                 ),
               ),
             );
@@ -398,7 +404,43 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
               ),
             );
           }
-        } else {
+        }
+        else if(callType=='NEW_CONNECTION'||callType=='NEW CUSTOMER'){
+          taskAssignedBySm='Sales Executive';
+          isNeedCheckBox(false);
+          isAssignedTaskTo(true);
+          await fetchExecutive(regionId!);
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => RouteSelectionScreen(
+                taskId: docId,
+                shiftedRegionId: regionId,
+                addedById: addedById,
+                addedByName: addedByName, callType: callType,
+              ),
+            ),
+          );
+        }
+        else if(callType=='OTHERCALL'||callType=='TICKET'){
+          taskAssignedBySm='Route';
+          isNeedCheckBox(true);
+          isAssignedTaskTo(false);
+          await fetchRoutes(regionId!);
+          await fetchExecutive(regionId!);
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => RouteSelectionScreen(
+                taskId: docId,
+                shiftedRegionId: regionId,
+                addedById: addedById,
+                addedByName: addedByName, callType: callType,
+              ),
+            ),
+          );
+        }
+        else {
           await docRef.set({
             'REQUESTED_TYPE_ID': addedById,
             'REQUESTED_REGION_ID': regionId,
@@ -439,33 +481,85 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  List<CheckBoxModel> taskAssignList = [
+    CheckBoxModel(title: "Route", value: false),
+    CheckBoxModel(title: "Sales Executive", value: false),
+  ];
+
+  clearTaskControllers(){
+    updateItem(CheckBoxModel(title: "Route", value: true));
+    selectedRouteId=null;
+    selectedExecutiveId=null;
+    notifyListeners();
+  }
+  String taskAssignedBySm="";
+  void updateItem(CheckBoxModel updated) {
+    selectedRouteId = null;
+    selectedExecutiveId = null;
+
+    taskAssignList = taskAssignList.map((item) {
+      if (item.title == updated.title) {
+        // Always keep the clicked one checked
+        if (updated.title == "Sales Executive") {
+          taskAssignedBySm = 'Sales Executive';
+          isAssignedTaskTo(true);
+        } else {
+          taskAssignedBySm = 'Route';
+          isAssignedTaskTo(false);
+        }
+        return updated.copyWith(value: true); // force checked
+      } else {
+        return item.copyWith(value: false); // unselect others
+      }
+    }).toList();
+
+    notifyListeners(); // update UI
+  }
+
+
+
   Future<void> assignRouteToTask({
     required BuildContext context,
     required String taskId,
+    required String callType,
   }) async {
-    if (selectedRouteId == null || selectedRouteName == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Please select a route first'),
-          backgroundColor: Colors.orange,
-        ),
-      );
-      return;
-    }
-
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? userId = prefs.getString('userId');
+    String? userName = prefs.getString('userName');
+    String? regionId = prefs.getString('regionId');
     try {
       isAssigningRoute = true;
       notifyListeners();
 
       final docRef = FirebaseFirestore.instance.collection('CUSTOMER_CARE_LOGS').doc(taskId);
 
-      await docRef.set({
-        'SHIFTED_ROUTE': selectedRouteName,
-        'SHIFTED_ROUTE_ID': selectedRouteId,
-        'SHIFTED_STATUS': 'ASSIGNED',
-        'REQUESTED_DATE': DateTime.now(),
-        'CALL_TYPE_STATUS': 'REQUESTED',
-      }, SetOptions(merge: true));
+      HashMap<String, Object> taskMap = HashMap();
+      if(callType=="SHIFT_LOCATION"){
+        taskMap["ASSIGNED_ROUTE"]=selectedRouteName??"";
+        taskMap["SHIFTED_ROUTE"]=selectedRouteName??"";
+        taskMap["SHIFTED_ROUTE_ID"]=selectedRouteId??"";
+        taskMap["SHIFTED_STATUS"]='ASSIGNED';
+        taskMap["REQUESTED_DATE"]=DateTime.now();
+        taskMap["CALL_TYPE_STATUS"]='REQUESTED';
+      }else{
+        taskMap["REQUESTED_TYPE_ID"]   = userId ?? "";
+        taskMap["REQUESTED_REGION_ID"] = regionId ?? "";
+        taskMap["REQUESTED_TYPE_NAME"] = userName ?? "";
+        taskMap["REQUESTED_DATE"]      = DateTime.now();
+        taskMap["CALL_TYPE_STATUS"]    = "REQUESTED";
+        taskMap["SALESMANAGER_ASSIGNED_TO"] =taskAssignedBySm ;
+        if(taskAssignedBySm=="Route"){
+          taskMap["ASSIGNED_ROUTE"]=selectedRouteName??"";
+          taskMap["ASSIGNED_ROUTE_ID"]=selectedRouteId??"";
+        }else{
+          taskMap["ASSIGNED_STAFF_ID"]=[selectedExecutiveId??""];
+          taskMap["ASSIGNED_STAFF_NAME"]=[selectedExecutiveName??""];
+        }
+
+      }
+
+      await docRef.set(taskMap, SetOptions(merge: true));
 
       pendingCustomerCareList.removeWhere((task) => task.id == taskId);
       filteredPendingCustomerCareList.removeWhere((task) => task.id == taskId);
@@ -473,8 +567,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       clearRouteSelection();
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Route assigned successfully'),
+        const SnackBar(
+          content: Text('Assigned successfully'),
           backgroundColor: Colors.green,
         ),
       );
@@ -2308,7 +2402,12 @@ int salesmanServiceAgreementsCount = 0;
   String? selectedRouteId;
   String? selectedRouteName;
   bool isAssigningRoute = false;
+bool isAssignedToSalesEx=false;
 
+isAssignedTaskTo(bool value){
+  isAssignedToSalesEx=value;
+  notifyListeners();
+}
   Future<void> fetchRoutes(String regionId) async {
     try {
       routesLoading = true;
@@ -2334,6 +2433,64 @@ int salesmanServiceAgreementsCount = 0;
       notifyListeners();
     }
   }
+  List<ExecutiveModelTask> salesExecutivesList = [];
+  bool loadingExecutives=false;
+  String? selectedExecutiveId;
+  String? selectedExecutiveName;
+bool needTaskCheckBox=false;
+isNeedCheckBox(bool value){
+  needTaskCheckBox=value;
+  notifyListeners();
+}
+  void selectExecutive(String exeId, String exeName) {
+    if (selectedExecutiveId == exeId) {
+      selectedExecutiveId = null;
+      selectedExecutiveName = null;
+    } else {
+      selectedExecutiveId = exeId;
+      selectedExecutiveName = exeName;
+    }
+    notifyListeners();
+  }
+
+
+  isLoadingExecutiveList(bool value){
+    loadingExecutives=value;
+    notifyListeners();
+  }
+  Future<void> fetchExecutive(String regionId) async {
+    try {
+      isLoadingExecutiveList(true);
+      salesExecutivesList.clear();
+      print("regionId $regionId");
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .where('STAFF_JOB_ROLE', isEqualTo: "Sales Executive")
+          .get();
+      if(snapshot.docs.isNotEmpty){
+        salesExecutivesList.clear();
+        for (var doc in snapshot.docs) {
+          print("dkmmmmmmmmmmmmmmm ");
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          ExecutiveModelTask executive = ExecutiveModelTask.fromJson(data);
+          salesExecutivesList.add(executive);
+        }
+      }else{
+        isLoadingExecutiveList(false);
+        salesExecutivesList.clear();
+      }
+
+      print("Fetched ${salesExecutivesList.length} salesExecutivesList for region: $regionId");
+    } catch (e) {
+      print("Error fetching routes: $e");
+    } finally {
+      isLoadingExecutiveList(false);
+      notifyListeners();
+    }
+  }
+
+
   void selectRoute(String routeId, String routeName) {
     if (selectedRouteId == routeId) {
       selectedRouteId = null;

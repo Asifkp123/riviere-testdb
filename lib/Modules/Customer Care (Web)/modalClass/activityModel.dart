@@ -244,6 +244,7 @@ class ActivityModel {
   String otherCallStatus;
   Uint8List? transactionImage;
   DateTime? returnDate;
+  String remarks;
 
 
 
@@ -342,6 +343,7 @@ class ActivityModel {
       this.otherCallStatus,
       this.transactionImage,
       this.returnDate,
+      this.remarks,
 
       );
 
@@ -742,7 +744,7 @@ class ActivityModel {
       map['CALL_TYPE_STATUS'] ?? "PENDING",
         transactionBytes,
       returnDate,
-
+      map["remark"]?.toString() ??"-",
     );
   }
 }

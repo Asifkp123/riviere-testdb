@@ -268,6 +268,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                       salesmanPro.fetchAssignedPendingTickets(widget.regionId,widget.route);
                       provider.fetchPendingServiceRequests(widget.route);
                       provider.fetchReturnProductTask(widget.regionId,widget.route);
+
                       callNext(Servicerequestlistscreen(
                         addedById: widget.userId,
                         addedbyName: widget.userName,

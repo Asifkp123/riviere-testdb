@@ -504,7 +504,12 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                               child: InkWell(
                                                 onTap: ()=>runOnce(() async {
                                                   salesManPro.buildingSearchClear();
-                                                  await salesManPro.fetchPhoneOrdersForSalesMan(regionId,'Sales Executive',salesExecutiveProvider.homeSelectedRoute, "PENDING");
+                                                  DateTime now = DateTime.now();
+                                                  DateTime firstDate = DateTime(now.year, now.month, now.day);
+                                                  DateTime endDate =
+                                                  firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                                                  salesManPro.updatePhoneOrderDate(now);
+                                                  await salesManPro.fetchPhoneOrdersForSalesMan(regionId,'Sales Executive',salesExecutiveProvider.homeSelectedRoute, "PENDING",firstDate,endDate);
                                                   salesHomePro.selectCategoryPhoneOrder('Pending');
                                                   callNext(PhoneOrderScreen(
                                                     addedByName: userName,
