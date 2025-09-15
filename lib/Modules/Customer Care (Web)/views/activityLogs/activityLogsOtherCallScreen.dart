@@ -566,6 +566,10 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                       width: width / 7,
                                       child: Text("Customer Message", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     ),
+                                    SizedBox(
+                                      width: width / 7,
+                                      child: Text("Customer Remark", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -631,6 +635,7 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                               2: FixedColumnWidth(width / 9.5), // Date
                                               3: FixedColumnWidth(width / 9), // Time
                                               4: FixedColumnWidth(width / 7), // Customer Message
+                                              5: FixedColumnWidth(width / 7), // Customer Message
                                             },
                                             children: List.generate(tValue.activityLogsList.length, (index) {
                                               var activity = tValue.activityLogsList[index];
@@ -650,6 +655,7 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                                   tableCellText(activity.date ?? "N/A", width, height),
                                                   tableCellText(activity.time ?? "N/A", width, height),
                                                   tableCellText(activity.customerMessage ?? "N/A", width, height),
+                                                  tableCellText(activity.complaintBrief ?? "N/A", width, height),
                                                 ],
                                               );
                                             }),

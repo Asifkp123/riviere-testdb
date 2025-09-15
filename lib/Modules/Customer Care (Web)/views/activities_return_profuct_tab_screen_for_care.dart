@@ -311,6 +311,17 @@ class ActivitiesReturnProductTabScreenForCare extends StatelessWidget {
                                         SizedBox(
                                           width: width / 10,
                                           child: Text(
+                                            "Time",
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120,
+                                            ),
+                                          ),
+                                        ),
+                                        SizedBox(
+                                          width: width / 10,
+                                          child: Text(
                                             "Customer Message",
                                             style: GoogleFonts.poppins(
                                               color: Colors.black,
@@ -319,17 +330,6 @@ class ActivitiesReturnProductTabScreenForCare extends StatelessWidget {
                                             ),
                                           ),
                                         ),
-                                        // SizedBox(
-                                        //   width: width / 10,
-                                        //   child: Text(
-                                        //     "Edit",
-                                        //     style: GoogleFonts.poppins(
-                                        //       color: Colors.black,
-                                        //       fontWeight: FontWeight.w500,
-                                        //       fontSize: width / 120,
-                                        //     ),
-                                        //   ),
-                                        // ),
                                         SizedBox(
                                           width: width / 9,
                                           child: Row(

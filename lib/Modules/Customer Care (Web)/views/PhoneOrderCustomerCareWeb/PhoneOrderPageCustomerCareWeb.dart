@@ -559,7 +559,8 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                           backgroundColor: Colors.red,
                                         ),
                                       );
-                                    } else if (value.selectedProducts.isEmpty) {
+                                    }
+                                    else if (value.selectedProducts.isEmpty) {
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(
                                           content: Text("Please add at least one product"),

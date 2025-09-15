@@ -394,7 +394,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'tab': 'PRODUCT RETURN',
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
+        carePro.fetchAllActivitiesReturnProductCount();
+
         carePro.fetchInitalActivities("PRODUCT RETURN");
+
       },
     },
     {
@@ -11089,13 +11092,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       {required String customerId,
       String? remark,
       String? customerMessage,
+      String? routeNumber,
       required BuildContext context}) async {
     print("1111111FGHFGFHGD $customerId");
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
     otherCallLoading();
 
-    final selectedJobRoll = jobRollsList.firstWhere(
+    final selectedJobRoll =
+    fetchOtherCallJobRolesList.firstWhere(
       (role) => role.isJobRollSelected == true,
       orElse: () => JobRolls(
           isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
@@ -11160,6 +11165,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         // 'ISSUE': selectedComplaint,
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
+        'ASSIGNED_ROUTE': selectedRole=="Route"?routeNumber:'',
         'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
 
         'COMPLAINT_BRIEF': remark ?? '',
@@ -11760,8 +11766,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           if (data['JOBROLL_TITLE'] != null) {
             String jobRollTitle = data['JOBROLL_TITLE'].toString();
             // Filter for only "Customer Care"
-            if (jobRollTitle == "Customer Care" ||
-                jobRollTitle == "Sales Executive") {
+            if (jobRollTitle == "Customer Care" || jobRollTitle == "Sales Executive") {
               JobRolls jobRoll = JobRolls(
                 isJobRollSelected: false,
                 jobRollID: data['JOBROLL_ID'].toString(),
@@ -11886,6 +11891,63 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } catch (e) {
       print('Error fetching job roles: $e');
       fetchShiftLocationJobRolesList = [];
+      hasError = true;
+      errorMessage = e.toString();
+    } finally {
+      isLoadingJobRoles = false;
+      notifyListeners();
+    }
+  }
+
+  List<JobRolls> fetchOtherCallJobRolesList = [];
+  Future<void> fetchOtherCallJobRoles() async {
+    try {
+      // Set loading state
+      isLoadingJobRoles = true;
+      hasError = false;
+      errorMessageNew = null;
+      notifyListeners();
+
+      fetchOtherCallJobRolesList.clear();
+      notifyListeners();
+
+      // Manually add job role
+      JobRolls manualJobRole = JobRolls(
+        isJobRollSelected: false,
+        jobRollID: '123456789',
+        jobRollName: "Route",
+      );
+      fetchOtherCallJobRolesList.add(manualJobRole);
+
+      // Fetch data from Firestore
+      final QuerySnapshot snapshot = await db.collection("JOBROLLS").get();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+
+          if (data['JOBROLL_TITLE'] != null) {
+            String jobRollTitle = data['JOBROLL_TITLE'].toString();
+            // Filter for only "Customer Care"
+            if (jobRollTitle == "Customer Care" || jobRollTitle == "Sales Manager") {
+              JobRolls jobRoll = JobRolls(
+                isJobRollSelected: false,
+                jobRollID: data['JOBROLL_ID'].toString(),
+                jobRollName: jobRollTitle,
+              );
+              fetchOtherCallJobRolesList.add(jobRoll);
+            }
+          }
+
+        }
+        print(
+            'Fetched ${fetchOtherCallJobRolesList.first.jobRollName} job roles');
+      } else {
+        print('No job roles found in Firestore');
+      }
+    } catch (e) {
+      print('Error fetching job roles: $e');
+      fetchOtherCallJobRolesList = [];
       hasError = true;
       errorMessage = e.toString();
     } finally {
@@ -15186,6 +15248,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+  void selectOtherCallSingleRole(int selectedIndex) {
+    for (int i = 0; i < fetchOtherCallJobRolesList.length; i++) {
+      fetchOtherCallJobRolesList[i].isJobRollSelected = (i == selectedIndex);
+    }
+    notifyListeners();
+  }
 
   void selectSingleRolePhoneOrder(int selectedIndex) {
     if (selectedIndex < 0 ||
@@ -17602,17 +17670,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     final results = await Future.wait([
       collection
           .where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
-          .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED')
+          .where("RETURN_STATUS", isEqualTo: 'COMPLETED')
           .count()
           .get(),
       collection
           .where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
-          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING')
+          .where("RETURN_STATUS", isEqualTo: 'PENDING')
           .count()
           .get(),
       collection.where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN').count().get(),
     ]);
-
+print(returnProduct_CompletedCount);
+print(returnProduct_PendingCount);
+print("returnProduct_PendingCount");
     returnProduct_CompletedCount = results[0].count ?? 0;
     returnProduct_PendingCount = results[1].count ?? 0;
     returnProduct_AllCount = results[2].count ?? 0;
