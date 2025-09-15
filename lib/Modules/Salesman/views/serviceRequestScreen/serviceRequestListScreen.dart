@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/controllers/ServiceRequestControllers.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 
@@ -877,34 +878,57 @@ class TicketCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Image.asset('assets/leakage.png',scale: 3,),
-              const SizedBox(width: 6,),
-              Expanded(
-                child: Text_Widget(
-                  text: ticket.mainIssue,
-                  fontSize: font14,
-                  color: Colors.red,
-                  fontweight: wt500,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 5,),
-          Row(
-            children: [
-               SizedBox(width: width*.085,),
-              Expanded(
-                child: Text_Widget(
-                  text: ticket.subIssue,
-                  fontSize: font12,
-                  color: Colors.black87,
-                  fontweight: wt400,
-                ),
-              ),
-            ],
-          ),
+          ticket.callType=="SHIFT_LOCATION"?
+         Column(
+           children: [
+             Row(
+               children: [
+                 Image.asset('assets/icons/shiftLocation.png',scale: 3,),
+                 const SizedBox(width: 6,),
+                 Expanded(
+                   child: Text_Widget(
+                     text:'Shift customer',
+                     fontSize: font15,
+                     color: Colors.black87,
+                     fontweight: wt500,
+                   ),
+                 ),
+               ],
+             ),
+             const SizedBox(height: 5,),
+           ],
+         ):Column(
+           children: [
+             Row(
+               children: [
+                 Image.asset('assets/leakage.png',scale: 3,),
+                 const SizedBox(width: 6,),
+                 Expanded(
+                   child: Text_Widget(
+                     text: ticket.mainIssue,
+                     fontSize: font14,
+                     color: Colors.red,
+                     fontweight: wt500,
+                   ),
+                 ),
+               ],
+             ),
+             const SizedBox(height: 5,),
+             Row(
+               children: [
+                 SizedBox(width: width*.085,),
+                 Expanded(
+                   child: Text_Widget(
+                     text: ticket.subIssue,
+                     fontSize: font12,
+                     color: Colors.black87,
+                     fontweight: wt400,
+                   ),
+                 ),
+               ],
+             ),
+           ],
+         ),
           const SizedBox(height: 8,),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1237,6 +1261,18 @@ class TicketCard extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          sizedBoxHT10,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Text_Widget(
+                text:outputDateTimeFormat.format(ticket.createdAt.toDate()),
+                fontSize: 13,
+                color: grey8585,
+                fontweight: wt500,
+              ),
+            ],
           ),
         ],
       ),

@@ -57,7 +57,7 @@ class AssignedToMeScreen extends StatelessWidget {
                 value.selectedRouteCategoryForAssignedToMe;
             return Column(
               children: [
-                CustomCustomerTabBar(
+                CustomCustomerTabBarSm(
                   categories:  const ["Pending", "Assigned"],
                   selectedCategory: selectedCategoryForAssignedToMe,
                   onCategorySelected: (category) {
