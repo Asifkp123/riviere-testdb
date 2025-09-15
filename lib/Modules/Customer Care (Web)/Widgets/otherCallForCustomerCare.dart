@@ -115,13 +115,21 @@ class OtherCallForCustomerCare extends StatelessWidget {
                     value12.pickTicketImage(context,"othercall","",0);
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    height:50,
-                    width: 500,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    height: height / 15.5,
+                    width: width/4,
+                    // width: formElementWidth,
                     decoration: BoxDecoration(
-                      color: whiteFFFF,
+                      color: blueDBF3,
                       borderRadius: BorderRadius.circular(12),
                     ),
+                    // padding: const EdgeInsets.symmetric(horizontal: 10),
+                    // height:50,
+                    // width: 500,
+                    // decoration: BoxDecoration(
+                    //   color: whiteFFFF,
+                    //   borderRadius: BorderRadius.circular(12),
+                    // ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -129,7 +137,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
                           text: "Upload Photo",
                           fontSize: font11,
                           fontweight: wt500,
-                          color: black1111,
+                          color: violet3F9D,
                         ),
                         const Icon(
                           Icons.add_photo_alternate_outlined,

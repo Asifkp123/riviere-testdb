@@ -373,8 +373,8 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                           },
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 4),
                         child: PaginationWidget(callType: "OTHERCALL"),
                       ),
                     ],
@@ -393,6 +393,7 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
       child: Container(
         alignment: Alignment.centerLeft,
         height: customHeight ?? height / 15,
+        padding: const EdgeInsets.only(left: 8),
         child: Text(
           text,
           style: GoogleFonts.poppins(
