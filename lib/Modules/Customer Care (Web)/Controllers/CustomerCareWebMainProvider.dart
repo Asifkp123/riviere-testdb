@@ -1429,6 +1429,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void cleardata() {
     print("SDdssdsd");
+
+
     selectedNewConnectionImage = null;
     compressedImage = null;
     routeController.clear();
