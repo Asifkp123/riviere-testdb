@@ -876,6 +876,8 @@ print("route  "+route );
 
       print("totalcreditCount  $totalSaleCreditCount");
       print("totalcreditAmount  $totalSaleCreditAmount");
+      print("cashamount  $totalSalesByCashAmount");
+
       if (isSalesmenRequired) {
         print("nvmmmmmmmmmmmmmmmf  : $isSalesmenRequired");
         cashierSalesReportAmountList = [
@@ -1613,69 +1615,203 @@ String searchFieldName(String fieldName){
     notifyListeners();
   }
 
+//   Future<void> downloadFilteredSettlementsAsPDF() async {
+//   final pdf = pw.Document();
+//
+//   pdf.addPage(pw.Page(
+//     build: (context) {
+//       return pw.Column(children: [
+//         pw.Text(
+//           'Credit Settlement Report',
+//           style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
+//         ),
+//         pw.SizedBox(height: 10),
+//         pw.Text(filterStartDate != null
+//             ? '${DateFormat('dd/MM/yyyy').format(filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(filterEndDate!)}'
+//             : 'All Dates'),
+//         pw.SizedBox(height: 20),
+//         pw.Table(
+//           border: pw.TableBorder.all(),
+//           children: [
+//             pw.TableRow(
+//               children: [
+//                 pw.Text('Date'),
+//                 pw.Text('Cashier'),
+//                 pw.Text('Route'),
+//                 pw.Text('Salesman'),
+//                 pw.Text('Credit Amount'),
+//                 pw.Text('Amount Paid'),
+//                 pw.Text('Balance'),
+//               ],
+//             ),
+//             ...filteredSettlements.map((settlement) => pw.TableRow(
+//                   children: [
+//                     pw.Text(DateFormat('dd/MM/yyyy').format(settlement.settlementDate)),
+//                     pw.Text(settlement.addedByName),
+//                     pw.Text(settlement.salesmanRoute),
+//                     pw.Text(settlement.salesmanName),
+//                     pw.Text('${NumberFormat("#,##0.00").format(settlement.totalCredit)} AED'),
+//                     pw.Text('${NumberFormat("#,##0.00").format(settlement.receivedAmount)} AED'),
+//                     pw.Text('${NumberFormat("#,##0.00").format(settlement.pendingAmount)} AED'),
+//                   ],
+//                 )),
+//           ],
+//         ),
+//       ]);
+//     },
+//   ));
+//
+//   try {
+//     final bytes = await pdf.save();
+//     // Save and download logic for web
+//     if (kIsWeb) {
+//       final blob = html.Blob([bytes], 'application/pdf');
+//       final url = html.Url.createObjectUrlFromBlob(blob);
+//       final anchor = html.AnchorElement(href: url)
+//         ..setAttribute("download", "CreditSettlement.pdf")
+//         ..click();
+//       html.Url.revokeObjectUrl(url);
+//     }
+//
+//   } catch (e) {
+//     print('Error generating PDF: $e');
+//   }
+// }
   Future<void> downloadFilteredSettlementsAsPDF() async {
-  final pdf = pw.Document();
+    final pdf = pw.Document();
 
-  pdf.addPage(pw.Page(
-    build: (context) {
-      return pw.Column(children: [
-        pw.Text(
-          'Credit Settlement Report',
-          style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
-        ),
-        pw.SizedBox(height: 10),
-        pw.Text(filterStartDate != null
-            ? '${DateFormat('dd/MM/yyyy').format(filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(filterEndDate!)}'
-            : 'All Dates'),
-        pw.SizedBox(height: 20),
-        pw.Table(
-          border: pw.TableBorder.all(),
-          children: [
-            pw.TableRow(
-              children: [
-                pw.Text('Date'),
-                pw.Text('Cashier'),
-                pw.Text('Route'),
-                pw.Text('Salesman'),
-                pw.Text('Credit Amount'),
-                pw.Text('Amount Paid'),
-                pw.Text('Balance'),
-              ],
-            ),
-            ...filteredSettlements.map((settlement) => pw.TableRow(
+    pdf.addPage(pw.Page(
+      build: (context) {
+        return pw.Column(children: [
+          pw.Text(
+            'Credit Settlement Report',
+            style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 8),
+          pw.Text(filterStartDate != null
+              ? '${DateFormat('dd/MM/yyyy').format(filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(filterEndDate!)}'
+              : 'All Dates', style: pw.TextStyle(fontSize: 12)),
+          pw.SizedBox(height: 15),
+          pw.Table(
+            border: pw.TableBorder.all(),
+            columnWidths: {
+              0: pw.FlexColumnWidth(0.8), // Sl No
+              1: pw.FlexColumnWidth(1.5), // Date
+              2: pw.FlexColumnWidth(1.2), // Time
+              3: pw.FlexColumnWidth(1.5), // Cashier
+              4: pw.FlexColumnWidth(0.8), // Route
+              5: pw.FlexColumnWidth(1.5), // Salesman
+              6: pw.FlexColumnWidth(1.8), // Credit Amount
+              7: pw.FlexColumnWidth(1.8), // Amount Paid
+              8: pw.FlexColumnWidth(1.8), // Credit Balance
+            },
+            children: [
+              pw.TableRow(
+                children: [
+                  pw.Container(
+                      padding: pw.EdgeInsets.all(2),
+                      child: pw.Text('Sl No', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 8))
+                  ),
+                  pw.Container(
+                      padding: pw.EdgeInsets.all(2),
+                      child: pw.Text('Date', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 8))
+                  ),
+                  pw.Container(
+                      padding: pw.EdgeInsets.all(2),
+                      child: pw.Text('Time', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 8))
+                  ),
+                  pw.Container(
+                      padding: pw.EdgeInsets.all(2),
+                      child: pw.Text('Cashier', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 8))
+                  ),
+                  pw.Container(
+                      padding: pw.EdgeInsets.all(2),
+                      child: pw.Text('Route', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 8))
+                  ),
+                  pw.Container(
+                      padding: pw.EdgeInsets.all(2),
+                      child: pw.Text('Salesman', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 8))
+                  ),
+                  pw.Container(
+                      padding: pw.EdgeInsets.all(2),
+                      child: pw.Text('Credit Amount', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 8))
+                  ),
+                  pw.Container(
+                      padding: pw.EdgeInsets.all(2),
+                      child: pw.Text('Amount Paid', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 8))
+                  ),
+                  pw.Container(
+                      padding: pw.EdgeInsets.all(2),
+                      child: pw.Text('Credit Balance', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 8))
+                  ),
+                ],
+              ),
+              ...filteredSettlements.asMap().entries.map((entry) {
+                int index = entry.key;
+                var settlement = entry.value;
+                return pw.TableRow(
                   children: [
-                    pw.Text(DateFormat('dd/MM/yyyy').format(settlement.settlementDate)),
-                    pw.Text(settlement.addedByName),
-                    pw.Text(settlement.salesmanRoute),
-                    pw.Text(settlement.salesmanName),
-                    pw.Text('${NumberFormat("#,##0.00").format(settlement.totalCredit)} AED'),
-                    pw.Text('${NumberFormat("#,##0.00").format(settlement.receivedAmount)} AED'),
-                    pw.Text('${NumberFormat("#,##0.00").format(settlement.pendingAmount)} AED'),
+                    pw.Container(
+                      padding: pw.EdgeInsets.all(2),
+                      child: pw.Text('${index + 1}', style: pw.TextStyle(fontSize: 7)), // Sl No
+                    ),
+                    pw.Container(
+                      padding: pw.EdgeInsets.all(2),
+                      child: pw.Text(DateFormat('dd/MM/yyyy').format(settlement.settlementDate), style: pw.TextStyle(fontSize: 7)), // Date
+                    ),
+                    pw.Container(
+                      padding: pw.EdgeInsets.all(2),
+                      child: pw.Text(DateFormat('hh:mm a').format(settlement.settlementDate), style: pw.TextStyle(fontSize: 7)), // Time
+                    ),
+                    pw.Container(
+                      padding: pw.EdgeInsets.all(2),
+                      child: pw.Text(settlement.addedByName, style: pw.TextStyle(fontSize: 7)), // Cashier
+                    ),
+                    pw.Container(
+                      padding: pw.EdgeInsets.all(2),
+                      child: pw.Text(settlement.salesmanRoute, style: pw.TextStyle(fontSize: 7)), // Route
+                    ),
+                    pw.Container(
+                      padding: pw.EdgeInsets.all(2),
+                      child: pw.Text(settlement.salesmanName, style: pw.TextStyle(fontSize: 7)), // Salesman
+                    ),
+                    pw.Container(
+                      padding: pw.EdgeInsets.all(2),
+                      child: pw.Text('${NumberFormat("#,##0.00").format(settlement.totalCredit)} AED', style: pw.TextStyle(fontSize: 7)), // Credit Amount
+                    ),
+                    pw.Container(
+                      padding: pw.EdgeInsets.all(2),
+                      child: pw.Text('${NumberFormat("#,##0.00").format(settlement.receivedAmount)} AED', style: pw.TextStyle(fontSize: 7)), // Amount Paid
+                    ),
+                    pw.Container(
+                      padding: pw.EdgeInsets.all(2),
+                      child: pw.Text('${NumberFormat("#,##0.00").format(settlement.pendingAmount)} AED', style: pw.TextStyle(fontSize: 7)), // Credit Balance
+                    ),
                   ],
-                )),
-          ],
-        ),
-      ]);
-    },
-  ));
+                );
+              }).toList(),
+            ],
+          ),
+        ]);
+      },
+    ));
 
-  try {
-    final bytes = await pdf.save();
-    // Save and download logic for web
-    if (kIsWeb) {
-      final blob = html.Blob([bytes], 'application/pdf');
-      final url = html.Url.createObjectUrlFromBlob(blob);
-      final anchor = html.AnchorElement(href: url)
-        ..setAttribute("download", "CreditSettlement.pdf")
-        ..click();
-      html.Url.revokeObjectUrl(url);
+    try {
+      final bytes = await pdf.save();
+      // Save and download logic for web
+      if (kIsWeb) {
+        final blob = html.Blob([bytes], 'application/pdf');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "CreditSettlement.pdf")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      }
+
+    } catch (e) {
+      print('Error generating PDF: $e');
     }
-
-  } catch (e) {
-    print('Error generating PDF: $e');
   }
-}
-
   Future<void> downloadFilteredSettlementsAsExcel() async {
     final excel = Excel.createExcel(); // Create without default sheet
 
@@ -1755,9 +1891,10 @@ String searchFieldName(String fieldName){
   void calculateDailySettlementPendingAmount(String enterAmount) {
     final parsedAmount = double.tryParse(enterAmount.trim());
 
-    double receivableAmount = (totalSalesByCashAmount
-        + totalPenalty
-        + totalSalesByCardAmount
+    double receivableAmount = (
+        totalSalesByCashAmount
+        // + totalPenalty
+        // + totalSalesByCardAmount
         + excessAmount)
         - (depositReturnedAmount + shortageAmount);
 
