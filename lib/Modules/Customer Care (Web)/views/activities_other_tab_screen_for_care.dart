@@ -265,6 +265,17 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                                             ),
                                           ),
                                         ),
+                                        SizedBox(
+                                          width: width / 7,
+                                          child: Text(
+                                            "Remark",
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120,
+                                            ),
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -323,6 +334,7 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                                                 9: FixedColumnWidth(width / 9.5),
                                                 10: FixedColumnWidth(width / 9),
                                                 11: FixedColumnWidth(width / 7),
+                                                12: FixedColumnWidth(width / 7),
                                               },
                                               children: List.generate(tValue.activityList.length, (index) {
                                                 var activity = tValue.activityList[index];
@@ -344,6 +356,7 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                                                     tableCellText(activity.date, width, height),
                                                     tableCellText(activity.time, width, height),
                                                     tableCellText(activity.customerMessage, width, height),
+                                                    tableCellText(activity.remarks, width, height),
                                                   ],
                                                 );
                                               }),
@@ -360,8 +373,8 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                           },
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 4),
                         child: PaginationWidget(callType: "OTHERCALL"),
                       ),
                     ],
@@ -380,6 +393,7 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
       child: Container(
         alignment: Alignment.centerLeft,
         height: customHeight ?? height / 15,
+        padding: const EdgeInsets.only(left: 8),
         child: Text(
           text,
           style: GoogleFonts.poppins(

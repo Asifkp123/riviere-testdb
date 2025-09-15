@@ -165,6 +165,7 @@ class MobileNumberProvider extends ChangeNotifier {
   }
 
   void clearAll() {
+    _isPrimaryWhatsapp = false;
      mobilenumer1 = false;
      mobilenumer2 = false;
      mobilenumer3 = false;

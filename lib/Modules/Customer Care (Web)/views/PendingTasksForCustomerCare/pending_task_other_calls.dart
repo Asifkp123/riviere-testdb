@@ -330,6 +330,17 @@ class _PendingTaskOtherCallsState extends State<PendingTaskOtherCalls> {
                                           SizedBox(
                                             width: width / 7,
                                             child: Text(
+                                              "Remarks",
+                                              style: GoogleFonts.poppins(
+                                                color:Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width/ 120,
+                                              ),
+                                            ),
+                                          ),
+                                          SizedBox(
+                                            width: width / 7,
+                                            child: Text(
                                               "Follow Up By",
                                               style: GoogleFonts.poppins(
                                                 color:Colors.black,
@@ -428,7 +439,8 @@ class _PendingTaskOtherCallsState extends State<PendingTaskOtherCalls> {
                                                   11:FixedColumnWidth(width/6),
                                                   12:FixedColumnWidth(width/14),
                                                   13:FixedColumnWidth(width/7),
-                                                  14:FixedColumnWidth(width/7),
+                                                  14:FixedColumnWidth(width/6),
+                                                  15:FixedColumnWidth(width/7),
                                                 },
                                                 children:List.generate(tval.pendingTaskList.length, (index) {
                                                   var activity=tval.pendingTaskList[index];
@@ -453,6 +465,7 @@ class _PendingTaskOtherCallsState extends State<PendingTaskOtherCalls> {
                                                       tableCellText(activity.date, width, height),
                                                       tableCellText(activity.time, width, height),
                                                       tableCellText(activity.customerMessage, width, height),
+                                                      tableCellText(activity.complaintBrief.isNotEmpty?activity.complaintBrief:'', width, height),
                                                       tableCellText(activity.attentingBy, width, height),
                                                   TableCell(
                                                     child: Container(

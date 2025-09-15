@@ -115,6 +115,112 @@ class Assigncheckboxforcustomer extends StatelessWidget {
     );
   }
 }
+
+class AssignCheckBoxForOtherCall extends StatelessWidget {
+  String from;String routeId,routeNo;
+
+  AssignCheckBoxForOtherCall({required this.from,required this.routeId,required this.routeNo,super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    print(from+"kfmglnmflnmlf nblfgm");
+
+    return Consumer<CustomerCareWebMainProvider>(
+      builder: (context, provider, child) {
+        if (provider.isLoadingJobRoles) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (provider.hasError) {
+          return Center(child: Text('Error: ${provider.errorMessage}'));
+        }
+        if (provider.fetchOtherCallJobRolesList.isEmpty) {
+          return const Center(child: Text('No job roles available'));
+        }
+
+        return Column(
+          children: [
+            for (int i = 0; i < provider.fetchOtherCallJobRolesList.length; i += 4)
+              Row(
+                children: [
+                  for (int j = 0; j < 4 && (i + j) < provider.fetchOtherCallJobRolesList.length; j++) ...[
+                    _buildCheckbox(context, provider, i + j,from,routeId,routeNo),
+                    if (j < 4 && (i + j + 1) < provider.fetchOtherCallJobRolesList.length) sizedBoxWT25,
+                  ],
+                ],
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildCheckbox(BuildContext context, CustomerCareWebMainProvider provider, int index,String from,String routeId,String routeNo) {
+    print(from+"mhhltmlnmtlnm");
+    return Row(
+      children: [
+        Transform.scale(
+          scale: 0.99,
+
+          child: Consumer<ActivityLogsProvider>(
+              builder: (context,value,child) {
+                print( provider.fetchOtherCallJobRolesList.map((e) => e.jobRollName,));
+                print( "provider.jobRollsList.map((e) => e.jobRollName,)");
+                return Checkbox(
+                    value: provider.fetchOtherCallJobRolesList[index].isJobRollSelected,
+                    activeColor: blue8ED0,
+                    onChanged: (bool? newValue) async {
+                      // if (newValue == true) {
+
+                      provider.selectedAgents.clear();
+                      provider. selectedAll = false;
+                      provider.notifyListeners();
+                      provider.selectOtherCallSingleRole(index);
+                      if(provider.fetchOtherCallJobRolesList[index].jobRollName=='Sales Manager'){
+                        await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId);
+
+                        selectStaffList(context,'');
+                      }
+
+                      else if(provider.fetchOtherCallJobRolesList[index].jobRollName=='Sales Executive'){
+                        print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
+                        print(value.selectedCustomerRouteName+"dhdkfkhdfjk");
+                        print(value.selectedCustomerRouteNO+"7465783468t3u4ygu");
+                        print(value.selectedCustomerRouteId+"635gfjwefjwevfjewvfjh");
+                        if(from=="newcustomer")
+
+                        {
+                          print("fghekgjhghehgiehgi");
+                          await provider.fetchSalesExecitiveAddCustomer('', context);
+                        }
+                        else
+                        {
+                          await provider.fetchSalesExecitiveData('',context,value.selectedCustomerRouteId,value.selectedCustomerRouteName,);
+                        }
+
+
+                        print("im seletceddddddd1111111111 ");
+
+                        selectStaffListShiftLocationSalesExecutive(context,'');
+                      }
+
+                      print("vmbjdd ${provider.jobRollsList[index].jobRollID}");// Call method to select only this role
+                    }
+                  // },
+                );
+              }
+          ),
+        ),
+        Text_Widget(
+          text: provider.fetchOtherCallJobRolesList[index].jobRollName,
+          fontSize: font16,
+          fontweight: wt400,
+          color: black1111,
+        ),
+      ],
+    );
+  }
+}
+
 void selectStaffList(BuildContext context, String customer) {
   var height = MediaQuery.of(context).size.height;
 
