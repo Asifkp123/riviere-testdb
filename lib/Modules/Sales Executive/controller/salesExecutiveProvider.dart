@@ -4326,13 +4326,32 @@ homeListLoaderOn(){
 
     // 1. Get total bottles sum
     try{
-      final aggSnap = await db
+      // final aggSnap = await db
+      //     .collection('BILLS')
+      //     .where('CUSTOMER_ID', isEqualTo: customerId)
+      //     .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+      //     .get();
+      //
+      // final totalBottles = aggSnap.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toDouble() ?? 0.0;
+
+      final querySnap = await db
           .collection('BILLS')
           .where('CUSTOMER_ID', isEqualTo: customerId)
-          .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
           .get();
 
-      final totalBottles = aggSnap.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toDouble() ?? 0.0;
+      double totalBottles = 0.0;
+
+      for (var doc in querySnap.docs) {
+        final value = doc['FILLED_FIVE_GALLON_BOTTLE'];
+
+        print("ghgghghghghgkjh $value");
+
+        if (value is int || value is double) {
+          totalBottles += value.toDouble();
+        } else if (value is String) {
+          totalBottles += double.tryParse(value) ?? 0.0;
+        }
+      }
       print("fffffffffffffffffffff totalBottles $totalBottles");
       if (totalBottles == 0.0) return 0.0;
 
