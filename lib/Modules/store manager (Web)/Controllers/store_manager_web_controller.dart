@@ -6234,6 +6234,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         "REMARKS": remarckController.text,
         "FILLED_FIVE_GALLON_BOTTLE": filledFiveGallonCount,
         "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
+        "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+        "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
         "TRANSFER_TYPE": "INVENTORY_OUT",
         ...((selectedUnit == "Purchase") ? {"PURCHASE_FROM": noonElectronics.text,} : {}),
       });
@@ -6695,6 +6697,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           "TRANSFER_TYPE": "LOADED",
           "TRANSFER_ID": transferId,
           "ID": loadedDocumentId,
+          "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
           "FILLED_FIVE_GALLON_BOTTLE":
           int.tryParse(loadedFiveGallonBottleWareHouseController.text) ?? 0,
           "EMPTY_FIVE_GALLON_BOTTLE":
