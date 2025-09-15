@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -137,9 +138,18 @@ class Servicerequestlistscreen extends StatelessWidget {
                           physics: const NeverScrollableScrollPhysics(),
                           itemBuilder: (BuildContext context52,int index) {
                             var myTicketModelSm =sPro.ticketPendingTasks[index];
-                          return TicketCard(
-                            ticket: myTicketModelSm,
-                            width: MediaQuery.of(context).size.width,
+                          return InkWell(
+                            onTap: (){
+                              if(myTicketModelSm.callType=="OTHERCALL"){
+                                salesmanPro.otherCallRemarkCt.clear();
+                                showOtherCallCompletedDialog(context,myTicketModelSm.docId);
+
+                              }
+                            },
+                            child: TicketCard(
+                              ticket: myTicketModelSm,
+                              width: MediaQuery.of(context).size.width,
+                            ),
                           );
                         }
                                             ),
@@ -1338,4 +1348,124 @@ class TicketCard extends StatelessWidget {
       ),
     );
   }
+}
+void showOtherCallCompletedDialog(BuildContext context,String taskId) {
+  showDialog(
+    context: context,
+    builder: (BuildContext dialogContext) {
+      return AlertDialog(
+        backgroundColor: Colors.white,
+        title: Text(
+          'Success!',
+          style: GoogleFonts.poppins(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Date Picker Section
+                 const Text_Widget(text:'Task has been completed and submitted successfully.', fontSize: 14),
+
+              const SizedBox(height: 17),
+
+              // Remark Text Field Section
+              Consumer<SalesManProvider>(
+                  builder: (context45, salesmanPro, child) {
+                    return TextFormField(
+                      controller: salesmanPro.otherCallRemarkCt,
+                      keyboardType: TextInputType.multiline,
+                      minLines: 2,
+                      decoration: InputDecoration(
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                        fillColor: whiteFFFF,
+                        filled: true,
+                        border: OutlineInputBorder(
+                          borderSide: BorderSide(color: Colors.grey.shade300),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderSide: BorderSide(color: Colors.grey.shade300),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderSide: const BorderSide(color: blue3F9D),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        hintText: 'Enter remarks...',
+                        hintStyle: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 14,
+                        ),
+                      ),
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                      ),
+                      maxLines: 4,
+                    );
+                  }
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          // Cancel Button
+          Container(
+            margin: const EdgeInsets.only(right: 8),
+            height: 40,
+            width: 95,
+            decoration: BoxDecoration(
+              border: Border.all(color: blue3F9D),
+              borderRadius: BorderRadius.circular(
+                10,
+              ),
+            ),
+            child: TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(
+                'Cancel',
+                style: GoogleFonts.poppins(
+                  color: blue3F9D,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+          // Save Button
+          Consumer<SalesManProvider>(
+              builder: (context, salesmanPro, child) {
+                return Container(
+                  height: 40,
+                  width: 100,
+                  decoration: BoxDecoration(
+                    color: blue3F9D,
+                    border: Border.all(color: blue3F9D),
+                    borderRadius: BorderRadius.circular(
+                      10,
+                    ),
+                  ),
+                  child: TextButton(
+                    onPressed: () {
+                      salesmanPro.addOtherCallCompletedStatus(taskId);
+                      finish(context);
+                    },
+                    child: Text(
+                      'Submit',
+                      style: GoogleFonts.poppins(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                );
+              }
+          ),
+        ],
+      );
+    },
+  );
 }

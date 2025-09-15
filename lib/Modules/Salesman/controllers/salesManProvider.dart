@@ -6525,8 +6525,41 @@ void selectCoupon(String couponId) {
       notifyListeners();
     }
   }
+  TextEditingController otherCallRemarkCt = TextEditingController();
+  Future<void> addOtherCallCompletedStatus(String taskId) async {
+    final prefs = await SharedPreferences.getInstance();
+print('task id  $taskId');
+    final String? userId = prefs.getString('userId');
+    final String? userName = prefs.getString('userName');
+    final String? phoneNumber = prefs.getString('phoneNumber');
+    ticketPendingTasks.removeWhere((e)=>e.docId==taskId);
+    final Map<String, dynamic> taskMap = {
+      "OTHERCALL_REMARKS": otherCallRemarkCt.text,
+      "CALLED_STATUS": "Completed",
+      "CALL_TYPE_STATUS": "COMPLETED",
+      "TASK_COMPLETED_BY": userName ?? "",
+      "TASK_COMPLETED_BY_ID": userId ?? "",
+      "TASK_COMPLETED_BY_PHONE": phoneNumber ?? "",
+      "TASK_COMPLETED_BY_DATE": DateTime.now(),
+    };
 
-  
+    // Update CUSTOMER_LOGS
+    await db.collection("CUSTOMER_LOGS").doc(taskId).set(taskMap, SetOptions(merge: true));
+
+    // Check and update CUSTOMER_CARE_LOGS
+    final queryCc = await db.collection("CUSTOMER_CARE_LOGS").doc(taskId).get();
+    if (queryCc.exists) {
+      await db.collection("CUSTOMER_CARE_LOGS").doc(taskId).set(taskMap, SetOptions(merge: true));
+    }
+
+    // Check and update CUSTOMER_CARE_PENDING_TASKS
+    final queryCcpt = await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(taskId).get();
+    if (queryCcpt.exists) {
+      await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(taskId).set(taskMap, SetOptions(merge: true));
+    }
+    notifyListeners();
+  }
+
 
 }
 
