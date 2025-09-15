@@ -2020,7 +2020,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       try {
                                         await locValue
                                             .getBuldingNameByLocationCCForNew(
-                                                _selectedRegion,
+                                                locValue.regionName,///_selectedRegion,
                                                 locValue.routeNo,
                                                 selection);
                                       } catch (e) {}

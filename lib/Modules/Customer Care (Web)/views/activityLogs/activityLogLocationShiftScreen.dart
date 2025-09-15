@@ -704,7 +704,7 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                             return TableRow(
                                               decoration: BoxDecoration(color: colorRow),
                                               children: [
-                                                tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 20),
+                                                tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 15),
                                                 tableCellText(activity.agentName, width, height),
                                                 // tableCellText(activity.customerCategory, width, height),
                                                 // tableCellText(activity.customerName, width, height),
