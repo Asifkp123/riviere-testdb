@@ -232,17 +232,14 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                                           color: grey5454,
                                         ),
                                         sizedBoxWT10,
-                                        Padding(
-                                          padding: EdgeInsets.symmetric(vertical: 3),
-                                          child: Text(
-                                            "${double.parse(item.filledFiveGallonCount) * double.parse(item.customerPrice)} AED",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w400,
-                                              fontSize: width / 140,
-                                            ),
-                                            overflow: TextOverflow.ellipsis,
+                                        Text(
+                                          "${double.parse(item.filledFiveGallonCount) * double.parse(item.customerPrice)} AED",
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: width / 110,
                                           ),
+                                          overflow: TextOverflow.ellipsis,
                                         ),
                                       ],
                                     ),
@@ -252,6 +249,8 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: item.productModel.map((product) {
+                                print(item.productModel);
+                                print("item.productModel");
                                 return Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -297,9 +296,11 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                                           ),
                                           sizedBoxWT10,
                                           Padding(
-                                            padding: EdgeInsets.symmetric(vertical: 3),
+                                            padding: const EdgeInsets.symmetric(vertical: 3),
                                             child: Text(
-                                              "${double.parse(product.quantity.toString()) * double.parse(product.displayPrice)} AED",
+                                              product.productPlan == 'Facility'
+                                                  ? '0 AED'
+                                                  : '${(product.quantity * product.productPrice).toStringAsFixed(2)} AED',
                                               style: GoogleFonts.poppins(
                                                 color: Colors.black,
                                                 fontWeight: FontWeight.w500,
@@ -308,6 +309,7 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                                               overflow: TextOverflow.ellipsis,
                                             ),
                                           ),
+
                                         ],
                                       ),
                                     ),

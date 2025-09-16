@@ -67,17 +67,14 @@ class SelectedProduct {
   }
 
   factory SelectedProduct.fromMap(String productID, Map<String, dynamic> map) {
-    // Helper function to parse quantity safely
     double parseQuantity(dynamic value) {
-      print("Parsing QUANTITY in SelectedProduct: $value (Type: ${value.runtimeType})");
       if (value == null) return 1.0;
       if (value is double) return value;
       if (value is int) return value.toDouble();
       if (value is String) return double.tryParse(value) ?? 1.0;
-      return 1.0; // Fallback for unexpected types
+      return 1.0;
     }
 
-    print("Processing SelectedProduct for productId: $productID, data: $map");
     return SelectedProduct(
       productID: productID,
       productName: map['NAME'] ?? '',
@@ -109,6 +106,24 @@ class SelectedProduct {
 
   void dispose() {
     proQuantity.dispose();
+  }
+
+  @override
+  String toString() {
+    return 'SelectedProduct('
+        'productID: $productID, '
+        'productName: $productName, '
+        'productCategory: $productCategory, '
+        'price: $price, '
+        'quantity: $quantity, '
+        'productPlan: $productPlan, '
+        'couponId: $couponId, '
+        'offer: $offer, '
+        'offerPercentage: $offerPercentage, '
+        'offerPrice: $offerPrice, '
+        'totalPrice: ${totalPrice.toStringAsFixed(2)}, '
+        'displayPrice: $displayPrice'
+        ')';
   }
 }
 class PhoneOrderDetailsClass {

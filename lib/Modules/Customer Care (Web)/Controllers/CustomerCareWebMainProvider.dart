@@ -13678,6 +13678,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'REGION': customerData['REGION'] ?? '',
       'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
       'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
+      'CUSTOMER_PRICE': customerData['CUSTOMER_PRICE'] ?? 0,
       'ADDED_BY_NAME': forwardedByName,
       'DATE': DateTime.now().toLocal().toString().split(' ')[0],
       'TIME': DateTime.now().toLocal().toString().split(' ')[1],
@@ -16172,14 +16173,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
         Map<String, dynamic> productsMap =
             Map<String, dynamic>.from(map["PRODUCTS"]);
-        print("iiuiuiiii $productsMap");
         productsMap.forEach((productId, productData) {
           selectedProductsForCC.add(
             SelectedProduct.fromMap(
                 productId, Map<String, dynamic>.from(productData)),
           );
         });
-        print("oioioioioio ${selectedProductsForCC.length}");
       }
 
       return ConsumptionModel(
@@ -17917,6 +17916,8 @@ print("returnProduct_PendingCount");
         'ADDED_ADMIN_TYPE': type,
         "CALLED_STATUS": "Pending",
         "RETURN_DATE": returnProductDateNew,
+        "ASSIGNED_ROUTE": routeNo,
+
       };
 
       if (compressedImage != null) {
