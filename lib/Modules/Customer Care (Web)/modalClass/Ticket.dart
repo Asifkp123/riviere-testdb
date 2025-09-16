@@ -31,4 +31,20 @@ class ConsumptionModel {
     required this.saledCount,
     required this.productModel,
   });
+
+  @override
+  String toString() {
+    return 'ConsumptionModel('
+        'filledFiveGallonCount: $filledFiveGallonCount, '
+        'customerPrice: $customerPrice, '
+        'dsrCount: $dsrCount, '
+        'paymentType: $paymentType, '
+        'addedDate: $addedDate, '
+        'date: $date, '
+        'time: $time, '
+        'totalAmount: $totalAmount, '
+        'saledCount: $saledCount, '
+        'productModelFormat1111111: $productModel'
+        ')';
+  }
 }
