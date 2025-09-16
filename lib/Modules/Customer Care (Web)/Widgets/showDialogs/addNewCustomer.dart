@@ -1669,14 +1669,12 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                         value);
                                                   },
                                                   validator: (value) {
-                                                    if (value == null ||
-                                                        value.isEmpty) {
-                                                      return 'Please enter Bottle Count';
-                                                    }
-                                                    int? bottleCount =
-                                                        int.tryParse(value);
-                                                    if (bottleCount == null ||
-                                                        bottleCount <= 0) {
+                                                    // if (value == null ||
+                                                    //     value.isEmpty) {
+                                                    //   return 'Please enter Bottle Count';
+                                                    // }
+                                                    int? bottleCount = int.tryParse(value!);
+                                                    if (bottleCount! <= 0) {//bottleCount == null ||bottleCount <= 0) {
                                                       return 'Please enter a valid number greater than zero';
                                                     }
                                                     return null;
@@ -1774,14 +1772,14 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                     //     value);
                                                   },
                                                   validator: (value) {
-                                                    if (value == null ||
-                                                        value.isEmpty) {
-                                                      return 'Please enter Amount';
-                                                    }
+                                                    // if (value == null ||
+                                                    //     value.isEmpty) {
+                                                    //   return 'Please enter Amount';
+                                                    // }
                                                     int? bottleCount =
-                                                    int.tryParse(value);
-                                                    if (bottleCount == null ||
-                                                        bottleCount <= 0) {
+                                                    int.tryParse(value!);
+                                                    if (bottleCount! <= 0) {//bottleCount == null ||
+
                                                       return 'Please enter a valid number greater than zero';
                                                     }
                                                     return null;
