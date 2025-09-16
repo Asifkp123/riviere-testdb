@@ -1033,7 +1033,7 @@ class AgreementCard extends StatelessWidget {
       (a.fiveGallonBottle?[key] ?? 0) as int;
 
   String _getProductName(ServiceAgreementModel a, String key) =>
-      (a.fiveGallonBottle?[key] ?? '') as String;
+      (a.products?[key] ?? '') as String;
 
 
   // Example price splitter: proportional to counts (adjust to your business rules)
