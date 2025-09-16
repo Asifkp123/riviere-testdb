@@ -2591,13 +2591,11 @@ notifyListeners();
           .limit(3)
           .get();
 
-      print("ttttttttttttttttttt ${querySnapshot.docs.length}");
       // Convert documents to ActivityModel objects and update the list
       ThreeitemfilteractivityLogsList = querySnapshot.docs
           .map((doc) => ActivityModel.fromMap(doc.data() as Map<String, dynamic>,docId: doc.id,))
           .toList();
 
-      print("yyyyyyyyyyyyyyyyyyyyyyyyy ${ThreeitemfilteractivityLogsList.length}");
       // Notify listeners if this is part of a ChangeNotifier
       notifyListeners();
     }

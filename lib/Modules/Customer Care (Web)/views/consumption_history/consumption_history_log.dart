@@ -778,36 +778,51 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                           width: width / 10,
                                                           alignment: Alignment.centerLeft,
                                                           height: activity.productModel.isNotEmpty ? null : height,
-                                                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                           child: activity.productModel.isNotEmpty
                                                               ? Column(
                                                             crossAxisAlignment: CrossAxisAlignment.start,
-                                                            children:
-                                                            [
-                                                              filledProductsList.isNotEmpty?
-                                                              Padding(
-                                                                padding: EdgeInsets.symmetric(vertical: 2),
+                                                            children: [
+                                                              filledProductsList.isNotEmpty
+                                                                  ? Padding(
+                                                                padding: const EdgeInsets.symmetric(vertical: 2),
                                                                 child: Text(
                                                                   filledProductsList['price'].toString(),
-                                                                  style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w500,
+                                                                    fontSize: width / 135,
+                                                                  ),
                                                                   overflow: TextOverflow.ellipsis,
                                                                 ),
-                                                              ):
-                                                              SizedBox(),
+                                                              )
+                                                                  : const SizedBox(),
                                                               ...activity.productModel.map((product) {
-                                                              return Padding(
-                                                                padding: EdgeInsets.symmetric(vertical: 2),
-                                                                child: Text(
-                                                                  "${double.parse(product.quantity.toString()) * double.parse(product.price)}",
-                                                                  style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
-                                                                  textAlign: TextAlign.center,
-                                                                ),
-                                                              );
-                                                            }).toList(),]
+                                                                return Padding(
+                                                                  padding: const EdgeInsets.symmetric(vertical: 2),
+                                                                  child: Text(
+                                                                    // ✅ Show 0.00 if productPlan is Facility
+                                                                    product.productPlan == 'Facility'
+                                                                        ? '0'
+                                                                        : '${(product.quantity * product.productPrice).toStringAsFixed(0)}',
+                                                                    style: GoogleFonts.poppins(
+                                                                      color: Colors.black,
+                                                                      fontWeight: FontWeight.w500,
+                                                                      fontSize: width / 135,
+                                                                    ),
+                                                                    textAlign: TextAlign.center,
+                                                                  ),
+                                                                );
+                                                              }).toList(),
+                                                            ],
                                                           )
                                                               : Text(
                                                             "—",
-                                                            style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
+                                                            style: GoogleFonts.poppins(
+                                                              color: Colors.black,
+                                                              fontWeight: FontWeight.w500,
+                                                              fontSize: width / 135,
+                                                            ),
                                                           ),
                                                         ),
                                                       ),
