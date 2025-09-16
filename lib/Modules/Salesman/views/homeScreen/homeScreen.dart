@@ -109,7 +109,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                         child: Row(
                                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                           children: [
-                                            Text(salesManPro.dateController.text.isEmpty?DateFormat('E,dd MMM').format(DateTime.now()):salesManPro.dateController.text),
+                                            Text_Widget(text: salesManPro.dateController.text.isEmpty?DateFormat('E,dd MMM').format(DateTime.now()):salesManPro.dateController.text,fontSize: 14,),
                                             const SizedBox(width: 8),
                                             const Icon(
                                               Icons.calendar_month,
@@ -128,7 +128,6 @@ class HomeScreenForSalesMan extends StatelessWidget {
                               Expanded(
                                 child:Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
                                     builder: (context58, salesManPro, salesHomePro, child) {
-
                                       return InkWell(
                                         onTap: () async {
                                           final prefs = await SharedPreferences.getInstance();
@@ -136,9 +135,13 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                           String? regionId = prefs.getString('regionId');
                                           String? routeNumber = prefs.getString('route');
                                           String? jobRole = prefs.getString('job_role');
-
+                                          DateTime now = DateTime.now();
+                                          DateTime firstDate = DateTime(now.year, now.month, now.day);
+                                          DateTime endDate =
+                                          firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                                           salesManPro.buildingSearchClear();
-                                          await salesManPro.fetchPhoneOrdersForSalesMan(regionId!,jobRole!,routeNumber??"", "PENDING");
+                                          salesManPro.updatePhoneOrderDate(now);
+                                          await salesManPro.fetchPhoneOrdersForSalesMan(regionId!,jobRole!,routeNumber??"", "PENDING",firstDate,endDate);
                                           salesHomePro.selectCategoryPhoneOrder('Pending');
                                           callNext(PhoneOrderScreen(
                                             addedByName: userName,

@@ -99,3 +99,61 @@ class CategoryTab extends StatelessWidget {
     );
   }
 }
+
+class CustomCustomerTabBarSm extends StatelessWidget {
+  final List<String> categories;
+  final String selectedCategory;
+  final Function(String) onCategorySelected;
+  final Function(int) onTabIndexChanged;
+  final Color selectedColor;
+  final Color unselectedColor;
+
+  const CustomCustomerTabBarSm({
+    super.key,
+    required this.categories,
+    required this.selectedCategory,
+    required this.onCategorySelected,
+    required this.onTabIndexChanged,
+    this.selectedColor = blue3F9D,
+    this.unselectedColor = greyF3F3,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 11),
+      decoration: BoxDecoration(
+        border: Border.all(
+          color: const Color(0xFFE6E6E6),
+          width: 0.5,
+        ),
+        borderRadius: BorderRadius.circular(10.91),
+        color: Colors.white,
+      ),
+      width: double.infinity,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: categories.asMap().entries.map((entry) {
+          int index = entry.key;
+          String category = entry.value;
+          return Expanded(
+            child: Padding(
+              padding:
+              const EdgeInsets.symmetric(horizontal: 7), // Adds spacing
+              child: CategoryTab(
+                title: category,
+                isSelected: selectedCategory == category,
+                selectedColor: selectedColor,
+                unselectedColor: unselectedColor,
+                onTap: () {
+                  onCategorySelected(category);
+                  onTabIndexChanged(index);
+                },
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+}

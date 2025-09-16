@@ -215,11 +215,11 @@ class DeliveryTimeSelector extends StatelessWidget {
               mainAxisSpacing: 14,
               childAspectRatio: 4,
             ),
-            itemCount: salesmanPro.timeOptions.length,
+            itemCount: salesmanPro.getAvailableSlots().length,
             itemBuilder: (BuildContext context55, int index) {
               return GestureDetector(
                 onTap: () {
-                  salesmanPro.updateRescheduleTime(index,salesmanPro.timeOptions[index]);
+                  salesmanPro.updateRescheduleTime(index,salesmanPro.getAvailableSlots()[index]);
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
@@ -229,7 +229,7 @@ class DeliveryTimeSelector extends StatelessWidget {
                   ),
                   child: Center(
                     child: Text(
-                      salesmanPro.timeOptions[index],
+                      salesmanPro.getAvailableSlots()[index],
                       style: TextStyle(
                         color:salesmanPro. selectedScheduleIndex == index ? Colors.white : grey5454,
                       ),
