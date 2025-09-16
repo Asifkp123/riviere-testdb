@@ -1429,6 +1429,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void cleardata() {
     print("SDdssdsd");
+
+
     selectedNewConnectionImage = null;
     compressedImage = null;
     routeController.clear();
@@ -13681,7 +13683,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
       'REGION': customerData['REGION'] ?? '',
       'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
-      'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
+      'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
       'ADDED_BY_NAME': forwardedByName,
       'DATE': DateTime.now().toLocal().toString().split(' ')[0],
       'TIME': DateTime.now().toLocal().toString().split(' ')[1],
@@ -16513,8 +16515,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
           List<SelectedProduct> selectedProductsForCC = [];
           if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
-            Map<String, dynamic> productsMap =
-                Map<String, dynamic>.from(map["PRODUCTS"]);
+            Map<String, dynamic> productsMap = Map<String, dynamic>.from(map["PRODUCTS"]);
             productsMap.forEach((productId, productData) {
               selectedProductsForCC.add(
                 SelectedProduct.fromMap(

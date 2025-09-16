@@ -359,20 +359,23 @@ class CustomerCareWebProvider with ChangeNotifier {
 
   Future<List<ServiceAgreementModel>> fetchServiceAgreementsByType(String type,
       {String? customerId}) async {
+    final stopwatch = Stopwatch()..start();
+
     print("return");
+
     // print("Fetching agreements of type: $type, customerId: $customerId");
     try {
 
-      final sampleQuery = await db.collection("SERVICE_AGREEMENTS").limit(3).get();
-      // print("Database check: Found ${sampleQuery.docs.length} documents in SERVICE_AGREEMENTS");
-
-      if (sampleQuery.docs.isNotEmpty) {
-        // print("Sample document fields:");
-        final sampleDoc = sampleQuery.docs.first.data() as Map<String, dynamic>;
-        sampleDoc.forEach((key, value) {
-          print("  $key: $value");
-        });
-      }
+      // final sampleQuery = await db.collection("SERVICE_AGREEMENTS").limit(3).get();
+      // // print("Database check: Found ${sampleQuery.docs.length} documents in SERVICE_AGREEMENTS");
+      //
+      // if (sampleQuery.docs.isNotEmpty) {
+      //   // print("Sample document fields:");
+      //   final sampleDoc = sampleQuery.docs.first.data() as Map<String, dynamic>;
+      //   sampleDoc.forEach((key, value) {
+      //     print("  $key: $value");
+      //   });
+      // }
 
 
 
@@ -462,8 +465,15 @@ class CustomerCareWebProvider with ChangeNotifier {
       serviceAgreements
           .sort((a, b) => b.addedByDateMillis.compareTo(a.addedByDateMillis));
       // print("return4");
+
+      stopwatch.stop();
+      print("fetchServiceAgreementsByType completed in ${stopwatch.elapsedMilliseconds}ms");
+      print("Total documents processed: ${serviceAgreements.length}");
+
       return serviceAgreements;
     } catch (e) {
+      stopwatch.stop();
+
       // debugPrint("Error fetching $type agreements: $e");
       rethrow; // Allows error to propagate further for better debugging
     }

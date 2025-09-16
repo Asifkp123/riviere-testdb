@@ -299,7 +299,7 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                                           Padding(
                                             padding: EdgeInsets.symmetric(vertical: 3),
                                             child: Text(
-                                              "${double.parse(product.quantity.toString()) * double.parse(product.price)} AED",
+                                              "${double.parse(product.quantity.toString()) * double.parse(product.displayPrice)} AED",
                                               style: GoogleFonts.poppins(
                                                 color: Colors.black,
                                                 fontWeight: FontWeight.w500,

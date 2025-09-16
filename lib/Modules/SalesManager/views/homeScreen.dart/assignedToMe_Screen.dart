@@ -57,7 +57,7 @@ class AssignedToMeScreen extends StatelessWidget {
                 value.selectedRouteCategoryForAssignedToMe;
             return Column(
               children: [
-                CustomCustomerTabBar(
+                CustomCustomerTabBarSm(
                   categories:  const ["Pending", "Assigned"],
                   selectedCategory: selectedCategoryForAssignedToMe,
                   onCategorySelected: (category) {
@@ -573,7 +573,7 @@ Widget pending(BuildContext context, String addedById,
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              "Assign to Route",
+                              "Assign Task ",
                               style: GoogleFonts.poppins(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w500,
@@ -636,6 +636,7 @@ IconData _getIconForCallType(String callType) {
 
 class RouteSelectionScreen extends StatelessWidget {
   final String taskId;
+  final String callType;
   final String shiftedRegionId;
   final String addedById;
   final String addedByName;
@@ -643,6 +644,7 @@ class RouteSelectionScreen extends StatelessWidget {
   const RouteSelectionScreen({
     Key? key,
     required this.taskId,
+    required this.callType,
     required this.shiftedRegionId,
     required this.addedById,
     required this.addedByName,
@@ -653,7 +655,7 @@ class RouteSelectionScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: "Routes",
+        title: "Assign Task",
         fontSize: 16,
         fontWeight: wt500,
         onBackPressed: () {
@@ -661,11 +663,22 @@ class RouteSelectionScreen extends StatelessWidget {
         },
       ),
       body: Consumer<SalesManagerHomeScreenProvider>(
-        builder: (context, provider, child) {
+        builder: (context5, provider, child) {
 
           return Column(
             children: [
+           sizedBoxHT12,
+              if(provider.needTaskCheckBox)
+              CheckBoxList(
+                items: provider.taskAssignList,
+                onChanged: provider.updateItem,
+              ),
               // Routes List
+              Align(
+                  alignment:const Alignment(-.9, 0),
+                  child: Text_Widget(text:provider.isAssignedToSalesEx?
+                  "Sales Executives":"Routes",fontSize: 14,fontweight: FontWeight.w500,)),
+              if(!provider.isAssignedToSalesEx)
               Expanded(
                 child: provider.routesLoading
                     ? Center(child: Image.asset('assets/loading.gif', scale: 5))
@@ -677,14 +690,14 @@ class RouteSelectionScreen extends StatelessWidget {
                   ),
                 )
                     : ListView.builder(
-                  padding: EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(16),
                   itemCount: provider.routesList.length,
                   itemBuilder: (context, index) {
                     final route = provider.routesList[index];
                     bool isSelected = provider.selectedRouteId == route.routeId;
 
                     return Container(
-                      margin: EdgeInsets.only(bottom: 12),
+                      margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
                         color: isSelected ? Colors.blue.withOpacity(0.1) : Colors.white,
                         border: Border.all(
@@ -713,11 +726,57 @@ class RouteSelectionScreen extends StatelessWidget {
                   },
                 ),
               ),
+             if(provider.isAssignedToSalesEx)
+              Expanded(
+                child: provider.loadingExecutives
+                    ? Center(child: Image.asset('assets/loading.gif', scale: 5))
+                    : provider.salesExecutivesList.isEmpty
+                    ? Center(
+                  child: Text(
+                    'No sales executives found for this region',
+                    style: GoogleFonts.inter(fontSize: 16, color: Colors.grey[600]),
+                  ),
+                ) : ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: provider.salesExecutivesList.length,
+                  itemBuilder: (context, index) {
+                    final executive = provider.salesExecutivesList[index];
+                    bool isSelected = provider.selectedExecutiveId == executive.userId;
 
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(
+                        color: isSelected ? Colors.blue.withOpacity(0.1) : Colors.white,
+                        border: Border.all(
+                          color: isSelected ? Colors.blue : Colors.grey.withOpacity(0.3),
+                          width: isSelected ? 2 : 1,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.1),
+                            spreadRadius: 1,
+                            blurRadius: 4,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () {
+                          provider.selectExecutive(executive.userId, executive.userName);
+                        },
+                        child: _buildExecutiveHeader(executive.userName, isSelected),
+                      ),
+                    );
+
+                  },
+                ),
+              ),
               // Bottom Buttons
               Container(
-                padding: EdgeInsets.all(16),
-                decoration: BoxDecoration(
+                padding: const EdgeInsets.all(16),
+                decoration: const BoxDecoration(
                   color: whiteF7F7,
                 ),
                 child: Row(
@@ -737,7 +796,12 @@ class RouteSelectionScreen extends StatelessWidget {
                       child: PrimaryButton_Widget(
                         text: "Assign",
                         onPressed: provider.isAssigningRoute ? null : () {
-                          provider.assignRouteToTask(context: context, taskId: taskId);
+                          if(provider.selectedRouteId==null&&provider.selectedExecutiveId==null){
+                            showSnackbar(context, "Please select at least one");
+                          }else{
+                            provider.assignRouteToTask(context: context, taskId: taskId, callType: callType);
+                          }
+
                         },
                       ),
                     ),
@@ -795,4 +859,104 @@ Widget _buildRouteHeader(String routeNumber, bool isSelected) {
       ],
     ),
   );
+}
+Widget _buildExecutiveHeader(String executiveName, bool isSelected) {
+  return Padding(
+    padding: const EdgeInsets.all(16),
+    child: Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(5),
+          width: 35,
+          height: 30,
+          decoration: BoxDecoration(
+            color: isSelected
+                ? Colors.blue.withOpacity(0.2)
+                : Color(0x26008ED0),
+            shape: BoxShape.circle,
+          ),
+          // child: Image.asset(
+          //   'assets/icons/route-03New.png',
+          //   fit: BoxFit.contain,
+          //   color: isSelected ? Colors.blue : Color(0xFF008ED0),
+          // ),
+          child: Icon(Icons.person,color: isSelected ? Colors.blue : const Color(0xFF008ED0),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              executiveName,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: isSelected ? Colors.blue : Colors.black,
+              ),
+            ),
+          ],
+        ),
+        // Spacer(),
+        // Icon(
+        //   isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
+        //   color: isSelected ? Colors.blue : Colors.grey,
+        // ),
+      ],
+    ),
+  );
+}
+
+
+class CheckBoxModel {
+  final String title;
+  final bool value;
+
+  CheckBoxModel({required this.title, required this.value});
+
+  CheckBoxModel copyWith({String? title, bool? value}) {
+    return CheckBoxModel(
+      title: title ?? this.title,
+      value: value ?? this.value,
+    );
+  }
+}
+
+class CheckBoxList extends StatelessWidget {
+  final List<CheckBoxModel> items;
+  final Function(CheckBoxModel) onChanged;
+
+  const CheckBoxList({super.key, required this.items, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start, // or spaceEvenly / center
+        children: items.map((item) {
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Checkbox(
+                value: item.value,
+                onChanged: (val) {
+                  onChanged(item.copyWith(value: val ?? false));
+                },
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(4.0),
+                ),
+                activeColor: const Color(0xFF3F9DE0),
+                checkColor: Colors.white,
+                side: const BorderSide(color: Color(0xFF9F9F9F)),
+              ),
+              Text_Widget(text:item.title,fontSize: 14,),
+              const SizedBox(width: 20), // spacing between checkboxes
+            ],
+          );
+        }).toList(),
+      ),
+    );
+
+  }
 }

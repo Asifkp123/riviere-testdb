@@ -704,7 +704,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                               Padding(
                                                                 padding: EdgeInsets.symmetric(vertical: 2),
                                                                 child: Text(
-                                                                  filledProductsList['name'],
+                                                                  filledProductsList['name'].toString(),
                                                                   style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
                                                                   overflow: TextOverflow.ellipsis,
                                                                 ),
@@ -714,7 +714,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                               return Padding(
                                                                 padding: EdgeInsets.symmetric(vertical: 2),
                                                                 child: Text(
-                                                                  product.productName,
+                                                                  product.productName.toString(),
                                                                   style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
                                                                   overflow: TextOverflow.ellipsis,
                                                                 ),
@@ -788,7 +788,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                               Padding(
                                                                 padding: EdgeInsets.symmetric(vertical: 2),
                                                                 child: Text(
-                                                                  filledProductsList['price'],
+                                                                  filledProductsList['price'].toString(),
                                                                   style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
                                                                   overflow: TextOverflow.ellipsis,
                                                                 ),
@@ -811,7 +811,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                           ),
                                                         ),
                                                       ),
-                                                      tableCellText(activity.totalAmount, width, height), // Date Of Order
+                                                      tableCellText(activity.totalAmount.toString(), width, height), // Date Of Order
                                                       tableCellText(activity.date, width, height), // Date Of Order
                                                       tableCellText(activity.time, width, height), // Time Of Order
 

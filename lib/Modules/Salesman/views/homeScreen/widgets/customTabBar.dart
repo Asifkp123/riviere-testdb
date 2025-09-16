@@ -177,7 +177,7 @@ class CustomTabBar extends StatelessWidget {
 class CustomTabBarPhoneOrder extends StatelessWidget {
   final Function(String) onCategorySelected;
   final bool? showServiceTab;
-  CustomTabBarPhoneOrder(
+  const CustomTabBarPhoneOrder(
       {super.key, required this.onCategorySelected, this.showServiceTab});
 
   @override
