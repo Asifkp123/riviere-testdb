@@ -85,12 +85,12 @@ class IssueListScreen extends StatelessWidget {
                 );
               }
               else if (issue['status'] == 'Returned From Store') {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) =>
-                           ServiceAgreementForStandBySecond(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)),
-                );
+                // Navigator.push(
+                //   context,
+                //   MaterialPageRoute(
+                //       builder: (context) =>
+                //            ServiceAgreementForReturnProduct(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)),
+                // );
               }
             },
             child: IssueCard(

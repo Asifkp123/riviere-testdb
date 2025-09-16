@@ -1848,21 +1848,21 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                             onPressed: ()=>runOnce(() async {
                               bool hasValidationErrors = false;
                               if (provider.petBottleList.any((element) => element.isSelected && element.plans.isEmpty)) {
-                                provider.showSnackbar(context, "Please select pet bottle sale type");
+                                showSnackbar(context, "Please select pet bottle sale type");
                                 hasValidationErrors = true;
                               }
 
                               if (provider.accessoriesList.any((element) => element.isSelected && element.plans.isEmpty)) {
-                                provider.showSnackbar(context, "Please select accessories sale type");
+                               showSnackbar(context, "Please select accessories sale type");
                                 hasValidationErrors = true;
                               }
 
                               if (provider.salesPaymentType.isEmpty&&provider.isCreditCustomer==false) {
-                                provider.showSnackbar(context, "Please select payment type");
+                                showSnackbar(context, "Please select payment type");
                                 hasValidationErrors = true;
                               }
                               if (provider.checkGrandAmountEqual) {
-                                provider.showSnackbar(context, "The entered amount does not match the total amount");
+                                showSnackbar(context, "The entered amount does not match the total amount");
                                 hasValidationErrors = true;
                               }
                             //   bool isStockSufficient = await provider.checkStockAndShowAlert(context);

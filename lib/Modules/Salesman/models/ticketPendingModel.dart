@@ -51,9 +51,9 @@ class TicketModelSm {
     required this.complaintBrief,
   });
 
-  factory TicketModelSm.fromMap(Map<String, dynamic> map) {
+  factory TicketModelSm.fromMap(Map<String, dynamic> map,String docId) {
     return TicketModelSm(
-      docId: map['DOC_ID'] ?? '',
+      docId:docId,
       assignedRoute: map['ASSIGNED_ROUTE'] ?? '',
       buildingName: map['BUILDING_NAME'] ?? '',
       calledStatus: map['CALLED_STATUS'] ?? '',

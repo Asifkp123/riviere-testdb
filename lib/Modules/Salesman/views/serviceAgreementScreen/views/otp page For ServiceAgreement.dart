@@ -177,6 +177,7 @@ void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,Str
     barrierDismissible: false,
     builder: (BuildContext dialogContext) {
       return Dialog(
+        backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
@@ -269,7 +270,7 @@ void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,Str
     }else {
       salesManRequestProvider.pickUpServiceRequest(requestId);
       callNextReplacement(
-        Servicerequestlistscreen(
+        PendingTaskScreenForSalesMan(
           addedbyPhone: addedByPhone,
           addedById: addedById,
           addedbyName: addedByName,

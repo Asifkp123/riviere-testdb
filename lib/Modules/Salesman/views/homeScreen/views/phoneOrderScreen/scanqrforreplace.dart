@@ -262,7 +262,7 @@ void replaceSuccessAlertDialog(BuildContext context,addedById,addedByName,addedB
 
         Navigator.of(context).pop();
         callNextReplacement(
-            Servicerequestlistscreen(
+            PendingTaskScreenForSalesMan(
               addedbyPhone: addedByPhone,
               addedById: addedById,
               addedbyName: addedByName,
