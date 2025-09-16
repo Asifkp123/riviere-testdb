@@ -6829,80 +6829,6 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<ProductClass> allProducts = [];
   Map<String, Map<String, dynamic>> othersData = {};
 
-  // Future<void> fetchCurrentStockStatus() async {
-  //   try {
-  //     isLoadingCurrent = true;
-  //     notifyListeners();
-  //
-  //     await loadCurrentStaffDetails();
-  //     if (currentStaffDetails?.staffRegionId == null) {
-  //       throw Exception("Staff region ID not found");
-  //     }
-  //
-  //     print("fjdfnnduvineru : ${currentStaffDetails?.staffRegionId }");
-  //     QuerySnapshot warehouseQuery = await db.collection("STOCKS")
-  //         .where("TYPE", isEqualTo: "WAREHOUSE")
-  //         .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
-  //         .get();
-  //
-  //     if (warehouseQuery.docs.isEmpty) {
-  //       throw Exception("Warehouse not found for your region");
-  //     }
-  //
-  //     String warehouseId = warehouseQuery.docs.first.id;
-  //     Map<String, dynamic> warehouseData = warehouseQuery.docs.first
-  //         .data() as Map<String, dynamic>;
-  //
-  //     fiveGallonData['filled'] =
-  //         warehouseData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
-  //     fiveGallonData['empty'] =
-  //         warehouseData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
-  //     fiveGallonData['damaged'] =
-  //         warehouseData['DAMAGED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
-  //
-  //     QuerySnapshot productsQuery = await db.collection("STOCKS")
-  //         .doc(warehouseId)
-  //         .collection("PRODUCTS")
-  //         .get();
-  //
-  //     petBottlesData.clear();
-  //     accessoriesData.clear();
-  //     othersData.clear();
-  //
-  //     for (var productDoc in productsQuery.docs) {
-  //       Map<String, dynamic> productData = productDoc.data() as Map<
-  //           String,
-  //           dynamic>;
-  //
-  //       String productId = productData['PRODUCT_ID'] ?? '';
-  //       String productName = productData['NAME'] ?? '';
-  //       String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
-  //       String productImage = productData['PRODUCT_IMAGE'] ?? '';
-  //       int stock = productData['STOCK'] ?? 0;
-  //       Map<String, dynamic> productInfo = {
-  //         'productId': productId,
-  //         'productName': productName,
-  //         'quantity': stock,
-  //         'category': productCategory,
-  //         'imageUrl': productImage,
-  //       };
-  //
-  //       if (productCategory == "Pet Bottles") {
-  //         petBottlesData[productId] = productInfo;
-  //       } else if (productCategory == "Accessories") {
-  //         accessoriesData[productId] = productInfo;
-  //       } else if (productCategory == "Others") {
-  //         othersData[productId] = productInfo;
-  //       }
-  //     }
-  //   } catch (e) {
-  //     print("Error fetching stock data: $e");
-  //     errorMessage = "Error loading stock data: $e";
-  //   } finally {
-  //     isLoadingCurrent = false;
-  //     notifyListeners();
-  //   }
-  // }
   StreamSubscription<QuerySnapshot>? currentStockSubscription;
 
   Future<void> fetchCurrentStockStatus() async {
@@ -6936,8 +6862,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           fiveGallonData['filled'] = warehouseData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
           fiveGallonData['empty'] = warehouseData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
-          fiveGallonData['damaged'] = warehouseData['DAMAGED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
-
+          // fiveGallonData['damaged'] = warehouseData['DAMAGED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
+          await _fetchDamageStock();
 
           currentStockSubscription = db.collection("STOCKS")
               .doc(warehouseId)
@@ -6996,6 +6922,33 @@ class StoreManagerWebProvider with ChangeNotifier {
       errorMessage = "Error setting up stock monitoring: $e";
       isLoadingCurrent = false;
       notifyListeners();
+    }
+  }
+  Future<void> _fetchDamageStock() async {
+    try {
+      int totalDamagedFilled = 0;
+      int totalDamagedEmpty = 0;
+
+      final damageSnapshot = await db
+          .collection('MARK_DAMAGE')
+          .where('REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
+          .get();
+
+      for (final damageDoc in damageSnapshot.docs) {
+        final damageData = damageDoc.data() as Map<String, dynamic>;
+
+        final damagedFilledQty = (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        totalDamagedFilled += damagedFilledQty;
+
+        final damagedEmptyQty = (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        totalDamagedEmpty += damagedEmptyQty;
+      }
+
+      fiveGallonData['damaged'] = totalDamagedFilled + totalDamagedEmpty;
+
+    } catch (e) {
+      print("Error fetching damage stock: $e");
+      fiveGallonData['damaged'] = 0;
     }
   }
   Future<void> cancelCurrentStockSubscription() async {
@@ -11057,7 +11010,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     final miniDispensers = loadingList.where((item) => item.subCategoryName == "MiniWaterDispenser").toList();
     final manualPumps = loadingList.where((item) => item.subCategoryName == "ManualPump").toList();
     final bottleRacks = loadingList.where((item) => item.subCategoryName == "BottleRack").toList();
-    final tissues = loadingList.where((item) => item.subCategoryName == "RiviereTissue").toList();
+    final tissues = loadingList.where((item) => item.subCategoryName ==  "Cup Holder",).toList();
 
     if (section == "PetBottles") {
       return baseIndex + index;
@@ -11096,7 +11049,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     final miniDispensers = unloadedList.where((item) => item.subCategoryName == "MiniWaterDispenser").toList();
     final manualPumps = unloadedList.where((item) => item.subCategoryName == "ManualPump").toList();
     final bottleRacks = unloadedList.where((item) => item.subCategoryName == "BottleRack").toList();
-    final tissues = unloadedList.where((item) => item.subCategoryName == "RiviereTissue").toList();
+    final tissues = unloadedList.where((item) => item.subCategoryName ==  "Cup Holder").toList();
     final others = unloadedList.where((item) => item.subCategoryName == "Others").toList();
 
     if (section == "Five Gallon Filled Damage Bottle") {
