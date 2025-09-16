@@ -929,7 +929,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                           ),
                         ),
                         const SizedBox(width: 16),
-
+                        //middle column
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1451,8 +1451,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                             controller: log.whatsAppNumberController,
                                             label: 'WhatsApp Number',
                                             hint: 'Enter WhatsApp number',
-                                            focusNode: _customerFormData
-                                                .whatsappNumberFocus,
+                                            focusNode: _customerFormData.whatsappNumberFocus,
                                             isRequired: true,
                                             onChanged: (number)=>value.setManualWhatsApp(number)
                                           // onAddPressed: _addWhatsappNumber,
@@ -3481,7 +3480,7 @@ class MobileNumberForm extends StatelessWidget {
                   // if (controller.text.isNotEmpty) {
                   //   context.read<MobileNumberProvider>().unselectWhatsAppIndex(0); // force clear if needed
                   // }
-                  if(provider.mobileController.text.length == 10){
+                  if(provider.mobileController.text.isNotEmpty && provider.mobileController.text.length == 10){
                     print("kdcmicunviunuen ${provider.mobileController.text }");
                     context.read<CustomerCareWebMainProvider>().mobileNumberController.text = provider.mobileController.text;
                     provider.addMobileNumberOnlyOne(provider.mobileController.text);

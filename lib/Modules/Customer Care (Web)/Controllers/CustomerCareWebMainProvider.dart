@@ -9719,7 +9719,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
       );
 
-      print("ssssssssssssselectedJobRoll.jobRollName ${selectedJobRoll.jobRollName}");
+      print("ssssssssssssselectedJobRoll.jobRollName ${selectedJobRoll.jobRollName} ");
+      print("designationID $designationID");
+      print("selectedJobRoll.jobRollID ${selectedJobRoll.jobRollID}");
+      print("id= $id");
 
       Map<String, dynamic> updatedData = {
         "ASSIGNED_TO" : selectedJobRoll.jobRollName,
@@ -9746,6 +9749,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Fetch selected job role
 
+      try {
+        db
+            .collection("CUSTOMER_LOGS")
+            .doc(id)
+            .set(updatedData, SetOptions(merge: true));
+      } catch (e) {
+        print("Error writing to CUSTOMER_LOGS: $e");
+      }
 
       // Transfer data based on designationID condition
       if (designationID != selectedJobRoll.jobRollID) {

@@ -923,7 +923,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   if (!value.mobilenumer1 &&
                                       value.mobileNumbers.isEmpty) {
                                     return const SizedBox(height: 3,);
-                                  } else {
+                                  } else if (!value.mobilenumer1 &&
+                                      value.mobileNumbers.isNotEmpty) {
+                                    return const SizedBox(height: 3,);
+                                  }
+                                  else {
                                     return value.mobilenumer1 &&
                                             !value.mobilenumer2
                                         ? Column(
@@ -1226,7 +1230,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                           ),
                         ),
                         const SizedBox(width: 16),
-
+                        //middle column
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1906,10 +1910,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   children: [
                                     Consumer<MobileNumberProvider>(
                                       builder: (context, value, child) {
-                                        return value.mobileNumbers.isEmpty
+                                        return !value.mobilenumer1///value.mobileNumbers.isEmpty
                                             ? buildFormField(
-                                                controller: log
-                                                    .whatsAppNumberController,
+                                                controller: log.whatsAppNumberController,
                                                 label: 'WhatsApp Number',
                                                 hint: 'Enter WhatsApp number',
                                                 focusNode: _customerFormData
@@ -2138,7 +2141,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 fontSize: font18,
                                 fontweight: wt500,
                                 color: black0000,
-                              ):SizedBox(),
+                              ):const SizedBox(),
                               Row(
                                   children: [
                                     Expanded(
@@ -2170,6 +2173,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     ),
                                   ],
                                 ),
+                              const SizedBox(height: 16),
                             ],
                           )
                           : const SizedBox();
@@ -2220,7 +2224,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                       focusNode: _customerFormData.remarkFocus,
                       nextFocus: null,
                     ),
-                    SizedBox(height: 16),
+                    const SizedBox(height: 16),
                     Text_Widget(
                       text: "Current Supplier",
                       fontSize: font11,
@@ -2250,7 +2254,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         );
                       },
                     ),
-                    SizedBox(height: 16),
+                    const SizedBox(height: 16),
 
                     // Order section
                     Container(
@@ -2301,81 +2305,83 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       children: [
                                         const Divider(),
 
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                              top: 8, bottom: 16),
-                                          child: SizedBox(
-                                            width: 200,
-                                            child: Column(
-                                              crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                              children: [
-                                                const Text(
-                                                  "Delivery Date",
-                                                  style: TextStyle(
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w500,
-                                                    color: Color(0xFF9B9B9B),
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 8),
-                                                InkWell(
-                                                  onTap: () async {
-                                                    final pickedDate =
-                                                    await showDatePicker(
-                                                      context: context,
-                                                      initialDate: log
-                                                          .selectedDeliveryDate, // Use provider value
-                                                      firstDate: DateTime.now()
-                                                          .subtract(const Duration(
-                                                          days: 30)),
-                                                      lastDate: DateTime.now().add(
-                                                          const Duration(
-                                                              days: 365)),
-                                                    );
-                                                    if (pickedDate != null) {
-                                                      log.setDeliveryDate(
-                                                          pickedDate); // Use provider method
-                                                    }
-                                                  },
-                                                  child: Container(
-                                                    padding:
-                                                    const EdgeInsets.symmetric(
-                                                        horizontal: 16,
-                                                        vertical: 12),
-                                                    decoration: BoxDecoration(
-                                                      color: Colors.white,
-                                                      borderRadius:
-                                                      BorderRadius.circular(12),
-                                                      border: Border.all(
-                                                          color: greyF4F4),
-                                                    ),
-                                                    child: Row(
-                                                      mainAxisAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceBetween,
-                                                      children: [
-                                                        Text(
-                                                          "${log.selectedDeliveryDate.day}-${log.selectedDeliveryDate.month}-${log.selectedDeliveryDate.year}", // Use provider value
-                                                          style: const TextStyle(
-                                                            fontSize: 14,
-                                                            fontWeight:
-                                                            FontWeight.w400,
-                                                          ),
-                                                        ),
-                                                        const Icon(
-                                                          Icons.calendar_month,
-                                                          color: Color(0xFF3F9DD1),
-                                                          size: 18,
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
+                                        // value.selectedIndex == 1 ?
+                                        // Padding(
+                                        //   padding: const EdgeInsets.only(
+                                        //       top: 8, bottom: 16),
+                                        //   child: SizedBox(
+                                        //     width: 200,
+                                        //     child: Column(
+                                        //       crossAxisAlignment:
+                                        //       CrossAxisAlignment.start,
+                                        //       children: [
+                                        //         const Text(
+                                        //           "Delivery Date",
+                                        //           style: TextStyle(
+                                        //             fontSize: 12,
+                                        //             fontWeight: FontWeight.w500,
+                                        //             color: Color(0xFF9B9B9B),
+                                        //           ),
+                                        //         ),
+                                        //         const SizedBox(height: 8),
+                                        //         InkWell(
+                                        //           onTap: () async {
+                                        //             final pickedDate =
+                                        //             await showDatePicker(
+                                        //               context: context,
+                                        //               initialDate: log
+                                        //                   .selectedDeliveryDate, // Use provider value
+                                        //               firstDate: DateTime.now()
+                                        //                   .subtract(const Duration(
+                                        //                   days: 30)),
+                                        //               lastDate: DateTime.now().add(
+                                        //                   const Duration(
+                                        //                       days: 365)),
+                                        //             );
+                                        //             if (pickedDate != null) {
+                                        //               log.setDeliveryDate(
+                                        //                   pickedDate); // Use provider method
+                                        //             }
+                                        //           },
+                                        //           child: Container(
+                                        //             padding:
+                                        //             const EdgeInsets.symmetric(
+                                        //                 horizontal: 16,
+                                        //                 vertical: 12),
+                                        //             decoration: BoxDecoration(
+                                        //               color: Colors.white,
+                                        //               borderRadius:
+                                        //               BorderRadius.circular(12),
+                                        //               border: Border.all(
+                                        //                   color: greyF4F4),
+                                        //             ),
+                                        //             child: Row(
+                                        //               mainAxisAlignment:
+                                        //               MainAxisAlignment
+                                        //                   .spaceBetween,
+                                        //               children: [
+                                        //                 Text(
+                                        //                   "${log.selectedDeliveryDate.day}-${log.selectedDeliveryDate.month}-${log.selectedDeliveryDate.year}", // Use provider value
+                                        //                   style: const TextStyle(
+                                        //                     fontSize: 14,
+                                        //                     fontWeight:
+                                        //                     FontWeight.w400,
+                                        //                   ),
+                                        //                 ),
+                                        //                 const Icon(
+                                        //                   Icons.calendar_month,
+                                        //                   color: Color(0xFF3F9DD1),
+                                        //                   size: 18,
+                                        //                 ),
+                                        //               ],
+                                        //             ),
+                                        //           ),
+                                        //         ),
+                                        //       ],
+                                        //     ),
+                                        //   ),
+                                        // )
+                                        // :const SizedBox(),
                                         // // Bottle counter
                                         // _buildCounter(
                                         //   label: "Five Gallon Bottle",
@@ -3397,8 +3403,8 @@ class MobileNumberForm extends StatelessWidget {
               context,
               controller: provider.mobileController,
               // label: 'Primary Mobile Number',
-              label: getMobileLabelText(provider.mobileNumbers.length),
-              hint: getMobileHintText(provider.mobileNumbers.length),
+                label: !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty?'Primary Mobile Number':getMobileLabelText(provider.mobileNumbers.length),
+                hint: !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty?'Enter mobile number':getMobileHintText(provider.mobileNumbers.length),
               focusNode: _mobileFocus,
               isRequired: true,
               onAddPressed: () {
@@ -3415,6 +3421,7 @@ class MobileNumberForm extends StatelessWidget {
                   // }
                   if(provider.mobileController.text.isNotEmpty && provider.mobileController.text.length == 10){
                     context.read<CustomerCareWebMainProvider>().mobileNumberController.text = provider.mobileController.text;
+
                     provider.addMobileNumberOnlyOne(provider.mobileController.text);
                   }
                 }
@@ -3578,13 +3585,14 @@ class MobileNumberForm extends StatelessWidget {
                       if (checked == true) {
                         log.whatsAppNumberController.text = controller.text;
                         provider.selectPrimaryAsWhatsapp(controller.text);
+                        provider.setSingleWhatsappNo(controller.text);
                       } else {
                         provider.unselectPrimaryAsWhatsapp();
                       }
                     },
                   ),
 
-                  Text("Same as Whatsapp Number"),
+                  const Text("Same as Whatsapp Number"),
                 ],
               );
             },
@@ -4083,7 +4091,7 @@ Widget buildDeliveryDayDropdown(
                       ),
                     ),
                   ),
-                  SizedBox(width: 12),
+                  const SizedBox(width: 12),
                   Container(
                     height: 48,
                     width: 48,
