@@ -81,7 +81,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                             customerData: customerDetailsModel,
                             addedByPhone: addedByPhone,
                             addedById: addedById,
-                            addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: '',
+                            addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: '', fromShiftLocation: '',
                           ),
                           context,
                         );
@@ -284,7 +284,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                           customerData: customerDetailsModel,
                           addedByPhone: addedByPhone,
                           addedById: addedById,
-                          addedByName: addedByName, fromWhere: 'DRIVER', phoneOrderId: '', userDesignation: userDesignation,
+                          addedByName: addedByName, fromWhere: 'DRIVER', phoneOrderId: '', userDesignation: userDesignation, fromShiftLocation: '',
                         ),
                         context,
                       );
@@ -484,7 +484,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                 customerData: customerDetailsModel,
                 addedByPhone: addedByPhone,
                 addedById: addedById,
-                addedByName: addedByName, fromWhere: 'PHONE_ORDER', phoneOrderId: customerData.phoneOrderId, userDesignation: userDesignation,), context,
+                addedByName: addedByName, fromWhere: 'PHONE_ORDER', phoneOrderId: customerData.phoneOrderId, userDesignation: userDesignation, fromShiftLocation: '',), context,
               );
             }
             else {
@@ -954,7 +954,7 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
                             customerData: customerDetailsModel,
                             addedByPhone: addedByPhone,
                             addedById: addedById,
-                            addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: userJobRole,
+                            addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: userJobRole, fromShiftLocation: '',
                           ),
                           context,
                         );

@@ -4985,16 +4985,6 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
 
   }
 
-
-  void showSnackbar(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: Colors.red,
-        content: Text(message),
-      ),
-    );
-  }
-
   void showSuccessSnackBar(BuildContext context, String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -14504,7 +14494,7 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     if (querySnapshot.docs.isNotEmpty) {
       ticketPendingTasksForSe.clear();
       for (var doc in querySnapshot.docs) {
-        ticketPendingTasksForSe.add(TicketModelSm.fromMap(doc.data()));
+        ticketPendingTasksForSe.add(TicketModelSm.fromMap(doc.data(),doc.id));
       }
       notifyListeners();
     }

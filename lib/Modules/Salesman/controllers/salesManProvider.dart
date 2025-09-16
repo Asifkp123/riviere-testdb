@@ -15,9 +15,11 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Constants/NewAgreementOtpScreenForSales_screen.dart';
+import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Models/couponModel.dart';
 import '../../../Models/productModel.dart';
+import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
@@ -28,9 +30,12 @@ import '../models/buildingDataModel.dart';
 import '../models/multiAgreement_Model.dart';
 import '../models/salesDetailsModel.dart';
 import '../models/ticketPendingModel.dart';
+import '../views/homeScreen/views/InvoiceScreen.dart';
 import '../views/homeScreen/views/cancelAndLostInvoice_Screen.dart';
 import '../views/homeScreen/widgets/sale Cancel Page.dart';
+import '../views/serviceAgreementScreen/views/otpPageStandBySecond.dart';
 import '../widgets/completedSalesDetails.dart';
+import 'authProviderForSalesMan.dart';
 enum AgreementType { extra, returnAgreement, lost }
 class SalesManProvider extends ChangeNotifier{
 
@@ -2787,7 +2792,8 @@ notifyAgreementPdf(bool value){
 
 
   Map<String, dynamic> productsMapToBills = {};
-   Future<void> addDailySales(CustomerDetailsModel customerData, String key,String fromWhere,String phoneOrderId) async {
+   Future<void> addDailySales(CustomerDetailsModel customerData, String key,String fromWhere,
+       String phoneOrderId,String fromShiftLocation) async {
      try {
        productsMapToBills = {};
        final userData = await getUserData();
@@ -2845,6 +2851,9 @@ notifyAgreementPdf(bool value){
          //   "COMPLETED_BY_ID":userData["userId"] ?? "",
          //   "COMPLETED_BY_NAME":userData["userName"] ?? "",
          //   "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",},SetOptions(merge: true));
+       }
+       if(fromShiftLocation=="YES"){
+         addOtherCallCompletedStatus(phoneOrderId);
        }
 
        salesMap["CASH"] = 0.0;
@@ -3124,6 +3133,7 @@ notifyAgreementPdf(bool value){
      Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
      Map<String, dynamic> returnProductsMap = {};
      if(selectedSaleAgreements.contains(AgreementType.returnAgreement)){
+
        salesMap["AGREEMENTS"]=["RETURN"];
        salesMap["AGREEMENTS_ID"]=["Rt$key"];
        int index = 0;
@@ -4247,7 +4257,7 @@ int lostFacilityFiveGallon=0;
        }
      });
    }
-   Future<void> sendOTPForAgreement(BuildContext context, String phoneNumber,String fromResendOtp, CustomerDetailsModel customerData,String fromWhere,String phoneOrderId) async {
+   Future<void> sendOTPForAgreement(BuildContext context, String phoneNumber,String fromResendOtp, CustomerDetailsModel customerData,String fromWhere,String phoneOrderId,String fromShiftLocation) async {
      otpLoader(true);
      if (canResendOtp) {
        ScaffoldMessenger.of(context).showSnackBar(
@@ -4288,9 +4298,9 @@ int lostFacilityFiveGallon=0;
            ),
          );
          if(fromResendOtp!="ResendOtp"){
-           callNext(AgreementOtpVerificationSalesManScreen(category: selectedCategory, phoneNumber:phoneNumber, customerDetailsModel: customerData, fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
+           callNext(AgreementOtpVerificationSalesManScreen(category: selectedCategory, phoneNumber:phoneNumber, customerDetailsModel: customerData, fromWhere: fromWhere, phoneOrderId: phoneOrderId, fromShiftLocation: fromShiftLocation,), context);
          }else{
-           callNextReplacement(AgreementOtpVerificationSalesManScreen(category: selectedCategory, phoneNumber:phoneNumber, customerDetailsModel: customerData,fromWhere: fromWhere, phoneOrderId: phoneOrderId), context);
+           callNextReplacement(AgreementOtpVerificationSalesManScreen(category: selectedCategory, phoneNumber:phoneNumber, customerDetailsModel: customerData,fromWhere: fromWhere, phoneOrderId: phoneOrderId, fromShiftLocation: fromShiftLocation,), context);
          }
        } else {
          throw Exception('HTTP Error: ${response.statusCode}');
@@ -4314,7 +4324,8 @@ int lostFacilityFiveGallon=0;
      notifyListeners();
    }
 
-   verifyAgreementOtp(BuildContext context,String enteredOtp,String agreementType,String phone,CustomerDetailsModel customerData,String fromWhere,String phoneOrderId, ){
+   verifyAgreementOtp(BuildContext context,String enteredOtp,String agreementType,
+       String phone,CustomerDetailsModel customerData,String fromWhere,String phoneOrderId,String fromShiftLocation){
     if(otpNumber==enteredOtp){
       String key = DateTime.now().microsecondsSinceEpoch.toString();
       notifyAgreementPdf(true);
@@ -4326,7 +4337,7 @@ int lostFacilityFiveGallon=0;
           if(fiveGallonLostDeposit!=0||fiveGallonLostFacility!=0||getSelectedLostAgreementItems().any((e)=>e.salesCount>0)){
             selectedSaleAgreements.add(AgreementType.lost,);
           }
-          addDailySales(customerData,key,fromWhere,phoneOrderId);
+          addDailySales(customerData,key,fromWhere,phoneOrderId,fromShiftLocation);
 
           // cancelGrandTotal(customerData);
           break;
@@ -4365,7 +4376,8 @@ int lostFacilityFiveGallon=0;
     }
      notifyListeners();
    }
-   verifyAgreementFixedOtp(BuildContext context,String agreementType,CustomerDetailsModel customerData,String fromWhere,String phoneOrderId,String userPhone ){
+   verifyAgreementFixedOtp(BuildContext context,String agreementType,CustomerDetailsModel customerData,
+       String fromWhere,String phoneOrderId,String userPhone,String fromShiftLocation ){
      notifyAgreementPdf(true);
      print("entered to verifyAgreementFixedOtp");
      String key = DateTime.now().microsecondsSinceEpoch.toString();
@@ -4374,7 +4386,7 @@ int lostFacilityFiveGallon=0;
          if(fiveGallonLostDeposit!=0||fiveGallonLostFacility!=0||getSelectedLostAgreementItems().any((e)=>e.salesCount>0)){
            selectedSaleAgreements.add(AgreementType.lost,);
          }
-         addDailySales(customerData,key,fromWhere,phoneOrderId);
+         addDailySales(customerData,key,fromWhere,phoneOrderId,fromShiftLocation);
          notifyCancelAgreement();
          // cancelGrandTotal(customerData);
          break;
@@ -6279,7 +6291,7 @@ void selectCoupon(String couponId) {
         "PHONE_ORDER_RESCHEDULED_DATE":
         outputDateFormat.format(rescheduleSelectDatetime!),
         "RESCHEDULED_DATE_MILLI": rescheduleSelectDatetime!.millisecondsSinceEpoch,
-        "CUSTOMER_MESSAGE": rescheduleRemarkCt.text.trim(),
+        "RESCHEDULED_MESSAGE": rescheduleRemarkCt.text,
         "RESCHEDULED_BY_ID": userId,
         "RESCHEDULED_BY_DESIGNATION": jobRole,
         "RESCHEDULED_BY_NAME": userName,
@@ -6506,12 +6518,12 @@ void selectCoupon(String couponId) {
 
   /// route pending tasks
   List<TicketModelSm> ticketPendingTasks = [];
-  Future<void> fetchAssignedPendingTickets(String regionId, String routeNumber) async {
+  Future<void> fetchAssignedPendingTasks(String regionId, String routeNumber) async {
     ticketPendingTasks.clear();
     final querySnapshot = await db
         .collection("CUSTOMER_CARE_LOGS")
         // .where("CALL_TYPE", whereIn: ["TICKET","SHIFT_LOCATION","OTHERCALL","PRODUCT RETURN","NEW_CONNECTION"])
-        .where("CALL_TYPE", whereIn: ["TICKET","SHIFT_LOCATION","OTHERCALL","NEW_CONNECTION"])
+        .where("CALL_TYPE", whereIn: ["TICKET","SHIFT_LOCATION","OTHERCALL","PRODUCT RETURN"])
         .where("REGION_ID", isEqualTo: regionId)
         .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
         .where("CALLED_STATUS", isEqualTo: "Pending")
@@ -6520,11 +6532,12 @@ void selectCoupon(String couponId) {
     if (querySnapshot.docs.isNotEmpty) {
       ticketPendingTasks.clear();
       for (var doc in querySnapshot.docs) {
-        ticketPendingTasks.add(TicketModelSm.fromMap(doc.data()));
+        ticketPendingTasks.add(TicketModelSm.fromMap(doc.data(),doc.id));
       }
       notifyListeners();
     }
   }
+
   TextEditingController otherCallRemarkCt = TextEditingController();
   Future<void> addOtherCallCompletedStatus(String taskId) async {
     final prefs = await SharedPreferences.getInstance();
@@ -6560,6 +6573,157 @@ print('task id  $taskId');
     notifyListeners();
   }
 
+  /// product return agreement
+
+  void productReturnSuccessAlert(BuildContext context,CustomerDetailsModel customerData,String billId,String userPhone,String jobRole) {
+    String gifImage = getGifForCategory();
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext dialogContext) {
+        return Dialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ClipOval(
+                  child: Image.asset(
+                    gifImage,
+                    width: 56,
+                    height: 56,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Text_Widget(
+                  text: "Product Successfully Picked up",
+                  fontSize: 14,
+                  fontweight: wt500,
+                  color: black0000,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    Future.delayed(const Duration(seconds: 3), () {
+      Navigator.pop(context);
+      callNextReplacement(
+        InvoiceScreenForSalesMan(
+          customerData: customerData,
+          billId: billId,
+          totalAmount: 0,
+          userPhone: userPhone,
+          fromWhere: "RETURN_PRODUCT",
+          userDesignation: jobRole,
+        ),
+        context,
+      );
+
+    });
+  }
+
+  setReturnProductTotal(){
+    salesGrandTotal=returnAgreementGrandTotal;
+    salesDetailsGrandTotal=returnAgreementGrandTotal;
+    notifyListeners();
+  }
+
+  List<Map<String, dynamic>> returnProductList = [];
+  String getProductNameById(String id) {
+    final product = returnProductList.firstWhere(
+          (item) => item['id'] == id,
+      orElse: () => {'name': id}, // fallback if not found
+    );
+    return product['name'] as String;
+  }
+
+  fetchReturnProducts(String taskId) async {
+    returnProductList.clear();
+    print("qqqqqqqqqqqwwwwwwwwwww $taskId");
+  final querySnapshot=await db.collection("CUSTOMER_CARE_LOGS").doc(taskId).get();
+  if(querySnapshot.exists){
+    returnProductList.clear();
+    final data = querySnapshot.data() as Map<String, dynamic>;
+    final productReturnData = data['PRODUCT_RETURN_DATA'] as Map<String, dynamic>;
+
+    final products = productReturnData['products'] as Map<String, dynamic>;
+    final fiveGallonBottle = productReturnData['fiveGallonBottle'] as Map<String, dynamic>;
+    returnProductList.add({
+      'id': 'fiveGallonBottle',
+      'name': 'Five Gallon Bottle',
+      'returnCount': fiveGallonBottle['return'] ?? 0,
+    });
+
+// Add other products
+    returnProductList.addAll(
+      products.entries.map((entry) {
+        final productId = entry.key;
+        final returnCount = entry.value['return'] ?? 0;
+
+        // Replace with your Firestore product name lookup if needed
+        final productName = getProductNameById(productId);
+
+        return {
+          'id': productId,
+          'name': productName,
+          'returnCount': returnCount,
+        };
+      }),
+    );
+
+notifyListeners();
+
+  }
+
+  }
+
+productReturnAgreement(CustomerDetailsModel customerData,String key) async {
+  final userData = await getUserData();
+  Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
+  Map<String, dynamic> returnProductsMap = {};
+  Map<String, dynamic> salesMap = {};
+  Map<String, dynamic> returnAgreementMap = {};
+    salesMap["AGREEMENTS"]=["RETURN"];
+    salesMap["AGREEMENTS_ID"]=["Rt$key"];
+  String routeIdString = userData["routeId"]?? "";
+  String loginUserId = userData["userId"] ?? "";
+  int totalReturnBottles =fiveGallonReturnDeposit+ fiveGallonReturnFacility;
+  salesMap['DSR_BOTTLES']= customerData.dsrBottles-totalReturnBottles;
+
+  int index = 0;
+    int baseTime = DateTime.now().millisecondsSinceEpoch;
+    for (var accessory in getSelectedReturnAgreementItems().where((item) => item.salesCount > 0)) {
+      String productKey = "${baseTime}_$index";
+      returnProductsMap[productKey] = createProductMap("RETURN",accessory, customerData.route, key, isReturn: true);
+      index++;
+    }
+    populateBaseSalesData(salesMap,userData,customerData,key);
+    updateFiveGallonBottle(updateReturnFiveGallonBottleMap, fiveGallonReturnDeposit, fiveGallonReturnFacility, returnFiveGallonTotalPrice, false);
+
+    // salesMap["PRODUCTS"]=returnProductsMap;
+    await createAgreement(salesMap, returnAgreementMap, updateReturnFiveGallonBottleMap, returnProductsMap, customerData, key, userData, "RETURN", "Rt", "RETURN",'',returnAgreementGrandTotal);
+  await db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
+  await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
+  await db.collection("TRANSACTIONS").doc("${customerData.route}_$key").set(salesMap,SetOptions(merge: true));
+  if(userData["job_role"]=="Sales Executive"){
+    await db.collection("STOCKS").doc(loginUserId).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
+    await salesExecutiveProvider.updateFiveGallonStock(loginUserId: loginUserId, billId:"${customerData.route}_$key");
+  }else{
+    await db.collection("STOCKS").doc(routeIdString).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
+    await decrementInStocks(routeIdString, userData["regionId"] ?? "", customerData.route,"${customerData.route}_$key");
+  }
+
+
+}
 
 }
 

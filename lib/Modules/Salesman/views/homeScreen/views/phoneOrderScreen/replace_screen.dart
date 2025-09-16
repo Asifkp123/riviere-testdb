@@ -999,6 +999,7 @@ void _showCustomBottomSheetAndNavigate(BuildContext context) {
     barrierDismissible: false,
     builder: (BuildContext dialogContext) {
       return Dialog(
+        backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
