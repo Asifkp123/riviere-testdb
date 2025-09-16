@@ -9710,7 +9710,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     try {
       String formattedTime = DateFormat('h:mm a').format(DateTime.now());
+
+      final selectedJobRoll = jobRollsList.firstWhere(
+            (role) => role.isJobRollSelected,
+        orElse: () => JobRolls(
+            isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
+      );
+
+      print("ssssssssssssselectedJobRoll.jobRollName ${selectedJobRoll.jobRollName}");
+
       Map<String, dynamic> updatedData = {
+        "ASSIGNED_TO" : selectedJobRoll.jobRollName,
         'CUSTOMER_MESSAGE': customerMessage,
         'COMPLAINT_BRIEF': briefComplaint,
         'MAIN_ISSUE': mainIssue,
@@ -9733,11 +9743,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // await db.collection('CUSTOMER_CARE_LOGS').doc(id).update(updatedData);
 
       // Fetch selected job role
-      final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
-        (role) => role.isJobRollSelected,
-        orElse: () => JobRolls(
-            isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
-      );
+
 
       // Transfer data based on designationID condition
       if (designationID != selectedJobRoll.jobRollID) {

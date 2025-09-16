@@ -637,10 +637,19 @@ print("hrer reachedddddd calltype= $type");
 
       // Normal call type queries
       final futures = callTypes.map((type) {
-        return FirebaseFirestore.instance
-            .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .where("CALL_TYPE", isEqualTo: type)
-            .get();
+        if(type== "PHONEORDER") {
+          return FirebaseFirestore.instance
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .where("CALL_TYPE", isEqualTo: type)
+          .where("PHONE_ORDER_STATUS", isNotEqualTo: 'CANCELLED')
+              .get();
+        }
+        else{
+          return FirebaseFirestore.instance
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .where("CALL_TYPE", isEqualTo: type)
+              .get();
+        }
       }).toList();
 
       final results = await Future.wait(futures);
@@ -2283,6 +2292,10 @@ print("pro.selectedComplaintType");
     final dateFormatter = DateFormat('yyyy-MM-dd');
     final timeFormatter = DateFormat('HH:mm:ss');
 
+    if(currentStatus == "PENDING"){
+      currentStatus = 'Pending';
+    }
+
     String newStatus = currentStatus ;
 
     final taskIndex = pendingTaskList.indexWhere((task) => task.id == docId);
@@ -2334,7 +2347,7 @@ print("pro.selectedComplaintType");
         db.collection("CUSTOMER_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
 
       ]);
-      fetchAllPendingTaskTicketRaisedCount();
+      fetchAllPendingTaskPhoneOrderCount();
       fetchAllPendingCallBackCount();
       getPendingTasksHeaderCount();
       print("Status updated to $newStatus for docId: $docId");
@@ -4017,6 +4030,7 @@ finish(context);
   int phoneOrders_DeliveredCount = 0;
   int phoneOrders_PendingCount = 0;
   int phoneOrders_CancelledCount = 0;
+  int phoneOrders_AttendingCount = 0;
 
   ///Pending task location shifted counts
   int locationShifted_VerifiedCount = 0;
@@ -4139,30 +4153,43 @@ finish(context);
      phoneOrders_DeliveredCount = 0;
      phoneOrders_PendingCount = 0;
      phoneOrders_CancelledCount = 0;
+     phoneOrders_AttendingCount = 0;
 
     final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
      final results = await Future.wait([
+       // collection
+       //     .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+       //     .where("PHONE_ORDER_STATUS", isEqualTo: 'COMPLETED')
+       //     .count()
+       //     .get(),
+       // collection
+       //     .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+       //     .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
+       //     .count()
+       //     .get(),
+       // collection
+       //     .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+       //     .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
+       //     .count()
+       //     .get(),
        collection
            .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-           .where("PHONE_ORDER_STATUS", isEqualTo: 'COMPLETED')
+           .where("CALLED_STATUS", isEqualTo: 'ATTENDING')
            .count()
            .get(),
        collection
            .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-           .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
-           .count()
-           .get(),
-       collection
-           .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-           .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
+           .where("CALLED_STATUS", isEqualTo: 'Pending')
            .count()
            .get(),
      ]);
 
-     phoneOrders_DeliveredCount = results[0].count??0;
+     // phoneOrders_DeliveredCount = results[0].count??0;
+     // phoneOrders_PendingCount = results[1].count??0;
+     // phoneOrders_CancelledCount = results[2].count??0;
+     phoneOrders_AttendingCount = results[0].count??0;
      phoneOrders_PendingCount = results[1].count??0;
-     phoneOrders_CancelledCount = results[2].count??0;
      notifyListeners();
   }
 
@@ -4344,5 +4371,7 @@ print("serviceRequest_AttendingCount");
     print(selectedPhoneOrderCancelledScheduledNotifier.value);
     notifyListeners();
   }
+
+
 
 }

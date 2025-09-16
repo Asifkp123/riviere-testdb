@@ -551,11 +551,11 @@ class ActivitiesReturnProductTabScreenForCare extends StatelessWidget {
                                                       width,
                                                       height
                                                   ),
-                                                  // tableCellText(
-                                                  //     DateFormat('hh:mm a').format(activity.createdDateTime),
-                                                  //     width,
-                                                  //     height
-                                                  // ),
+                                                  tableCellText(
+                                                      DateFormat('hh:mm a').format(activity.createdDateTime),
+                                                      width,
+                                                      height
+                                                  ),
                                                   // tableCellText(
                                                   //   (() {
                                                   //     final value = activity.productReturnData?['returnDate'];
