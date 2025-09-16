@@ -125,7 +125,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                   sizedBoxWT30,
                                   Text_Widget(
                                     // text: deliveredCount,
-                                    text: value.phoneOrders_DeliveredCount.toString(),
+                                    text: value.phoneOrders_AttendingCount.toString(),
                                     fontSize: width / 98,
                                     fontweight: FontWeight.w700,
                                     color: blue3F9D,

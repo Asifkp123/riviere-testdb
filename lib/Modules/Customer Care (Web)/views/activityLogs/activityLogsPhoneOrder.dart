@@ -753,6 +753,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                             );
                                           } else {
                                             return Table(
+
                                               columnWidths: {
                                                 0: FixedColumnWidth(width / 19), // SL.No
                                                 // 1: FixedColumnWidth(width / 8), // Region
@@ -859,6 +860,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                   }
                                                 }
                                                 return TableRow(
+
                                                   decoration: BoxDecoration(color: colorRow),
                                                   children: [
                                                     tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 15),
@@ -876,7 +878,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                     /// Products Column
                                                     TableCell(
                                                       child: Container(
-                                                        height: height/15,
+                                                        // height: height/15,
                                                         alignment: Alignment.center,
                                                         child: Container(
                                                           width: width / 6,
@@ -916,7 +918,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                     /// Quantity Column
                                                     TableCell(
                                                       child: Container(
-                                                        height: height/15,
+                                                        // height: height/15,
                                                         alignment: Alignment.center,
                                                         child: Container(
                                                           width: width / 10,
@@ -1003,7 +1005,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                     TableCell(
                                                       child: Container(
                                                         alignment: Alignment.centerLeft,
-                                                        height: height / 15,
+                                                        // height: height / 15,
                                                         child: Container(
                                                           width: width / 18,
                                                           height: height / 26,
@@ -1017,7 +1019,9 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                           child: Center(
                                                             child: Text_Widget(
                                                               text: activity.phoneOrderDeliveryStatus=="PENDING"?"Pending":
-                                                              activity.phoneOrderDeliveryStatus=="CANCELLED"?"Cancelled":"Delivered",
+                                                              activity.phoneOrderDeliveryStatus=="CANCELLED"?"Cancelled":
+                                                              activity.phoneOrderDeliveryStatus=="Rescheduled"?"Rescheduled":
+                                                              "Delivered",
                                                               fontSize: width / 135,
                                                               color: Colors.black,
                                                               fontweight: FontWeight.w500,

@@ -9712,7 +9712,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     try {
       String formattedTime = DateFormat('h:mm a').format(DateTime.now());
+
+      final selectedJobRoll = jobRollsList.firstWhere(
+            (role) => role.isJobRollSelected,
+        orElse: () => JobRolls(
+            isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
+      );
+
+      print("ssssssssssssselectedJobRoll.jobRollName ${selectedJobRoll.jobRollName} ");
+      print("designationID $designationID");
+      print("selectedJobRoll.jobRollID ${selectedJobRoll.jobRollID}");
+      print("id= $id");
+
       Map<String, dynamic> updatedData = {
+        "ASSIGNED_TO" : selectedJobRoll.jobRollName,
         'CUSTOMER_MESSAGE': customerMessage,
         'COMPLAINT_BRIEF': briefComplaint,
         'MAIN_ISSUE': mainIssue,
@@ -9735,11 +9748,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // await db.collection('CUSTOMER_CARE_LOGS').doc(id).update(updatedData);
 
       // Fetch selected job role
-      final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
-        (role) => role.isJobRollSelected,
-        orElse: () => JobRolls(
-            isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
-      );
+
+      try {
+        db
+            .collection("CUSTOMER_LOGS")
+            .doc(id)
+            .set(updatedData, SetOptions(merge: true));
+      } catch (e) {
+        print("Error writing to CUSTOMER_LOGS: $e");
+      }
 
       // Transfer data based on designationID condition
       if (designationID != selectedJobRoll.jobRollID) {
@@ -13677,7 +13694,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
       'REGION': customerData['REGION'] ?? '',
       'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
-      'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
+      'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
+      'CUSTOMER_PRICE': customerData['CUSTOMER_PRICE'] ?? 0,
       'ADDED_BY_NAME': forwardedByName,
       'DATE': DateTime.now().toLocal().toString().split(' ')[0],
       'TIME': DateTime.now().toLocal().toString().split(' ')[1],
@@ -16172,14 +16190,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
         Map<String, dynamic> productsMap =
             Map<String, dynamic>.from(map["PRODUCTS"]);
-        print("iiuiuiiii $productsMap");
         productsMap.forEach((productId, productData) {
           selectedProductsForCC.add(
             SelectedProduct.fromMap(
                 productId, Map<String, dynamic>.from(productData)),
           );
         });
-        print("oioioioioio ${selectedProductsForCC.length}");
       }
 
       return ConsumptionModel(
@@ -16509,8 +16525,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
           List<SelectedProduct> selectedProductsForCC = [];
           if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
-            Map<String, dynamic> productsMap =
-                Map<String, dynamic>.from(map["PRODUCTS"]);
+            Map<String, dynamic> productsMap = Map<String, dynamic>.from(map["PRODUCTS"]);
             productsMap.forEach((productId, productData) {
               selectedProductsForCC.add(
                 SelectedProduct.fromMap(
@@ -17918,6 +17933,8 @@ print("returnProduct_PendingCount");
         'ADDED_ADMIN_TYPE': type,
         "CALLED_STATUS": "Pending",
         "RETURN_DATE": returnProductDateNew,
+        "ASSIGNED_ROUTE": routeNo,
+
       };
 
       if (compressedImage != null) {

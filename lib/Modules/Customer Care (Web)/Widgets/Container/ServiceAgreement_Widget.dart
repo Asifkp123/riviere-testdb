@@ -877,8 +877,8 @@ class AgreementCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // Keep same behavior as your snippet (microseconds):
     // final agreementDate = DateTime.fromMicrosecondsSinceEpoch(agreement.addedByDateMillis);
-    print("dffffffffffffffffffffdddddddddddd ${agreement.addedByDateMillis}");
-    final formattedDate = DateFormat('dd-MM-yyyy  hh:mm a').format(DateTime.fromMicrosecondsSinceEpoch(agreement.addedByDateMillis));
+    final formattedDate = DateFormat('dd-MM-yyyy  hh:mm a')
+        .format(DateTime.fromMillisecondsSinceEpoch(agreement.addedByDateMillis));
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
@@ -900,6 +900,7 @@ class AgreementCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header with agreement type
+
           Text_Widget(
             text: "${agreement.agreementType} Agreement",
             fontSize: font14,
@@ -912,7 +913,9 @@ class AgreementCard extends StatelessWidget {
             // Two lines: Deposit ... [count | total], Facility ... [count | total]
             if (_hasDeposit(agreement)) ...[
               _lineRow(
-                leftLabel: "Deposit",
+
+                leftLabel: "DEPOSIT",
+                // leftLabel: _getProductName(agreement, "DEPOSIT"),
                 count: _getCount(agreement, "DEPOSIT"),
                 price: showLinePrice
                     ? _resolveLinePrice(type: "DEPOSIT", agreement: agreement)
@@ -1028,6 +1031,10 @@ class AgreementCard extends StatelessWidget {
 
   int _getCount(ServiceAgreementModel a, String key) =>
       (a.fiveGallonBottle?[key] ?? 0) as int;
+
+  String _getProductName(ServiceAgreementModel a, String key) =>
+      (a.fiveGallonBottle?[key] ?? '') as String;
+
 
   // Example price splitter: proportional to counts (adjust to your business rules)
   String _resolveLinePrice({

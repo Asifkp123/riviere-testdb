@@ -42,8 +42,9 @@ class CurrentStatusStoremanager extends StatelessWidget {
       builder:  (context, inventoryProvider, child) {
 
         int totalBottles = inventoryProvider.fiveGallonData['filled']! +
-            inventoryProvider.fiveGallonData['empty']! +
-            inventoryProvider.fiveGallonData['damaged']!;
+            inventoryProvider.fiveGallonData['empty']!;
+            // +
+            // inventoryProvider.fiveGallonData['damaged']!;
 
         return Scaffold(
             backgroundColor: whiteFFFF,

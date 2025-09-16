@@ -134,15 +134,16 @@
         "Route",
         "Region",
         "Customer Type",
+        "Salesman",
         "DSR",
         "Product",
-        "New",
-        "SalesMan",
+        "Bottle Count",
+
         "Sale Type",
         "Amount",
         "Date of Agreement",
         "Time of Agreement",
-        "Remarks",
+        // "Remarks",
         "Pdf",
       ];
 
@@ -154,11 +155,11 @@
             topRight: Radius.circular(10),
           ),
         ),
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        padding: const EdgeInsets.symmetric(vertical: 12,),// horizontal: 8),
         child: Row(
           children: headings.map((heading) {
             return Expanded(
-              flex: heading == "Customer Name" ? 2 : 1,
+              flex: heading == "Customer Name" || heading == "Product" ? 4 : 2,
               child: Text(
                 heading,
                 textAlign: TextAlign.center,
@@ -215,6 +216,7 @@
           // Skip if PLAN is "Sale" or CATEGORY is "Pet Bottles" or "Others"
           if (productName.isNotEmpty &&
               productPlan != "Sale" &&
+              productQuantity != '0' &&
               (productCategory == null ||
                   (productCategory != "Pet Bottles" && productCategory != "Others"))) {
             productNames.add(productName);
@@ -242,15 +244,16 @@
         agreement.route,
         agreement.region,
         agreement.customerType,
+        agreement.addedByName, // Placeholder for salesman
         agreement.dsrBottle.toString(),
         productType,
         "", // Placeholder for quantities, handled by _buildQuantityCell
-        agreement.addedByName, // Placeholder for quantities, handled by _buildQuantityCell
+
         saleType, // General sale type (can be updated to match specific entries if needed)
         "${agreement.totalAmountOFFiveGallonFacility}",
         formattedDate,
         formattedTime,
-        agreement.remark,
+        // agreement.remark,
         "Download",
       ];
 
@@ -263,12 +266,13 @@
           children: rowData.asMap().entries.map((entry) {
             final int idx = entry.key;
             final String cell = entry.value;
+            print("idx= $idx  cell= $cell");
             return Expanded(
-              flex: idx == 1 ? 4 : 2, // Extra width for Customer Name
+              flex: idx == 1 || idx == 9 ? 4 : 2, // Extra width for Customer Name & product
               // flex: 3, // Extra width for Customer Name
-              child: idx == 8 // Product column
+              child: idx == 9 // Product column
                   ? _buildProductCell(productNames)
-                  : idx == 9 // New column (quantities)
+                  : idx == 10 // New column (quantities)
                   ? _buildQuantityCell(productQuantities)
                   : idx == 11 // Sale Type column (optional update)
                   ? _buildSaleTypeCell(productSaleTypes)

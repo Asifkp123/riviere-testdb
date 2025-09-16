@@ -2920,7 +2920,7 @@ class DriverProvider with ChangeNotifier {
       final Map<String, int> receivedStock = {};
       final Map<String, int> loadedStock = {};
       final Map<String, int> unloadedStock = {};
-      final Map<String, int> damageStock = {};
+      // final Map<String, int> damageStock = {};
 
       String? filledBottleId;
       String? emptyBottleId;
@@ -3104,7 +3104,7 @@ class DriverProvider with ChangeNotifier {
           .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
           .where('REGION_ID', isEqualTo: regionId)
           .where('ADDED_BY_TYPE', whereIn: ["Store Operator", "Store Manager"])
-          .where('TRANSFER_TO', whereIn: ["Route", "Store Manager"])
+          .where('TRANSFER_TO', whereIn: ["Route", "Sales Executive"])
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
@@ -3150,7 +3150,7 @@ class DriverProvider with ChangeNotifier {
           .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
           .where('REGION_ID', isEqualTo: regionId)
           .where('ADDED_BY_TYPE', whereIn: ["Store Operator", "Store Manager"])
-          .where('TRANSFER_TO', whereIn: ["Route", "Store Manager"])
+          .where('TRANSFER_TO', whereIn: ["Route", "Sales Executive"])
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
@@ -3188,35 +3188,6 @@ class DriverProvider with ChangeNotifier {
         }
       }
 
-      // ------------------- FETCH DAMAGE -------------------
-      final damageSnapshot = await FirebaseFirestore.instance
-          .collection('MARK_DAMAGE')
-          .where('REGION_ID', isEqualTo: regionId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
-
-      for (final damageDoc in damageSnapshot.docs) {
-        final damageData = damageDoc.data() as Map<String, dynamic>;
-
-        // Damaged filled bottles
-        final damagedFilledQty = (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        final filledBottleIdFromDamage = (damageData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        if (filledBottleIdFromDamage.isNotEmpty && damagedFilledQty > 0) {
-          damageStock[filledBottleIdFromDamage] = (damageStock[filledBottleIdFromDamage] ?? 0) + damagedFilledQty;
-          if (filledBottleId == null) filledBottleId = filledBottleIdFromDamage;
-        }
-
-        // Damaged empty bottles
-        final damagedEmptyQty = (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        final emptyBottleIdFromDamage = (damageData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        if (emptyBottleIdFromDamage.isNotEmpty && damagedEmptyQty > 0) {
-          damageStock[emptyBottleIdFromDamage] = (damageStock[emptyBottleIdFromDamage] ?? 0) + damagedEmptyQty;
-          if (emptyBottleId == null) emptyBottleId = emptyBottleIdFromDamage;
-        }
-      }
-
-      // ------------------- GET STOCK DOCUMENT -------------------
       final mainRegionStockDoc = await FirebaseFirestore.instance
           .collection('STOCKS')
           .where('TYPE_ID', isEqualTo: regionId)
@@ -3240,9 +3211,8 @@ class DriverProvider with ChangeNotifier {
         final sentFilled = sentStock[filledBottleId] ?? 0;
         final loadedFilled = loadedStock[filledBottleId] ?? 0;
         final unloadedFilled = unloadedStock[filledBottleId] ?? 0;
-        final damageFilled = damageStock[filledBottleId] ?? 0;
 
-        final newFilledStock = inventoryInFilled + receivedFilled + unloadedFilled - (inventoryOutFilled + sentFilled + loadedFilled + damageFilled);
+        final newFilledStock = inventoryInFilled + receivedFilled + unloadedFilled - (inventoryOutFilled + sentFilled + loadedFilled);
 
 
         mainDocUpdate['FILLED_FIVE_GALLON_BOTTLE_STOCK'] = newFilledStock;
@@ -3254,7 +3224,7 @@ class DriverProvider with ChangeNotifier {
         print("  Sent: $sentFilled");
         print("  Loaded: $loadedFilled");
         print("  Unloaded: $unloadedFilled");
-        print("  Damage: $damageFilled");
+        // print("  Damage: $damageFilled");
         print("  Final: $newFilledStock");
       }
 
@@ -3265,9 +3235,9 @@ class DriverProvider with ChangeNotifier {
         final sentEmpty = sentStock[emptyBottleId] ?? 0;
         final loadedEmpty = loadedStock[emptyBottleId] ?? 0;
         final unloadedEmpty = unloadedStock[emptyBottleId] ?? 0;
-        final damageEmpty = damageStock[emptyBottleId] ?? 0;
 
-        final newEmptyStock = inventoryInEmpty + receivedEmpty + unloadedEmpty - (inventoryOutEmpty +  sentEmpty + loadedEmpty +  damageEmpty);
+
+        final newEmptyStock = inventoryInEmpty + receivedEmpty + unloadedEmpty - (inventoryOutEmpty +  sentEmpty + loadedEmpty);
 
         mainDocUpdate['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] = newEmptyStock;
 
@@ -3278,7 +3248,7 @@ class DriverProvider with ChangeNotifier {
         print("  Sent: $sentEmpty");
         print("  Loaded: $loadedEmpty");
         print("  Unloaded: $unloadedEmpty");
-        print("  Damage: $damageEmpty");
+        // print("  Damage: $damageEmpty");
         print("  Final: $newEmptyStock");
       }
 
