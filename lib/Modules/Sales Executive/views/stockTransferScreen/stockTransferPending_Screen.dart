@@ -435,7 +435,7 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                             await exeProv.stockTransferApprove(item.transferId,item.transferToExecutiveId,'',senderExecutiveId: item.addedById);
                             await exeProv.incrementReceiverStockExecutive(executiveId: item.addedById,from: "executive");
                           } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
-                            await exeProv.stockTransferApprove(item.transferId,item.transferToExecutiveId,item.routeId.first);
+                            await exeProv.stockTransferApprove(item.transferId,item.transferToExecutiveId,'');
                             await exeProv.incrementReceiverStockExecutive(executiveId: item.transferToExecutiveId,regionId:item.regionId,from: "region");
                           }
 
