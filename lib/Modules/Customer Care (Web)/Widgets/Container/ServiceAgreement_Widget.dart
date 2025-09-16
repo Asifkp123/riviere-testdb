@@ -878,7 +878,8 @@ class AgreementCard extends StatelessWidget {
     // Keep same behavior as your snippet (microseconds):
     // final agreementDate = DateTime.fromMicrosecondsSinceEpoch(agreement.addedByDateMillis);
     print("dffffffffffffffffffffdddddddddddd ${agreement.addedByDateMillis}");
-    final formattedDate = DateFormat('dd-MM-yyyy  hh:mm a').format(DateTime.fromMicrosecondsSinceEpoch(agreement.addedByDateMillis));
+    final formattedDate = DateFormat('dd-MM-yyyy  hh:mm a')
+        .format(DateTime.fromMillisecondsSinceEpoch(agreement.addedByDateMillis));
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
