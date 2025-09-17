@@ -542,6 +542,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                 pendingTaskPro.setCallBackAsselectedCallTypeNotifier();
                                                 mainPro.selectFirstIndex(0,"Call Back");
                                                 pendingTaskPro.isPendingTskFilterActive = false;
+
                                                 callNext(const PendingTasksHomeForCustomerCare(), context);
                                               },
                                               child: Stack(

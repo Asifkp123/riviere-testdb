@@ -2705,7 +2705,7 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
                     child: _filteredOptions.isEmpty
                         ? const ListTile(
                       title: Text(
-                        'No locations found',
+                        'No buildings found',
                         style: TextStyle(color: Colors.grey),
                       ),
                     )

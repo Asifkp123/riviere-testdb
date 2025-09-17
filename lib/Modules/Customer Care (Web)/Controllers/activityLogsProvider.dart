@@ -424,6 +424,10 @@ int selectedCustomerDsrBottles=0;
    collectionRef = collectionRef.where("CALL_TYPE", isEqualTo: callType);
   }
 
+  if(callType == "MARK VACATION"){
+    collectionRef = collectionRef.where("VACATION_STATUS", isNotEqualTo: "CANCELLED");
+  }
+
 
   if (selectedCustomerID != "") {
     print("customer id indd");
@@ -517,6 +521,7 @@ int selectedCustomerDsrBottles=0;
     try {
       // Base query for the collection
       Query<Map<String, dynamic>> collectionRef = db.collection("CUSTOMER_LOGS");
+
 
 
 
@@ -692,8 +697,11 @@ int selectedCustomerDsrBottles=0;
     try {
       dynamic query = db
           .collection("CUSTOMER_LOGS")
-          .where("CALL_TYPE", isEqualTo: callType)
-          .orderBy("CREATED_AT", descending: true)
+          .where("CALL_TYPE", isEqualTo: callType);
+      if(callType == "MARK VACATION"){
+        query = query.where("VACATION_STATUS", isNotEqualTo: "CANCELLED");
+      }
+      query = query.orderBy("CREATED_AT", descending: true)
           .startAfterDocument(activityLogsLastDocument!)
           .limit(activityLogsPageSize);
 

@@ -564,7 +564,15 @@ class CustomerDetailsModel {
       section: section,enableDndStatus: enableDndStatus,
     );
   }
-
+  static double _toDoubleSafe(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is String && value.isNotEmpty) {
+      return double.tryParse(value) ?? 0.0;
+    }
+    return 0.0; // fallback for "", null, etc.
+  }
   // Factory constructor for creating a CustomerModel from a map (Firestore document)
   factory CustomerDetailsModel.fromMap(Map<String, dynamic> map, String id) {
     List<FollowUpHistoryModel> followUpHistory=[FollowUpHistoryModel(
@@ -641,7 +649,7 @@ class CustomerDetailsModel {
         isCreditCustomer: map['CREDIT_CUSTOMER'] ?? 'NO',
       approvedCreditCustomer: map['APPROVED_CREDIT_CUSTOMER'] ?? 'NO',
       creditCustomerStatus: map['CREDIT_CUSTOMER_STATUS'] ?? '',
-      customerPrice: (map['CUSTOMER_PRICE'] ?? 0.0).toDouble(),
+      customerPrice:_toDoubleSafe(map['CUSTOMER_PRICE']),
       buildingName: map['BUILDING_NAME'] ?? '',
       buildingNumber: map['BUILDING_NUMBER'] ??'',
       buildingId: map['BUILDING_ID'] ?? '',
@@ -661,13 +669,15 @@ class CustomerDetailsModel {
       mainRoad: map['MAIN_ROAD'] ?? '',
       landMark: map['LAND_MARK'] ?? '',
       serviceDay: map['DELIVERY_DAY'] ?? '',
-      latitude: (map['LATITUDE'] ?? 0).toDouble(),
-      longitude: (map['LONGITUDE'] ?? 0).toDouble(),
+      latitude:_toDoubleSafe(map['LATITUDE']),
+      longitude:_toDoubleSafe(map['LONGITUDE']),
+      // longitude: (map['LONGITUDE'] ?? 0).toDouble(),
       requiredBottles: (map['REQUIRED_BOTTLES'] ?? 0).toInt(),
       noOfDispensers: (map['NUMBER_OF_DISPENSER'] ?? 0),
       previousSupplier: map['CURRENT_SUPPLIER'] ?? '',
       previousSupplierId: map['CURRENT_SUPPLIER_ID'] ?? '',
-      currentPrice: (map['CURRENT_PRICE'] ?? 0).toDouble(),
+      currentPrice:_toDoubleSafe(map['CURRENT_PRICE']),
+      // currentPrice: (map['CURRENT_PRICE'] ?? 0).toDouble(),
       weeklyConsumption: (map['CURRENT_WEEKLY_CONSUMPTION'] ?? 0).toInt(),
       dndStatus: map['DND_STATUS'] ?? '',
       remarks: map['REMARKS'] ?? '',
@@ -696,7 +706,8 @@ class CustomerDetailsModel {
       fiveGallonBottle: fiveGallonBottle,
       products: products,
       coupons: coupons,
-      totalAmount:(map["TOTAL_AMOUNT"]??0).toDouble(),
+      totalAmount:_toDoubleSafe(map['TOTAL_AMOUNT']),
+      // totalAmount:(map["TOTAL_AMOUNT"]??0).toDouble(),
       dsrBottles:(map["DSR_BOTTLES"]??0).toInt(),
       approvedFocBottles:(map["APPROVED_FOC_BOTTLES"]??0).toInt(),
       regionId:  map['REGION_ID'] ?? '',
