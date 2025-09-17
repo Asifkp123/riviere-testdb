@@ -1898,6 +1898,7 @@ bool customerDetailsLoading=false;
     phoneMap["ASSIGNED_ROUTE"] = customerData.route;
 
     // 🔹 Delivery / Order Info
+    phoneMap["remark"] = phoneOrderRemarkCt.text;
     phoneMap["DELIVERED_TIME_CREATED"] = "YES";
     phoneMap["DELIVERY_TIME"] = selectedDeliveryTime;
     phoneMap["ORDER_BY_DATE"] = phoneOrderSelectDatetime!;
