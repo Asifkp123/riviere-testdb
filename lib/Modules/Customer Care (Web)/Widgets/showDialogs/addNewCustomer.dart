@@ -2197,15 +2197,16 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                     //   fontweight: wt300,
                     //   color: black0000,
                     // ),
-                    Consumer2<CustomerCareWebMainProvider,
-                        SalesExecutiveProvider>(
-                        builder: (context32, tabProvider, salesPro, child) {
-                          return tabProvider.selectedIndex == 1
-                              ? couponProductListWidget(
-                              tabProvider.couponSelections,
-                              _customerFormData)
-                              : const SizedBox();
-                        }),
+                    ///*///////////////////////////////////////
+                    // Consumer2<CustomerCareWebMainProvider,
+                    //     SalesExecutiveProvider>(
+                    //     builder: (context32, tabProvider, salesPro, child) {
+                    //       return tabProvider.selectedIndex == 1
+                    //           ? couponProductListWidget(
+                    //           tabProvider.couponSelections,
+                    //           _customerFormData)
+                    //           : const SizedBox();
+                    //     }),
 
                     ///hard coded product details
                     // Current supplier section
@@ -2817,6 +2818,15 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                     width * 2,
                                                     height,
                                                     context),
+                                                const SizedBox(
+                                                  height: 24,
+                                                ),
+                                                _buildCategoryForCoupon(
+                                                    "Coupons",
+                                                    log.couponsListNewForPhoneOrder,
+                                                    width,
+                                                    height,
+                                                    context),
                                               ],
                                             ),
                                           ),
@@ -3007,6 +3017,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
       ),
     );
   }
+
 
   Widget _buildTabItem({
     required String text,
@@ -3984,6 +3995,114 @@ Widget _buildCategory(
     },
   );
 }
+
+Widget _buildCategoryForCoupon(
+    String title,
+    List<CouponModelNew> items,
+    double width,
+    double height,
+    BuildContext context,
+    ) {
+  return Consumer<CustomerCareWebMainProvider>(
+    builder: (context, provider, child) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text_Widget(
+            text: title,
+            fontSize: font12,
+            color: black1111,
+            fontweight: wt400,
+          ),
+          sizedBoxHT3,
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: items.map((item) {
+              bool isSelected =
+              provider.isCoupenProductSelected(item.couponId);
+
+              // // Get price based on region
+              // final priceData = item.productPrices[region] ?? ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
+              // final price =  priceData.price;
+
+              return InkWell(
+                onTap: () {
+                  print("hksjkd");
+                  final adminProvider =
+                  Provider.of<AdminProvider>(context, listen: false);
+
+                  provider.addCoupenProductForCC(
+                    item.couponId,
+                    item.name,
+                    "coupons",
+                    adminProvider,
+                  );
+
+                  provider.toggleDropdown();
+                },
+                child: Container(
+                  height: 50,
+                  width: 270,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color:
+                    isSelected ? const Color(0xFFE9F6FF) : Colors.white,
+                    border: Border.all(
+                      color: isSelected
+                          ? const Color(0xFF0A84FF)
+                          : Colors.grey.shade300,
+                      width: 1.5,
+                    ),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                          height: 36,
+                          width: 36,
+                          decoration: BoxDecoration(
+                              boxShadow: [
+                                BoxShadow(
+                                    color: Colors.grey,
+                                    blurRadius: 2,
+                                    blurStyle: BlurStyle.outer)
+                              ],
+                              color: Colors.white,
+                              border: Border.all(color: Colors.black26),
+                              borderRadius: BorderRadius.circular(15)),
+                          child: Image.network(
+                              "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${item.couponImage}",
+                              width: 30,
+                              height: 30)),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text_Widget(
+                          text: item.name,
+                          fontSize: font12,
+                          fontweight: wt500,
+                          color: black1111,
+                        ),
+                      ),
+                      Text_Widget(
+                        text: '${item.couponPrice.toStringAsFixed(0)} AED',
+                        fontSize: font12,
+                        fontweight: wt500,
+                        color: black1111,
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      );
+    },
+  );
+}
+
 Widget buildDeliveryDayDropdown(
     BuildContext context, TextEditingController serviceDayController) {
   List<String> defaultDays = [

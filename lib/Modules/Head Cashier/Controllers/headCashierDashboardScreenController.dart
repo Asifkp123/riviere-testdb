@@ -236,9 +236,10 @@ String customerId="";
     showCouponBookSaleDetailScreenHC = true;
     notifyListeners();
   }
-
-  void showCouponBookSaleScreen() {
+String regionId="";
+  void showCouponBookSaleScreen(String regionIdH) {
     showCouponBookSaleDetailScreen = true;
+    regionId=regionIdH;
     notifyListeners();
   }
 
@@ -304,7 +305,7 @@ String customerId="";
     showPenaltyDetailScreen = false;
     showPaymentHistoryScreen = false;
     showCorporateCustomer2DetailScreen = false;
-
+    showCouponBookSaleDetailScreen = false;
     notifyListeners();
   }
   double _toDouble(dynamic value) {

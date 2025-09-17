@@ -19,6 +19,7 @@ import 'package:universal_html/js.dart';
 import '../../Admin(web)/models/adminModels.dart';
 
 import '../../Finance Manager(Web)/model/modelClass.dart';
+import '../../Sales Executive/models/salesReportModelForSe.dart';
 import '../model/CorporateRequestModelClass.dart';
 import '../model/CorpurateCustomerListModel.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -2844,7 +2845,39 @@ DateTime selectedDateForCashier=DateTime.now();
     print("Final customersByPaymentTypeList length: ${customersByPaymentTypeList.length}");
     notifyListeners();
   }
+  int totalSalesCouponCount = 0;
+  double totalSalesCouponAmount = 0;
+  List<SalesReportModelForSe> couponReportListForHC = [];
 
+  Future<void> fetchCouponSalesForHeadCashier(String regionId, DateTime startDate, DateTime endDate) async {
+    try {
+      couponReportListForHC.clear();
+      totalSalesCouponCount = 0;
+      totalSalesCouponAmount = 0;
+
+      final snapshot = await db.collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON", isGreaterThan: 0)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var element in snapshot.docs) {
+          Map<String, dynamic> map = element.data();
+          couponReportListForHC.add(SalesReportModelForSe.fromMap(map));
+          totalSalesCouponAmount += (map['COUPON'] ?? 0.0).toDouble();
+          totalSalesCouponCount++;
+        }
+      }
+
+      notifyListeners();
+      print("Head Cashier Coupon data fetched: Count=$totalSalesCouponCount, Amount=$totalSalesCouponAmount");
+    } catch (e) {
+      debugPrint("Error fetching coupon sales for Head Cashier: $e");
+    }
+  }
 
   // String selectedCashierDate = '';
   // DateTime selectedCashierDateTime=DateTime.now();

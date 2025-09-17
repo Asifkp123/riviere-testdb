@@ -94,6 +94,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
         sidebarProvider.fetchHeadCashierRoutesByRegion();
         sidebarProvider.fetchExecutiveDetailsByRegion();
         value.fetchSeOrRouteSalesReportForHeadCashier(adminRegionId, firstDate, endDate);
+        value.fetchCouponSalesForHeadCashier(adminRegionId, firstDate, endDate);
         sidebarProvider.fetchSettlementCountForDate(firstDate, endDate);
       });
 
@@ -586,7 +587,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                 : sidebarProvider.showCouponBookSaleDetailScreen ==
                                 true &&
                                 sidebarProvider.selectedIndex == 0
-                                ? CouponBookSaleDetailScreenForHeadCashier()
+                                ? CouponBookSaleDetailScreenForHeadCashier(adminRegionId:sidebarProvider.regionId ,)
                                 : sidebarProvider.showTotalSalesAmountDetailScreen == true && sidebarProvider.selectedIndex == 0
                             // ? const TotalSalesAmountDetailScreenForHeadCashier()
                                 ?  TotalSalesAmountForCashier(fromWhere: 'DASHBOARD',)

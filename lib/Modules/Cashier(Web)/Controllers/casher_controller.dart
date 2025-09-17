@@ -2103,37 +2103,12 @@ bool isLoadingDailySettlement=false;
         .where("ADDED_BY_ID",isEqualTo: staffId)
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
-    // switch(fromWhere){
-    //   case "TOTAL_SALES":
-    //     billsSnapshot= await db.collection('BILLS')
-    //         .where("ADDED_BY_ID",isEqualTo: staffId)
-    //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-    //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
-    //     break;
-    //   case "SALES_BY_CASH":
-    //     billsSnapshot= await db.collection('BILLS')
-    //         .where("ADDED_BY_ID",isEqualTo: staffId)
-    //         .where("PAYMENT_TYPE", arrayContains: "CASH")
-    //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-    //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-    //         .get();
-    //     break;
-    //   case "SALES_BY_CARD":
-    //     billsSnapshot= await db.collection('BILLS')
-    //         .where("ADDED_BY_ID",isEqualTo: staffId)
-    //         .where("PAYMENT_TYPE", arrayContains: "CARD")
-    //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-    //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-    //         .get();
-    //     break;
-    //     default:
-    //     break;
-    // }
+
     totalSalesProductsHistory.clear();
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
-      totalDsrBottles+= (data["DSR_BOTTLES"] ?? 0).toDouble();
-      totalDsrBottlesAmount+=(data["DSR_BOTTLES"] ?? 0).toDouble()*(data["CUSTOMER_PRICE"] ?? 0).toDouble();
+      totalDsrBottles+= (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
+      totalDsrBottlesAmount+=(data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble()*(data["CUSTOMER_PRICE"] ?? 0).toDouble();
       if (data['PRODUCTS'] is Map<String, dynamic>) {
         final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
 
@@ -2167,7 +2142,31 @@ bool isLoadingDailySettlement=false;
         totalDepositPrice = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
         totalFacility += (bottleData["FACILITY"] ?? 0).toDouble();
       }
+      if (data["COUPON_DATA"] is Map<String, dynamic>) {
+        final couponMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
+
+        for (var entry in couponMap.entries) {
+          final couponData = Map<String, dynamic>.from(entry.value);
+          final name = (couponData["NAME"] ?? "").toString();
+          final quantity = (couponData["QUANTITY"] ?? 0).toDouble();
+          final price = (couponData["PRICE"] ?? 0).toDouble();
+
+          if (name.isNotEmpty) {
+            if (!productMap.containsKey(name)) {
+              productMap[name] = {
+                'name': name,
+                'count': 0.0,
+                'totalAmount': 0.0,
+                'category': 'Coupon',
+              };
+            }
+            productMap[name]!['count'] += quantity;
+            productMap[name]!['totalAmount'] += quantity * price;
+          }
+        }
+      }
     }
+
       totalSalesProductsHistory = productMap.values.toList();
 
     totalSalesProductsHistory.add({
@@ -2199,6 +2198,7 @@ bool isLoadingDailySettlement=false;
       "Water",
       "Five Gallon Deposit",
       "Five Gallon Facility",
+      "Coupon",
       "Accessories",
       "Pet Bottles",
       "Total",
