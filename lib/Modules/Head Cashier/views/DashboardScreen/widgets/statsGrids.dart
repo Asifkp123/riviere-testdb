@@ -171,6 +171,24 @@ class StatsGridForHeadCashier extends StatelessWidget {
               amount: mainprovider.excessAmount.toString(),
               color: Color(0xFFF0FFF4)),
         ),
+        InkWell(
+          onTap: () {
+            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+            DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+
+            mainprovider.fetchCouponSalesForHeadCashier(adminRegionId, firstDate, endDate);
+            provider.showCouponBookSaleScreen(adminRegionId);
+          },
+          child: StatCardForHeadCashier(
+            color: Color(0xFFF5F0FF),
+            title: 'Sales By Coupon',
+            count: mainprovider.totalSalesCouponCount.toString(),
+            amount: mainprovider.totalSalesCouponAmount.toString(),
+            icon: "assets/finantialManager/couponbooksale.png",
+            themeColor: violet13A2,
+          ),
+        ),
 
       ],
     );

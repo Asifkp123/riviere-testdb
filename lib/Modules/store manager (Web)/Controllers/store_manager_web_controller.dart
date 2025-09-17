@@ -11032,7 +11032,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       return baseIndex + index;
     }
     baseIndex += bottleRacks.length;
-    if (section == "RiviereTissue") {
+    if (section == "Cup Holder") {
       return baseIndex + index;
     }
     baseIndex += tissues.length;
@@ -11076,7 +11076,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       return baseIndex + index;
     }
     baseIndex += bottleRacks.length;
-    if (section == "RiviereTissue") {
+    if (section == "Cup Holder") {
       return baseIndex + index;
     }
     baseIndex += tissues.length;
