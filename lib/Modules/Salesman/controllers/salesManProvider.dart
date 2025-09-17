@@ -3517,8 +3517,8 @@ notifyAgreementPdf(bool value){
            if(salesDetailsGrandTotal >0){
              agreementMap['GRAND_TOTAL']=salesDetailsGrandTotal;
              salesMap['GRAND_TOTAL']=salesDetailsGrandTotal;
-             agreementMap['RETURN_AMOUNT']=0;
-             salesMap['RETURN_AMOUNT']=0;
+             agreementMap['RETURN_AMOUNT']=returnAgreementGrandTotal;
+             salesMap['RETURN_AMOUNT']=returnAgreementGrandTotal;
            }else{
              agreementMap['GRAND_TOTAL']=0;
              salesMap['GRAND_TOTAL']=0;
@@ -6557,7 +6557,7 @@ print('task id  $taskId');
     final String? phoneNumber = prefs.getString('phoneNumber');
     ticketPendingTasks.removeWhere((e)=>e.docId==taskId);
     final Map<String, dynamic> taskMap = {
-      "OTHERCALL_REMARKS": otherCallRemarkCt.text,
+      "REMARKS": otherCallRemarkCt.text,
       "CALLED_STATUS": "Completed",
       "CALL_TYPE_STATUS": "COMPLETED",
       "TASK_COMPLETED_BY": userName ?? "",

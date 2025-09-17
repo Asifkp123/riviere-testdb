@@ -541,9 +541,15 @@ Widget pending(BuildContext context, String addedById,
 
                     const SizedBox(height: 16),
                     task.callTypeStatus=="REQUESTED"?
-                    SizedBox():
+                    const SizedBox():
                     isThisTaskUpdating ?
-                       CircularProgressIndicator():
+                    const CircularProgressIndicator():
+                    /// Case handled by sales manager
+                    task.callType == "TICKET" &&
+                        task.mainIssue != "Replacement" &&
+                        task.mainIssue != "Other" &&
+                        task.mainIssue != "Equipment Issue"?
+                    const SizedBox():
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -642,13 +648,13 @@ class RouteSelectionScreen extends StatelessWidget {
   final String addedByName;
 
   const RouteSelectionScreen({
-    Key? key,
+    super.key,
     required this.taskId,
     required this.callType,
     required this.shiftedRegionId,
     required this.addedById,
     required this.addedByName,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
