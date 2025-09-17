@@ -58,6 +58,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
   }
   @override
   Widget build(BuildContext context) {
+
     final homeProvider =Provider.of<SalesmenHomescreenProvider>(context);
     DriverProvider driverProvider=Provider.of<DriverProvider>(context);
 

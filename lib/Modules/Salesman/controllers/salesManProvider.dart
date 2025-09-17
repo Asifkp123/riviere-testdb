@@ -3478,6 +3478,8 @@ notifyAgreementPdf(bool value){
        Map<String, dynamic> productsMap, CustomerDetailsModel customerData, String key,
        Map<String, dynamic> userData, String agreementType, String prefix, String fromWhere,String phoneOrderId, double totalPrice,
        {Map<String, dynamic>? extraFields}) async {
+     print("nckjdsncisnui $fromWhere");
+     print("agreementType $agreementType");
      for (var paymentType in selectedPaymentTypes) {
        agreementMap[paymentType] = paymentControllers[paymentType]?.text ?? '0';
      }
@@ -3504,18 +3506,25 @@ notifyAgreementPdf(bool value){
          facility = fiveGallonReturnFacility;
          totalPrice = returnAgreementGrandTotal;
          totalBillAmount = salesDetailsGrandTotal;
-         if(salesDetailsGrandTotal >0){
+         if(fromWhere=="PRODUCT_RETURN"){
+           print("entered to PRODUCT_RETURN  $salesDetailsGrandTotal");
            agreementMap['GRAND_TOTAL']=salesDetailsGrandTotal;
            salesMap['GRAND_TOTAL']=salesDetailsGrandTotal;
-           agreementMap['RETURN_AMOUNT']=0;
-           salesMap['RETURN_AMOUNT']=0;
+           agreementMap['RETURN_AMOUNT']=salesDetailsGrandTotal;
+           salesMap['RETURN_AMOUNT']=salesDetailsGrandTotal;
          }else{
-           agreementMap['GRAND_TOTAL']=0;
-           salesMap['GRAND_TOTAL']=0;
-           agreementMap['RETURN_AMOUNT']=salesGrandTotal-returnAgreementGrandTotal;
-           salesMap['RETURN_AMOUNT']=salesGrandTotal-returnAgreementGrandTotal;
+           if(salesDetailsGrandTotal >0){
+             agreementMap['GRAND_TOTAL']=salesDetailsGrandTotal;
+             salesMap['GRAND_TOTAL']=salesDetailsGrandTotal;
+             agreementMap['RETURN_AMOUNT']=0;
+             salesMap['RETURN_AMOUNT']=0;
+           }else{
+             agreementMap['GRAND_TOTAL']=0;
+             salesMap['GRAND_TOTAL']=0;
+             agreementMap['RETURN_AMOUNT']=salesGrandTotal-returnAgreementGrandTotal;
+             salesMap['RETURN_AMOUNT']=salesGrandTotal-returnAgreementGrandTotal;
+           }
          }
-
          break;
 
        case "LOST":
@@ -6602,7 +6611,7 @@ print('task id  $taskId');
                 ),
                 const SizedBox(height: 20),
                 Text_Widget(
-                  text: "Product Successfully Picked up",
+                  text: "Product picked up successfully",
                   fontSize: 14,
                   fontweight: wt500,
                   color: black0000,
@@ -6648,7 +6657,6 @@ print('task id  $taskId');
 
   fetchReturnProducts(String taskId) async {
     returnProductList.clear();
-    print("qqqqqqqqqqqwwwwwwwwwww $taskId");
   final querySnapshot=await db.collection("CUSTOMER_CARE_LOGS").doc(taskId).get();
   if(querySnapshot.exists){
     returnProductList.clear();
@@ -6686,7 +6694,7 @@ notifyListeners();
 
   }
 
-productReturnAgreement(CustomerDetailsModel customerData,String key) async {
+productReturnAgreement(CustomerDetailsModel customerData,String key,String taskId) async {
   final userData = await getUserData();
   Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
   Map<String, dynamic> returnProductsMap = {};
@@ -6710,7 +6718,8 @@ productReturnAgreement(CustomerDetailsModel customerData,String key) async {
     updateFiveGallonBottle(updateReturnFiveGallonBottleMap, fiveGallonReturnDeposit, fiveGallonReturnFacility, returnFiveGallonTotalPrice, false);
 
     // salesMap["PRODUCTS"]=returnProductsMap;
-    await createAgreement(salesMap, returnAgreementMap, updateReturnFiveGallonBottleMap, returnProductsMap, customerData, key, userData, "RETURN", "Rt", "RETURN",'',returnAgreementGrandTotal);
+    await createAgreement(salesMap, returnAgreementMap, updateReturnFiveGallonBottleMap, returnProductsMap, customerData, key, userData, "RETURN", "Rt", "PRODUCT_RETURN",'',returnAgreementGrandTotal);
+  // addOtherCallCompletedStatus(taskId);
   await db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
   await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
   await db.collection("TRANSACTIONS").doc("${customerData.route}_$key").set(salesMap,SetOptions(merge: true));

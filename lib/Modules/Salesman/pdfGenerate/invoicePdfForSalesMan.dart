@@ -4941,7 +4941,7 @@ class ServiceAgreementsPdfExportInDb {
       if (item.productCategory == "Accessories" && item.plans == "Facility") {
         tableData.add([
           item.productName,
-          item.plans,
+          item.plans??"",
           agreementType == "Lost" ? item.price.toStringAsFixed(2) : '0',
           item.quantity.toString(),
           agreementType == "Lost"
