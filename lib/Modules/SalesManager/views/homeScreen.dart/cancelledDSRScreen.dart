@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:percent_indicator/circular_percent_indicator.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -13,6 +14,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Providers/MainProvider.dart';
+import '../../../../Widgets/containerWidgets/circular_indicator_widget.dart';
 import '../../../../Widgets/customerCardWidget.dart';
 import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../Widgets/custom_autocomplete_search.dart';
@@ -22,6 +25,31 @@ import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../modalClass/MissingAndExcessModel.dart';
 import '../salesExecutiveScreen/customerDetailScreenForSalesExective.dart';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:percent_indicator/multi_segment_linear_indicator.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/cancelledDSRScreen.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/newEnqueryDetailScreen.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/productWiseSalesReport_Screen.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/route_Screen.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/DsrClearanceRequestsForSM_screen.dart';
+import 'package:riviere/Providers/MainProvider.dart';
+import 'package:syncfusion_flutter_charts/charts.dart';
+
+import '../../../../Constants/myColors.dart';
+
+import '../../../Salesman/controllers/serviceAgreementController.dart';
+import '../../controllers/salesManager/salesManagerMainProvider.dart';
+import '../../controllers/salesmanager_Home_Screen_Controller.dart';
+import '../../modalClass/deliveryOrdelModel.dart';
+import 'assignedToMe_Screen.dart';
+import 'focRequestsScreen.dart';
+import 'home_screen.dart';
+import 'missing_excess_Adjustment_Screen.dart';
 
 class Cancelleddsrscreen extends StatelessWidget {
   String regionId;
@@ -851,4 +879,116 @@ Widget responseCancelledDSR(BuildContext context) {
       )
     ],
   );
+}
+
+
+
+
+
+class SalesOverview extends StatelessWidget {
+  String addedRegion;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  SalesOverview({super.key, required this.addedRegion,required this.addedById,required this.addedByName,required this.addedByPhone});
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = Provider.of<RouteProvider>(context);
+    var width = MediaQuery.of(context).size.width;
+    var height = MediaQuery.of(context).size.height;
+    return Scaffold(
+      backgroundColor: whiteF4F4,
+      appBar: Appbar_Widget(
+        fontSize: 16,
+        fontWeight: wt600,
+        title: 'Route',
+      ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 0),
+          child: Consumer2< SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+              builder: (context55,  managerPro,homePro, _) {
+                List<String> productType = [
+                  'Customers',
+                  'Bottles',
+                  'PhoneOrders',
+                  // 'PetBottles'
+                ];
+                List<String> listItems = [
+                  "assets/images/user-group.png",
+                  "assets/images/waterbottle.png",
+                  "assets/images/orderbox.png",
+                  // "assets/images/petBottle.png"
+                ];
+                final ScrollController pageScrollController = ScrollController();
+                final ScrollController calendarScrollController = ScrollController();
+                return Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    sizedBoxHT15,
+
+                      Container(
+                        padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: grey.withOpacity(0.1),
+                              spreadRadius: 0,
+                              blurRadius: 2,
+                              offset: const Offset(0, 0),
+                            ),
+                          ],
+                        ),
+                        child:  buildHorizontalCalendar(
+                          context: context,
+                          staffRegion: addedRegion,
+                          selectedDate: managerPro.homeSelectedDate,
+                          currentMonth: managerPro.homeCurrentMonth,
+                          scrollController: calendarScrollController,
+                          onMonthChanged: (DateTime newMonth) {
+                            managerPro.setCurrentMonth(newMonth);
+                            managerPro.setCurrentDate(DateTime(newMonth.year, newMonth.month, 1));
+
+
+                          },
+                          onDateSelected: (DateTime date) async {
+                            // 1. Open the loading overlay
+                            showDialog(
+                              context: context,
+                              barrierDismissible: false,
+                              builder: (_) => Center(
+                                child: Image.asset('assets/loading.gif', scale: 4.5),
+                              ),
+                            );
+
+                            managerPro.setCurrentDate(date);
+                            managerPro.filterSalesExecutiveByDate(date);
+                            homePro.updateSelectedDate(date);
+                            final first = DateTime(date.year, date.month, date.day);
+                            final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                            await homePro.fetchTodayDeliveriesCount(addedRegion, first, last);
+                            await homePro.fetchAllTabsCount(addedById,addedRegion,first, last);
+                             // managerPro.productWiseSalesTotalAmount(regionId, first, last);
+                            managerPro.fetchProductSalesReportForSm(regionId: addedRegion, regionName: addedRegion, startDate: first, endDate: last);
+                            managerPro.finalTotalProductSales(addedRegion,addedRegion,first,last);
+                            // 3. Close the overlay
+                            if (context.mounted) Navigator.of(context).pop();
+                          },
+                        )
+                    ),
+
+
+
+                  ],
+                );
+              }),
+        ),
+      ),
+    );
+  }
+
 }

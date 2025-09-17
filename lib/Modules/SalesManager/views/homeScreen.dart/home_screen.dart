@@ -26,6 +26,7 @@ import 'assignedToMe_Screen.dart';
 import 'focRequestsScreen.dart';
 import 'missing_excess_Adjustment_Screen.dart';
 
+
 class SalesManagerHomeScreen extends StatelessWidget {
   String addedById;
   String addedByName;
@@ -89,82 +90,96 @@ class SalesManagerHomeScreen extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
+                sizedBoxHT10,
                 Consumer2< SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
                     builder: (context55,  managerPro,homePro, _) {
-                      return Container(
-                          padding:
-                          const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      return
+
+
+
+                        Container(
+                          width: double.infinity,
+                          height: 200,
                           decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: grey.withOpacity(0.1),
-                                spreadRadius: 0,
-                                blurRadius: 2,
-                                offset: const Offset(0, 0),
-                              ),
-                            ],
+                            image: DecorationImage(
+                              image: AssetImage("assets/graph.png"),
+                              fit: BoxFit.cover,
+                            ),
+                            borderRadius: BorderRadius.circular(16),
                           ),
-                          child:  buildHorizontalCalendar(
-                            context: context,
-                            staffRegion: addedRegion,
-                            selectedDate: managerPro.homeSelectedDate,
-                            currentMonth: managerPro.homeCurrentMonth,
-                            scrollController: calendarScrollController,
-                            onMonthChanged: (DateTime newMonth) {
-                              managerPro.setCurrentMonth(newMonth);
-                              managerPro.setCurrentDate(DateTime(newMonth.year, newMonth.month, 1));
-            
-            
-                            },
-                            onDateSelected: (DateTime date) async {
-                              // 1. Open the loading overlay
-                              showDialog(
-                                context: context,
-                                barrierDismissible: false,
-                                builder: (_) => Center(
-                                  child: Image.asset('assets/loading.gif', scale: 4.5),
+                          child: Center(
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.white.withOpacity(0.9),
+                                foregroundColor: Colors.blue.shade800,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
-                              );
-            
-                              managerPro.setCurrentDate(date);
-                              managerPro.filterSalesExecutiveByDate(date);
-                              homePro.updateSelectedDate(date);
-                              final first = DateTime(date.year, date.month, date.day);
-                              final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                              await homePro.fetchTodayDeliveriesCount(regionId, first, last);
-                              await homePro.fetchAllTabsCount(addedById,regionId,first, last);
-                               // managerPro.productWiseSalesTotalAmount(regionId, first, last);
-                              managerPro.fetchProductSalesReportForSm(regionId: regionId, regionName: addedRegion, startDate: first, endDate: last);
-                              managerPro.finalTotalProductSales(regionId,addedRegion,first,last);
-                              // 3. Close the overlay
-                              if (context.mounted) Navigator.of(context).pop();
-                            },
-                          )
-                      );
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                              ),
+                              onPressed: ()async {
+                                SalesManagerHomeScreenProvider smHomePro = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+                                SalesManagerMainProvider smMainPro=Provider.of<SalesManagerMainProvider>(context,listen: false);
+                                DateTime day = DateTime.now();
+                                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                // await smHomePro.fetchAllTabsCount(addedById, regionId, firstDate, endDate);
+                                // await smHomePro.fetchTodayDeliveriesCount(regionId, firstDate, endDate);
+                                // smMainPro.fetchProductSalesReportForSm(regionId: regionId, regionName: addedRegion, startDate: firstDate, endDate: endDate);
+                                // smMainPro.finalTotalProductSales(regionId,addedRegion,firstDate,endDate);
+                                callNext(SalesOverview(addedRegion:regionId,addedById:addedById,addedByPhone: addedByPhone,addedByName: addedByName,), context);
+                              },
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Image.asset(
+                                    "assets/salesicon.png",
+                                    height: 24,
+                                    width: 24,
+                                    color: blue3F9D,
+                                    colorBlendMode: BlendMode.srcIn,
+                                  ),
+
+                                  const SizedBox(width: 8),
+                                  const Text(
+                                    "Sales overview",
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 16,
+                                      color: blue3F9D,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  const Icon(Icons.arrow_forward_ios, size: 18,color:blue3F9D,),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+
+
                     }
                 ),
                 const SizedBox(
                   height: 16,
                 ),
             
-                // Consumer<MainProvider>(
-                //   builder: (context, provider, child) {
-                //     return CircularPercentIndicator(
-                //       radius: 100,
-                //       lineWidth: 30,
-                //       animation: true,
-                //       arcType: ArcType.HALF,
-                //       percent: provider.currentPercent, // Bind percentage here
-                //       arcBackgroundColor: Colors.grey.withOpacity(0.3),
-                //       startAngle: 270,
-                //       circularStrokeCap: CircularStrokeCap.square,
-                //       progressColor: Theme.of(context).primaryColor,
-                //     );
-                //   },
-                // ),
-            
+                Consumer<MainProvider>(
+                  builder: (context, provider, child) {
+                    return CircularPercentIndicator(
+                      radius: 100,
+                      lineWidth: 30,
+                      animation: true,
+                      arcType: ArcType.HALF,
+                      percent: provider.currentPercent, // Bind percentage here
+                      arcBackgroundColor: Colors.grey.withOpacity(0.3),
+                      startAngle: 270,
+                      circularStrokeCap: CircularStrokeCap.square,
+                      progressColor: Theme.of(context).primaryColor,
+                    );
+                  },
+                ),
+
                 Consumer<SalesManagerHomeScreenProvider>(builder: (context58, mainPro, _) {
                   return Container(
                     width: width,
@@ -349,11 +364,11 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         fontSize: 14,
                       )),
                 ),
-            
+
                 const SizedBox(
                   height: 16,
                 ),
-            
+
                 Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
@@ -466,7 +481,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-            
+
                  const SizedBox(
                   height: 12,
                 ),
@@ -756,7 +771,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                 const SizedBox(
                   height: 16,
                 ),
-            
+
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
