@@ -20,10 +20,13 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String region;
+  String regionId;
   String requestId;
   String from;
   final ServiceRequestSalesMan request;
-   ServiceAgreementForPhoneOrder({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.requestId,required this.from,required this.request});
+   ServiceAgreementForPhoneOrder({super.key,required this.addedById,required this.addedByName,
+     required this.addedByPhone,required this.region,required this.regionId,required this.requestId,required this.from,required this.request});
 
   @override
   Widget build(BuildContext context) {
@@ -340,7 +343,7 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                         onPressed: () {
                           callNextReplacement(
                               OtpPageServiceAgreement(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:requestId,from:from,
-                              request: request,), context);
+                              request: request, region: region, regionId: regionId,), context);
                         },
                       ),
                     ),

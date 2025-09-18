@@ -23,8 +23,9 @@ import 'enquiryHomeScreen.dart';
 import 'followUpHomeScreen.dart';
 
 class HomeScreenForSalesExecutive extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId;
-  HomeScreenForSalesExecutive({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId});
+  String userId,userName,userPhone,region,regionId,taskId;
+  HomeScreenForSalesExecutive({super.key,required this.userId,required this.userName,required this.userPhone,
+    required this.region,required this.regionId,required this.taskId,});
 
   @override
   Widget build(BuildContext context) {
@@ -659,7 +660,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                     provider.setSelectedCategory('Residence Customer');
 
                    callNext(EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
-                     regionId: regionId, fromWhere: 'NEW', enquiryId: '', userJobRole: 'Sales Executive',), context);
+                     regionId: regionId, fromWhere: 'NEW', enquiryId: '', userJobRole: 'Sales Executive', taskId: taskId,), context);
                   }),
                   child: const Icon(
                     Icons.add,

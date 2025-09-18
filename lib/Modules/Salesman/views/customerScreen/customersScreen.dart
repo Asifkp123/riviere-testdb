@@ -47,7 +47,7 @@ class CustomersScreen extends StatelessWidget {
               provider.fetchSuppliers();
               provider.setSalesManEnquiryRoute(route);
               callNext(CustomerAddEnquiryScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
-                regionId: regionId, fromWhere: 'NEW', enquiryId: '', route: route,), context);
+                regionId: regionId, fromWhere: 'NEW', enquiryId: '', route: route, taskId: '',), context);
 
             },
             backgroundColor: blue3F9D,

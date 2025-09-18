@@ -16,10 +16,12 @@ import 'package:riviere/Modules/Salesman/views/serviceRequestScreen/serviceReque
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
+import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/customerCardWidget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
+import '../../../Sales Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
 import '../../models/serviceRequestSalesman.dart';
 import '../../models/ticketPendingModel.dart';
 import '../serviceAgreementScreen/views/ServiceAgreementForRetrun.dart'; // Assuming this exists
@@ -30,6 +32,9 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
   final String addedbyName;
   final String addedbyPhone;
   final String addedRoute;
+  final String region;
+  final String regionId;
+  final String taskId;
 
   const PendingTaskScreenForSalesMan({
     super.key,
@@ -37,6 +42,9 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
     required this.addedbyName,
     required this.addedbyPhone,
     required this.addedRoute,
+    required this.region,
+    required this.regionId,
+    required this.taskId,
   });
 
   @override
@@ -108,7 +116,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                     addedByName: addedbyName,
                     addedByPhone: addedbyPhone,
                     addedById: addedById,
-                    addedRoute: addedRoute,
+                    addedRoute: addedRoute, region: region, regionId: regionId,
                   ),
                 ),
 
@@ -149,6 +157,30 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                           return InkWell(
                             onTap: () async {
                               switch(myTicketModelSm.callType){
+                                case "NEW_CONNECTION"||"NEW CUSTOMER":
+                                  SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
+                                  MainProvider mainPro=Provider.of<MainProvider>(context,listen: false);
+                                  provider.clearPickUpControllers();
+                                  mainPro.toggleDismiss();
+                                  print("ckmvmdvmidvmdm ${myTicketModelSm.customerId}");
+                                  provider.getCustomerDetailsFromEnquiries(myTicketModelSm.customerId).then((customerDetailsModel) {
+                                    if (customerDetailsModel != null) {
+                                      provider.setFollowupNotRequired(false);
+                                      if(myTicketModelSm.customerCategory=="Watchman"){
+                                        provider.fetchFocRequestStatus(customerDetailsModel.customerId);
+                                      }
+                                      provider.fetchCouponRegionWise(region);
+                                      provider.fetchPetBottlesAndAccessories(region);
+                                      // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
+                                      callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: addedById,
+                                        userName: addedbyName, userPhone: addedbyPhone, region: region, regionId: regionId, fromWhere: 'UPDATE', fromTasks: 'YES', taskId: taskId,), context);
+                                    } else {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(content: Text('Customer details not found'))
+                                      );
+                                    }
+                                  });
+                                  break;
                                 case "SHIFT_LOCATION":
                             var customerDetailsModel = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
                        if (customerDetailsModel != null) {
@@ -194,7 +226,6 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                 break;
 
                               }
-
                             },
                             child: TicketCard(
                               ticket: myTicketModelSm,
@@ -938,125 +969,9 @@ class TicketCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          ticket.callType=="SHIFT_LOCATION"?
-         Column(
-           children: [
-             Row(
-               children: [
-                 Image.asset('assets/icons/shiftLocation.png',scale: 3,),
-                 const SizedBox(width: 6,),
-                 Expanded(
-                   child: Text_Widget(
-                     text:'Shift customer',
-                     fontSize: font15,
-                     color: Colors.black87,
-                     fontweight: wt500,
-                   ),
-                 ),
-               ],
-             ),
-             const SizedBox(height: 5,),
-           ],
-         ):
-    ticket.callType=="OTHERCALL"?Column(
-           children: [
-             Row(
-               children: [
-              const CircleAvatar(
-                radius: 15,
-                backgroundColor:greyE8E8,
-                  child: Icon(Icons.call,size: 18,)),
-                 const SizedBox(width: 6,),
-                 Expanded(
-                   child: Text_Widget(
-                     text: 'Other call',
-                     fontSize: font14,
-                     color: Colors.black87,
-                     fontweight: wt500,
-                   ),
-                 ),
-               ],
-             ),
-             const SizedBox(height: 5,),
-             Row(
-               children: [
-                 SizedBox(width: width*.085,),
-                 Expanded(
-                   child: Text_Widget(
-                     text: ticket.complaintBrief,
-                     fontSize: font12,
-                     color: Colors.black87,
-                     fontweight: wt400,
-                   ),
-                 ),
-               ],
-             ),
-           ],
-         ):
-    ticket.callType=="PRODUCT RETURN"?Column(
-           children: [
-             Row(
-               children: [
-                 Image.asset('assets/icons/return_product_img.png',scale: 5,),
-                 const SizedBox(width: 6,),
-                 Expanded(
-                   child: Text_Widget(
-                     text: 'Return Product',
-                     fontSize: font15,
-                     color: Colors.black87,
-                     fontweight: wt500,
-                   ),
-                 ),
-               ],
-             ),
-             const SizedBox(height: 5,),
-             Row(
-               children: [
-                 SizedBox(width: width*.085,),
-                 Expanded(
-                   child: Text_Widget(
-                     text: ticket.complaintBrief,
-                     fontSize: font12,
-                     color: Colors.black87,
-                     fontweight: wt400,
-                   ),
-                 ),
-               ],
-             ),
-           ],
-         )
-        :Column(
-           children: [
-             Row(
-               children: [
-                 Image.asset('assets/leakage.png',scale: 3,),
-                 const SizedBox(width: 6,),
-                 Expanded(
-                   child: Text_Widget(
-                     text: ticket.mainIssue,
-                     fontSize: font14,
-                     color: Colors.red,
-                     fontweight: wt500,
-                   ),
-                 ),
-               ],
-             ),
-             const SizedBox(height: 5,),
-             Row(
-               children: [
-                 SizedBox(width: width*.085,),
-                 Expanded(
-                   child: Text_Widget(
-                     text: ticket.subIssue,
-                     fontSize: font12,
-                     color: Colors.black87,
-                     fontweight: wt400,
-                   ),
-                 ),
-               ],
-             ),
-           ],
-         ),
+
+          buildCallTypeWidget(ticket,width),
+
           const SizedBox(height: 8,),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1086,7 +1001,6 @@ class TicketCard extends StatelessWidget {
                   ],
                 ),
               ),
-
             ],
           ),
           Row(
@@ -1431,6 +1345,171 @@ class TicketCard extends StatelessWidget {
       ),
     );
   }
+
+  Widget buildCallTypeWidget(TicketModelSm ticket, double width) {
+    switch (ticket.callType) {
+      case "SHIFT_LOCATION":
+        return _buildRowWithIcon(
+          icon: Image.asset('assets/icons/shiftLocation.png', scale: 3),
+          text: "Shift customer",
+          fontSize: font15,
+          color: Colors.black87,
+          fontWeight: wt500,
+        );
+      case "NEW CUSTOMER":
+        return _buildRowWithIcon(
+          icon: Image.asset('assets/icons/newCustomerBlkColor.png', scale: 3),
+          text: "New Enquiry",
+          fontSize: font15,
+          color: Colors.black87,
+          fontWeight: wt500,
+        );
+      case "NEW_CONNECTION":
+        return _buildRowWithIcon(
+          icon: Image.asset('assets/icons/newCustomerBlkColor.png', scale: 3),
+          text: "New connection",
+          fontSize: font15,
+          color: Colors.black87,
+          fontWeight: wt500,
+        );
+
+      case "OTHERCALL":
+        return Column(
+          children: [
+            Row(
+              children: [
+                const CircleAvatar(
+                  radius: 15,
+                  backgroundColor: greyE8E8,
+                  child: Icon(Icons.call, size: 18),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text_Widget(
+                    text: "Other call",
+                    fontSize: font14,
+                    color: Colors.black87,
+                    fontweight: wt500,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 5),
+            Row(
+              children: [
+                SizedBox(width: width * .085),
+                Expanded(
+                  child: Text_Widget(
+                    text: ticket.complaintBrief,
+                    fontSize: font12,
+                    color: Colors.black87,
+                    fontweight: wt400,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+
+      case "PRODUCT RETURN":
+        return Column(
+          children: [
+            Row(
+              children: [
+                Image.asset('assets/icons/return_product_img.png', scale: 5),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text_Widget(
+                    text: "Return Product",
+                    fontSize: font15,
+                    color: Colors.black87,
+                    fontweight: wt500,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 5),
+            Row(
+              children: [
+                SizedBox(width: width * .085),
+                Expanded(
+                  child: Text_Widget(
+                    text: ticket.complaintBrief,
+                    fontSize: font12,
+                    color: Colors.black87,
+                    fontweight: wt400,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+
+      default:
+        return Column(
+          children: [
+            Row(
+              children: [
+                Image.asset('assets/leakage.png', scale: 3),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text_Widget(
+                    text: ticket.mainIssue,
+                    fontSize: font14,
+                    color: Colors.red,
+                    fontweight: wt500,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 5),
+            Row(
+              children: [
+                SizedBox(width: width * .085),
+                Expanded(
+                  child: Text_Widget(
+                    text: ticket.subIssue,
+                    fontSize: font12,
+                    color: Colors.black87,
+                    fontweight: wt400,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+    }
+  }
+
+  /// helper method for reusable rows
+  Widget _buildRowWithIcon({
+    required Widget icon,
+    required String text,
+    required double fontSize,
+    required Color color,
+    required FontWeight fontWeight,
+  }) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            icon,
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text_Widget(
+                text: text,
+                fontSize: fontSize,
+                color: color,
+                fontweight: fontWeight,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 5),
+      ],
+    );
+  }
+
 }
 void showOtherCallCompletedDialog(BuildContext context,String taskId) {
   showDialog(

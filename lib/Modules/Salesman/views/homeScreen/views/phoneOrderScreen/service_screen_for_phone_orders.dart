@@ -31,8 +31,11 @@ class ServiceScreenForPhoneOrders extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String region;
+  String regionId;
   final ServiceRequestSalesMan request;
-   ServiceScreenForPhoneOrders({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.request});
+   ServiceScreenForPhoneOrders({super.key,required this.addedById,required this.addedByName,
+     required this.addedByPhone,required this.region,required this.regionId,required this.request});
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +48,7 @@ class ServiceScreenForPhoneOrders extends StatelessWidget {
           title: "Service",
           fontSize: 16,
         ),
-      body: IssueListScreen(addedByName: addedByName,addedByPhone: addedByPhone,addedById: addedById,request:request),
+      body: IssueListScreen(addedByName: addedByName,addedByPhone: addedByPhone,addedById: addedById,request:request, region: region,regionId: regionId,),
     );
   }
 }
@@ -54,6 +57,8 @@ class IssueListScreen extends StatelessWidget {
   final String addedById;
   final String addedByName;
   final String addedByPhone;
+  final String region;
+  final String regionId;
   final ServiceRequestSalesMan request;
 
   const IssueListScreen({
@@ -61,6 +66,8 @@ class IssueListScreen extends StatelessWidget {
     required this.addedById,
     required this.addedByName,
     required this.addedByPhone,
+    required this.region,
+    required this.regionId,
     required this.request,
   });
 
@@ -75,7 +82,7 @@ class IssueListScreen extends StatelessWidget {
               request: request,
               addedById: addedById,
               addedByName: addedByName,
-              addedByPhone: addedByPhone,
+              addedByPhone: addedByPhone, region: region, regionId:regionId,
             ),
           ],
         ),
@@ -89,6 +96,8 @@ class IssueCard extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String region;
+  String regionId;
   final ServiceRequestSalesMan request;
 
 
@@ -98,7 +107,8 @@ class IssueCard extends StatelessWidget {
   }
   IssueCard({
 
-    required this.addedById,required this.addedByName,required this.addedByPhone,required this.request
+    required this.addedById,required this.addedByName,required this.addedByPhone,required this.region,required this.regionId,
+    required this.request
   });
   List<String> gridname = ["Serviced", "Pick up", "Stand by"];
   List<String> grindsecond = [
@@ -408,7 +418,8 @@ class IssueCard extends StatelessWidget {
                     index == 0
                         ? showServicedDialog(context,addedById,addedByName,addedByPhone,request.serviceRequestId)
                         : index == 1
-                            ? callNextReplacement( PickUpScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId: request.serviceRequestId,request: request,), context)
+                            ? callNextReplacement( PickUpScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,region: region,regionId: regionId,
+                      requestId: request.serviceRequestId,request: request,), context)
                             : index == 2
                                 ? callNextReplacement( ScanQrScreen(request:request,userPhone:addedByPhone,userName:addedByName,userId:addedById,userRouteNumber: request.routeno,userRegion: '',
                     from: 'Standby',userPhoto:'' ,userRegionId: '',userDesignation: '',), context)
