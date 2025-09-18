@@ -1036,7 +1036,7 @@ class AgreementCard extends StatelessWidget {
       (a.fiveGallonBottle?[key] ?? 0) as int;
 
   String _getFiveGallonName(ServiceAgreementModel a, String key) =>
-      (a.fiveGallonBottle?[key] ?? '') as String;
+      (a.products?[key] ?? '') as String;
 
   List<Widget> _buildProductRows(ServiceAgreementModel agreement) {
     final List<Widget> rows = [];

@@ -471,10 +471,10 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                               text: '${items.productName}(${items.quantity})',
                                               fontSize: font11,
                                             ),
-                                            // Text_Widget(
-                                            //   text: '${items.price * items.quantity} AED',
-                                            //   fontSize: font13,
-                                            // )
+                                            Text_Widget(
+                                              text: '${items.price * items.quantity} AED',
+                                              fontSize: font13,
+                                            ),
                                           ],
                                         ),
                                       );
@@ -535,6 +535,10 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                       text: 'Five Gallon - Deposit (${item.fiveGallonBottle.deposit})',
                                       fontSize: font11,
                                     ),
+                                    Text_Widget(
+                                      text: '${item.fiveGallonBottle.deposit * item.fiveGallonBottle.depositPrice} AED',
+                                      fontSize: font13,
+                                    ),
                                   ],
                                 ),
                               ) : const SizedBox.shrink(),
@@ -549,6 +553,10 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                     Text_Widget(
                                       text: 'Five Gallon - Facility (${item.fiveGallonBottle.facility})',
                                       fontSize: font11,
+                                    ),
+                                    Text_Widget(
+                                      text: '0 AED',
+                                      fontSize: font13,
                                     ),
                                   ],
                                 ),
@@ -579,6 +587,10 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                           Text_Widget(
                                             text: '${items.productName}(${items.quantity})',
                                             fontSize: font11,
+                                          ),
+                                          Text_Widget(
+                                            text: '${items.price * items.quantity} AED',
+                                            fontSize: font13,
                                           ),
                                         ],
                                       ),

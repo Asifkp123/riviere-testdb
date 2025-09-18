@@ -1017,6 +1017,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                                     .first['CUSTOMER_ID']
                                                     ?.toString() ??
                                                 '-';
+                                            String? customerStatus = customers.first['CUSTOMER_STATUS']?.toString() ?? '-';
+
                                             String? routID = customers
                                                     .first['ROUTE_ID']
                                                     ?.toString() ??
@@ -1036,6 +1038,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                             showLoadingDialog(context);
 
                                             await carePro.setCustomerID(
+                                              customerStatus,
                                               cusID,
                                               context,
                                               region.isNotEmpty ? region : '-',

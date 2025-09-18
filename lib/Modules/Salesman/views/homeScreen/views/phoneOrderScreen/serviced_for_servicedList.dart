@@ -108,7 +108,6 @@ class ServicedForServicedList extends StatelessWidget {
       builder: (context) {
         var height = MediaQuery.of(context).size.height;
         var width = MediaQuery.of(context).size.width;
-
         return AlertDialog(
           backgroundColor: greyF3F3,
           insetPadding: const EdgeInsets.symmetric(horizontal: 10),

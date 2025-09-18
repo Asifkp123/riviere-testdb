@@ -853,7 +853,6 @@ class FiveGallonBottleModel {
     };
   }
 }
-
 class ProductsModel {
   final String productId;
   final String productName;
@@ -877,28 +876,17 @@ class ProductsModel {
     this.agreementType = '',
   });
 
-  // factory ProductsModel.fromMap(Map<String, dynamic> map) {
-  //   return ProductsModel(
-  //     productId: map['PRODUCT_ID'] ?? '',
-  //     productName: map['NAME'] ?? '',
-  //     price: (map['PRICE'] ?? 0).toDouble(),
-  //     quantity: (map['QUANTITY'] ?? 1).toInt(),
-  //     plans: map['PLAN'] ?? '',
-  //     productCategory: map['CATEGORY'] ?? '',
-  //     salesCount: 0,
-  //   );
-  // }
   factory ProductsModel.fromMap(Map<String, dynamic> map) {
     return ProductsModel(
-      productId:       map['PRODUCT_ID']       as String?  ?? '',
-      productName:     map['NAME']             as String?  ?? '',
-      price:           (map['PRICE']    as num? ?? 0).toDouble(),
-      quantity:        (map['QUANTITY'] as num? ?? 1).toInt(),
-      plans:           map['PLAN']             as String?  ?? '',
-      productImage:       map['IMAGE_URL']             as String?  ?? '',
-      productCategory: map['CATEGORY']         as String?  ?? '',
-      salesCount:      0,
-      agreementType: map['AGREEMENT_TYPE']         as String?  ?? '',
+      productId: map['PRODUCT_ID'] as String? ?? '',
+      productName: map['NAME'] as String? ?? '',
+      price: (map['PRICE'] as num? ?? 0).toDouble(),
+      quantity: (map['QUANTITY'] as num? ?? 1).toInt(),
+      plans: map['PLAN'] as String? ?? '',
+      productImage: map['IMAGE_URL'] as String? ?? '',
+      productCategory: map['CATEGORY'] as String? ?? '',
+      salesCount: 0,
+      agreementType: map['AGREEMENT_TYPE'] as String? ?? '',
     );
   }
 
@@ -915,7 +903,7 @@ class ProductsModel {
     };
   }
 
-  // CopyWith method
+  /// Creates a new instance with optional overrides
   ProductsModel copyWith({
     String? productId,
     String? productName,
@@ -934,9 +922,24 @@ class ProductsModel {
       quantity: quantity ?? this.quantity,
       plans: plans ?? this.plans,
       productImage: productImage ?? this.productImage,
-      productCategory: category ?? productCategory,
-      salesCount: saleCount ?? salesCount,
-      agreementType: agreementType ??this.agreementType,
+      productCategory: category ?? this.productCategory,
+      salesCount: saleCount ?? this.salesCount,
+      agreementType: agreementType ?? this.agreementType,
+    );
+  }
+
+  /// Makes an exact clone (deep copy)
+  ProductsModel copy() {
+    return ProductsModel(
+      productId: productId,
+      productName: productName,
+      price: price,
+      quantity: quantity,
+      plans: plans,
+      productImage: productImage,
+      productCategory: productCategory,
+      salesCount: salesCount,
+      agreementType: agreementType,
     );
   }
 }

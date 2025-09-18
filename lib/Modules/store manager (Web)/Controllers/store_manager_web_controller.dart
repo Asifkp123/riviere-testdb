@@ -2161,36 +2161,371 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
 
+
+  List<Map<String, dynamic>> routeDataList = [];
+  Map<String, dynamic>? totalRowData;
+
   Future<void> getDeliveryOrder(DateTime selectedDate) async {
     try {
       print("Fetching data for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate");
-
-      // Clear previous data
-      deliveryOrderList.clear();
-      assignedRoutes.clear();
-      totalRow = null;
+      routeDataList.clear();
+      totalRowData = null;
 
       if (currentStaffDetails?.staffRegionId == null) {
         print("No staff region found. Aborting fetch.");
         return;
       }
 
-      // Normalize selected date to start of day
       DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-      print("Querying date range: $firstDate to $endDate");
 
-      // Fetch Firestore data
-      // SERVICE_AGREEMENTS for agreements and deposit
-      QuerySnapshot snapshot = await FirebaseFirestore.instance
-          .collection('SERVICE_AGREEMENTS')
-          .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+      final futures = await Future.wait([
+        // [0] Routes
+        FirebaseFirestore.instance
+            .collection('ROUTES')
+            .where('REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
+            .get(),
+
+        // [1] Balance Sum from STOCKS
+        FirebaseFirestore.instance
+            .collection('STOCKS')
+            .where('REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
+            .where('TYPE', isEqualTo: 'Route')
+            .get(),
+
+        // [2] Total Load from STOCK_TRANSFER
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+            .where('TRANSFER_STATUS', isEqualTo: "Approved")
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // [3] Empty Sum from STOCK_TRANSFER
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+            .where('TRANSFER_STATUS', isEqualTo: "Approved")
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // [4] Damage Sum
+        FirebaseFirestore.instance
+            .collection('MARK_DAMAGE')
+            .where('REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // [5] Total Sales Sum
+        FirebaseFirestore.instance
+            .collection('BILLS')
+            .where('REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
+            .where('STATUS', isEqualTo: 'COMPLETED')
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // [6] Missing Sum (Shortage)
+        FirebaseFirestore.instance
+            .collection('SHORTAGE_OR_EXCESS')
+            .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+            .where('TYPE', isEqualTo: 'Shortage')
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // [7] Excess Sum
+        FirebaseFirestore.instance
+            .collection('SHORTAGE_OR_EXCESS')
+            .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+            .where('TYPE', isEqualTo: 'Excess')
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // [8] Route-wise data for agreements
+        FirebaseFirestore.instance
+            .collection('SERVICE_AGREEMENTS')
+            .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+      ]);
+
+
+      Map<String, Map<String, dynamic>> routeDataMap = {};
+
+      for (var doc in (futures[0] as QuerySnapshot).docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        String routeNumber = data['ROUTE_NO']?.toString() ?? '';
+        String routeId = doc.id;
+
+        if (routeNumber.isNotEmpty) {
+          routeDataMap[routeNumber] = {
+            'routeId': routeId,
+            'routeName': routeNumber,
+            'totalLoad': 0,
+            'balance': 0,
+            'damage': 0,
+            'totalSales': 0,
+            'empty': 0,
+            'newAgreements': 0,
+            'extraAgreements': 0,
+            'returnAgreements': 0,
+            'cancelAgreements': 0,
+            'lostAgreements': 0,
+            'missing': 0,
+            'excess': 0,
+          };
+        }
+      }
+
+
+      Map<String, String> routeIdToNumber = {};
+      for (var entry in routeDataMap.entries) {
+        routeIdToNumber[entry.value['routeId']] = entry.key;
+      }
+
+      int totalBalance = 0;
+      for (var doc in (futures[1] as QuerySnapshot).docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        String routeId = data['TYPE_ID']?.toString() ?? '';
+        int balance = (data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] as num?)?.toInt() ?? 0;
+
+        totalBalance += balance;
+
+        if (routeIdToNumber.containsKey(routeId)) {
+          String routeNumber = routeIdToNumber[routeId]!;
+          routeDataMap[routeNumber]!['balance'] = balance;
+        }
+      }
+
+
+      int totalLoadSum = 0;
+      int totalEmpty = 0;
+      for (var doc in (futures[2] as QuerySnapshot).docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        int loadCount = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        int emptyCount = (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+
+        totalLoadSum += loadCount;
+        totalEmpty += emptyCount;
+
+        String? routeNumber;
+        if (data['TRANSFER_TO_ROUTE_NUMBER'] != null) {
+          routeNumber = data['TRANSFER_TO_ROUTE_NUMBER'].toString();
+        }
+
+        if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+          routeDataMap[routeNumber]!['totalLoad'] = (routeDataMap[routeNumber]!['totalLoad'] as int) + loadCount;
+          routeDataMap[routeNumber]!['empty'] = (routeDataMap[routeNumber]!['empty'] as int) + emptyCount;
+        }
+      }
+
+      int damageSum = 0;
+      for (var doc in (futures[4] as QuerySnapshot).docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        int damage = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        damageSum += damage;
+
+        String? routeNumber;
+        if (data['ROUTE_NUMBER'] != null && data['ROUTE_NUMBER'] is List && (data['ROUTE_NUMBER'] as List).isNotEmpty) {
+          routeNumber = data['ROUTE_NUMBER'][0].toString();
+        }
+
+        if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+          routeDataMap[routeNumber]!['damage'] = (routeDataMap[routeNumber]!['damage'] as int) + damage;
+        }
+      }
+
+      int totalSalesSum = 0;
+      for (var doc in (futures[5] as QuerySnapshot).docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        int sales = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        totalSalesSum += sales;
+
+        String? routeNumber;
+        if (data['ROUTE_NUMBER'] != null) {
+          routeNumber = data['ROUTE_NUMBER'].toString();
+        }
+
+        if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+          routeDataMap[routeNumber]!['totalSales'] = (routeDataMap[routeNumber]!['totalSales'] as int) + sales;
+        }
+      }
+
+      int missingSum = 0;
+      for (var doc in (futures[6] as QuerySnapshot).docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        int missing = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        missingSum += missing;
+
+        String? routeNumber;
+        if (data['ROUTE_NUMBER'] != null && data['ROUTE_NUMBER'] is List && (data['ROUTE_NUMBER'] as List).isNotEmpty) {
+          routeNumber = data['ROUTE_NUMBER'][0].toString();
+        }
+
+        if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+          routeDataMap[routeNumber]!['missing'] = (routeDataMap[routeNumber]!['missing'] as int) + missing;
+        }
+      }
+
+      int excessSum = 0;
+      for (var doc in (futures[7] as QuerySnapshot).docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        int excess = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        excessSum += excess;
+
+        String? routeNumber;
+        if (data['ROUTE_NUMBER'] != null && data['ROUTE_NUMBER'] is List && (data['ROUTE_NUMBER'] as List).isNotEmpty) {
+          routeNumber = data['ROUTE_NUMBER'][0].toString();
+        }
+
+        if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+          routeDataMap[routeNumber]!['excess'] = (routeDataMap[routeNumber]!['excess'] as int) + excess;
+        }
+      }
+
+      int newAgreementsSum = 0;
+      int extraAgreementsSum = 0;
+      int returnAgreementsSum = 0;
+      int cancelAgreementsSum = 0;
+      int lostAgreementsSum = 0;
+
+      for (var doc in (futures[8] as QuerySnapshot).docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        String routeNumber = data['ROUTE_NUMBER']?.toString() ?? '';
+        String agreementType = data['AGREEMENT_TYPE']?.toString() ?? '';
+
+        int bottles = 0;
+        if (data['FIVE_GALLON_BOTTLE'] != null && data['FIVE_GALLON_BOTTLE'] is Map) {
+          bottles = ((data['FIVE_GALLON_BOTTLE'] as Map)['TOTAL_COUNT'] as num?)?.toInt() ?? 0;
+        }
+
+        switch (agreementType) {
+          case 'NEW':
+            newAgreementsSum += bottles;
+            break;
+          case 'EXTRA':
+            extraAgreementsSum += bottles;
+            break;
+          case 'RETURN':
+            returnAgreementsSum += bottles;
+            break;
+          case 'CANCEL':
+            cancelAgreementsSum += bottles;
+            break;
+          case 'LOST':
+            lostAgreementsSum += bottles;
+            break;
+        }
+
+        if (routeNumber.isNotEmpty && routeDataMap.containsKey(routeNumber)) {
+          switch (agreementType) {
+            case 'NEW':
+              routeDataMap[routeNumber]!['newAgreements'] =
+                  (routeDataMap[routeNumber]!['newAgreements'] as int) + bottles;
+              routeDataMap[routeNumber]!['totalSales'] =
+                  (routeDataMap[routeNumber]!['totalSales'] as int) + bottles;
+              break;
+            case 'EXTRA':
+              routeDataMap[routeNumber]!['extraAgreements'] =
+                  (routeDataMap[routeNumber]!['extraAgreements'] as int) + bottles;
+              routeDataMap[routeNumber]!['totalSales'] =
+                  (routeDataMap[routeNumber]!['totalSales'] as int) + bottles;
+              break;
+            case 'RETURN':
+              routeDataMap[routeNumber]!['returnAgreements'] =
+                  (routeDataMap[routeNumber]!['returnAgreements'] as int) + bottles;
+              break;
+            case 'CANCEL':
+              routeDataMap[routeNumber]!['cancelAgreements'] =
+                  (routeDataMap[routeNumber]!['cancelAgreements'] as int) + bottles;
+              break;
+            case 'LOST':
+              routeDataMap[routeNumber]!['lostAgreements'] =
+                  (routeDataMap[routeNumber]!['lostAgreements'] as int) + bottles;
+              break;
+          }
+        }
+
+      }
+
+
+      for (var entry in routeDataMap.entries) {
+        String route = entry.key;
+        Map<String, dynamic> data = entry.value;
+        if (data['totalLoad'] > 0 || data['balance'] > 0 || data['damage'] > 0) {
+          print("Route $route: Load=${data['totalLoad']}, Balance=${data['balance']}, Damage=${data['damage']}, Sales=${data['totalSales']}, Empty=${data['empty']}");
+        }
+      }
+
+      routeDataList = routeDataMap.values.toList();
+      totalRowData = {
+        'routeName': 'Total',
+        'totalLoad': totalLoadSum,
+        'balance': totalBalance,
+        'damage': damageSum,
+        'totalSales':totalSalesSum,
+        'empty': totalEmpty,
+        'newAgreements': newAgreementsSum,
+        'extraAgreements': extraAgreementsSum,
+        'returnAgreements': returnAgreementsSum,
+        'cancelAgreements': cancelAgreementsSum,
+        'lostAgreements': lostAgreementsSum,
+        'missing': missingSum,
+        'excess': excessSum,
+      };
+
+      // print("=== FINAL DEBUG VALUES ===");
+      // print("Total Balance: $totalBalance");
+      // print("Total Load: $totalLoadSum");
+      // print("Total Empty: $totalEmpty");
+      // print("Damage Sum: $damageSum");
+      // print("Total Sales: $totalSalesSum");
+      // print("Processing complete. Routes: ${routeDataList.length}");
+
+      notifyListeners();
+
+    } catch (e) {
+      print("Error in getDeliveryOrder: $e");
+      print("Stack trace: ${e.toString()}");
+      notifyListeners();
+    }
+  }
+  List<Map<String, dynamic>> productDataList = [];
+  Map<String, dynamic>? productTotalRow;
+  List<String> productNames = [];
+
+  Future<void> getProductsReport(DateTime selectedDate) async {
+    try {
+      print("Fetching products report for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate");
+      productDataList.clear();
+      productTotalRow = null;
+      productNames.clear();
+
+      if (currentStaffDetails?.staffRegionId == null) {
+        print("No staff region found. Aborting fetch.");
+        return;
+      }
+
+      DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+      // Fetch routes first
+      final routesSnapshot = await FirebaseFirestore.instance
+          .collection('ROUTES')
+          .where('REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
           .get();
 
-      // STOCK_TRANSFER for totalLoad and empty
-      QuerySnapshot snapshot2 = await FirebaseFirestore.instance
+      // Fetch LOADED and UNLOADED separately
+      final loadedSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
           .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
@@ -2199,409 +2534,114 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
-      // MARK_DAMAGE for damage
-      QuerySnapshot snapshot3 = await FirebaseFirestore.instance
-          .collection('MARK_DAMAGE')
-          .where('REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
-
-      // BILLS for totalSales
-      QuerySnapshot snapshot4 = await FirebaseFirestore.instance
-          .collection('BILLS')
-          .where('REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
-          .where('STATUS', isEqualTo: 'COMPLETED')
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-          .get();
-
-      // SHORTAGE_OR_EXCESS for missing and excess
-      QuerySnapshot snapshot6 = await FirebaseFirestore.instance
-          .collection('SHORTAGE_OR_EXCESS')
+      final unloadedSnapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
           .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+          .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED') // Assume UNLOADED for returns
+          .where('TRANSFER_STATUS', isEqualTo: "Approved")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
-      print("Fetched ${snapshot.docs.length} SERVICE_AGREEMENTS, ${snapshot2.docs.length} STOCK_TRANSFER, ${snapshot3.docs.length} MARK_DAMAGE, ${snapshot4.docs.length} BILLS, ${snapshot6.docs.length} SHORTAGE_OR_EXCESS");
-
-      // Log sample document data for debugging
-      if (snapshot.docs.isNotEmpty) {
-        print("Sample SERVICE_AGREEMENTS doc: ${snapshot.docs.first.data()}");
-      }
-      if (snapshot2.docs.isNotEmpty) {
-        print("Sample STOCK_TRANSFER doc: ${snapshot2.docs.first.data()}");
-      }
-      if (snapshot3.docs.isNotEmpty) {
-        print("Sample MARK_DAMAGE doc: ${snapshot3.docs.first.data()}");
-      }
-      if (snapshot4.docs.isNotEmpty) {
-        print("Sample BILLS doc: ${snapshot4.docs.first.data()}");
-      }
-      if (snapshot6.docs.isNotEmpty) {
-        print("Sample SHORTAGE_OR_EXCESS doc: ${snapshot6.docs.first.data()}");
-      }
-
-      Map<String, Map<String, int>> routeCounts = {};
-      Set<String> uniqueRoutes = {};
-
-      // Process SERVICE_AGREEMENTS snapshot for agreements and deposit
-      for (var doc in snapshot.docs) {
-        try {
-          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-          String route = data['ROUTE_NUMBER']?.toString() ?? '';
-          if (route.isEmpty) {
-            print("Skipping SERVICE_AGREEMENTS doc ${doc.id}: Empty ROUTE_NUMBER");
-            continue;
+      // Collect unique product names from Accessories
+      Set<String> uniqueProducts = {};
+      for (var doc in loadedSnapshot.docs) {
+        Map<String, dynamic> data = doc.data();
+        if (data['OTHER_PRODUCTS'] != null && data['OTHER_PRODUCTS'] is List) {
+          for (var product in data['OTHER_PRODUCTS'] as List) {
+            if (product['productCategory'] == 'Accessories') {
+              uniqueProducts.add(product['productName'].toString());
+            }
           }
-
-          uniqueRoutes.add(route);
-          routeCounts.putIfAbsent(route, () => {
-            'totalLoad': 0,
-            'balance': 0,
-            'damage': 0,
-            'totalSales': 0,
-            'empty': 0,
-            'newAgreements': 0,
-            'extraAgreements': 0,
-            'deposit': 0,
-            'returnAgreements': 0,
-            'cancelAgreements': 0,
-            'lostAgreements': 0,
-            'missing': 0,
-            'excess': 0,
-          });
-
-          String agreementType = data['AGREEMENT_TYPE']?.toString() ?? '';
-          Map<String, dynamic> fiveGallonBottle = data['FIVE_GALLON_BOTTLE'] ?? {};
-          int deposit = (fiveGallonBottle['DEPOSIT'] as num?)?.toInt() ?? 0;
-          int filledFiveGallonBottle = (data['DSR_BOTTLES'] as num?)?.toInt() ?? 0;
-          print("Fetched SERVICE_AGREEMENTS: ${snapshot.docs.length}");
-          routeCounts[route]!['deposit'] = routeCounts[route]!['deposit']! + deposit;
-
-          if (agreementType == 'NEW') {
-            routeCounts[route]!['newAgreements'] = routeCounts[route]!['newAgreements']! + filledFiveGallonBottle;
-          } else if (agreementType == 'EXTRA') {
-            routeCounts[route]!['extraAgreements'] = routeCounts[route]!['extraAgreements']! + filledFiveGallonBottle;
-          } else if (agreementType == 'RETURN') {
-            routeCounts[route]!['returnAgreements'] = routeCounts[route]!['returnAgreements']! + filledFiveGallonBottle;
-          } else if (agreementType == 'CANCEL') {
-            routeCounts[route]!['cancelAgreements'] = routeCounts[route]!['cancelAgreements']! + filledFiveGallonBottle;
-          } else if (agreementType == 'LOST') {
-            routeCounts[route]!['lostAgreements'] = routeCounts[route]!['lostAgreements']! + filledFiveGallonBottle;
-          } else if (agreementType == 'MISSING') {
-            routeCounts[route]!['missing'] = routeCounts[route]!['missing']! + filledFiveGallonBottle;
-          } else if (agreementType == 'EXCESS') {
-            routeCounts[route]!['excess'] = routeCounts[route]!['excess']! + filledFiveGallonBottle;
+        }
+      }
+      // Do same for unloaded
+      for (var doc in unloadedSnapshot.docs) {
+        Map<String, dynamic> data = doc.data();
+        if (data['OTHER_PRODUCTS'] != null && data['OTHER_PRODUCTS'] is List) {
+          for (var product in data['OTHER_PRODUCTS'] as List) {
+            if (product['productCategory'] == 'Accessories') {
+              uniqueProducts.add(product['productName'].toString());
+            }
           }
-        } catch (e) {
-          print("Error processing SERVICE_AGREEMENTS doc ${doc.id}: $e");
+        }
+      }
+      productNames = uniqueProducts.toList()..sort(); // Sort for consistent order
+
+      // Route map initialize
+      Map<String, Map<String, dynamic>> routeDataMap = {};
+      for (var doc in routesSnapshot.docs) {
+        Map<String, dynamic> data = doc.data();
+        String routeNumber = data['ROUTE_NO']?.toString() ?? '';
+        String routeId = doc.id;
+        if (routeNumber.isNotEmpty) {
+          routeDataMap[routeNumber] = {
+            'routeName': routeNumber,
+            ...Map.fromIterable(productNames, key: (p) => 'issued_$p', value: (p) => 0),
+            ...Map.fromIterable(productNames, key: (p) => 'return_$p', value: (p) => 0),
+          };
         }
       }
 
-      // Process STOCK_TRANSFER snapshot for totalLoad and empty
-      for (var doc in snapshot2.docs) {
-        try {
-          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-          String route = data['ROUTE_NUMBER']?.toString() ?? '';
-          int filledFiveGallonBottle = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-          int emptyFiveGallonBottle = (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-
-          if (route.isEmpty) {
-            print("Skipping STOCK_TRANSFER doc ${doc.id}: Empty ROUTE_NUMBER");
-            continue;
+      // Process LOADED (Issued)
+      for (var doc in loadedSnapshot.docs) {
+        Map<String, dynamic> data = doc.data();
+        String? routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
+        if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+          if (data['OTHER_PRODUCTS'] != null && data['OTHER_PRODUCTS'] is List) {
+            for (var product in data['OTHER_PRODUCTS'] as List) {
+              if (product['productCategory'] == 'Accessories') {
+                String productName = product['productName'].toString();
+                int quantity = (product['quantity'] as num?)?.toInt() ?? 0;
+                String key = 'issued_$productName';
+                routeDataMap[routeNumber]![key] = (routeDataMap[routeNumber]![key] as int) + quantity;
+              }
+            }
           }
-
-          uniqueRoutes.add(route);
-          routeCounts.putIfAbsent(route, () => {
-            'totalLoad': 0,
-            'balance': 0,
-            'damage': 0,
-            'totalSales': 0,
-            'empty': 0,
-            'newAgreements': 0,
-            'extraAgreements': 0,
-            'deposit': 0,
-            'returnAgreements': 0,
-            'cancelAgreements': 0,
-            'lostAgreements': 0,
-            'missing': 0,
-            'excess': 0,
-          });
-
-          routeCounts[route]!['totalLoad'] = routeCounts[route]!['totalLoad']! + filledFiveGallonBottle;
-          routeCounts[route]!['empty'] = routeCounts[route]!['empty']! + emptyFiveGallonBottle;
-        } catch (e) {
-          print("Error processing STOCK_TRANSFER doc ${doc.id}: $e");
         }
       }
 
-      // Process MARK_DAMAGE snapshot for damage
-      for (var doc in snapshot3.docs) {
-        try {
-          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-          var routeNumber = data['ROUTE_NUMBER'];
-          String route = routeNumber is String
-              ? routeNumber
-              : routeNumber is List
-              ? routeNumber.isNotEmpty
-              ? routeNumber[0].toString()
-              : ''
-              : '';
-          int filledFiveGallonBottle = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-
-          if (route.isEmpty) {
-            print("Skipping MARK_DAMAGE doc ${doc.id}: Empty or invalid ROUTE_NUMBER");
-            continue;
+      // Process UNLOADED (Return)
+      for (var doc in unloadedSnapshot.docs) {
+        Map<String, dynamic> data = doc.data();
+        String? routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString(); // Assume same field for return
+        if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+          if (data['OTHER_PRODUCTS'] != null && data['OTHER_PRODUCTS'] is List) {
+            for (var product in data['OTHER_PRODUCTS'] as List) {
+              if (product['productCategory'] == 'Accessories') {
+                String productName = product['productName'].toString();
+                int quantity = (product['quantity'] as num?)?.toInt() ?? 0;
+                String key = 'return_$productName';
+                routeDataMap[routeNumber]![key] = (routeDataMap[routeNumber]![key] as int) + quantity;
+              }
+            }
           }
-
-          uniqueRoutes.add(route);
-          routeCounts.putIfAbsent(route, () => {
-            'totalLoad': 0,
-            'balance': 0,
-            'damage': 0,
-            'totalSales': 0,
-            'empty': 0,
-            'newAgreements': 0,
-            'extraAgreements': 0,
-            'deposit': 0,
-            'returnAgreements': 0,
-            'cancelAgreements': 0,
-            'lostAgreements': 0,
-            'missing': 0,
-            'excess': 0,
-          });
-
-          routeCounts[route]!['damage'] = routeCounts[route]!['damage']! + filledFiveGallonBottle;
-        } catch (e) {
-          print("Error processing MARK_DAMAGE doc ${doc.id}: $e");
         }
       }
 
-      // Process BILLS snapshot for totalSales
-      for (var doc in snapshot4.docs) {
-        try {
-          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-          String route = data['ROUTE_NUMBER']?.toString() ?? '';
-          int filledFiveGallonBottle = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-
-          if (route.isEmpty) {
-            print("Skipping BILLS doc ${doc.id}: Empty ROUTE_NUMBER");
-            continue;
-          }
-
-          uniqueRoutes.add(route);
-          routeCounts.putIfAbsent(route, () => {
-            'totalLoad': 0,
-            'balance': 0,
-            'damage': 0,
-            'totalSales': 0,
-            'empty': 0,
-            'newAgreements': 0,
-            'extraAgreements': 0,
-            'deposit': 0,
-            'returnAgreements': 0,
-            'cancelAgreements': 0,
-            'lostAgreements': 0,
-            'missing': 0,
-            'excess': 0,
-          });
-
-          routeCounts[route]!['totalSales'] = routeCounts[route]!['totalSales']! + filledFiveGallonBottle;
-        } catch (e) {
-          print("Error processing BILLS doc ${doc.id}: $e");
+      // Compute totals
+      Map<String, dynamic> totals = {'routeName': 'Total'};
+      for (String product in productNames) {
+        int issuedTotal = 0;
+        int returnTotal = 0;
+        for (var routeData in routeDataMap.values) {
+          issuedTotal += routeData['issued_$product'] as int;
+          returnTotal += routeData['return_$product'] as int;
         }
+        totals['issued_$product'] = issuedTotal;
+        totals['return_$product'] = returnTotal;
       }
 
-      // Fetch STOCKS for balance and empty
-      QuerySnapshot snapshot5 = await FirebaseFirestore.instance
-          .collection('STOCKS')
-          .where('REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
-          .where('TYPE', isEqualTo: 'Route')
-          .get();
+      productDataList = routeDataMap.values.toList();
+      productTotalRow = totals;
 
-      for (var doc in snapshot5.docs) {
-        try {
-          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-          String route = data['TYPE_NAME']?.toString() ?? '';
-          int filledFiveGallonBottleStock = (data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] as num?)?.toInt() ?? 0;
-          int emptyFiveGallonBottleStock = (data['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] as num?)?.toInt() ?? 0;
-
-          if (route.isEmpty || !uniqueRoutes.contains(route)) {
-            print("Skipping STOCKS doc ${doc.id}: Empty TYPE_NAME or not in uniqueRoutes");
-            continue;
-          }
-
-          routeCounts.putIfAbsent(route, () => {
-            'totalLoad': 0,
-            'balance': 0,
-            'damage': 0,
-            'totalSales': 0,
-            'empty': 0,
-            'newAgreements': 0,
-            'extraAgreements': 0,
-            'deposit': 0,
-            'returnAgreements': 0,
-            'cancelAgreements': 0,
-            'lostAgreements': 0,
-            'missing': 0,
-            'excess': 0,
-          });
-
-          routeCounts[route]!['balance'] = filledFiveGallonBottleStock;
-          routeCounts[route]!['empty'] = emptyFiveGallonBottleStock;
-        } catch (e) {
-          print("Error processing STOCKS doc ${doc.id}: $e");
-        }
-      }
-
-      // Process SHORTAGE_OR_EXCESS snapshot for missing and excess
-      for (var doc in snapshot6.docs) {
-        try {
-          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-          var routeNumber = data['ROUTE_NUMBER'];
-          String route = routeNumber is List && routeNumber.isNotEmpty ? routeNumber[0].toString() : '';
-          if (route.isEmpty) {
-            print("Skipping SHORTAGE_OR_EXCESS doc ${doc.id}: Empty ROUTE_NUMBER");
-            continue;
-          }
-
-          uniqueRoutes.add(route);
-          routeCounts.putIfAbsent(route, () => {
-            'totalLoad': 0,
-            'balance': 0,
-            'damage': 0,
-            'totalSales': 0,
-            'empty': 0,
-            'newAgreements': 0,
-            'extraAgreements': 0,
-            'deposit': 0,
-            'returnAgreements': 0,
-            'cancelAgreements': 0,
-            'lostAgreements': 0,
-            'missing': 0,
-            'excess': 0,
-          });
-
-          String type = data['TYPE']?.toString() ?? '';
-          int filledFiveGallonBottle = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-
-          if (type == 'Shortage') {
-            routeCounts[route]!['missing'] = routeCounts[route]!['missing']! + filledFiveGallonBottle;
-          } else if (type == 'Excess') {
-            routeCounts[route]!['excess'] = routeCounts[route]!['excess']! + filledFiveGallonBottle;
-          }
-        } catch (e) {
-          print("Error processing SHORTAGE_OR_EXCESS doc ${doc.id}: $e");
-        }
-      }
-
-      // Convert route counts to DeliveryOrder objects
-      deliveryOrderList = routeCounts.entries.map((entry) {
-        String route = entry.key;
-        Map<String, int> counts = entry.value;
-        return DeliveryOrder(
-          route: route,
-          totalLoad: counts['totalLoad'] ?? 0,
-          balance: counts['balance'] ?? 0,
-          damage: counts['damage'] ?? 0,
-          totalSales: counts['totalSales'] ?? 0,
-          empty: counts['empty'] ?? 0,
-          newAgreements: counts['newAgreements'] ?? 0,
-          extraAgreements: counts['extraAgreements'] ?? 0,
-          deposit: counts['deposit'] ?? 0,
-          returnAgreements: counts['returnAgreements'] ?? 0,
-          cancelAgreements: counts['cancelAgreements'] ?? 0,
-          lostAgreements: counts['lostAgreements'] ?? 0,
-          missing: counts['missing'] ?? 0,
-          excess: counts['excess'] ?? 0,
-          issuedHCDispenser: 0,
-          issuedMiniDispenser: 0,
-          issuedPump: 0,
-          issuedCupHolder: 0,
-          issuedTissue: 0,
-          returnHCDispenser: 0,
-          returnMiniDispenser: 0,
-          returnPump: 0,
-          returnCupHolder: 0,
-          returnTissue: 0,
-          date: firstDate,
-        );
-      }).toList();
-
-      // Compute totalRow
-      if (deliveryOrderList.isNotEmpty) {
-        int totalLoadSum = 0,
-            balanceSum = 0,
-            damageSum = 0,
-            totalSalesSum = 0,
-            emptySum = 0;
-        int newAgreementsSum = 0,
-            extraAgreementsSum = 0,
-            depositSum = 0,
-            returnAgreementsSum = 0;
-        int cancelAgreementsSum = 0,
-            lostAgreementsSum = 0,
-            missingSum = 0,
-            excessSum = 0;
-
-        for (var order in deliveryOrderList) {
-          totalLoadSum += order.totalLoad;
-          balanceSum += order.balance;
-          damageSum += order.damage;
-          totalSalesSum += order.totalSales;
-          emptySum += order.empty;
-          newAgreementsSum += order.newAgreements;
-          extraAgreementsSum += order.extraAgreements;
-          depositSum += order.deposit;
-          returnAgreementsSum += order.returnAgreements;
-          cancelAgreementsSum += order.cancelAgreements;
-          lostAgreementsSum += order.lostAgreements;
-          missingSum += order.missing;
-          excessSum += order.excess;
-        }
-
-        totalRow = DeliveryOrder(
-          route: 'Total',
-          totalLoad: totalLoadSum,
-          balance: balanceSum,
-          damage: damageSum,
-          totalSales: totalSalesSum,
-          empty: emptySum,
-          newAgreements: newAgreementsSum,
-          extraAgreements: extraAgreementsSum,
-          deposit: depositSum,
-          returnAgreements: returnAgreementsSum,
-          cancelAgreements: cancelAgreementsSum,
-          lostAgreements: lostAgreementsSum,
-          missing: missingSum,
-          excess: excessSum,
-          issuedHCDispenser: 0,
-          issuedMiniDispenser: 0,
-          issuedPump: 0,
-          issuedCupHolder: 0,
-          issuedTissue: 0,
-          returnHCDispenser: 0,
-          returnMiniDispenser: 0,
-          returnPump: 0,
-          returnCupHolder: 0,
-          returnTissue: 0,
-          date: firstDate,
-        );
-      }
-
-      assignedRoutes.addAll(uniqueRoutes.toList());
-      print("Delivery orders: ${deliveryOrderList.length}, Routes: ${assignedRoutes.length}");
-
-      // Apply filters after fetching
-      applyDateReportFilters();
+      print("Products report fetched. Routes: ${productDataList.length}, Products: ${productNames.length}");
       notifyListeners();
     } catch (e) {
-      print("Error in getDeliveryOrder: $e");
+      print("Error in getProductsReport: $e");
+      notifyListeners();
     }
   }
-
 
   String formatDate(dynamic timestamp) {
     if (timestamp is Timestamp) {
@@ -6928,10 +6968,16 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       int totalDamagedFilled = 0;
       int totalDamagedEmpty = 0;
+      await currentStockSubscription?.cancel();
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
       final damageSnapshot = await db
           .collection('MARK_DAMAGE')
           .where('REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
       for (final damageDoc in damageSnapshot.docs) {
@@ -11010,7 +11056,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     final miniDispensers = loadingList.where((item) => item.subCategoryName == "MiniWaterDispenser").toList();
     final manualPumps = loadingList.where((item) => item.subCategoryName == "ManualPump").toList();
     final bottleRacks = loadingList.where((item) => item.subCategoryName == "BottleRack").toList();
-    final tissues = loadingList.where((item) => item.subCategoryName ==  "Cup Holder",).toList();
+    final tissues = loadingList.where((item) => item.subCategoryName ==  "cupholder",).toList();
 
     if (section == "PetBottles") {
       return baseIndex + index;
@@ -11032,7 +11078,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       return baseIndex + index;
     }
     baseIndex += bottleRacks.length;
-    if (section == "Cup Holder") {
+    if (section == "cupholder") {
       return baseIndex + index;
     }
     baseIndex += tissues.length;
@@ -11049,7 +11095,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     final miniDispensers = unloadedList.where((item) => item.subCategoryName == "MiniWaterDispenser").toList();
     final manualPumps = unloadedList.where((item) => item.subCategoryName == "ManualPump").toList();
     final bottleRacks = unloadedList.where((item) => item.subCategoryName == "BottleRack").toList();
-    final tissues = unloadedList.where((item) => item.subCategoryName ==  "Cup Holder").toList();
+    final tissues = unloadedList.where((item) => item.subCategoryName ==  "cupholder").toList();
     final others = unloadedList.where((item) => item.subCategoryName == "Others").toList();
 
     if (section == "Five Gallon Filled Damage Bottle") {
@@ -11076,7 +11122,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       return baseIndex + index;
     }
     baseIndex += bottleRacks.length;
-    if (section == "Cup Holder") {
+    if (section == "cupholder") {
       return baseIndex + index;
     }
     baseIndex += tissues.length;
