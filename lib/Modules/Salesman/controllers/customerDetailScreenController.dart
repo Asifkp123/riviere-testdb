@@ -674,6 +674,7 @@ class CustomerDetailsProvider with ChangeNotifier {
             final productId = entry.key;
             final productData = Map<String, dynamic>.from(entry.value);
 
+            // final productId = (productData["PRODUCT_ID"] ?? '').toString();
             final planType = (productData["PLAN"] ?? '').toString();
             final category = (productData["CATEGORY"] ?? '').toString();
             final productName = (productData["NAME"] ?? '').toString();

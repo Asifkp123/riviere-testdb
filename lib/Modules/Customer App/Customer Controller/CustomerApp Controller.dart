@@ -357,7 +357,7 @@ class CustomerProvider extends ChangeNotifier {
 
 
       await db
-          .collection("SERVICE_REQUESTS")
+          .collection("SERVICE_REQUEST")
           .doc(serviceRequestId)
           .set(serviceRequestMap, SetOptions(merge: true));
 
@@ -365,7 +365,7 @@ class CustomerProvider extends ChangeNotifier {
           .collection("CUSTOMERS")
           .doc(customerId)
           .update({
-        "SERVICE_REQUESTS": FieldValue.arrayUnion([serviceRequestId])
+        "SERVICE_REQUEST": FieldValue.arrayUnion([serviceRequestId])
       });
 
       // Success message

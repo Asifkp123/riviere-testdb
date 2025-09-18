@@ -1898,6 +1898,7 @@ bool customerDetailsLoading=false;
     phoneMap["ASSIGNED_ROUTE"] = customerData.route;
 
     // 🔹 Delivery / Order Info
+    phoneMap["remark"] = phoneOrderRemarkCt.text;
     phoneMap["DELIVERED_TIME_CREATED"] = "YES";
     phoneMap["DELIVERY_TIME"] = selectedDeliveryTime;
     phoneMap["ORDER_BY_DATE"] = phoneOrderSelectDatetime!;
@@ -2952,12 +2953,9 @@ notifyAgreementPdf(bool value){
          // Check if there are any lost items
          bool hasLostItems = getSelectedLostAgreementItems().any((item) => item.salesCount > 0) || lostDepositQuantity != 0;
          if (hasLostItems) {
-           print("hasssssssss lost agreement   ");
            await processCancelWithLostAgreement(db, salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
-
            // await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
            await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData,fromWhere,phoneOrderId,"LOST_AND_CANCEL","LOST_WITH_CANCEL");
-
 
          } else {
            salesMap["AGREEMENTS"]=["CANCELLED",];
@@ -3195,7 +3193,8 @@ notifyAgreementPdf(bool value){
    Future<void> processCancelWithLostAgreement(FirebaseFirestore db, Map<String, dynamic> salesMap,Map<String, dynamic> cancelAgreementMap,
        CustomerDetailsModel customerData, String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
      salesMap["STATUS"] = "COMPLETED";
-     salesMap["RETURN_BOTTLES"] = customerData.dsrBottles-lostDepositQuantity;
+     // salesMap["RETURN_BOTTLES"] = customerData.dsrBottles-lostDepositQuantity;
+     salesMap["RETURN_BOTTLES"] = cancelledDepositFiveGallon+cancelledFacilityFiveGallon;
 
      Map<String, dynamic> cancelProductsMap = {};
 
@@ -3302,10 +3301,16 @@ notifyAgreementPdf(bool value){
        Map<String, dynamic> fiveGallonData = {
          "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
          "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
-         "DEPOSIT": customerData.fiveGallonBottle.deposit,
-         "FACILITY": customerData.fiveGallonBottle.facility,
-         "TOTAL_PRICE": customerData.fiveGallonBottle.totalPrice,
-         "TOTAL_COUNT": customerData.fiveGallonBottle.totalCount,
+         "DEPOSIT": cancelledDepositFiveGallon,
+         "FACILITY": cancelledFacilityFiveGallon,
+         "TOTAL_PRICE":cancelledFacilityFiveGallon*customerData.fiveGallonBottle.depositPrice,
+         "TOTAL_COUNT":cancelledDepositFiveGallon + cancelledFacilityFiveGallon,
+         // "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
+         // "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
+         // "DEPOSIT": customerData.fiveGallonBottle.deposit,
+         // "FACILITY": customerData.fiveGallonBottle.facility,
+         // "TOTAL_PRICE": customerData.fiveGallonBottle.totalPrice,
+         // "TOTAL_COUNT": customerData.fiveGallonBottle.totalCount,
        };
 
        salesMap.addAll({
@@ -3318,7 +3323,8 @@ notifyAgreementPdf(bool value){
          "AGREEMENT_TYPE": "CANCEL",
          // "DSR_BOTTLES": customerData.dsrBottles,
          "DSR_BOTTLES": 0,
-         "RETURN_BOTTLES": customerData.dsrBottles-lostDepositQuantity,
+         // "RETURN_BOTTLES": customerData.dsrBottles-lostDepositQuantity,
+         "RETURN_BOTTLES": cancelledDepositFiveGallon + cancelledFacilityFiveGallon,
          "FILLED_FIVE_GALLON_BOTTLE": 0,
          "FOC_BOTTLES": soldFocBottles,
          "CANCELLED_REMARKS": cancelRemarkController.text,
@@ -3429,7 +3435,8 @@ notifyAgreementPdf(bool value){
        'IMAGE_URL': item.productImage,
        'PRICE': isReturn ? 0 : item.price,
        if (isReturn) 'ORIGINAL_PRICE': item.price,
-       'QUANTITY': isCancel? item.quantity:item.salesCount,
+       // 'QUANTITY': isCancel? item.quantity:item.salesCount,
+       'QUANTITY':item.salesCount,
        'PLAN': item.plans,
        'CATEGORY': item.productCategory ?? item.productCategory,
      };
@@ -3647,7 +3654,8 @@ print("entered to cancelAgreementGrandTotal $cancelAgreementLostGrandTotal");
    List<ProductsModel>lostAccessoriesList=[];
    void incrementLostQuantity(int deposit, int facility,int focBottles,CustomerDetailsModel customerData) {
      double depositPrice=customerData.fiveGallonBottle.depositPrice;
-     int totalQuantity = facility+focBottles+deposit;
+     int totalCancelCount=fiveGallonCancelQuantity;
+     int totalQuantity = (facility+focBottles+deposit)-totalCancelCount;
      if (lostDepositQuantity < totalQuantity) {
        lostDepositQuantity++;
        showDSRSaleCount--;
@@ -3752,34 +3760,31 @@ print("entered to cancelAgreementGrandTotal $cancelAgreementLostGrandTotal");
    //   notifyListeners();
    // }
 
-   void lostIncrementAccessoriesSale(String productId, CustomerDetailsModel customerData, String agreementType) {
-     if (lostAccessoriesList == null) return;
 
-     int index = lostAccessoriesList.indexWhere((item) => item.productId == productId);
-     if (index != -1 && lostAccessoriesList[index].quantity > lostAccessoriesList[index].salesCount) {
-       lostAccessoriesList[index] = lostAccessoriesList[index].copyWith(
-         saleCount: lostAccessoriesList[index].salesCount + 1,
-       );
+  void lostIncrementAccessoriesSale(
+      String productId,
+      CustomerDetailsModel customerData,
+      String agreementType,
+      ) {
+    if (lostAccessoriesList.isEmpty) return;
 
-       if (agreementType == "Cancel") {
-         final List<ProductsModel> facilityAccessories = getFacilityAccessories(customerData);
+    final index = lostAccessoriesList.indexWhere((item) => item.productId == productId);
+    final index2 = cancelledAccessoriesList.indexWhere((item) => item.productId == productId);
 
-         for (var accessory in facilityAccessories) {
-           final matchingLostItems = lostAccessoriesList.where((item) => item.productId == accessory.productId);
+    if (index != -1) {
+      final lostItem = lostAccessoriesList[index];
+      final cancelledCount = (index2 != -1) ? cancelledAccessoriesList[index2].salesCount : 0;
 
-           if (matchingLostItems.isNotEmpty && accessory.productId == productId) {
-             accessory.quantity = (accessory.quantity - 1);
-           }
-         }
+      if (lostItem.quantity >lostItem.salesCount + cancelledCount) {
+        lostAccessoriesList[index].salesCount++;
+      }
+    }
 
-         cancelledAccessoriesList = facilityAccessories.toSet().toList();
-       }
-     }
+    notifyListeners();
+  }
 
-     notifyListeners();
-   }
 
-   void lostDecrementAccessoriesSale(String productId, CustomerDetailsModel customerData, String agreementType) {
+  void lostDecrementAccessoriesSale(String productId, CustomerDetailsModel customerData, String agreementType) {
      if (lostAccessoriesList == null) return;
 
      int index = lostAccessoriesList.indexWhere((item) => item.productId == productId);
@@ -3788,19 +3793,19 @@ print("entered to cancelAgreementGrandTotal $cancelAgreementLostGrandTotal");
          saleCount: lostAccessoriesList[index].salesCount - 1,
        );
 
-       if (agreementType == "Cancel") {
-         final List<ProductsModel> facilityAccessories = getFacilityAccessories(customerData);
-
-         for (var accessory in facilityAccessories) {
-           final matchingLostItems = lostAccessoriesList.where((item) => item.productId == accessory.productId);
-
-           if (matchingLostItems.isNotEmpty && accessory.productId == productId) {
-             accessory.quantity = (accessory.quantity + 1);
-           }
-         }
-
-         cancelledAccessoriesList = facilityAccessories.toSet().toList();
-       }
+       // if (agreementType == "Cancel") {
+       //   final List<ProductsModel> facilityAccessories = getFacilityAccessories(customerData);
+       //
+       //   for (var accessory in facilityAccessories) {
+       //     final matchingLostItems = lostAccessoriesList.where((item) => item.productId == accessory.productId);
+       //
+       //     if (matchingLostItems.isNotEmpty && accessory.productId == productId) {
+       //       accessory.quantity = (accessory.quantity + 1);
+       //     }
+       //   }
+       //
+       //   cancelledAccessoriesList = facilityAccessories.toSet().toList();
+       // }
      }
 
      notifyListeners();
@@ -3836,11 +3841,18 @@ print("entered to cancelAgreementGrandTotal $cancelAgreementLostGrandTotal");
    void setLostAccessoriesList(CustomerDetailsModel customerData) {
      lostAccessoriesList.clear();
 
+     // lostAccessoriesList.addAll(
+     //   customerData.products.values
+     //       .where((e) => e.productCategory == "Accessories" && e.plans == "Facility")
+     //       .cast<ProductsModel>(), // Safe type casting
+     // );
+
      lostAccessoriesList.addAll(
-       customerData.products.values
-           .where((e) => e.productCategory == "Accessories" && e.plans == "Facility")
-           .cast<ProductsModel>(), // Safe type casting
-     );
+         customerData.products.values
+             .where((e) =>
+         e.productCategory == "Accessories" &&
+             e.plans == "Facility")
+             .map((e) => e.copyWith()));
 
      // Reset saleCount for each item
      for (var element in lostAccessoriesList) {
@@ -3874,6 +3886,7 @@ List<ProductsModel>returnAccessoriesList=[];
    int fiveGallonReturnFacility=0;
    double returnAgreementGrandTotal=0;
    double returnFiveGallonTotalPrice=0;
+
    void incrementReturnQuantity(int deposit, int facility,int focBottle,double depositPrice) {
      int totalQuantity = deposit + facility+focBottle;
      if (fiveGallonReturnQuantity < totalQuantity) {
@@ -3903,6 +3916,66 @@ List<ProductsModel>returnAccessoriesList=[];
      }
      notifyListeners();
    }
+   /// cancel agreement
+
+
+  int fiveGallonCancelQuantity=0;
+  double cancelFiveGallonTotalPrice=0;
+  void incrementCancelQuantity(int deposit, int facility,int focBottle,double depositPrice) {
+    int totalLostCount=lostDepositFiveGallon;
+    int totalQuantity = (deposit + facility+focBottle)-totalLostCount;
+    if (fiveGallonCancelQuantity < totalQuantity) {
+      fiveGallonCancelQuantity++;
+      // showDSRSaleCount--;
+      if (facility+focBottle > cancelledFacilityFiveGallon) {
+        cancelledFacilityFiveGallon++;
+      } else {
+        cancelledDepositFiveGallon++;
+        cancelFiveGallonTotalPrice=cancelledDepositFiveGallon*depositPrice;
+        returnGrandTotal();
+      }
+    }
+    notifyListeners();
+  }
+  void decrementCancelQuantity(double depositPrice) {
+    if (fiveGallonCancelQuantity > 0) {
+      fiveGallonCancelQuantity--;
+      if (cancelledDepositFiveGallon > 0) {
+        cancelledDepositFiveGallon--;
+        cancelFiveGallonTotalPrice=cancelledDepositFiveGallon*depositPrice;
+        returnGrandTotal();
+      } else if (cancelledFacilityFiveGallon > 0) {
+        cancelledFacilityFiveGallon--;
+      }
+    }
+    notifyListeners();
+  }
+
+  void incrementCancelledAccessory(ProductsModel product,) {
+    final index = cancelledAccessoriesList.indexWhere((e) => e.productId == product.productId);
+    final index2 = lostAccessoriesList.indexWhere((item) => item.productId == product.productId);
+    if (index != -1) {
+      final cancelItem = cancelledAccessoriesList[index];
+      final lostCount = (index2 != -1) ? lostAccessoriesList[index2].salesCount : 0;
+
+      if (cancelItem.quantity > cancelItem.salesCount + lostCount) {
+        cancelledAccessoriesList[index] =
+            cancelledAccessoriesList[index].copyWith(saleCount: cancelledAccessoriesList[index].salesCount + 1);
+      }
+
+      notifyListeners();
+    }
+  }
+
+  void decrementCancelledAccessory(ProductsModel product) {
+    final index = cancelledAccessoriesList.indexWhere((e) => e.productId == product.productId);
+    if (index != -1 && cancelledAccessoriesList[index].salesCount > 0) {
+      cancelledAccessoriesList[index] =
+          cancelledAccessoriesList[index].copyWith(saleCount: cancelledAccessoriesList[index].salesCount - 1);
+      notifyListeners();
+    }
+  }
+
    void setReturnAccessoriesList(CustomerDetailsModel customerData) {
      returnAccessoriesList.clear();
      var clonedCustomerData = customerData.copyWith();
@@ -4076,8 +4149,13 @@ clearExtraAgreementControllers(){
   setCancelledFiveGallon(CustomerDetailsModel customerData){
     lostDepositFiveGallon=0;
     lostFacilityFiveGallon=0;
-    cancelledDepositFiveGallon=customerData.fiveGallonBottle.deposit;
-    cancelledFacilityFiveGallon=customerData.fiveGallonBottle.facility;
+    cancelFiveGallonTotalPrice=0;
+    final fiveGallon=customerData.fiveGallonBottle;
+    int totalQuantity = fiveGallon.deposit + fiveGallon.facility+customerData.approvedFocBottles;
+    fiveGallonCancelQuantity=totalQuantity;
+    cancelledDepositFiveGallon=fiveGallon.deposit;
+    cancelledFacilityFiveGallon=fiveGallon.facility;
+    cancelFiveGallonTotalPrice=cancelledDepositFiveGallon*fiveGallon.depositPrice;
     notifyListeners();
   }
 
@@ -4116,7 +4194,8 @@ clearExtraAgreementControllers(){
         .fold(0.0, (total, product) => total + (product.price * product.salesCount));
 
     // Get bottle data
-    int initialDepositBottles = customerData.fiveGallonBottle.deposit;
+    // int initialDepositBottles = customerData.fiveGallonBottle.deposit;
+    int initialDepositBottles = cancelledDepositFiveGallon;
     double depositPrice = customerData.fiveGallonBottle.depositPrice ?? 0.0;
 
     // Calculate remaining deposit bottles (subtract any lost deposit bottles)
@@ -4171,13 +4250,23 @@ int lostFacilityFiveGallon=0;
    List<ProductsModel> cancelledAccessoriesList = [];
 
    void setCancelAgreementItems(CustomerDetailsModel customerData) {
+     // final List<ProductsModel> facilityAccessories =
+     // customerData.products.values.cast<ProductsModel>().where((e) =>
+     // e.productCategory == "Accessories" &&
+     //     e.plans == "Facility"
+     //     && !lostAccessoriesList.any((item) =>
+     //     item.productId == e.productId && e.salesCount!=0)).toList();
+
      final List<ProductsModel> facilityAccessories =
      customerData.products.values.cast<ProductsModel>().where((e) =>
      e.productCategory == "Accessories" &&
-         e.plans == "Facility" &&
-         !lostAccessoriesList.any((item) =>
-         item.productId == e.productId && e.salesCount!=0)).toList();
+         e.plans == "Facility").map((e) =>
+         e.copyWith(saleCount: e.quantity) // create a copy with updated salesCount
+     ).toList();
 
+     for(var product in facilityAccessories){
+       product.salesCount=product.quantity;
+     }
      cancelledAccessoriesList = facilityAccessories.toSet().toList();
      notifyListeners();
    }
@@ -6556,7 +6645,7 @@ print('task id  $taskId');
     final String? phoneNumber = prefs.getString('phoneNumber');
     ticketPendingTasks.removeWhere((e)=>e.docId==taskId);
     final Map<String, dynamic> taskMap = {
-      "OTHERCALL_REMARKS": otherCallRemarkCt.text,
+      "REMARKS": otherCallRemarkCt.text,
       "CALLED_STATUS": "Completed",
       "CALL_TYPE_STATUS": "COMPLETED",
       "TASK_COMPLETED_BY": userName ?? "",
