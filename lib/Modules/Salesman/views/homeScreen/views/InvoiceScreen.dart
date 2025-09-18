@@ -1244,7 +1244,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                             text: "Share",
                             onPressed:() => runOnce((){
                               agreementPro.isLoadingPdf(true);
-                              final combined = salesmanPro.isAgreementGenerated;
+                              final combined = salesmanPro.isAgreementGenerated&&salesmanPro.shouldShowInvoice();
                               if (combined) {
                                 CombinedPdfExport.generateAndShareCombinedPdf(
                                   context: context,
@@ -1253,8 +1253,19 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                   salesmanPro: salesmanPro,
                                   totalAmount: totalAmount,
                                   userPhone: userPhone,
-                                  agreementType: salesmanPro.serviceAgreementType(),
+                                  agreementType: salesmanPro.serviceAgreementType(),showInvoice: true,
                                 );
+                              } else if(salesmanPro.isAgreementGenerated&&salesmanPro.shouldShowInvoice()==false){
+                                CombinedPdfExport.generateAndShareCombinedPdf(
+                                  context: context,
+                                  customerData: customerData,
+                                  billId: billId,
+                                  salesmanPro: salesmanPro,
+                                  totalAmount: totalAmount,
+                                  userPhone: userPhone,
+                                  agreementType: salesmanPro.serviceAgreementType(),showInvoice: false,
+                                );
+
                               } else {
                                 InvoicePdfExport.generateAndSharePdf(
                                   context: context,

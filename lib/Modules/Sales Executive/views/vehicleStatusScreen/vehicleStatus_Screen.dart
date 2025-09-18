@@ -871,9 +871,7 @@ class VehicleStatusScreen extends StatelessWidget {
                     );
                   },
                   child: ButtonContainer(
-                    ButtonName: value.hasTodayDamageData || value.hasTodayClosingData
-                        ? "Edit Damage"
-                        : "Mark Damage",
+                    ButtonName:value.damageButtonText,
                   ),
                 ),
 

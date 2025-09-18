@@ -117,17 +117,17 @@ class Sidebar extends StatelessWidget {
                 onTap: () {
                   sidebarProvider.setSelectedIndex(5);
                 }),
-            // SidebarItem(
-            //     unselectedicon:
-            //     "assets/storeManager/deliveryOrder.png",iconSize: 40,
-            //     selectedicon: "assets/storeManager/vector.png",
-            //     label: 'Delivery Order',
-            //     selected: sidebarProvider.selectedIndex == 6,
-            //     onTap: () {
-            //       DateTime today = DateTime.now();
-            //       sidebarProvider.setSelectedIndex(6);
-            //       value.getDeliveryOrder(today);
-            //     }),
+            SidebarItem(
+                unselectedicon:
+                "assets/storeManager/deliveryOrder.png",iconSize: 40,
+                selectedicon: "assets/storeManager/vector.png",
+                label: 'Delivery Order',
+                selected: sidebarProvider.selectedIndex == 6,
+                onTap: () {
+                  DateTime today = DateTime.now();
+                  sidebarProvider.setSelectedIndex(6);
+                  value.getDeliveryOrder(today);
+                }),
             SidebarItem(
               showTrailsIcon: true,
                 unselectedicon:

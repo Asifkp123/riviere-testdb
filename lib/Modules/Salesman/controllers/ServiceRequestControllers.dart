@@ -247,7 +247,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .set(serviceRequestMap, SetOptions(merge: true));
 
       await db.collection("CUSTOMERS").doc(customerId).update({
-        "SERVICE_REQUESTS": FieldValue.arrayUnion([serviceRequestId])
+        "SERVICE_REQUEST": FieldValue.arrayUnion([serviceRequestId])
       });
 
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -1304,9 +1304,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .collection('SERVICE_REQUEST')
           .where('REQUEST_STATUS',
           whereIn: ['PENDING', 'SERVICED', 'RETURNED FROM STORE'])
-          .where('ROUTE', isEqualTo: servicetechroute)
+          .where('ROUTE_NUMBER', isEqualTo: servicetechroute)
           .get();
-
 
       _pendingserviceRequests = querySnapshot.docs
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))

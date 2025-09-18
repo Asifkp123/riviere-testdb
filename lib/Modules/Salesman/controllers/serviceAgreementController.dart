@@ -323,56 +323,8 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
     if(billQuerySnapshot.docs.isNotEmpty){
       serviceAgreementsForCustomerList.clear();
       for(var element in billQuerySnapshot.docs){
-        Map<dynamic,dynamic>map=element.data();
-        Map<String, ProductsModel> products = {};
-        if (map['PRODUCTS'] != null) {
-          try {
-            final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
-            productsMap.forEach((key, value) {
-              products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
-            });
-          } catch (e) {
-            print('Error parsing PRODUCTS: $e');
-          }
-        }
-        FiveGallonBottleModel fiveGallonBottle=FiveGallonBottleModel(
-          deposit: 0,
-          facility: 0,
-          totalPrice: 0,
-          totalCount: 0,
-          depositPrice: 0,
-          facilityPrice: 0,
-        );
-        if (map['FIVE_GALLON_BOTTLE'] != null) {
-          try {
-            fiveGallonBottle = FiveGallonBottleModel.fromMap(
-                map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
-          } catch (e) {
-            print('Error parsing FIVE_GALLON_BOTTLE: $e');
-          }
-        }
-        serviceAgreementsForCustomerList.add(ServiceAgreementModelForSalesman(
-          billId: map["BILL_ID"]??'',
-          customerId: map["CUSTOMER_ID"]??'',
-          customerName: map["CUSTOMER_NAME"]??'',
-          customerPhone:map["CUSTOMER_PHONE"]??'',
-          agreementType:map["AGREEMENT_TYPE"]??'',
-          buildingName: map["BUILDING_NAME"]??'',
-          buildingNumber:map["BUILDING_NUMBER"]??'',
-          buildingId:map["BUILDING_ID"]??'',
-          region:map["REGION"]??'',
-          landMark: map["LANDMARK"]??"",
-          roomNumber: map["ROOM_NUMBER"]??'',
-          route: map["ROUTE_NUMBER"]??'',
-          floor: map["FLOOR"]??'',
-          addedDate: map["ADDED_BY_DATE"].toDate(),
-          fiveGallonBottle:fiveGallonBottle,
-          products: products,
-          isExpanded: false,
-          totalPrice: map["TOTAL_PRICE"]??0,
-          serviceDay: map["DELIVERY_DAY"]??'',
-          email: map["EMAIL_ID"]??'',
-        ));
+        Map<String,dynamic>map=element.data();
+        serviceAgreementsForCustomerList.add(ServiceAgreementModelForSalesman.fromMap(map));
       }
       notifyListeners();
     }else{

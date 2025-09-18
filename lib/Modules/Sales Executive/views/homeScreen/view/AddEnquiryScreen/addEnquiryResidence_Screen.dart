@@ -1177,7 +1177,7 @@ const SizedBox(height: 10,),
                                           );
                                         }
                                       } else {
-                                        value3.showSnackbar(context, "Please select customer category");
+                                        showSnackbar(context, "Please select customer category");
                                       }
                                     }
                                     else {
@@ -1207,10 +1207,10 @@ const SizedBox(height: 10,),
                                             );
                                           }
                                         } else {
-                                          value3.showSnackbar(context, "Please select customer category");
+                                          showSnackbar(context, "Please select customer category");
                                         }
                                       } else {
-                                        value3.showSnackbar(context, "Please select route");
+                                        showSnackbar(context, "Please select route");
                                       }
                                     }
 
@@ -1259,7 +1259,7 @@ const SizedBox(height: 10,),
                                     callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '',), context);
 
                                   }else{
-                                    value3.showSnackbar(context, "Please select customer category");
+                                   showSnackbar(context, "Please select customer category");
                                   }
                                 }
                                 else{
@@ -1279,10 +1279,10 @@ const SizedBox(height: 10,),
                                       value3.clearCouponQRVariables();
                                       callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId, fromAddedEnquiry: '',), context);
                                     }else{
-                                      value3.showSnackbar(context, "Please select customer category");
+                                     showSnackbar(context, "Please select customer category");
                                     }
                                   }else{
-                                    value3.showSnackbar(context, "Please select route");
+                                   showSnackbar(context, "Please select route");
                                   }
                                 }
                               }
@@ -1346,7 +1346,7 @@ void processSave(String fromWhere,String loginUserType,String enquiryId,SalesExe
         value3.addExistingCustomerProducts(key, customerId, context);
       }
     } else {
-      value3.showSnackbar(context, "Please select customer category");
+     showSnackbar(context, "Please select customer category");
     }
   } else {
     if (value3.selectedRoute.isNotEmpty) {
@@ -1369,10 +1369,10 @@ void processSave(String fromWhere,String loginUserType,String enquiryId,SalesExe
           value3.addExistingCustomerProducts(key, customerId, context);
         }
       } else {
-        value3.showSnackbar(context, "Please select customer category");
+        showSnackbar(context, "Please select customer category");
       }
     } else {
-      value3.showSnackbar(context, "Please select route");
+     showSnackbar(context, "Please select route");
     }
   }
 }

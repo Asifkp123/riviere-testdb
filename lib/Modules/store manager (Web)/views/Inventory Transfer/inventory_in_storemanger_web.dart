@@ -301,11 +301,27 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                       if (value6.unloadedEmptyFiveGallonBottleController.text.isNotEmpty) {
                         hasAtLeastOneValue = true;
                       }
-                    } else if (value6.selectedUnit == "Purchase") {
-                      if (value6.noonElectronics.text.isNotEmpty) {
-                        hasAtLeastOneValue = true;
+                    }
+
+
+                    else if (value6.selectedUnit == "Purchase") {
+                      for (var controller in value6.quantityControllers.values) {
+                        if (controller.text.isNotEmpty) {
+                          hasAtLeastOneValue = true;
+                          break;
+                        }
+                      }
+
+
+                      if (hasAtLeastOneValue && value6.noonElectronics.text.isEmpty) {
+                        errorMessage = 'Please enter Purchased From field';
+                      }
+
+                      else if (!hasAtLeastOneValue) {
+                        errorMessage = 'Please enter at least one field value';
                       }
                     }
+
                     if (value6.selectedUnit != "Purchase") {
                       for (var controller in value6.quantityControllers.values) {
                         if (controller.text.isNotEmpty) {
@@ -313,10 +329,10 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                           break;
                         }
                       }
-                    }
 
-                    if (!hasAtLeastOneValue) {
-                      errorMessage = 'Please enter at least one field value ';
+                      if (!hasAtLeastOneValue) {
+                        errorMessage = 'Please enter at least one field value';
+                      }
                     }
                   }
                   if (errorMessage != null) {

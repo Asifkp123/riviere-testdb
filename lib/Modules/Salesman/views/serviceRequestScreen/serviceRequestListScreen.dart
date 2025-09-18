@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/ServiceRequestControllers.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 
@@ -18,17 +19,19 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/customerCardWidget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
 import '../../models/serviceRequestSalesman.dart';
-import '../../models/ticketPendingModel.dart'; // Assuming this exists
+import '../../models/ticketPendingModel.dart';
+import '../serviceAgreementScreen/views/ServiceAgreementForRetrun.dart'; // Assuming this exists
 
 
-class Servicerequestlistscreen extends StatelessWidget {
+class PendingTaskScreenForSalesMan extends StatelessWidget {
   final String addedById;
   final String addedbyName;
   final String addedbyPhone;
   final String addedRoute;
 
-  const Servicerequestlistscreen({
+  const PendingTaskScreenForSalesMan({
     super.key,
     required this.addedById,
     required this.addedbyName,
@@ -91,7 +94,7 @@ class Servicerequestlistscreen extends StatelessWidget {
       case "Pending":
         return Consumer2<SalesManProvider,Servicerequestcontrollers>(
           builder: (context34,salesmanPro,servicePro,child) {
-            if (servicePro.pendingserviceRequests.isEmpty&&servicePro.returnProductTaskList.isEmpty&&salesmanPro.ticketPendingTasks.isEmpty) {
+            if (servicePro.pendingserviceRequests.isEmpty&&salesmanPro.ticketPendingTasks.isEmpty) {
               return const Center(child: Padding(
                 padding: EdgeInsets.only(top: 20),
                 child: Text("No Pending Requests"),
@@ -99,32 +102,37 @@ class Servicerequestlistscreen extends StatelessWidget {
             }
             return Column(
               children: [
-                Pendingservicerequestlist(
-                  addedByName: addedbyName,
-                  addedByPhone: addedbyPhone,
-                  addedById: addedById,
-                  addedRoute: addedRoute,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: Pendingservicerequestlist(
+                    addedByName: addedbyName,
+                    addedByPhone: addedbyPhone,
+                    addedById: addedById,
+                    addedRoute: addedRoute,
+                  ),
                 ),
-                Consumer<Servicerequestcontrollers>(
-                  builder: (context3,servicePro,child,) {
-                    return servicePro.returnProductTaskList.isEmpty?const SizedBox.shrink():
-                      Padding(
-                        padding: const EdgeInsets.only(top: 15),
-                        child: ListView.builder(
-                        shrinkWrap: true,
-                        padding: const EdgeInsets.only(left: 10,right: 10,bottom: 15),
-                        itemCount:servicePro.returnProductTaskList.length,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemBuilder: (BuildContext context52,int index) {
-                          var item =servicePro.returnProductTaskList[index];
-                          return ReturnProductTaskCard(
-                            returnTask: item,
-                          );
-                        }
-                                            ),
-                      );
-                  }
-                ),
+
+                sizedBoxHT10,
+                // Consumer<Servicerequestcontrollers>(
+                //   builder: (context3,servicePro,child,) {
+                //     return servicePro.returnProductTaskList.isEmpty?const SizedBox.shrink():
+                //       Padding(
+                //         padding: const EdgeInsets.only(top: 15),
+                //         child: ListView.builder(
+                //         shrinkWrap: true,
+                //         padding: const EdgeInsets.only(left: 10,right: 10,bottom: 15),
+                //         itemCount:servicePro.returnProductTaskList.length,
+                //         physics: const NeverScrollableScrollPhysics(),
+                //         itemBuilder: (BuildContext context52,int index) {
+                //           var item =servicePro.returnProductTaskList[index];
+                //           return ReturnProductTaskCard(
+                //             returnTask: item,
+                //           );
+                //         }
+                //                             ),
+                //       );
+                //   }
+                // ),
 
                 Consumer<SalesManProvider>(
                     builder: (context3,sPro,child,) {
@@ -139,12 +147,54 @@ class Servicerequestlistscreen extends StatelessWidget {
                           itemBuilder: (BuildContext context52,int index) {
                             var myTicketModelSm =sPro.ticketPendingTasks[index];
                           return InkWell(
-                            onTap: (){
-                              if(myTicketModelSm.callType=="OTHERCALL"){
-                                salesmanPro.otherCallRemarkCt.clear();
+                            onTap: () async {
+                              switch(myTicketModelSm.callType){
+                                case "SHIFT_LOCATION":
+                            var customerDetailsModel = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
+                       if (customerDetailsModel != null) {
+                         SalesExecutiveProvider salesExPro=Provider.of<SalesExecutiveProvider>(context,listen: false);
+                         salesmanPro.toggleDismiss();
+                         salesmanPro.clearSaleDetailsControllers();
+                         salesmanPro.clearExtraAgreementControllers();
+                         salesmanPro.clearReturnControllers();
+                         salesmanPro.clearLostControllers();
+                         salesmanPro.clearCancelAgreement();
+                         salesmanPro.notifyAgreementPdf(false);
+                         salesExPro.clearQrControllers();
+                         salesExPro.clearCouponQRVariables();
+                         salesmanPro.showOtherProducts(customerDetailsModel);
+                         salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+                         salesmanPro.notifySalesShowCount(customerDetailsModel);
+                         callNext(
+                           SalesDetailsScreen(
+                             customerData: customerDetailsModel,
+                             addedByPhone: addedbyPhone,
+                             addedById: addedById,
+                             addedByName: addedbyName, fromWhere: 'SALES', phoneOrderId: myTicketModelSm.docId, userDesignation: '', fromShiftLocation: 'YES',
+                           ),
+                           context,
+                         );
+                       }
+                       break;
+                          case "PRODUCT RETURN":
+                            salesmanPro.clearReturnControllers();
+                            salesmanPro.clearSaleDetailsControllers();
+                       var customerDetailsModel = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
+                      if (customerDetailsModel != null) {
+                        print("customer id ........... ${customerDetailsModel.customerId}");
+                        salesmanPro.fetchReturnProducts(myTicketModelSm.docId);
+                        salesmanPro.notifyAgreementPdf(false);
+                        callNext(ServiceAgreementForReturnProduct(addedById:addedById, addedByName:addedbyName,
+                          addedByPhone:addedbyPhone, customerData: customerDetailsModel, taskId:myTicketModelSm.docId,), context);
+                        }
+                         break;
+                                default:
+                                  salesmanPro.otherCallRemarkCt.clear();
                                 showOtherCallCompletedDialog(context,myTicketModelSm.docId);
+                                break;
 
                               }
+
                             },
                             child: TicketCard(
                               ticket: myTicketModelSm,
@@ -942,7 +992,40 @@ class TicketCard extends StatelessWidget {
                ],
              ),
            ],
-         ):Column(
+         ):
+    ticket.callType=="PRODUCT RETURN"?Column(
+           children: [
+             Row(
+               children: [
+                 Image.asset('assets/icons/return_product_img.png',scale: 5,),
+                 const SizedBox(width: 6,),
+                 Expanded(
+                   child: Text_Widget(
+                     text: 'Return Product',
+                     fontSize: font15,
+                     color: Colors.black87,
+                     fontweight: wt500,
+                   ),
+                 ),
+               ],
+             ),
+             const SizedBox(height: 5,),
+             Row(
+               children: [
+                 SizedBox(width: width*.085,),
+                 Expanded(
+                   child: Text_Widget(
+                     text: ticket.complaintBrief,
+                     fontSize: font12,
+                     color: Colors.black87,
+                     fontweight: wt400,
+                   ),
+                 ),
+               ],
+             ),
+           ],
+         )
+        :Column(
            children: [
              Row(
                children: [

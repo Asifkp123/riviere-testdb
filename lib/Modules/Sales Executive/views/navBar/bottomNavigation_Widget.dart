@@ -364,6 +364,7 @@ class BottomNavigation extends StatelessWidget {
                           saleExPro.fetchDailyClosingStatus(regionID: regionId, id: userId, startOfDay: firstDate, endOfDay: endDate,);
                           saleExPro.fetchVehicleStatus(userId);
                           saleExPro.fetchUnderExecutives();
+                          saleExPro.checkTodayDamageData();
                           break;
                         default:
                           break;

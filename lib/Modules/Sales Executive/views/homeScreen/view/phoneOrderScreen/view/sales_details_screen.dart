@@ -42,8 +42,11 @@ class SalesDetailsScreen extends StatelessWidget {
   String fromWhere;
   String userDesignation;
   String phoneOrderId;
+  String fromShiftLocation;
   final CustomerDetailsModel customerData;
-  SalesDetailsScreen({super.key, required this.customerData,required this.addedById,required this.addedByName,required this.addedByPhone,required this.fromWhere,required this.userDesignation,required this.phoneOrderId,});
+  SalesDetailsScreen({super.key, required this.customerData,required this.addedById,
+    required this.addedByName,required this.addedByPhone,required this.fromWhere,required this.userDesignation,
+    required this.phoneOrderId,required this.fromShiftLocation,});
 
   @override
   Widget build(BuildContext context) {
@@ -902,10 +905,9 @@ class SalesDetailsScreen extends StatelessWidget {
                           salesmanPro.clearLostControllers();
                             salesmanPro.clearCancelAgreement();
                       salesmanPro.clearAgreements();
-
               salesmanPro.salesDetailsGrandTotalSum(customerData);
                                   callNext(ServiceAgreementSubscreen(customerData: customerData,
-                                    fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
+                                    fromWhere: fromWhere, phoneOrderId: phoneOrderId, fromShiftLocation: fromShiftLocation,), context);
                                 }),
                                 child: PrimaryButtonWithIcon_Widget(
                                     text: 'Service Agreements',
@@ -1993,13 +1995,13 @@ class SalesDetailsScreen extends StatelessWidget {
                               text: 'Submit',
                               width: width / 2.2,
                               onPressed: () =>runOnce(() async {
-                                SalesExecutiveProvider salesExPro=Provider.of<SalesExecutiveProvider>(context,listen: false);
+                                // SalesExecutiveProvider salesExPro=Provider.of<SalesExecutiveProvider>(context,listen: false);
               ServiceAgreementProviderForSE agreementPro=Provider.of<ServiceAgreementProviderForSE>(context,listen: false);
                                 agreementPro.updateIndexforinvoice(1);
                                 if (salesManProvider.selectedPaymentTypes.contains("Coupon")) {
                                   final couponController = salesManProvider.paymentControllers["Coupon"];
                                   if (couponController == null || couponController.text.trim().isEmpty) {
-                                    salesExPro.showSnackbar(context, "Please enter the number of coupons");
+                                    showSnackbar(context, "Please enter the number of coupons");
                                     return;
                                   }
                                 }
@@ -2007,13 +2009,12 @@ class SalesDetailsScreen extends StatelessWidget {
                                 print("vdbiufnbunfubnfyubuyfu");
                                 if (salesManProvider.itemSelectedOrNot()) {
 
-                                  salesExPro.showSnackbar(context, "Please select a product");
+                                  showSnackbar(context, "Please select a product");
                                   return;
                                 }
 
-
                                 if (customerData.customerStatus == "VACATION") {
-                                  salesExPro.showSnackbar(context, "The customer is on vacation");
+                                  showSnackbar(context, "The customer is on vacation");
                                   return;
                                 }
 
@@ -2039,12 +2040,12 @@ class SalesDetailsScreen extends StatelessWidget {
 
     if (salesmanPro.salesDetailsGrandTotal > 0&&salesmanPro.salesDetailsGrandTotal-salesmanPro.bankTransferAmount>0) {
       if (salesmanPro.selectedPaymentTypes.isEmpty && customerData.approvedCreditCustomer != "YES") {
-        salesExPro.showSnackbar(context, "Please select payment type");
+       showSnackbar(context, "Please select payment type");
         return;
       }
 
       if (salesmanPro.checkGrandAmountEqual) {
-        salesExPro.showSnackbar(context, "The entered amount does not match the total amount");
+        showSnackbar(context, "The entered amount does not match the total amount");
         return;
       }
     }
@@ -2056,7 +2057,7 @@ class SalesDetailsScreen extends StatelessWidget {
     final route = prefs.getString('route');
     final key = DateTime.now().microsecondsSinceEpoch.toString();
 
-    salesmanPro.addDailySales(customerData, key, fromWhere, phoneOrderId);
+    salesmanPro.addDailySales(customerData, key, fromWhere, phoneOrderId,fromShiftLocation);
 
     if(salesExPro.localSerialNumbers.isNotEmpty){
       await salesExPro.allSerialNumbersAdd(

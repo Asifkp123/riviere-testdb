@@ -701,18 +701,22 @@ class ActivityLogs_Widget extends StatelessWidget {
         width: width / 15,
         decoration: BoxDecoration(
           // color: greenC759.withAlpha(15),
-          color: log.phoneOrderDeliveryStatus.trim().toLowerCase() == "completed" ? Color(0XFFB4FFC7) :
-          log.phoneOrderDeliveryStatus.trim().toLowerCase() == "pending" ? Color(0XFFFFC471) :
-          log.phoneOrderDeliveryStatus.trim().toLowerCase() == "cancelled" ? Color(0XFFFFCBC8):
-          log.phoneOrderDeliveryStatus.trim().toLowerCase() == "delivered" ?   Color(0XFFB4FFC7) :
-          log.phoneOrderDeliveryStatus.trim().toLowerCase() == "rescheduled" ? Color(0xffFFAFDDF3) :
-          Color(0xffC3ECFF),
+          color: //log.phoneOrderDeliveryStatus.trim().toLowerCase() == "completed" ? Color(0XFFB4FFC7) :
+          //log.phoneOrderDeliveryStatus.trim().toLowerCase() == "pending" ? Color(0XFFFFC471) :
+          log.vacationStatus.trim().toLowerCase() == "cancelled" ||
+              log.vacationStatus.trim().toLowerCase() == "no"? Color(0XFFFFCBC8):Color(0XFFFFC471),
+          //   log.phoneOrderDeliveryStatus.trim().toLowerCase() == "delivered" ?   Color(0XFFB4FFC7) :
+          // log.phoneOrderDeliveryStatus.trim().toLowerCase() == "rescheduled" ? Color(0xffFFAFDDF3) :
+          // Color(0xffC3ECFF),
           borderRadius: BorderRadius.circular(18),
         ),
         child: Center(
           child: Text_Widget(
-            text: title=="Shift - Location"?log.shiftedStatus:title=="Mark Vacation"?log.calledStatus=="-"? "Pending" :log.calledStatus:
-            title=="Call Back"?log.calledStatus:
+            text: title=="Shift - Location"?log.shiftedStatus
+                :title=="Mark Vacation"?
+            log.vacationStatus=="-" || log.vacationStatus=="NO"? "Pending" :
+            log.vacationStatus == "ON_VACATION" ? "ON VACATION": log.vacationStatus
+            :title=="Call Back"?log.calledStatus:
             title=="Ticket Raised"?log.calledStatus=="-"? "Pending" :log.calledStatus:
 
             title=="Product Return"?

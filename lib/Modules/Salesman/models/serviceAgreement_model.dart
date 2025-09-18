@@ -1,6 +1,6 @@
 import '../../Sales Executive/models/customerDetailsModel.dart';
 
-class ServiceAgreementModelForSalesman{
+class ServiceAgreementModelForSalesman {
   String billId;
   String customerId;
   String customerName;
@@ -17,63 +17,71 @@ class ServiceAgreementModelForSalesman{
   DateTime addedDate;
   double totalPrice;
   final FiveGallonBottleModel fiveGallonBottle;
-  final Map<String, dynamic> products;
+  final Map<String, AgreementProductModel> products; // ✅ now strongly typed map
   bool isExpanded;
-  String  serviceDay;
-  String  email;
+  String serviceDay;
+  String email;
+
   ServiceAgreementModelForSalesman({
-      required this.billId,
-      required this.customerId,
-      required this.customerName,
-      required this.customerPhone,
-      required this.agreementType,
-      required this.buildingName,
-      required this.buildingNumber,
-      required this.buildingId,
-      required this.region,
-      required this.landMark,
-      required this.roomNumber,
-      required this.route,
-      required this.floor,
-      required this.addedDate,
-  FiveGallonBottleModel? fiveGallonBottle,
-  required this.products,
-  required this.isExpanded,
-  required this.totalPrice,
-  required this.serviceDay,
-  required this.email,
-}) : fiveGallonBottle = fiveGallonBottle ?? FiveGallonBottleModel(
-deposit: 0,
-facility: 0,
-totalPrice: 0,
-totalCount: 0,
-depositPrice: 0,
-facilityPrice: 0,
-);
-  factory ServiceAgreementModelForSalesman.fromCustomerModel(CustomerDetailsModel order) {
+    required this.billId,
+    required this.customerId,
+    required this.customerName,
+    required this.customerPhone,
+    required this.agreementType,
+    required this.buildingName,
+    required this.buildingNumber,
+    required this.buildingId,
+    required this.region,
+    required this.landMark,
+    required this.roomNumber,
+    required this.route,
+    required this.floor,
+    required this.addedDate,
+    FiveGallonBottleModel? fiveGallonBottle,
+    required this.products,
+    required this.isExpanded,
+    required this.totalPrice,
+    required this.serviceDay,
+    required this.email,
+  }) : fiveGallonBottle = fiveGallonBottle ??
+      FiveGallonBottleModel(
+        deposit: 0,
+        facility: 0,
+        totalPrice: 0,
+        totalCount: 0,
+        depositPrice: 0,
+        facilityPrice: 0,
+      );
+
+  factory ServiceAgreementModelForSalesman.fromCustomerModel(
+      CustomerDetailsModel order) {
     return ServiceAgreementModelForSalesman(
-      billId: order.enquiryId,                // Using enquiryId as billId
+      billId: order.enquiryId,
       customerId: order.customerId,
       customerName: order.customerName,
       customerPhone: order.customerPhone,
-      agreementType: "",                      // Set a default value
+      agreementType: "",
       buildingName: order.buildingName,
       buildingNumber: order.buildingNumber,
       buildingId: order.buildingId,
-      region: order.region,                   // Using region directly
+      region: order.region,
       landMark: order.landMark,
       roomNumber: order.roomNumber,
       route: order.route,
       floor: order.floor,
-      addedDate: order.createdAt ?? DateTime.now(),  // Fallback to now if null
+      addedDate: order.createdAt ?? DateTime.now(),
       fiveGallonBottle: order.fiveGallonBottle,
-      products: order.products,
-      isExpanded: false,                      // Default value
-      totalPrice: order.customerPrice,        // Using customerPrice as totalPrice
+      // ✅ Convert Map<String,dynamic> → Map<String, AgreementProductModel>
+      products: (order.products as Map<String, dynamic>? ?? {})
+          .map((key, value) =>
+          MapEntry(key, AgreementProductModel.fromMap(value))),
+      isExpanded: false,
+      totalPrice: order.customerPrice,
       serviceDay: order.serviceDay,
       email: order.email,
     );
   }
+
   factory ServiceAgreementModelForSalesman.fromMap(Map<String, dynamic> map) {
     return ServiceAgreementModelForSalesman(
       billId: map["BILL_ID"] ?? '',
@@ -95,14 +103,103 @@ facilityPrice: 0,
       fiveGallonBottle: map["FIVE_GALLON_BOTTLE"] != null
           ? FiveGallonBottleModel.fromMap(map["FIVE_GALLON_BOTTLE"])
           : null,
-      products: Map<String, dynamic>.from(map["PRODUCTS"] ?? {}),
+      products: (map["PRODUCTS"] as Map<String, dynamic>? ?? {})
+          .map((key, value) =>
+          MapEntry(key, AgreementProductModel.fromMap(value))),
       isExpanded: false,
       totalPrice: (map["TOTAL_PRICE"] ?? 0).toDouble(),
       serviceDay: map["DELIVERY_DAY"] ?? '',
       email: map["EMAIL_ID"] ?? '',
     );
   }
+
+  Map<String, dynamic> toMap() {
+    return {
+      "BILL_ID": billId,
+      "CUSTOMER_ID": customerId,
+      "CUSTOMER_NAME": customerName,
+      "CUSTOMER_PHONE": customerPhone,
+      "AGREEMENT_TYPE": agreementType,
+      "BUILDING_NAME": buildingName,
+      "BUILDING_NUMBER": buildingNumber,
+      "BUILDING_ID": buildingId,
+      "REGION": region,
+      "LANDMARK": landMark,
+      "ROOM_NUMBER": roomNumber,
+      "ROUTE_NUMBER": route,
+      "FLOOR": floor,
+      "ADDED_BY_DATE": addedDate,
+      "FIVE_GALLON_BOTTLE": fiveGallonBottle.toMap(),
+      // ✅ Convert back to map<String,dynamic>
+      "PRODUCTS": {
+        for (var entry in products.entries) entry.key: entry.value.toMap(),
+      },
+      "TOTAL_PRICE": totalPrice,
+      "DELIVERY_DAY": serviceDay,
+      "EMAIL_ID": email,
+    };
+  }
 }
+
+class AgreementProductModel {
+  final String agreementType;
+  final String billId;
+  final String productId;
+  final String productName;
+  final String imageUrl;
+  final double price;
+  final double? originalPrice;
+  final int quantity;
+  final String? plans;
+  final String? productCategory;
+
+  AgreementProductModel({
+    required this.agreementType,
+    required this.billId,
+    required this.productId,
+    required this.productName,
+    required this.imageUrl,
+    required this.price,
+    this.originalPrice,
+    required this.quantity,
+    this.plans,
+    this.productCategory,
+  });
+
+  factory AgreementProductModel.fromMap(Map<String, dynamic> map) {
+    return AgreementProductModel(
+      agreementType: map['AGREEMENT_TYPE'] ?? '',
+      billId: map['BILL_ID'] ?? '',
+      productId: map['PRODUCT_ID'] ?? '',
+      productName: map['NAME'] ?? '',
+      imageUrl: map['IMAGE_URL'] ?? '',
+      price: (map['PRICE'] ?? 0).toDouble(),
+      originalPrice: map['ORIGINAL_PRICE'] != null
+          ? (map['ORIGINAL_PRICE']).toDouble()
+          : null,
+      quantity: map['QUANTITY'] ?? 0,
+      plans: map['PLAN'],
+      productCategory: map['CATEGORY'],
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'AGREEMENT_TYPE': agreementType,
+      'BILL_ID': billId,
+      'PRODUCT_ID': productId,
+      'NAME': productName,
+      'IMAGE_URL': imageUrl,
+      'PRICE': price,
+      if (originalPrice != null) 'ORIGINAL_PRICE': originalPrice,
+      'QUANTITY': quantity,
+      'PLAN': plans,
+      'CATEGORY': productCategory,
+    };
+  }
+}
+
+
 class PhoneOrderModelForSalesManager{
   String billId;
   String customerId;

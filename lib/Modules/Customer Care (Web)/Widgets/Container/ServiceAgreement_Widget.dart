@@ -914,26 +914,29 @@ class AgreementCard extends StatelessWidget {
             if (_hasDeposit(agreement)) ...[
               _lineRow(
 
-                leftLabel: "DEPOSIT",
-                // leftLabel: _getProductName(agreement, "DEPOSIT"),
+                // leftLabel: "DEPOSIT",
+                leftLabel: "Five Gallon (DEPOSIT)",//_getFiveGallonName(agreement, "DEPOSIT"),
                 count: _getCount(agreement, "DEPOSIT"),
                 price: showLinePrice
                     ? _resolveLinePrice(type: "DEPOSIT", agreement: agreement)
-                    : "0",
+                    : "      0 AED",
               ),
               sizedBoxHT6,
             ],
             ///SHIB COMMENTED
-            // if (_hasFacility(agreement)) ...[
-            //   _lineRow(
-            //     leftLabel: "Facility",
-            //     count: _getCount(agreement, "FACILITY"),
-            //     price: showLinePrice
-            //         ? _resolveLinePrice(type: "FACILITY", agreement: agreement)
-            //         : null,
-            //   ),
-            // ],
+            if (_hasFacility(agreement)) ...[
+              _lineRow(
+                // leftLabel: "Facility",
+                leftLabel: "Five Gallon (FACILITY)",
+                count: _getCount(agreement, "FACILITY"),
+                // price: showLinePrice
+                //     ? _resolveLinePrice(type: "FACILITY", agreement: agreement)
+                price  : "      0 AED",
+              ),
+            ],
           ],
+          //displaying facility products
+          if (agreement.products != null) ..._buildProductRows(agreement),
 
 
           sizedBoxHT10,
@@ -1032,8 +1035,37 @@ class AgreementCard extends StatelessWidget {
   int _getCount(ServiceAgreementModel a, String key) =>
       (a.fiveGallonBottle?[key] ?? 0) as int;
 
-  String _getProductName(ServiceAgreementModel a, String key) =>
+  String _getFiveGallonName(ServiceAgreementModel a, String key) =>
       (a.products?[key] ?? '') as String;
+
+  List<Widget> _buildProductRows(ServiceAgreementModel agreement) {
+    final List<Widget> rows = [];
+
+    // Products is a map: key -> productData
+    final productsMap = agreement.products ?? {};
+
+    productsMap.forEach((key, value) {
+      final agreementType = value["AGREEMENT_TYPE"]?.toString() ?? "";
+      if (agreementType.toLowerCase() == "sales") return; // skip sales
+
+      final name = value["NAME"]?.toString() ?? key;
+      print("gggggggggggggggfdf $name");
+      final count = (value["QUANTITY"] is int) ? value["QUANTITY"] as int : 0;
+      print("fffffffffffggggggggg $count");
+
+      rows.add(
+        _lineRow(
+          leftLabel: "$name ($agreementType)",
+          count: count,
+          price: "      0 AED", // not required as per your format
+        ),
+      );
+      rows.add(sizedBoxHT6);
+    });
+
+    return rows;
+  }
+
 
 
   // Example price splitter: proportional to counts (adjust to your business rules)

@@ -291,8 +291,7 @@ class AddOtherProductDropDown extends StatelessWidget {
               spacing: 10,
               runSpacing: 10,
               children: items.map((item) {
-                bool isSelected =
-                    provider.isCoupenProductSelected(item.couponId);
+                bool isSelected = provider.isCoupenProductSelected(item.couponId);
 
                 // // Get price based on region
                 // final priceData = item.productPrices[region] ?? ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);

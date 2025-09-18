@@ -26,7 +26,8 @@ class _Reschedule_ShowDialogState extends State<Reschedule_ShowDialog> {
     super.initState();
     // Parse the string date to DateTime and format it
     try {
-       parsedDate = DateFormat('dd-MM-yyyy').parse(widget.date);
+       // parsedDate = DateFormat('dd-MM-yyyy').parse(widget.date);
+       parsedDate = DateFormat('dd/MM/yy').parse(widget.date);
       _dateController.text = DateFormat('dd-MM-yyyy').format(parsedDate);
     } catch (e) {
       // Fallback to current date if parsing fails

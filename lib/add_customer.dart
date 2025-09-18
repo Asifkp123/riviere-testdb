@@ -19,9 +19,10 @@ class MobileNumberProvider extends ChangeNotifier {
   void addMobileNumberOnlyOne(String number) {
     if (_mobileNumbers.isEmpty) {
       _mobileNumbers.add(number); // first time -> add
-    } else {
-      _mobileNumbers[0] = number; // later -> update
     }
+    // else {
+    //   _mobileNumbers[0] = number; // later -> update
+    // }
     print("_mobileNumbers ${_mobileNumbers.length}");
     notifyListeners();
   }
@@ -32,8 +33,13 @@ class MobileNumberProvider extends ChangeNotifier {
   String? get lastSelectedWhatsappNumber => _lastSelectedWhatsappNumber;
 
   void addMobileNumber(String number) {
-    if (number.length == 10 &&
-        !_mobileNumbers.contains(number) && _mobileNumbers.length < 4) {
+    print("enter add mobile number $number");
+    print("_mobileNumbers $_mobileNumbers");
+    if(_mobileNumbers.contains(number) && _mobileNumbers.length ==1 && !mobilenumer1){
+      print("removing mobile");
+      _mobileNumbers.remove(number);
+    }
+    if (number.length == 10 && !_mobileNumbers.contains(number) && _mobileNumbers.length < 4) {
       _mobileNumbers.add(number);
 
       // Update corresponding bool based on count
