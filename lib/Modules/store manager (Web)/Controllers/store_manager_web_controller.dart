@@ -2587,7 +2587,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           .get();
 
       if (routesSnapshot.docs.isNotEmpty) {
-        print("Routes fetched: ${routesSnapshot.docs.length}");
         lastRouteDocument = routesSnapshot.docs.last;
         hasMoreRoutes = true;
       } else {
