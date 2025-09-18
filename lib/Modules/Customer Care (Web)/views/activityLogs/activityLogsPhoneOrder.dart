@@ -698,6 +698,10 @@ class Activitylogsphoneorder extends StatelessWidget {
                                         ),
                                         SizedBox(
                                           width: width / 9,
+                                          child: Text("Remarks", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                        ),
+                                        SizedBox(
+                                          width: width / 9,
                                           child: Row(
                                             mainAxisAlignment: MainAxisAlignment.start,
                                             children: [
@@ -787,7 +791,8 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                 8 : FixedColumnWidth(width / 10), // Assigned To
                                                 9 : FixedColumnWidth(width / 10), // Date Of Delivery
                                                 10 : FixedColumnWidth(width / 9), // Customer Message
-                                                11 : FixedColumnWidth(width / 9), // Delivery Status
+                                                11 : FixedColumnWidth(width / 9), // Remarks
+                                                12 : FixedColumnWidth(width / 9), // Delivery Status
                                                 // 14 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Payment Type
                                                 // 15 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Urgent Order
                                                 // 16 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Date Of Order
@@ -1002,6 +1007,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                     tableCellText(activity.assignedTo, width, height), // Assigned To
                                                     tableCellText(activity.deliveryDate, width, height), // Date Of Delivery
                                                     tableCellText(activity.customerMessage.isEmpty ? "------" : activity.customerMessage, width, height), // Customer Message
+                                                    tableCellText(activity.remarks.isEmpty ? "---" : activity.remarks, width, height), // Customer Message
                                                     TableCell(
                                                       child: Container(
                                                         alignment: Alignment.centerLeft,

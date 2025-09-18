@@ -109,6 +109,8 @@ class appbarWithblue extends StatelessWidget {
                                   //   );
                                   // }
                                   if (carePro.customers != null) {
+                                    String? customerStatus = customers.first['CUSTOMER_STATUS']?.toString() ?? '-';
+
                                     String? region = customers.first['REGION']?.toString() ?? '-';
                                     String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
                                     String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
@@ -121,6 +123,7 @@ class appbarWithblue extends StatelessWidget {
                                     // showLoadingDialog(context);
 
                                     await  carePro.setCustomerID(
+                                      customerStatus,
                                       cusID,
                                       context,
                                       (region.isNotEmpty ? region ?? '-' : '-'),

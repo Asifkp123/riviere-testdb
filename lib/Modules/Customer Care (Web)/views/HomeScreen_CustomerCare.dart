@@ -1132,11 +1132,13 @@ Future<void> handleSearch(
       print(customers);
       // print("Customers fetched: $customers");
       if (customers != null && customers.isNotEmpty) {
+        String? customerStatus = customers.first['CUSTOMER_STATUS']?.toString() ?? '-';
         String? region = customers.first['REGION']?.toString() ?? '-';
         String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
         String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
         String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
-        String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '-';
+        String? customerPrice = customers.first[''
+            '']?.toString() ?? '-';
         int? customerDsrBottles = customers.first['DSR_BOTTLES'] ?? 0;
         // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
 print(customerDsrBottles);
@@ -1144,6 +1146,7 @@ print("customerDsrBottlesqwqwq12121212");
 print(routID);
 
         await carePro.setCustomerID(
+          customerStatus,
           cusID,
           context,
           region.isNotEmpty ? region : '-', // Simplified ternary

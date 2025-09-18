@@ -94,7 +94,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         return GestureDetector(
                                           onTap: () {
                                             // print('Code Print hhhhhh h h eereee');
-                                            carePro.setCustomerID(customer['CUSTOMER_ID'], context, customer['REGION'],customer['ROUTE_ID']
+                                            carePro.setCustomerID(  customer['CUSTOMER_STATUS'],customer['CUSTOMER_ID'], context, customer['REGION'],customer['ROUTE_ID']
                                               ,customer['ROUTE_NUMBER'],customer['CUSTOMER_PRICE'],
 
                                               customer['DSR_BOTTLES'],
@@ -409,8 +409,10 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         InkWell(
                                           onTap: () {
                                             value.clearRaisaTicketFormData();
+
                                             value. selectedAgents.clear();
                                             value. selectedAll = false;
+                                            value.fetchRaiseTicketJobRoles();
                                             showDialog(
                                               context: context,
                                               builder: (context) {

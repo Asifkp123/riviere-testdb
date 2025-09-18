@@ -83,6 +83,8 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
         print(customers);
         // print("Customers fetched: $customers");
         if (customers != null && customers.isNotEmpty) {
+          String? customerStatus = customers.first['CUSTOMER_STATUS']?.toString() ?? '-';
+
           String? region = customers.first['REGION']?.toString() ?? '-';
           String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
           String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
@@ -95,6 +97,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
           print(dstBottles);
 
         await  carePro.setCustomerID(
+          customerStatus,
             cusID,
             context,
             (region.isNotEmpty ? region ?? '-' : '-'),

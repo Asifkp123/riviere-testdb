@@ -355,17 +355,17 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                             ),
                                           ),
                                         ),
-                                        // SizedBox(
-                                        //   width: width / 10,
-                                        //   child: Text(
-                                        //     "Edit",
-                                        //     style: GoogleFonts.poppins(
-                                        //       color: Colors.black,
-                                        //       fontWeight: FontWeight.w500,
-                                        //       fontSize: width / 120,
-                                        //     ),
-                                        //   ),
-                                        // ),
+                                        SizedBox(
+                                          width: width / 10,
+                                          child: Text(
+                                            "Remarks",
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120,
+                                            ),
+                                          ),
+                                        ),
                                         SizedBox(
                                           width: width / 9,
                                           child: Row(
@@ -446,8 +446,8 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                               19: FixedColumnWidth(width / 10), // Customer Message
                                               20: FixedColumnWidth(width / 10), // Assigned To
                                               21: FixedColumnWidth(width / 10), // Date Of Delivery
-                                              // 22: FixedColumnWidth(width / 10), // Edit
-                                              22: FixedColumnWidth(width / 9), // Delivery Status
+                                              22: FixedColumnWidth(width / 9), // Remark
+                                              23: FixedColumnWidth(width / 9), // Delivery Status
                                             },
                                             children: List.generate(tValue.activityList.length, (index) {
                                               var activity = tValue.activityList[index];
@@ -625,6 +625,7 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                     width,
                                                     height,
                                                   ),
+                                                  tableCellTextToolTip(activity.remarks, width, height),
                                                   // TableCell(
                                                   //   child: InkWell(
                                                   //     onTap: () async {
