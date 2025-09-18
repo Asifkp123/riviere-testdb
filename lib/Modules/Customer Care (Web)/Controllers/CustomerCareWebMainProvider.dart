@@ -5660,6 +5660,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> setCustomerID(
+      String customerStatus,
       String cutomerID,
       BuildContext context,
       String region,
