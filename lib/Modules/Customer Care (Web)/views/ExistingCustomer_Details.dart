@@ -341,6 +341,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                             // admin. clearselectedProducts();
                                             // admin.getAllProducts();
                                             admin.clearSelectedProducts();
+                                            admin.clearSelectedStaffIDs();
                                             admin.fetchPhoneOrderJobRoles();
                                             admin.getCoupenProducts(region);
 

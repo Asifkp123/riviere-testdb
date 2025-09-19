@@ -2889,21 +2889,12 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                                   print(  "value100.selectedCustomerID");
 
                                                                   final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
-                                                                  // if(log.mobileNumberController.text.isNotEmpty && !mobPro.mobileNumbers.contains(log.mobileNumberController.text)){
-                                                                  //   // mobPro.mobileNumbers.add(log.mobileNumberController.text);
-                                                                  //   mobPro.addMobileNumber(log.mobileNumberController.text);
-                                                                  // }
-                                                                  // print("dddddbbbbbbbbbb ${mobPro.mobileNumbers.length}");
-                                                                  print("dddddbbbbbbbbbb ${mobPro.mobileNumbers.length}");
-                                                                  print("jjjjjjjjjjjjjjjjjjjj ${mobPro.selectedWhatsAppIndexes}");
-                                                                  print("tyyyyyyyyyyyyyyyyyyy ${mobPro.manualWhatsappNumber}");
+
 
                                                                   await log.updateMobileNumbers(mobPro.mobileNumbers, mobPro.selectedWhatsAppIndexes, [mobPro.manualWhatsappNumber ?? '']);
-                                                                  print("hhhhhhhhhhhh ${mobPro.mobileNumbers.length}");
-                                                                  print("qqqqqqqqqqqqqqqq ${log.whatsappNumbers}");
-                                                                  for(var ee in log.whatsappNumbers){
-                                                                    print("qssssssssssssss ${ee}");
-                                                                  }
+
+
+
                                                                   final validationResult = validateForm(
                                                                       mobileNumbers: log.customerMobileNumbers,
                                                                       whatsappNumbers: log.whatsappNumbers,
