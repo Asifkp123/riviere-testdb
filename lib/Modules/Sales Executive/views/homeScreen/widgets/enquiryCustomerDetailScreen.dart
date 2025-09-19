@@ -28,11 +28,12 @@ import '../view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 import '../view/AddEnquiryScreen/salesDetailsScreen_AddEnquirySE.dart';
 
 class EnquiryCustomerDetailsScreen extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId,fromWhere;
+  String userId,userName,userPhone,region,regionId,fromWhere,fromTasks,taskId;
   final CustomerDetailsModel customerData;
     EnquiryCustomerDetailsScreen({
      super.key,
-     required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,required this.fromWhere,
+     required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,
+      required this.fromWhere,required this.fromTasks,required this.taskId,
     required this.customerData
   });
 
@@ -161,7 +162,6 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                       String jobRole= prefs.getString('job_role') ?? '';
                                       provider.getCustomerDetailsFromEnquiries(customerData.enquiryId).then((customerDetailsModel)  {
                                         if (customerDetailsModel != null) {
-
                                           provider.initializeControllers(customerDetailsModel);
 
                                           callNext(
@@ -172,7 +172,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                               region: region,
                                               regionId: regionId,
                                               fromWhere: 'EDIT',
-                                              enquiryId: customerData.enquiryId, userJobRole:jobRole,
+                                              enquiryId: customerData.enquiryId, userJobRole:jobRole, taskId: taskId,
                                             ),
                                             context,
                                           );
@@ -351,7 +351,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                 Consumer<SalesExecutiveProvider>(
                                   builder: (context23,provider,child) {
                                     return Text_Widget(
-                                        text:provider.outputDateFormat.format(customerData.followUpDate!) , fontSize: font14);
+                                        text:provider.outputDateFormat.format(customerData.followUpDate??DateTime.now()) , fontSize: font14);
                                   }
                                 ),
                               ],
@@ -619,493 +619,499 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                 ),
               );
             }),
-            if(fromWhere!="ENQUIRY")
-          Column(
-            children: [
-              fromWhere=="UPDATE"?
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                margin: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: grey.withOpacity(0.1),
-                      spreadRadius: 0.5,
-                      blurRadius: 1,
-                      offset: const Offset(0, 1),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Align(
-                      alignment: Alignment.center,
-                      child: Text_Widget(
-                        text: " Update Next Follow-Up",
-                        fontSize: font15,
-                        fontweight: wt600,
-                      ),
-                    ),
-                    sizedBoxHT15,
-                    Padding(
-                      padding: const EdgeInsets.only(left: 8.0),
-                      child: Text_Widget(
-                        text: "Next Follow Up Date",
-                        color: grey5454,
-                        fontSize: font14,
-                        fontweight: wt400,
-                      ),
-                    ),
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Consumer<SalesExecutiveProvider>(
-                            builder: (context24,provider,child) {
-                              return TextFormField(
-                                readOnly: true,
-                                onTap: () => provider.followupPickDate(context,DateTime.now()),
-                                controller: provider.enquiryCustomerFollowUpDateCt, //
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w400, fontSize: 14),
-                                decoration: InputDecoration(
-                                  fillColor: Colors.grey[200],
-                                  filled: true,
-                                  hintText: provider.enquiryCustomerFollowUpDateCt.text.isNotEmpty?provider.enquiryCustomerFollowUpDateCt.text:'Select Date',
-                                  suffixIcon: const Icon(
-                                    Icons.calendar_month_outlined,
-                                    color: Colors.black,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderSide: BorderSide.none,
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
-                                ),
-                              );
-                            }
-                        ),
-                      ],
-                    ),
-                    sizedBoxHT10,
-                    Padding(
-                      padding: const EdgeInsets.only(left: 8.0),
-                      child: Text_Widget(
-                        text: "Remark",
-                        color: grey5454,
-                        fontSize: font14,
-                        fontweight: wt400,
-                      ),
-                    ),
-                    Consumer<SalesExecutiveProvider>(
-                        builder: (context23,provider,child) {
-                          return TextField(
-                            controller: provider.enquiryCustomerRemarkCt,
-                            keyboardType:TextInputType.multiline,
-                            maxLines: null,
-                            decoration: InputDecoration(
-                              fillColor: whiteF4F4,
-                              filled: true,
-                              hintStyle: TextStyle(
-                                  color: grey5454, fontSize: 14, fontWeight: wt400),
-                              hintText: ' Remark',
-                              border: OutlineInputBorder(
-                                  borderSide: BorderSide.none,
-                                  borderRadius: BorderRadius.circular(14)),
+
+
+            if(fromTasks!="YES")
+              Column(children: [
+                if(fromWhere!="ENQUIRY")
+                  Column(
+                    children: [
+                      fromWhere=="UPDATE"?
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        margin: const EdgeInsets.symmetric(horizontal: 16),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: grey.withOpacity(0.1),
+                              spreadRadius: 0.5,
+                              blurRadius: 1,
+                              offset: const Offset(0, 1),
                             ),
-                          );
-                        }
-                    ),
-                    sizedBoxHT10,
-                    Row(
-                      children: [
-                        Expanded(
-                            child: Consumer<SalesExecutiveProvider>(
-                                builder: (context24,provider,child) {
-                                  return SecondaryButton_Widget(
-                                      text: 'Clear',
-                                      onPressed: () {
-                                        provider.clearPickUpControllers();
-                                      });
-                                }
-                            )),
-                        sizedBoxWT10,
-                        Expanded(
-                            child: Consumer<SalesExecutiveProvider>(
-                                builder: (context24,provider,child) {
-                                  return PrimaryButton_Widget(
-                                      text: 'Update',
-                                      onPressed: () {
-                                        if(provider.enquiryCustomerFollowUpDateCt.text.isNotEmpty){
-                                          provider.updateFollowUpHistory(customerData,context);
-
-                                        }else{
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            const SnackBar(
-                                                backgroundColor: Colors.red,
-                                                content: Text('Please select date')),
-                                          );
-                                        }
-
-                                      });
-                                }
-                            ))
-                      ],
-                    )
-                  ],
-                ),
-              ):Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                margin: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: grey.withOpacity(0.1),
-                      spreadRadius: 0.5,
-                      blurRadius: 1,
-                      offset: const Offset(0, 1),
-                    ),
-                  ],
-                ),
-                child:Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Align(
-                      alignment: Alignment.center,
-                      child: Text(
-                        "Edit Follow-Up",
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
+                          ],
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 15),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 8.0),
-                      child: Text(
-                        "Next Up Date",
-                        style: TextStyle(
-                          color: Colors.grey[600],
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                    ),
-                    Consumer<SalesExecutiveProvider>(
-                      builder: (context45, provider, child) {
-                        return TextFormField(
-                          readOnly: true,
-                          onTap: () => provider.followupPickDate(context,customerData!.followUpDate),
-                          controller: provider.enquiryCustomerFollowUpDateCt,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w400,
-                            fontSize: 14,
-                          ),
-                          decoration: InputDecoration(
-                            fillColor: Colors.grey.shade100,
-                            filled: true,
-                            hintText: 'Select Date',
-                            suffixIcon: InkWell(
-                              onTap: () => provider.followupPickDate(context,customerData!.followUpDate),
-                              child: const Icon(
-                                Icons.calendar_month_outlined,
-                                color: Colors.black,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Align(
+                              alignment: Alignment.center,
+                              child: Text_Widget(
+                                text: " Update Next Follow-Up",
+                                fontSize: font15,
+                                fontweight: wt600,
                               ),
                             ),
-                            border: OutlineInputBorder(
-                              borderSide: BorderSide.none,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 10),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 8.0),
-                      child: Text(
-                        "Remark",
-                        style: TextStyle(
-                          color: Colors.grey[600],
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                    ),
-                    Consumer<SalesExecutiveProvider>(
-                        builder: (context58, provider, child) {
-                          return TextField(
-                            controller:provider.enquiryCustomerRemarkCt,
-                            decoration: InputDecoration(
-                              fillColor: Colors.grey.shade100,
-                              filled: true,
-                              hintStyle: TextStyle(
-                                color: Colors.grey[600],
-                                fontSize: 14,
-                                fontWeight: FontWeight.w400,
-                              ),
-                              hintText: 'Remark',
-                              border: OutlineInputBorder(
-                                borderSide: BorderSide.none,
-                                borderRadius: BorderRadius.circular(14),
+                            sizedBoxHT15,
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8.0),
+                              child: Text_Widget(
+                                text: "Next Follow Up Date",
+                                color: grey5454,
+                                fontSize: font14,
+                                fontweight: wt400,
                               ),
                             ),
-                          );
-                        }
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                            child: SecondaryButton_Widget(
-                                text: 'Cancel',
-                                onPressed: () {
-                                  back(context);
-                                })),
-                        sizedBoxWT10,
-                        Expanded(
-                            child:  Consumer<SalesExecutiveProvider>(
-                                builder: (context234,provider,child) {
-                                  return PrimaryButton_Widget(
-                                      text: 'Update',
-                                      onPressed: () {
-                                        if(provider.enquiryCustomerFollowUpDateCt.text.isNotEmpty){
-                                          // provider.updateNextFollowUpDate(enquiryId,context);
-                                          provider.editNextFollowUpDate(customerData!.enquiryId,context);
-
-                                          back(context);
-                                        }else{
-                                          ScaffoldMessenger.of(context).clearSnackBars();
-                                          final screenHeight = MediaQuery.of(context).size.height;
-                                          final safeBottomMargin = screenHeight * 0.7;
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            SnackBar(
-                                              duration: const Duration(seconds: 3),
-                                              content: const Text(
-                                                'Please pick date',
-                                                style: TextStyle(fontSize: 15),
-                                              ),
-                                              backgroundColor: Colors.red,
-                                              dismissDirection: DismissDirection.up,
-                                              behavior: SnackBarBehavior.floating,
-                                              margin: EdgeInsets.only(
-                                                bottom: safeBottomMargin,
-                                                left: 10,
-                                                right: 10,
-                                              ),
-                                            ),
-                                          );
-                                        }
-
-                                      }
-                                  );
-                                }
-                            ))
-                      ],
-                    )
-                  ],
-                ),
-              ),
-            ],
-          ),
-            if(customerData.classification=="Watchman"||customerData.isCreditCustomer=="YES")
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              margin: const EdgeInsets.only(left: 16,right: 16,bottom: 16,top: 10),
-              decoration: BoxDecoration(
-                color: whiteFFFF,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: grey.withOpacity(0.1),
-                    spreadRadius: 0.5,
-                    blurRadius: 1,
-                    offset: const Offset(0, 1),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text_Widget(
-                    text: "Request Status",
-                    fontSize: font16,
-                    fontweight: wt500,
-                  ),
-                  sizedBoxHT5,
-                  if(customerData.classification=="Watchman")
-                  Consumer<SalesExecutiveProvider>(
-                    builder: (context25,saleExPro,child) {
-                      return Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Text_Widget(text: "FOC : ${saleExPro.numberOfFocBottles} Five Gallon Bottles", color: black1111, fontSize: font12),
-                       Container(
-                         alignment: Alignment.center,
-                         decoration:  BoxDecoration(
-                           color: saleExPro.focRequestStatus=="APPROVED"?greenFFE0:
-                           saleExPro.focRequestStatus=="PENDING"?blue9CFE:redEE2E0,
-                           borderRadius: const BorderRadius.all(Radius.circular(80))
-                         ),
-                         padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 7),
-                         margin: const EdgeInsets.only(right: 5,bottom: 5),
-                         child:   Text_Widget(text: saleExPro.focRequestStatus,
-                             color: saleExPro.focRequestStatus=="APPROVED"?Colors.black87:
-                             saleExPro.focRequestStatus=="PENDING"?Colors.white:redEE2E0,
-                             fontSize: font13),
-                       )
-                        ],
-                      );
-                    }
-                  ),
-                  if(customerData.isCreditCustomer=="YES")
-                  Consumer<SalesExecutiveProvider>(
-                    builder: (context25,saleExPro,child) {
-                      return Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Text_Widget(text: "Credit Customer", color: black1111, fontSize: font14),
-                       Container(
-                         alignment: Alignment.center,
-                         decoration:  BoxDecoration(
-                           color: customerData.creditCustomerStatus=="APPROVED"?greenFFE0:
-                           customerData.creditCustomerStatus=="PENDING"?blue9CFE:redEE2E0,
-                           borderRadius: const BorderRadius.all(Radius.circular(80))
-                         ),
-                         padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 7),
-                         margin: const EdgeInsets.only(right: 5,bottom: 5),
-                         child:   Text_Widget(text:customerData.creditCustomerStatus,
-                             color:customerData.creditCustomerStatus=="APPROVED"?Colors.black87:
-                             customerData.creditCustomerStatus=="PENDING"?Colors.white:redEE2E0,
-                             fontSize: font13),
-                       )
-                        ],
-                      );
-                    }
-                  ),
-
-                ],
-              ),
-            ),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              margin: const EdgeInsets.only(left: 16,right: 16,bottom: 16,top: 10),
-              decoration: BoxDecoration(
-                color: whiteFFFF,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: grey.withOpacity(0.1),
-                    spreadRadius: 0.5,
-                    blurRadius: 1,
-                    offset: const Offset(0, 1),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text_Widget(
-                    text: "Follow-Up History",
-                    fontSize: font16,
-                    fontweight: wt500,
-                  ),
-                  sizedBoxHT5,
-                  Consumer<SalesExecutiveProvider>(
-                    builder: (context23,provider,child) {
-                      return customerData.followUpHistoryList.isNotEmpty?
-                        ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: customerData.followUpHistoryList.length,
-                        itemBuilder: (BuildContext context45,int index) {
-                          var item=customerData.followUpHistoryList[index];
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 5),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.start,
+                            Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Row(
-                                  children: [
-                                    Text_Widget(text: "Next Follow Up : ", color: grey9B9B, fontSize: font12),
-                                    Text_Widget(text: provider.outputDateFormat.format(item.followUpDate), fontSize: font12),
-                                  ],
+                                Consumer<SalesExecutiveProvider>(
+                                    builder: (context24,provider,child) {
+                                      return TextFormField(
+                                        readOnly: true,
+                                        onTap: () => provider.followupPickDate(context,DateTime.now()),
+                                        controller: provider.enquiryCustomerFollowUpDateCt, //
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.w400, fontSize: 14),
+                                        decoration: InputDecoration(
+                                          fillColor: Colors.grey[200],
+                                          filled: true,
+                                          hintText: provider.enquiryCustomerFollowUpDateCt.text.isNotEmpty?provider.enquiryCustomerFollowUpDateCt.text:'Select Date',
+                                          suffixIcon: const Icon(
+                                            Icons.calendar_month_outlined,
+                                            color: Colors.black,
+                                          ),
+                                          border: OutlineInputBorder(
+                                            borderSide: BorderSide.none,
+                                            borderRadius: BorderRadius.circular(14),
+                                          ),
+                                        ),
+                                      );
+                                    }
                                 ),
-                                sizedBoxHT5,
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text_Widget(text: "Remark : ", color: grey9B9B, fontSize: font12),
-                                    SizedBox(
-                                        width: width*.65,
-                                        child: Text_Widget(text: item.remark, fontSize: font14)),
-                                  ],
-                                ),
-                                sizedBoxHT5,
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  children: [
-                                    Text_Widget(text: provider.outputDateTimeFormat.format(item.addedDate), color: grey9B9B, fontSize: font12),
-                                  ],
-                                ),
-                                const SizedBox(height: 8,),
-
                               ],
                             ),
-                          );
-                        }
-                      ):const SizedBox.shrink();
-                    }
-                  ),
+                            sizedBoxHT10,
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8.0),
+                              child: Text_Widget(
+                                text: "Remark",
+                                color: grey5454,
+                                fontSize: font14,
+                                fontweight: wt400,
+                              ),
+                            ),
+                            Consumer<SalesExecutiveProvider>(
+                                builder: (context23,provider,child) {
+                                  return TextField(
+                                    controller: provider.enquiryCustomerRemarkCt,
+                                    keyboardType:TextInputType.multiline,
+                                    maxLines: null,
+                                    decoration: InputDecoration(
+                                      fillColor: whiteF4F4,
+                                      filled: true,
+                                      hintStyle: TextStyle(
+                                          color: grey5454, fontSize: 14, fontWeight: wt400),
+                                      hintText: ' Remark',
+                                      border: OutlineInputBorder(
+                                          borderSide: BorderSide.none,
+                                          borderRadius: BorderRadius.circular(14)),
+                                    ),
+                                  );
+                                }
+                            ),
+                            sizedBoxHT10,
+                            Row(
+                              children: [
+                                Expanded(
+                                    child: Consumer<SalesExecutiveProvider>(
+                                        builder: (context24,provider,child) {
+                                          return SecondaryButton_Widget(
+                                              text: 'Clear',
+                                              onPressed: () {
+                                                provider.clearPickUpControllers();
+                                              });
+                                        }
+                                    )),
+                                sizedBoxWT10,
+                                Expanded(
+                                    child: Consumer<SalesExecutiveProvider>(
+                                        builder: (context24,provider,child) {
+                                          return PrimaryButton_Widget(
+                                              text: 'Update',
+                                              onPressed: () {
+                                                if(provider.enquiryCustomerFollowUpDateCt.text.isNotEmpty){
+                                                  provider.updateFollowUpHistory(customerData,context);
 
-                ],
-              ),
-            ),
-            const SizedBox(height: 8,),
-            Container(
-              padding: const EdgeInsets.only(
-                left: 16.0,
-              ),
-              margin: const EdgeInsets.symmetric(
-                horizontal: 15,
-              ),
-              height: height / 18.7,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: whiteFFFF,
-              ),
-              child: Row(
-                //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  Row(
-                    children: [
-                      Image.asset(
-                        'assets/notfolloup.png',
-                        scale: 2,
+                                                }else{
+                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                    const SnackBar(
+                                                        backgroundColor: Colors.red,
+                                                        content: Text('Please select date')),
+                                                  );
+                                                }
+
+                                              });
+                                        }
+                                    ))
+                              ],
+                            )
+                          ],
+                        ),
+                      ):Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        margin: const EdgeInsets.symmetric(horizontal: 16),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: grey.withOpacity(0.1),
+                              spreadRadius: 0.5,
+                              blurRadius: 1,
+                              offset: const Offset(0, 1),
+                            ),
+                          ],
+                        ),
+                        child:Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Align(
+                              alignment: Alignment.center,
+                              child: Text(
+                                "Edit Follow-Up",
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 15),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8.0),
+                              child: Text(
+                                "Next Up Date",
+                                style: TextStyle(
+                                  color: Colors.grey[600],
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                            ),
+                            Consumer<SalesExecutiveProvider>(
+                              builder: (context45, provider, child) {
+                                return TextFormField(
+                                  readOnly: true,
+                                  onTap: () => provider.followupPickDate(context,customerData!.followUpDate),
+                                  controller: provider.enquiryCustomerFollowUpDateCt,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: 14,
+                                  ),
+                                  decoration: InputDecoration(
+                                    fillColor: Colors.grey.shade100,
+                                    filled: true,
+                                    hintText: 'Select Date',
+                                    suffixIcon: InkWell(
+                                      onTap: () => provider.followupPickDate(context,customerData!.followUpDate),
+                                      child: const Icon(
+                                        Icons.calendar_month_outlined,
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                    border: OutlineInputBorder(
+                                      borderSide: BorderSide.none,
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                            const SizedBox(height: 10),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8.0),
+                              child: Text(
+                                "Remark",
+                                style: TextStyle(
+                                  color: Colors.grey[600],
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                            ),
+                            Consumer<SalesExecutiveProvider>(
+                                builder: (context58, provider, child) {
+                                  return TextField(
+                                    controller:provider.enquiryCustomerRemarkCt,
+                                    decoration: InputDecoration(
+                                      fillColor: Colors.grey.shade100,
+                                      filled: true,
+                                      hintStyle: TextStyle(
+                                        color: Colors.grey[600],
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                      hintText: 'Remark',
+                                      border: OutlineInputBorder(
+                                        borderSide: BorderSide.none,
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
+                                    ),
+                                  );
+                                }
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                Expanded(
+                                    child: SecondaryButton_Widget(
+                                        text: 'Cancel',
+                                        onPressed: () {
+                                          back(context);
+                                        })),
+                                sizedBoxWT10,
+                                Expanded(
+                                    child:  Consumer<SalesExecutiveProvider>(
+                                        builder: (context234,provider,child) {
+                                          return PrimaryButton_Widget(
+                                              text: 'Update',
+                                              onPressed: () {
+                                                if(provider.enquiryCustomerFollowUpDateCt.text.isNotEmpty){
+                                                  // provider.updateNextFollowUpDate(enquiryId,context);
+                                                  provider.editNextFollowUpDate(customerData!.enquiryId,context);
+
+                                                  back(context);
+                                                }else{
+                                                  ScaffoldMessenger.of(context).clearSnackBars();
+                                                  final screenHeight = MediaQuery.of(context).size.height;
+                                                  final safeBottomMargin = screenHeight * 0.7;
+                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                    SnackBar(
+                                                      duration: const Duration(seconds: 3),
+                                                      content: const Text(
+                                                        'Please pick date',
+                                                        style: TextStyle(fontSize: 15),
+                                                      ),
+                                                      backgroundColor: Colors.red,
+                                                      dismissDirection: DismissDirection.up,
+                                                      behavior: SnackBarBehavior.floating,
+                                                      margin: EdgeInsets.only(
+                                                        bottom: safeBottomMargin,
+                                                        left: 10,
+                                                        right: 10,
+                                                      ),
+                                                    ),
+                                                  );
+                                                }
+
+                                              }
+                                          );
+                                        }
+                                    ))
+                              ],
+                            )
+                          ],
+                        ),
                       ),
-                      const SizedBox(width: 10),
-                      Text_Widget(
-                        text: 'Follow-Up Not Required',
-                        fontSize: font12,
-                      )
                     ],
                   ),
-                  const Spacer(),
-                   EnableSwitch_Widget1(customerData: customerData,),
-                ],
-              ),
-            ),
+                if(customerData.classification=="Watchman"||customerData.isCreditCustomer=="YES")
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    margin: const EdgeInsets.only(left: 16,right: 16,bottom: 16,top: 10),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: grey.withOpacity(0.1),
+                          spreadRadius: 0.5,
+                          blurRadius: 1,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text_Widget(
+                          text: "Request Status",
+                          fontSize: font16,
+                          fontweight: wt500,
+                        ),
+                        sizedBoxHT5,
+                        if(customerData.classification=="Watchman")
+                          Consumer<SalesExecutiveProvider>(
+                              builder: (context25,saleExPro,child) {
+                                return Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Text_Widget(text: "FOC : ${saleExPro.numberOfFocBottles} Five Gallon Bottles", color: black1111, fontSize: font12),
+                                    Container(
+                                      alignment: Alignment.center,
+                                      decoration:  BoxDecoration(
+                                          color: saleExPro.focRequestStatus=="APPROVED"?greenFFE0:
+                                          saleExPro.focRequestStatus=="PENDING"?blue9CFE:redEE2E0,
+                                          borderRadius: const BorderRadius.all(Radius.circular(80))
+                                      ),
+                                      padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 7),
+                                      margin: const EdgeInsets.only(right: 5,bottom: 5),
+                                      child:   Text_Widget(text: saleExPro.focRequestStatus,
+                                          color: saleExPro.focRequestStatus=="APPROVED"?Colors.black87:
+                                          saleExPro.focRequestStatus=="PENDING"?Colors.white:redEE2E0,
+                                          fontSize: font13),
+                                    )
+                                  ],
+                                );
+                              }
+                          ),
+                        if(customerData.isCreditCustomer=="YES")
+                          Consumer<SalesExecutiveProvider>(
+                              builder: (context25,saleExPro,child) {
+                                return Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Text_Widget(text: "Credit Customer", color: black1111, fontSize: font14),
+                                    Container(
+                                      alignment: Alignment.center,
+                                      decoration:  BoxDecoration(
+                                          color: customerData.creditCustomerStatus=="APPROVED"?greenFFE0:
+                                          customerData.creditCustomerStatus=="PENDING"?blue9CFE:redEE2E0,
+                                          borderRadius: const BorderRadius.all(Radius.circular(80))
+                                      ),
+                                      padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 7),
+                                      margin: const EdgeInsets.only(right: 5,bottom: 5),
+                                      child:   Text_Widget(text:customerData.creditCustomerStatus,
+                                          color:customerData.creditCustomerStatus=="APPROVED"?Colors.black87:
+                                          customerData.creditCustomerStatus=="PENDING"?Colors.white:redEE2E0,
+                                          fontSize: font13),
+                                    )
+                                  ],
+                                );
+                              }
+                          ),
+
+                      ],
+                    ),
+                  ),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  margin: const EdgeInsets.only(left: 16,right: 16,bottom: 16,top: 10),
+                  decoration: BoxDecoration(
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: grey.withOpacity(0.1),
+                        spreadRadius: 0.5,
+                        blurRadius: 1,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text_Widget(
+                        text: "Follow-Up History",
+                        fontSize: font16,
+                        fontweight: wt500,
+                      ),
+                      sizedBoxHT5,
+                      Consumer<SalesExecutiveProvider>(
+                          builder: (context23,provider,child) {
+                            return customerData.followUpHistoryList.isNotEmpty?
+                            ListView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemCount: customerData.followUpHistoryList.length,
+                                itemBuilder: (BuildContext context45,int index) {
+                                  var item=customerData.followUpHistoryList[index];
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 5),
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Text_Widget(text: "Next Follow Up : ", color: grey9B9B, fontSize: font12),
+                                            Text_Widget(text: provider.outputDateFormat.format(item.followUpDate), fontSize: font12),
+                                          ],
+                                        ),
+                                        sizedBoxHT5,
+                                        Row(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text_Widget(text: "Remark : ", color: grey9B9B, fontSize: font12),
+                                            SizedBox(
+                                                width: width*.65,
+                                                child: Text_Widget(text: item.remark, fontSize: font14)),
+                                          ],
+                                        ),
+                                        sizedBoxHT5,
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.start,
+                                          children: [
+                                            Text_Widget(text: provider.outputDateTimeFormat.format(item.addedDate), color: grey9B9B, fontSize: font12),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 8,),
+
+                                      ],
+                                    ),
+                                  );
+                                }
+                            ):const SizedBox.shrink();
+                          }
+                      ),
+
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8,),
+                Container(
+                  padding: const EdgeInsets.only(
+                    left: 16.0,
+                  ),
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 15,
+                  ),
+                  height: height / 18.7,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: whiteFFFF,
+                  ),
+                  child: Row(
+                    //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Row(
+                        children: [
+                          Image.asset(
+                            'assets/notfolloup.png',
+                            scale: 2,
+                          ),
+                          const SizedBox(width: 10),
+                          Text_Widget(
+                            text: 'Follow-Up Not Required',
+                            fontSize: font12,
+                          )
+                        ],
+                      ),
+                      const Spacer(),
+                      EnableSwitch_Widget1(customerData: customerData,),
+                    ],
+                  ),
+                ),
+              ],)
+
           ],
         ),
       ),
@@ -1129,7 +1135,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                     // callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',), context);
                     ///ASIF COMMENTED FOR WEB
                     callNext(CustomerSalesDetailsScreen(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',
-                      customerCategory: customerData.classification, customerData: customerData,), context);
+                      customerCategory: customerData.classification, customerData: customerData, taskId: taskId,), context);
 
                   // }
                   // else{

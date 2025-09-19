@@ -622,7 +622,7 @@ String userPhoto, ServiceRequestSalesMan request,String from
                                 Navigator.of(context).pop();
                                 from=='Standby'?
 
-                                callNextReplacement(ServiceScreenForPhoneOrders(addedByPhone: userPhone,addedById: userId,addedByName:userName,request: request,), context):
+                                callNextReplacement(ServiceScreenForPhoneOrders(addedByPhone: userPhone,addedById: userId,addedByName:userName,request: request, region: userRegion,regionId: userRegionId,), context):
                                callNextReplacement(ServiceTechnicianHomeScreen(
                                  selectedServiceCategory: 'Postponed',
                                  userId: userId,
@@ -664,7 +664,8 @@ String userPhoto, ServiceRequestSalesMan request,String from
                                 Navigator.of(context).pop();
                                 from=='Standby'?
 
-                                callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: userPhone,addedById: userId,addedByName: userName,requestId:request.serviceRequestId,from: 'Standby',request: request,), context):
+                                callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: userPhone,addedById: userId,addedByName: userName,
+                                  requestId:request.serviceRequestId,from: 'Standby',request: request, region: userRegion,regionId: userDesignation,), context):
 
                                 callNextReplacement(ServiceDetailsScreen2(userId: userId,
                                   userName: userName,

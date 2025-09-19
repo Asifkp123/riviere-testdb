@@ -24,6 +24,7 @@ class TicketModelSm {
   final double customerPrice;
   final String buildingNumber;
   final String complaintBrief;
+  final String enquiryId;
 
   TicketModelSm({
     required this.docId,
@@ -49,6 +50,7 @@ class TicketModelSm {
     required this.customerPrice,
     required this.buildingNumber,
     required this.complaintBrief,
+    required this.enquiryId,
   });
 
   factory TicketModelSm.fromMap(Map<String, dynamic> map,String docId) {
@@ -75,7 +77,7 @@ class TicketModelSm {
       dsrBottles: map['DSR_BOTTLES'] ??0,
       customerPrice: (map['DSR_BOTTLES'] ??0).toDouble(),
       buildingNumber: map['BUILDING_NUMBER'] ?? '',
-      complaintBrief: map['COMPLAINT_BRIEF'] ?? '',
+      complaintBrief: map['COMPLAINT_BRIEF'] ?? '', enquiryId:map['ENQUIRY_ID'] ?? '',
     );
   }
 
@@ -100,6 +102,7 @@ class TicketModelSm {
       'ROUTE_NUMBER': routeNumber,
       'SUB_ISSUE': subIssue,
       'SUB_DETAILS_ISSUE': subDetailsIssue,
+      'ENQUIRY_ID': enquiryId,
     };
   }
 }

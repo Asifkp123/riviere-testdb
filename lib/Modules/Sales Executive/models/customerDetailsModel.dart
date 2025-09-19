@@ -573,6 +573,14 @@ class CustomerDetailsModel {
     }
     return 0.0; // fallback for "", null, etc.
   }
+  static int _toIntSafe(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is double) return value.toInt();
+    if (value is String) return int.tryParse(value) ?? 0;
+    return 0;
+  }
+
   // Factory constructor for creating a CustomerModel from a map (Firestore document)
   factory CustomerDetailsModel.fromMap(Map<String, dynamic> map, String id) {
     List<FollowUpHistoryModel> followUpHistory=[FollowUpHistoryModel(
@@ -672,13 +680,13 @@ class CustomerDetailsModel {
       latitude:_toDoubleSafe(map['LATITUDE']),
       longitude:_toDoubleSafe(map['LONGITUDE']),
       // longitude: (map['LONGITUDE'] ?? 0).toDouble(),
-      requiredBottles: (map['REQUIRED_BOTTLES'] ?? 0).toInt(),
-      noOfDispensers: (map['NUMBER_OF_DISPENSER'] ?? 0),
+      requiredBottles: _toIntSafe(map['REQUIRED_BOTTLES']),
+      noOfDispensers: _toIntSafe(map['NUMBER_OF_DISPENSER']),
       previousSupplier: map['CURRENT_SUPPLIER'] ?? '',
       previousSupplierId: map['CURRENT_SUPPLIER_ID'] ?? '',
       currentPrice:_toDoubleSafe(map['CURRENT_PRICE']),
       // currentPrice: (map['CURRENT_PRICE'] ?? 0).toDouble(),
-      weeklyConsumption: (map['CURRENT_WEEKLY_CONSUMPTION'] ?? 0).toInt(),
+      weeklyConsumption: _toIntSafe(map['CURRENT_WEEKLY_CONSUMPTION']),
       dndStatus: map['DND_STATUS'] ?? '',
       remarks: map['REMARKS'] ?? '',
       authorityName: map['AUTHORITY_NAME'] ?? '',
@@ -708,8 +716,8 @@ class CustomerDetailsModel {
       coupons: coupons,
       totalAmount:_toDoubleSafe(map['TOTAL_AMOUNT']),
       // totalAmount:(map["TOTAL_AMOUNT"]??0).toDouble(),
-      dsrBottles:(map["DSR_BOTTLES"]??0).toInt(),
-      approvedFocBottles:(map["APPROVED_FOC_BOTTLES"]??0).toInt(),
+      dsrBottles:_toIntSafe(map["DSR_BOTTLES"]??0),
+      approvedFocBottles:_toIntSafe(map["APPROVED_FOC_BOTTLES"]),
       regionId:  map['REGION_ID'] ?? '',
       lastServiceDate:  map['LAST_SERVICE_DATE'] != null ? (map['LAST_SERVICE_DATE'] as Timestamp).toDate():null,
       inActiveDate:  map['INACTIVE_DATE'] != null ? (map['INACTIVE_DATE'] as Timestamp).toDate():null,

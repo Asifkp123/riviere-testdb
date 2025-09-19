@@ -22,9 +22,9 @@ import '../../../../controllers/customerDetailScreenController.dart';
 import '../../../../widgets/AddEnquiry Lists.dart';
 
 class CustomerAddEnquiryScreen extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,route;
+  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,route,taskId;
   CustomerAddEnquiryScreen({super.key,required this.userId,required this.userName,required this.userPhone,
-    required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,required this.route});
+    required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,required this.route,required this.taskId});
 
   final formKey = GlobalKey<FormState>();
   final List<String> customerCategoryList = [
@@ -191,12 +191,12 @@ class CustomerAddEnquiryScreen extends StatelessWidget {
               Consumer<SalesExecutiveProvider>(
                 builder: (context89, value, child) {
                   return value.currentIndexName == "Residence Customer"
-                      ? AddEnquiryResidence_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN', route: route,from: fromWhere,)
+                      ? AddEnquiryResidence_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN', route: route,from: fromWhere, taskId: taskId,)
                       : value.currentIndexName == "Watchman"
-                      ? AddEnquiryWatchman_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,)
+                      ? AddEnquiryWatchman_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,taskId: taskId)
                       : value.currentIndexName == "Corporate Customer"
-                      ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,)
-                      : AddEnquiryShop_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,);
+                      ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,taskId: taskId,)
+                      : AddEnquiryShop_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,taskId: taskId);
                 },
               ),
 

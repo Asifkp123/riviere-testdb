@@ -1351,6 +1351,7 @@ if(addedType=="Continue"){
 
     }
     await db.collection("ENQUIRIES").doc(enquiryId).set(enquiryMap,SetOptions(merge: true));
+    addEnquiryToPendingTasks(enquiryId,enquiryMap);
     EnquiryModel newEnquiry = EnquiryModel(
         enquiryId,
         selectedCustomerCategory,
@@ -1415,6 +1416,17 @@ if(fromWhere == "NEW"){
     notifyListeners();
 
   }
+
+  Future<void> addEnquiryToPendingTasks(
+      String enquiryId, Map<String, dynamic> enquiryMap) async {
+    final docRef = db.collection("CUSTOMER_CARE_LOGS").doc(enquiryId);
+    final snapshot = await docRef.get();
+
+    if (snapshot.exists) {
+      await docRef.set(enquiryMap, SetOptions(merge: true));
+    }
+  }
+
 
   addEnquiryForExistingCustomer(BuildContext context,String route,String region,String regionId,String userName,String userId,
       String userPhone,String docId,String addedType,String fromWhere,) async {
@@ -2355,7 +2367,7 @@ if(fromWhere == "NEW"){
     finish(context);
     notifyListeners();
   }
-  Future<void> enquiryToBillsFromContinue(String key, CustomerDetailsModel customerData,BuildContext context) async {
+  Future<void> enquiryToBillsFromContinue(String key, CustomerDetailsModel customerData,String taskId,BuildContext context) async {
     final String documentId = key;
     // final userData = await getUserData();
     final prefs = await SharedPreferences.getInstance();
@@ -2534,6 +2546,7 @@ if(fromWhere == "NEW"){
     await db.collection("BILLS").doc("${customerData.route}_$documentId").set(salesMap);
     await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
     await db.collection("SERVICE_AGREEMENTS").doc("Nw$documentId").set(serviceAgreementMap);
+    addOtherCallCompletedStatus(taskId);
     if(loginJobRole=="Salesman"){
       await db.collection("STOCKS").doc(staffRouteId!.first).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
     }else{
@@ -2543,6 +2556,40 @@ if(fromWhere == "NEW"){
 
 
     isContinueEnquiry = false;
+    notifyListeners();
+  }
+
+
+  Future<void> addOtherCallCompletedStatus(String taskId) async {
+    final prefs = await SharedPreferences.getInstance();
+    print('task id  $taskId');
+    final String? userId = prefs.getString('userId');
+    final String? userName = prefs.getString('userName');
+    final String? phoneNumber = prefs.getString('phoneNumber');
+
+    final Map<String, dynamic> taskMap = {
+      "CALLED_STATUS": "Completed",
+      "CALL_TYPE_STATUS": "COMPLETED",
+      "TASK_COMPLETED_BY": userName ?? "",
+      "TASK_COMPLETED_BY_ID": userId ?? "",
+      "TASK_COMPLETED_BY_PHONE": phoneNumber ?? "",
+      "TASK_COMPLETED_BY_DATE": DateTime.now(),
+    };
+
+    // Update CUSTOMER_LOGS
+    await db.collection("CUSTOMER_LOGS").doc(taskId).set(taskMap, SetOptions(merge: true));
+
+    // Check and update CUSTOMER_CARE_LOGS
+    final queryCc = await db.collection("CUSTOMER_CARE_LOGS").doc(taskId).get();
+    if (queryCc.exists) {
+      await db.collection("CUSTOMER_CARE_LOGS").doc(taskId).set(taskMap, SetOptions(merge: true));
+    }
+
+    // Check and update CUSTOMER_CARE_PENDING_TASKS
+    final queryCcpt = await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(taskId).get();
+    if (queryCcpt.exists) {
+      await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(taskId).set(taskMap, SetOptions(merge: true));
+    }
     notifyListeners();
   }
 
@@ -14394,6 +14441,20 @@ List<AllProductDetailsModel>allProductDetailsList=[];
         ticketPendingTasksForSe.add(TicketModelSm.fromMap(doc.data(),doc.id));
       }
       notifyListeners();
+    }
+  }
+
+
+  fetchPC() async {
+    final doc = await db.collection("CUSTOMERS").doc('CCE1758186862131').get();
+
+    if (doc.exists) {
+      final data = doc.data(); // already Map<String, dynamic>?
+      if (data != null) {
+        await db.collection("ENQUIRIES")
+            .doc('CCE1758186862131')
+            .set(data); // you can also use .update(data)
+      }
     }
   }
 
