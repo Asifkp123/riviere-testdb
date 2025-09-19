@@ -21,10 +21,13 @@ class OtpPageServiceAgreement extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String region;
+  String regionId;
   String requestId;
   String from;
  final ServiceRequestSalesMan request;
-  OtpPageServiceAgreement({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.requestId,required this.from,required this.request});
+  OtpPageServiceAgreement({super.key,required this.addedById,required this.addedByName,required this.region,required this.regionId,
+    required this.addedByPhone,required this.requestId,required this.from,required this.request});
 
   final TextEditingController otpController = TextEditingController();
 
@@ -146,7 +149,7 @@ class OtpPageServiceAgreement extends StatelessWidget {
           height: 52,
           child: ElevatedButton(
             onPressed: () {
-              _showCustomBottomSheetAndNavigate(context,addedById,addedByName,addedByPhone,requestId,from,request);
+              _showCustomBottomSheetAndNavigate(context,addedById,addedByName,addedByPhone,region,regionId,requestId,from,request);
             },
             style: ElevatedButton.styleFrom(
               elevation: 0,
@@ -165,7 +168,7 @@ class OtpPageServiceAgreement extends StatelessWidget {
     );
   }
 }
-void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,String addedByName,String addedByPhone,String requestId,String from,
+void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,String addedByName,String addedByPhone,String region,String regionId,String requestId,String from,
     ServiceRequestSalesMan request ) {
   String gifImage = getGifForCategory();
   final salesManRequestProvider = Provider.of<Servicerequestcontrollers>(
@@ -274,7 +277,7 @@ void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,Str
           addedbyPhone: addedByPhone,
           addedById: addedById,
           addedbyName: addedByName,
-          addedRoute: '',
+          addedRoute: '', region: '', regionId: '', taskId: '',
         ),
         context,
       );

@@ -266,14 +266,14 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                   return  IconButton(
                     onPressed: () {
                       SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
-                      salesmanPro.fetchAssignedPendingTasks(widget.regionId,widget.route);
+                      salesmanPro.fetchAssignedPendingTasks(widget.regionId,widget.route,'SALESMAN',widget.userId);
                       provider.fetchPendingServiceRequests(widget.route);
                       // provider.fetchReturnProductTask(widget.regionId,widget.route);
                       callNext(PendingTaskScreenForSalesMan(
                         addedById: widget.userId,
                         addedbyName: widget.userName,
                         addedbyPhone: widget.userPhone,
-                        addedRoute: widget.route,
+                        addedRoute: widget.route, region: widget.region, regionId:  widget.regionId, taskId:'',
                       ), context);
                     },
                     icon: Badge.count(

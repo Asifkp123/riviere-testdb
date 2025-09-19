@@ -19,7 +19,10 @@ import '../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../General Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
+import '../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
 import '../controllers/customerDetailScreenController.dart';
+import '../controllers/salesManProvider.dart';
 
 void showShiftLocationForSMDialog(BuildContext context,) {
   var height = MediaQuery.of(context).size.height;
@@ -668,10 +671,11 @@ String addedByType;
                         builder: (context,customerProvider,child) {
                           return PrimaryButton_Widget(
                             text: 'Submit',
-                            onPressed: () {
+                            onPressed: () async {
                               if (_formKey.currentState!.validate()) {
+                                SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
                                 String requestId = DateTime.now().millisecondsSinceEpoch.toString();
-                                print('customerId$customerId');
+                                print('customerId $customerId');
                                 customerProvider.submitShiftLocation(context, requestId,customerId,regionId,addedById,addedByPhone,addedByType,addedByName);
                                 back(context);
                               }

@@ -18,9 +18,12 @@ class PickUpScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String region;
+  String regionId;
   String requestId;
   final ServiceRequestSalesMan request;
-   PickUpScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.requestId,required this.request});
+   PickUpScreen({super.key,required this.addedById,required this.addedByName,
+     required this.addedByPhone,required this.region,required this.regionId,required this.requestId,required this.request});
 
   @override
   Widget build(BuildContext context) {
@@ -168,8 +171,9 @@ class PickUpScreen extends StatelessWidget {
                           Navigator.of(context).pop();
                           // pickupSuccessAlertDialog(context,addedById,addedByName,addedByPhone);
 
-                          callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:requestId,from:"pickup",
-                          request: request,), context);
+                          callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,
+                            addedByName: addedByName,requestId:requestId,from:"pickup",
+                          request: request, region: region, regionId: regionId,), context);
                         },
                         child: Container(
                           width: width / 2.55,

@@ -12,6 +12,9 @@ import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/report
 import 'package:riviere/Modules/Sales%20Executive/views/stockTransferScreen/stockTransfer_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../../Salesman/controllers/ServiceRequestControllers.dart';
+import '../../../Salesman/controllers/salesManProvider.dart';
+import '../../../Salesman/views/serviceRequestScreen/serviceRequestListScreen.dart';
 import '../../controller/salesExecutiveHomeScreenProvider.dart';
 import '../../customers_Screen.dart';
 import '../homeScreen/home_Screen.dart';
@@ -29,7 +32,7 @@ class BottomNavigation extends StatelessWidget {
     final mainProvider = Provider.of<MainProvider>(context);
     SalesExecutiveHomeScreenProvider salesExHomePro = Provider.of<SalesExecutiveHomeScreenProvider>(context);
     final List<Widget> pages = [
-      HomeScreenForSalesExecutive(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId,),
+      HomeScreenForSalesExecutive(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId, taskId: '',),
       ReportScreen(userId:userId, fromWhere: 'SALES_EXECUTIVE', regionId: regionId,),
       CustomersScreen(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId),
       StockTransferScreen(addedByName: userName,addedById: userId,addedByPhone: userPhone,region: region,regionId: regionId),
@@ -114,11 +117,12 @@ class BottomNavigation extends StatelessWidget {
                       ],
                     ),
                     actions: [
-                      Consumer<SalesExecutiveProvider>(
-                        builder: (context78, sePro, child) {
+                      Consumer<Servicerequestcontrollers>(
+                        builder: (context78, provider, child) {
                           return  IconButton(
                             onPressed: () {
-                              sePro.fetchAssignedPendingTicketsForSe(regionId,userId);
+
+                              /// old
                               // SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
                               // salesmanPro.fetchAssignedPendingTickets(widget.regionId,widget.route);
                               // provider.fetchPendingServiceRequests(widget.route);
@@ -129,7 +133,22 @@ class BottomNavigation extends StatelessWidget {
                               //   addedbyPhone: widget.userPhone,
                               //   addedRoute: widget.route,
                               // ), context);
-                              callNext(TaskScreenForSe(), context);
+                              /// yasar commented
+                              // sePro.fetchAssignedPendingTicketsForSe(regionId,userId);
+                              // callNext(TaskScreenForSe(), context);
+
+                              ///
+                              SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
+                              salesmanPro.fetchAssignedPendingTasks(regionId,'','SALES_EXECUTIVE',userId);
+                              // provider.fetchPendingServiceRequests(route);
+                              // provider.fetchReturnProductTask(regionId,route);
+                              callNext(PendingTaskScreenForSalesMan(
+                                addedById: userId,
+                                addedbyName: userName,
+                                addedbyPhone: userPhone,
+                                addedRoute: '',region: region,regionId: regionId, taskId: '',
+                              ), context);
+
                             },
                             icon: Badge.count(
                               backgroundColor: Colors.red,

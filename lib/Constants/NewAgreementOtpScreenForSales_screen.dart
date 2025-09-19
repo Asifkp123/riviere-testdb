@@ -30,7 +30,8 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
       userPhone,
       region,
       regionId,
-      route;
+      route,
+      taskId;
   NewAgreementOtpScreenForSalesScreen({
     super.key,
     required this.phoneNumber,
@@ -43,6 +44,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
     required this.region,
     required this.regionId,
     required this.route,
+    required this.taskId,
   });
 
   @override
@@ -210,7 +212,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           final timestampMillis =
                               DateTime.now().microsecondsSinceEpoch;
                           String billId = timestampMillis.toString();
-                          await provider.enquiryToBillsFromContinue(billId, customerDetailsModel,context,);
+                          await provider.enquiryToBillsFromContinue(billId, customerDetailsModel,taskId,context,);
                           List<Map<String, dynamic>> items = [];
                           List<Map<String, dynamic>> agreementItems = [];
 
@@ -371,7 +373,8 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             );
                           }
 
-                        } else {
+                        }
+                        else {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                                 content: Text('Customer details not found')),
@@ -401,7 +404,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           userPhone,
                           region,
                           regionId,
-                          route)
+                          route,taskId)
                       : null,
                   child: Text(
                     'Resend OTP',

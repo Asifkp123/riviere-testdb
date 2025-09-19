@@ -971,7 +971,15 @@ class StoreManagerWebProvider with ChangeNotifier {
     _selectedRoute = value;
     notifyListeners();
   }
+  void clearRouteSelectionTable() {
+    _selected = '';
+    selectedRouteForCurrentReport = '';
+    _isRouteSelected = false;
+    _selectedRoute = '';
+    routeController?.clear();
 
+    notifyListeners();
+  }
   //  dropdown visibility handling.........
 
   String _selectedRoute = '';
@@ -1698,7 +1706,24 @@ class StoreManagerWebProvider with ChangeNotifier {
     _selectedDate = date;
     notifyListeners();
   }
+  void clearSelectedDateTable(String from) {
 
+    if(from == "route"){
+      _selectedDate = null;
+      DateTime today = DateTime.now();
+      getDeliveryOrder(today);
+    } else if(from == "product"){
+      _selectedDate = null;
+      DateTime today = DateTime.now();
+      getProductsReport(today);
+    }
+
+    notifyListeners();
+  }
+  void clearSelectedDateTablePro() {
+    _selectedDate = null;
+    notifyListeners();
+  }
   void applyDateReportFilters() {
     print(
         "Applying filters: selectedDate=$selectedDate, selectedForStock=$selectedForStock");
@@ -2164,8 +2189,10 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   List<Map<String, dynamic>> routeDataList = [];
   Map<String, dynamic>? totalRowData;
-
+  bool isLoadingTable = false;
   Future<void> getDeliveryOrder(DateTime selectedDate) async {
+    isLoadingTable = true;
+    notifyListeners();
     try {
       print("Fetching data for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate");
       routeDataList.clear();
@@ -2491,6 +2518,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       // print("Total Sales: $totalSalesSum");
       // print("Processing complete. Routes: ${routeDataList.length}");
 
+      isLoadingTable = false;
       notifyListeners();
 
     } catch (e) {
@@ -2504,6 +2532,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<String> productNames = [];
 
   Future<void> getProductsReport(DateTime selectedDate) async {
+    isLoadingTable = true;
+    notifyListeners();
     try {
       print("Fetching products report for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate");
       productDataList.clear();
@@ -2636,6 +2666,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       productTotalRow = totals;
 
       print("Products report fetched. Routes: ${productDataList.length}, Products: ${productNames.length}");
+      isLoadingTable = false;
       notifyListeners();
     } catch (e) {
       print("Error in getProductsReport: $e");

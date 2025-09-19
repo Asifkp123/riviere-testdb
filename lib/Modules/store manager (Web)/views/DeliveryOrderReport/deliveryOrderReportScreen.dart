@@ -2,293 +2,346 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/store_manager_web_controller.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
 
-class DeliveryOrderReportScreen extends StatelessWidget {
-  DeliveryOrderReportScreen({super.key});
+  class DeliveryOrderReportScreen extends StatelessWidget {
+    DeliveryOrderReportScreen({super.key});
 
-  List<String> allColumns = [
-    'Route',
-    'Total Load',
-    'Balance',
-    'Damage',
-    'Total Sales',
-    'Empty',
-    'New Agreements',
-    'Extra Agreements',
-    'Return Agreements',
-    'Cancel Agreements',
-    'Lost Agreements',
-    'Missing',
-    'Excess',
-  ];
+    List<String> allColumns = [
+      'Route',
+      'Total Load',
+      'Balance',
+      'Damage',
+      'Total Sales',
+      'Empty',
+      'New Agreements',
+      'Extra Agreements',
+      'Return Agreements',
+      'Cancel Agreements',
+      'Lost Agreements',
+      'Missing',
+      'Excess',
+    ];
 
-  Widget _buildDataTable(List<Map<String, dynamic>> routeData, Map<String, dynamic>? totalRow, BuildContext context) {
-    final double tableWidth = MediaQuery.of(context).size.width - 32;
-    List<List<String>> rows = routeData.map((route) {
-      return [
-        route['routeName']?.toString() ?? '',
-        route['totalLoad']?.toString() ?? '0',
-        route['balance']?.toString() ?? '0',
-        route['damage']?.toString() ?? '0',
-        route['totalSales']?.toString() ?? '0',
-        route['empty']?.toString() ?? '0',
-        route['newAgreements']?.toString() ?? '0',
-        route['extraAgreements']?.toString() ?? '0',
-        route['returnAgreements']?.toString() ?? '0',
-        route['cancelAgreements']?.toString() ?? '0',
-        route['lostAgreements']?.toString() ?? '0',
-        route['missing']?.toString() ?? '0',
-        route['excess']?.toString() ?? '0',
-      ];
-    }).toList();
+    Widget _buildDataTable(List<Map<String, dynamic>> routeData, Map<String, dynamic>? totalRow, BuildContext context) {
+      final double tableWidth = MediaQuery.of(context).size.width - 32;
 
-    if (totalRow != null) {
-      rows.add([
-        'Total',
-        totalRow['totalLoad']?.toString() ?? '0',
-        totalRow['balance']?.toString() ?? '0',
-        totalRow['damage']?.toString() ?? '0',
-        totalRow['totalSales']?.toString() ?? '0',
-        totalRow['empty']?.toString() ?? '0',
-        totalRow['newAgreements']?.toString() ?? '0',
-        totalRow['extraAgreements']?.toString() ?? '0',
-        totalRow['returnAgreements']?.toString() ?? '0',
-        totalRow['cancelAgreements']?.toString() ?? '0',
-        totalRow['lostAgreements']?.toString() ?? '0',
-        totalRow['missing']?.toString() ?? '0',
-        totalRow['excess']?.toString() ?? '0',
-      ]);
-    }
+      List<Map<String, dynamic>> filteredRouteData = routeData;
+      final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+      if (provider.selectedRouteForCurrentReport != null &&
+          provider.selectedRouteForCurrentReport!.isNotEmpty &&
+          provider.selectedRouteForCurrentReport != 'No assigned routes') {
 
-    if (rows.isEmpty) {
-      return Center(
-        child: Text(
-          'No data available for the selected filters.',
-          style: TextStyle(
-            color: Colors.grey.shade600,
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
+        filteredRouteData = routeData.where((route) {
+          String routeName = route['routeName']?.toString() ?? '';
+          return routeName == provider.selectedRouteForCurrentReport;
+        }).toList();
+
+        print("Filtering for route: ${provider.selectedRouteForCurrentReport}");
+        print("Original data count: ${routeData.length}");
+        print("Filtered data count: ${filteredRouteData.length}");
+      }
+
+      List<List<String>> rows = filteredRouteData.map((route) {
+        return [
+          route['routeName']?.toString() ?? '',
+          route['totalLoad']?.toString() ?? '0',
+          route['balance']?.toString() ?? '0',
+          route['damage']?.toString() ?? '0',
+          route['totalSales']?.toString() ?? '0',
+          route['empty']?.toString() ?? '0',
+          route['newAgreements']?.toString() ?? '0',
+          route['extraAgreements']?.toString() ?? '0',
+          route['returnAgreements']?.toString() ?? '0',
+          route['cancelAgreements']?.toString() ?? '0',
+          route['lostAgreements']?.toString() ?? '0',
+          route['missing']?.toString() ?? '0',
+          route['excess']?.toString() ?? '0',
+        ];
+      }).toList();
+
+      if (filteredRouteData.isNotEmpty) {
+        Map<String, dynamic> calculatedTotal = {
+          'routeName': 'Total',
+          'totalLoad': filteredRouteData.fold(0, (sum, route) => sum + (route['totalLoad'] as int? ?? 0)),
+          'balance': filteredRouteData.fold(0, (sum, route) => sum + (route['balance'] as int? ?? 0)),
+          'damage': filteredRouteData.fold(0, (sum, route) => sum + (route['damage'] as int? ?? 0)),
+          'totalSales': filteredRouteData.fold(0, (sum, route) => sum + (route['totalSales'] as int? ?? 0)),
+          'empty': filteredRouteData.fold(0, (sum, route) => sum + (route['empty'] as int? ?? 0)),
+          'newAgreements': filteredRouteData.fold(0, (sum, route) => sum + (route['newAgreements'] as int? ?? 0)),
+          'extraAgreements': filteredRouteData.fold(0, (sum, route) => sum + (route['extraAgreements'] as int? ?? 0)),
+          'returnAgreements': filteredRouteData.fold(0, (sum, route) => sum + (route['returnAgreements'] as int? ?? 0)),
+          'cancelAgreements': filteredRouteData.fold(0, (sum, route) => sum + (route['cancelAgreements'] as int? ?? 0)),
+          'lostAgreements': filteredRouteData.fold(0, (sum, route) => sum + (route['lostAgreements'] as int? ?? 0)),
+          'missing': filteredRouteData.fold(0, (sum, route) => sum + (route['missing'] as int? ?? 0)),
+          'excess': filteredRouteData.fold(0, (sum, route) => sum + (route['excess'] as int? ?? 0)),
+        };
+
+        rows.add([
+          'Total',
+          calculatedTotal['totalLoad']?.toString() ?? '0',
+          calculatedTotal['balance']?.toString() ?? '0',
+          calculatedTotal['damage']?.toString() ?? '0',
+          calculatedTotal['totalSales']?.toString() ?? '0',
+          calculatedTotal['empty']?.toString() ?? '0',
+          calculatedTotal['newAgreements']?.toString() ?? '0',
+          calculatedTotal['extraAgreements']?.toString() ?? '0',
+          calculatedTotal['returnAgreements']?.toString() ?? '0',
+          calculatedTotal['cancelAgreements']?.toString() ?? '0',
+          calculatedTotal['lostAgreements']?.toString() ?? '0',
+          calculatedTotal['missing']?.toString() ?? '0',
+          calculatedTotal['excess']?.toString() ?? '0',
+        ]);
+      }
+
+      if (rows.isEmpty) {
+        return Center(
+          child: Text(
+            'No data available for the selected filters.',
+            style: TextStyle(
+              color: Colors.grey.shade600,
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        );
+      }
+
+
+      return SizedBox(
+        width: double.infinity,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: tableWidth),
+            child: Theme(
+              data: Theme.of(context).copyWith(
+                dataTableTheme: DataTableThemeData(
+                  headingTextStyle: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white,
+                  ),
+                  dataTextStyle: const TextStyle(fontSize: 14),
+                  horizontalMargin: 12,
+                  columnSpacing: 20,
+                  dividerThickness: 0.5,
+                  headingRowColor: MaterialStateProperty.all(Color(0xFFE3F2FD)),
+                ),
+              ),
+              child: DataTable(
+                border: TableBorder.all(
+                  color: Colors.white,
+                  width: 1.5,
+                ),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                ),
+                columns: [
+                  const DataColumn(
+                    label: Text(
+                      'SL',
+                      style: TextStyle(
+                        color: Color(0xFF111111),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  ...allColumns.map((column) => DataColumn(
+                    label: Text(
+                      column,
+                      style: const TextStyle(
+                        color: Color(0xFF111111),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  )),
+                ],
+                rows: List.generate(
+                  rows.length,
+                      (index) => DataRow(
+                    color: MaterialStateProperty.all(
+                      rows[index][0] == 'Total'
+                          ? Colors.grey.shade200
+                          : (index.isEven ? Colors.white : Color(0xFFF5F5F5)),
+                    ),
+                    cells: [
+                      DataCell(Text(
+                        rows[index][0] == 'Total' ? '' : '${index + 1}',
+                        style: TextStyle(
+                          color: Color(0xFF545454),
+                          fontSize: 14,
+                          fontWeight: rows[index][0] == 'Total' ? FontWeight.w700 : FontWeight.w600,
+                        ),
+                      )),
+                      ...rows[index].map((cell) => DataCell(Text(
+                        cell,
+                        style: TextStyle(
+                          color: Color(0xFF545454),
+                          fontSize: 14,
+                          fontWeight: rows[index][0] == 'Total' ? FontWeight.w700 : FontWeight.w600,
+                        ),
+                      ))),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       );
     }
 
-    return SizedBox(
-      width: double.infinity,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minWidth: tableWidth),
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              dataTableTheme: DataTableThemeData(
-                headingTextStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                ),
-                dataTextStyle: const TextStyle(fontSize: 14),
-                horizontalMargin: 12,
-                columnSpacing: 20,
-                dividerThickness: 0.5,
-                headingRowColor: MaterialStateProperty.all(Color(0xFFE3F2FD)),
-              ),
-            ),
-            child: DataTable(
-              border: TableBorder.all(
-                color: Colors.white,
-                width: 1.5,
-              ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-              ),
-              columns: [
-                const DataColumn(
-                  label: Text(
-                    'SL',
-                    style: TextStyle(
-                      color: Color(0xFF111111),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                ...allColumns.map((column) => DataColumn(
-                  label: Text(
-                    column,
-                    style: const TextStyle(
-                      color: Color(0xFF111111),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                )),
-              ],
-              rows: List.generate(
-                rows.length,
-                    (index) => DataRow(
-                  color: MaterialStateProperty.all(
-                    rows[index][0] == 'Total'
-                        ? Colors.grey.shade200
-                        : (index.isEven ? Colors.white : Color(0xFFF5F5F5)),
-                  ),
-                  cells: [
-                    DataCell(Text(
-                      rows[index][0] == 'Total' ? '' : '${index + 1}',
-                      style: TextStyle(
-                        color: Color(0xFF545454),
-                        fontSize: 14,
-                        fontWeight: rows[index][0] == 'Total' ? FontWeight.w700 : FontWeight.w600,
-                      ),
-                    )),
-                    ...rows[index].map((cell) => DataCell(Text(
-                      cell,
-                      style: TextStyle(
-                        color: Color(0xFF545454),
-                        fontSize: 14,
-                        fontWeight: rows[index][0] == 'Total' ? FontWeight.w700 : FontWeight.w600,
-                      ),
-                    ))),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDateFieldCurrentReport(String label, BuildContext context) {
-    return GestureDetector(
-      onTap: () async {
-        final dateProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-        DateTime initialDate = dateProvider.selectedDate ?? DateTime.now();
-        DateTime? pickedDate = await showDatePicker(
-          context: context,
-          initialDate: initialDate,
-          firstDate: DateTime(2000),
-          lastDate: DateTime.now(),
-        );
-        if (pickedDate != null) {
-          print("Selected date: $pickedDate");
-          dateProvider.setSelectedDate(pickedDate);
-          await dateProvider.getDeliveryOrder(pickedDate);
-        }
-      },
-      child: Consumer<StoreManagerWebProvider>(
-        builder: (context, dateProvider, child) {
-          final dateFormatter = DateFormat('dd/MM/yyyy');
-          String displayText = dateProvider.selectedDate != null
-              ? dateFormatter.format(dateProvider.selectedDate!)
-              : label;
-          return Container(
-            height: 50,
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade300),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Stack(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(40, 12, 12, 12),
-                  child: Text(
-                    displayText,
-                    style: TextStyle(
-                      color: dateProvider.selectedDate != null ? Colors.black : Colors.grey.shade600,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
-                const Positioned(
-                  left: 12,
-                  top: 12,
-                  child: Icon(Icons.calendar_month_outlined, size: 20, color: Colors.black),
-                ),
-              ],
-            ),
+    Widget _buildDateFieldCurrentReport(String label, BuildContext context) {
+      return GestureDetector(
+        onTap: () async {
+          final dateProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+          DateTime initialDate = dateProvider.selectedDate ?? DateTime.now();
+          DateTime? pickedDate = await showDatePicker(
+            context: context,
+            initialDate: initialDate,
+            firstDate: DateTime(2000),
+            lastDate: DateTime.now(),
           );
+          if (pickedDate != null) {
+            print("Selected date: $pickedDate");
+            dateProvider.setSelectedDate(pickedDate);
+            await dateProvider.getDeliveryOrder(pickedDate);
+          }
         },
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Consumer<StoreManagerWebProvider>(
-      builder: (context44,filterProvider, child) {
-        return Scaffold(
-          backgroundColor: const Color(0xFFF4F4F4),
-          body: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: SingleChildScrollView( // Added for vertical scrolling
-              child: Column(
+        child: Consumer<StoreManagerWebProvider>(
+          builder: (context, dateProvider, child) {
+            final dateFormatter = DateFormat('dd/MM/yyyy');
+            String displayText = dateProvider.selectedDate != null
+                ? dateFormatter.format(dateProvider.selectedDate!)
+                : label;
+            return Container(
+              height: 50,
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.grey.shade300),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Stack(
                 children: [
-                  Container(
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(12),
-                        topRight: Radius.circular(12),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(40, 12, 40, 12),
+                    child: Text(
+                      displayText,
+                      style: TextStyle(
+                        color: dateProvider.selectedDate != null
+                            ? Colors.black
+                            : Colors.grey.shade600,
+                        fontSize: 14,
                       ),
                     ),
-                    child: Consumer<StoreManagerWebProvider>(
-                      builder: (context, filterProvider, child) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            // Padding(
-                            //   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                            //   child: Column(
-                            //     children: [
-                            //       Row(
-                            //         children: [
-                            //           SizedBox(
-                            //             width: 200,
-                            //             child: _buildDateFieldCurrentReport('Select Date', context),
-                            //           ),
-                            //           SizedBox(width: 10),
-                            //           SizedBox(
-                            //             width: 300,
-                            //             child: RouteSelectionWidget(width: 800),
-                            //           ),
-                            //         ],
-                            //       ),
-                            //     ],
-                            //   ),
-                            // ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                              child: Column(
-                                children: [
-                                  Row(
-                                    children: [
-                                      SizedBox(
-                                        width: 200,
-                                        child: _buildDateFieldCurrentReport('Select Date', context),
-                                      ),
-                                      SizedBox(width: 10),
-                                      SizedBox(
-                                        width: 300,
-                                        child: RouteSelectionWidget(width: 800),
-                                      ),
-                                      Expanded(
-                                        child: ElevatedButton(
+                  ),
+                  const Positioned(
+                    left: 12,
+                    top: 12,
+                    child: Icon(Icons.calendar_month_outlined, size: 20, color: Colors.black),
+                  ),
+
+                  if (dateProvider.selectedDate != null)
+                    Positioned(
+                      right: 12,
+                      top: 12,
+                      child: GestureDetector(
+                        onTap: () {
+                          dateProvider.clearSelectedDateTable('route');
+                        },
+                        child: const Icon(Icons.clear, size: 20, color: Colors.grey),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+      );
+    }
+
+
+    @override
+    Widget build(BuildContext context) {
+      return Consumer<StoreManagerWebProvider>(
+        builder: (context44,filterProvider, child) {
+          return Scaffold(
+            backgroundColor: const Color(0xFFF4F4F4),
+            body: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    Container(
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(12),
+                          topRight: Radius.circular(12),
+                        ),
+                      ),
+                      child: Consumer<StoreManagerWebProvider>(
+                        builder: (context, filterProvider, child) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // Padding(
+                              //   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                              //   child: Column(
+                              //     children: [
+                              //       Row(
+                              //         children: [
+                              //           SizedBox(
+                              //             width: 200,
+                              //             child: _buildDateFieldCurrentReport('Select Date', context),
+                              //           ),
+                              //           SizedBox(width: 10),
+                              //           SizedBox(
+                              //             width: 300,
+                              //             child: RouteSelectionWidget(width: 800),
+                              //           ),
+                              //         ],
+                              //       ),
+                              //     ],
+                              //   ),
+                              // ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                child: Column(
+                                  children: [
+                                    Row(
+                                      children: [
+                                        SizedBox(
+                                          width: 200,
+                                          child: _buildDateFieldCurrentReport('Select Date', context),
+                                        ),
+                                        SizedBox(width: 10),
+                                        SizedBox(
+                                          width: 300,
+                                          child: RouteSelectionWidget(width: 800),
+                                        ),
+                                        const Spacer(),
+                                        ElevatedButton(
                                           style: ElevatedButton.styleFrom(
                                             backgroundColor:blue3F9D,
-                                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
                                             shape: RoundedRectangleBorder(
                                               borderRadius: BorderRadius.circular(8),
                                             ),
                                           ),
                                           onPressed: () {
+                                            filterProvider.clearRouteSelectionTable();
+                                            filterProvider.clearSelectedDateTablePro();
                                             DateTime today = DateTime.now();
                                             filterProvider.getProductsReport(today);
                                             Navigator.push(
@@ -307,35 +360,44 @@ class DeliveryOrderReportScreen extends StatelessWidget {
                                             ),
                                           ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                                      ],
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
-                              child: _buildDataTable(
-                                filterProvider.routeDataList,
-                                filterProvider.totalRowData,
-                                context,
+                              // Padding(
+                              //   padding: const EdgeInsets.symmetric(horizontal: 16),
+                              //   child: _buildDataTable(
+                              //     filterProvider.routeDataList,
+                              //     filterProvider.totalRowData,
+                              //     context,
+                              //   ),
+                              // ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 16),
+                                child: _buildDataTable(
+                                  filterProvider.routeDataList,
+                                  filterProvider.totalRowData,
+                                  context,
+                                ),
                               ),
-                            ),
-                          ],
-                        );
-                      },
+                              if (filterProvider.isLoadingTable)
+                                Center(child: const CircularProgressIndicator()),
+                            ],
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 35),
-                ],
+                    SizedBox(height: 35),
+                  ],
+                ),
               ),
             ),
-          ),
-        );
-      }
-    );
+          );
+        }
+      );
+    }
   }
-}
 
 
 class RouteSelectionWidget extends StatefulWidget {
@@ -346,9 +408,6 @@ class RouteSelectionWidget extends StatefulWidget {
   @override
   State<RouteSelectionWidget> createState() => _RouteSelectionWidgetState();
 }
-
-
-
 class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
   bool _routesLoaded = false;
 
@@ -361,11 +420,11 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
         final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
         print("Provider: $provider");
         print("Current Staff Details: ${provider.currentStaffDetails}");
-        String userRegion = provider.currentStaffDetails?.staffRegionId ?? "";
+        String userRegion = provider.currentStaffDetails?.staffRegion ?? "";
         print("User Region (staffRegionId): $userRegion");
         if (userRegion.isNotEmpty) {
           print("Loading routes for region: $userRegion");
-          provider.loadRoutes(userRegion);
+          provider.loadRoutesForRegion(userRegion);
           _routesLoaded = true;
         } else {
           print("No user region found. Routes not loaded.");
@@ -393,10 +452,12 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                 return ['No assigned routes'];
               }
               return provider.assignedRoutes
-                  .where((String route) => route
-                  .toLowerCase()
-                  .contains(textEditingValue.text.toLowerCase()))
+                  .map((route) => route.toString().replaceAll('[', '').replaceAll(']', ''))
+                  .toSet()
+                  .where((String route) =>
+                  route.toLowerCase().contains(textEditingValue.text.toLowerCase()))
                   .toList();
+
             },
             displayStringForOption: (String option) => option,
             fieldViewBuilder: (BuildContext context,
@@ -447,7 +508,6 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
             },
             onSelected: (String selection) {
               provider.selectType(selection);
-              provider.applyRouteReportFiltersdeliveryOrder(); // Fixed typo
               FocusScope.of(context).unfocus();
             },
             optionsViewBuilder: (BuildContext context,
@@ -511,6 +571,21 @@ class ProductsReportScreen extends StatelessWidget {
     final provider = Provider.of<StoreManagerWebProvider>(context);
     List<String> productNames = provider.productNames ?? [];
 
+    List<Map<String, dynamic>> filteredProductData = productDataList;
+
+    if (provider.selectedRouteForCurrentReport != null &&
+        provider.selectedRouteForCurrentReport!.isNotEmpty &&
+        provider.selectedRouteForCurrentReport != 'No assigned routes') {
+
+      filteredProductData = productDataList.where((product) {
+        String routeName = product['routeName']?.toString() ?? '';
+        return routeName == provider.selectedRouteForCurrentReport;
+      }).toList();
+
+      print("Products filtering for route: ${provider.selectedRouteForCurrentReport}");
+      print("Original product data count: ${productDataList.length}");
+      print("Filtered product data count: ${filteredProductData.length}");
+    }
 
     List<String> columns = [
       'SL',
@@ -518,8 +593,7 @@ class ProductsReportScreen extends StatelessWidget {
       ...productNames.expand((product) => ['Issued $product', 'Return $product']).toList(),
     ];
 
-
-    List<List<String>> rows = productDataList.map((routeData) {
+    List<List<String>> rows = filteredProductData.map((routeData) {
       return [
         routeData['routeName']?.toString() ?? '',
         routeData['routeName']?.toString() ?? '',
@@ -530,14 +604,29 @@ class ProductsReportScreen extends StatelessWidget {
       ];
     }).toList();
 
-    // Add total row
-    if (totalRow != null) {
+    if (filteredProductData.isNotEmpty) {
+      Map<String, dynamic> calculatedTotalRow = {'routeName': 'Total'};
+
+      for (String product in productNames) {
+        int issuedTotal = 0;
+        int returnTotal = 0;
+
+        for (var routeData in filteredProductData) {
+          issuedTotal += routeData['issued_$product'] as int? ?? 0;
+          returnTotal += routeData['return_$product'] as int? ?? 0;
+        }
+
+        calculatedTotalRow['issued_$product'] = issuedTotal;
+        calculatedTotalRow['return_$product'] = returnTotal;
+      }
+
+
       rows.add([
-        '', // SL empty for Total
+        '',
         'Total',
         ...productNames.expand((product) => [
-          totalRow['issued_$product']?.toString() ?? '0',
-          totalRow['return_$product']?.toString() ?? '0',
+          calculatedTotalRow['issued_$product']?.toString() ?? '0',
+          calculatedTotalRow['return_$product']?.toString() ?? '0',
         ]).toList(),
       ]);
     }
@@ -669,7 +758,7 @@ class ProductsReportScreen extends StatelessWidget {
             child: Stack(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(40, 12, 12, 12),
+                  padding: const EdgeInsets.fromLTRB(40, 12, 40, 12),
                   child: Text(
                     displayText,
                     style: TextStyle(
@@ -685,6 +774,19 @@ class ProductsReportScreen extends StatelessWidget {
                   top: 12,
                   child: Icon(Icons.calendar_month_outlined, size: 20, color: Colors.black),
                 ),
+
+
+                if (dateProvider.selectedDate != null)
+                  Positioned(
+                    right: 12,
+                    top: 12,
+                    child: GestureDetector(
+                      onTap: () {
+                        dateProvider.clearSelectedDateTable("product");
+                      },
+                      child: const Icon(Icons.clear, size: 20, color: Colors.grey),
+                    ),
+                  ),
               ],
             ),
           );
@@ -693,67 +795,82 @@ class ProductsReportScreen extends StatelessWidget {
     );
   }
 
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F4),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(12),
-                    topRight: Radius.circular(12),
-                  ),
-                ),
-                child: Consumer<StoreManagerWebProvider>(
-                  builder: (context, provider, child) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                          child: Column(
-                            children: [
-                              Row(
+    return Consumer<StoreManagerWebProvider>(
+      builder: (context11,value11,child) {
+        return Scaffold(
+          appBar: Appbar_Widget(
+            title: 'Products',
+            onBackPressed: () async {
+            back(context);
+            value11.clearSelectedDateTable("route");
+            value11.selectType('');
+            },
+          ),
+          backgroundColor: const Color(0xFFF4F4F4),
+          body: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  Container(
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(12),
+                        topRight: Radius.circular(12),
+                      ),
+                    ),
+                    child: Consumer<StoreManagerWebProvider>(
+                      builder: (context, provider, child) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                              child: Column(
                                 children: [
-                                  SizedBox(
-                                    width: 200,
-                                    child: _buildDateFieldProductsReport('Select Date', context),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  const SizedBox(
-                                    width: 300,
-                                    child: RouteSelectionWidget(width: 800),
-                                  ),
+                                  Row(
+                                    children: [
+                                      SizedBox(
+                                        width: 200,
+                                        child: _buildDateFieldProductsReport('Select Date', context),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      const SizedBox(
+                                        width: 300,
+                                        child: RouteSelectionWidget(width: 800),
+                                      ),
 
+                                    ],
+                                  ),
                                 ],
                               ),
-                            ],
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: _buildDataTable(
-                            provider.productDataList ?? [],
-                            provider.productTotalRow,
-                            context,
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              child: _buildDataTable(
+                                provider.productDataList ?? [],
+                                provider.productTotalRow,
+                                context,
+                              ),
+                            ),
+                            if (provider.isLoadingTable)
+                              Center(child: const CircularProgressIndicator()),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 35),
+                ],
               ),
-              const SizedBox(height: 35),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      }
     );
   }
 }

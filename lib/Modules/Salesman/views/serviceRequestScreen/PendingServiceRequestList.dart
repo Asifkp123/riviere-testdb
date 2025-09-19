@@ -22,6 +22,8 @@ class Pendingservicerequestlist extends StatefulWidget {
   final String addedByName;
   final String addedByPhone;
   final String addedRoute;
+  final String region;
+  final String regionId;
 
   const Pendingservicerequestlist({
     super.key,
@@ -29,6 +31,8 @@ class Pendingservicerequestlist extends StatefulWidget {
     required this.addedByName,
     required this.addedByPhone,
     required this.addedRoute,
+    required this.region,
+    required this.regionId,
   });
 
   @override
@@ -51,7 +55,7 @@ class _PendingservicerequestlistState extends State<Pendingservicerequestlist> {
     return IssueListScreen(
       addedById: widget.addedById,
       addedByName: widget.addedByName,
-      addedByPhone: widget.addedByPhone,
+      addedByPhone: widget.addedByPhone, region: widget.region, regionId: widget.regionId,
     );
   }
 }
@@ -60,12 +64,16 @@ class IssueListScreen extends StatelessWidget {
   final String addedById;
   final String addedByName;
   final String addedByPhone;
+  final String region;
+  final String regionId;
 
   const IssueListScreen({
     super.key,
     required this.addedById,
     required this.addedByName,
     required this.addedByPhone,
+    required this.region,
+    required this.regionId,
   });
 
   @override
@@ -95,7 +103,7 @@ class IssueListScreen extends StatelessWidget {
                       context,
                       MaterialPageRoute(
                           builder: (context) =>
-                              ServiceScreenForPhoneOrders(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request:request ,)),
+                              ServiceScreenForPhoneOrders(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request:request, region: region, regionId: regionId ,)),
                     );
                   }
                   else if (request.requestStatus  == 'SERVICED') {

@@ -555,6 +555,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
       addPrefixes(customerId.toLowerCase());
 
+      print(selectedAgents.length);
+      print(selectedExecutive.length);
+      print("selectedAgents.length");
+      print("selectedExecutive.length");
       // -- Build phone order data
       final Map<String, dynamic> phoneOrderData = {
         'DELIVERY_DATE': formattedDate,
@@ -570,10 +574,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'URGENT_ORDER': isUrgentOrderSelected ? 'Yes' : 'No',
         'PAYMENT_TYPE': _radioVal,
         'CUSTOMER_MESSAGE': messageController.text,
+        'BANK_TRANSFER_AMOUNT': int.parse(phoneOrderAmountController.text) ,
 
         // -- Assignment
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
-        'ASSIGNED_ROUTE': routeId,
+        // 'ASSIGNED_ROUTE': (selectedAgents.isEmpty ||selectedExecutive.isEmpty) ? routeId : '',
         'ASSIGNED_STAFF_ID': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentID).toList()
             : selectedExecutive.map((a) => a.agentID).toList(),
@@ -588,7 +593,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_ID': activityLogsPro.selectedCustomerID,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'REGION_ID': customerData['REGION_ID'] ?? '',
-        'CUSTOMER_PRICE': customerData['CUSTOMER_PRICE'] ?? '',
+        'CUSTOMER_PRICE': customerData['CUSTOMER_PRICE'] ?? 0,
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
@@ -603,7 +608,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'STREET_NAME': customerData['STREET_NAME'] ?? '',
         'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
 
-        // -- Meta
         'ADDED_BY_NAME': forwardedByName,
         'DATE': now.toLocal().toString().split(' ')[0],
         'TIME': now.toLocal().toString().split(' ')[1],
@@ -622,6 +626,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'SEARCHABLE_FIELD': prefixes.toList(),
       };
 
+
+      if (selectedAgents.isEmpty && selectedExecutive.isEmpty) {
+        phoneOrderData['ASSIGNED_ROUTE'] = routeId;
+      } else {
+        phoneOrderData['ASSIGNED_ROUTE'] = FieldValue.delete();
+      }
+
+
       if (isEdit == false) {
         phoneOrderData['CALLED_STATUS'] = "Pending";
       }
@@ -639,6 +651,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           phoneOrderData, SetOptions(merge: true));
       batch.set(db.collection('PHONE_ORDERS').doc(phoneOrderId), phoneOrderData,
           SetOptions(merge: true));
+      print(phoneOrderData);
+      print("phoneOrderData");
 
       // Additional logic for CUSTOMER_CARE_PENDING_TASKS/CUSTOMER_CARE_LOGS
       Future<void> handleCareCollections() async {
@@ -2044,6 +2058,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void clearSelectedStaffIDs() {
+
+      selectedExecutive.clear();
+
+    notifyListeners();
+  }
   bool isProductSelected(String productId) {
     print(productId);
     print("productIdproductId");
@@ -3175,6 +3195,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
 
       print("askmndkjansdkndjkwjndsnass");
+      print(selectedExecutive.map((e) => e.agentID));
+      print("selectedExecutive.map((e) => e.agentID)");
+      // 'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
 
       map["CUSTOMER_ID"] = id;
       map["SECTION"] = sectionNo ?? "";
@@ -3226,8 +3249,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["URGENT_ORDER"] = isUrgent ?? false;
       map["PAYMENT_METHOD"] = selectedPaymentMethod ?? "";
       map["ASSIGNED_TO"] = selectedJobRoll.jobRollName;
-      map["ASSIGNED_STAFF_ID"] =
-          selectedAgents.map((a) => a.agentID ?? "").toList();
+      // map["ASSIGNED_STAFF_ID"] =selectedAgents.map((a) => a.agentID ?? "").toList();
+
+      map["ASSIGNED_STAFF_ID"] =selectedExecutive.map((a) => a.agentID ?? "").toList();
       map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy')
           .format(selectedDeliveryDate ?? DateTime.now());
       map["DELIVERY_DAY"] = selectedDeliveryDay ?? "";
@@ -3386,7 +3410,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
         map["CURRENT_PRICE"] = previousAmountController.text.trim();
         map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
-        map["CUSTOMER_PRICE"] = bottlePriceController.text.trim();
+        map["CUSTOMER_PRICE"] = int. tryParse(bottlePriceController.text.trim()) ?? 0;
         map["CUSTOMER_STATUS"] = "ACTIVE";
         map["TIME"] = formattedTime;
 
@@ -3463,7 +3487,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
         map["CURRENT_PRICE"] = previousAmountController.text.trim();
         map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
-        map["CUSTOMER_PRICE"] = bottlePriceController.text.trim();
+        map["CUSTOMER_PRICE"] = int. tryParse(bottlePriceController.text.trim()) ?? 0;
         map["CUSTOMER_STATUS"] = "PENDING";
         map["TIME"] = formattedTime;
 
@@ -5997,6 +6021,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   TextEditingController messageController = TextEditingController();
+  TextEditingController phoneOrderAmountController = TextEditingController();
 
   clearCustomerMessage() {
     messageController.clear();
@@ -11023,6 +11048,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'REGION': customerData['REGION'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
+          'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? 0,
+        'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
+        'CUSTOMER_PRICE': customerData['CUSTOMER_PRICE'] ?? 0,
         'ADDED_BY_NAME': forwardedByName,
         'SEARCHABLE_FIELD': prefixes.toList(),
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
@@ -11180,8 +11208,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '',
-        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
-        'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? 0,
+        'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? 0,
+        'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
         'ADDED_BY_NAME': forwardedByName,
 
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
@@ -11845,7 +11874,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           if (data['JOBROLL_TITLE'] != null) {
             String jobRollTitle = data['JOBROLL_TITLE'].toString();
             // Filter for only "Customer Care"
-            if (jobRollTitle == "Customer Care") {
+            if (jobRollTitle == "Customer Care"||jobRollTitle == "Sales Executive") {
               JobRolls jobRoll = JobRolls(
                 isJobRollSelected: false,
                 jobRollID: data['JOBROLL_ID'].toString(),
@@ -14944,6 +14973,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } else {
       selectedExecutive.add(agent);
     }
+    print(agent.agentName);
+    print("agentsssssssssssssssss.agentName");
     selectSalesExecutiveAll = false;
     notifyListeners();
   }
@@ -14981,7 +15012,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   bool isSalesExecutiveSelectedFun(Callbackmodel agent) {
+    print(agent.agentName);
+    print("selectedExecutive");
     return selectedExecutive.any((a) => a.agentID == agent.agentID);
+
   }
 
   Future<void> fetchAgentsData(String query, BuildContext context) async {
@@ -17367,7 +17401,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_NAME_LOWERCASE"] =
           customerNameController.text.toLowerCase();
       map["REMARKS"] = remarkController.text;
-      map["CUSTOMER_PRICE"] = bottlePriceController.text;
+      map["CUSTOMER_PRICE"] = int. tryParse(bottlePriceController.text.trim()) ?? 0;
       map["EMAIL_ID"] = emailController.text;
       map["BUILDING_LOCATION"] = customerBuildingLocation.text;
       map["STREET_NAME"] = streetNameController.text;
