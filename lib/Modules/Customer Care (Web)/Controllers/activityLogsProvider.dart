@@ -405,6 +405,27 @@ String selectedCustomerRouteName="";
 String selectedCustomerPrice="";
 int selectedCustomerDsrBottles=0;
 
+  getCustomerDsrCount(String custId) async{
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .doc(custId) // Pass the document ID of the customer
+          .get();
+
+      if (doc.exists) {
+        final data = doc.data();
+        if (data != null && data.containsKey('DSR_BOTTLES')) {
+          selectedCustomerDsrBottles =  (data['DSR_BOTTLES'] as num).toInt();
+        }
+      }
+
+    } catch (e) {
+      print("Error fetching DSR_BOTTLES: $e");
+
+    }
+    notifyListeners();
+  }
+
   Future<void> applyInitalActivityLogs(String callType) async {
 
     print("activity logs function called" + callType);

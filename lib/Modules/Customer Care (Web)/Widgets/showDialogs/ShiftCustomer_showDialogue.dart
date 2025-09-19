@@ -230,7 +230,25 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       sizedBoxHT10,
-                                      const RouteSelector(),
+                                      Row(
+                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        children: [
+                                          const RouteSelector(),
+                                          sizedBoxWT20,
+                                          Text_Widget(
+                                            text: "Previous Route : ",
+                                            fontSize: font11,
+                                            fontweight: wt500,
+                                            color: grey9B9B,
+                                          ),
+                                          Text_Widget(
+                                            text: routeId,
+                                            fontSize: font12,
+                                            fontweight: wt600,
+                                            color: Colors.black54,
+                                          ),
+                                        ],
+                                      ),
                                       sizedBoxHT10,
                                       Row(
                                         children: [
@@ -847,6 +865,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                       builder: (context1, value10, child) {
                                         return InkWell(
                                           onTap: () async {
+
                                             if (!_formKey.currentState!.validate()) return;
 
                                             if (provider.shiftingDate == null) {
