@@ -838,7 +838,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                         decoration: BoxDecoration(
                                           color: whiteFFFF,
                                           borderRadius: BorderRadius.circular(25),
-                                          boxShadow: [
+                                          boxShadow: const [
                                             BoxShadow(
                                                 color: Colors.black12,
                                                 blurStyle: BlurStyle.outer,
@@ -951,7 +951,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                             width: width / 3.9,
                                             decoration: BoxDecoration(
                                               color: blue3F9D,
-                                              boxShadow: [
+                                              boxShadow: const [
                                                 BoxShadow(
                                                     color: Colors.black12,
                                                     blurStyle: BlurStyle.outer,
