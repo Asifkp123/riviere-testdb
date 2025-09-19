@@ -237,6 +237,7 @@
       final serialNumber = (startIndex + index + 1).toString();
 
       final rowData = [
+        // agreement.serialNumber,
         serialNumber,
         agreement.customerName,
         agreement.customerId,
