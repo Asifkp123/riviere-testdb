@@ -749,7 +749,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                         servicePro.resetPendingFilters();
                                         servicePro.fetchActivityRegions();
                                         servicePro.initializeTabOptions(context, 'home');
-                                        await  servicePro.fetchCountOfTotalAgreements("NEW",'home',context);
+                                        servicePro.fetchCountOfTotalAgreements("NEW",'home',context);
                                       servicePro.fetchInitalPendingTasks("NEW",'home',context);
                                         servicePro.isAgreementFilterBool = false;
 

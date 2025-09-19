@@ -103,13 +103,13 @@
       // Update total items for pagination
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (context.mounted) {
-          newProvider.setExtraTotalItems(filteredAgreements.length);
+          newProvider.setNewTotalItems(filteredAgreements.length);
         }
       });
 
       // Pagination
-      final startIndex = newProvider.extraStartIndex;
-      final endIndex = newProvider.extraEndIndex > filteredAgreements.length ? filteredAgreements.length : newProvider.extraEndIndex;
+      final startIndex = newProvider.newStartIndex;
+      final endIndex = newProvider.newEndIndex > filteredAgreements.length ? filteredAgreements.length : newProvider.newEndIndex;
       final pagedAgreements = filteredAgreements.sublist(startIndex, endIndex);
 
       return ListView.builder(
@@ -120,7 +120,7 @@
             return _buildTableHeader(context);
           }
           final agreement = pagedAgreements[index - 1];
-          return _buildTableRow(context, agreement, index - 1, newProvider.extraStartIndex);
+          return _buildTableRow(context, agreement, index - 1, newProvider.newStartIndex);
         },
       );
     }
@@ -237,6 +237,7 @@
       final serialNumber = (startIndex + index + 1).toString();
 
       final rowData = [
+        // agreement.serialNumber,
         serialNumber,
         agreement.customerName,
         agreement.customerId,
@@ -266,7 +267,7 @@
           children: rowData.asMap().entries.map((entry) {
             final int idx = entry.key;
             final String cell = entry.value;
-            print("idx= $idx  cell= $cell");
+            // print("idx= $idx  cell= $cell");
             return Expanded(
               flex: idx == 1 || idx == 9 ? 4 : 2, // Extra width for Customer Name & product
               // flex: 3, // Extra width for Customer Name

@@ -341,6 +341,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                             // admin. clearselectedProducts();
                                             // admin.getAllProducts();
                                             admin.clearSelectedProducts();
+                                            admin.clearSelectedStaffIDs();
                                             admin.fetchPhoneOrderJobRoles();
                                             admin.getCoupenProducts(region);
 
@@ -409,7 +410,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         InkWell(
                                           onTap: () {
                                             value.clearRaisaTicketFormData();
-
+                                            value123.getCustomerDsrCount(value123.selectedCustomerID);
                                             value. selectedAgents.clear();
                                             value. selectedAll = false;
                                             value.fetchRaiseTicketJobRoles();
@@ -639,9 +640,9 @@ class ExistingCustomer_Details extends StatelessWidget {
 
                                           value. selectedAgents.clear();
                                           value. selectedAll = false;
-                                          // value. regionName = 'Dubai'; // Reses='Dubai';
+                                          value. regionName = 'Dubai'; // Reses='Dubai';
                                           value.selectRegion(0);
-
+                                          value.getRoutesByRegionCCForRoute(context, 'Dubai');
 
                                           value.fetchDSRbottle(customer);
                                           value.fetchShiftLocationJobRoles();

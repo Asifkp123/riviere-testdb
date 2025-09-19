@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -13,6 +14,7 @@ import 'package:riviere/Modules/Salesman/models/serviceRequestSalesman.dart';
 import '../../../Models/productModel.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../views/homeScreen/views/phoneOrderScreen/service_screen_for_phone_orders.dart';
 
 class Servicerequestcontrollers extends ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -141,13 +143,31 @@ class Servicerequestcontrollers extends ChangeNotifier {
       setUploading(false);
     }
   }
+  Future<Blob?> uploadServiceRequestPhotoAsBlob(File file) async {
+    try {
+      setUploading(true);
+
+      // Convert file to bytes
+      Uint8List bytes = await file.readAsBytes();
+
+      // Create Firestore Blob
+      Blob photoBlob = Blob(bytes);
+
+      return photoBlob;
+    } catch (e) {
+      print('Error converting photo to blob: $e');
+      return null;
+    } finally {
+      setUploading(false);
+    }
+  }
 
   Future<void> addServiceRequestSalesman(BuildContext context,
       String customerId,
       String customerName,
       String customerPhone,
       String customerType,
-      String customerRoute, String salesmanName) async {
+      String customerRoute, String salesmanName,String key) async {
     print("Service request started");
     final db = FirebaseFirestore.instance;
 
@@ -165,10 +185,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       ));
       return;
     }
-    String key = DateTime
-        .now()
-        .microsecondsSinceEpoch
-        .toString();
+
 
     // Fetch customer data (assuming pro is a provider or global variable)
     DocumentSnapshot customerDoc;
@@ -197,14 +214,19 @@ class Servicerequestcontrollers extends ChangeNotifier {
         dynamic>;
 
     setServiceRequestLoad(true);
-
+    Map<String, dynamic> blobMap = {};
     try {
       String serviceRequestId = key; // Firestore auto-ID
-
+      Blob? serviceProductImage;
       // Upload photo if it exists and URL is empty
       if (_serviceRequestPhotoFile != null && photoUrl.isEmpty) {
         try {
           await uploadServiceRequestPhoto(_serviceRequestPhotoFile!);
+        final  blobImage = await uploadServiceRequestPhotoAsBlob(_serviceRequestPhotoFile!);
+          if (blobImage != null) {
+            serviceProductImage = blobImage;
+          }
+
           photoUrl = photoUrlController.text.trim();
         } catch (e) {
           print("Error uploading photo: $e");
@@ -219,6 +241,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       }
 
       Map<String, dynamic> serviceRequestMap = {
+        "image": serviceProductImage,
         "SERVICE_REQUEST_ID": serviceRequestId,
         "CUSTOMER_ID": customerId,
         "REQUEST_STATUS": "PENDING", // Standardized casing
@@ -233,6 +256,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "CUSTOMER_PHONE": customerPhone,
         "CUSTOMER_TYPE": customerType,
         "ROUTE": customerRoute,
+        "ROUTE_NUMBER": customerRoute,
         "ROOM_NUMBER": customerData['ROOM_NUMBER'] ?? '',
         "FLOOR": customerData['FLOOR'] ?? '',
         "BUILDING_NAME": customerData['BUILDING_NAME'] ?? '',
@@ -244,28 +268,85 @@ class Servicerequestcontrollers extends ChangeNotifier {
       await db
           .collection("SERVICE_REQUEST")
           .doc(key)
-          .set(serviceRequestMap, SetOptions(merge: true));
+          .set({ ...serviceRequestMap, ...blobMap,}, SetOptions(merge: true));
 
       await db.collection("CUSTOMERS").doc(customerId).update({
         "SERVICE_REQUEST": FieldValue.arrayUnion([serviceRequestId])
       });
 
+
+      final serviceRequest = ServiceRequestSalesMan(
+        serviceRequestId: key,
+        customerId: customerId,
+        requestStatus: "PENDING",
+        createdDate: Timestamp.now(),
+        pickedupDate: Timestamp.now(),
+        serviceDate: Timestamp.now(),
+        returnDate: Timestamp.now(),
+        inProgressDate: Timestamp.now(),
+        completedDate: Timestamp.now(),
+        approvalAwaitDate: Timestamp.now(),
+        postponedDate: Timestamp.now(),
+        serviceDateTime: Timestamp.now(),
+        servicePendingDate: Timestamp.now(),
+        createdDateMillis: DateTime.now().millisecondsSinceEpoch,
+        complaintTitle: complaintTitle,
+        complaintDetails: complaintDetails,
+        servicePhoto: photoUrl,
+        customerName: customerName,
+        customerPhone: customerPhone,
+        customerType: customerType,
+        buildingname: customerData['BUILDING_NAME'] ?? '',
+        buildingno: customerData['ROOM_NUMBER'] ?? '',
+        routeno: customerRoute,
+        floorno: customerData['FLOOR'] ?? '',
+        addedByName: salesmanName,
+        roomNo: customerData['ROOM_NUMBER'] ?? '',
+        whatsappnum: customerData['WHATSAPP_NUMBER'] ?? '',
+        email: customerData['EMAIL'] ?? '',
+        location: customerData['LOCATION'] ?? '',
+        street: customerData['STREET_NAME'] ?? '',
+        mainroad: customerData['MAIN_ROAD'] ?? '',
+        salesmanName: salesmanName,
+        salesexeutiveName: '', // you can fill if needed
+        region: customerData['REGION'] ?? '',
+        customerPrice: 0,
+        deliveryDay: '',
+        charges: [],
+        fiveGallonBottle: null,
+        products: null,
+        customerPhoneNumbers: null,
+        serviceProductImage: serviceProductImage!.bytes,
+      );
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         backgroundColor: Colors.green,
         content: Text("Service request submitted successfully!"),
         duration: Duration(seconds: 3),
       ));
 
-      // Clear form fields
-      complaintTitleController.clear();
-      complaintDetailsController.clear();
-      photoUrlController.clear();
-      _serviceRequestPhotoFile = null;
-      serviceRequestPhotoNetwork = "";
-      notifyListeners();
+      final prefs = await SharedPreferences.getInstance();
+      final userName = prefs.getString('userName') ?? "Unknown";
+      final userId = prefs.getString('userId') ?? "Unknown";
+      final userPhone = prefs.getString('phoneNumber') ?? "Unknown";
+      final region = prefs.getString('region') ?? "Unknown";
+      final regionId = prefs.getString('regionId') ?? "Unknown";
 
+
+      print("sadkjanskdjnaklsd");
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (context) =>
+                ServiceScreenForPhoneOrders(addedByPhone: userPhone,addedById: userId,addedByName: userName,request:serviceRequest, region: region, regionId: regionId ,)),
+      );
+      // Clear form fields
+
+      notifyListeners();
+      setSubmittingRequest(false);
+      // Navigator.pop(context);
       // Pop dialog on success
-      Navigator.pop(context);
+
     } catch (e, stackTrace) {
       print("Error submitting service request: $e");
       print("Stack trace: $stackTrace");
@@ -275,7 +356,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
         duration: const Duration(seconds: 3),
       ));
     } finally {
+      complaintTitleController.clear();
+      complaintDetailsController.clear();
+      photoUrlController.clear();
+      _serviceRequestPhotoFile = null;
+      serviceRequestPhotoNetwork = "";
       setServiceRequestLoad(false);
+      setSubmittingRequest(false);
+      // Navigator.pop(context);
     }
   }
 
@@ -1294,7 +1382,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
   Future<void> fetchPendingServiceRequests(String servicetechroute) async {
-    print("${servicetechroute}dddddddddd");
+    print("${servicetechroute} dddddddddd");
     try {
       _isLoading = true;
       _error = null;

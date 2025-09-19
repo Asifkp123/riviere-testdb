@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../../Constants/fontSize.dart';
@@ -20,7 +21,9 @@ import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../../Admin(web)/controllers/admin_controllers.dart';
 import '../../../../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../../../../../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../../../../../../../Salesman/controllers/serviceAgreementController.dart';
+import '../../../../../../../Salesman/views/serviceRequestScreen/serviceRequestListScreen.dart';
 
 class SalesDetailsContainer_Widget extends StatelessWidget {
   String addedById;
@@ -38,7 +41,6 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<SalesManProvider>(builder: (context25, value, child) {
-      print("jijdsjjd ${customerData.enableDndStatus}");
       return AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -552,7 +554,8 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                           SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
                           provider.weeklyAverageConsumption(customerData.customerId);
                           smPro.setDndStatusForCustomer(customerData.enableDndStatus!);
-                        callNext(CustomerDetailsScreenForSalesman(customerData: customerData,addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
+                        callNext(CustomerDetailsScreenForSalesman(customerData: customerData,addedByName: addedByName,
+                          addedById: addedById,addedByPhone: addedByPhone,), context);
                         },
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 300),
@@ -642,6 +645,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
     });
   }
 }
+
 void showRegisterComplaintDialog(BuildContext context,String customerId,String customerName) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
@@ -1613,7 +1617,7 @@ void showRegisterComplaintDialog(BuildContext context,String customerId,String c
                         const SizedBox(width: 10),
                         Expanded(
                           child: Consumer<AdminProvider>(
-                              builder: (context, value, child) {
+                              builder: (context5, value, child) {
                                 return PrimaryButton_Widget(
                                     text: 'Submit',
                                     onPressed: () async {
@@ -1676,7 +1680,7 @@ void showRegisterComplaintDialog(BuildContext context,String customerId,String c
                                       }
 
                                       // Add complaint to Firebase
-                                      value.addCustomerComplaint(
+                                      await value.addCustomerComplaint(
                                         customerId,
                                        customerName,
                                         selectedComplaints,
@@ -1688,11 +1692,31 @@ void showRegisterComplaintDialog(BuildContext context,String customerId,String c
                                       );
 
                                       // Close loading dialog
-                                      Navigator.pop(context);
+                                      // Navigator.pop(context);
+                                      //
+                                      // // Close complaint dialog
 
-                                      // Close complaint dialog
-                                      Navigator.pop(context);
 
+                                      final prefs = await SharedPreferences.getInstance();
+                                      final userName = prefs.getString('userName') ?? "Unknown";
+                                      final userId = prefs.getString('userId') ?? "Unknown";
+                                      final userPhone = prefs.getString('phoneNumber') ?? "Unknown";
+                                      final region = prefs.getString('region') ?? "Unknown";
+                                      final regionId = prefs.getString('regionId') ?? "Unknown";
+                                      final route = prefs.getString('route')?? "";
+                                      SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
+                                      Servicerequestcontrollers provider= Provider.of<Servicerequestcontrollers>(context,listen: false);
+                                     await salesmanPro.fetchAssignedPendingTasks(regionId,route,'SALESMAN',userId);
+                                      await provider.fetchPendingServiceRequests(route);
+                                      Navigator.pop(context);
+                                      Navigator.pop(context);
+                                      // provider.fetchReturnProductTask(widget.regionId,widget.route);
+                                      callNext(PendingTaskScreenForSalesMan(
+                                        addedById: userId,
+                                        addedbyName: userName,
+                                        addedbyPhone:userPhone,
+                                        addedRoute: route, region:region, regionId:regionId, taskId:'',
+                                      ), context);
                                       // Show success message
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(
@@ -1715,6 +1739,7 @@ void showRegisterComplaintDialog(BuildContext context,String customerId,String c
       );
     },
   );
+
 }
 
 Widget _buildSelectableComplaintType(BuildContext context,
@@ -1723,14 +1748,27 @@ Widget _buildSelectableComplaintType(BuildContext context,
 
   return InkWell(
     onTap: () {
+
+      // setState(() {
+      //   if (isSelected) {
+      //     selectedComplaints.remove(complaint);
+      //
+      //   } else {
+      //     selectedComplaints.add(complaint);
+      //   }
+      // });
+
       setState(() {
         if (isSelected) {
-          selectedComplaints.remove(complaint);
-
+          selectedComplaints.clear(); // unselect if already selected
         } else {
-          selectedComplaints.add(complaint);
+          selectedComplaints
+            ..clear()                 // clear previous selection
+            ..add(complaint);         // add the new one
         }
       });
+
+
     },
     // onTap: () {
     //   setState(() {
@@ -1782,13 +1820,24 @@ Widget _buildWaterQualityOption(BuildContext context,
 
   return InkWell(
     onTap: () {
+      // setState(() {
+      //   if (isSelected) {
+      //     selectedIssues.remove(issue);
+      //   } else {
+      //     selectedIssues.add(issue);
+      //   }
+      // });
+
       setState(() {
         if (isSelected) {
-          selectedIssues.remove(issue);
+          selectedIssues.clear(); // unselect if tapped again
         } else {
-          selectedIssues.add(issue);
+          selectedIssues
+            ..clear()             // remove old selection
+            ..add(issue);         // add only the new one
         }
       });
+
     },
     child: Container(
       width: MediaQuery.of(context).size.width,

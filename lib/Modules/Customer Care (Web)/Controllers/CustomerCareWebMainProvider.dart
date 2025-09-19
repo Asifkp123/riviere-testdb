@@ -555,6 +555,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
       addPrefixes(customerId.toLowerCase());
 
+      print(selectedAgents.length);
+      print(selectedExecutive.length);
+      print("selectedAgents.length");
+      print("selectedExecutive.length");
       // -- Build phone order data
       final Map<String, dynamic> phoneOrderData = {
         'DELIVERY_DATE': formattedDate,
@@ -570,10 +574,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'URGENT_ORDER': isUrgentOrderSelected ? 'Yes' : 'No',
         'PAYMENT_TYPE': _radioVal,
         'CUSTOMER_MESSAGE': messageController.text,
+        'BANK_TRANSFER_AMOUNT': int.parse(phoneOrderAmountController.text) ,
 
         // -- Assignment
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
-        'ASSIGNED_ROUTE': routeId,
+        // 'ASSIGNED_ROUTE': (selectedAgents.isEmpty ||selectedExecutive.isEmpty) ? routeId : '',
         'ASSIGNED_STAFF_ID': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentID).toList()
             : selectedExecutive.map((a) => a.agentID).toList(),
@@ -588,7 +593,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_ID': activityLogsPro.selectedCustomerID,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'REGION_ID': customerData['REGION_ID'] ?? '',
-        'CUSTOMER_PRICE': customerData['CUSTOMER_PRICE'] ?? '',
+        'CUSTOMER_PRICE': customerData['CUSTOMER_PRICE'] ?? 0,
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
@@ -603,7 +608,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'STREET_NAME': customerData['STREET_NAME'] ?? '',
         'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
 
-        // -- Meta
         'ADDED_BY_NAME': forwardedByName,
         'DATE': now.toLocal().toString().split(' ')[0],
         'TIME': now.toLocal().toString().split(' ')[1],
@@ -622,6 +626,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'SEARCHABLE_FIELD': prefixes.toList(),
       };
 
+
+      if (selectedAgents.isEmpty && selectedExecutive.isEmpty) {
+        phoneOrderData['ASSIGNED_ROUTE'] = routeId;
+      } else {
+        phoneOrderData['ASSIGNED_ROUTE'] = FieldValue.delete();
+      }
+
+
       if (isEdit == false) {
         phoneOrderData['CALLED_STATUS'] = "Pending";
       }
@@ -639,6 +651,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           phoneOrderData, SetOptions(merge: true));
       batch.set(db.collection('PHONE_ORDERS').doc(phoneOrderId), phoneOrderData,
           SetOptions(merge: true));
+      print(phoneOrderData);
+      print("phoneOrderData");
 
       // Additional logic for CUSTOMER_CARE_PENDING_TASKS/CUSTOMER_CARE_LOGS
       Future<void> handleCareCollections() async {
@@ -2044,6 +2058,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void clearSelectedStaffIDs() {
+
+      selectedExecutive.clear();
+
+    notifyListeners();
+  }
   bool isProductSelected(String productId) {
     print(productId);
     print("productIdproductId");
@@ -3175,6 +3195,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
 
       print("askmndkjansdkndjkwjndsnass");
+      print(selectedExecutive.map((e) => e.agentID));
+      print("selectedExecutive.map((e) => e.agentID)");
+      // 'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
 
       map["CUSTOMER_ID"] = id;
       map["SECTION"] = sectionNo ?? "";
@@ -3226,8 +3249,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["URGENT_ORDER"] = isUrgent ?? false;
       map["PAYMENT_METHOD"] = selectedPaymentMethod ?? "";
       map["ASSIGNED_TO"] = selectedJobRoll.jobRollName;
-      map["ASSIGNED_STAFF_ID"] =
-          selectedAgents.map((a) => a.agentID ?? "").toList();
+      // map["ASSIGNED_STAFF_ID"] =selectedAgents.map((a) => a.agentID ?? "").toList();
+
+      map["ASSIGNED_STAFF_ID"] =selectedExecutive.map((a) => a.agentID ?? "").toList();
       map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy')
           .format(selectedDeliveryDate ?? DateTime.now());
       map["DELIVERY_DAY"] = selectedDeliveryDay ?? "";
@@ -3386,7 +3410,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
         map["CURRENT_PRICE"] = previousAmountController.text.trim();
         map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
-        map["CUSTOMER_PRICE"] = bottlePriceController.text.trim();
+        map["CUSTOMER_PRICE"] = int. tryParse(bottlePriceController.text.trim()) ?? 0;
         map["CUSTOMER_STATUS"] = "ACTIVE";
         map["TIME"] = formattedTime;
 
@@ -3463,7 +3487,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
         map["CURRENT_PRICE"] = previousAmountController.text.trim();
         map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
-        map["CUSTOMER_PRICE"] = bottlePriceController.text.trim();
+        map["CUSTOMER_PRICE"] = int. tryParse(bottlePriceController.text.trim()) ?? 0;
         map["CUSTOMER_STATUS"] = "PENDING";
         map["TIME"] = formattedTime;
 
@@ -5997,6 +6021,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   TextEditingController messageController = TextEditingController();
+  TextEditingController phoneOrderAmountController = TextEditingController();
 
   clearCustomerMessage() {
     messageController.clear();
@@ -9811,184 +9836,185 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   ///---------------------------------------------------------------------------------------------------------------------------------------------------------
-
-  Future<List<ServiceAgreementModel>> fetchServiceAgreementsByType(String type,
-      {String? customerId}) async {
-    try {
-      // Build the query with conditional filtering
-      firestore.Query query = db
-          .collection("SERVICE_AGREEMENTS")
-          .where("AGREEMENT_TYPE", isEqualTo: type);
-
-      if (customerId?.isNotEmpty ?? false) {
-        query = query.where("CUSTOMER_ID", isEqualTo: customerId);
-        print("return2");
-      }
-
-      QuerySnapshot querySnapshot = await query.get();
-
-      // Map Firestore data to model objects
-      List<ServiceAgreementModel> serviceAgreements =
-          querySnapshot.docs.map((doc) {
-        // print("return3");
-        final data = doc.data() as Map<String, dynamic>? ?? {};
-
-        // Extract FIVE_GALLON_BOTTLE data with null safety
-        Map<String, dynamic> fiveGallonBottleData = {};
-        if (data["FIVE_GALLON_BOTTLE"] is Map) {
-          final bottleData =
-              data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>? ?? {};
-          // Only include fields that exist in the data
-          if (bottleData.containsKey("DEPOSIT")) {
-            fiveGallonBottleData["DEPOSIT"] = bottleData["DEPOSIT"];
-          }
-          if (bottleData.containsKey("FACILITY")) {
-            fiveGallonBottleData["FACILITY"] = bottleData["FACILITY"];
-          }
-          if (bottleData.containsKey("TOTAL_PRICE")) {
-            fiveGallonBottleData["TOTAL_PRICE"] = bottleData["TOTAL_PRICE"];
-          }
-          if (bottleData.containsKey("TOTAL_COUNT")) {
-            fiveGallonBottleData["TOTAL_COUNT"] = bottleData["TOTAL_COUNT"];
-          }
-        }
-
-        return ServiceAgreementModel(
-          roomNumber: data['ROOM_NUMBER'] as String? ?? "",
-          floorNumber: data['FLOOR'] as String? ?? "",
-          agreementId: data["AGREEMENT_ID"] as String? ?? "",
-          agreementType: data["AGREEMENT_TYPE"] as String? ?? "",
-          customerId: data["CUSTOMER_ID"] as String? ?? "",
-          customerName: data["CUSTOMER_NAME"] as String? ?? "",
-          customerPhone: data["CUSTOMER_PHONE"] as String? ?? "",
-          customerType: data["CUSTOMER_TYPE"] as String? ?? "",
-          route: data["ROUTE_NUMBER"] as String? ?? "",
-          region: data["REGION"] as String? ?? "",
-          buildingName: data["BUILDING_NAME"] as String? ?? "",
-          buildingNumber: data["BUILDING_NUMBER"] as String? ?? "",
-          addedById: data["ADDED_BY_ID"] as String? ?? "",
-          addedByName: data["ADDED_BY_NAME"] as String? ?? "",
-          totalPrice: (data["TOTAL_PRICE"] is num)
-              ? (data["TOTAL_PRICE"] as num).toDouble()
-              : double.tryParse(data["TOTAL_PRICE"]?.toString() ?? '') ?? 0.0,
-          addedByDateMillis: (data["ADDED_BY_DATE_MILLIS"] is int)
-              ? data["ADDED_BY_DATE_MILLIS"] as int
-              : int.tryParse(data["ADDED_BY_DATE_MILLIS"]?.toString() ?? '') ??
-                  0,
-          products: (data["PRODUCTS"] as Map<String, dynamic>?) ?? {},
-          fiveGallonBottle: fiveGallonBottleData,
-          dsrBottle: data["DSR_BOTTLES"] ?? 0,
-          requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
-          serialNumber: 1,
-          remark: data["CANCELLED_REMARKS"] as String? ?? "",
-          addedByPhone: data['ADDED_BY_PHONE'] as String? ?? "",
-          serviceDay: data['DELIVERY_DAY'] as String? ?? "",
-        );
-      }).toList();
-
-      // Sort by date, newest first
-      serviceAgreements
-          .sort((a, b) => b.addedByDateMillis.compareTo(a.addedByDateMillis));
-      // print("return4");
-      return serviceAgreements;
-    } catch (e) {
-      debugPrint("Error fetching $type agreements: $e");
-      rethrow; // Allows error to propagate further for better debugging
-    }
-  }
-
-  Future<List<ServiceAgreementModel>> fetchExtraAgreements(
-      {String? customerId}) {
-    return fetchServiceAgreementsByType("EXTRA", customerId: customerId);
-  }
-
-  Future<List<ServiceAgreementModel>> fetchReturnAgreements(
-      {String? customerId}) {
-    return fetchServiceAgreementsByType("RETURN", customerId: customerId);
-  }
-
-  Future<List<ServiceAgreementModel>> fetchLostAgreements(
-      {String? customerId}) {
-    return fetchServiceAgreementsByType("LOST", customerId: customerId);
-  }
-
-  Future<Map<String, List<ServiceAgreementModel>>>
-      fetchAllAgreementsForCustomer(String customerId) async {
-    if (customerId.isEmpty) {
-      return {"EXTRA": [], "RETURN": [], "LOST": [], "CANCEL": []};
-    }
-
-    Map<String, List<ServiceAgreementModel>> result = {};
-
-    result["EXTRA"] = await fetchExtraAgreements(customerId: customerId);
-    result["RETURN"] = await fetchReturnAgreements(customerId: customerId);
-    result["LOST"] = await fetchLostAgreements(customerId: customerId);
-
-    firestore.Query query = db
-        .collection("SERVICE_AGREEMENTS")
-        .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
-        .where("CUSTOMER_ID", isEqualTo: customerId);
-
-    QuerySnapshot querySnapshot = await query.get();
-    List<ServiceAgreementModel> cancelAgreements = [];
-
-    for (var doc in querySnapshot.docs) {
-      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-
-      // Extract FIVE_GALLON_BOTTLE data with null safety
-      Map<String, dynamic> fiveGallonBottleData = {};
-      if (data["FIVE_GALLON_BOTTLE"] is Map) {
-        final bottleData =
-            data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>? ?? {};
-        // Only include fields that exist in the data
-        if (bottleData.containsKey("DEPOSIT")) {
-          fiveGallonBottleData["DEPOSIT"] = bottleData["DEPOSIT"];
-        }
-        if (bottleData.containsKey("FACILITY")) {
-          fiveGallonBottleData["FACILITY"] = bottleData["FACILITY"];
-        }
-        if (bottleData.containsKey("TOTAL_PRICE")) {
-          fiveGallonBottleData["TOTAL_PRICE"] = bottleData["TOTAL_PRICE"];
-        }
-        if (bottleData.containsKey("TOTAL_COUNT")) {
-          fiveGallonBottleData["TOTAL_COUNT"] = bottleData["TOTAL_COUNT"];
-        }
-      }
-
-      cancelAgreements.add(ServiceAgreementModel(
-        roomNumber: data['ROOM_NUMBER'] as String? ?? "",
-        floorNumber: data['FLOOR'] as String? ?? "",
-        agreementId: data["AGREEMENT_ID"] ?? "",
-        agreementType: data["AGREEMENT_TYPE"] ?? "",
-        customerId: data["CUSTOMER_ID"] ?? "",
-        customerName: data["CUSTOMER_NAME"] ?? "",
-        customerPhone: data["CUSTOMER_PHONE"] ?? "",
-        customerType: data["CUSTOMER_TYPE"] ?? "",
-        route: data["ROUTE_NUMBER"] ?? "",
-        region: data["REGION"] ?? "",
-        buildingName: data["BUILDING_NAME"] ?? "",
-        buildingNumber: data["BUILDING_NUMBER"] ?? "",
-        addedById: data["ADDED_BY_ID"] ?? "",
-        addedByName: data["ADDED_BY_NAME"] ?? "",
-        totalPrice: (data["TOTAL_PRICE"] ?? 0).toDouble(),
-        addedByDateMillis: data["ADDED_BY_DATE_MILLIS"] ?? 0,
-        products: data["PRODUCTS"] as Map<String, dynamic>?,
-        fiveGallonBottle: fiveGallonBottleData,
-        dsrBottle: data["DSR_BOTTLES"] ?? 0,
-        requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
-        serialNumber: 1,
-        remark: data["CANCELLED_REMARKS"] as String? ?? "",
-        addedByPhone: data['ADDED_BY_PHONE'] as String? ?? "",
-        serviceDay: data['DELIVERY_DAY'] as String? ?? "",
-      ));
-    }
-
-    cancelAgreements
-        .sort((a, b) => b.addedByDateMillis.compareTo(a.addedByDateMillis));
-    result["CANCEL"] = cancelAgreements;
-
-    return result;
-  }
+///shib commented
+  // Future<List<ServiceAgreementModel>> fetchServiceAgreementsByType(String type,
+  //     {String? customerId}) async {
+  //   try {
+  //     // Build the query with conditional filtering
+  //     firestore.Query query = db
+  //         .collection("SERVICE_AGREEMENTS")
+  //         .where("AGREEMENT_TYPE", isEqualTo: type);
+  //
+  //     if (customerId?.isNotEmpty ?? false) {
+  //       query = query.where("CUSTOMER_ID", isEqualTo: customerId);
+  //       print("return2");
+  //     }
+  //
+  //     QuerySnapshot querySnapshot = await query.get();
+  //
+  //     // Map Firestore data to model objects
+  //     List<ServiceAgreementModel> serviceAgreements =
+  //         querySnapshot.docs.map((doc) {
+  //       // print("return3");
+  //       final data = doc.data() as Map<String, dynamic>? ?? {};
+  //
+  //       // Extract FIVE_GALLON_BOTTLE data with null safety
+  //       Map<String, dynamic> fiveGallonBottleData = {};
+  //       if (data["FIVE_GALLON_BOTTLE"] is Map) {
+  //         final bottleData =
+  //             data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>? ?? {};
+  //         // Only include fields that exist in the data
+  //         if (bottleData.containsKey("DEPOSIT")) {
+  //           fiveGallonBottleData["DEPOSIT"] = bottleData["DEPOSIT"];
+  //         }
+  //         if (bottleData.containsKey("FACILITY")) {
+  //           fiveGallonBottleData["FACILITY"] = bottleData["FACILITY"];
+  //         }
+  //         if (bottleData.containsKey("TOTAL_PRICE")) {
+  //           fiveGallonBottleData["TOTAL_PRICE"] = bottleData["TOTAL_PRICE"];
+  //         }
+  //         if (bottleData.containsKey("TOTAL_COUNT")) {
+  //           fiveGallonBottleData["TOTAL_COUNT"] = bottleData["TOTAL_COUNT"];
+  //         }
+  //       }
+  //
+  //       return ServiceAgreementModel(
+  //         roomNumber: data['ROOM_NUMBER'] as String? ?? "",
+  //         floorNumber: data['FLOOR'] as String? ?? "",
+  //         agreementId: data["AGREEMENT_ID"] as String? ?? "",
+  //         agreementType: data["AGREEMENT_TYPE"] as String? ?? "",
+  //         customerId: data["CUSTOMER_ID"] as String? ?? "",
+  //         customerName: data["CUSTOMER_NAME"] as String? ?? "",
+  //         customerPhone: data["CUSTOMER_PHONE"] as String? ?? "",
+  //         customerType: data["CUSTOMER_TYPE"] as String? ?? "",
+  //         route: data["ROUTE_NUMBER"] as String? ?? "",
+  //         region: data["REGION"] as String? ?? "",
+  //         buildingName: data["BUILDING_NAME"] as String? ?? "",
+  //         buildingNumber: data["BUILDING_NUMBER"] as String? ?? "",
+  //         addedById: data["ADDED_BY_ID"] as String? ?? "",
+  //         addedByName: data["ADDED_BY_NAME"] as String? ?? "",
+  //         totalPrice: (data["TOTAL_PRICE"] is num)
+  //             ? (data["TOTAL_PRICE"] as num).toDouble()
+  //             : double.tryParse(data["TOTAL_PRICE"]?.toString() ?? '') ?? 0.0,
+  //         addedByDateMillis: (data["ADDED_BY_DATE_MILLIS"] is int)
+  //             ? data["ADDED_BY_DATE_MILLIS"] as int
+  //             : int.tryParse(data["ADDED_BY_DATE_MILLIS"]?.toString() ?? '') ??
+  //                 0,
+  //         products: (data["PRODUCTS"] as Map<String, dynamic>?) ?? {},
+  //         fiveGallonBottle: fiveGallonBottleData,
+  //         dsrBottle: data["DSR_BOTTLES"] ?? 0,
+  //         requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
+  //         serialNumber: 1,
+  //         remark: data["CANCELLED_REMARKS"] as String? ?? "",
+  //         addedByPhone: data['ADDED_BY_PHONE'] as String? ?? "",
+  //         serviceDay: data['DELIVERY_DAY'] as String? ?? "",
+  //       );
+  //     }).toList();
+  //
+  //     // Sort by date, newest first
+  //     serviceAgreements
+  //         .sort((a, b) => b.addedByDateMillis.compareTo(a.addedByDateMillis));
+  //     // print("return4");
+  //     return serviceAgreements;
+  //   } catch (e) {
+  //     debugPrint("Error fetching $type agreements: $e");
+  //     rethrow; // Allows error to propagate further for better debugging
+  //   }
+  // }
+  //
+  // Future<List<ServiceAgreementModel>> fetchExtraAgreements(
+  //     {String? customerId}) {
+  //   return fetchServiceAgreementsByType("EXTRA", customerId: customerId);
+  // }
+  //
+  // Future<List<ServiceAgreementModel>> fetchReturnAgreements(
+  //     {String? customerId}) {
+  //   return fetchServiceAgreementsByType("RETURN", customerId: customerId);
+  // }
+  //
+  // Future<List<ServiceAgreementModel>> fetchLostAgreements(
+  //     {String? customerId}) {
+  //   return fetchServiceAgreementsByType("LOST", customerId: customerId);
+  // }
+  //
+  // Future<Map<String, List<ServiceAgreementModel>>>
+  //     fetchAllAgreementsForCustomer(String customerId) async {
+  //   if (customerId.isEmpty) {
+  //     return {"EXTRA": [], "RETURN": [], "LOST": [], "CANCEL": []};
+  //   }
+  //
+  //   Map<String, List<ServiceAgreementModel>> result = {};
+  //
+  //   result["EXTRA"] = await fetchExtraAgreements(customerId: customerId);
+  //   result["RETURN"] = await fetchReturnAgreements(customerId: customerId);
+  //   result["LOST"] = await fetchLostAgreements(customerId: customerId);
+  //
+  //   firestore.Query query = db
+  //       .collection("SERVICE_AGREEMENTS")
+  //       .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
+  //       .where("CUSTOMER_ID", isEqualTo: customerId);
+  //
+  //   QuerySnapshot querySnapshot = await query.get();
+  //   List<ServiceAgreementModel> cancelAgreements = [];
+  //
+  //   for (var doc in querySnapshot.docs) {
+  //     Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //
+  //     // Extract FIVE_GALLON_BOTTLE data with null safety
+  //     Map<String, dynamic> fiveGallonBottleData = {};
+  //     if (data["FIVE_GALLON_BOTTLE"] is Map) {
+  //       final bottleData =
+  //           data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>? ?? {};
+  //       // Only include fields that exist in the data
+  //       if (bottleData.containsKey("DEPOSIT")) {
+  //         fiveGallonBottleData["DEPOSIT"] = bottleData["DEPOSIT"];
+  //       }
+  //       if (bottleData.containsKey("FACILITY")) {
+  //         fiveGallonBottleData["FACILITY"] = bottleData["FACILITY"];
+  //       }
+  //       if (bottleData.containsKey("TOTAL_PRICE")) {
+  //         fiveGallonBottleData["TOTAL_PRICE"] = bottleData["TOTAL_PRICE"];
+  //       }
+  //       if (bottleData.containsKey("TOTAL_COUNT")) {
+  //         fiveGallonBottleData["TOTAL_COUNT"] = bottleData["TOTAL_COUNT"];
+  //       }
+  //     }
+  //
+  //     cancelAgreements.add(ServiceAgreementModel(
+  //       roomNumber: data['ROOM_NUMBER'] as String? ?? "",
+  //       floorNumber: data['FLOOR'] as String? ?? "",
+  //       agreementId: data["AGREEMENT_ID"] ?? "",
+  //       agreementType: data["AGREEMENT_TYPE"] ?? "",
+  //       customerId: data["CUSTOMER_ID"] ?? "",
+  //       customerName: data["CUSTOMER_NAME"] ?? "",
+  //       customerPhone: data["CUSTOMER_PHONE"] ?? "",
+  //       customerType: data["CUSTOMER_TYPE"] ?? "",
+  //       route: data["ROUTE_NUMBER"] ?? "",
+  //       region: data["REGION"] ?? "",
+  //       buildingName: data["BUILDING_NAME"] ?? "",
+  //       buildingNumber: data["BUILDING_NUMBER"] ?? "",
+  //       addedById: data["ADDED_BY_ID"] ?? "",
+  //       addedByName: data["ADDED_BY_NAME"] ?? "",
+  //       totalPrice: (data["TOTAL_PRICE"] ?? 0).toDouble(),
+  //       addedByDateMillis: data["ADDED_BY_DATE_MILLIS"] ?? 0,
+  //       products: data["PRODUCTS"] as Map<String, dynamic>?,
+  //       fiveGallonBottle: fiveGallonBottleData,
+  //       dsrBottle: data["DSR_BOTTLES"] ?? 0,
+  //       requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
+  //       serialNumber: 1,
+  //       remark: data["CANCELLED_REMARKS"] as String? ?? "",
+  //       addedByPhone: data['ADDED_BY_PHONE'] as String? ?? "",
+  //       serviceDay: data['DELIVERY_DAY'] as String? ?? "",
+  //     ));
+  //   }
+  //
+  //   cancelAgreements
+  //       .sort((a, b) => b.addedByDateMillis.compareTo(a.addedByDateMillis));
+  //   result["CANCEL"] = cancelAgreements;
+  //
+  //   return result;
+  // }
+  ///*///////////////////////////
 
   // Future<List<ServiceAgreementModel>> fetchExtraAgreements({String? customerId}) {
   //   return fetchServiceAgreementsByType("EXTRA", customerId: customerId);
@@ -10101,85 +10127,85 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _selectedRoute = route!;
     notifyListeners();
   }
-
+///shib commented
   // Fetch data with optional filters
-  Future<void> fetchData1() async {
-    _isLoading = true;
-    notifyListeners();
-
-    try {
-      // Build filter parameters based on search and selections
-      String? customerId;
-      if (_searchQuery != null && _searchQuery!.isNotEmpty) {
-        // You might need additional logic to determine if search is ID or name
-        customerId = _searchQuery;
-      }
-
-      // Fetch agreements from the database
-      final agreements = await fetchExtraAgreements(customerId: customerId);
-
-      // Apply additional filters that couldn't be done at database level
-      var filteredAgreements = agreements;
-
-      if (_selectedRegion != null &&
-          _selectedRegion != 'All' &&
-          _selectedRegion != 'Selected Region') {
-        filteredAgreements = filteredAgreements
-            .where((agreement) => agreement.region == _selectedRegion)
-            .toList();
-      }
-
-      if (_selectedRoute != null &&
-          _selectedRoute != 'All' &&
-          _selectedRoute != 'Selected Rout') {
-        filteredAgreements = filteredAgreements
-            .where((agreement) => agreement.route == _selectedRoute)
-            .toList();
-      }
-
-      _extraAgreements = filteredAgreements;
-    } catch (e) {
-      debugPrint("1111111111Error fetching extra agreements: $e");
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> fetchData() async {
-    _isLoading = true;
-    notifyListeners();
-
-    try {
-      String? customerId;
-      print("aaaaaaaaaa");
-      final agreements = await fetchExtraAgreements(customerId: customerId);
-      print("bbbbbbbbbbb");
-      final agreementsReturn =
-          await fetchReturnAgreements(customerId: customerId);
-      print("cccccccccccc");
-      final agreementsLost = await fetchLostAgreements(customerId: customerId);
-      print("ddddddddddd");
-
-      var filteredAgreements = agreements;
-      var filteredAgreementsReturn = agreementsReturn;
-      var filteredAgreementsLost = agreementsLost;
-
-      _extraAgreements = filteredAgreements;
-      _returnAgreements = filteredAgreementsReturn;
-      _lostAgreements = filteredAgreementsLost;
-    } catch (e) {
-      debugPrint("Error fetching extra agreements123: $e");
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
+  // Future<void> fetchData1() async {
+  //   _isLoading = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     // Build filter parameters based on search and selections
+  //     String? customerId;
+  //     if (_searchQuery != null && _searchQuery!.isNotEmpty) {
+  //       // You might need additional logic to determine if search is ID or name
+  //       customerId = _searchQuery;
+  //     }
+  //
+  //     // Fetch agreements from the database
+  //     final agreements = await fetchExtraAgreements(customerId: customerId);
+  //
+  //     // Apply additional filters that couldn't be done at database level
+  //     var filteredAgreements = agreements;
+  //
+  //     if (_selectedRegion != null &&
+  //         _selectedRegion != 'All' &&
+  //         _selectedRegion != 'Selected Region') {
+  //       filteredAgreements = filteredAgreements
+  //           .where((agreement) => agreement.region == _selectedRegion)
+  //           .toList();
+  //     }
+  //
+  //     if (_selectedRoute != null &&
+  //         _selectedRoute != 'All' &&
+  //         _selectedRoute != 'Selected Rout') {
+  //       filteredAgreements = filteredAgreements
+  //           .where((agreement) => agreement.route == _selectedRoute)
+  //           .toList();
+  //     }
+  //
+  //     _extraAgreements = filteredAgreements;
+  //   } catch (e) {
+  //     debugPrint("1111111111Error fetching extra agreements: $e");
+  //   } finally {
+  //     _isLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
+  //
+  // Future<void> fetchData() async {
+  //   _isLoading = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     String? customerId;
+  //     print("aaaaaaaaaa");
+  //     final agreements = await fetchExtraAgreements(customerId: customerId);
+  //     print("bbbbbbbbbbb");
+  //     final agreementsReturn =
+  //         await fetchReturnAgreements(customerId: customerId);
+  //     print("cccccccccccc");
+  //     final agreementsLost = await fetchLostAgreements(customerId: customerId);
+  //     print("ddddddddddd");
+  //
+  //     var filteredAgreements = agreements;
+  //     var filteredAgreementsReturn = agreementsReturn;
+  //     var filteredAgreementsLost = agreementsLost;
+  //
+  //     _extraAgreements = filteredAgreements;
+  //     _returnAgreements = filteredAgreementsReturn;
+  //     _lostAgreements = filteredAgreementsLost;
+  //   } catch (e) {
+  //     debugPrint("Error fetching extra agreements123: $e");
+  //   } finally {
+  //     _isLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
 
   // Search agreements with current filters
-  void searchAgreements() {
-    fetchData();
-  }
+  // void searchAgreements() {
+  //   fetchData();
+  // }
 
   // Reset all filters and fetch data
   void resetFilters() {
@@ -10188,7 +10214,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _selectedRoute = 'Selected Route';
     isActiveCustomerFilterBool = false;
     notifyListeners();
-    fetchData();
+    // fetchData();
   }
 
   resetActiveCusFilter() {
@@ -11023,6 +11049,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'REGION': customerData['REGION'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
+          'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? 0,
+        'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
+        'CUSTOMER_PRICE': customerData['CUSTOMER_PRICE'] ?? 0,
         'ADDED_BY_NAME': forwardedByName,
         'SEARCHABLE_FIELD': prefixes.toList(),
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
@@ -11048,7 +11077,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'REGION_ID': customerData['REGION_ID'] ?? '-',
         'CALL_TYPE_STATUS': 'PENDING',
         'DOC_ID': key,
-        'CALLED_STATUS': 'Pending'
+        'CALLED_STATUS': 'Pending',
+        'REPLACEMENT_BOTTLE_COUNT' : bottleQuantity
       };
 
       // Handle image upload to Firebase Storage
@@ -11179,8 +11209,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '',
-        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
-        'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? 0,
+        'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? 0,
+        'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
         'ADDED_BY_NAME': forwardedByName,
 
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
@@ -11844,7 +11875,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           if (data['JOBROLL_TITLE'] != null) {
             String jobRollTitle = data['JOBROLL_TITLE'].toString();
             // Filter for only "Customer Care"
-            if (jobRollTitle == "Customer Care") {
+            if (jobRollTitle == "Customer Care"||jobRollTitle == "Sales Executive") {
               JobRolls jobRoll = JobRolls(
                 isJobRollSelected: false,
                 jobRollID: data['JOBROLL_ID'].toString(),
@@ -14423,7 +14454,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         // Adjust the field name based on your Firestore schema
         var customerData =
             querySnapshot.docs.first.data() as Map<String, dynamic>;
-        dsrBottle = customerData['REQUIRED_BOTTLES']?.toString() ?? "0";
+        // dsrBottle = customerData['REQUIRED_BOTTLES']?.toString() ?? "0";
+        dsrBottle = customerData['DSR_BOTTLES']?.toString() ?? "0";
       } else {
         dsrBottle = "0"; // Default value if no customer is found
       }
@@ -14942,6 +14974,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } else {
       selectedExecutive.add(agent);
     }
+    print(agent.agentName);
+    print("agentsssssssssssssssss.agentName");
     selectSalesExecutiveAll = false;
     notifyListeners();
   }
@@ -14979,7 +15013,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   bool isSalesExecutiveSelectedFun(Callbackmodel agent) {
+    print(agent.agentName);
+    print("selectedExecutive");
     return selectedExecutive.any((a) => a.agentID == agent.agentID);
+
   }
 
   Future<void> fetchAgentsData(String query, BuildContext context) async {
@@ -15656,7 +15693,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     // Validate bottle count if required
-    if (selectedComplaint.requiresBottleCount && _bottleQuantity <= 0) {
+    // if (selectedComplaint.requiresBottleCount && _bottleQuantity <= 0) {
+    if (_selectedSubOption == '5 Gallon Bottle' && _bottleQuantity <= 0) {
       _validationError = 'Please specify a valid bottle quantity.';
       notifyListeners();
       return false;
@@ -17364,7 +17402,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_NAME_LOWERCASE"] =
           customerNameController.text.toLowerCase();
       map["REMARKS"] = remarkController.text;
-      map["CUSTOMER_PRICE"] = bottlePriceController.text;
+      map["CUSTOMER_PRICE"] = int. tryParse(bottlePriceController.text.trim()) ?? 0;
       map["EMAIL_ID"] = emailController.text;
       map["BUILDING_LOCATION"] = customerBuildingLocation.text;
       map["STREET_NAME"] = streetNameController.text;
@@ -18233,4 +18271,6 @@ print("returnProduct_PendingCount");
 
     print("🎉 Migration finished. Total processed: $processed");
   }
+
+
 }

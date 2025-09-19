@@ -80,7 +80,6 @@ class TicketModelSm {
       complaintBrief: map['COMPLAINT_BRIEF'] ?? '', enquiryId:map['ENQUIRY_ID'] ?? '',
     );
   }
-
   Map<String, dynamic> toMap() {
     return {
       'DOC_ID': docId,
