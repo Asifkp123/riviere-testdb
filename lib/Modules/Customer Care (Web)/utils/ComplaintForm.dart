@@ -8,6 +8,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../Models/ComplaintTypeModel.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
+import '../Controllers/activityLogsProvider.dart';
 
 class ComplaintForm extends StatefulWidget {
   @override
@@ -49,7 +50,10 @@ class _ComplaintFormState extends State<ComplaintForm> {
               ...provider.complaintTypes
                   .where((type) => type.name == provider.chosenComplaint) // Updated field name
                   .map((type) {
+                    print("....................");
                     print(type.name);
+                    print(type.subOptions);
+                    print(type.subOptionDetails);
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -157,7 +161,8 @@ class _ComplaintFormState extends State<ComplaintForm> {
                     ],
 
                     // Render bottle count if required
-                    if (type.requiresBottleCount) ...[
+                    // if (type.requiresBottleCount) ...[
+                    if (provider.selectedSubOption == '5 Gallon Bottle') ...[
                       sizedBoxHT10,
                       _buildBottleCountWidget(context),
                     ],
@@ -324,7 +329,9 @@ Widget _buildSubOptionDetail(BuildContext context, List<String> selectedDetails,
 Widget _buildBottleCountWidget(BuildContext context) {
   final provider = context.watch<CustomerCareWebMainProvider>();
 
+
   return Container(
+    width: MediaQuery.of(context).size.width/4,
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
     decoration: BoxDecoration(
       color: whiteFFFF,
@@ -333,7 +340,7 @@ Widget _buildBottleCountWidget(BuildContext context) {
     child: Row(
       children: [
         Text_Widget(
-          text: 'Bottle Quantity', // Updated label for clarity
+          text: 'Bottle Count', // Updated label for clarity
           fontSize: font14,
           fontweight: wt400,
           color: black1111,
@@ -341,7 +348,9 @@ Widget _buildBottleCountWidget(BuildContext context) {
         const Spacer(),
         GestureDetector(
           onTap: () {
-              provider.updateBottleQuantity(provider.bottleQuantity - 1); // Updated method and getter
+            if(provider.bottleQuantity>0) {
+              provider.updateBottleQuantity(provider.bottleQuantity - 1);
+            } // Updated method and getter
           },
           child: Container(
             height: 30,
@@ -361,19 +370,26 @@ Widget _buildBottleCountWidget(BuildContext context) {
           color: black1111,
         ),
         const SizedBox(width: 8),
-        GestureDetector(
-          onTap: () {
-              provider.updateBottleQuantity(provider.bottleQuantity + 1); // Updated method and getter
-          },
-          child: Container(
-            height: 30,
-            width: 30,
-            decoration: const BoxDecoration(
-              color: blueF3FF,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.add),
-          ),
+        Consumer<ActivityLogsProvider>(
+            builder: (context, value12, child) {
+            return GestureDetector(
+              onTap: () {
+                print("value12.selectedCustomerDsrBottles ${value12.selectedCustomerDsrBottles}   provider.bottleQuantity ${provider.bottleQuantity}");
+                if(value12.selectedCustomerDsrBottles > provider.bottleQuantity) {
+                  provider.updateBottleQuantity(provider.bottleQuantity + 1); // Updated method and getter
+                }
+              },
+              child: Container(
+                height: 30,
+                width: 30,
+                decoration: const BoxDecoration(
+                  color: blueF3FF,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.add),
+              ),
+            );
+          }
         ),
       ],
     ),

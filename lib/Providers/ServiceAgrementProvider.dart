@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../Modules/Admin(web)/models/adminModels.dart';
 import '../Modules/Customer Care (Web)/Controllers/activityLogsProvider.dart';
 
+import '../Modules/Customer Care (Web)/Controllers/backup.dart';
 import '../Modules/Customer Care (Web)/modalClass/modals.dart';
 
 class ServiceAgreementProvider with ChangeNotifier {
@@ -800,35 +801,56 @@ class ServiceAgreementProvider with ChangeNotifier {
       // Get total count of matching documents
       final countQuery = query.count();
       final countSnapshot = await countQuery.get();
+      totalAgreementsCount = countSnapshot.count ?? 0;
+      pendingTaskDocCount = totalAgreementsCount;
+      notifyListeners();
       int totalDocs = countSnapshot.count ?? 0;
       print("Total documents found:........... $totalDocs");
 
+      Future.microtask(() async {
+        try {
+          final pageQuery = query.orderBy("ADDED_BY_DATE", descending: true)
+              .limit(pendingTaskPageSize);
+          final value = await pageQuery.get();
+          final matchedDocs = value.docs;
+          // process matchedDocs (see next section: offload heavy parsing)
+          // update provider lists and notifyListeners();
+          if (matchedDocs.isNotEmpty) {
+            pendingTaskPages.clear();
+            pendingTaskList.clear();
+            filterpendingTaskList.clear();
+            pendingTaskPages = [matchedDocs];
+            pendingTaskCurrentPageIndex = 1;
+            pendingTaskLastDocument = matchedDocs.last;
+            pendingTaskDocCount = totalAgreementsCount;
+            // pendingTaskDocCount = 100;
+            processFetchedActivities(matchedDocs);
+          } else {
+            pendingTaskList.clear();
+            filterpendingTaskList.clear();
+            print(
+                "No documents found with the applied filters for CALL_TYPE: $callType");
+          }
+        } catch (e) {
+          // handle
+          print("Errorrrrr : MatchedDoc error : $e");
+        }
+      });
+
+
+
+
       // Final query with ordering and pagination
-      query = query
-          .orderBy("ADDED_BY_DATE", descending: true)
-          .limit(pendingTaskPageSize);
+      // query = query
+      //     .orderBy("ADDED_BY_DATE", descending: true)
+      //     .limit(pendingTaskPageSize);
+      //
+      // // Execute query
+      // final value = await query.get();
+      // List<QueryDocumentSnapshot> matchedDocs = value.docs;
+      // print("Fetched ${matchedDocs.length} documents with applied filters");
 
-      // Execute query
-      final value = await query.get();
-      List<QueryDocumentSnapshot> matchedDocs = value.docs;
-      print("Fetched ${matchedDocs.length} documents with applied filters");
 
-      if (matchedDocs.isNotEmpty) {
-        pendingTaskPages.clear();
-        pendingTaskList.clear();
-        filterpendingTaskList.clear();
-        pendingTaskPages = [matchedDocs];
-        pendingTaskCurrentPageIndex = 1;
-        pendingTaskLastDocument = matchedDocs.last;
-        pendingTaskDocCount = totalAgreementsCount;
-        // pendingTaskDocCount = 100;
-        processFetchedActivities(matchedDocs);
-      } else {
-        pendingTaskList.clear();
-        filterpendingTaskList.clear();
-        print(
-            "No documents found with the applied filters for CALL_TYPE: $callType");
-      }
     } catch (e) {
       print("Unable to fetch the activities with filters: $e");
       pendingTaskList.clear();
@@ -848,6 +870,7 @@ class ServiceAgreementProvider with ChangeNotifier {
   bool _isExecutingTabAction = false;
 
   void initializeTabOptions(BuildContext context, String fromWhere) {
+    print("checking dropdown initialized.. _isTabOptionsInitialized $_isTabOptionsInitialized   ${tabOptions.isNotEmpty}");
     // Prevent re-initialization if already done
     if (_isTabOptionsInitialized && tabOptions.isNotEmpty) {
       return;
@@ -868,8 +891,7 @@ class ServiceAgreementProvider with ChangeNotifier {
       },
       {
         'label': 'Extra',
-        'action': (BuildContext ctx, String source) =>
-            executeTabActionImmediate("Extra", source, ctx),
+        'action': (BuildContext ctx, String source) => executeTabActionImmediate("Extra", source, ctx),
       },
       {
         'label': 'Return',
@@ -956,7 +978,7 @@ class ServiceAgreementProvider with ChangeNotifier {
 
       // Execute heavy operations in next frame with proper error handling
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        Future.delayed(Duration.zero, () async {
+        Future.delayed(const Duration(milliseconds: 50), () async {
           try {
             await _executeTabAction(agreementType, source, ctx);
           } catch (e) {
@@ -1088,7 +1110,99 @@ class ServiceAgreementProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> processFetchedActivities(List<DocumentSnapshot> docs) async {
+
+  // List<Map<String, dynamic>> _parseAgreementsIsolate(Map<String, dynamic> message) {
+  //   final docsData = (message['docs'] as List).cast<Map<String, dynamic>>();
+  //   final startSerial = message['startSerial'] as int;
+  //   final List<Map<String, dynamic>> parsed = [];
+  //   for (var i = 0; i < docsData.length; i++) {
+  //     final map = docsData[i];
+  //     final modelMap = <String, dynamic>{
+  //       'id': map['_id'] ?? '',
+  //       'customerName': map['CUSTOMER_NAME'] ?? '',
+  //       'customerMobile': map['CUSTOMER_MOBILE'] ?? '',
+  //       // add fields needed by ServiceAgreementModel.fromMap
+  //       'serialNumber': startSerial + i,
+  //       'raw': map, // keep the raw map for any nested fields
+  //     };
+  //     parsed.add(modelMap);
+  //   }
+  //   return parsed;
+  // }
+
+  Future<void> processFetchedActivities(List<DocumentSnapshot> docs ) async {
+    print("processFetchedActivities running...  docs=${docs.length}");
+
+    if (docs.isEmpty) {
+      pendingTaskLastDocument = null;
+      pendingTaskList = [];
+      filterpendingTaskList = [];
+      pendingTaskDocCount = 0;
+      isLoadingFetchpendingTask = false;
+      notifyListeners();
+      return;
+    }
+
+    try {
+      // convert DocumentSnapshot -> Map (serializable)
+      final docsData = docs.map((d) {
+        final data = (d.data() as Map<String, dynamic>).map(
+              (k, v) => MapEntry(k.toString(), v),
+        );
+        data['_id'] = d.id;
+        return data;
+      }).toList();
+
+      // starting serial number
+      final startSerial = (pendingTaskCurrentPageIndex - 1) * pendingTaskPageSize + 1;
+
+      // offload heavy parsing to isolate
+      final parsedData = await compute(
+        _parseAgreementsIsolate,
+        {
+          'docs': docsData,
+          'startSerial': startSerial,
+        },
+      );
+
+      // convert back into models on main thread (cheap)
+      final newList = parsedData
+          .map((m) => ServiceAgreementModel.fromMap(m,startSerial))
+          .toList();
+
+      pendingTaskList = newList;
+      filterpendingTaskList = List.from(newList);
+
+      // update last doc for pagination
+      pendingTaskLastDocument = docs.isNotEmpty ? docs.last : null;
+
+      // done
+      isLoadingFetchpendingTask = false;
+      notifyListeners();
+    } catch (e, st) {
+      print("Error in processFetchedActivities: $e\n$st");
+      isLoadingFetchpendingTask = false;
+      notifyListeners();
+    }
+  }
+
+  // Top-level isolate parser (must be outside any class)
+  List<Map<String, dynamic>> _parseAgreementsIsolate(Map<String, dynamic> message) {
+    final docsData = (message['docs'] as List).cast<Map<String, dynamic>>();
+    final startSerial = message['startSerial'] as int;
+
+    final List<Map<String, dynamic>> parsed = [];
+    for (var i = 0; i < docsData.length; i++) {
+      final map = Map<String, dynamic>.from(docsData[i]);
+      map['serialNumber'] = startSerial + i; // add serial number
+      parsed.add(map);
+    }
+    return parsed;
+  }
+
+
+
+  Future<void> processFetchedActivitiesOld(List<DocumentSnapshot> docs) async {
     pendingTaskList.clear();
     filterpendingTaskList.clear();
 
@@ -1235,4 +1349,44 @@ class ServiceAgreementProvider with ChangeNotifier {
     _tabActionDebounce?.cancel();
     super.dispose();
   }
+
+  // Cache map: agreementType -> List<ServiceAgreementModel>
+  final Map<String, List<ServiceAgreementModel>> _cache = {};
+
+  Future<void> prefetchAllAgreementTypes(BuildContext context) async {
+    CustomerCareWebProvider backupPro = Provider.of<CustomerCareWebProvider>(context, listen: false);
+    for (final option in tabOptions) {
+      final type = option['label'];
+      if (!_cache.containsKey(type)) {
+        backupPro.fetchServiceAgreementsByType(type); // runs once in background
+      }
+    }
+  }
+
+  Future<void> useCachedOrFetch(
+      String type, String fromWhere, BuildContext context) async {
+    CustomerCareWebProvider backupPro = Provider.of<CustomerCareWebProvider>(context, listen: false);
+    if (_cache.containsKey(type)) {
+      serviceAgreements = _cache[type]!;
+      notifyListeners();
+    } else {
+      final results = await backupPro.fetchServiceAgreementsByType(type);
+      _cache[type] = results;
+    }
+  }
+
+  void setSelectedTabIndex(int index) {
+    selectedTabIndex = index;
+    notifyListeners();
+  }
+
+  List<ServiceAgreementModel> serviceAgreements = [];
+
+  void setServiceAgreements(List<ServiceAgreementModel> agreements) {
+    serviceAgreements = agreements;
+    notifyListeners();
+  }
+
 }
+
+
