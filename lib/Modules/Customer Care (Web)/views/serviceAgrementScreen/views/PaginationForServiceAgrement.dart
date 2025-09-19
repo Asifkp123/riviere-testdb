@@ -72,11 +72,11 @@ class _PaginationForServiceAgreemenetTaskWidgetState
         //     : 0;
         //
         // int currentPage = totalPages > 0 ? val.pendingTaskCurrentPageIndex : 0;
-        // print("val.pendingTaskDocCountvvvvvv ${val.pendingTaskDocCount}   val.pendingTaskPageSize ${val.pendingTaskPageSize}");
-        int totalPages = (val.pendingTaskDocCount / val.pendingTaskPageSize).round();
+        print("val.pendingTaskDocCountvvvvvv ${val.pendingTaskDocCount}   val.pendingTaskPageSize ${val.pendingTaskPageSize}");
+        int totalPages = (val.pendingTaskDocCount / val.pendingTaskPageSize).ceil();
 
-        // print("totalPagesvvvvvvvvvvv $totalPages");
-        // print(val.pendingTaskDocCount / val.pendingTaskPageSize);
+        print("totalPagesvvvvvvvvvvv $totalPages");
+        print(val.pendingTaskDocCount / val.pendingTaskPageSize);
         // Force at least 1 page if there are items
         if (val.pendingTaskDocCount > 0 && totalPages == 0) {
           totalPages = 1;

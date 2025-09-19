@@ -702,6 +702,10 @@ class _IconDropDownState extends State<IconDropDown> {
 
     // Data is either cached or already prefetching
     provider.useCachedOrFetch(selectedLabel, widget.fromWhere, context);
+     provider.fetchInitalPendingTasks(
+        selectedLabel.toUpperCase(),
+        widget.fromWhere,
+        context);
   }
 
   @override
