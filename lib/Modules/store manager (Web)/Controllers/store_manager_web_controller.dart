@@ -2185,12 +2185,15 @@ class StoreManagerWebProvider with ChangeNotifier {
   // }
 
 
-
+/// delivery report funtions.........
 
   List<Map<String, dynamic>> routeDataList = [];
+  List<Map<String, dynamic>> productDataList = [];
+  List<String> productNames = [];
   Map<String, dynamic>? totalRowData;
-  bool isLoadingTable = false;
+  Map<String, dynamic>? productTotalRow;
   DocumentSnapshot? lastRouteDocument;
+  bool isLoadingTable = false;
   bool hasMoreRoutes = true;
   bool isLoadingMore = false;
   Future<void> getDeliveryOrder(DateTime selectedDate) async {
@@ -2539,9 +2542,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-  List<Map<String, dynamic>> productDataList = [];
-  Map<String, dynamic>? productTotalRow;
-  List<String> productNames = [];
   Future<void> getProductsReport(DateTime selectedDate) async {
     isLoadingTable = true;
     lastRouteDocument = null;
@@ -3050,6 +3050,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
+
+
   String formatDate(dynamic timestamp) {
     if (timestamp is Timestamp) {
       DateTime date = timestamp.toDate();
@@ -3087,19 +3089,17 @@ class StoreManagerWebProvider with ChangeNotifier {
       };
     }
 
-    // Then, subtract unloaded quantities
+
     for (var product in unloadedProducts) {
-      // Use productName as the key instead of productId
+
       String productName = product['productName'] ?? 'Unknown';
       int unloadedQty = product['quantity'] ?? 0;
 
       if (productMap.containsKey(productName)) {
-        // Product was both loaded and unloaded - update quantity
         int currentQty = productMap[productName]!['quantity'] ?? 0;
         productMap[productName]!['quantity'] = currentQty - unloadedQty;
       } else {
-        // This product wasn't loaded, but somehow was unloaded
-        // Add to the map with negative quantity
+
         productMap[productName] = {
           'productName': productName,
           'quantity': -unloadedQty,
@@ -3108,10 +3108,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
     }
 
-    // Filter out products with zero quantities
+
     productMap.removeWhere((key, value) => (value['quantity'] ?? 0) <= 0);
 
-    // Convert to list
     List<Map<String, dynamic>> result = productMap.values.toList();
 
     // Sort the list if needed
@@ -3122,7 +3121,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     return result;
   }
 
-  // calculateRemainingInventory moved outside of build method
+
   Map<String, dynamic> calculateRemainingInventory(dynamic stockDetails,
       List<Map<String, dynamic>> loadedPetBottles,
       List<Map<String, dynamic>> unloadedPetBottles,
@@ -3132,7 +3131,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       List<Map<String, dynamic>> unloadedOthers,
   [List<Map<String, dynamic>>? unloadedDamage]
       ) {
-    // 1. Calculate 5-gallon bottle remaining quantities
+
     int filledBottlesRemaining = (stockDetails.fiveGallonBottle ?? 0) -
         (stockDetails.unloadedFiveGallonBottle ?? 0);
 
