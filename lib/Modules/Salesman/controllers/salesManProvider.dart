@@ -6650,7 +6650,8 @@ void selectCoupon(String couponId) {
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
           .where("CALLED_STATUS", isEqualTo: "Pending")
           .get();
-    } else {
+    }
+    else {
       querySnapshot = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where("CALL_TYPE", whereIn: [

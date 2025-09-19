@@ -25,7 +25,7 @@ import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Sales Executive/Dialogs/showShiftLocationDialog.dart';
 import '../../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../../SalesManager/views/Customers/views/Customer HomeScreen/Customer Details/CustomerDetails_Activity.dart';
-import '../../../../Dialogs/deactiveCustomer_ForSM.dart';
+import '../../../../Dialogs/serviceRequest_ForSM.dart';
 import '../../../../Dialogs/markVacation.dart';
 import '../../../../Dialogs/shiftCustomerLocation.dart';
 import '../../../../controllers/ServiceRequestControllers.dart';

@@ -14,6 +14,7 @@ import 'package:riviere/Modules/Salesman/models/serviceRequestSalesman.dart';
 import '../../../Models/productModel.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../views/homeScreen/views/phoneOrderScreen/service_screen_for_phone_orders.dart';
 
 class Servicerequestcontrollers extends ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -166,7 +167,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       String customerName,
       String customerPhone,
       String customerType,
-      String customerRoute, String salesmanName) async {
+      String customerRoute, String salesmanName,String key) async {
     print("Service request started");
     final db = FirebaseFirestore.instance;
 
@@ -184,10 +185,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       ));
       return;
     }
-    String key = DateTime
-        .now()
-        .microsecondsSinceEpoch
-        .toString();
+
 
     // Fetch customer data (assuming pro is a provider or global variable)
     DocumentSnapshot customerDoc;
@@ -219,14 +217,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
     Map<String, dynamic> blobMap = {};
     try {
       String serviceRequestId = key; // Firestore auto-ID
-
+      Blob? serviceProductImage;
       // Upload photo if it exists and URL is empty
       if (_serviceRequestPhotoFile != null && photoUrl.isEmpty) {
         try {
           await uploadServiceRequestPhoto(_serviceRequestPhotoFile!);
         final  blobImage = await uploadServiceRequestPhotoAsBlob(_serviceRequestPhotoFile!);
           if (blobImage != null) {
-            blobMap['image']=blobImage;
+            serviceProductImage = blobImage;
           }
 
           photoUrl = photoUrlController.text.trim();
@@ -243,6 +241,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       }
 
       Map<String, dynamic> serviceRequestMap = {
+        "image": serviceProductImage,
         "SERVICE_REQUEST_ID": serviceRequestId,
         "CUSTOMER_ID": customerId,
         "REQUEST_STATUS": "PENDING", // Standardized casing
@@ -275,22 +274,78 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "SERVICE_REQUEST": FieldValue.arrayUnion([serviceRequestId])
       });
 
+
+      final serviceRequest = ServiceRequestSalesMan(
+        serviceRequestId: key,
+        customerId: customerId,
+        requestStatus: "PENDING",
+        createdDate: Timestamp.now(),
+        pickedupDate: Timestamp.now(),
+        serviceDate: Timestamp.now(),
+        returnDate: Timestamp.now(),
+        inProgressDate: Timestamp.now(),
+        completedDate: Timestamp.now(),
+        approvalAwaitDate: Timestamp.now(),
+        postponedDate: Timestamp.now(),
+        serviceDateTime: Timestamp.now(),
+        servicePendingDate: Timestamp.now(),
+        createdDateMillis: DateTime.now().millisecondsSinceEpoch,
+        complaintTitle: complaintTitle,
+        complaintDetails: complaintDetails,
+        servicePhoto: photoUrl,
+        customerName: customerName,
+        customerPhone: customerPhone,
+        customerType: customerType,
+        buildingname: customerData['BUILDING_NAME'] ?? '',
+        buildingno: customerData['ROOM_NUMBER'] ?? '',
+        routeno: customerRoute,
+        floorno: customerData['FLOOR'] ?? '',
+        addedByName: salesmanName,
+        roomNo: customerData['ROOM_NUMBER'] ?? '',
+        whatsappnum: customerData['WHATSAPP_NUMBER'] ?? '',
+        email: customerData['EMAIL'] ?? '',
+        location: customerData['LOCATION'] ?? '',
+        street: customerData['STREET_NAME'] ?? '',
+        mainroad: customerData['MAIN_ROAD'] ?? '',
+        salesmanName: salesmanName,
+        salesexeutiveName: '', // you can fill if needed
+        region: customerData['REGION'] ?? '',
+        customerPrice: 0,
+        deliveryDay: '',
+        charges: [],
+        fiveGallonBottle: null,
+        products: null,
+        customerPhoneNumbers: null,
+        serviceProductImage: serviceProductImage!.bytes,
+      );
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         backgroundColor: Colors.green,
         content: Text("Service request submitted successfully!"),
         duration: Duration(seconds: 3),
       ));
 
+      final prefs = await SharedPreferences.getInstance();
+      final userName = prefs.getString('userName') ?? "Unknown";
+      final userId = prefs.getString('userId') ?? "Unknown";
+      final userPhone = prefs.getString('phoneNumber') ?? "Unknown";
+      final region = prefs.getString('region') ?? "Unknown";
+      final regionId = prefs.getString('regionId') ?? "Unknown";
+
+
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (context) =>
+                ServiceScreenForPhoneOrders(addedByPhone: userPhone,addedById: userId,addedByName: userName,request:serviceRequest, region: region, regionId: regionId ,)),
+      );
       // Clear form fields
-      complaintTitleController.clear();
-      complaintDetailsController.clear();
-      photoUrlController.clear();
-      _serviceRequestPhotoFile = null;
-      serviceRequestPhotoNetwork = "";
+
       notifyListeners();
       setSubmittingRequest(false);
+      // Navigator.pop(context);
       // Pop dialog on success
-      Navigator.pop(context);
+
     } catch (e, stackTrace) {
       print("Error submitting service request: $e");
       print("Stack trace: $stackTrace");
@@ -300,8 +355,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
         duration: const Duration(seconds: 3),
       ));
     } finally {
+      complaintTitleController.clear();
+      complaintDetailsController.clear();
+      photoUrlController.clear();
+      _serviceRequestPhotoFile = null;
+      serviceRequestPhotoNetwork = "";
       setServiceRequestLoad(false);
       setSubmittingRequest(false);
+      // Navigator.pop(context);
     }
   }
 

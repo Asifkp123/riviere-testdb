@@ -8770,6 +8770,7 @@ class AdminProvider with ChangeNotifier {
       'SUB_ISSUE': additionalData,
       // 'SUB_DETAILS_ISSUE': _subDetailComplaint,
       'CREATED_AT': FieldValue.serverTimestamp(),
+      'CALLED_STATUS': "Pending",
       'CALL_TYPE': "TICKET",
       'CUSTOMER_STATUS': "PENDING",
       'ADDED_ADMIN_TYPE': type,
@@ -8777,7 +8778,7 @@ class AdminProvider with ChangeNotifier {
     };
     String key = DateTime.now().microsecondsSinceEpoch.toString();
     db.collection("CUSTOMER_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
-    db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+    await db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
     db.collection("CUSTOMER_COMPLAINTS")
         .doc(complaintId)
         .set(complaintData, SetOptions(merge: true));

@@ -207,7 +207,7 @@ class ServiceRequestSalesMan {
       'charges': charges,
       'CUSTOMER_PHONE_NUMBERS': customerPhoneNumbers ?? [],
       'DELIVERY_DAY':deliveryDay,
-      'image':serviceProductImage
+     'image': serviceProductImage != null ? Blob(serviceProductImage!) : null,
     };
   }
 }

@@ -105,6 +105,7 @@ class IssueListScreen extends StatelessWidget {
                           builder: (context) =>
                               ServiceScreenForPhoneOrders(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request:request, region: region, regionId: regionId ,)),
                     );
+
                   }
                   else if (request.requestStatus  == 'SERVICED') {
                     Navigator.push(
