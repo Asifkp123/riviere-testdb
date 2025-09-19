@@ -391,12 +391,9 @@ class CustomerDetailsProvider with ChangeNotifier {
         // 'CUSTOMER_STATUS': "PENDING"
       };
 
-      String key = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
-      db.collection("CUSTOMER_LOGS").doc(key).set(
-          shiftData, SetOptions(merge: true));
+      String key = DateTime.now().millisecondsSinceEpoch.toString();
+      db.collection("CUSTOMER_LOGS").doc(key).set(shiftData, SetOptions(merge: true));
+      // db.collection("CUSTOMER_CARE_LOGS").doc(key).set(shiftData, SetOptions(merge: true));
       await db
           .collection('SHIFT_LOCATION_REQUEST')
           .doc(requestId)

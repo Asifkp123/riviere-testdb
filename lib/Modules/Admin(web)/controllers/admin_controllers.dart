@@ -8754,6 +8754,8 @@ class AdminProvider with ChangeNotifier {
       'REGION_ID': customerData['REGION_ID'] ?? '',
       'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
       'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+      'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
+      'ASSIGNED_ROUTE': customerData['ROUTE_NUMBER'] ?? '',
       'ADDED_BY_NAME': forwardedByName,
       'SEARCHABLE_FIELD': [
         customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
@@ -8768,17 +8770,15 @@ class AdminProvider with ChangeNotifier {
       'SUB_ISSUE': additionalData,
       // 'SUB_DETAILS_ISSUE': _subDetailComplaint,
       'CREATED_AT': FieldValue.serverTimestamp(),
+      'CALLED_STATUS': "Pending",
       'CALL_TYPE': "TICKET",
       'CUSTOMER_STATUS': "PENDING",
       'ADDED_ADMIN_TYPE': type,
 
     };
-    String key = DateTime
-        .now()
-        .microsecondsSinceEpoch
-        .toString();
-    db.collection("CUSTOMER_LOGS").doc(key).set(
-        ticketData, SetOptions(merge: true));
+    String key = DateTime.now().microsecondsSinceEpoch.toString();
+    db.collection("CUSTOMER_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+    await db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
     db.collection("CUSTOMER_COMPLAINTS")
         .doc(complaintId)
         .set(complaintData, SetOptions(merge: true));

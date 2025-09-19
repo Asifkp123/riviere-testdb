@@ -3720,7 +3720,8 @@ print("entered to cancelAgreementGrandTotal $cancelAgreementLostGrandTotal");
     }
 
     // Recalculate total price for all lost bottles
-    lostFiveGallonTotalPrice = (fiveGallonLostFacility + fiveGallonLostDeposit) * depositPrice;
+    // lostFiveGallonTotalPrice = (fiveGallonLostFacility + fiveGallonLostDeposit) * depositPrice;
+    lostFiveGallonTotalPrice = fiveGallonLostFacility * depositPrice;
 
     print("Updated lostDepositFiveGallon: $lostDepositFiveGallon");
     print("Updated lostFacilityFiveGallon: $lostFacilityFiveGallon");
@@ -4205,7 +4206,14 @@ clearExtraAgreementControllers(){
       remainingDepositBottles = initialDepositBottles;
     } else {
       // Some bottles lost - subtract lost deposit bottles from initial deposit bottles
-      remainingDepositBottles = (initialDepositBottles - lostDepositFiveGallon).clamp(0, initialDepositBottles);
+      // remainingDepositBottles = (initialDepositBottles - lostDepositFiveGallon).clamp(0, initialDepositBottles);
+
+      if (initialDepositBottles > 0) {
+        remainingDepositBottles = (initialDepositBottles - lostDepositFiveGallon)
+            .clamp(0, initialDepositBottles);
+      } else {
+        remainingDepositBottles = 0;
+      }
     }
 
     // Calculate deposit refund for remaining bottles
@@ -6642,7 +6650,8 @@ void selectCoupon(String couponId) {
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
           .where("CALLED_STATUS", isEqualTo: "Pending")
           .get();
-    } else {
+    }
+    else {
       querySnapshot = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where("CALL_TYPE", whereIn: [
@@ -6857,7 +6866,15 @@ productReturnAgreement(CustomerDetailsModel customerData,String key,String taskI
 
 
 
+deleteCust() async {
+    print("ssssssssssssssssssssssssssssssssss");
+    final qq=await db.collection("CUSTOMERS").where("LOOP_NUMBER",isEqualTo: 20).where('REGION_ID',isEqualTo:"1756891204994000").get();
+    for(var ee in qq.docs){
+      db.collection("CUSTOMERS").doc(ee.id).delete();
 
+    }
+    
+}
 
 }
 
