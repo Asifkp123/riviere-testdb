@@ -95,6 +95,8 @@ void showDeleteConfirmationDialoggg(
                 text: okText,
                 onPressed: () {
                   onOkPressed();
+                  Navigator.pop(context);
+                  Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text("Deleted Successfully"),

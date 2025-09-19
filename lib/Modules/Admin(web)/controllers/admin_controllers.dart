@@ -5746,7 +5746,8 @@ class AdminProvider with ChangeNotifier {
 
   // edit products........
   Future<void> editProductDetails(String productId,
-      BuildContext context) async {
+      BuildContext context)
+  async {
     if (_isUpdating) return; // Prevent multiple calls
     _isUpdating = true;
     notifyListeners();
@@ -5791,7 +5792,7 @@ class AdminProvider with ChangeNotifier {
         };
       }
 
-      // Step 4: Firestore update with correct key
+
       await db.collection("PRODUCTS").doc(productId).update({
         "PRODUCT_NAME": productNameController.text,
         "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
@@ -5799,8 +5800,31 @@ class AdminProvider with ChangeNotifier {
         "PRODUCT_IMAGE": updatedImageUrl,
         "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
-        "PRODUCT_PRICE": productPrices, // ✅ Corrected this line
-      });
+        "PRODUCT_PRICE": productPrices,
+      });var stocksSnapshot = await db.collection("STOCKS").get();
+      WriteBatch batch = db.batch();
+
+      for (var stockDoc in stocksSnapshot.docs) {
+        var productRefInStock = db
+            .collection("STOCKS")
+            .doc(stockDoc.id)
+            .collection("PRODUCTS")
+            .doc(productId);
+
+        batch.update(productRefInStock, {
+          "PRODUCT_NAME": productNameController.text,
+          "NAME": productNameController.text,
+          "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+          "PRODUCT_CATEGORY_ID": selectedCategoryId,
+          "PRODUCT_IMAGE": updatedImageUrl,
+          "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
+          "PRODUCT_DESCRIPTION": productDescriptionController.text,
+          "PRODUCT_PRICE": productPrices,
+          "UPDATED_AT": FieldValue.serverTimestamp(),
+        });
+      }
+
+      await batch.commit();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Product edited successfully!'),
@@ -5844,8 +5868,6 @@ class AdminProvider with ChangeNotifier {
           .orderBy('PRODUCT_ID', descending: true)
           .get();
 
-      print("Number of documents: ${productPriceData.docs.length}");
-
       if (productPriceData.docs.isNotEmpty) {
         for (var doc in productPriceData.docs) {
           Map<String, dynamic> productData = doc.data();
@@ -5854,11 +5876,12 @@ class AdminProvider with ChangeNotifier {
 
           LocationPrice getPriceForLocation(String location) {
             var locationData = priceData[location] ?? {};
-            String offPrice = (locationData['OFF_PRICE'] ?? 0.0)
-                .toStringAsFixed(2);
-            String price = (locationData['PRICE'] ?? 0.0).toStringAsFixed(2);
-            String offerPrice = (locationData['OFFER_PRICE'] ?? 0.0)
-                .toStringAsFixed(2);
+            String offPrice =
+            (locationData['OFF_PRICE'] ?? 0.0).toStringAsFixed(2);
+            String price =
+            (locationData['PRICE'] ?? 0.0).toStringAsFixed(2);
+            String offerPrice =
+            (locationData['OFFER_PRICE'] ?? 0.0).toStringAsFixed(2);
             return LocationPrice(offPrice, price, offerPrice);
           }
 
@@ -5871,8 +5894,6 @@ class AdminProvider with ChangeNotifier {
           );
 
           String category = productData['PRODUCT_CATEGORY_NAME'] ?? '';
-          print(
-              "Product ID: $productId, Category: $category, Prices: $prices"); // Added for tracing
 
           switch (category) {
             case 'Accessories':
@@ -5884,22 +5905,34 @@ class AdminProvider with ChangeNotifier {
             case 'Five Gallon Bottle':
               fiveGallonLocationPrices.add(prices);
               break;
-            default:
-              print("Unknown category: $category");
           }
+
+
+          var stocksSnapshot = await db.collection("STOCKS").get();
+          WriteBatch batch = db.batch();
+
+          for (var stockDoc in stocksSnapshot.docs) {
+            var productRefInStock = db
+                .collection("STOCKS")
+                .doc(stockDoc.id)
+                .collection("PRODUCTS")
+                .doc(productId);
+
+            batch.update(productRefInStock, {
+              "PRODUCT_PRICE": priceData,
+              "UPDATED_AT": FieldValue.serverTimestamp(),
+            });
+          }
+
+          await batch.commit();
         }
-
-        print("Accessories Prices: $accessoriesLocationPrices");
-        print("Pet Bottles Prices: $petBottlesLocationPrices");
-        print("Five Gallon Prices: $fiveGallonLocationPrices");
-
         notifyListeners();
       }
-    } catch (error, stackTrace) {
-      print("Error fetching products: $error");
-      print("Stack trace: $stackTrace");
+    } catch (error) {
+
     }
   }
+
 
   // Calculate Product OfferPrice Each Regionns.........
 
@@ -6017,47 +6050,57 @@ class AdminProvider with ChangeNotifier {
   // Deleted Product ..........
 
   Future<void> deletedProducts(String productId, BuildContext context) async {
-    var productData = await db.collection("PRODUCTS").doc(productId).get();
 
-    if (productData.exists) {
-      Map<String, dynamic> products = productData.data()!;
+    try {
 
-      Future.microtask(() {
-        db.collection("DELETED_PRODUCTS").doc(productId).set({
-          ...products,
-          "DELETED_BY": "",
-          "DELETED_TIME": DateTime.now(),
-        });
-      });
+      WriteBatch batch = db.batch();
+
+      var productDoc = db.collection("PRODUCTS").doc(productId);
+      batch.delete(productDoc);
+
+      var stocksSnapshot = await db.collection("STOCKS").get();
+      for (var stockDoc in stocksSnapshot.docs) {
+        var productRef = db
+            .collection("STOCKS")
+            .doc(stockDoc.id)
+            .collection("PRODUCTS")
+            .doc(productId);
+
+        batch.delete(productRef);
+      }
+
+
+      await batch.commit();
 
       accessoriesList.removeWhere((product) => product.productId == productId);
       petBottlesList.removeWhere((product) => product.productId == productId);
       fiveGallonList.removeWhere((product) => product.productId == productId);
       notifyListeners();
 
-      Future.microtask(() {
-        db.collection("PRODUCTS").doc(productId).delete();
-      });
-      await Future.wait([
-
-        getAllProducts(),
-        getProductCategories(),
-        getProductsPriceByCategory(),
-      ]);
-      // Delay navigation to allow SnackBar to display
       if (context.mounted) {
-        await Future.delayed(
-            const Duration(seconds: 1)); // Match SnackBar duration
-        if (context.mounted) {
-          finish(context);
-          finish(context); // Or Navigator.pop(context)
-        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Deleted Successfully"),
+            backgroundColor: Colors.red,
+            duration: Duration(seconds: 2),
+          ),
+        );
       }
-
-
-      notifyListeners();
+    } catch (e) {
+      print('❌ Error deleting product: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Error deleting: $e"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
+
+
+
 
   // clear product clear
   bool showAddProduct = false;
@@ -10156,6 +10199,10 @@ class AdminProvider with ChangeNotifier {
     }
     notifyListeners(); // Update the UI
   }
+
+
+
+
   List<List<DocumentSnapshot>> routePages = [];
   int routeCurrentPageIndex = 0;
   DocumentSnapshot? routeLastDocument;
