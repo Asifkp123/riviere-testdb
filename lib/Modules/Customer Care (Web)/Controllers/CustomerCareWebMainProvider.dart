@@ -3835,12 +3835,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   int loadMoreCount = 250; // To track how many times load more has been called
   int searchCurrentPage = 0; // Track current page for pagination
   int pageSize = 50; // Items per page
-  bool hasMoreResults = true; // Track if there are more results to load
+  bool hasMoreResults = false; // Track if there are more results to load
 
   bool navLoader = false;
 
   void navLoginLoading(bool value) {
     navLoader = value;
+    notifyListeners();
+  }
+
+  setAdvanceSearchLoadMore(bool hasMore){
+    hasMoreResults = hasMore;
     notifyListeners();
   }
 
@@ -3857,7 +3862,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void resetPagination() {
     searchCurrentPage = 0;
-    hasMoreResults = true;
+    hasMoreResults = false;
     searchResults.clear();
   }
 
@@ -4486,7 +4491,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // If we got fewer than pageSize, we've reached the end
       List hitsToCheck =
           hits.isEmpty && fallbackHits.isNotEmpty ? fallbackHits : hits;
-      hasMoreResults = hitsToCheck.length == pageSize;
+      // hasMoreResults = hitsToCheck.length == pageSize;
+      hasMoreResults = searchResults.length > pageSize;
       print(
           'DEBUG: Has more results: $hasMoreResults, Hits returned: ${hitsToCheck.length}, Page size: $pageSize, Using fallback: ${hits.isEmpty && fallbackHits.isNotEmpty}');
       print('DEBUG: Total accumulated results: ${searchResults.length}');
@@ -10987,7 +10993,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
-    final selectedJobRoll = jobRollsList.firstWhere(
+    final selectedJobRoll = fetchRaiseTicketJobRolesList.firstWhere(
       (role) => role.isJobRollSelected == true,
       orElse: () => JobRolls(
           isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
@@ -11008,8 +11014,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             success: false, message: 'Customer not found in the database zzzz');
       }
 
-      Map<String, dynamic> customerData =
-          customerDoc.data() as Map<String, dynamic>;
+      Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
 
       // Retrieve forwarded user details from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
@@ -11997,6 +12002,63 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } catch (e) {
       print('Error fetching job roles: $e');
       fetchOtherCallJobRolesList = [];
+      hasError = true;
+      errorMessage = e.toString();
+    } finally {
+      isLoadingJobRoles = false;
+      notifyListeners();
+    }
+  }
+
+  List<JobRolls> fetchRaiseTicketJobRolesList = [];
+  Future<void> fetchRaiseTicketJobRoles() async {
+    try {
+      // Set loading state
+      isLoadingJobRoles = true;
+      hasError = false;
+      errorMessageNew = null;
+      notifyListeners();
+
+      fetchRaiseTicketJobRolesList.clear();
+      notifyListeners();
+
+      // Manually add job role
+      JobRolls manualJobRole = JobRolls(
+        isJobRollSelected: false,
+        jobRollID: '123456789',
+        jobRollName: "Route",
+      );
+      fetchRaiseTicketJobRolesList.add(manualJobRole);
+
+      // Fetch data from Firestore
+      final QuerySnapshot snapshot = await db.collection("JOBROLLS").get();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+
+          if (data['JOBROLL_TITLE'] != null) {
+            String jobRollTitle = data['JOBROLL_TITLE'].toString();
+            // Filter for only "Customer Care"
+            if (jobRollTitle == "Customer Care" || jobRollTitle == "Sales Manager") {
+              JobRolls jobRoll = JobRolls(
+                isJobRollSelected: false,
+                jobRollID: data['JOBROLL_ID'].toString(),
+                jobRollName: jobRollTitle,
+              );
+              fetchRaiseTicketJobRolesList.add(jobRoll);
+            }
+          }
+
+        }
+        print(
+            'Fetched ${fetchRaiseTicketJobRolesList.first.jobRollName} job roles');
+      } else {
+        print('No job roles found in Firestore');
+      }
+    } catch (e) {
+      print('Error fetching job roles: $e');
+      fetchRaiseTicketJobRolesList = [];
       hasError = true;
       errorMessage = e.toString();
     } finally {
@@ -15306,6 +15368,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void selectOtherCallSingleRole(int selectedIndex) {
     for (int i = 0; i < fetchOtherCallJobRolesList.length; i++) {
       fetchOtherCallJobRolesList[i].isJobRollSelected = (i == selectedIndex);
+    }
+    notifyListeners();
+  }
+
+  void selectRaiseTicketSingleRole(int selectedIndex) {
+    for (int i = 0; i < fetchRaiseTicketJobRolesList.length; i++) {
+      fetchRaiseTicketJobRolesList[i].isJobRollSelected = (i == selectedIndex);
     }
     notifyListeners();
   }

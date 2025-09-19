@@ -410,8 +410,10 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         InkWell(
                                           onTap: () {
                                             value.clearRaisaTicketFormData();
+
                                             value. selectedAgents.clear();
                                             value. selectedAll = false;
+                                            value.fetchRaiseTicketJobRoles();
                                             showDialog(
                                               context: context,
                                               builder: (context) {

@@ -274,7 +274,7 @@ class SalesmanFollowupList extends StatelessWidget {
                           if(item.customerCategory=="Watchman"){
                             salesExPro.fetchFocRequestStatus(customerDetailsModel.customerId);
                           }
-                          callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'UPDATE',), context);
+                          callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'UPDATE', fromTasks: '', taskId: '',), context);
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(content: Text('Customer details not found'))
@@ -319,7 +319,7 @@ class SalesmanFollowupList extends StatelessWidget {
                             if(item.customerCategory=="Watchman"){
                               provider.fetchFocRequestStatus(customerDetailsModel.customerId);
                             }
-                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'EDIT',), context);
+                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'EDIT', fromTasks: '', taskId: '',), context);
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(content: Text('Customer details not found'))

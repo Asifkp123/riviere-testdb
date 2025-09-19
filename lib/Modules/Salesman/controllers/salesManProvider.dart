@@ -4528,7 +4528,8 @@ int lostFacilityFiveGallon=0;
      showSubmitButton=value;
      notifyListeners();
    }
-   Future<void> sendOTPForNewAgreement(BuildContext context, String phoneNumber,String fromResendOtp,String docId,String customerId,String fromWhere,String userId,String userName,String userPhone,String region,String regionId,String route) async {
+   Future<void> sendOTPForNewAgreement(BuildContext context, String phoneNumber,String fromResendOtp,String docId,String customerId,
+       String fromWhere,String userId,String userName,String userPhone,String region,String regionId,String route,String taskId) async {
      otpLoader(true);
      if (canResendOtp) {
        ScaffoldMessenger.of(context).showSnackBar(
@@ -4569,9 +4570,11 @@ int lostFacilityFiveGallon=0;
            ),
          );
          if(fromResendOtp!="ResendOtp"){
-           callNext(NewAgreementOtpScreenForSalesScreen(phoneNumber:phoneNumber, docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
+           callNext(NewAgreementOtpScreenForSalesScreen(phoneNumber:phoneNumber, docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId,
+             userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route, taskId: taskId,), context);
          }else{
-           callNext(NewAgreementOtpScreenForSalesScreen(phoneNumber:phoneNumber, docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
+           callNext(NewAgreementOtpScreenForSalesScreen(phoneNumber:phoneNumber, docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone,
+             region: region, regionId: regionId, route: route, taskId: taskId,), context);
       }
        } else {
          throw Exception('HTTP Error: ${response.statusCode}');
@@ -6616,25 +6619,54 @@ void selectCoupon(String couponId) {
 
   /// route pending tasks
   List<TicketModelSm> ticketPendingTasks = [];
-  Future<void> fetchAssignedPendingTasks(String regionId, String routeNumber) async {
+  Future<void> fetchAssignedPendingTasks(
+      String regionId,
+      String routeNumber,
+      String fromWhere,
+      String userId) async {
+
     ticketPendingTasks.clear();
-    final querySnapshot = await db
-        .collection("CUSTOMER_CARE_LOGS")
-        // .where("CALL_TYPE", whereIn: ["TICKET","SHIFT_LOCATION","OTHERCALL","PRODUCT RETURN","NEW_CONNECTION"])
-        .where("CALL_TYPE", whereIn: ["TICKET","SHIFT_LOCATION","OTHERCALL","PRODUCT RETURN"])
-        .where("REGION_ID", isEqualTo: regionId)
-        .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
-        .where("CALLED_STATUS", isEqualTo: "Pending")
-        .get();
+
+    QuerySnapshot<Map<String, dynamic>> querySnapshot;
+
+    if (fromWhere == "SALESMAN") {
+      querySnapshot = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", whereIn: [
+        "TICKET",
+        "SHIFT_LOCATION",
+        "OTHERCALL",
+        "PRODUCT RETURN"
+      ])
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+          .where("CALLED_STATUS", isEqualTo: "Pending")
+          .get();
+    } else {
+      querySnapshot = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", whereIn: [
+        "TICKET", "OTHERCALL","NEW CUSTOMER",
+        "NEW_CONNECTION",
+
+        // "PRODUCT RETURN"
+      ]).where("REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_STAFF_ID', arrayContains: userId)
+          .where("CALLED_STATUS", isEqualTo: "Pending")
+          .get();
+    }
 
     if (querySnapshot.docs.isNotEmpty) {
       ticketPendingTasks.clear();
       for (var doc in querySnapshot.docs) {
-        ticketPendingTasks.add(TicketModelSm.fromMap(doc.data(),doc.id));
+        ticketPendingTasks.add(
+          TicketModelSm.fromMap(doc.data(), doc.id),
+        );
       }
       notifyListeners();
     }
   }
+
 
   TextEditingController otherCallRemarkCt = TextEditingController();
   Future<void> addOtherCallCompletedStatus(String taskId) async {
@@ -6822,6 +6854,10 @@ productReturnAgreement(CustomerDetailsModel customerData,String key,String taskI
 
 
 }
+
+
+
+
 
 }
 

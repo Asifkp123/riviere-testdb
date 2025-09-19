@@ -74,7 +74,8 @@ class IssueListScreen extends StatelessWidget {
                   context,
                   MaterialPageRoute(
                       builder: (context) =>
-                           ServiceScreenForPhoneOrders(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request:request ,)),
+                           ServiceScreenForPhoneOrders(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,region: '',
+                             request:request, regionId: '' ,)),
                 );
               }
               else if (issue['status'] == 'Serviced') {

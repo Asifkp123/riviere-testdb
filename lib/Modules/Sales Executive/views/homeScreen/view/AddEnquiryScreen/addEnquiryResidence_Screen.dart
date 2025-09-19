@@ -29,9 +29,10 @@ import '../../../../../../Widgets/showBottomSheerCustom.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 
 class AddEnquiryResidence_Screen extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,loginUserType,route,from;
+  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,loginUserType,route,from,taskId;
   AddEnquiryResidence_Screen({super.key,required this.formKey,required this.userId,required this.userName,required this.userPhone,
-    required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,required this.loginUserType,required this.route,required this.from});
+    required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,required this.loginUserType,
+    required this.route,required this.from,required this.taskId});
   bool isSameAsMobile = false;
   final GlobalKey<FormState> formKey;
   final GlobalKey<FormState> formKeyBottomSheet = GlobalKey<FormState>();
@@ -492,12 +493,12 @@ const SizedBox(height: 10,),
               builder: (context586,provider,child) {
               return TextFormField_Widget(
                 controller: provider.enquiryCustomerStreetCt,
-                showMandatoryIcon: true,
+                showMandatoryIcon: false,
                 title: "Street Name ",
                 validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter your Street name';
-                  }
+                  // if (value == null || value.isEmpty) {
+                  //   return 'Please enter your Street name';
+                  // }
                   return null;
                 },
               );
@@ -1256,7 +1257,7 @@ const SizedBox(height: 10,),
                                     }
                                     value3.clearCouponQRVariables();
 
-                                    callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '',), context);
+                                    callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '', taskId: taskId,), context);
 
                                   }else{
                                    showSnackbar(context, "Please select customer category");
@@ -1277,7 +1278,7 @@ const SizedBox(height: 10,),
                                         customerId= "CT$newCode";
                                       }
                                       value3.clearCouponQRVariables();
-                                      callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId, fromAddedEnquiry: '',), context);
+                                      callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId, fromAddedEnquiry: '', taskId: taskId,), context);
                                     }else{
                                      showSnackbar(context, "Please select customer category");
                                     }

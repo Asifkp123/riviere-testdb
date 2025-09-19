@@ -65,7 +65,13 @@ class _ComplaintFormState extends State<ComplaintForm> {
                       sizedBoxHT10,
 
                       ...type.subOptions.map((subOption) {
+                        //  Skip "Cooler Problems"
+                        if (subOption == 'Cooler Problems') {
+                          return const SizedBox.shrink();
+                        }
+
                         final isSelected = provider.selectedSubOption == subOption;
+
 
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,7 +86,7 @@ class _ComplaintFormState extends State<ComplaintForm> {
                                 type.subOptionDetails[subOption]!.isNotEmpty) ...[
                               sizedBoxHT10,
                               Text_Widget(
-                                text: 'Select ${subOption} Issues',
+                                text: 'Select $subOption Issues',
                                 fontSize: font11,
                                 fontweight: wt400,
                                 color: grey5454,
@@ -97,7 +103,6 @@ class _ComplaintFormState extends State<ComplaintForm> {
                                   );
                                 }).toList(),
                               ),
-                              // ✅ Add spacing below the issue block
                               SizedBox(height: 20),
                             ],
                           ],
@@ -105,8 +110,50 @@ class _ComplaintFormState extends State<ComplaintForm> {
                       }),
 
 
+                      // ...type.subOptions.map((subOption) {
+                      //   final isSelected = provider.selectedSubOption == subOption;
+                      //   print("subOption subOption $subOption");
+                      //   return Column(
+                      //     crossAxisAlignment: CrossAxisAlignment.start,
+                      //     children: [
+                      //       Padding(
+                      //         padding: const EdgeInsets.only(bottom: 10),
+                      //         child: _buildSubOption(context, subOption, type.name),
+                      //       ),
+                      //
+                      //       if (isSelected &&
+                      //           type.subOptionDetails.containsKey(subOption) &&
+                      //           type.subOptionDetails[subOption]!.isNotEmpty) ...[
+                      //         sizedBoxHT10,
+                      //         Text_Widget(
+                      //           text: 'Select ${subOption} Issues',
+                      //           fontSize: font11,
+                      //           fontweight: wt400,
+                      //           color: grey5454,
+                      //         ),
+                      //         sizedBoxHT10,
+                      //         Wrap(
+                      //           spacing: 10,
+                      //           runSpacing: 10,
+                      //           children: type.subOptionDetails[subOption]!.map((detail) {
+                      //             return _buildSubOptionDetail(
+                      //               context,
+                      //               provider.selectedSubOptionDetails[type.name] ?? [],
+                      //               detail,
+                      //             );
+                      //           }).toList(),
+                      //         ),
+                      //         // ✅ Add spacing below the issue block
+                      //         SizedBox(height: 20),
+                      //       ],
+                      //     ],
+                      //   );
+                      // }),
+
+
                       // ✅ Add spacing after entire type block
-                      SizedBox(height: 20),
+                      ///
+                      // SizedBox(height: 20),
                     ],
 
                     // Render bottle count if required
@@ -149,6 +196,7 @@ Widget _buildSelectableComplaintType(BuildContext context, String complaint,Stri
 
   return InkWell(
     onTap: () {
+      print("complaint complaint $complaint");
         provider.updateComplaintSelection(complaint, !isSelected,complaintID);
     },
     child: Container(

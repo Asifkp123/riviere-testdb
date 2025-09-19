@@ -212,7 +212,7 @@ class SalesmanSalesList extends StatelessWidget {
                             if(item.customerCategory=="Watchman"){
                               salesExPro.fetchFocRequestStatus(customerDetailsModel.customerId);
                             }
-                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY',), context);
+                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY', fromTasks: '', taskId: '',), context);
 
                           }else{
                             ScaffoldMessenger.of(context).showSnackBar(

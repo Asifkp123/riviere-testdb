@@ -369,6 +369,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
       });
 
       if (results.isEmpty) {
+        provider.setAdvanceSearchLoadMore(false);
         String criteriaMessage = searchCriteria.isNotEmpty
             ? 'No data found '
             : 'No data found for the provided criteria.';
@@ -379,6 +380,9 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
             duration: const Duration(seconds: 5),
           ),
         );
+      }
+      else if(results.length >provider.pageSize){
+        provider.setAdvanceSearchLoadMore(true);
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -933,7 +937,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                             ),
                                             const SizedBox(width: 8),
                                             Text_Widget(
-                                              text: "Search",
+                                              text: "Search...",
                                               fontSize: font18,
                                               fontweight: wt600,
                                               color: whiteFFFF,

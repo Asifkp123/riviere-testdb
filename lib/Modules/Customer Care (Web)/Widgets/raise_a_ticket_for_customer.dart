@@ -229,7 +229,11 @@ class RaiseATicketForCustomer extends StatelessWidget {
                   fontweight: wt400,
                 ),
                 sizedBoxHT5,
-                 Assigncheckboxforcustomer(from: '',),
+                Consumer<CustomerCareWebMainProvider>(
+                    builder: (context11, provider, child) {
+                    return AssignCheckBoxForRaiseTicket(from: '',selectedComplaint : provider.chosenComplaint);
+                  }
+                ),
                 Consumer<CustomerCareWebMainProvider>(
                     builder: (context1, provider, child) {
                       return Align(
