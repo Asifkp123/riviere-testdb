@@ -1133,8 +1133,8 @@ class AdminProvider with ChangeNotifier {
 
   void updateBuildingRegion(String newRegion) {
     _selectedBuildingRegion = newRegion;
-    _selectedBuildingRoute = ''; // Clear the selected route when region changes
-    _selectedBuildingLocation = ''; // Clear location when region changes
+    _selectedBuildingRoute = '';
+    _selectedBuildingLocation = '';
     notifyListeners();
   }
 
@@ -1167,23 +1167,24 @@ class AdminProvider with ChangeNotifier {
   List<String> getRoutesByRegion(BuildContext context, String region) {
     print('Region: $region');
     if (region == 'All') {
-      return routeDetailsList
-          .map((route) => route.routeNo)
-          .toList();
+      final allRoutes = routeDetailsList.map((route) => route.routeNo).toList();
+      print('All Routes: $allRoutes');
+      return allRoutes;
     }
+
     if (region.isEmpty) {
-      // If no region is selected, return an empty list
       return [];
     } else {
       final routes = routeDetailsList
           .where((route) => route.region == region)
           .map((route) => route.routeNo)
-          .toList(); // Filter routes by the selected region
+          .toList();
 
-      print('Filtered Routes: $routeDetailsList');
+      print('Filtered Routes: $routes');
       return routes;
     }
   }
+
 
   List<String> getRoutesByRegionsss(BuildContext context, String region) {
     print('xzzxzRegion: "$region"');
@@ -1205,7 +1206,7 @@ class AdminProvider with ChangeNotifier {
       return [];
     }
 
-    // Normalize Sharja to Sharjah
+
     final normalizedRegion = region == 'Sharjah' ? 'Sharja' : region;
     final routes = routeDetailsList
         .where((route) =>
@@ -10155,7 +10156,7 @@ class AdminProvider with ChangeNotifier {
           filteradminViewRoutesList = adminViewRoutesList;
         }));
 
-        // ✅ Update _hasMoreRoutes only when less than fetchLimit returned
+
         if (routeSnapshot.docs.length < fetchLimit) {
           _hasMoreRoutes = false;
         }
@@ -10172,33 +10173,34 @@ class AdminProvider with ChangeNotifier {
   }
   void searchRoutes(String query) {
     print('Searching for: $query');
-    if (query.isEmpty) {
-      // If search query is empty, restore the original list
-      filteradminViewRoutesList = List<AdminViewRoutesModel>.from(adminViewRoutesList);
-      print('Restored original list with ${filteradminViewRoutesList.length} items');
-    } else {
-      // Filter the list based on the query
-      filteradminViewRoutesList = adminViewRoutesList.where((routes) {
-        final routename = routes.routeNo?.toLowerCase() ?? '';
-        // Join customerPhone list into a single string for searching
-        final driverslist = routes.driversList?.join(' ')?.toLowerCase() ?? '';
-        final salesexecutivelist = routes.salesExecutiveList?.join(' ')?.toLowerCase() ?? '';
-        final salesManList = routes.salesmanList?.join(' ')?.toLowerCase() ?? '';
-        final buildingsList = routes.buildingslist?.join(' ')?.toLowerCase() ?? '';
-        final regionName = routes.regionName?.toLowerCase() ?? '';
-        final queryLower = query.toLowerCase();
 
-        return routename.contains(queryLower) ||
-            driverslist.contains(queryLower) ||
-            salesManList.contains(queryLower) ||
-            salesexecutivelist.contains(queryLower) ||
-            buildingsList.contains(queryLower) ||
-            regionName.contains(queryLower);
-      }).toList();
-      print('Filtered list to ${filteradminViewRoutesList.length} items for query: $query');
-    }
-    notifyListeners(); // Update the UI
+    final queryLower = query.toLowerCase().trim();
+
+    filteradminViewRoutesList = filteradminViewRoutesList.where((routes) {
+      final routename = routes.routeNo?.toLowerCase().trim() ?? '';
+      final routeName = routes.routeName?.toLowerCase().trim() ?? '';
+      final driverslist = routes.driversList?.join(' ')?.toLowerCase() ?? '';
+      final salesexecutivelist = routes.salesExecutiveList?.join(' ')?.toLowerCase() ?? '';
+      final salesManList = routes.salesmanList?.join(' ')?.toLowerCase() ?? '';
+      final buildingsList = routes.buildingslist?.join(' ')?.toLowerCase() ?? '';
+      final regionName = routes.regionName?.toLowerCase() ?? '';
+
+      return routename.contains(queryLower) ||
+          routeName.contains(queryLower) ||
+          driverslist.contains(queryLower) ||
+          salesManList.contains(queryLower) ||
+          salesexecutivelist.contains(queryLower) ||
+          buildingsList.contains(queryLower) ||
+          regionName.contains(queryLower);
+    }).toList();
+
+    print('Searched in ${filteradminViewRoutesList.length} items, found ${filteradminViewRoutesList.length} results');
+
+    notifyListeners();
   }
+
+
+
 
 
 
@@ -10722,11 +10724,56 @@ class AdminProvider with ChangeNotifier {
   }
 
 
-  void filterWithRouteNo(String routeNo) {
-    filteradminViewRoutesList =
-        adminViewRoutesList.where((e) => e.routeNo == routeNo).toSet().toList();
+  Future<void> filterWithRouteNo(String routeNo) async {
+    print("Filtering with routeNo: $routeNo");
+
+    final RouteDetails? selectedRoute = routeDetailsList.firstWhere(
+          (e) => e.routeNo.trim() == routeNo.trim(),
+      orElse: () => null as RouteDetails,
+    );
+
+    if (selectedRoute == null) {
+      print("Route not found in main list");
+      return;
+    }
+
+    final results = await Future.wait([
+      getStaffNamesByRole(selectedRoute.regionId, 'Driver', selectedRoute.routeNo),
+      getStaffNamesByRole(selectedRoute.regionId, 'Salesman', selectedRoute.routeNo),
+      getStaffNamesByRole(selectedRoute.regionId, 'Sales Executive', selectedRoute.routeNo),
+      getbuildingsnames(selectedRoute.routeNo, selectedRoute.regionId),
+      getbuildingList(selectedRoute.regionId, selectedRoute.routeNo),
+      getCustomersList(selectedRoute.regionId, selectedRoute.routeNo),
+    ]);
+
+
+    filteradminViewRoutesList = [
+      AdminViewRoutesModel(
+       "",              // id
+        selectedRoute.routeName ?? "",       // routeName
+        selectedRoute.routeId ?? "",         // routID
+        selectedRoute.regionId ?? "",        // regionID
+        selectedRoute.region ?? "",          // regionName
+        selectedRoute.routeNo ?? "",         // routeNo
+        DateTime.now(),                      // addedTime (RouteDetails-
+        results[0], // driversList
+        results[1], // salesmanList
+        results[2], // salesExecutiveList
+        results[3], // buildingslist
+        results[4], // buildingCountList
+        results[5], // customersCountList
+      )
+    ];
+
+    print("Filtered result with full details: ${filteradminViewRoutesList.length}");
     notifyListeners();
   }
+
+
+
+
+
+
 
   void resetRouteFilter() {
     filteradminViewRoutesList = List.from(adminViewRoutesList);
@@ -10842,14 +10889,20 @@ class AdminProvider with ChangeNotifier {
 
   void fetchAllRegions() {
     allRegionsList.clear();
+    print("fetchAllRegions() called - cleared allRegionsList");
+
     db.collection('REGIONS').get().then((value) async {
+      print("Firestore query completed. Docs found: ${value.docs.length}");
+
       if (value.docs.isNotEmpty) {
         for (var ee in value.docs) {
           Map<dynamic, dynamic> detailsMap = ee.data() as Map;
-          String noOfRoutes = await regionWiseTotalRoutes(
-              detailsMap['REGION_ID']);
-          if (!allRegionsList.map((e) => e.regionID).contains(
-              detailsMap['REGION_ID'])) {
+          print("Processing REGION_ID: ${detailsMap['REGION_ID']}, REGION_NAME: ${detailsMap['REGION_NAME']}");
+
+          String noOfRoutes = await regionWiseTotalRoutes(detailsMap['REGION_ID']);
+          print("Routes for REGION_ID ${detailsMap['REGION_ID']}: $noOfRoutes");
+
+          if (!allRegionsList.map((e) => e.regionID).contains(detailsMap['REGION_ID'])) {
             allRegionsList.add(
               RegionModelNew(
                 detailsMap['REGION_ID'],
@@ -10857,12 +10910,21 @@ class AdminProvider with ChangeNotifier {
                 noOfRoutes,
               ),
             );
+            print("Added REGION_ID ${detailsMap['REGION_ID']} to allRegionsList. Current length: ${allRegionsList.length}");
+          } else {
+            print("REGION_ID ${detailsMap['REGION_ID']} already exists in allRegionsList, skipping.");
           }
         }
+        print("All regions processed. Final list length: ${allRegionsList.length}");
         notifyListeners(); // ✅ Add this after the loop
+      } else {
+        print("No regions found in Firestore.");
       }
+    }).catchError((error) {
+      print("Error fetching regions: $error");
     });
   }
+
 
   Future<String> regionWiseTotalRoutes(String regionID) async {
     String totalRountCount = '0';
