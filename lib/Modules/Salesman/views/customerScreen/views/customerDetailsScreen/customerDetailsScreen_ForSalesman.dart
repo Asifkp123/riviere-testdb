@@ -28,6 +28,7 @@ import '../../../../../SalesManager/views/Customers/views/Customer HomeScreen/Cu
 import '../../../../Dialogs/deactiveCustomer_ForSM.dart';
 import '../../../../Dialogs/markVacation.dart';
 import '../../../../Dialogs/shiftCustomerLocation.dart';
+import '../../../../controllers/ServiceRequestControllers.dart';
 import '../../../../controllers/customerDetailScreenController.dart';
 import '../../../../controllers/salesmanHomeScreenController.dart';
 import '../../../../controllers/serviceAgreementController.dart';
@@ -914,96 +915,105 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 );
               }
             ),
-            InkWell(
-              onTap: () => showServiceRequestForSMDialog(context,customerData!.customerId,customerData!.customerName,customerData!.customerPhone,customerData!.designation,customerData!.route,addedByName),
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF,
-                ),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      backgroundColor: Color(0xFFFFF5EC),
-                      child: ImageIcon(
-                          AssetImage('assets/icons/power-service.png'),
-                          color: red70000,
-                          size: 20),
+            Consumer<Servicerequestcontrollers>(
+                builder: (context8, pro, child) {
+                return InkWell(
+                  onTap: () {
+                    pro.setSubmittingRequest(false);
+                    showServiceRequestForSMDialog(context,customerData!.customerId,customerData!.customerName,
+                        customerData!.customerPhone,customerData!.designation,customerData!.route,addedByName);
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: whiteFFFF,
                     ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: "Service Request",
-                      fontSize: font14,
+                    child: Row(
+                      children: [
+                        const CircleAvatar(
+                          backgroundColor: Color(0xFFFFF5EC),
+                          child: ImageIcon(
+                              AssetImage('assets/icons/power-service.png'),
+                              color: red70000,
+                              size: 20),
+                        ),
+                        sizedBoxWT10,
+                        Text_Widget(
+                          text: "Service Request",
+                          fontSize: font14,
+                        ),
+                        const Spacer(),
+                        const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Icon(
+                            Icons.navigate_next_outlined,
+                          ),
+                        )
+                      ],
                     ),
-                    const Spacer(),
-                    const Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: Icon(
-                        Icons.navigate_next_outlined,
-                      ),
-                    )
-                  ],
-                ),
-              ),
+                  ),
+                );
+              }
             ),
             InkWell(
                 onTap: () {
                   showMarkVacationForSMDialog(context, customerData);
                 },
                 child: container),
-            Consumer<CustomerDetailsProvider>(
-                builder: (context, value, child) {
-              return InkWell(
-                onTap: () {
-                  // showShiftLocationForSMDialog(context);
-                  // value.initCustomerData(customerData, context);
-                  callNext(
-                      ShiftLocationForSalesMan(
-                        customerId: customerData.customerId,
-                        regionId: customerData.regionId,
-                        addedById: addedById,
-                        addedByName: addedByName,
-                        addedByPhone:addedByPhone,
-                        addedByType: "SALESMAN",
-                      ),
-                      context);
-                },
-                child: Container(
-                  margin:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    color: whiteFFFF,
-                  ),
-                  child: Row(
-                    children: [
-                      const CircleAvatar(
-                        backgroundColor: blueFAFC,
-                        child: ImageIcon(
-                            AssetImage('assets/icons/shiftCustomer_Icon.png'),
-                            color: blueC6E1,
-                            size: 20),
-                      ),
-                      sizedBoxWT10,
-                      Text_Widget(
-                        text: "Shift Location",
-                        fontSize: font14,
-                      ),
-                      const Spacer(),
-                      const Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: Icon(
-                          Icons.navigate_next_outlined,
-                        ),
-                      )
-                    ],
-                  ),
-                ),
-              );
-            }),
+            /// yasar commented
+            // Consumer<CustomerDetailsProvider>(
+            //     builder: (context, value, child) {
+            //   return InkWell(
+            //     onTap: () {
+            //       // showShiftLocationForSMDialog(context);
+            //       // value.initCustomerData(customerData, context);
+            //       callNext(
+            //           ShiftLocationForSalesMan(
+            //             customerId: customerData.customerId,
+            //             regionId: customerData.regionId,
+            //             addedById: addedById,
+            //             addedByName: addedByName,
+            //             addedByPhone:addedByPhone,
+            //             addedByType: "SALESMAN",
+            //           ),
+            //           context);
+            //     },
+            //     child: Container(
+            //       margin:
+            //           const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            //       padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+            //       decoration: BoxDecoration(
+            //         borderRadius: BorderRadius.circular(8),
+            //         color: whiteFFFF,
+            //       ),
+            //       child: Row(
+            //         children: [
+            //           const CircleAvatar(
+            //             backgroundColor: blueFAFC,
+            //             child: ImageIcon(
+            //                 AssetImage('assets/icons/shiftCustomer_Icon.png'),
+            //                 color: blueC6E1,
+            //                 size: 20),
+            //           ),
+            //           sizedBoxWT10,
+            //           Text_Widget(
+            //             text: "Shift Location",
+            //             fontSize: font14,
+            //           ),
+            //           const Spacer(),
+            //           const Padding(
+            //             padding: EdgeInsets.all(8.0),
+            //             child: Icon(
+            //               Icons.navigate_next_outlined,
+            //             ),
+            //           )
+            //         ],
+            //       ),
+            //     ),
+            //   );
+            // }),
             Consumer<CustomerDetailsProvider>(
                 builder: (context25,customerPro,child) {
                 return InkWell(

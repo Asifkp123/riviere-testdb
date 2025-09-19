@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -141,6 +142,24 @@ class Servicerequestcontrollers extends ChangeNotifier {
       setUploading(false);
     }
   }
+  Future<Blob?> uploadServiceRequestPhotoAsBlob(File file) async {
+    try {
+      setUploading(true);
+
+      // Convert file to bytes
+      Uint8List bytes = await file.readAsBytes();
+
+      // Create Firestore Blob
+      Blob photoBlob = Blob(bytes);
+
+      return photoBlob;
+    } catch (e) {
+      print('Error converting photo to blob: $e');
+      return null;
+    } finally {
+      setUploading(false);
+    }
+  }
 
   Future<void> addServiceRequestSalesman(BuildContext context,
       String customerId,
@@ -197,7 +216,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         dynamic>;
 
     setServiceRequestLoad(true);
-
+    Map<String, dynamic> blobMap = {};
     try {
       String serviceRequestId = key; // Firestore auto-ID
 
@@ -205,6 +224,11 @@ class Servicerequestcontrollers extends ChangeNotifier {
       if (_serviceRequestPhotoFile != null && photoUrl.isEmpty) {
         try {
           await uploadServiceRequestPhoto(_serviceRequestPhotoFile!);
+        final  blobImage = await uploadServiceRequestPhotoAsBlob(_serviceRequestPhotoFile!);
+          if (blobImage != null) {
+            blobMap['image']=blobImage;
+          }
+
           photoUrl = photoUrlController.text.trim();
         } catch (e) {
           print("Error uploading photo: $e");
@@ -233,6 +257,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "CUSTOMER_PHONE": customerPhone,
         "CUSTOMER_TYPE": customerType,
         "ROUTE": customerRoute,
+        "ROUTE_NUMBER": customerRoute,
         "ROOM_NUMBER": customerData['ROOM_NUMBER'] ?? '',
         "FLOOR": customerData['FLOOR'] ?? '',
         "BUILDING_NAME": customerData['BUILDING_NAME'] ?? '',
@@ -244,7 +269,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       await db
           .collection("SERVICE_REQUEST")
           .doc(key)
-          .set(serviceRequestMap, SetOptions(merge: true));
+          .set({ ...serviceRequestMap, ...blobMap,}, SetOptions(merge: true));
 
       await db.collection("CUSTOMERS").doc(customerId).update({
         "SERVICE_REQUEST": FieldValue.arrayUnion([serviceRequestId])
@@ -263,7 +288,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _serviceRequestPhotoFile = null;
       serviceRequestPhotoNetwork = "";
       notifyListeners();
-
+      setSubmittingRequest(false);
       // Pop dialog on success
       Navigator.pop(context);
     } catch (e, stackTrace) {
@@ -276,6 +301,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       ));
     } finally {
       setServiceRequestLoad(false);
+      setSubmittingRequest(false);
     }
   }
 
@@ -1294,7 +1320,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
   Future<void> fetchPendingServiceRequests(String servicetechroute) async {
-    print("${servicetechroute}dddddddddd");
+    print("${servicetechroute} dddddddddd");
     try {
       _isLoading = true;
       _error = null;

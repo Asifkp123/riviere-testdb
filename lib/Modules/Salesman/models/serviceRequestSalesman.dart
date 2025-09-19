@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class ServiceRequestSalesMan {
@@ -41,7 +43,7 @@ class ServiceRequestSalesMan {
   final FiveGallonBottleModelServiceRequest? fiveGallonBottle; // Made nullable
   final Map<String, ProductsModelServiceRequest>? products;
   final List<String>? customerPhoneNumbers;// Made nullable and typed
-
+  Uint8List? serviceProductImage;
 
   ServiceRequestSalesMan({
     required this.serviceRequestId,
@@ -83,7 +85,8 @@ class ServiceRequestSalesMan {
     required this.charges,
     this.fiveGallonBottle, // Optional
     this.products,
-    this.customerPhoneNumbers// Optional
+    this.customerPhoneNumbers,
+    this.serviceProductImage,// Optional
   });
 
   // Factory method to create a ServiceRequest from Firestore document
@@ -99,6 +102,17 @@ class ServiceRequestSalesMan {
       customerPhoneNumbersList = (data['CUSTOMER_PHONE_NUMBERS'] as List)
           .map((item) => item.toString()) // Convert each item to String
           .toList();
+    }
+
+    Uint8List? serviceProductImage;
+    if (data["image"] != null) {
+      try {
+        if (data["image"] is Blob) {
+          serviceProductImage = (data["image"] as Blob).bytes;
+        }
+      } catch (e) {
+        print("Error handling image data: $e");
+      }
     }
     return ServiceRequestSalesMan(
       serviceRequestId: data['SERVICE_REQUEST_ID'] ?? '',
@@ -146,7 +160,7 @@ class ServiceRequestSalesMan {
           MapEntry(key, ProductsModelServiceRequest.fromMap(value as Map<String, dynamic>)))
           : null,
         customerPhoneNumbers: customerPhoneNumbersList.isNotEmpty ? customerPhoneNumbersList : null,
-
+        serviceProductImage:serviceProductImage
 
 
 
@@ -192,7 +206,8 @@ class ServiceRequestSalesMan {
      'ADDED_BY_NAME':salesexeutiveName,
       'charges': charges,
       'CUSTOMER_PHONE_NUMBERS': customerPhoneNumbers ?? [],
-      'DELIVERY_DAY':deliveryDay
+      'DELIVERY_DAY':deliveryDay,
+      'image':serviceProductImage
     };
   }
 }

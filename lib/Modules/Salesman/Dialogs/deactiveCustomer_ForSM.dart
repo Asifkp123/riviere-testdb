@@ -163,7 +163,7 @@ void showServiceRequestForSMDialog(
 
   showDialog(
     context: context,
-    builder: (BuildContext context) {
+    builder: (BuildContext context85) {
       return Dialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: 10),
         backgroundColor: whiteF7F7,
@@ -208,14 +208,7 @@ void showServiceRequestForSMDialog(
                               ),
                             ],
                           ),
-                          child: pro.isUploading
-                              ? const Center(
-                            child: CircularProgressIndicator(
-                              color: Colors.blue,
-                              strokeWidth: 3,
-                            ),
-                          )
-                              : pro.serviceRequestPhotoFile != null
+                          child: pro.serviceRequestPhotoFile != null
                               ? ClipRRect(
                             borderRadius: BorderRadius.circular(20),
                             child: Image.file(
@@ -270,10 +263,12 @@ void showServiceRequestForSMDialog(
                           color: whiteFFFF,
                         ),
                         child: DropDownButton_Widget(
+                          initialValue: pro.complaintTitleController.text  ,
                           label: 'Select Complaint',
                           items: const ['Overheating', 'Leakage'],
                           onChanged: (value) {
                             pro.complaintTitleController.text = value ?? '';
+                            pro. notifyListeners();
                           },
                         ),
                       );
@@ -349,13 +344,14 @@ void showServiceRequestForSMDialog(
                       ),
                       const SizedBox(width: 5),
                       Consumer<Servicerequestcontrollers>(
-                        builder: (context, pro, child) {
+                        builder: (context8, pro, child) {
                           return Expanded(
                             child: pro.isSubmittingRequest
                                 ? const Center(child: CircularProgressIndicator())
                                 : PrimaryButton_Widget(
                               onPressed: () async {
                                 if (_formKey.currentState!.validate()) {
+                                  pro. setSubmittingRequest(true);
                                   await pro.addServiceRequestSalesman(
                                     context,
                                     customerId,
