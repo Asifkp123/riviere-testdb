@@ -18,6 +18,8 @@ import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
 import '../../../../Constants/my_functions.dart';
 import '../../../../Providers/ServiceAgrementProvider.dart';
+import '../../Controllers/backup.dart';
+import '../../modalClass/modals.dart';
 
 // Helper class for Selector
 class Tuple2<T1, T2> {
@@ -670,64 +672,36 @@ class _IconDropDownState extends State<IconDropDown> {
   @override
   void initState() {
     super.initState();
-    // Initialize immediately without waiting for post frame callback
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      print("hiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii");
       if (mounted && !_isInitialized) {
         _cachedProvider =
             Provider.of<ServiceAgreementProvider>(context, listen: false);
-        // Initialize tab options immediately for faster first-time response
+
+        // ✅ Preload all tab options & data in the background
         _cachedProvider!.initializeTabOptions(context, widget.fromWhere);
+        _cachedProvider!.prefetchAllAgreementTypes(context); // <-- NEW
+
         _isInitialized = true;
       }
     });
-
-    // Also try to initialize immediately if possible
-    if (!_isInitialized) {
-      try {
-        _cachedProvider =
-            Provider.of<ServiceAgreementProvider>(context, listen: false);
-        if (_cachedProvider != null) {
-          _cachedProvider!.initializeTabOptions(context, widget.fromWhere);
-          _isInitialized = true;
-        }
-      } catch (e) {
-        // If context is not ready, the post frame callback will handle it
-        print("Context not ready for immediate initialization: $e");
-      }
-    }
   }
 
-  // Proper function to handle dropdown selection
   void _handleDropdownSelection(
       int newIndex, ServiceAgreementProvider provider) {
-    try {
-      // Check if provider and tabOptions are valid
-      if (provider.tabOptions.isNotEmpty &&
-          newIndex < provider.tabOptions.length) {
-        final selectedLabel = provider.tabOptions[newIndex]['label'];
-        print("Dropdown selection: index=$newIndex, label=$selectedLabel");
-
-        // Use provider's function instead of direct action access
-        Future.delayed(Duration(milliseconds: 10), () {
-          try {
-            provider.executeTabActionImmediate(
-                selectedLabel, widget.fromWhere, context);
-          } catch (e) {
-            print("Error in delayed action execution: $e");
-          }
-        });
-      } else {
-        print("Invalid tab index: $newIndex");
-      }
-    } catch (e) {
-      print("Error in dropdown selection: $e");
+    if (provider.tabOptions.isEmpty || newIndex >= provider.tabOptions.length) {
+      print("Invalid tab index: $newIndex");
+      return;
     }
-  }
 
-  @override
-  void dispose() {
-    super.dispose();
+    final selectedLabel = provider.tabOptions[newIndex]['label'];
+    print("Dropdown selection: index=$newIndex, label=$selectedLabel");
+
+    // ✅ Just update selection instantly
+    provider.setSelectedTabIndex(newIndex);
+
+    // Data is either cached or already prefetching
+    provider.useCachedOrFetch(selectedLabel, widget.fromWhere, context);
   }
 
   @override
@@ -741,6 +715,7 @@ class _IconDropDownState extends State<IconDropDown> {
           builder: (context, data, child) {
             final selectedTabIndex = data.item1;
             final tabOptions = data.item2;
+
             return Container(
               height: 40,
               width: 180,
@@ -807,3 +782,159 @@ class _IconDropDownState extends State<IconDropDown> {
     );
   }
 }
+
+
+
+// class IconDropDown extends StatefulWidget {
+//   final String fromWhere;
+//
+//   const IconDropDown({super.key, required this.fromWhere});
+//
+//   @override
+//   State<IconDropDown> createState() => _IconDropDownState();
+// }
+//
+// class _IconDropDownState extends State<IconDropDown> {
+//   bool _isInitialized = false;
+//   ServiceAgreementProvider? _cachedProvider;
+//
+//   @override
+//   void initState() {
+//     super.initState();
+//     // Initialize immediately without waiting for post frame callback
+//     WidgetsBinding.instance.addPostFrameCallback((_) {
+//       print("hiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii");
+//       if (mounted && !_isInitialized) {
+//         _cachedProvider =
+//             Provider.of<ServiceAgreementProvider>(context, listen: false);
+//         // Initialize tab options immediately for faster first-time response
+//         _cachedProvider!.initializeTabOptions(context, widget.fromWhere);
+//         _isInitialized = true;
+//       }
+//     });
+//
+//     // Also try to initialize immediately if possible
+//     if (!_isInitialized) {
+//       try {
+//         _cachedProvider =
+//             Provider.of<ServiceAgreementProvider>(context, listen: false);
+//         if (_cachedProvider != null) {
+//           _cachedProvider!.initializeTabOptions(context, widget.fromWhere);
+//           _isInitialized = true;
+//         }
+//       } catch (e) {
+//         // If context is not ready, the post frame callback will handle it
+//         print("Context not ready for immediate initialization: $e");
+//       }
+//     }
+//   }
+//
+//   // Proper function to handle dropdown selection
+//   void _handleDropdownSelection(
+//       int newIndex, ServiceAgreementProvider provider) {
+//     try {
+//       // Check if provider and tabOptions are valid
+//       if (provider.tabOptions.isNotEmpty &&
+//           newIndex < provider.tabOptions.length) {
+//         final selectedLabel = provider.tabOptions[newIndex]['label'];
+//         print("Dropdown selection: index=$newIndex, label=$selectedLabel");
+//
+//         // Use provider's function instead of direct action access
+//         Future.delayed(Duration(milliseconds: 10), () {
+//           try {
+//             provider.executeTabActionImmediate(
+//                 selectedLabel, widget.fromWhere, context);
+//           } catch (e) {
+//             print("Error in delayed action execution: $e");
+//           }
+//         });
+//       } else {
+//         print("Invalid tab index: $newIndex");
+//       }
+//     } catch (e) {
+//       print("Error in dropdown selection: $e");
+//     }
+//   }
+//
+//   @override
+//   void dispose() {
+//     super.dispose();
+//   }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Consumer<ServiceAgreementProvider>(
+//       builder: (context, provider, child) {
+//         return Selector<ServiceAgreementProvider,
+//             Tuple2<int, List<Map<String, dynamic>>>>(
+//           selector: (context, provider) =>
+//               Tuple2(provider.selectedTabIndex, provider.tabOptions),
+//           builder: (context, data, child) {
+//             final selectedTabIndex = data.item1;
+//             final tabOptions = data.item2;
+//             return Container(
+//               height: 40,
+//               width: 180,
+//               padding: const EdgeInsets.all(5),
+//               decoration: BoxDecoration(
+//                 border: Border.all(color: Colors.grey.shade400, width: 1),
+//                 borderRadius: BorderRadius.circular(30),
+//               ),
+//               child: DropdownButtonHideUnderline(
+//                 child: DropdownButton<int>(
+//                   value: selectedTabIndex,
+//                   style: GoogleFonts.poppins(
+//                     fontSize: 12,
+//                     fontWeight: FontWeight.w400,
+//                     color: Colors.black,
+//                   ),
+//                   icon: const Icon(
+//                     Icons.keyboard_arrow_down,
+//                     color: grey4F4F,
+//                     size: 20,
+//                   ),
+//                   isExpanded: true,
+//                   items: [
+//                     const DropdownMenuItem<int>(
+//                       value: -1,
+//                       enabled: false,
+//                       child: Text(
+//                         'Service Agreement',
+//                         style: TextStyle(
+//                           fontFamily: 'Poppins',
+//                           fontSize: 14,
+//                           color: Colors.black,
+//                           fontWeight: FontWeight.w500,
+//                         ),
+//                       ),
+//                     ),
+//                     ...tabOptions.asMap().entries.map((entry) {
+//                       int index = entry.key;
+//                       Map<String, dynamic> option = entry.value;
+//                       return DropdownMenuItem<int>(
+//                         value: index,
+//                         child: Text(
+//                           option['label'],
+//                           style: const TextStyle(
+//                             fontFamily: 'Poppins',
+//                             fontSize: 14,
+//                             color: Colors.black,
+//                           ),
+//                         ),
+//                       );
+//                     }).toList(),
+//                   ],
+//                   onChanged: (int? newIndex) {
+//                     if (newIndex != null && newIndex != -1) {
+//                       _handleDropdownSelection(newIndex, provider);
+//                     }
+//                   },
+//                 ),
+//               ),
+//             );
+//           },
+//         );
+//       },
+//     );
+//   }
+// }
