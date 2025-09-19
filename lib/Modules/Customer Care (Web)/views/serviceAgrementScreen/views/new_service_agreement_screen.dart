@@ -266,7 +266,7 @@
           children: rowData.asMap().entries.map((entry) {
             final int idx = entry.key;
             final String cell = entry.value;
-            print("idx= $idx  cell= $cell");
+            // print("idx= $idx  cell= $cell");
             return Expanded(
               flex: idx == 1 || idx == 9 ? 4 : 2, // Extra width for Customer Name & product
               // flex: 3, // Extra width for Customer Name

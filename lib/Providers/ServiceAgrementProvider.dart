@@ -868,8 +868,7 @@ class ServiceAgreementProvider with ChangeNotifier {
       },
       {
         'label': 'Extra',
-        'action': (BuildContext ctx, String source) =>
-            executeTabActionImmediate("Extra", source, ctx),
+        'action': (BuildContext ctx, String source) => executeTabActionImmediate("Extra", source, ctx),
       },
       {
         'label': 'Return',

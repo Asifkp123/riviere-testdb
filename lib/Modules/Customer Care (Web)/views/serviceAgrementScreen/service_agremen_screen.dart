@@ -5,8 +5,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/cancelServiceAgreementScreen_new.dart';
 
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/cancel_service_agreement_screen.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/extraServiceAgreementScreen_new.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/extra_service_agreement_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/lost_service_agreement_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/new_service_agreement_screen.dart';
@@ -634,7 +636,7 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
       case "New":
         return NewServiceAgreementScreen(key: const ValueKey('new'), fromWhere: fromWhere);
       case "Extra":
-        return ExtraServiceAgreementScreen(
+        return ExtraServiceAgreementScreenNew(//ExtraServiceAgreementScreen(
             key: const ValueKey('extra'), fromWhere: fromWhere);
       case "Return":
         return ReturnServiceAgreementScreen(
@@ -643,7 +645,7 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
         return LostServiceAgreementScreen(
             key: const ValueKey('lost'), fromWhere: fromWhere);
       case "Cancel":
-        return CancelServiceAgreementScreen(
+        return CancelServiceAgreementScreenNew( //CancelServiceAgreementScreen(
             key: const ValueKey('cancel'), fromWhere: fromWhere);
       default:
         return NewServiceAgreementScreen(

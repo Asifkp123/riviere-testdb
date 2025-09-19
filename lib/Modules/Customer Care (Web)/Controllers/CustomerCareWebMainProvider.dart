@@ -11048,7 +11048,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'REGION_ID': customerData['REGION_ID'] ?? '-',
         'CALL_TYPE_STATUS': 'PENDING',
         'DOC_ID': key,
-        'CALLED_STATUS': 'Pending'
+        'CALLED_STATUS': 'Pending',
+        'REPLACEMENT_BOTTLE_COUNT' : bottleQuantity
       };
 
       // Handle image upload to Firebase Storage
@@ -14423,7 +14424,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         // Adjust the field name based on your Firestore schema
         var customerData =
             querySnapshot.docs.first.data() as Map<String, dynamic>;
-        dsrBottle = customerData['REQUIRED_BOTTLES']?.toString() ?? "0";
+        // dsrBottle = customerData['REQUIRED_BOTTLES']?.toString() ?? "0";
+        dsrBottle = customerData['DSR_BOTTLES']?.toString() ?? "0";
       } else {
         dsrBottle = "0"; // Default value if no customer is found
       }
@@ -15656,7 +15658,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     // Validate bottle count if required
-    if (selectedComplaint.requiresBottleCount && _bottleQuantity <= 0) {
+    // if (selectedComplaint.requiresBottleCount && _bottleQuantity <= 0) {
+    if (_selectedSubOption == '5 Gallon Bottle' && _bottleQuantity <= 0) {
       _validationError = 'Please specify a valid bottle quantity.';
       notifyListeners();
       return false;
@@ -18233,4 +18236,6 @@ print("returnProduct_PendingCount");
 
     print("🎉 Migration finished. Total processed: $processed");
   }
+
+
 }

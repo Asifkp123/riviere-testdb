@@ -5871,8 +5871,8 @@ class AdminProvider with ChangeNotifier {
           );
 
           String category = productData['PRODUCT_CATEGORY_NAME'] ?? '';
-          print(
-              "Product ID: $productId, Category: $category, Prices: $prices"); // Added for tracing
+          // print(
+          //     "Product ID: $productId, Category: $category, Prices: $prices"); // Added for tracing
 
           switch (category) {
             case 'Accessories':
@@ -5889,9 +5889,9 @@ class AdminProvider with ChangeNotifier {
           }
         }
 
-        print("Accessories Prices: $accessoriesLocationPrices");
-        print("Pet Bottles Prices: $petBottlesLocationPrices");
-        print("Five Gallon Prices: $fiveGallonLocationPrices");
+        // print("Accessories Prices: $accessoriesLocationPrices");
+        // print("Pet Bottles Prices: $petBottlesLocationPrices");
+        // print("Five Gallon Prices: $fiveGallonLocationPrices");
 
         notifyListeners();
       }
@@ -11254,7 +11254,7 @@ class AdminProvider with ChangeNotifier {
 
       filteradminApprovedFocDetailsList =
           List.from(adminApprovedFocDetailsList);
-      print("Final list count: ${adminApprovedFocDetailsList.length}");
+      print("Final list count.......: ${adminApprovedFocDetailsList.length}");
     } catch (e, stackTrace) {
       print("Error fetching FOC requests: $e");
       print("Stack trace: $stackTrace");

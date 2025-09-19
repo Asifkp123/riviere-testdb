@@ -528,7 +528,7 @@ class CustomerCareWebProvider with ChangeNotifier {
   }
 
   Future<Map<String, List<ServiceAgreementModel>>>
-      fetchAllAgreementsForCustomer(String customerId) async {
+      fetchAllAgreementsForCustomerrrrrrrrrrrrrr(String customerId) async {
     if (customerId.isEmpty) {
       return {"NEW": [],"EXTRA": [], "RETURN": [], "LOST": [], "CANCEL": []};
     }
