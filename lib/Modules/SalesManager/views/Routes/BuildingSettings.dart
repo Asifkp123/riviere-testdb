@@ -101,20 +101,21 @@ class BuildingSettings extends StatelessWidget {
                         ? Center(child: Text("No Buildings Found",style: GoogleFonts.poppins(fontSize: 15,color: Colors.grey,fontWeight: FontWeight.w500),))
                         : ListView.builder(
                   itemCount: provider.buildingSettingsList.length,
+                  shrinkWrap: true,
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
                   itemBuilder: (context86, index) {
                     final building = provider.buildingSettingsList[index];
                     final buildingNumber = building.buildingNumber;
                     final number = buildingNumber.isNotEmpty?buildingNumber:"--";
-
-                    final currentSection = provider.getSection(buildingNumber);
-
+                    // final currentSection = provider.getSection(buildingNumber);
+                    final currentSection = building.section;
                     Color cardColor = Colors.black;
 
                     AlignmentGeometry alignment = Alignment.center;
-                    if (currentSection == "A") {
+                    if (currentSection == "Section A") {
                       alignment = Alignment.centerLeft;
                     }
-                    else if (currentSection == "B") {
+                    else if (currentSection == "Section B") {
                       alignment = Alignment.centerRight;
                     }
 
@@ -138,8 +139,14 @@ class BuildingSettings extends StatelessWidget {
                                 context: context,
                                 builder: (BuildContext context) {
                                   return AlertDialog(
-                                    title: const Text('Confirm Section Change'),
-                                    content: Text('Are you sure you want to move Building $number to Section $targetSection?'),
+                                    title:  Text('Confirm Section Change',style: GoogleFonts.poppins(
+                                      fontSize: 18,fontWeight: FontWeight.w500
+                                    ),),
+                                    content: Text('Are you sure you want to move Building ${building.buildingName} to Section $targetSection?',
+                                        style: GoogleFonts.poppins(
+                                            fontSize: 15,fontWeight: FontWeight.w400
+                                        )
+                                    ),
                                     actions: <Widget>[
                                       TextButton(
                                         onPressed: () => Navigator.of(context).pop(false),

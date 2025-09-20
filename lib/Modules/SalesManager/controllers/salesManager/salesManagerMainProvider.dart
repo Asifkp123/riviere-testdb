@@ -5732,6 +5732,12 @@ bool isDeliveryLoading = false;
   Future<void> updateBuildingSection(
       String buildingId, String buildingRoute, String newSection) async {
     try {
+      for(var building in buildingSettingsList){
+        if(building.buildingId==buildingId){
+          building.section='Section $newSection';
+        }
+      }
+      notifyListeners();
       SharedPreferences prefs = await SharedPreferences.getInstance();
       final regionId = prefs.getString('regionId') ?? '';
       final userId = prefs.getString('userId') ?? '';
