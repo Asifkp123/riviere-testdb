@@ -508,8 +508,6 @@ print("dnkjvnidfvind : ${salesManPro.cancelledDepositFiveGallon}");
 
                     }
 
-
-
                     if (tableItems.isEmpty) {
                       return const SizedBox.shrink();
                     }
