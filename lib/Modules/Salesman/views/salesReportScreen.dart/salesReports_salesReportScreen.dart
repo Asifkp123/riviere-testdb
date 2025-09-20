@@ -562,7 +562,9 @@ class SalesReportForSalesMan extends StatelessWidget {
                                             fontSize: font11,
                                           ),
                                           Text_Widget(
-                                            text: '0 AED',
+                                            text: item.agreementType=="LOST"?
+                                            '${(item.fiveGallonBottle.facility*item.fiveGallonBottle.depositPrice).toStringAsFixed(0)} AED':
+                                            '0 AED',
                                             fontSize: font13,
                                           ),
                                         ],

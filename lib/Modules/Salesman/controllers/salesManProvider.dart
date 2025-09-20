@@ -2598,6 +2598,7 @@ if(fromWhere=="PHONE_ORDER"){
   cancelAgreementGrandTotal=0;
      cancelAgreementTotalAmount=0;
      cancelAgreementLostGrandTotal=0;
+     cancelAgreementDepositReturnAmount=0;
   extraFiveGallonDepositQty=0;
   extraFiveGallonFacilityQty=0;
   fiveGallonReturnQuantity=0;
@@ -2633,9 +2634,11 @@ notifySalesShowCount(CustomerDetailsModel customerData){
    TextEditingController returnDsrCt = TextEditingController();
 
    double salesGrandTotal=0.0;
+   double totalSalesAmount=0.0;
    void salesDetailsGrandTotalSum(CustomerDetailsModel customerData) {
      salesDetailsGrandTotal = 0;
      salesGrandTotal=0.0;
+     totalSalesAmount=0.0;
      double productTotal = petBottlesWithTissueList.where((e) => e.isSelected)
          .fold(0.0, (total, product) => total + (product.price * product.salesCount));
      double couponAmount = couponsDataList.where((e) => e.isSelected)
@@ -2644,6 +2647,7 @@ notifySalesShowCount(CustomerDetailsModel customerData){
        // (productTotal +couponAmount+ extraAgreementGrandTotal+lostAgreementGrandTotal)-(returnAgreementGrandTotal+cancelAgreementGrandTotal);
        (productTotal +couponAmount+ extraAgreementGrandTotal+lostAgreementGrandTotal)-(returnAgreementGrandTotal);
      salesGrandTotal=(customerData.customerPrice *dsrSaleCount)+(productTotal +couponAmount+ extraAgreementGrandTotal+lostAgreementGrandTotal);
+     totalSalesAmount=(customerData.customerPrice *dsrSaleCount)+(productTotal +couponAmount+ extraAgreementGrandTotal);
      notifyListeners();
 
    }
@@ -2861,6 +2865,7 @@ notifyAgreementPdf(bool value){
        salesMap["CREDIT"] = 0.0;
        salesMap["CARD"] = 0.0;
        salesMap["COUPON"] = 0.0;
+       salesMap["TOTAL_SALES_AMOUNT"] = totalSalesAmount;
        salesMap["LOST_AMOUNT"] = lostAgreementGrandTotal;
        int totalReturnBottles =fiveGallonReturnDeposit+ fiveGallonReturnFacility;
        int totalLostBottles =fiveGallonLostDeposit+ fiveGallonLostFacility;
@@ -2920,10 +2925,10 @@ notifyAgreementPdf(bool value){
 
          }
        }else{
-         if(cancelAgreementGrandTotal<0){
-           salesMap["CASH"] = cancelAgreementGrandTotal.abs();
-           paymentTypeListNew.add("CASH");
-         }
+         // if(cancelAgreementGrandTotal<0){
+         //   salesMap["CASH"] = cancelAgreementGrandTotal.abs();
+         //   paymentTypeListNew.add("CASH");
+         // }
        }
        salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
        if(fromWhere=="SALES"||fromWhere=="DRIVER"){
@@ -2953,6 +2958,10 @@ notifyAgreementPdf(bool value){
          // Check if there are any lost items
          bool hasLostItems = getSelectedLostAgreementItems().any((item) => item.salesCount > 0) || lostDepositQuantity != 0;
          if (hasLostItems) {
+           print("entered totttttttttttt $cancelAgreementGrandTotal");
+           if(cancelAgreementGrandTotal>0){
+             salesMap['CASH']=cancelAgreementGrandTotal;
+           }
            await processCancelWithLostAgreement(db, salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
            // await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
            await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData,fromWhere,phoneOrderId,"LOST_AND_CANCEL","LOST_WITH_CANCEL");
@@ -2960,8 +2969,8 @@ notifyAgreementPdf(bool value){
          } else {
            salesMap["AGREEMENTS"]=["CANCELLED",];
            salesMap["AGREEMENTS_ID"]=["Cl$key",];
-           cancelAgreementMap['RETURN_AMOUNT']=cancelAgreementGrandTotal;
-           salesMap['RETURN_AMOUNT']=cancelAgreementGrandTotal;
+           cancelAgreementMap['RETURN_AMOUNT']=cancelAgreementDepositReturnAmount;
+           salesMap['RETURN_AMOUNT']=cancelAgreementDepositReturnAmount;
            salesMap['TOTAL_BILL_AMOUNT']=cancelAgreementGrandTotal;
            cancelAgreementMap['GRAND_TOTAL']=0;
            salesMap['GRAND_TOTAL']=0;
@@ -3242,7 +3251,7 @@ notifyAgreementPdf(bool value){
        "FLOOR": customerData.floor,
        "ROOM_NUMBER": customerData.roomNumber,
      "ROUTE_NUMBER": customerData.route,
-       "RETURN_AMOUNT": cancelAgreementGrandTotal,
+       "RETURN_AMOUNT": cancelAgreementDepositReturnAmount,
        "AGREEMENT_ID": "Cl$key",
      "ADDED_BY_ID": userData["userId"] ?? "",
      "ADDED_BY_NAME": userData["userName"] ?? "",
@@ -3359,7 +3368,7 @@ notifyAgreementPdf(bool value){
          "ADDED_BY_DATE": FieldValue.serverTimestamp(),
          "ADDED_ADMIN_TYPE": (userData["job_role"]??"").toUpperCase(),
          "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
-         "TOTAL_PRICE": cancelAgreementGrandTotal,
+         "TOTAL_PRICE": cancelAgreementTotalAmount,
          "TOTAL_BILL_AMOUNT": cancelAgreementGrandTotal,
          "CANCELLED_AMOUNT": cancelAgreementGrandTotal,
          "CANCELLED_REMARKS": cancelRemarkController.text,
@@ -3558,8 +3567,8 @@ print("entered to cancelAgreementGrandTotal $cancelAgreementLostGrandTotal");
          totalBillAmount = cancelAgreementGrandTotal;
          // agreementMap['RETURN_AMOUNT']=cancelAgreementLostGrandTotal;
          // salesMap['RETURN_AMOUNT']=cancelAgreementLostGrandTotal;
-         agreementMap['RETURN_AMOUNT']=cancelAgreementGrandTotal;
-         salesMap['RETURN_AMOUNT']=cancelAgreementLostGrandTotal;
+         agreementMap['RETURN_AMOUNT']=cancelAgreementDepositReturnAmount;
+         salesMap['RETURN_AMOUNT']=cancelAgreementDepositReturnAmount;
          agreementMap['GRAND_TOTAL']=0;
          salesMap['GRAND_TOTAL']=0;
          break;
@@ -3923,7 +3932,9 @@ List<ProductsModel>returnAccessoriesList=[];
   int fiveGallonCancelQuantity=0;
   double cancelFiveGallonTotalPrice=0;
   void incrementCancelQuantity(int deposit, int facility,int focBottle,double depositPrice) {
-    int totalLostCount=lostDepositFiveGallon;
+    // int totalLostCount=lostDepositFiveGallon;
+    // int totalLostCount=lostDepositFiveGallon+lostFacilityFiveGallon;
+    int totalLostCount=lostDepositQuantity;
     int totalQuantity = (deposit + facility+focBottle)-totalLostCount;
     if (fiveGallonCancelQuantity < totalQuantity) {
       fiveGallonCancelQuantity++;
@@ -3933,8 +3944,8 @@ List<ProductsModel>returnAccessoriesList=[];
       } else {
         cancelledDepositFiveGallon++;
         cancelFiveGallonTotalPrice=cancelledDepositFiveGallon*depositPrice;
-        returnGrandTotal();
       }
+      returnGrandTotal();
     }
     notifyListeners();
   }
@@ -4132,6 +4143,7 @@ clearExtraAgreementControllers(){
    double cancelAgreementTotalAmount=0;
    double cancelAgreementGrandTotal=0;
    double cancelAgreementLostGrandTotal=0;
+   double cancelAgreementDepositReturnAmount=0;
    TextEditingController cancelRemarkController = TextEditingController();
 
    clearCancelAgreement(){
@@ -4141,6 +4153,7 @@ clearExtraAgreementControllers(){
     cancelAgreementGrandTotal=0;
      cancelAgreementTotalAmount=0;
      cancelAgreementLostGrandTotal=0;
+     cancelAgreementDepositReturnAmount=0;
     for(var element in lostAccessoriesList){
       element.salesCount=0;
     }
@@ -4190,6 +4203,8 @@ clearExtraAgreementControllers(){
 
   void cancelGrandTotal(CustomerDetailsModel customerData) {
     // Calculate total amount for lost accessories
+    cancelAgreementLostGrandTotal=0;
+    cancelAgreementDepositReturnAmount=0;
     double totalLostAccessoriesAmount = lostAccessoriesList
         .where((product) => product.salesCount != 0)
         .fold(0.0, (total, product) => total + (product.price * product.salesCount));
@@ -4218,7 +4233,6 @@ clearExtraAgreementControllers(){
 
     // Calculate deposit refund for remaining bottles
     double depositRefund = remainingDepositBottles * depositPrice;
-
     // Use your existing lost bottle charges (this already includes all lost bottles * 20)
     double totalCharges = lostFiveGallonTotalPrice + totalLostAccessoriesAmount;
 
@@ -4233,16 +4247,24 @@ clearExtraAgreementControllers(){
     print("Total charges: $totalCharges");
 
     // Calculate net amount (refund - charges)
-    double netAmount = depositRefund - totalCharges;
+    double netAmount = totalCharges-depositRefund;
 
     // Set final values
-    // cancelAgreementGrandTotal = netAmount >= 0 ? netAmount :netAmount.abs();
+    // cancelAgreementGrandTotal = netAmount > 0 ? netAmount :netAmount.abs();
     cancelAgreementGrandTotal = netAmount;
-    cancelAgreementTotalAmount = netAmount > 0 ? netAmount : 0.0;
+    // cancelAgreementTotalAmount = netAmount > 0 ? netAmount : 0.0;
+    cancelAgreementTotalAmount =depositRefund;
     // cancelAgreementLostGrandTotal = netAmount < 0 ? netAmount.abs() : 0.0;
     cancelAgreementLostGrandTotal =totalCharges;
+    if(depositRefund>totalCharges){
+      cancelAgreementDepositReturnAmount =totalCharges-depositRefund;
+    }else{
+      cancelAgreementDepositReturnAmount=0;
+    }
+
 
     print("Net amount: $netAmount");
+    print("cancelAgreementDepositReturnAmount: $cancelAgreementDepositReturnAmount");
     print("Final refund amount: $cancelAgreementGrandTotal");
     print("Final amount owed: $cancelAgreementLostGrandTotal");
 
