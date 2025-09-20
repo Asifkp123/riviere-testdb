@@ -2908,7 +2908,7 @@ class DriverProvider with ChangeNotifier {
   }
   Future<void> decrementSenderStockRegion(String regionId) async {
     try {
-      print("calculateRegionStock called with regionId: $regionId");
+      print("=== STARTING calculateRegionStock with regionId: $regionId ===");
       final now = DateTime.now();
       final startDate = DateTime(now.year, now.month, now.day);
       final endDate = startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
@@ -2920,19 +2920,19 @@ class DriverProvider with ChangeNotifier {
       final Map<String, int> receivedStock = {};
       final Map<String, int> loadedStock = {};
       final Map<String, int> unloadedStock = {};
-      // final Map<String, int> damageStock = {};
 
       String? filledBottleId;
       String? emptyBottleId;
 
       // ------------------- FETCH INVENTORY IN -------------------
+      print("DEBUG: Fetching Inventory In data...");
       final inventoryInSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('REGION_ID', isEqualTo: regionId)
           .where('INVENTORY_STATUS', isEqualTo: "Inventory In")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
+
+      print("DEBUG: Found ${inventoryInSnapshot.docs.length} Inventory In documents");
 
       for (final doc in inventoryInSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
@@ -2943,6 +2943,7 @@ class DriverProvider with ChangeNotifier {
         if (currentFilledBottleId.isNotEmpty) {
           inventoryInStock[currentFilledBottleId] = (inventoryInStock[currentFilledBottleId] ?? 0) + filledQty;
           if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+          print("DEBUG: Inventory In - Filled: $filledQty, ID: $currentFilledBottleId");
         }
 
         // Empty bottles
@@ -2951,6 +2952,7 @@ class DriverProvider with ChangeNotifier {
         if (currentEmptyBottleId.isNotEmpty) {
           inventoryInStock[currentEmptyBottleId] = (inventoryInStock[currentEmptyBottleId] ?? 0) + emptyQty;
           if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+          print("DEBUG: Inventory In - Empty: $emptyQty, ID: $currentEmptyBottleId");
         }
 
         // Other products
@@ -2968,13 +2970,14 @@ class DriverProvider with ChangeNotifier {
       }
 
       // ------------------- FETCH INVENTORY OUT -------------------
+      print("DEBUG: Fetching Inventory Out data...");
       final inventoryOutSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('REGION_ID', isEqualTo: regionId)
           .where('INVENTORY_STATUS', isEqualTo: 'OUT')
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
+
+      print("DEBUG: Found ${inventoryOutSnapshot.docs.length} Inventory Out documents");
 
       for (final doc in inventoryOutSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
@@ -2985,6 +2988,7 @@ class DriverProvider with ChangeNotifier {
         if (currentFilledBottleId.isNotEmpty) {
           inventoryOutStock[currentFilledBottleId] = (inventoryOutStock[currentFilledBottleId] ?? 0) + filledQty;
           if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+          print("DEBUG: Inventory Out - Filled: $filledQty, ID: $currentFilledBottleId");
         }
 
         // Empty bottles
@@ -2993,6 +2997,7 @@ class DriverProvider with ChangeNotifier {
         if (currentEmptyBottleId.isNotEmpty) {
           inventoryOutStock[currentEmptyBottleId] = (inventoryOutStock[currentEmptyBottleId] ?? 0) + emptyQty;
           if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+          print("DEBUG: Inventory Out - Empty: $emptyQty, ID: $currentEmptyBottleId");
         }
 
         // Other products
@@ -3010,15 +3015,16 @@ class DriverProvider with ChangeNotifier {
       }
 
       // ------------------- FETCH SENT TO OTHER REGIONS -------------------
+      print("DEBUG: Fetching Sent data...");
       final sentSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('REGION_ID', isEqualTo: regionId)
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
           .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
           .where('TYPE', isEqualTo: 'wareHouse')
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
+
+      print("DEBUG: Found ${sentSnapshot.docs.length} Sent documents");
 
       for (final doc in sentSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
@@ -3054,15 +3060,16 @@ class DriverProvider with ChangeNotifier {
       }
 
       // ------------------- FETCH RECEIVED FROM OTHER REGIONS -------------------
+      print("DEBUG: Fetching Received data...");
       final receivedSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_TO_ID', isEqualTo: regionId)
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
           .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
           .where('TYPE', isEqualTo: 'wareHouse')
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
+
+      print("DEBUG: Found ${receivedSnapshot.docs.length} Received documents");
 
       for (final doc in receivedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
@@ -3098,6 +3105,7 @@ class DriverProvider with ChangeNotifier {
       }
 
       // ------------------- FETCH LOADED -------------------
+      print("DEBUG: Fetching Loaded data...");
       final loadedSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
@@ -3105,28 +3113,30 @@ class DriverProvider with ChangeNotifier {
           .where('REGION_ID', isEqualTo: regionId)
           .where('ADDED_BY_TYPE', whereIn: ["Store Operator", "Store Manager"])
           .where('TRANSFER_TO', whereIn: ["Route", "Sales Executive"])
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
+      print("DEBUG: Found ${loadedSnapshot.docs.length} Loaded documents");
+
       for (final doc in loadedSnapshot.docs) {
-        print("Processing loaded document: ${doc.id}");
+        print("DEBUG: Processing loaded document: ${doc.id}");
         final data = doc.data() as Map<String, dynamic>;
 
         // Filled bottles
         final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        if (currentFilledBottleId.isNotEmpty) {
+        if (currentFilledBottleId.isNotEmpty && filledQty > 0) {
           loadedStock[currentFilledBottleId] = (loadedStock[currentFilledBottleId] ?? 0) + filledQty;
           if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+          print("DEBUG: Loaded - Filled: $filledQty, ID: $currentFilledBottleId");
         }
 
         // Empty bottles
         final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        if (currentEmptyBottleId.isNotEmpty) {
+        if (currentEmptyBottleId.isNotEmpty && emptyQty > 0) {
           loadedStock[currentEmptyBottleId] = (loadedStock[currentEmptyBottleId] ?? 0) + emptyQty;
           if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+          print("DEBUG: Loaded - Empty: $emptyQty, ID: $currentEmptyBottleId");
         }
 
         // Other products
@@ -3144,6 +3154,7 @@ class DriverProvider with ChangeNotifier {
       }
 
       // ------------------- FETCH UNLOADED -------------------
+      print("DEBUG: Fetching Unloaded data...");
       final unloadedSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
@@ -3151,9 +3162,9 @@ class DriverProvider with ChangeNotifier {
           .where('REGION_ID', isEqualTo: regionId)
           .where('ADDED_BY_TYPE', whereIn: ["Store Operator", "Store Manager"])
           .where('TRANSFER_TO', whereIn: ["Route", "Sales Executive"])
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
+
+      print("DEBUG: Found ${unloadedSnapshot.docs.length} Unloaded documents");
 
       for (final doc in unloadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
@@ -3188,6 +3199,8 @@ class DriverProvider with ChangeNotifier {
         }
       }
 
+      // ------------------- FIND STOCK DOCUMENT -------------------
+      print("DEBUG: Finding main stock document...");
       final mainRegionStockDoc = await FirebaseFirestore.instance
           .collection('STOCKS')
           .where('TYPE_ID', isEqualTo: regionId)
@@ -3195,12 +3208,20 @@ class DriverProvider with ChangeNotifier {
           .get();
 
       if (mainRegionStockDoc.docs.isEmpty) {
-        print("No main STOCK document found for region $regionId");
+        print("ERROR: No main STOCK document found for region $regionId");
         return;
       }
 
       final mainRegionStockDocId = mainRegionStockDoc.docs.first.id;
-      final batch = FirebaseFirestore.instance.batch();
+      print("DEBUG: Found main stock document ID: $mainRegionStockDocId");
+
+      // Get current stock values for comparison
+      final currentStockData = mainRegionStockDoc.docs.first.data() as Map<String, dynamic>;
+      final currentFilledStock = currentStockData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
+      final currentEmptyStock = currentStockData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
+
+      print("DEBUG: Current stock in database - Filled: $currentFilledStock, Empty: $currentEmptyStock");
+
       final mainDocUpdate = <String, dynamic>{};
 
       // ------------------- FINAL CALCULATION -------------------
@@ -3214,18 +3235,17 @@ class DriverProvider with ChangeNotifier {
 
         final newFilledStock = inventoryInFilled + receivedFilled + unloadedFilled - (inventoryOutFilled + sentFilled + loadedFilled);
 
-
         mainDocUpdate['FILLED_FIVE_GALLON_BOTTLE_STOCK'] = newFilledStock;
 
-        print("Filled Stock Calculation:");
-        print("  Inventory In: $inventoryInFilled");
-        print("  Inventory Out: $inventoryOutFilled");
-        print("  Received: $receivedFilled");
-        print("  Sent: $sentFilled");
-        print("  Loaded: $loadedFilled");
-        print("  Unloaded: $unloadedFilled");
-        // print("  Damage: $damageFilled");
-        print("  Final: $newFilledStock");
+        print("DEBUG: ===== FILLED STOCK CALCULATION =====");
+        print("DEBUG: Inventory In: $inventoryInFilled");
+        print("DEBUG: Inventory Out: $inventoryOutFilled");
+        print("DEBUG: Received: $receivedFilled");
+        print("DEBUG: Sent: $sentFilled");
+        print("DEBUG: Loaded: $loadedFilled");
+        print("DEBUG: Unloaded: $unloadedFilled");
+        print("DEBUG: NEW CALCULATED STOCK: $newFilledStock");
+        print("DEBUG: CHANGE: $currentFilledStock -> $newFilledStock");
       }
 
       if (emptyBottleId != null) {
@@ -3236,29 +3256,61 @@ class DriverProvider with ChangeNotifier {
         final loadedEmpty = loadedStock[emptyBottleId] ?? 0;
         final unloadedEmpty = unloadedStock[emptyBottleId] ?? 0;
 
-
-        final newEmptyStock = inventoryInEmpty + receivedEmpty + unloadedEmpty - (inventoryOutEmpty +  sentEmpty + loadedEmpty);
+        final newEmptyStock = inventoryInEmpty + receivedEmpty + unloadedEmpty - (inventoryOutEmpty + sentEmpty + loadedEmpty);
 
         mainDocUpdate['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] = newEmptyStock;
 
-        print("Empty Stock Calculation:");
-        print("  Inventory In: $inventoryInEmpty");
-        print("  Inventory Out: $inventoryOutEmpty");
-        print("  Received: $receivedEmpty");
-        print("  Sent: $sentEmpty");
-        print("  Loaded: $loadedEmpty");
-        print("  Unloaded: $unloadedEmpty");
-        // print("  Damage: $damageEmpty");
-        print("  Final: $newEmptyStock");
+        print("DEBUG: ===== EMPTY STOCK CALCULATION =====");
+        print("DEBUG: Inventory In: $inventoryInEmpty");
+        print("DEBUG: Inventory Out: $inventoryOutEmpty");
+        print("DEBUG: Received: $receivedEmpty");
+        print("DEBUG: Sent: $sentEmpty");
+        print("DEBUG: Loaded: $loadedEmpty");
+        print("DEBUG: Unloaded: $unloadedEmpty");
+        print("DEBUG: NEW CALCULATED STOCK: $newEmptyStock");
+        print("DEBUG: CHANGE: $currentEmptyStock -> $newEmptyStock");
       }
 
       mainDocUpdate['LAST_UPDATED'] = Timestamp.now();
 
+      print("DEBUG: Main document update data: $mainDocUpdate");
+
+      // ------------------- UPDATE MAIN DOCUMENT -------------------
       if (mainDocUpdate.isNotEmpty) {
-        batch.update(FirebaseFirestore.instance.collection('STOCKS').doc(mainRegionStockDocId), mainDocUpdate);
+        try {
+          print("DEBUG: Attempting to update main stock document...");
+
+          // Use direct update instead of batch for main document
+          await FirebaseFirestore.instance
+              .collection('STOCKS')
+              .doc(mainRegionStockDocId)
+              .update(mainDocUpdate);
+
+          print("SUCCESS: Main stock document updated successfully!");
+
+          // Verify the update
+          final verifyDoc = await FirebaseFirestore.instance
+              .collection('STOCKS')
+              .doc(mainRegionStockDocId)
+              .get();
+
+          if (verifyDoc.exists) {
+            final verifyData = verifyDoc.data() as Map<String, dynamic>;
+            final verifyFilled = verifyData['FILLED_FIVE_GALLON_BOTTLE_STOCK'];
+            final verifyEmpty = verifyData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'];
+            print("VERIFY: Updated stock in database - Filled: $verifyFilled, Empty: $verifyEmpty");
+          }
+
+        } catch (e) {
+          print("ERROR: Failed to update main document: $e");
+          throw e;
+        }
       }
 
       // ------------------- UPDATE OTHER PRODUCTS -------------------
+      print("DEBUG: Starting product updates...");
+      final batch = FirebaseFirestore.instance.batch();
+
       final productIds = <String>{
         ...inventoryInStock.keys,
         ...inventoryOutStock.keys,
@@ -3268,6 +3320,7 @@ class DriverProvider with ChangeNotifier {
         ...unloadedStock.keys,
       };
 
+      int productUpdateCount = 0;
       for (final productId in productIds) {
         // Skip bottle IDs (already handled above)
         if (productId == filledBottleId || productId == emptyBottleId) continue;
@@ -3294,15 +3347,25 @@ class DriverProvider with ChangeNotifier {
             'LAST_UPDATE': Timestamp.now(),
           });
 
-          print("Product $productId Stock: In($inventoryInProduct) - Out($inventoryOutProduct) + Received($receivedProduct) - Sent($sentProduct) - Loaded($loadedProduct) + Unloaded($unloadedProduct) = $newProductStock");
+          productUpdateCount++;
+          print("DEBUG: Product $productId Stock: In($inventoryInProduct) - Out($inventoryOutProduct) + Received($receivedProduct) - Sent($sentProduct) - Loaded($loadedProduct) + Unloaded($unloadedProduct) = $newProductStock");
         }
       }
 
-      await batch.commit();
-      print("Region stock calculated and updated successfully.");
+      if (productUpdateCount > 0) {
+        try {
+          await batch.commit();
+          print("SUCCESS: $productUpdateCount products updated successfully!");
+        } catch (e) {
+          print("ERROR: Failed to update products: $e");
+        }
+      }
+
+      print("=== REGION STOCK CALCULATION COMPLETED ===");
 
     } catch (e) {
-      print("Error in calculateRegionStock: $e");
+      print("CRITICAL ERROR in calculateRegionStock: $e");
+      print("Stack trace: ${StackTrace.current}");
     }
   }
 
