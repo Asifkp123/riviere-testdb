@@ -10247,6 +10247,1567 @@ notifyListeners();
   bool isApprovingDriverToExecutive = false;
   bool isCancellingDriverToExecutive = false;
 
+  // Future<void> incrementReceiverStockExecutive(
+  //     {
+  //       String? transferToExecutiveId,
+  //       String? executiveId,
+  //       String? regionId,
+  //       String? routeId,
+  //       String? driverId,
+  //       String? routeNumber,
+  //       String? from})
+  // async {
+  //   try {
+  //     isApprovingDriverToExecutive = true;
+  //     notifyListeners();
+  //     final prefs = await SharedPreferences.getInstance();
+  //     final String? userId = prefs.getString('userId');
+  //
+  //     print("stock transfer ......................");
+  //     print(" User ID: $userId");
+  //
+  //     final now = DateTime.now();
+  //     final startDate = DateTime(now.year, now.month, now.day);
+  //     final endDate = startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+  //     final stockDoc = await FirebaseFirestore.instance
+  //         .collection('STOCKS')
+  //         .where('TYPE_ID', isEqualTo: userId)
+  //         .get();
+  //
+  //     if (stockDoc.docs.isEmpty) {
+  //       print("No STOCK document found for executive $userId");
+  //       return;
+  //     }
+  //     final stockDocId = stockDoc.docs.first.id;
+  //     /// LOADED STOCK
+  //     final Map<String, int> loadedStock = {};
+  //     String? filledBottleId;
+  //     String? emptyBottleId;
+  //     final loadedSnapshot = await FirebaseFirestore.instance
+  //         .collection('STOCKS')
+  //         .doc(stockDocId)
+  //         .collection('STOCK_TRANSFER')
+  //         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //         .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+  //         .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //     print("LOADED QUERY RESULT:");
+  //     // print("   Documents found: ${loadedSnapshot.docs.length}");
+  //     for (final d in loadedSnapshot.docs) {
+  //       // print("Document ID: ${d.id}");
+  //       final data = d.data() as Map<String, dynamic>;
+  //       print("   TRANSFER_TO_EXECUTIVE_ID: ${data['TRANSFER_TO_EXECUTIVE_ID']}");
+  //       print("   TRANSFER_STATUS: ${data['TRANSFER_STATUS']}");
+  //       print("   ADDED_DATE: ${data['ADDED_DATE']}");
+  //       print("   FILLED_FIVE_GALLON_BOTTLE: ${data['FILLED_FIVE_GALLON_BOTTLE']}");
+  //       print("   OTHER_PRODUCTS length: ${(data['OTHER_PRODUCTS'] as List?)?.length ?? 0}");
+  //     }
+  //
+  //     for (final d in loadedSnapshot.docs) {
+  //       // print("Loaded document: ${d.id}, Data: ${d.data()}");
+  //       final data = d.data() as Map<String, dynamic>;
+  //       final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentFilledBottleId.isNotEmpty) {
+  //         loadedStock[currentFilledBottleId] = (loadedStock[currentFilledBottleId] ?? 0) + filledQty;
+  //         if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+  //       }
+  //       final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentEmptyBottleId.isNotEmpty) {
+  //         loadedStock[currentEmptyBottleId] = (loadedStock[currentEmptyBottleId] ?? 0) + emptyQty;
+  //         if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+  //       }
+  //       final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
+  //       if (other != null) {
+  //         for (final p in other) {
+  //           final m = p as Map<String, dynamic>;
+  //           final pid = (m['productId'] ?? '') as String;
+  //           final qty = (m['quantity'] ?? 0) as int;
+  //           if (pid.isNotEmpty) {
+  //             loadedStock[pid] = (loadedStock[pid] ?? 0) + qty;
+  //           }
+  //         }
+  //       }
+  //     }
+  //
+  //     ///  UNLOADED STOCK
+  //     final Map<String, int> unloadedStock = {};
+  //     final unloadedSnapshot = await FirebaseFirestore.instance
+  //         .collection('STOCKS')
+  //         .doc(stockDocId)
+  //         .collection('STOCK_TRANSFER')
+  //         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //         .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+  //         .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     for (final d in unloadedSnapshot.docs) {
+  //       print("Unloaded document: ${d.id}, Data: ${d.data()}");
+  //       final data = d.data() as Map<String, dynamic>;
+  //       final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentFilledBottleId.isNotEmpty) {
+  //         unloadedStock[currentFilledBottleId] = (unloadedStock[currentFilledBottleId] ?? 0) + filledQty;
+  //         if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+  //       }
+  //       final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentEmptyBottleId.isNotEmpty) {
+  //         unloadedStock[currentEmptyBottleId] = (unloadedStock[currentEmptyBottleId] ?? 0) + emptyQty;
+  //         if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+  //       }
+  //       final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
+  //       if (other != null) {
+  //         for (final p in other) {
+  //           final m = p as Map<String, dynamic>;
+  //           final pid = (m['productId'] ?? '') as String;
+  //           final qty = (m['quantity'] ?? 0) as int;
+  //           if (pid.isNotEmpty) {
+  //             unloadedStock[pid] = (unloadedStock[pid] ?? 0) + qty;
+  //           }
+  //         }
+  //       }
+  //     }
+  //
+  //     ///  SENT STOCK =====
+  //     final Map<String, int> sentStock = {};
+  //     final sentSnapshot = await FirebaseFirestore.instance
+  //         .collection('STOCKS')
+  //         .doc(stockDocId)
+  //         .collection('STOCK_TRANSFER')
+  //         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //         .where('ADDED_BY', isEqualTo: userId)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     for (final d in sentSnapshot.docs) {
+  //       final data = d.data() as Map<String, dynamic>;
+  //       final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentFilledBottleId.isNotEmpty) {
+  //         sentStock[currentFilledBottleId] = (sentStock[currentFilledBottleId] ?? 0) + filledQty;
+  //         if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+  //       }
+  //       final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentEmptyBottleId.isNotEmpty) {
+  //         sentStock[currentEmptyBottleId] = (sentStock[currentEmptyBottleId] ?? 0) + emptyQty;
+  //         if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+  //       }
+  //       final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
+  //       if (other != null) {
+  //         for (final p in other) {
+  //           final m = p as Map<String, dynamic>;
+  //           final pid = (m['productId'] ?? '') as String;
+  //           final qty = (m['quantity'] ?? 0) as int;
+  //           if (pid.isNotEmpty) {
+  //             sentStock[pid] = (sentStock[pid] ?? 0) + qty;
+  //           }
+  //         }
+  //       }
+  //     }
+  //
+  //
+  //     final Map<String, int> damageStock = {};
+  //     final damageSnapshot = await FirebaseFirestore.instance
+  //         .collection('MARK_DAMAGE')
+  //         .where('ADDED_BY', isEqualTo: userId)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     int totalDamagedFilled = 0;
+  //     int totalDamagedEmpty = 0;
+  //     for (final damageDoc in damageSnapshot.docs) {
+  //       final damageData = damageDoc.data() as Map<String, dynamic>;
+  //
+  //       print("Processing damage document: ${damageDoc.id}");
+  //
+  //       final damagedFilledQty = (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       totalDamagedFilled += damagedFilledQty;
+  //
+  //       final damagedEmptyQty = (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       totalDamagedEmpty += damagedEmptyQty;
+  //
+  //       print("Damage - Filled: $damagedFilledQty, Empty: $damagedEmptyQty");
+  //
+  //       final filledBottleId = (damageData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       final emptyBottleId = (damageData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //
+  //       if (filledBottleId.isNotEmpty && damagedFilledQty > 0) {
+  //         damageStock[filledBottleId] = (damageStock[filledBottleId] ?? 0) + damagedFilledQty;
+  //       }
+  //
+  //       if (emptyBottleId.isNotEmpty && damagedEmptyQty > 0) {
+  //         damageStock[emptyBottleId] = (damageStock[emptyBottleId] ?? 0) + damagedEmptyQty;
+  //       }
+  //     }
+  //     print("Damage calculation complete - Total damaged filled: $totalDamagedFilled, Total damaged empty: $totalDamagedEmpty");
+  //
+  //
+  //
+  //     ///  STOCK CALCULATION: LOADED - (UNLOADED + SENT)
+  //     final Map<String, int> finalStock = {};
+  //     final Set<String> allIds = {
+  //       ...loadedStock.keys,
+  //       ...unloadedStock.keys,
+  //       ...sentStock.keys,
+  //       ...damageStock.keys,
+  //     };
+  //
+  //     for (final productId in allIds) {
+  //       final loaded = loadedStock[productId] ?? 0;
+  //       final unloaded = unloadedStock[productId] ?? 0;
+  //       final sent = sentStock[productId] ?? 0;
+  //       final damaged = damageStock[productId] ?? 0;
+  //       // finalStock[productId] = loaded - (unloaded + sent);
+  //       finalStock[productId] = loaded - (unloaded + sent + damaged);
+  //     }
+  //     // print("FINAL STOCK SUMMARY:");
+  //     // print("   Executive ID: $userId");
+  //     // print("   Total products in final stock: ${finalStock.length}");
+  //     for (final entry in finalStock.entries) {
+  //       print("   Product ${entry.key}: ${entry.value}");
+  //     }
+  //     print("Basic stock calculation complete - LOADED: ${loadedStock.length} items, UNLOADED: ${unloadedStock.length} items, SENT: ${sentStock.length} items");
+  //
+  //     ///SALES DATA INTEGRATION =====
+  //     print("Fetching sales data for stock calculation...");
+  //     final salesSnapshot = await FirebaseFirestore.instance
+  //         .collection('STOCKS')
+  //         .doc(stockDocId)
+  //         .collection('STOCK_TRANSFER')
+  //         .where('ADDED_BY_ID', isEqualTo: userId)
+  //         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     int salesFilledBottles = 0;
+  //     int salesReturnBottles = 0;
+  //     int focBottles = 0;
+  //     final Map<String, int> salesProducts = {};
+  //
+  //     for (final salesDoc in salesSnapshot.docs) {
+  //       final salesData = salesDoc.data() as Map<String, dynamic>;
+  //
+  //       print("Processing sales document: ${salesDoc.id}");
+  //
+  //       /// FILLED bottles -decrement
+  //       final filledQty = (salesData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       salesFilledBottles += filledQty;
+  //       print("Sales filled bottles: $filledQty");
+  //
+  //       final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
+  //       focBottles += focQty;
+  //
+  //       /// RETURN bottles - increment
+  //       final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
+  //       salesReturnBottles += returnQty;
+  //       print("Sales return bottles: $returnQty");
+  //
+  //       /// PRODUCTS - AGREEMENT_TYPE  calculation
+  //       final products = salesData['PRODUCTS'] as Map<String, dynamic>?;
+  //       if (products != null) {
+  //         print("Found ${products.length} product types in sales");
+  //
+  //         for (final productEntry in products.entries) {
+  //           final productName = productEntry.key;
+  //           final productData = productEntry.value as Map<String, dynamic>;
+  //
+  //           final productId = (productData['PRODUCT_ID'] ?? '') as String;
+  //           final quantity = (productData['QUANTITY'] ?? 0) as int;
+  //           final agreementType = (productData['AGREEMENT_TYPE'] ?? '') as String;
+  //
+  //           if (productId.isNotEmpty) {
+  //             print("Product: $productName, ID: $productId, Qty: $quantity, Agreement: $agreementType");
+  //             switch (agreementType.toUpperCase()) {
+  //               case 'NEW':
+  //               // decrement
+  //                 salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+  //                 print("NEW - Decremented $quantity for $productId");
+  //                 break;
+  //               case 'CANCEL':
+  //               // Cancel  increment
+  //                 salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+  //                 print("CANCEL - Incremented $quantity for $productId");
+  //                 break;
+  //               case 'EXTRA':
+  //               // Extra  increment
+  //                 salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+  //                 print("EXTRA - Incremented $quantity for $productId");
+  //                 break;
+  //               case 'RETURN':
+  //               // Return- increment
+  //                 salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+  //                 print("RETURN - Incremented $quantity for $productId");
+  //                 break;
+  //
+  //               case 'NIL':
+  //                 salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+  //                 print("NIL/OTHER - Incremented $quantity for $productId");
+  //                 break;
+  //             }
+  //           }
+  //         }
+  //       }
+  //       final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
+  //
+  //       if (couponData != null) {
+  //         for (final couponEntry in couponData.entries) {
+  //           final couponName = couponEntry.key;
+  //           final couponInfo = couponEntry.value as Map<String, dynamic>;
+  //           final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
+  //
+  //           if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
+  //             const targetProductId = "1747819277742";
+  //             salesProducts[targetProductId] =
+  //                 (salesProducts[targetProductId] ?? 0) - couponQuantity;
+  //
+  //             print("COUPON SALE - $couponName matched");
+  //             print("Reduced $couponQuantity from stock of ProductID: $targetProductId");
+  //           }
+  //         }
+  //       }
+  //
+  //     }
+  //
+  //     ///FINAL STOCK CALCULATION:  STOCK + SALES ADJUSTMENTS
+  //
+  //     // FILLED bottles: decrement
+  //     if (filledBottleId != null) {
+  //       finalStock[filledBottleId] = (finalStock[filledBottleId] ?? 0) - (salesFilledBottles + focBottles);
+  //       print("Final filled bottle stock for $filledBottleId: ${finalStock[filledBottleId]} (after deducting $salesFilledBottles sales)");
+  //     }
+  //
+  //     // EMPTY bottles: increment
+  //     if (emptyBottleId != null) {
+  //       finalStock[emptyBottleId] = (finalStock[emptyBottleId] ?? 0) + salesReturnBottles;
+  //       print("Final empty bottle stock for $emptyBottleId: ${finalStock[emptyBottleId]} (after adding $salesReturnBottles returns)");
+  //     }
+  //
+  //     // PRODUCTS: AGREEMENT_TYPE based
+  //     for (final entry in salesProducts.entries) {
+  //       final productId = entry.key;
+  //       final calculatedQuantity = entry.value;
+  //
+  //       finalStock[productId] = (finalStock[productId] ?? 0) + calculatedQuantity;
+  //       print("Final stock for product $productId: ${finalStock[productId]} (adjustment: $calculatedQuantity)");
+  //     }
+  //     print("Sales calculation complete - Filled bottles sold: $salesFilledBottles, Return bottles: $salesReturnBottles, Products processed: ${salesProducts.length}");
+  //     // final stockDoc = await FirebaseFirestore.instance
+  //     //     .collection('STOCKS')
+  //     //     .where('TYPE_ID', isEqualTo: userId)
+  //     //     .get();
+  //     //
+  //     // if (stockDoc.docs.isEmpty) {
+  //     //   print("No STOCK document found for executive $userId");
+  //     //   return;
+  //     // }
+  //     //
+  //     // final stockDocId = stockDoc.docs.first.id;
+  //     final batch = FirebaseFirestore.instance.batch();
+  //     final mainDocUpdate = <String, dynamic>{};
+  //
+  //     if (filledBottleId != null && finalStock.containsKey(filledBottleId)) {
+  //       mainDocUpdate['FILLED_FIVE_GALLON_BOTTLE_STOCK'] = finalStock[filledBottleId];
+  //     }
+  //     if (emptyBottleId != null && finalStock.containsKey(emptyBottleId)) {
+  //       mainDocUpdate['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] = finalStock[emptyBottleId];
+  //     }
+  //
+  //     if (mainDocUpdate.isNotEmpty) {
+  //       batch.update(FirebaseFirestore.instance.collection('STOCKS').doc(stockDocId), mainDocUpdate);
+  //     }
+  //
+  //     for (final entry in finalStock.entries) {
+  //       final productId = entry.key;
+  //       final stockValue = entry.value;
+  //
+  //       final productQuery = await FirebaseFirestore.instance
+  //           .collection('STOCKS')
+  //           .doc(stockDocId)
+  //           .collection('PRODUCTS')
+  //           .where('PRODUCT_ID', isEqualTo: productId)
+  //           .get();
+  //
+  //       if (productQuery.docs.isNotEmpty) {
+  //         batch.update(productQuery.docs.first.reference, {
+  //           'STOCK': stockValue,
+  //           'LAST_UPDATE': Timestamp.now(),
+  //         });
+  //       }
+  //     }
+  //     // print("BATCH UPDATE DEBUG:");
+  //     // print("   Main doc updates: $mainDocUpdate");
+  //     // print("   Product updates count: ${finalStock.length}");
+  //     await batch.commit();
+  //     if(from == "executive"){
+  //       await decrementSenderStockExecutive(executiveId??'',);
+  //     }
+  //     else if(from == "driver"){
+  //       await decrementSenderStockDriver(routeId??"",driverId??'',routeNumber??"",regionId??'');
+  //     }
+  //     else if(from == "region"){
+  //       await decrementSenderStockRegionExe(regionId??'');
+  //     }
+  //
+  //     isApprovingDriverToExecutive = false;
+  //     notifyListeners();
+  //     print("Stock updated successfully: LOADED - (UNLOADED + SENT) + SALES_ADJUSTMENTS");
+  //
+  //   } catch (e) {
+  //     print("Error in incrementReceiverStockExecutive: $e");
+  //     isApprovingDriverToExecutive = false;
+  //     notifyListeners();
+  //   }
+  // }
+  // Future<void> decrementSenderStockExecutive(String executiveId,) async {
+  //   try {
+  //     print("decrementSenderStock called with  sender Exe: $executiveId,");
+  //
+  //     final now = DateTime.now();
+  //     final startDate = DateTime(now.year, now.month, now.day);
+  //     final endDate = startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+  //     final stockDoc = await FirebaseFirestore.instance
+  //         .collection('STOCKS')
+  //         .where('TYPE_ID', isEqualTo: executiveId)
+  //         .get();
+  //
+  //     if (stockDoc.docs.isEmpty) {
+  //       print("No STOCK document found for executive $executiveId");
+  //       return;
+  //     }
+  //
+  //     final stockDocId = stockDoc.docs.first.id;
+  //     final Map<String, int> loadedStock = {};
+  //     String? filledBottleId;
+  //     String? emptyBottleId;
+  //
+  //     final loadedSnapshot = await FirebaseFirestore.instance
+  //         .collection('STOCKS')
+  //         .doc(stockDocId)
+  //         .collection('STOCK_TRANSFER')
+  //         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //         .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+  //         .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     for (final d in loadedSnapshot.docs) {
+  //       final data = d.data() as Map<String, dynamic>;
+  //       final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentFilledBottleId.isNotEmpty) {
+  //         loadedStock[currentFilledBottleId] = (loadedStock[currentFilledBottleId] ?? 0) + filledQty;
+  //         if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+  //       }
+  //       final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentEmptyBottleId.isNotEmpty) {
+  //         loadedStock[currentEmptyBottleId] = (loadedStock[currentEmptyBottleId] ?? 0) + emptyQty;
+  //         if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+  //       }
+  //       final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
+  //       if (other != null) {
+  //         for (final p in other) {
+  //           final m = p as Map<String, dynamic>;
+  //           final pid = (m['productId'] ?? '') as String;
+  //           final qty = (m['quantity'] ?? 0) as int;
+  //           if (pid.isNotEmpty) {
+  //             loadedStock[pid] = (loadedStock[pid] ?? 0) + qty;
+  //           }
+  //         }
+  //       }
+  //     }
+  //
+  //     final Map<String, int> unloadedStock = {};
+  //     final unloadedSnapshot = await FirebaseFirestore.instance
+  //         .collection('STOCKS')
+  //         .doc(stockDocId)
+  //         .collection('STOCK_TRANSFER')
+  //         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //         .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+  //         .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     for (final d in unloadedSnapshot.docs) {
+  //       final data = d.data() as Map<String, dynamic>;
+  //       final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentFilledBottleId.isNotEmpty) {
+  //         unloadedStock[currentFilledBottleId] = (unloadedStock[currentFilledBottleId] ?? 0) + filledQty;
+  //         if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+  //       }
+  //       final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentEmptyBottleId.isNotEmpty) {
+  //         unloadedStock[currentEmptyBottleId] = (unloadedStock[currentEmptyBottleId] ?? 0) + emptyQty;
+  //         if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+  //       }
+  //       final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
+  //       if (other != null) {
+  //         for (final p in other) {
+  //           final m = p as Map<String, dynamic>;
+  //           final pid = (m['productId'] ?? '') as String;
+  //           final qty = (m['quantity'] ?? 0) as int;
+  //           if (pid.isNotEmpty) {
+  //             unloadedStock[pid] = (unloadedStock[pid] ?? 0) + qty;
+  //           }
+  //         }
+  //       }
+  //     }
+  //
+  //     final Map<String, int> sentStock = {};
+  //     final sentSnapshot = await FirebaseFirestore.instance
+  //         .collection('STOCKS')
+  //         .doc(stockDocId)
+  //         .collection('STOCK_TRANSFER')
+  //         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //         .where('ADDED_BY', isEqualTo: executiveId)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     for (final d in sentSnapshot.docs) {
+  //       final data = d.data() as Map<String, dynamic>;
+  //       final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentFilledBottleId.isNotEmpty) {
+  //         sentStock[currentFilledBottleId] = (sentStock[currentFilledBottleId] ?? 0) + filledQty;
+  //         if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+  //       }
+  //       final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentEmptyBottleId.isNotEmpty) {
+  //         sentStock[currentEmptyBottleId] = (sentStock[currentEmptyBottleId] ?? 0) + emptyQty;
+  //         if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+  //       }
+  //       final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
+  //       if (other != null) {
+  //         for (final p in other) {
+  //           final m = p as Map<String, dynamic>;
+  //           final pid = (m['productId'] ?? '') as String;
+  //           final qty = (m['quantity'] ?? 0) as int;
+  //           if (pid.isNotEmpty) {
+  //             sentStock[pid] = (sentStock[pid] ?? 0) + qty;
+  //           }
+  //         }
+  //       }
+  //     }
+  //
+  //     final Map<String, int> damageStock = {};
+  //     final damageSnapshot = await FirebaseFirestore.instance
+  //         .collection('MARK_DAMAGE')
+  //         .where('ADDED_BY', isEqualTo: executiveId)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     int totalDamagedFilled = 0;
+  //     int totalDamagedEmpty = 0;
+  //     for (final damageDoc in damageSnapshot.docs) {
+  //       final damageData = damageDoc.data() as Map<String, dynamic>;
+  //
+  //       print("Processing damage document: ${damageDoc.id}");
+  //
+  //       final damagedFilledQty = (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       totalDamagedFilled += damagedFilledQty;
+  //
+  //       final damagedEmptyQty = (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       totalDamagedEmpty += damagedEmptyQty;
+  //
+  //       print("Damage - Filled: $damagedFilledQty, Empty: $damagedEmptyQty");
+  //
+  //       final filledBottleId = (damageData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       final emptyBottleId = (damageData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //
+  //       if (filledBottleId.isNotEmpty && damagedFilledQty > 0) {
+  //         damageStock[filledBottleId] = (damageStock[filledBottleId] ?? 0) + damagedFilledQty;
+  //       }
+  //
+  //       if (emptyBottleId.isNotEmpty && damagedEmptyQty > 0) {
+  //         damageStock[emptyBottleId] = (damageStock[emptyBottleId] ?? 0) + damagedEmptyQty;
+  //       }
+  //     }
+  //     print("Damage calculation complete - Total damaged filled: $totalDamagedFilled, Total damaged empty: $totalDamagedEmpty");
+  //
+  //
+  //
+  //
+  //     final Map<String, int> finalStock = {};
+  //     final Set<String> allIds = {
+  //       ...loadedStock.keys,
+  //       ...unloadedStock.keys,
+  //       ...sentStock.keys,
+  //       ...damageStock.keys,
+  //     };
+  //
+  //     for (final productId in allIds) {
+  //       final loaded = loadedStock[productId] ?? 0;
+  //       final unloaded = unloadedStock[productId] ?? 0;
+  //       final sent = sentStock[productId] ?? 0;
+  //       final damaged = damageStock[productId] ?? 0;
+  //       // finalStock[productId] = loaded - (unloaded + sent);
+  //       finalStock[productId] = loaded - (unloaded + sent + damaged);
+  //     }
+  //
+  //     print("Basic stock calculation complete - LOADED: ${loadedStock.length} items, UNLOADED: ${unloadedStock.length} items, SENT: ${sentStock.length} items");
+  //
+  //     ///SALES DATA INTEGRATION =====
+  //     print("Fetching sales data for stock calculation...");
+  //     final salesSnapshot = await FirebaseFirestore.instance
+  //         .collection('STOCKS')
+  //         .doc(stockDocId)
+  //         .collection('STOCK_TRANSFER')
+  //         .where('ADDED_BY_ID', isEqualTo: executiveId)
+  //         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     int salesFilledBottles = 0;
+  //     int salesReturnBottles = 0;
+  //     int focBottles = 0;
+  //     final Map<String, int> salesProducts = {};
+  //
+  //     for (final salesDoc in salesSnapshot.docs) {
+  //       final salesData = salesDoc.data() as Map<String, dynamic>;
+  //
+  //       print("Processing sales document: ${salesDoc.id}");
+  //
+  //       /// FILLED bottles -decrement
+  //       final filledQty = (salesData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       salesFilledBottles += filledQty;
+  //       print("Sales filled bottles: $filledQty");
+  //       final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
+  //       focBottles += focQty;
+  //       /// RETURN bottles - increment
+  //       final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
+  //       salesReturnBottles += returnQty;
+  //       print("Sales return bottles: $returnQty");
+  //
+  //       /// PRODUCTS - AGREEMENT_TYPE  calculation
+  //       final products = salesData['PRODUCTS'] as Map<String, dynamic>?;
+  //       if (products != null) {
+  //         print("Found ${products.length} product types in sales");
+  //
+  //         for (final productEntry in products.entries) {
+  //           final productName = productEntry.key;
+  //           final productData = productEntry.value as Map<String, dynamic>;
+  //
+  //           final productId = (productData['PRODUCT_ID'] ?? '') as String;
+  //           final quantity = (productData['QUANTITY'] ?? 0) as int;
+  //           final agreementType = (productData['AGREEMENT_TYPE'] ?? '') as String;
+  //
+  //           if (productId.isNotEmpty) {
+  //             print("Product: $productName, ID: $productId, Qty: $quantity, Agreement: $agreementType");
+  //             switch (agreementType.toUpperCase()) {
+  //               case 'NEW':
+  //               // decrement
+  //                 salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+  //                 print("NEW - Decremented $quantity for $productId");
+  //                 break;
+  //               case 'CANCEL':
+  //               // Cancel  increment
+  //                 salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+  //                 print("CANCEL - Incremented $quantity for $productId");
+  //                 break;
+  //               case 'EXTRA':
+  //               // Extra  increment
+  //                 salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+  //                 print("EXTRA - Incremented $quantity for $productId");
+  //                 break;
+  //               case 'RETURN':
+  //               // Return- increment
+  //                 salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+  //                 print("RETURN - Incremented $quantity for $productId");
+  //                 break;
+  //
+  //               case 'NIL':
+  //                 salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+  //                 print("NIL/OTHER - Incremented $quantity for $productId");
+  //                 break;
+  //             }
+  //           }
+  //         }
+  //       }
+  //       final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
+  //
+  //       if (couponData != null) {
+  //         for (final couponEntry in couponData.entries) {
+  //           final couponName = couponEntry.key;
+  //           final couponInfo = couponEntry.value as Map<String, dynamic>;
+  //           final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
+  //
+  //           if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
+  //             const targetProductId = "1747819277742";
+  //             salesProducts[targetProductId] =
+  //                 (salesProducts[targetProductId] ?? 0) - couponQuantity;
+  //
+  //             print("COUPON SALE - $couponName matched");
+  //             print("Reduced $couponQuantity from stock of ProductID: $targetProductId");
+  //           }
+  //         }
+  //       }
+  //
+  //     }
+  //
+  //     ///FINAL STOCK CALCULATION:  STOCK + SALES ADJUSTMENTS
+  //
+  //     // FILLED bottles: decrement
+  //     if (filledBottleId != null) {
+  //       finalStock[filledBottleId] = (finalStock[filledBottleId] ?? 0) - (salesFilledBottles + focBottles);
+  //       print("Final filled bottle stock for $filledBottleId: ${finalStock[filledBottleId]} (after deducting $salesFilledBottles sales)");
+  //     }
+  //
+  //     // EMPTY bottles: increment
+  //     if (emptyBottleId != null) {
+  //       finalStock[emptyBottleId] = (finalStock[emptyBottleId] ?? 0) + salesReturnBottles;
+  //       print("Final empty bottle stock for $emptyBottleId: ${finalStock[emptyBottleId]} (after adding $salesReturnBottles returns)");
+  //     }
+  //
+  //     // PRODUCTS: AGREEMENT_TYPE based
+  //     for (final entry in salesProducts.entries) {
+  //       final productId = entry.key;
+  //       final calculatedQuantity = entry.value;
+  //
+  //       finalStock[productId] = (finalStock[productId] ?? 0) + calculatedQuantity;
+  //       print("Final stock for product $productId: ${finalStock[productId]} (adjustment: $calculatedQuantity)");
+  //     }
+  //     print("Sales calculation complete - Filled bottles sold: $salesFilledBottles, Return bottles: $salesReturnBottles, Products processed: ${salesProducts.length}");
+  //
+  //     // final stockDoc = await FirebaseFirestore.instance
+  //     //     .collection('STOCKS')
+  //     //     .where('TYPE_ID', isEqualTo: executiveId)
+  //     //     .get();
+  //     //
+  //     // if (stockDoc.docs.isEmpty) {
+  //     //   print("No STOCK document found for executive $executiveId");
+  //     //   return;
+  //     // }
+  //     //
+  //     // final stockDocId = stockDoc.docs.first.id;
+  //     final batch = FirebaseFirestore.instance.batch();
+  //     final mainDocUpdate = <String, dynamic>{};
+  //
+  //     if (filledBottleId != null && finalStock.containsKey(filledBottleId)) {
+  //       mainDocUpdate['FILLED_FIVE_GALLON_BOTTLE_STOCK'] = finalStock[filledBottleId];
+  //     }
+  //     if (emptyBottleId != null && finalStock.containsKey(emptyBottleId)) {
+  //       mainDocUpdate['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] = finalStock[emptyBottleId];
+  //     }
+  //
+  //     if (mainDocUpdate.isNotEmpty) {
+  //       batch.update(FirebaseFirestore.instance.collection('STOCKS').doc(stockDocId), mainDocUpdate);
+  //     }
+  //
+  //     for (final entry in finalStock.entries) {
+  //       final productId = entry.key;
+  //       final stockValue = entry.value;
+  //
+  //       final productQuery = await FirebaseFirestore.instance
+  //           .collection('STOCKS')
+  //           .doc(stockDocId)
+  //           .collection('PRODUCTS')
+  //           .where('PRODUCT_ID', isEqualTo: productId)
+  //           .get();
+  //
+  //       if (productQuery.docs.isNotEmpty) {
+  //         batch.update(productQuery.docs.first.reference, {
+  //           'STOCK': stockValue,
+  //           'LAST_UPDATE': Timestamp.now(),
+  //         });
+  //       }
+  //     }
+  //
+  //     await batch.commit();
+  //     print("Sender stock calculated and updated successfully.");
+  //   } catch (e) {
+  //     print("Error in decrementSenderStock: $e");
+  //   }
+  // }
+  // Future<void> decrementSenderStockDriver(String routeId,String driverId,String routeNumber,String regionId) async {
+  //   try {
+  //     print("decrementSenderStock called with  routeId: $routeId, addedby driver Id $driverId, routeNumber $routeNumber");
+  //
+  //     final now = DateTime.now();
+  //     final startDate = DateTime(now.year, now.month, now.day);
+  //     final endDate = startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+  //     final stockDoc = await FirebaseFirestore.instance
+  //         .collection('STOCKS')
+  //         .where('TYPE_ID', isEqualTo: routeId)
+  //         .get();
+  //
+  //     if (stockDoc.docs.isEmpty) {
+  //       print("No STOCK document found for route $routeId");
+  //       return;
+  //     }
+  //     final stockDocId = stockDoc.docs.first.id;
+  //     final Map<String, int> loadedStock = {};
+  //     String? filledBottleId;
+  //     String? emptyBottleId;
+  //
+  //     final loadedSnapshot = await FirebaseFirestore.instance
+  //         .collection('STOCKS')
+  //         .doc(stockDocId)
+  //         .collection('STOCK_TRANSFER')
+  //         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //         .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+  //         .where('TRANSFER_TO_ROUTE_ID', isEqualTo: routeId)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     for (final doc in loadedSnapshot.docs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //       final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentFilledBottleId.isNotEmpty) {
+  //         loadedStock[currentFilledBottleId] = (loadedStock[currentFilledBottleId] ?? 0) + filledQty;
+  //         if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+  //       }
+  //       final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentEmptyBottleId.isNotEmpty) {
+  //         loadedStock[currentEmptyBottleId] = (loadedStock[currentEmptyBottleId] ?? 0) + emptyQty;
+  //         if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+  //       }
+  //       final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+  //       if (otherProducts != null) {
+  //         for (final product in otherProducts) {
+  //           final productMap = product as Map<String, dynamic>;
+  //           final productId = (productMap['productId'] ?? '') as String;
+  //           final quantity = (productMap['quantity'] ?? 0) as int;
+  //           if (productId.isNotEmpty) {
+  //             loadedStock[productId] = (loadedStock[productId] ?? 0) + quantity;
+  //           }
+  //         }
+  //       }
+  //     }
+  //
+  //     final Map<String, int> unloadedStock = {};
+  //     final unloadedSnapshot = await FirebaseFirestore.instance
+  //         .collection('STOCKS')
+  //         .doc(stockDocId)
+  //         .collection('STOCK_TRANSFER')
+  //         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //         .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+  //         .where('TRANSFER_TO_ROUTE_ID', isEqualTo: routeId)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     for (final doc in unloadedSnapshot.docs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //       final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentFilledBottleId.isNotEmpty) {
+  //         unloadedStock[currentFilledBottleId] = (unloadedStock[currentFilledBottleId] ?? 0) + filledQty;
+  //         if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+  //       }
+  //       final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentEmptyBottleId.isNotEmpty) {
+  //         unloadedStock[currentEmptyBottleId] = (unloadedStock[currentEmptyBottleId] ?? 0) + emptyQty;
+  //         if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+  //       }
+  //       final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+  //       if (otherProducts != null) {
+  //         for (final product in otherProducts) {
+  //           final productMap = product as Map<String, dynamic>;
+  //           final productId = (productMap['productId'] ?? '') as String;
+  //           final quantity = (productMap['quantity'] ?? 0) as int;
+  //           if (productId.isNotEmpty) {
+  //             unloadedStock[productId] = (unloadedStock[productId] ?? 0) + quantity;
+  //           }
+  //         }
+  //       }
+  //     }
+  //
+  //     final Map<String, int> sentStock = {};
+  //     final sentSnapshot = await FirebaseFirestore.instance
+  //         .collection('STOCKS')
+  //         .doc(stockDocId)
+  //         .collection('STOCK_TRANSFER')
+  //         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //         .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+  //         .where('ADDED_BY', isEqualTo: driverId)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     for (final doc in sentSnapshot.docs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //       final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentFilledBottleId.isNotEmpty ) {
+  //         sentStock[currentFilledBottleId] = (sentStock[currentFilledBottleId] ?? 0) + filledQty;
+  //         if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+  //       }
+  //       final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentEmptyBottleId.isNotEmpty) {
+  //         sentStock[currentEmptyBottleId] = (sentStock[currentEmptyBottleId] ?? 0) + emptyQty;
+  //         if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+  //       }
+  //       final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+  //       if (otherProducts != null) {
+  //         for (final product in otherProducts) {
+  //           final productMap = product as Map<String, dynamic>;
+  //           final productId = (productMap['productId'] ?? '') as String;
+  //           final quantity = (productMap['quantity'] ?? 0) as int;
+  //           if (productId.isNotEmpty) {
+  //             sentStock[productId] = (sentStock[productId] ?? 0) + quantity;
+  //           }
+  //         }
+  //       }
+  //     }
+  //
+  //
+  //     final Map<String, int> damageStock = {};
+  //     final damageSnapshot = await FirebaseFirestore.instance
+  //         .collection('MARK_DAMAGE')
+  //         .where('ROUTE_ID', arrayContains: routeId)
+  //         .where('ADDED_BY_TYPE', isEqualTo: "Driver")
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     int totalDamagedFilled = 0;
+  //     int totalDamagedEmpty = 0;
+  //     for (final damageDoc in damageSnapshot.docs) {
+  //       final damageData = damageDoc.data() as Map<String, dynamic>;
+  //
+  //       print("Processing damage document: ${damageDoc.id}");
+  //
+  //       final damagedFilledQty = (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       totalDamagedFilled += damagedFilledQty;
+  //
+  //       final damagedEmptyQty = (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       totalDamagedEmpty += damagedEmptyQty;
+  //
+  //       print("Damage - Filled: $damagedFilledQty, Empty: $damagedEmptyQty");
+  //
+  //       final filledBottleId = (damageData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       final emptyBottleId = (damageData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //
+  //       if (filledBottleId.isNotEmpty && damagedFilledQty > 0) {
+  //         damageStock[filledBottleId] = (damageStock[filledBottleId] ?? 0) + damagedFilledQty;
+  //       }
+  //
+  //       if (emptyBottleId.isNotEmpty && damagedEmptyQty > 0) {
+  //         damageStock[emptyBottleId] = (damageStock[emptyBottleId] ?? 0) + damagedEmptyQty;
+  //       }
+  //     }
+  //     print("Damage calculation complete - Total damaged filled: $totalDamagedFilled, Total damaged empty: $totalDamagedEmpty");
+  //
+  //
+  //
+  //     final Map<String, int> finalStock = {};
+  //     final Set<String> allIds = {
+  //       ...loadedStock.keys,
+  //       ...unloadedStock.keys,
+  //       ...sentStock.keys,
+  //       ...damageStock.keys,
+  //     };
+  //
+  //     for (final productId in allIds) {
+  //       final loaded = loadedStock[productId] ?? 0;
+  //       final unloaded = unloadedStock[productId] ?? 0;
+  //       final sent = sentStock[productId] ?? 0;
+  //       final damaged = damageStock[productId] ?? 0;
+  //       // finalStock[productId] = loaded - (unloaded + sent);
+  //       finalStock[productId] = loaded - (unloaded + sent + damaged);
+  //     }
+  //
+  //     print("Basic stock calculation complete - LOADED: ${loadedStock.length} items, UNLOADED: ${unloadedStock.length} items, SENT: ${sentStock.length} items");
+  //
+  //     ///SALES DATA INTEGRATION =====
+  //     print("Fetching sales data for stock calculation...");
+  //     final salesSnapshot = await FirebaseFirestore.instance
+  //         .collection('STOCKS')
+  //         .doc(stockDocId)
+  //         .collection('STOCK_TRANSFER')
+  //         .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+  //         .where('REGION_ID', isEqualTo:regionId)
+  //         .where('ROUTE_NUMBER', isEqualTo:routeNumber)
+  //         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     int salesFilledBottles = 0;
+  //     int salesReturnBottles = 0;
+  //     int focBottles = 0;
+  //     final Map<String, int> salesProducts = {};
+  //
+  //     for (final salesDoc in salesSnapshot.docs) {
+  //       final salesData = salesDoc.data() as Map<String, dynamic>;
+  //
+  //       print("Processing sales document: ${salesDoc.id}");
+  //
+  //       /// FILLED bottles -decrement
+  //       final filledQty = (salesData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       salesFilledBottles += filledQty;
+  //       print("Sales filled bottles: $filledQty");
+  //       final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
+  //       focBottles += focQty;
+  //       /// RETURN bottles - increment
+  //       final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
+  //       salesReturnBottles += returnQty;
+  //       print("Sales return bottles: $returnQty");
+  //
+  //       /// PRODUCTS - AGREEMENT_TYPE  calculation
+  //       final products = salesData['PRODUCTS'] as Map<String, dynamic>?;
+  //       if (products != null) {
+  //         print("Found ${products.length} product types in sales");
+  //
+  //         for (final productEntry in products.entries) {
+  //           final productName = productEntry.key;
+  //           final productData = productEntry.value as Map<String, dynamic>;
+  //
+  //           final productId = (productData['PRODUCT_ID'] ?? '') as String;
+  //           final quantity = (productData['QUANTITY'] ?? 0) as int;
+  //           final agreementType = (productData['AGREEMENT_TYPE'] ?? '') as String;
+  //
+  //           if (productId.isNotEmpty) {
+  //             print("Product: $productName, ID: $productId, Qty: $quantity, Agreement: $agreementType");
+  //             switch (agreementType.toUpperCase()) {
+  //               case 'NEW':
+  //               // decrement
+  //                 salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+  //                 print("NEW - Decremented $quantity for $productId");
+  //                 break;
+  //               case 'CANCEL':
+  //               // Cancel  increment
+  //                 salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+  //                 print("CANCEL - Incremented $quantity for $productId");
+  //                 break;
+  //               case 'EXTRA':
+  //               // Extra  increment
+  //                 salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+  //                 print("EXTRA - Incremented $quantity for $productId");
+  //                 break;
+  //               case 'RETURN':
+  //               // Return- increment
+  //                 salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+  //                 print("RETURN - Incremented $quantity for $productId");
+  //                 break;
+  //
+  //               case 'NIL':
+  //                 salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+  //                 print("NIL/OTHER - Incremented $quantity for $productId");
+  //                 break;
+  //             }
+  //           }
+  //         }
+  //       }
+  //       final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
+  //
+  //       if (couponData != null) {
+  //         for (final couponEntry in couponData.entries) {
+  //           final couponName = couponEntry.key;
+  //           final couponInfo = couponEntry.value as Map<String, dynamic>;
+  //           final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
+  //
+  //           if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
+  //             const targetProductId = "1747819277742";
+  //             salesProducts[targetProductId] =
+  //                 (salesProducts[targetProductId] ?? 0) - couponQuantity;
+  //
+  //             print("COUPON SALE - $couponName matched");
+  //             print("Reduced $couponQuantity from stock of ProductID: $targetProductId");
+  //           }
+  //         }
+  //       }
+  //
+  //     }
+  //
+  //     ///FINAL STOCK CALCULATION:  STOCK + SALES ADJUSTMENTS
+  //
+  //     // FILLED bottles: decrement
+  //     if (filledBottleId != null) {
+  //       finalStock[filledBottleId] =  (finalStock[filledBottleId] ?? 0) - (salesFilledBottles + focBottles);
+  //       print("Final filled bottle stock for $filledBottleId: ${finalStock[filledBottleId]} (after deducting $salesFilledBottles sales)");
+  //     }
+  //
+  //     // EMPTY bottles: increment
+  //     if (emptyBottleId != null) {
+  //       finalStock[emptyBottleId] = (finalStock[emptyBottleId] ?? 0) + salesReturnBottles;
+  //       print("Final empty bottle stock for $emptyBottleId: ${finalStock[emptyBottleId]} (after adding $salesReturnBottles returns)");
+  //     }
+  //
+  //     // PRODUCTS: AGREEMENT_TYPE based
+  //     for (final entry in salesProducts.entries) {
+  //       final productId = entry.key;
+  //       final calculatedQuantity = entry.value;
+  //
+  //       finalStock[productId] = (finalStock[productId] ?? 0) + calculatedQuantity;
+  //       print("Final stock for product $productId: ${finalStock[productId]} (adjustment: $calculatedQuantity)");
+  //     }
+  //     print("Sales calculation complete - Filled bottles sold: $salesFilledBottles, Return bottles: $salesReturnBottles, Products processed: ${salesProducts.length}");
+  //
+  //     // final stockDoc = await FirebaseFirestore.instance
+  //     //     .collection('STOCKS')
+  //     //     .where('TYPE_ID', isEqualTo: routeId)
+  //     //     .get();
+  //     //
+  //     // if (stockDoc.docs.isEmpty) {
+  //     //   print("No STOCK document found for route $routeId");
+  //     //   return;
+  //     // }
+  //     //
+  //     // final stockDocId = stockDoc.docs.first.id;
+  //     final batch = FirebaseFirestore.instance.batch();
+  //     final mainDocUpdate = <String, dynamic>{};
+  //
+  //     if (filledBottleId != null && finalStock.containsKey(filledBottleId)) {
+  //       mainDocUpdate['FILLED_FIVE_GALLON_BOTTLE_STOCK'] = finalStock[filledBottleId];
+  //     }
+  //     if (emptyBottleId != null && finalStock.containsKey(emptyBottleId)) {
+  //       mainDocUpdate['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] = finalStock[emptyBottleId];
+  //     }
+  //
+  //     if (mainDocUpdate.isNotEmpty) {
+  //       batch.update(FirebaseFirestore.instance.collection('STOCKS').doc(stockDocId), mainDocUpdate);
+  //     }
+  //
+  //     for (final entry in finalStock.entries) {
+  //       final productId = entry.key;
+  //       final stockValue = entry.value;
+  //
+  //       final productQuery = await FirebaseFirestore.instance
+  //           .collection('STOCKS')
+  //           .doc(stockDocId)
+  //           .collection('PRODUCTS')
+  //           .where('PRODUCT_ID', isEqualTo: productId)
+  //           .get();
+  //
+  //       if (productQuery.docs.isNotEmpty) {
+  //         batch.update(productQuery.docs.first.reference, {
+  //           'STOCK': stockValue,
+  //           'LAST_UPDATE': Timestamp.now(),
+  //         });
+  //       }
+  //     }
+  //
+  //     await batch.commit();
+  //     print("Sender stock calculated and updated successfully.");
+  //   } catch (e) {
+  //     print("Error in decrementSenderStock: $e");
+  //   }
+  // }
+  // Future<void> decrementSenderStockRegionExe(String regionId) async {
+  //   try {
+  //     print("calculateRegionStock called with regionId: $regionId");
+  //     final now = DateTime.now();
+  //     final startDate = DateTime(now.year, now.month, now.day);
+  //     final endDate = startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+  //
+  //     // Stock Maps
+  //     final Map<String, int> inventoryInStock = {};
+  //     final Map<String, int> inventoryOutStock = {};
+  //     final Map<String, int> sentStock = {};
+  //     final Map<String, int> receivedStock = {};
+  //     final Map<String, int> loadedStock = {};
+  //     final Map<String, int> unloadedStock = {};
+  //     // final Map<String, int> damageStock = {};
+  //
+  //     String? filledBottleId;
+  //     String? emptyBottleId;
+  //
+  //     // ------------------- FETCH INVENTORY IN -------------------
+  //     final inventoryInSnapshot = await FirebaseFirestore.instance
+  //         .collection('STOCK_TRANSFER')
+  //         .where('REGION_ID', isEqualTo: regionId)
+  //         .where('INVENTORY_STATUS', isEqualTo: "Inventory In")
+  //         // .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         // .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     for (final doc in inventoryInSnapshot.docs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //
+  //       // Filled bottles
+  //       final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentFilledBottleId.isNotEmpty) {
+  //         inventoryInStock[currentFilledBottleId] = (inventoryInStock[currentFilledBottleId] ?? 0) + filledQty;
+  //         if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+  //       }
+  //
+  //       // Empty bottles
+  //       final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentEmptyBottleId.isNotEmpty) {
+  //         inventoryInStock[currentEmptyBottleId] = (inventoryInStock[currentEmptyBottleId] ?? 0) + emptyQty;
+  //         if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+  //       }
+  //
+  //       // Other products
+  //       final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+  //       if (otherProducts != null) {
+  //         for (final product in otherProducts) {
+  //           final productMap = product as Map<String, dynamic>;
+  //           final productId = (productMap['productId'] ?? '') as String;
+  //           final quantity = (productMap['quantity'] ?? 0) as int;
+  //           if (productId.isNotEmpty) {
+  //             inventoryInStock[productId] = (inventoryInStock[productId] ?? 0) + quantity;
+  //           }
+  //         }
+  //       }
+  //     }
+  //
+  //     // ------------------- FETCH INVENTORY OUT -------------------
+  //     final inventoryOutSnapshot = await FirebaseFirestore.instance
+  //         .collection('STOCK_TRANSFER')
+  //         .where('REGION_ID', isEqualTo: regionId)
+  //         .where('INVENTORY_STATUS', isEqualTo: 'OUT')
+  //         // .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         // .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     for (final doc in inventoryOutSnapshot.docs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //
+  //       // Filled bottles
+  //       final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentFilledBottleId.isNotEmpty) {
+  //         inventoryOutStock[currentFilledBottleId] = (inventoryOutStock[currentFilledBottleId] ?? 0) + filledQty;
+  //         if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+  //       }
+  //
+  //       // Empty bottles
+  //       final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentEmptyBottleId.isNotEmpty) {
+  //         inventoryOutStock[currentEmptyBottleId] = (inventoryOutStock[currentEmptyBottleId] ?? 0) + emptyQty;
+  //         if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+  //       }
+  //
+  //       // Other products
+  //       final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+  //       if (otherProducts != null) {
+  //         for (final product in otherProducts) {
+  //           final productMap = product as Map<String, dynamic>;
+  //           final productId = (productMap['productId'] ?? '') as String;
+  //           final quantity = (productMap['quantity'] ?? 0) as int;
+  //           if (productId.isNotEmpty) {
+  //             inventoryOutStock[productId] = (inventoryOutStock[productId] ?? 0) + quantity;
+  //           }
+  //         }
+  //       }
+  //     }
+  //
+  //     // ------------------- FETCH SENT TO OTHER REGIONS -------------------
+  //     final sentSnapshot = await FirebaseFirestore.instance
+  //         .collection('STOCK_TRANSFER')
+  //         .where('REGION_ID', isEqualTo: regionId)
+  //         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //         .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+  //         .where('TYPE', isEqualTo: 'wareHouse')
+  //         // .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         // .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     for (final doc in sentSnapshot.docs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //
+  //       // Filled bottles
+  //       final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentFilledBottleId.isNotEmpty) {
+  //         sentStock[currentFilledBottleId] = (sentStock[currentFilledBottleId] ?? 0) + filledQty;
+  //         if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+  //       }
+  //
+  //       // Empty bottles
+  //       final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentEmptyBottleId.isNotEmpty) {
+  //         sentStock[currentEmptyBottleId] = (sentStock[currentEmptyBottleId] ?? 0) + emptyQty;
+  //         if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+  //       }
+  //
+  //       // Other products
+  //       final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+  //       if (otherProducts != null) {
+  //         for (final product in otherProducts) {
+  //           final productMap = product as Map<String, dynamic>;
+  //           final productId = (productMap['productId'] ?? '') as String;
+  //           final quantity = (productMap['quantity'] ?? 0) as int;
+  //           if (productId.isNotEmpty) {
+  //             sentStock[productId] = (sentStock[productId] ?? 0) + quantity;
+  //           }
+  //         }
+  //       }
+  //     }
+  //
+  //     // ------------------- FETCH RECEIVED FROM OTHER REGIONS -------------------
+  //     final receivedSnapshot = await FirebaseFirestore.instance
+  //         .collection('STOCK_TRANSFER')
+  //         .where('TRANSFER_TO_ID', isEqualTo: regionId)
+  //         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //         .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+  //         .where('TYPE', isEqualTo: 'wareHouse')
+  //         // .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         // .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     for (final doc in receivedSnapshot.docs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //
+  //       // Filled bottles
+  //       final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentFilledBottleId.isNotEmpty) {
+  //         receivedStock[currentFilledBottleId] = (receivedStock[currentFilledBottleId] ?? 0) + filledQty;
+  //         if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+  //       }
+  //
+  //       // Empty bottles
+  //       final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentEmptyBottleId.isNotEmpty) {
+  //         receivedStock[currentEmptyBottleId] = (receivedStock[currentEmptyBottleId] ?? 0) + emptyQty;
+  //         if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+  //       }
+  //
+  //       // Other products
+  //       final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+  //       if (otherProducts != null) {
+  //         for (final product in otherProducts) {
+  //           final productMap = product as Map<String, dynamic>;
+  //           final productId = (productMap['productId'] ?? '') as String;
+  //           final quantity = (productMap['quantity'] ?? 0) as int;
+  //           if (productId.isNotEmpty) {
+  //             receivedStock[productId] = (receivedStock[productId] ?? 0) + quantity;
+  //           }
+  //         }
+  //       }
+  //     }
+  //
+  //     // ------------------- FETCH LOADED -------------------
+  //     final loadedSnapshot = await FirebaseFirestore.instance
+  //         .collection('STOCK_TRANSFER')
+  //         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //         .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+  //         .where('REGION_ID', isEqualTo: regionId)
+  //         .where('ADDED_BY_TYPE', whereIn: ["Store Operator", "Store Manager"])
+  //         .where('TRANSFER_TO', whereIn: ["Route", "Sales Executive"])
+  //         // .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         // .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     for (final doc in loadedSnapshot.docs) {
+  //       print("Processing loaded document: ${doc.id}");
+  //       final data = doc.data() as Map<String, dynamic>;
+  //
+  //       // Filled bottles
+  //       final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentFilledBottleId.isNotEmpty) {
+  //         loadedStock[currentFilledBottleId] = (loadedStock[currentFilledBottleId] ?? 0) + filledQty;
+  //         if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+  //       }
+  //
+  //       // Empty bottles
+  //       final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentEmptyBottleId.isNotEmpty) {
+  //         loadedStock[currentEmptyBottleId] = (loadedStock[currentEmptyBottleId] ?? 0) + emptyQty;
+  //         if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+  //       }
+  //
+  //       // Other products
+  //       final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+  //       if (otherProducts != null) {
+  //         for (final product in otherProducts) {
+  //           final productMap = product as Map<String, dynamic>;
+  //           final productId = (productMap['productId'] ?? '') as String;
+  //           final quantity = (productMap['quantity'] ?? 0) as int;
+  //           if (productId.isNotEmpty) {
+  //             loadedStock[productId] = (loadedStock[productId] ?? 0) + quantity;
+  //           }
+  //         }
+  //       }
+  //     }
+  //
+  //     // ------------------- FETCH UNLOADED -------------------
+  //     final unloadedSnapshot = await FirebaseFirestore.instance
+  //         .collection('STOCK_TRANSFER')
+  //         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //         .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+  //         .where('REGION_ID', isEqualTo: regionId)
+  //         .where('ADDED_BY_TYPE', whereIn: ["Store Operator", "Store Manager"])
+  //         .where('TRANSFER_TO', whereIn: ["Route", "Sales Executive"])
+  //         // .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         // .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     for (final doc in unloadedSnapshot.docs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //
+  //       // Filled bottles
+  //       final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentFilledBottleId.isNotEmpty) {
+  //         unloadedStock[currentFilledBottleId] = (unloadedStock[currentFilledBottleId] ?? 0) + filledQty;
+  //         if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+  //       }
+  //
+  //       // Empty bottles
+  //       final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       if (currentEmptyBottleId.isNotEmpty) {
+  //         unloadedStock[currentEmptyBottleId] = (unloadedStock[currentEmptyBottleId] ?? 0) + emptyQty;
+  //         if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+  //       }
+  //
+  //       // Other products
+  //       final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+  //       if (otherProducts != null) {
+  //         for (final product in otherProducts) {
+  //           final productMap = product as Map<String, dynamic>;
+  //           final productId = (productMap['productId'] ?? '') as String;
+  //           final quantity = (productMap['quantity'] ?? 0) as int;
+  //           if (productId.isNotEmpty) {
+  //             unloadedStock[productId] = (unloadedStock[productId] ?? 0) + quantity;
+  //           }
+  //         }
+  //       }
+  //     }
+  //
+  //     // ------------------- GET STOCK DOCUMENT -------------------
+  //     final mainRegionStockDoc = await FirebaseFirestore.instance
+  //         .collection('STOCKS')
+  //         .where('TYPE_ID', isEqualTo: regionId)
+  //         .where('TYPE', isEqualTo: 'WAREHOUSE')
+  //         .get();
+  //
+  //     if (mainRegionStockDoc.docs.isEmpty) {
+  //       print("No main STOCK document found for region $regionId");
+  //       return;
+  //     }
+  //
+  //     final mainRegionStockDocId = mainRegionStockDoc.docs.first.id;
+  //     final batch = FirebaseFirestore.instance.batch();
+  //     final mainDocUpdate = <String, dynamic>{};
+  //
+  //     // ------------------- FINAL CALCULATION -------------------
+  //     if (filledBottleId != null) {
+  //       final inventoryInFilled = inventoryInStock[filledBottleId] ?? 0;
+  //       final inventoryOutFilled = inventoryOutStock[filledBottleId] ?? 0;
+  //       final receivedFilled = receivedStock[filledBottleId] ?? 0;
+  //       final sentFilled = sentStock[filledBottleId] ?? 0;
+  //       final loadedFilled = loadedStock[filledBottleId] ?? 0;
+  //       final unloadedFilled = unloadedStock[filledBottleId] ?? 0;
+  //       // final damageFilled = damageStock[filledBottleId] ?? 0;
+  //
+  //       final newFilledStock = inventoryInFilled + receivedFilled + unloadedFilled - (inventoryOutFilled + sentFilled + loadedFilled);
+  //
+  //
+  //       mainDocUpdate['FILLED_FIVE_GALLON_BOTTLE_STOCK'] = newFilledStock;
+  //
+  //       print("Filled Stock Calculation:");
+  //       print("  Inventory In: $inventoryInFilled");
+  //       print("  Inventory Out: $inventoryOutFilled");
+  //       print("  Received: $receivedFilled");
+  //       print("  Sent: $sentFilled");
+  //       print("  Loaded: $loadedFilled");
+  //       print("  Unloaded: $unloadedFilled");
+  //       // print("  Damage: $damageFilled");
+  //       print("  Final: $newFilledStock");
+  //     }
+  //
+  //     if (emptyBottleId != null) {
+  //       final inventoryInEmpty = inventoryInStock[emptyBottleId] ?? 0;
+  //       final inventoryOutEmpty = inventoryOutStock[emptyBottleId] ?? 0;
+  //       final receivedEmpty = receivedStock[emptyBottleId] ?? 0;
+  //       final sentEmpty = sentStock[emptyBottleId] ?? 0;
+  //       final loadedEmpty = loadedStock[emptyBottleId] ?? 0;
+  //       final unloadedEmpty = unloadedStock[emptyBottleId] ?? 0;
+  //       // final damageEmpty = damageStock[emptyBottleId] ?? 0;
+  //
+  //       final newEmptyStock = inventoryInEmpty + receivedEmpty + unloadedEmpty - (inventoryOutEmpty +  sentEmpty + loadedEmpty);
+  //
+  //       mainDocUpdate['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] = newEmptyStock;
+  //
+  //       print("Empty Stock Calculation:");
+  //       print("  Inventory In: $inventoryInEmpty");
+  //       print("  Inventory Out: $inventoryOutEmpty");
+  //       print("  Received: $receivedEmpty");
+  //       print("  Sent: $sentEmpty");
+  //       print("  Loaded: $loadedEmpty");
+  //       print("  Unloaded: $unloadedEmpty");
+  //       // print("  Damage: $damageEmpty");
+  //       print("  Final: $newEmptyStock");
+  //     }
+  //
+  //     mainDocUpdate['LAST_UPDATED'] = Timestamp.now();
+  //
+  //     if (mainDocUpdate.isNotEmpty) {
+  //       batch.update(FirebaseFirestore.instance.collection('STOCKS').doc(mainRegionStockDocId), mainDocUpdate);
+  //     }
+  //
+  //     // ------------------- UPDATE OTHER PRODUCTS -------------------
+  //     final productIds = <String>{
+  //       ...inventoryInStock.keys,
+  //       ...inventoryOutStock.keys,
+  //       ...receivedStock.keys,
+  //       ...sentStock.keys,
+  //       ...loadedStock.keys,
+  //       ...unloadedStock.keys,
+  //     };
+  //
+  //     for (final productId in productIds) {
+  //
+  //       final productQuery = await FirebaseFirestore.instance
+  //           .collection('STOCKS')
+  //           .doc(mainRegionStockDocId)
+  //           .collection('PRODUCTS')
+  //           .where('PRODUCT_ID', isEqualTo: productId)
+  //           .get();
+  //
+  //       if (productQuery.docs.isNotEmpty) {
+  //         final inventoryInProduct = inventoryInStock[productId] ?? 0;
+  //         final inventoryOutProduct = inventoryOutStock[productId] ?? 0;
+  //         final receivedProduct = receivedStock[productId] ?? 0;
+  //         final sentProduct = sentStock[productId] ?? 0;
+  //         final loadedProduct = loadedStock[productId] ?? 0;
+  //         final unloadedProduct = unloadedStock[productId] ?? 0;
+  //
+  //         final newProductStock = inventoryInProduct + receivedProduct + unloadedProduct - (inventoryOutProduct + sentProduct + loadedProduct);
+  //
+  //         batch.update(productQuery.docs.first.reference, {
+  //           'STOCK': newProductStock,
+  //           'LAST_UPDATE': Timestamp.now(),
+  //         });
+  //
+  //         print("Product $productId Stock: In($inventoryInProduct) - Out($inventoryOutProduct) + Received($receivedProduct) - Sent($sentProduct) - Loaded($loadedProduct) + Unloaded($unloadedProduct) = $newProductStock");
+  //       }
+  //     }
+  //
+  //     await batch.commit();
+  //     print("Region stock calculated and updated successfully.");
+  //
+  //   } catch (e) {
+  //     print("Error in calculateRegionStock: $e");
+  //   }
+  // }
+
+
+
+  /// speed funtion ..
+
   Future<void> incrementReceiverStockExecutive(
       {
         String? transferToExecutiveId,
@@ -10255,7 +11816,8 @@ notifyListeners();
         String? routeId,
         String? driverId,
         String? routeNumber,
-        String? from})
+        String? from
+      })
   async {
     try {
       isApprovingDriverToExecutive = true;
@@ -10279,24 +11841,82 @@ notifyListeners();
         return;
       }
       final stockDocId = stockDoc.docs.first.id;
-      /// LOADED STOCK
+
       final Map<String, int> loadedStock = {};
+      final Map<String, int> unloadedStock = {};
+      final Map<String, int> sentStock = {};
+      final Map<String, int> damageStock = {};
+
       String? filledBottleId;
       String? emptyBottleId;
-      final loadedSnapshot = await FirebaseFirestore.instance
-          .collection('STOCKS')
-          .doc(stockDocId)
-          .collection('STOCK_TRANSFER')
-          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-          .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
+
+      // PARALLEL FIRESTORE QUERIES
+      final List<Future<QuerySnapshot>> futures = [
+        // LOADED stock query
+        FirebaseFirestore.instance
+            .collection('STOCKS')
+            .doc(stockDocId)
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+            .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // UNLOADED stock query
+        FirebaseFirestore.instance
+            .collection('STOCKS')
+            .doc(stockDocId)
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+            .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // SENT stock query
+        FirebaseFirestore.instance
+            .collection('STOCKS')
+            .doc(stockDocId)
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('ADDED_BY', isEqualTo: userId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // DAMAGE stock query
+        FirebaseFirestore.instance
+            .collection('MARK_DAMAGE')
+            .where('ADDED_BY', isEqualTo: userId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // SALES data query
+        FirebaseFirestore.instance
+            .collection('STOCKS')
+            .doc(stockDocId)
+            .collection('STOCK_TRANSFER')
+            .where('ADDED_BY_ID', isEqualTo: userId)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+      ];
+
+      // All queries parallel execution
+      final results = await Future.wait(futures);
+
+      final loadedSnapshot = results[0];
+      final unloadedSnapshot = results[1];
+      final sentSnapshot = results[2];
+      final damageSnapshot = results[3];
+      final salesSnapshot = results[4];
+
       print("LOADED QUERY RESULT:");
-      // print("   Documents found: ${loadedSnapshot.docs.length}");
       for (final d in loadedSnapshot.docs) {
-        // print("Document ID: ${d.id}");
         final data = d.data() as Map<String, dynamic>;
         print("   TRANSFER_TO_EXECUTIVE_ID: ${data['TRANSFER_TO_EXECUTIVE_ID']}");
         print("   TRANSFER_STATUS: ${data['TRANSFER_STATUS']}");
@@ -10305,8 +11925,8 @@ notifyListeners();
         print("   OTHER_PRODUCTS length: ${(data['OTHER_PRODUCTS'] as List?)?.length ?? 0}");
       }
 
+      // LOADED stock processing
       for (final d in loadedSnapshot.docs) {
-        // print("Loaded document: ${d.id}, Data: ${d.data()}");
         final data = d.data() as Map<String, dynamic>;
         final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
@@ -10333,19 +11953,7 @@ notifyListeners();
         }
       }
 
-      ///  UNLOADED STOCK
-      final Map<String, int> unloadedStock = {};
-      final unloadedSnapshot = await FirebaseFirestore.instance
-          .collection('STOCKS')
-          .doc(stockDocId)
-          .collection('STOCK_TRANSFER')
-          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-          .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
-
+      // UNLOADED stock processing
       for (final d in unloadedSnapshot.docs) {
         print("Unloaded document: ${d.id}, Data: ${d.data()}");
         final data = d.data() as Map<String, dynamic>;
@@ -10374,18 +11982,7 @@ notifyListeners();
         }
       }
 
-      ///  SENT STOCK =====
-      final Map<String, int> sentStock = {};
-      final sentSnapshot = await FirebaseFirestore.instance
-          .collection('STOCKS')
-          .doc(stockDocId)
-          .collection('STOCK_TRANSFER')
-          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('ADDED_BY', isEqualTo: userId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
-
+      // SENT stock processing
       for (final d in sentSnapshot.docs) {
         final data = d.data() as Map<String, dynamic>;
         final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
@@ -10413,15 +12010,7 @@ notifyListeners();
         }
       }
 
-
-      final Map<String, int> damageStock = {};
-      final damageSnapshot = await FirebaseFirestore.instance
-          .collection('MARK_DAMAGE')
-          .where('ADDED_BY', isEqualTo: userId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
-
+      // DAMAGE stock processing
       int totalDamagedFilled = 0;
       int totalDamagedEmpty = 0;
       for (final damageDoc in damageSnapshot.docs) {
@@ -10450,9 +12039,7 @@ notifyListeners();
       }
       print("Damage calculation complete - Total damaged filled: $totalDamagedFilled, Total damaged empty: $totalDamagedEmpty");
 
-
-
-      ///  STOCK CALCULATION: LOADED - (UNLOADED + SENT)
+      /// STOCK CALCULATION: LOADED - (UNLOADED + SENT + DAMAGE)
       final Map<String, int> finalStock = {};
       final Set<String> allIds = {
         ...loadedStock.keys,
@@ -10466,12 +12053,9 @@ notifyListeners();
         final unloaded = unloadedStock[productId] ?? 0;
         final sent = sentStock[productId] ?? 0;
         final damaged = damageStock[productId] ?? 0;
-        // finalStock[productId] = loaded - (unloaded + sent);
         finalStock[productId] = loaded - (unloaded + sent + damaged);
       }
-      // print("FINAL STOCK SUMMARY:");
-      // print("   Executive ID: $userId");
-      // print("   Total products in final stock: ${finalStock.length}");
+
       for (final entry in finalStock.entries) {
         print("   Product ${entry.key}: ${entry.value}");
       }
@@ -10479,15 +12063,6 @@ notifyListeners();
 
       ///SALES DATA INTEGRATION =====
       print("Fetching sales data for stock calculation...");
-      final salesSnapshot = await FirebaseFirestore.instance
-          .collection('STOCKS')
-          .doc(stockDocId)
-          .collection('STOCK_TRANSFER')
-          .where('ADDED_BY_ID', isEqualTo: userId)
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-          .get();
-
       int salesFilledBottles = 0;
       int salesReturnBottles = 0;
       int focBottles = 0;
@@ -10600,17 +12175,8 @@ notifyListeners();
         print("Final stock for product $productId: ${finalStock[productId]} (adjustment: $calculatedQuantity)");
       }
       print("Sales calculation complete - Filled bottles sold: $salesFilledBottles, Return bottles: $salesReturnBottles, Products processed: ${salesProducts.length}");
-      // final stockDoc = await FirebaseFirestore.instance
-      //     .collection('STOCKS')
-      //     .where('TYPE_ID', isEqualTo: userId)
-      //     .get();
-      //
-      // if (stockDoc.docs.isEmpty) {
-      //   print("No STOCK document found for executive $userId");
-      //   return;
-      // }
-      //
-      // final stockDocId = stockDoc.docs.first.id;
+
+      // BATCH WRITE OPERATIONS
       final batch = FirebaseFirestore.instance.batch();
       final mainDocUpdate = <String, dynamic>{};
 
@@ -10625,28 +12191,40 @@ notifyListeners();
         batch.update(FirebaseFirestore.instance.collection('STOCKS').doc(stockDocId), mainDocUpdate);
       }
 
-      for (final entry in finalStock.entries) {
-        final productId = entry.key;
-        final stockValue = entry.value;
+      // PARALLEL PRODUCT QUERIES
+      final productIds = finalStock.keys.toList();
+      final productQueries = <Future<QuerySnapshot>>[];
 
-        final productQuery = await FirebaseFirestore.instance
-            .collection('STOCKS')
-            .doc(stockDocId)
-            .collection('PRODUCTS')
-            .where('PRODUCT_ID', isEqualTo: productId)
-            .get();
+      for (final productId in productIds) {
+        productQueries.add(
+            FirebaseFirestore.instance
+                .collection('STOCKS')
+                .doc(stockDocId)
+                .collection('PRODUCTS')
+                .where('PRODUCT_ID', isEqualTo: productId)
+                .get()
+        );
+      }
 
-        if (productQuery.docs.isNotEmpty) {
-          batch.update(productQuery.docs.first.reference, {
-            'STOCK': stockValue,
-            'LAST_UPDATE': Timestamp.now(),
-          });
+      if (productQueries.isNotEmpty) {
+        final productResults = await Future.wait(productQueries);
+
+        for (int i = 0; i < productResults.length; i++) {
+          final productQuery = productResults[i];
+          final productId = productIds[i];
+          final stockValue = finalStock[productId]!;
+
+          if (productQuery.docs.isNotEmpty) {
+            batch.update(productQuery.docs.first.reference, {
+              'STOCK': stockValue,
+              'LAST_UPDATE': Timestamp.now(),
+            });
+          }
         }
       }
-      // print("BATCH UPDATE DEBUG:");
-      // print("   Main doc updates: $mainDocUpdate");
-      // print("   Product updates count: ${finalStock.length}");
+
       await batch.commit();
+
       if(from == "executive"){
         await decrementSenderStockExecutive(executiveId??'',);
       }
@@ -10667,9 +12245,9 @@ notifyListeners();
       notifyListeners();
     }
   }
-  Future<void> decrementSenderStockExecutive(String executiveId,) async {
+  Future<void> decrementSenderStockExecutive(String executiveId) async {
     try {
-      print("decrementSenderStock called with  sender Exe: $executiveId,");
+      print("decrementSenderStock called with sender Exe: $executiveId");
 
       final now = DateTime.now();
       final startDate = DateTime(now.year, now.month, now.day);
@@ -10686,20 +12264,79 @@ notifyListeners();
 
       final stockDocId = stockDoc.docs.first.id;
       final Map<String, int> loadedStock = {};
+      final Map<String, int> unloadedStock = {};
+      final Map<String, int> sentStock = {};
+      final Map<String, int> damageStock = {};
+
       String? filledBottleId;
       String? emptyBottleId;
 
-      final loadedSnapshot = await FirebaseFirestore.instance
-          .collection('STOCKS')
-          .doc(stockDocId)
-          .collection('STOCK_TRANSFER')
-          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-          .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
+      // PARALLEL FIRESTORE QUERIES
+      final List<Future<QuerySnapshot>> futures = [
+        // LOADED stock query
+        FirebaseFirestore.instance
+            .collection('STOCKS')
+            .doc(stockDocId)
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+            .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
 
+        // UNLOADED stock query
+        FirebaseFirestore.instance
+            .collection('STOCKS')
+            .doc(stockDocId)
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+            .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // SENT stock query
+        FirebaseFirestore.instance
+            .collection('STOCKS')
+            .doc(stockDocId)
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('ADDED_BY', isEqualTo: executiveId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // DAMAGE stock query
+        FirebaseFirestore.instance
+            .collection('MARK_DAMAGE')
+            .where('ADDED_BY', isEqualTo: executiveId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // SALES data query
+        FirebaseFirestore.instance
+            .collection('STOCKS')
+            .doc(stockDocId)
+            .collection('STOCK_TRANSFER')
+            .where('ADDED_BY_ID', isEqualTo: executiveId)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+      ];
+
+      // Execute all queries in parallel
+      final results = await Future.wait(futures);
+
+      final loadedSnapshot = results[0];
+      final unloadedSnapshot = results[1];
+      final sentSnapshot = results[2];
+      final damageSnapshot = results[3];
+      final salesSnapshot = results[4];
+
+      // LOADED stock processing
       for (final d in loadedSnapshot.docs) {
         final data = d.data() as Map<String, dynamic>;
         final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
@@ -10727,18 +12364,7 @@ notifyListeners();
         }
       }
 
-      final Map<String, int> unloadedStock = {};
-      final unloadedSnapshot = await FirebaseFirestore.instance
-          .collection('STOCKS')
-          .doc(stockDocId)
-          .collection('STOCK_TRANSFER')
-          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-          .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
-
+      // UNLOADED stock processing
       for (final d in unloadedSnapshot.docs) {
         final data = d.data() as Map<String, dynamic>;
         final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
@@ -10766,17 +12392,7 @@ notifyListeners();
         }
       }
 
-      final Map<String, int> sentStock = {};
-      final sentSnapshot = await FirebaseFirestore.instance
-          .collection('STOCKS')
-          .doc(stockDocId)
-          .collection('STOCK_TRANSFER')
-          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('ADDED_BY', isEqualTo: executiveId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
-
+      // SENT stock processing
       for (final d in sentSnapshot.docs) {
         final data = d.data() as Map<String, dynamic>;
         final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
@@ -10804,14 +12420,7 @@ notifyListeners();
         }
       }
 
-      final Map<String, int> damageStock = {};
-      final damageSnapshot = await FirebaseFirestore.instance
-          .collection('MARK_DAMAGE')
-          .where('ADDED_BY', isEqualTo: executiveId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
-
+      // DAMAGE stock processing
       int totalDamagedFilled = 0;
       int totalDamagedEmpty = 0;
       for (final damageDoc in damageSnapshot.docs) {
@@ -10840,9 +12449,7 @@ notifyListeners();
       }
       print("Damage calculation complete - Total damaged filled: $totalDamagedFilled, Total damaged empty: $totalDamagedEmpty");
 
-
-
-
+      // BASIC FINAL STOCK CALCULATION
       final Map<String, int> finalStock = {};
       final Set<String> allIds = {
         ...loadedStock.keys,
@@ -10856,23 +12463,13 @@ notifyListeners();
         final unloaded = unloadedStock[productId] ?? 0;
         final sent = sentStock[productId] ?? 0;
         final damaged = damageStock[productId] ?? 0;
-        // finalStock[productId] = loaded - (unloaded + sent);
         finalStock[productId] = loaded - (unloaded + sent + damaged);
       }
 
       print("Basic stock calculation complete - LOADED: ${loadedStock.length} items, UNLOADED: ${unloadedStock.length} items, SENT: ${sentStock.length} items");
 
-      ///SALES DATA INTEGRATION =====
+      // SALES DATA INTEGRATION
       print("Fetching sales data for stock calculation...");
-      final salesSnapshot = await FirebaseFirestore.instance
-          .collection('STOCKS')
-          .doc(stockDocId)
-          .collection('STOCK_TRANSFER')
-          .where('ADDED_BY_ID', isEqualTo: executiveId)
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-          .get();
-
       int salesFilledBottles = 0;
       int salesReturnBottles = 0;
       int focBottles = 0;
@@ -10883,18 +12480,19 @@ notifyListeners();
 
         print("Processing sales document: ${salesDoc.id}");
 
-        /// FILLED bottles -decrement
+        // FILLED bottles - decrement
         final filledQty = (salesData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         salesFilledBottles += filledQty;
         print("Sales filled bottles: $filledQty");
         final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
         focBottles += focQty;
-        /// RETURN bottles - increment
+
+        // RETURN bottles - increment
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
         salesReturnBottles += returnQty;
         print("Sales return bottles: $returnQty");
 
-        /// PRODUCTS - AGREEMENT_TYPE  calculation
+        // PRODUCTS - AGREEMENT_TYPE calculation
         final products = salesData['PRODUCTS'] as Map<String, dynamic>?;
         if (products != null) {
           print("Found ${products.length} product types in sales");
@@ -10911,26 +12509,21 @@ notifyListeners();
               print("Product: $productName, ID: $productId, Qty: $quantity, Agreement: $agreementType");
               switch (agreementType.toUpperCase()) {
                 case 'NEW':
-                // decrement
                   salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("NEW - Decremented $quantity for $productId");
                   break;
                 case 'CANCEL':
-                // Cancel  increment
                   salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
                   print("CANCEL - Incremented $quantity for $productId");
                   break;
                 case 'EXTRA':
-                // Extra  increment
                   salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("EXTRA - Incremented $quantity for $productId");
                   break;
                 case 'RETURN':
-                // Return- increment
                   salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
                   print("RETURN - Incremented $quantity for $productId");
                   break;
-
                 case 'NIL':
                   salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("NIL/OTHER - Incremented $quantity for $productId");
@@ -10949,52 +12542,34 @@ notifyListeners();
 
             if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
               const targetProductId = "1747819277742";
-              salesProducts[targetProductId] =
-                  (salesProducts[targetProductId] ?? 0) - couponQuantity;
-
+              salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - couponQuantity;
               print("COUPON SALE - $couponName matched");
               print("Reduced $couponQuantity from stock of ProductID: $targetProductId");
             }
           }
         }
-
       }
 
-      ///FINAL STOCK CALCULATION:  STOCK + SALES ADJUSTMENTS
-
-      // FILLED bottles: decrement
+      // FINAL STOCK CALCULATION: STOCK + SALES ADJUSTMENTS
       if (filledBottleId != null) {
         finalStock[filledBottleId] = (finalStock[filledBottleId] ?? 0) - (salesFilledBottles + focBottles);
         print("Final filled bottle stock for $filledBottleId: ${finalStock[filledBottleId]} (after deducting $salesFilledBottles sales)");
       }
 
-      // EMPTY bottles: increment
       if (emptyBottleId != null) {
         finalStock[emptyBottleId] = (finalStock[emptyBottleId] ?? 0) + salesReturnBottles;
         print("Final empty bottle stock for $emptyBottleId: ${finalStock[emptyBottleId]} (after adding $salesReturnBottles returns)");
       }
 
-      // PRODUCTS: AGREEMENT_TYPE based
       for (final entry in salesProducts.entries) {
         final productId = entry.key;
         final calculatedQuantity = entry.value;
-
         finalStock[productId] = (finalStock[productId] ?? 0) + calculatedQuantity;
         print("Final stock for product $productId: ${finalStock[productId]} (adjustment: $calculatedQuantity)");
       }
       print("Sales calculation complete - Filled bottles sold: $salesFilledBottles, Return bottles: $salesReturnBottles, Products processed: ${salesProducts.length}");
 
-      // final stockDoc = await FirebaseFirestore.instance
-      //     .collection('STOCKS')
-      //     .where('TYPE_ID', isEqualTo: executiveId)
-      //     .get();
-      //
-      // if (stockDoc.docs.isEmpty) {
-      //   print("No STOCK document found for executive $executiveId");
-      //   return;
-      // }
-      //
-      // final stockDocId = stockDoc.docs.first.id;
+      // BATCH WRITE OPERATIONS
       final batch = FirebaseFirestore.instance.batch();
       final mainDocUpdate = <String, dynamic>{};
 
@@ -11009,22 +12584,35 @@ notifyListeners();
         batch.update(FirebaseFirestore.instance.collection('STOCKS').doc(stockDocId), mainDocUpdate);
       }
 
-      for (final entry in finalStock.entries) {
-        final productId = entry.key;
-        final stockValue = entry.value;
+      // PARALLEL PRODUCT QUERIES
+      final productIds = finalStock.keys.toList();
+      final productQueries = <Future<QuerySnapshot>>[];
 
-        final productQuery = await FirebaseFirestore.instance
-            .collection('STOCKS')
-            .doc(stockDocId)
-            .collection('PRODUCTS')
-            .where('PRODUCT_ID', isEqualTo: productId)
-            .get();
+      for (final productId in productIds) {
+        productQueries.add(
+            FirebaseFirestore.instance
+                .collection('STOCKS')
+                .doc(stockDocId)
+                .collection('PRODUCTS')
+                .where('PRODUCT_ID', isEqualTo: productId)
+                .get()
+        );
+      }
 
-        if (productQuery.docs.isNotEmpty) {
-          batch.update(productQuery.docs.first.reference, {
-            'STOCK': stockValue,
-            'LAST_UPDATE': Timestamp.now(),
-          });
+      if (productQueries.isNotEmpty) {
+        final productResults = await Future.wait(productQueries);
+
+        for (int i = 0; i < productResults.length; i++) {
+          final productQuery = productResults[i];
+          final productId = productIds[i];
+          final stockValue = finalStock[productId]!;
+
+          if (productQuery.docs.isNotEmpty) {
+            batch.update(productQuery.docs.first.reference, {
+              'STOCK': stockValue,
+              'LAST_UPDATE': Timestamp.now(),
+            });
+          }
         }
       }
 
@@ -11034,9 +12622,9 @@ notifyListeners();
       print("Error in decrementSenderStock: $e");
     }
   }
-  Future<void> decrementSenderStockDriver(String routeId,String driverId,String routeNumber,String regionId) async {
+  Future<void> decrementSenderStockDriver(String routeId, String driverId, String routeNumber, String regionId) async {
     try {
-      print("decrementSenderStock called with  routeId: $routeId, addedby driver Id $driverId, routeNumber $routeNumber");
+      print("decrementSenderStock called with routeId: $routeId, addedby driver Id $driverId, routeNumber $routeNumber");
 
       final now = DateTime.now();
       final startDate = DateTime(now.year, now.month, now.day);
@@ -11051,21 +12639,85 @@ notifyListeners();
         return;
       }
       final stockDocId = stockDoc.docs.first.id;
+
       final Map<String, int> loadedStock = {};
+      final Map<String, int> unloadedStock = {};
+      final Map<String, int> sentStock = {};
+      final Map<String, int> damageStock = {};
+
       String? filledBottleId;
       String? emptyBottleId;
 
-      final loadedSnapshot = await FirebaseFirestore.instance
-          .collection('STOCKS')
-          .doc(stockDocId)
-          .collection('STOCK_TRANSFER')
-          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-          .where('TRANSFER_TO_ROUTE_ID', isEqualTo: routeId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
+      // PARALLEL FIRESTORE QUERIES
+      final List<Future<QuerySnapshot>> futures = [
+        // LOADED stock query
+        FirebaseFirestore.instance
+            .collection('STOCKS')
+            .doc(stockDocId)
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+            .where('TRANSFER_TO_ROUTE_ID', isEqualTo: routeId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
 
+        // UNLOADED stock query
+        FirebaseFirestore.instance
+            .collection('STOCKS')
+            .doc(stockDocId)
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+            .where('TRANSFER_TO_ROUTE_ID', isEqualTo: routeId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // SENT stock query
+        FirebaseFirestore.instance
+            .collection('STOCKS')
+            .doc(stockDocId)
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+            .where('ADDED_BY', isEqualTo: driverId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // DAMAGE stock query
+        FirebaseFirestore.instance
+            .collection('MARK_DAMAGE')
+            .where('ROUTE_ID', arrayContains: routeId)
+            .where('ADDED_BY_TYPE', isEqualTo: "Driver")
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // SALES data query
+        FirebaseFirestore.instance
+            .collection('STOCKS')
+            .doc(stockDocId)
+            .collection('STOCK_TRANSFER')
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+      ];
+
+      // Execute all queries in parallel
+      final results = await Future.wait(futures);
+
+      final loadedSnapshot = results[0];
+      final unloadedSnapshot = results[1];
+      final sentSnapshot = results[2];
+      final damageSnapshot = results[3];
+      final salesSnapshot = results[4];
+
+      // LOADED stock processing
       for (final doc in loadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
@@ -11093,18 +12745,7 @@ notifyListeners();
         }
       }
 
-      final Map<String, int> unloadedStock = {};
-      final unloadedSnapshot = await FirebaseFirestore.instance
-          .collection('STOCKS')
-          .doc(stockDocId)
-          .collection('STOCK_TRANSFER')
-          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-          .where('TRANSFER_TO_ROUTE_ID', isEqualTo: routeId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
-
+      // UNLOADED stock processing
       for (final doc in unloadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
@@ -11132,23 +12773,12 @@ notifyListeners();
         }
       }
 
-      final Map<String, int> sentStock = {};
-      final sentSnapshot = await FirebaseFirestore.instance
-          .collection('STOCKS')
-          .doc(stockDocId)
-          .collection('STOCK_TRANSFER')
-          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-          .where('ADDED_BY', isEqualTo: driverId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
-
+      // SENT stock processing
       for (final doc in sentSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        if (currentFilledBottleId.isNotEmpty ) {
+        if (currentFilledBottleId.isNotEmpty) {
           sentStock[currentFilledBottleId] = (sentStock[currentFilledBottleId] ?? 0) + filledQty;
           if (filledBottleId == null) filledBottleId = currentFilledBottleId;
         }
@@ -11171,16 +12801,7 @@ notifyListeners();
         }
       }
 
-
-      final Map<String, int> damageStock = {};
-      final damageSnapshot = await FirebaseFirestore.instance
-          .collection('MARK_DAMAGE')
-          .where('ROUTE_ID', arrayContains: routeId)
-          .where('ADDED_BY_TYPE', isEqualTo: "Driver")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
-
+      // DAMAGE stock processing
       int totalDamagedFilled = 0;
       int totalDamagedEmpty = 0;
       for (final damageDoc in damageSnapshot.docs) {
@@ -11209,8 +12830,7 @@ notifyListeners();
       }
       print("Damage calculation complete - Total damaged filled: $totalDamagedFilled, Total damaged empty: $totalDamagedEmpty");
 
-
-
+      // BASIC FINAL STOCK CALCULATION
       final Map<String, int> finalStock = {};
       final Set<String> allIds = {
         ...loadedStock.keys,
@@ -11224,25 +12844,13 @@ notifyListeners();
         final unloaded = unloadedStock[productId] ?? 0;
         final sent = sentStock[productId] ?? 0;
         final damaged = damageStock[productId] ?? 0;
-        // finalStock[productId] = loaded - (unloaded + sent);
         finalStock[productId] = loaded - (unloaded + sent + damaged);
       }
 
       print("Basic stock calculation complete - LOADED: ${loadedStock.length} items, UNLOADED: ${unloadedStock.length} items, SENT: ${sentStock.length} items");
 
-      ///SALES DATA INTEGRATION =====
+      // SALES DATA INTEGRATION
       print("Fetching sales data for stock calculation...");
-      final salesSnapshot = await FirebaseFirestore.instance
-          .collection('STOCKS')
-          .doc(stockDocId)
-          .collection('STOCK_TRANSFER')
-          .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
-          .where('REGION_ID', isEqualTo:regionId)
-          .where('ROUTE_NUMBER', isEqualTo:routeNumber)
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-          .get();
-
       int salesFilledBottles = 0;
       int salesReturnBottles = 0;
       int focBottles = 0;
@@ -11253,18 +12861,19 @@ notifyListeners();
 
         print("Processing sales document: ${salesDoc.id}");
 
-        /// FILLED bottles -decrement
+        // FILLED bottles - decrement
         final filledQty = (salesData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         salesFilledBottles += filledQty;
         print("Sales filled bottles: $filledQty");
         final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
         focBottles += focQty;
-        /// RETURN bottles - increment
+
+        // RETURN bottles - increment
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
         salesReturnBottles += returnQty;
         print("Sales return bottles: $returnQty");
 
-        /// PRODUCTS - AGREEMENT_TYPE  calculation
+        // PRODUCTS - AGREEMENT_TYPE calculation
         final products = salesData['PRODUCTS'] as Map<String, dynamic>?;
         if (products != null) {
           print("Found ${products.length} product types in sales");
@@ -11281,26 +12890,21 @@ notifyListeners();
               print("Product: $productName, ID: $productId, Qty: $quantity, Agreement: $agreementType");
               switch (agreementType.toUpperCase()) {
                 case 'NEW':
-                // decrement
                   salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("NEW - Decremented $quantity for $productId");
                   break;
                 case 'CANCEL':
-                // Cancel  increment
                   salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
                   print("CANCEL - Incremented $quantity for $productId");
                   break;
                 case 'EXTRA':
-                // Extra  increment
                   salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("EXTRA - Incremented $quantity for $productId");
                   break;
                 case 'RETURN':
-                // Return- increment
                   salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
                   print("RETURN - Incremented $quantity for $productId");
                   break;
-
                 case 'NIL':
                   salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
                   print("NIL/OTHER - Incremented $quantity for $productId");
@@ -11319,52 +12923,34 @@ notifyListeners();
 
             if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
               const targetProductId = "1747819277742";
-              salesProducts[targetProductId] =
-                  (salesProducts[targetProductId] ?? 0) - couponQuantity;
-
+              salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - couponQuantity;
               print("COUPON SALE - $couponName matched");
               print("Reduced $couponQuantity from stock of ProductID: $targetProductId");
             }
           }
         }
-
       }
 
-      ///FINAL STOCK CALCULATION:  STOCK + SALES ADJUSTMENTS
-
-      // FILLED bottles: decrement
+      // FINAL STOCK CALCULATION: STOCK + SALES ADJUSTMENTS
       if (filledBottleId != null) {
-        finalStock[filledBottleId] =  (finalStock[filledBottleId] ?? 0) - (salesFilledBottles + focBottles);
+        finalStock[filledBottleId] = (finalStock[filledBottleId] ?? 0) - (salesFilledBottles + focBottles);
         print("Final filled bottle stock for $filledBottleId: ${finalStock[filledBottleId]} (after deducting $salesFilledBottles sales)");
       }
 
-      // EMPTY bottles: increment
       if (emptyBottleId != null) {
         finalStock[emptyBottleId] = (finalStock[emptyBottleId] ?? 0) + salesReturnBottles;
         print("Final empty bottle stock for $emptyBottleId: ${finalStock[emptyBottleId]} (after adding $salesReturnBottles returns)");
       }
 
-      // PRODUCTS: AGREEMENT_TYPE based
       for (final entry in salesProducts.entries) {
         final productId = entry.key;
         final calculatedQuantity = entry.value;
-
         finalStock[productId] = (finalStock[productId] ?? 0) + calculatedQuantity;
         print("Final stock for product $productId: ${finalStock[productId]} (adjustment: $calculatedQuantity)");
       }
       print("Sales calculation complete - Filled bottles sold: $salesFilledBottles, Return bottles: $salesReturnBottles, Products processed: ${salesProducts.length}");
 
-      // final stockDoc = await FirebaseFirestore.instance
-      //     .collection('STOCKS')
-      //     .where('TYPE_ID', isEqualTo: routeId)
-      //     .get();
-      //
-      // if (stockDoc.docs.isEmpty) {
-      //   print("No STOCK document found for route $routeId");
-      //   return;
-      // }
-      //
-      // final stockDocId = stockDoc.docs.first.id;
+      // BATCH WRITE OPERATIONS
       final batch = FirebaseFirestore.instance.batch();
       final mainDocUpdate = <String, dynamic>{};
 
@@ -11379,22 +12965,35 @@ notifyListeners();
         batch.update(FirebaseFirestore.instance.collection('STOCKS').doc(stockDocId), mainDocUpdate);
       }
 
-      for (final entry in finalStock.entries) {
-        final productId = entry.key;
-        final stockValue = entry.value;
+      // PARALLEL PRODUCT QUERIES
+      final productIds = finalStock.keys.toList();
+      final productQueries = <Future<QuerySnapshot>>[];
 
-        final productQuery = await FirebaseFirestore.instance
-            .collection('STOCKS')
-            .doc(stockDocId)
-            .collection('PRODUCTS')
-            .where('PRODUCT_ID', isEqualTo: productId)
-            .get();
+      for (final productId in productIds) {
+        productQueries.add(
+            FirebaseFirestore.instance
+                .collection('STOCKS')
+                .doc(stockDocId)
+                .collection('PRODUCTS')
+                .where('PRODUCT_ID', isEqualTo: productId)
+                .get()
+        );
+      }
 
-        if (productQuery.docs.isNotEmpty) {
-          batch.update(productQuery.docs.first.reference, {
-            'STOCK': stockValue,
-            'LAST_UPDATE': Timestamp.now(),
-          });
+      if (productQueries.isNotEmpty) {
+        final productResults = await Future.wait(productQueries);
+
+        for (int i = 0; i < productResults.length; i++) {
+          final productQuery = productResults[i];
+          final productId = productIds[i];
+          final stockValue = finalStock[productId]!;
+
+          if (productQuery.docs.isNotEmpty) {
+            batch.update(productQuery.docs.first.reference, {
+              'STOCK': stockValue,
+              'LAST_UPDATE': Timestamp.now(),
+            });
+          }
         }
       }
 
@@ -11418,303 +13017,111 @@ notifyListeners();
       final Map<String, int> receivedStock = {};
       final Map<String, int> loadedStock = {};
       final Map<String, int> unloadedStock = {};
-      // final Map<String, int> damageStock = {};
 
       String? filledBottleId;
       String? emptyBottleId;
 
-      // ------------------- FETCH INVENTORY IN -------------------
-      final inventoryInSnapshot = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where('REGION_ID', isEqualTo: regionId)
-          .where('INVENTORY_STATUS', isEqualTo: "Inventory In")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
+      // ------------------- FIRESTORE QUERIES PARALLEL -------------------
+      final futures = await Future.wait([
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('INVENTORY_STATUS', isEqualTo: "Inventory In")
+            .get(),
 
-      for (final doc in inventoryInSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('INVENTORY_STATUS', isEqualTo: 'OUT')
+            .get(),
 
-        // Filled bottles
-        final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        if (currentFilledBottleId.isNotEmpty) {
-          inventoryInStock[currentFilledBottleId] = (inventoryInStock[currentFilledBottleId] ?? 0) + filledQty;
-          if (filledBottleId == null) filledBottleId = currentFilledBottleId;
-        }
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+            .where('TYPE', isEqualTo: 'wareHouse')
+            .get(),
 
-        // Empty bottles
-        final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        if (currentEmptyBottleId.isNotEmpty) {
-          inventoryInStock[currentEmptyBottleId] = (inventoryInStock[currentEmptyBottleId] ?? 0) + emptyQty;
-          if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
-        }
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_TO_ID', isEqualTo: regionId)
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+            .where('TYPE', isEqualTo: 'wareHouse')
+            .get(),
 
-        // Other products
-        final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
-        if (otherProducts != null) {
-          for (final product in otherProducts) {
-            final productMap = product as Map<String, dynamic>;
-            final productId = (productMap['productId'] ?? '') as String;
-            final quantity = (productMap['quantity'] ?? 0) as int;
-            if (productId.isNotEmpty) {
-              inventoryInStock[productId] = (inventoryInStock[productId] ?? 0) + quantity;
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ADDED_BY_TYPE', whereIn: ["Store Operator", "Store Manager"])
+            .where('TRANSFER_TO', whereIn: ["Route", "Sales Executive"])
+            .get(),
+
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ADDED_BY_TYPE', whereIn: ["Store Operator", "Store Manager"])
+            .where('TRANSFER_TO', whereIn: ["Route", "Sales Executive"])
+            .get(),
+      ]);
+
+      final inventoryInSnapshot = futures[0];
+      final inventoryOutSnapshot = futures[1];
+      final sentSnapshot = futures[2];
+      final receivedSnapshot = futures[3];
+      final loadedSnapshot = futures[4];
+      final unloadedSnapshot = futures[5];
+
+      // ------------------- COMMON PROCESSOR -------------------
+      void processStock(QuerySnapshot snapshot, Map<String, int> stockMap) {
+        for (final doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+
+          // Filled
+          final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+          final filledId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+          if (filledId.isNotEmpty) {
+            stockMap[filledId] = (stockMap[filledId] ?? 0) + filledQty;
+            filledBottleId ??= filledId;
+          }
+
+          // Empty
+          final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+          final emptyId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+          if (emptyId.isNotEmpty) {
+            stockMap[emptyId] = (stockMap[emptyId] ?? 0) + emptyQty;
+            emptyBottleId ??= emptyId;
+          }
+
+          // Other Products
+          final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+          if (otherProducts != null) {
+            for (final product in otherProducts) {
+              final p = product as Map<String, dynamic>;
+              final productId = (p['productId'] ?? '') as String;
+              final qty = (p['quantity'] ?? 0) as int;
+              if (productId.isNotEmpty) {
+                stockMap[productId] = (stockMap[productId] ?? 0) + qty;
+              }
             }
           }
         }
       }
 
-      // ------------------- FETCH INVENTORY OUT -------------------
-      final inventoryOutSnapshot = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where('REGION_ID', isEqualTo: regionId)
-          .where('INVENTORY_STATUS', isEqualTo: 'OUT')
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
+      // Process all
+      processStock(inventoryInSnapshot, inventoryInStock);
+      processStock(inventoryOutSnapshot, inventoryOutStock);
+      processStock(sentSnapshot, sentStock);
+      processStock(receivedSnapshot, receivedStock);
+      processStock(loadedSnapshot, loadedStock);
+      processStock(unloadedSnapshot, unloadedStock);
 
-      for (final doc in inventoryOutSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        // Filled bottles
-        final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        if (currentFilledBottleId.isNotEmpty) {
-          inventoryOutStock[currentFilledBottleId] = (inventoryOutStock[currentFilledBottleId] ?? 0) + filledQty;
-          if (filledBottleId == null) filledBottleId = currentFilledBottleId;
-        }
-
-        // Empty bottles
-        final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        if (currentEmptyBottleId.isNotEmpty) {
-          inventoryOutStock[currentEmptyBottleId] = (inventoryOutStock[currentEmptyBottleId] ?? 0) + emptyQty;
-          if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
-        }
-
-        // Other products
-        final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
-        if (otherProducts != null) {
-          for (final product in otherProducts) {
-            final productMap = product as Map<String, dynamic>;
-            final productId = (productMap['productId'] ?? '') as String;
-            final quantity = (productMap['quantity'] ?? 0) as int;
-            if (productId.isNotEmpty) {
-              inventoryOutStock[productId] = (inventoryOutStock[productId] ?? 0) + quantity;
-            }
-          }
-        }
-      }
-
-      // ------------------- FETCH SENT TO OTHER REGIONS -------------------
-      final sentSnapshot = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where('REGION_ID', isEqualTo: regionId)
-          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-          .where('TYPE', isEqualTo: 'wareHouse')
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
-
-      for (final doc in sentSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        // Filled bottles
-        final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        if (currentFilledBottleId.isNotEmpty) {
-          sentStock[currentFilledBottleId] = (sentStock[currentFilledBottleId] ?? 0) + filledQty;
-          if (filledBottleId == null) filledBottleId = currentFilledBottleId;
-        }
-
-        // Empty bottles
-        final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        if (currentEmptyBottleId.isNotEmpty) {
-          sentStock[currentEmptyBottleId] = (sentStock[currentEmptyBottleId] ?? 0) + emptyQty;
-          if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
-        }
-
-        // Other products
-        final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
-        if (otherProducts != null) {
-          for (final product in otherProducts) {
-            final productMap = product as Map<String, dynamic>;
-            final productId = (productMap['productId'] ?? '') as String;
-            final quantity = (productMap['quantity'] ?? 0) as int;
-            if (productId.isNotEmpty) {
-              sentStock[productId] = (sentStock[productId] ?? 0) + quantity;
-            }
-          }
-        }
-      }
-
-      // ------------------- FETCH RECEIVED FROM OTHER REGIONS -------------------
-      final receivedSnapshot = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where('TRANSFER_TO_ID', isEqualTo: regionId)
-          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-          .where('TYPE', isEqualTo: 'wareHouse')
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
-
-      for (final doc in receivedSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        // Filled bottles
-        final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        if (currentFilledBottleId.isNotEmpty) {
-          receivedStock[currentFilledBottleId] = (receivedStock[currentFilledBottleId] ?? 0) + filledQty;
-          if (filledBottleId == null) filledBottleId = currentFilledBottleId;
-        }
-
-        // Empty bottles
-        final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        if (currentEmptyBottleId.isNotEmpty) {
-          receivedStock[currentEmptyBottleId] = (receivedStock[currentEmptyBottleId] ?? 0) + emptyQty;
-          if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
-        }
-
-        // Other products
-        final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
-        if (otherProducts != null) {
-          for (final product in otherProducts) {
-            final productMap = product as Map<String, dynamic>;
-            final productId = (productMap['productId'] ?? '') as String;
-            final quantity = (productMap['quantity'] ?? 0) as int;
-            if (productId.isNotEmpty) {
-              receivedStock[productId] = (receivedStock[productId] ?? 0) + quantity;
-            }
-          }
-        }
-      }
-
-      // ------------------- FETCH LOADED -------------------
-      final loadedSnapshot = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-          .where('REGION_ID', isEqualTo: regionId)
-          .where('ADDED_BY_TYPE', whereIn: ["Store Operator", "Store Manager"])
-          .where('TRANSFER_TO', whereIn: ["Route", "Sales Executive"])
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
-
-      for (final doc in loadedSnapshot.docs) {
-        print("Processing loaded document: ${doc.id}");
-        final data = doc.data() as Map<String, dynamic>;
-
-        // Filled bottles
-        final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        if (currentFilledBottleId.isNotEmpty) {
-          loadedStock[currentFilledBottleId] = (loadedStock[currentFilledBottleId] ?? 0) + filledQty;
-          if (filledBottleId == null) filledBottleId = currentFilledBottleId;
-        }
-
-        // Empty bottles
-        final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        if (currentEmptyBottleId.isNotEmpty) {
-          loadedStock[currentEmptyBottleId] = (loadedStock[currentEmptyBottleId] ?? 0) + emptyQty;
-          if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
-        }
-
-        // Other products
-        final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
-        if (otherProducts != null) {
-          for (final product in otherProducts) {
-            final productMap = product as Map<String, dynamic>;
-            final productId = (productMap['productId'] ?? '') as String;
-            final quantity = (productMap['quantity'] ?? 0) as int;
-            if (productId.isNotEmpty) {
-              loadedStock[productId] = (loadedStock[productId] ?? 0) + quantity;
-            }
-          }
-        }
-      }
-
-      // ------------------- FETCH UNLOADED -------------------
-      final unloadedSnapshot = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-          .where('REGION_ID', isEqualTo: regionId)
-          .where('ADDED_BY_TYPE', whereIn: ["Store Operator", "Store Manager"])
-          .where('TRANSFER_TO', whereIn: ["Route", "Sales Executive"])
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
-
-      for (final doc in unloadedSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        // Filled bottles
-        final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        if (currentFilledBottleId.isNotEmpty) {
-          unloadedStock[currentFilledBottleId] = (unloadedStock[currentFilledBottleId] ?? 0) + filledQty;
-          if (filledBottleId == null) filledBottleId = currentFilledBottleId;
-        }
-
-        // Empty bottles
-        final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        final currentEmptyBottleId = (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        if (currentEmptyBottleId.isNotEmpty) {
-          unloadedStock[currentEmptyBottleId] = (unloadedStock[currentEmptyBottleId] ?? 0) + emptyQty;
-          if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
-        }
-
-        // Other products
-        final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
-        if (otherProducts != null) {
-          for (final product in otherProducts) {
-            final productMap = product as Map<String, dynamic>;
-            final productId = (productMap['productId'] ?? '') as String;
-            final quantity = (productMap['quantity'] ?? 0) as int;
-            if (productId.isNotEmpty) {
-              unloadedStock[productId] = (unloadedStock[productId] ?? 0) + quantity;
-            }
-          }
-        }
-      }
-
-      // ------------------- FETCH DAMAGE -------------------
-      // final damageSnapshot = await FirebaseFirestore.instance
-      //     .collection('MARK_DAMAGE')
-      //     .where('REGION_ID', isEqualTo: regionId)
-      //     .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-      //     .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-      //     .get();
-      //
-      // for (final damageDoc in damageSnapshot.docs) {
-      //   final damageData = damageDoc.data() as Map<String, dynamic>;
-      //
-      //   // Damaged filled bottles
-      //   final damagedFilledQty = (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-      //   final filledBottleIdFromDamage = (damageData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-      //   if (filledBottleIdFromDamage.isNotEmpty && damagedFilledQty > 0) {
-      //     damageStock[filledBottleIdFromDamage] = (damageStock[filledBottleIdFromDamage] ?? 0) + damagedFilledQty;
-      //     if (filledBottleId == null) filledBottleId = filledBottleIdFromDamage;
-      //   }
-      //
-      //   // Damaged empty bottles
-      //   final damagedEmptyQty = (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-      //   final emptyBottleIdFromDamage = (damageData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-      //   if (emptyBottleIdFromDamage.isNotEmpty && damagedEmptyQty > 0) {
-      //     damageStock[emptyBottleIdFromDamage] = (damageStock[emptyBottleIdFromDamage] ?? 0) + damagedEmptyQty;
-      //     if (emptyBottleId == null) emptyBottleId = emptyBottleIdFromDamage;
-      //   }
-      // }
-
-      // ------------------- GET STOCK DOCUMENT -------------------
+      // ------------------- MAIN REGION STOCK DOC -------------------
       final mainRegionStockDoc = await FirebaseFirestore.instance
           .collection('STOCKS')
           .where('TYPE_ID', isEqualTo: regionId)
@@ -11730,54 +13137,34 @@ notifyListeners();
       final batch = FirebaseFirestore.instance.batch();
       final mainDocUpdate = <String, dynamic>{};
 
-      // ------------------- FINAL CALCULATION -------------------
+      // ------------------- FINAL CALCULATION FILLED -------------------
       if (filledBottleId != null) {
-        final inventoryInFilled = inventoryInStock[filledBottleId] ?? 0;
-        final inventoryOutFilled = inventoryOutStock[filledBottleId] ?? 0;
-        final receivedFilled = receivedStock[filledBottleId] ?? 0;
-        final sentFilled = sentStock[filledBottleId] ?? 0;
-        final loadedFilled = loadedStock[filledBottleId] ?? 0;
-        final unloadedFilled = unloadedStock[filledBottleId] ?? 0;
-        // final damageFilled = damageStock[filledBottleId] ?? 0;
+        final invIn = inventoryInStock[filledBottleId] ?? 0;
+        final invOut = inventoryOutStock[filledBottleId] ?? 0;
+        final received = receivedStock[filledBottleId] ?? 0;
+        final sent = sentStock[filledBottleId] ?? 0;
+        final loaded = loadedStock[filledBottleId] ?? 0;
+        final unloaded = unloadedStock[filledBottleId] ?? 0;
 
-        final newFilledStock = inventoryInFilled + receivedFilled + unloadedFilled - (inventoryOutFilled + sentFilled + loadedFilled);
+        final newFilled = invIn + received + unloaded - (invOut + sent + loaded);
+        mainDocUpdate['FILLED_FIVE_GALLON_BOTTLE_STOCK'] = newFilled;
 
-
-        mainDocUpdate['FILLED_FIVE_GALLON_BOTTLE_STOCK'] = newFilledStock;
-
-        print("Filled Stock Calculation:");
-        print("  Inventory In: $inventoryInFilled");
-        print("  Inventory Out: $inventoryOutFilled");
-        print("  Received: $receivedFilled");
-        print("  Sent: $sentFilled");
-        print("  Loaded: $loadedFilled");
-        print("  Unloaded: $unloadedFilled");
-        // print("  Damage: $damageFilled");
-        print("  Final: $newFilledStock");
+        print("Filled Stock Final: $newFilled");
       }
 
+      // ------------------- FINAL CALCULATION EMPTY -------------------
       if (emptyBottleId != null) {
-        final inventoryInEmpty = inventoryInStock[emptyBottleId] ?? 0;
-        final inventoryOutEmpty = inventoryOutStock[emptyBottleId] ?? 0;
-        final receivedEmpty = receivedStock[emptyBottleId] ?? 0;
-        final sentEmpty = sentStock[emptyBottleId] ?? 0;
-        final loadedEmpty = loadedStock[emptyBottleId] ?? 0;
-        final unloadedEmpty = unloadedStock[emptyBottleId] ?? 0;
-        // final damageEmpty = damageStock[emptyBottleId] ?? 0;
+        final invIn = inventoryInStock[emptyBottleId] ?? 0;
+        final invOut = inventoryOutStock[emptyBottleId] ?? 0;
+        final received = receivedStock[emptyBottleId] ?? 0;
+        final sent = sentStock[emptyBottleId] ?? 0;
+        final loaded = loadedStock[emptyBottleId] ?? 0;
+        final unloaded = unloadedStock[emptyBottleId] ?? 0;
 
-        final newEmptyStock = inventoryInEmpty + receivedEmpty + unloadedEmpty - (inventoryOutEmpty +  sentEmpty + loadedEmpty);
+        final newEmpty = invIn + received + unloaded - (invOut + sent + loaded);
+        mainDocUpdate['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] = newEmpty;
 
-        mainDocUpdate['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] = newEmptyStock;
-
-        print("Empty Stock Calculation:");
-        print("  Inventory In: $inventoryInEmpty");
-        print("  Inventory Out: $inventoryOutEmpty");
-        print("  Received: $receivedEmpty");
-        print("  Sent: $sentEmpty");
-        print("  Loaded: $loadedEmpty");
-        print("  Unloaded: $unloadedEmpty");
-        // print("  Damage: $damageEmpty");
-        print("  Final: $newEmptyStock");
+        print("Empty Stock Final: $newEmpty");
       }
 
       mainDocUpdate['LAST_UPDATED'] = Timestamp.now();
@@ -11797,9 +13184,6 @@ notifyListeners();
       };
 
       for (final productId in productIds) {
-        // Skip bottle IDs (already handled above)
-        if (productId == filledBottleId || productId == emptyBottleId) continue;
-
         final productQuery = await FirebaseFirestore.instance
             .collection('STOCKS')
             .doc(mainRegionStockDocId)
@@ -11808,31 +13192,38 @@ notifyListeners();
             .get();
 
         if (productQuery.docs.isNotEmpty) {
-          final inventoryInProduct = inventoryInStock[productId] ?? 0;
-          final inventoryOutProduct = inventoryOutStock[productId] ?? 0;
-          final receivedProduct = receivedStock[productId] ?? 0;
-          final sentProduct = sentStock[productId] ?? 0;
-          final loadedProduct = loadedStock[productId] ?? 0;
-          final unloadedProduct = unloadedStock[productId] ?? 0;
+          final invIn = inventoryInStock[productId] ?? 0;
+          final invOut = inventoryOutStock[productId] ?? 0;
+          final received = receivedStock[productId] ?? 0;
+          final sent = sentStock[productId] ?? 0;
+          final loaded = loadedStock[productId] ?? 0;
+          final unloaded = unloadedStock[productId] ?? 0;
 
-          final newProductStock = inventoryInProduct + receivedProduct + unloadedProduct - (inventoryOutProduct + sentProduct + loadedProduct);
+          final newStock = invIn + received + unloaded - (invOut + sent + loaded);
 
           batch.update(productQuery.docs.first.reference, {
-            'STOCK': newProductStock,
+            'STOCK': newStock,
             'LAST_UPDATE': Timestamp.now(),
           });
 
-          print("Product $productId Stock: In($inventoryInProduct) - Out($inventoryOutProduct) + Received($receivedProduct) - Sent($sentProduct) - Loaded($loadedProduct) + Unloaded($unloadedProduct) = $newProductStock");
+          print("Product $productId Final Stock: $newStock");
         }
       }
 
       await batch.commit();
       print("Region stock calculated and updated successfully.");
 
-    } catch (e) {
+    } catch (e, s) {
       print("Error in calculateRegionStock: $e");
+      print(s);
     }
   }
+
+
+
+
+
+
 
 
   Future<void> updateDriverToExecutiveApproval(String transferId) async {
