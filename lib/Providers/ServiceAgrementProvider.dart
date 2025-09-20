@@ -1355,6 +1355,7 @@ class ServiceAgreementProvider with ChangeNotifier {
 
   Future<void> prefetchAllAgreementTypes(BuildContext context) async {
     CustomerCareWebProvider backupPro = Provider.of<CustomerCareWebProvider>(context, listen: false);
+    print("dfdfsdfsdfsdf _cache$_cache");
     for (final option in tabOptions) {
       final type = option['label'];
       if (!_cache.containsKey(type)) {
@@ -1365,11 +1366,15 @@ class ServiceAgreementProvider with ChangeNotifier {
 
   Future<void> useCachedOrFetch(
       String type, String fromWhere, BuildContext context) async {
+    print("fffffffffdfdfdfd type $type");
+    print("dfdfsdfsdfsdf _cache$_cache");
+    // _cache.forEach((e,n)=> print("dsddddddd $e"));
     CustomerCareWebProvider backupPro = Provider.of<CustomerCareWebProvider>(context, listen: false);
     if (_cache.containsKey(type)) {
-      serviceAgreements = _cache[type]!;
+      pendingTaskList = _cache[type]!;
       notifyListeners();
     } else {
+      print("dfdsfdddddddddddddddddddd");
       final results = await backupPro.fetchServiceAgreementsByType(type);
       _cache[type] = results;
     }
