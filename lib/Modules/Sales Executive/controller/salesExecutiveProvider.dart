@@ -2547,7 +2547,9 @@ if(fromWhere == "NEW"){
     await db.collection("BILLS").doc("${customerData.route}_$documentId").set(salesMap);
     await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
     await db.collection("SERVICE_AGREEMENTS").doc("Nw$documentId").set(serviceAgreementMap);
-    addOtherCallCompletedStatus(taskId);
+    if(taskId.isNotEmpty) {
+      addOtherCallCompletedStatus(taskId);
+    }
     if(loginJobRole=="Salesman"){
       await db.collection("STOCKS").doc(staffRouteId!.first).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
     }else{

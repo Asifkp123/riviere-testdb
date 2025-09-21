@@ -487,13 +487,13 @@ print("generate otp $generatedOTP");
        // smHomePro.fetchTodayDeliveriesCount(staffRegionId,firstDate,endDate);
        await smMainPro.getSalesManagerRoutes(staffRegionId);
       smHomePro.updateSelectedDate(day);
-       // smHomePro.fetchAllTabsCount(staffId,staffRegionId,firstDate, endDate);
+       smHomePro.fetchAllTabsCount(staffId,staffRegionId,firstDate, endDate);
       smMainPro.fetchProductSalesReportForSm(regionId: staffRegionId, regionName: staffRegion, startDate: firstDate, endDate: endDate);
       smMainPro.finalTotalProductSales(staffRegionId,staffRegion,firstDate,endDate);
       // smMainPro.fetchSalesManagerRoutes(staffRegionId);
       // smMainPro.getRouteNumbersForChange(staffRegionId);
       smMainPro.activateOnVacationStaff(staffRegionId);
-
+      // await smHomePro.fetchAllTabsCount(addedById, regionId, firstDate, endDate);
       // smMainPro.fetchFOCData(staffRegion);
       // smMainPro.fetchEnquiries(staffRegion,firstDate, endDate);
       smMainPro.setCurrentDate(day);

@@ -3387,47 +3387,51 @@ bool cancelledDsrLoader=false;
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
         .get();
+if(querySnapshot.docs.isNotEmpty){
+  cancelledDsrList.clear();
+  filterCancelledDsrList.clear();
+  for (var element in querySnapshot.docs) {
+    Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+    DateTime addedDate = DateTime.now();
 
-    for (var element in querySnapshot.docs) {
-      Map<String, dynamic> map = element.data() as Map<String, dynamic>;
-      DateTime addedDate = DateTime.now();
-
-      if (map['ADDED_BY_DATE'] != null) {
-        Timestamp timestamp = map['ADDED_BY_DATE'];
-        addedDate = timestamp.toDate();
-      }
-
-      cancelledDsrList.add(CancelledDsrModelForSalesManager(
-        element.id,
-        map["CUSTOMER_CATEGORY"] ?? "",
-        map["CANCELLATION_TYPE"] ?? "",
-        map["REASON"] ?? "",
-        map["BUILDING_NAME"] ?? "",
-        map["BUILDING_ID"] ?? "",
-        map["BUILDING_NUMBER"] ?? "",
-        map["FLOOR"] ?? "",
-        map["ROOM_NUMBER"] ?? "",
-        map["REGION"] ?? "",
-        map["REGION_ID"] ?? "",
-        map["ROUTE_NUMBER"] ?? "",
-        (map["DSR_BOTTLES"] is int) ? map["DSR_BOTTLES"] : (map["DSR_BOTTLES"] as num).toInt(),
-        (map["CUSTOMER_PRICE"] is double) ? map["CUSTOMER_PRICE"] : (map["CUSTOMER_PRICE"] as num).toDouble(),
-        map["CUSTOMER_ID"] ?? '',
-        map["CUSTOMER_NAME"] ?? '',
-        map["CUSTOMER_PHONE"] ?? '',
-        addedDate,
-        map["WHATSAPP_NUMBER"] ?? "",
-        map["DELIVERY_DAY"] ?? "",
-        map["EMAIL_ID"] ?? "",
-        map["LOCATION"] ?? "",
-        map["STREET_NAME"] ?? "",
-        map["MAIN_ROAD"] ?? "",
-        map["ADDED_BY_NAME"] ?? "",
-        "", // salesexecutive is missing
-        map["LATITUDE"] ?? "",
-        map["LONGITUDE"] ?? "",
-      ));
+    if (map['ADDED_BY_DATE'] != null) {
+      Timestamp timestamp = map['ADDED_BY_DATE'];
+      addedDate = timestamp.toDate();
     }
+
+    cancelledDsrList.add(CancelledDsrModelForSalesManager(
+      element.id,
+      map["CUSTOMER_CATEGORY"] ?? "",
+      map["CANCELLATION_TYPE"] ?? "",
+      map["REASON"] ?? "",
+      map["BUILDING_NAME"] ?? "",
+      map["BUILDING_ID"] ?? "",
+      map["BUILDING_NUMBER"] ?? "",
+      map["FLOOR"] ?? "",
+      map["ROOM_NUMBER"] ?? "",
+      map["REGION"] ?? "",
+      map["REGION_ID"] ?? "",
+      map["ROUTE_NUMBER"] ?? "",
+      (map["DSR_BOTTLES"] is int) ? map["DSR_BOTTLES"] : (map["DSR_BOTTLES"] as num).toInt(),
+      (map["CUSTOMER_PRICE"] is double) ? map["CUSTOMER_PRICE"] : (map["CUSTOMER_PRICE"] as num).toDouble(),
+      map["CUSTOMER_ID"] ?? '',
+      map["CUSTOMER_NAME"] ?? '',
+      map["CUSTOMER_PHONE"] ?? '',
+      addedDate,
+      map["WHATSAPP_NUMBER"] ?? "",
+      map["DELIVERY_DAY"] ?? "",
+      map["EMAIL_ID"] ?? "",
+      map["LOCATION"] ?? "",
+      map["STREET_NAME"] ?? "",
+      map["MAIN_ROAD"] ?? "",
+      map["ADDED_BY_NAME"] ?? "",
+      "", // salesexecutive is missing
+      map["LATITUDE"] ?? "",
+      map["LONGITUDE"] ?? "",
+    ));
+  }
+}
+
     filterCancelledDsrList=cancelledDsrList;
     print("Total cancelled DSRs: ${cancelledDsrList.length}");
     cancelledDsrLoader = false;
@@ -7586,6 +7590,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
       final customersRef = FirebaseFirestore.instance.collection("ENQUIRIES");
       QuerySnapshot querySnapshot = await customersRef
+          .where("REGION_ID", isEqualTo: regionId)
           .where("ADDED_BY_ID", isEqualTo: staffId)
           .where("ENQUIRY_STATUS", isEqualTo: status)
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
