@@ -2083,7 +2083,8 @@ if(fromWhere == "NEW"){
     enquiryCustomerCreditLimitCt.clear();
     enquiryCustomerNoOfDispenserCt.clear();
     enquiryCustomerRemarkCt.clear();
-    enquiryCustomerFollowUpDateCt.clear();
+    // enquiryCustomerFollowUpDateCt.clear();
+    enquiryCustomerFollowUpDateCt.text=outputDateFormat.format(DateTime.now());
     enquiryCustomerBuildingLocationCt.clear();
     enquiryCustomerCurrentPrizeCt.clear();
     enquiryCustomerCurrentWeeklyConsumptionCt.clear();
