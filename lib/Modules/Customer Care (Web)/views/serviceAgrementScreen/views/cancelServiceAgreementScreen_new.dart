@@ -49,6 +49,7 @@ class CancelServiceAgreementScreenNew extends StatelessWidget {
       }) {
     final homeProvider = Provider.of<HomeScreenProviderForCC>(context, listen: false);
     final newProvider = Provider.of<CustomerCareWebProvider>(context);
+    final servicePro = Provider.of<ServiceAgreementProvider>(context);
 
     // -----------------------------
     // Apply filters
@@ -203,8 +204,12 @@ class CancelServiceAgreementScreenNew extends StatelessWidget {
                       final serialNumber =
                       (newProvider.extraStartIndex + index + 1).toString();
 
+                      final slno = "${(servicePro.pendingTaskCurrentPageIndex - 1) * servicePro.pendingTaskPageSize + index + 1}";
+
+
                       final rowData = [
-                        serialNumber,
+                        // serialNumber,
+                        slno,
                         agreement.region,
                         agreement.route,
                         formattedDate,

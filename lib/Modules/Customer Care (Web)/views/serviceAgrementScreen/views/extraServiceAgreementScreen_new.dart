@@ -45,6 +45,7 @@ class ExtraServiceAgreementScreenNew extends StatelessWidget {
       List<ServiceAgreementModel> agreements, {
         required BuildContext context,
       }) {
+    final servicePro = Provider.of<ServiceAgreementProvider>(context);
     final homeProvider = Provider.of<HomeScreenProviderForCC>(context, listen: false);
     final newProvider = Provider.of<CustomerCareWebProvider>(context);
 
@@ -203,9 +204,11 @@ class ExtraServiceAgreementScreenNew extends StatelessWidget {
                       // Serial Number continues across pages
                       final serialNumber =
                       (newProvider.extraStartIndex + index + 1).toString();
+                      final slno = "${(servicePro.pendingTaskCurrentPageIndex - 1) * servicePro.pendingTaskPageSize + index + 1}";
 
                       final rowData = [
-                        serialNumber,
+                        // serialNumber,
+                        slno,
                         agreement.region,
                         agreement.route,
                         formattedDate,
