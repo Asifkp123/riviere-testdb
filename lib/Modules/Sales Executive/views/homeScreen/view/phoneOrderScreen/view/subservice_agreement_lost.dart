@@ -347,7 +347,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                                               builder: (context32,salesManPro,child) {
                                                 return InkWell(
                                                   onTap: (){
-                                                    salesManPro.lostIncrementAccessoriesSale(item.productId,customerData,"Lost");
+                                                    salesManPro.incrementAccessoriesForLostAgreement(item.productId,customerData,"Lost");
                                                     salesManPro.lostGrandTotal();
                                                   },
                                                   child: const CircleAvatar(

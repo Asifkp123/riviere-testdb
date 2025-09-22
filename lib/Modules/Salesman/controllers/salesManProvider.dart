@@ -3799,6 +3799,26 @@ print("entered to cancelAgreementGrandTotal $cancelAgreementLostGrandTotal");
     notifyListeners();
   }
 
+  void incrementAccessoriesForLostAgreement(
+      String productId,
+      CustomerDetailsModel customerData,
+      String agreementType,
+      ) {
+    if (lostAccessoriesList.isEmpty) return;
+
+    final index = lostAccessoriesList.indexWhere((item) => item.productId == productId);
+
+    if (index != -1) {
+      final lostItem = lostAccessoriesList[index];
+
+      if (lostItem.quantity >lostItem.salesCount) {
+        lostAccessoriesList[index].salesCount++;
+      }
+    }
+
+    notifyListeners();
+  }
+
   void lostIncrementAccessoriesSale(
       String productId,
       CustomerDetailsModel customerData,
