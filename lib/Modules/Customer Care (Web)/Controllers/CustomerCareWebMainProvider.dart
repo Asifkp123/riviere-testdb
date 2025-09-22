@@ -6551,7 +6551,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  int activityPageSize = 8;
+  int activityPageSize = 10;
   DocumentSnapshot? activityLastDocument;
   List<List<DocumentSnapshot>> activityPages = [];
   int activityCurrentPageIndex = -1;
