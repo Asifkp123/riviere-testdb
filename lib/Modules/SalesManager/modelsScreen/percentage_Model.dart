@@ -188,7 +188,7 @@ class CustomerModel {
   final String streetName;
   final double totalAmount;
   final String whatsappNumber;
-  final String section;
+   String section;
 
   CustomerModel({
     required this.addedAdminType,

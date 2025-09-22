@@ -143,7 +143,7 @@ for(var element in filterSalesByCardList){
       final results = await Future.wait([
         // BILLS collection aggregations - separate sum parameters
         billsBaseQuery.aggregate(
-          sum('GRAND_TOTAL'),
+          sum('TOTAL_SALES_AMOUNT'),
           sum('CARD'),
           sum('CREDIT'),
           sum('CASH'),
@@ -211,12 +211,11 @@ for(var element in filterSalesByCardList){
 
       // Process results
       final billsAggregation = results[0];
-      totalSalesAmount = billsAggregation.getSum('GRAND_TOTAL') ?? 0;
+      totalSalesAmount = billsAggregation.getSum('TOTAL_SALES_AMOUNT') ?? 0;
       totalSalesByCardAmount = billsAggregation.getSum('CARD') ?? 0;
       totalSalesByCorporateCustomers = results[9].getSum('GRAND_TOTAL') ?? 0;
       totalSalesByCashAmount = billsAggregation.getSum('CASH') ?? 0;
       totalSalesCoupon = billsAggregation.getSum('COUPON') ?? 0;
-
        creditCustomerCountNew = results[11].count ?? 0;
        creditAmount = results[12].getSum('CREDIT') ?? 0;
 
@@ -1187,7 +1186,7 @@ for(var item in filterCorporateReportList){
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
-          .where("FIVE_GALLON_BOTTLE.DEPOSIT", isGreaterThan: 0)
+          .where("RETURN_AMOUNT", isLessThan: 0)
           .count()
           .get();
       depositReturned = queryCount.count ?? 0;
@@ -1198,6 +1197,7 @@ for(var item in filterCorporateReportList){
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+          .where("RETURN_AMOUNT", isLessThan: 0)
           .aggregate(sum('RETURN_AMOUNT'))
           .get();
       depositReturnedTotalAmount = queryAmount.getSum('RETURN_AMOUNT') ?? 0;
@@ -1209,7 +1209,7 @@ for(var item in filterCorporateReportList){
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
-          .where("FIVE_GALLON_BOTTLE.DEPOSIT", isGreaterThan: 0)
+          .where("RETURN_AMOUNT", isLessThan: 0)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
 
