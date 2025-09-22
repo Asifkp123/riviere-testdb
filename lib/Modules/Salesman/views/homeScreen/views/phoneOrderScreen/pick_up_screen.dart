@@ -11,6 +11,7 @@ import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.dart';
 import '../../../../models/serviceRequestSalesman.dart';
 
 
@@ -27,9 +28,9 @@ class PickUpScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Future.delayed(const Duration(seconds: 2), () {
-      alertPickUpScanQr(context,addedById,addedByName,addedByPhone,requestId,request);
-    });
+    // Future.delayed(const Duration(seconds: 2), () {
+    //   alertPickUpScanQr(context,addedById,addedByName,addedByPhone,requestId,request);
+    // });
 
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -60,7 +61,7 @@ class PickUpScreen extends StatelessWidget {
                     TextSpan(
                       text: 'Scan the QR Code\n',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: 15,
                         fontWeight: wt500,
                         color: grey5454,
                       ),
@@ -68,7 +69,7 @@ class PickUpScreen extends StatelessWidget {
                     TextSpan(
                       text: 'on the product Customer holding',
                       style: TextStyle(
-                        fontSize: 20,
+                        fontSize: 18,
                         fontWeight: wt500,
                         color: black0000,
                       ),
@@ -77,28 +78,71 @@ class PickUpScreen extends StatelessWidget {
                 ),
               ),
               sizedBoxHT20,
+              // Container(
+              //   decoration: BoxDecoration(
+              //     color: Colors.white,
+              //     borderRadius: BorderRadius.circular(10),
+              //     boxShadow: [
+              //       BoxShadow(
+              //         color: Colors.grey.withOpacity(0.2),
+              //         spreadRadius: 2,
+              //         blurRadius: 4,
+              //         offset: const Offset(0, 2),
+              //       ),
+              //     ],
+              //   ),
+              //   child: ClipRRect(
+              //     borderRadius: BorderRadius.circular(10),
+              //     child: Image.asset(
+              //       'assets/images/pickupscaner.png',
+              //       scale: 4.5,
+              //       fit: BoxFit.cover,
+              //     ),
+              //   ),
+              // ),
+
+              SizedBox(
+                height: 185,
+                width: 185,
+                child: QRScannerWidget(
+                  onQRScanned: (scannedData) {
+                    // serialNumberController.text = scannedData;
+                  },
+                ),
+              ),
+
+              sizedBoxHT15,
+              const Text(
+                'Serial Number',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
+              ),
+              sizedBoxHT8,
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.2),
-                      spreadRadius: 2,
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.grey.shade300),
                 ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: Image.asset(
-                    'assets/images/pickupscaner.png',
-                    scale: 4.5,
-                    fit: BoxFit.cover,
+                child: TextFormField(
+                  // controller: serialNumberController,
+                  decoration: const InputDecoration(
+                    hintText: 'Enter or scan serial number',
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                  ),
+                  style: const TextStyle(
+                    fontSize: 14,
                   ),
                 ),
               ),
+              sizedBoxHT20,
+
             ],
           ),
         ),

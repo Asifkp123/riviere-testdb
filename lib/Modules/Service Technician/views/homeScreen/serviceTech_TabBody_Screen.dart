@@ -2908,29 +2908,31 @@ class _ServiceTechTabBodyScreenPendingState extends State<ServiceTechTabBodyScre
       body: Consumer<ServiceTechProvider>(
           builder: (context,value,_) {
             String selectedCategory = value.selectedCategoryForServiceTech;
-            return Column(
-              children: [
-                const SizedBox(height: 10,),
-                ServiceTechTabBar2(
-                  firstCategory: 'Facility',
-                  secondCategory: 'Sale',
-                  selectedCategory: selectedCategory,
-                  onCategorySelected: (category) {
-                    value.setCategoryForServiceTechCategory(category);
-                  },
-
-                ),
-
-                const SizedBox(height: 10,),
-                _getContentForPendingSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
-                   widget.userName,
-                   widget.userPhone,
-                   widget.userRouteNumber,
-                   widget.userRegionId,
-                   widget.userRegion,
-                   widget.userDesignation,widget.userPhoto),
-
-              ],
+            return SingleChildScrollView(
+              child: Column(
+                children: [
+                  const SizedBox(height: 10,),
+                  ServiceTechTabBar2(
+                    firstCategory: 'Facility',
+                    secondCategory: 'Sale',
+                    selectedCategory: selectedCategory,
+                    onCategorySelected: (category) {
+                      value.setCategoryForServiceTechCategory(category);
+                    },
+              
+                  ),
+              
+                  const SizedBox(height: 10,),
+                  _getContentForPendingSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
+                     widget.userName,
+                     widget.userPhone,
+                     widget.userRouteNumber,
+                     widget.userRegionId,
+                     widget.userRegion,
+                     widget.userDesignation,widget.userPhoto),
+              
+                ],
+              ),
             );
           }
       ),
@@ -3776,28 +3778,30 @@ class _ServiceTechTabBodyScreenInProgressState extends State<ServiceTechTabBodyS
       body: Consumer<ServiceTechProvider>(
           builder: (context,value,_) {
             String selectedCategory = value.selectedCategoryForServiceTech;
-            return Column(
-              children: [
-                const SizedBox(height: 10,),
-                ServiceTechTabBar2(
-                  firstCategory: 'Facility',
-                  secondCategory: 'Sale',
-                  selectedCategory: selectedCategory,
-                  onCategorySelected: (category) {
-                    value.setCategoryForServiceTechCategory(category);
-                  },
-
-                ),
-
-                const SizedBox(height: 10,),
-                _getContentForInProgressSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
-                   widget.userName,
-                   widget.userPhone,
-                   widget.userRouteNumber,
-                   widget.userRegionId,
-                   widget.userRegion,  widget.userDesignation,widget.userPhoto),
-
-              ],
+            return SingleChildScrollView(
+              child: Column(
+                children: [
+                  const SizedBox(height: 10,),
+                  ServiceTechTabBar2(
+                    firstCategory: 'Facility',
+                    secondCategory: 'Sale',
+                    selectedCategory: selectedCategory,
+                    onCategorySelected: (category) {
+                      value.setCategoryForServiceTechCategory(category);
+                    },
+              
+                  ),
+              
+                  const SizedBox(height: 10,),
+                  _getContentForInProgressSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
+                     widget.userName,
+                     widget.userPhone,
+                     widget.userRouteNumber,
+                     widget.userRegionId,
+                     widget.userRegion,  widget.userDesignation,widget.userPhoto),
+              
+                ],
+              ),
             );
           }
       ),
