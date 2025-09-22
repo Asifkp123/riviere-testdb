@@ -559,7 +559,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print(selectedAgents.length);
       print(selectedExecutive.length);
       print("selectedAgents.length");
-      print("selectedExecutive.length");
+      print("selectedExecutive.length    ${phoneOrderAmountController.text}");
+      print("selectedProductsForCC.fold(0.0, (sum, p) => sum + p.priceForFirebase)  ${selectedProductsForCC.fold(0.0, (sum, p) => sum + p.priceForFirebase)}");
       // -- Build phone order data
       final Map<String, dynamic> phoneOrderData = {
         'DELIVERY_DATE': formattedDate,
@@ -575,8 +576,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'URGENT_ORDER': isUrgentOrderSelected ? 'Yes' : 'No',
         'PAYMENT_TYPE': _radioVal,
         'CUSTOMER_MESSAGE': messageController.text,
-        'BANK_TRANSFER_AMOUNT': int.parse(phoneOrderAmountController.text) ,
-
+        'BANK_TRANSFER_AMOUNT': phoneOrderAmountController.text.isNotEmpty || phoneOrderAmountController.text != ""? int.parse(phoneOrderAmountController.text) : '0',
+        // 'BANK_TRANSFER_AMOUNT':int.parse(phoneOrderAmountController.text),
         // -- Assignment
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
         // 'ASSIGNED_ROUTE': (selectedAgents.isEmpty ||selectedExecutive.isEmpty) ? routeId : '',
@@ -1973,6 +1974,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         print(
             'Removed $productName (ID: ${selectedProduct.productId}) from selectedProductsForCC');
       } else {
+
+        print("selectedProduct.productPrices[region] ${selectedProduct.productPrices[region]}");
         // Get price from productPrices
         final priceData = selectedProduct.productPrices[region] ??
             ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
@@ -14629,7 +14632,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           doc.id,
         );
         print(product.productCategoryName);
-        print("product.productCategoryNameproduct.productCategoryName");
+        print("product.productCategoryNameproduct.productCategoryName   customerPrice $customerPrice");
 
         switch (product.productCategoryName.toLowerCase()) {
           case 'coupons':

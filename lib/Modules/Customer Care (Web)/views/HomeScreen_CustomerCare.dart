@@ -1137,12 +1137,11 @@ Future<void> handleSearch(
         String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
         String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
         String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
-        String? customerPrice = customers.first[''
-            '']?.toString() ?? '-';
+        String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '0';
         int? customerDsrBottles = customers.first['DSR_BOTTLES'] ?? 0;
         // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
 print(customerDsrBottles);
-print("customerDsrBottlesqwqwq12121212");
+print("customerDsrBottlesqwqwq12121212 customerPrice $customerPrice");
 print(routID);
 
         await carePro.setCustomerID(
@@ -1152,7 +1151,7 @@ print(routID);
           region.isNotEmpty ? region : '-', // Simplified ternary
           routID.isNotEmpty ? routID : '-', // Simplified ternary
           routNumber.isNotEmpty ? routNumber : '-', // Simplified ternary
-          customerPrice.isNotEmpty ? customerPrice : '-', // Simplified ternary
+          customerPrice.isNotEmpty ? customerPrice : '0', // Simplified ternary
           (customerDsrBottles != null ?customerDsrBottles ?? 0 : 0),
         );
 

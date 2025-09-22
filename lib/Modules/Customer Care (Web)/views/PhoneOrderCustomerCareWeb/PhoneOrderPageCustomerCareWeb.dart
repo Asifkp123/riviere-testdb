@@ -228,7 +228,10 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                     .map((product) {
                                   final index = value.selectedProductsForCC.indexOf(product);
                                   print(value.selectedProducts[index].productName);
-                                  print("value.selectedProducts");
+                                  print(value.selectedProducts[index].price);
+                                  print(value.selectedProducts[index].displayPrice);
+                                  print("value.selectedProducts  cusDsrBottles=$cusDsrBottles");
+                                  print("value.selectedProducts[index].proQuantity.text ${value.selectedProducts[index].proQuantity.text}");
 
                                   // Set default quantity for "Filled Five Gallon Bottle" if conditions are met
                                   if (product.productName == "Filled Five Gallon Bottle" &&
