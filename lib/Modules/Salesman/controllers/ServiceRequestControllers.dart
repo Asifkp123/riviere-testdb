@@ -1188,12 +1188,12 @@ class Servicerequestcontrollers extends ChangeNotifier {
         'null'}');
     print('Filtered All Service Requests: ${_filteredAllSaleServiceRequests
         .length} items');
-    _filteredAllSaleServiceRequests.forEach((request) {
+    for (var request in _filteredAllSaleServiceRequests) {
       print('  - Service Request ID: ${request
           .serviceRequestId}, Customer Name: ${request
           .customerName}, Complaint Title: ${request
           .complaintTitle}, Created Date: ${request.createdDate.toDate()}');
-    });
+    }
     print(
         'Filtered All Facility Service Requests: ${_filteredAllFacilityServiceRequests
             .length} items');
@@ -1443,10 +1443,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
             .collection('CUSTOMERS')
             .where('CUSTOMER_ID', isEqualTo: customerId)
             .get();
-
-        for (var doc in customerSnapshot.docs) {
-          var customerData = doc.data();
-          // Check if PRODUCTS field exists and is a map
+        if(customerSnapshot.docs.isNotEmpty){
+          var customerData = customerSnapshot.docs.first.data();
           if (customerData.containsKey('PRODUCTS') &&
               customerData['PRODUCTS'] is Map) {
             Map<String, dynamic> products = customerData['PRODUCTS'];
@@ -1462,6 +1460,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
             });
           }
         }
+
+          // Check if PRODUCTS field exists and is a map
+
       }
 
 

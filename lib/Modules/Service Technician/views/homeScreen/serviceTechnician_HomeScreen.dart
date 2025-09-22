@@ -470,49 +470,63 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
 
 
                 /// tab bars all , pick up,,,,,,,,,,,,,,,,,,,,,
-                   Consumer3<MainProvider,Servicerequestcontrollers,ServiceTechProvider>(
-                    builder: (context, provider,serReq, tech,child) {
-                    final selectedCategory = provider.selectedServiceTechCategory;
-                    // provider.clearSearchQuery();\
-                    final isSale = tech.selectedCategoryForServiceTech == "Sale";
-                    final selected = tech.selectedCategoryForServiceTech;
-                    print(selectedCategory+"categoryyyyy");
-                    print(selected+"categoryyyyysa");
+                //    Consumer3<MainProvider,Servicerequestcontrollers,ServiceTechProvider>(
+                //     builder: (context, provider,serReq, tech,child) {
+                //     final selectedCategory = provider.selectedServiceTechCategory;
+                //     // provider.clearSearchQuery();\
+                //     final isSale = tech.selectedCategoryForServiceTech == "Sale";
+                //     final selected = tech.selectedCategoryForServiceTech;
+                //     print(selectedCategory+"categoryyyyy");
+                //     print(selected+"categoryyyyysa");
+                //     return ServiceTechnicianTabBarScreen(
+                //       onCategorySelected: (category) {
+                //         categoryProvider.setServiceTechCategory(category);
+                //
+                //       },
+                //       ServiceTechAll: selected == "Sale"? serReq.totalRequestsCount:
+                //       serReq.totalFacilityCount,
+                //       SerivceTechPickedUp:  selected == "Sale"?serReq.pickedupserviceRequestsCount:
+                //       serReq.pickedupserviceRequestsFacilityCount,
+                //       ServiceTechAwaitingApproval: selected == "Sale"?serReq.awaitingCustomerApprovalCount:
+                //      0,
+                //       ServiceTechPending: selected == "Sale"?
+                //       serReq.pendingServiceRequestsCount:serReq.pendingServiceRequestsFacilityCount,
+                //       ServiceTechInProgress:
+                //       selected == "Sale"?serReq.inprogressserviceRequestsCount:
+                //       serReq.inprogressserviceRequestsFacilityCount,
+                //       ServiceTechPostPoned:  selected == "Sale"?
+                //       serReq.postponedserviceRequestsCount:
+                //       serReq.postponedserviceRequestsFacilityCount,
+                //       ServiceTechServiced:
+                //       selected == "Sale"?serReq.serviceRequestsCount:
+                //       serReq.serviceRequestsFacilityCount,
+                //       ServiceTechReturn:  selected == "Sale"?
+                //       serReq.returnedRequestsCount:
+                //       serReq.returnedRequestsFacilityCount,
+                //       ServiceTechCompleted: selected == "Sale"
+                //           ? serReq.completedRequestsCount:serReq.completedRequestsFacilityCount
+                //       ,
+                //       selectedCategory: selectedCategory,isSale:isSale
+                //
+                //     );
+                //   }
+                // ),
+
+                /// new tabs
+
+                Consumer2<MainProvider,ServiceTechProvider>(
+                  builder: (context3,mainPro,srPro,child) {
+                    final selectedCategory = mainPro.selectedServiceTechCategory;
+                    final isSale = srPro.selectedCategoryForServiceTech == "Sale";
+                        final selected = srPro.selectedCategoryForServiceTech;
                     return ServiceTechnicianTabBarScreen(
-                      onCategorySelected: (category) {
-                        categoryProvider.setServiceTechCategory(category);
+                        onCategorySelected: (category) {
+                          categoryProvider.setServiceTechCategory(category);
 
-                      },
-                      ServiceTechAll: selected == "Sale"? serReq.totalRequestsCount:
-                      serReq.totalFacilityCount,
-                      SerivceTechPickedUp:  selected == "Sale"?serReq.pickedupserviceRequestsCount:
-                      serReq.pickedupserviceRequestsFacilityCount,
-                      ServiceTechAwaitingApproval: selected == "Sale"?serReq.awaitingCustomerApprovalCount:
-                     0,
-                      ServiceTechPending: selected == "Sale"?
-                      serReq.pendingServiceRequestsCount:serReq.pendingServiceRequestsFacilityCount,
-                      ServiceTechInProgress:
-                      selected == "Sale"?serReq.inprogressserviceRequestsCount:
-                      serReq.inprogressserviceRequestsFacilityCount,
-                      ServiceTechPostPoned:  selected == "Sale"?
-                      serReq.postponedserviceRequestsCount:
-                      serReq.postponedserviceRequestsFacilityCount,
-                      ServiceTechServiced:
-                      selected == "Sale"?serReq.serviceRequestsCount:
-                      serReq.serviceRequestsFacilityCount,
-                      ServiceTechReturn:  selected == "Sale"?
-                      serReq.returnedRequestsCount:
-                      serReq.returnedRequestsFacilityCount,
-                      ServiceTechCompleted: selected == "Sale"
-                          ? serReq.completedRequestsCount:serReq.completedRequestsFacilityCount
-                      ,
-                      selectedCategory: selectedCategory,isSale:isSale
-
+                        }, selectedCount: 0,  selectedCategory: selectedCategory,isSale:isSale
                     );
                   }
                 ),
-
-
 
                 Expanded(
                   child: Consumer2<MainProvider,ServiceTechProvider>(

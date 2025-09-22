@@ -942,7 +942,6 @@ class SalesIssueListScreen extends StatelessWidget {
                 return const SizedBox.shrink();
               }
 
-              print(index);
               return InkWell(
 
                             onTap: () {

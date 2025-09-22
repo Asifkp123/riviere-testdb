@@ -7029,8 +7029,14 @@ productReturnAgreement(CustomerDetailsModel customerData,String key,String taskI
 
 }
 
+/// service product pick up
 
-
+  TextEditingController pickUpProductSerialCt = TextEditingController();
+  setPickupProductData(String scannedData){
+  pickUpProductSerialCt.text = scannedData;
+  notifyListeners();
+  }
+  
   changeCustomerDeposit() async {
     final qq = await db
         .collection("CUSTOMERS")
@@ -7059,6 +7065,21 @@ productReturnAgreement(CustomerDetailsModel customerData,String key,String taskI
       print("Updated Customer ${map["CUSTOMER_NAME_LOWERCASE"]} → DEPOSIT: 6, DSR_BOTTLES: $newDSR");
     }
   }
+bool servicePickUpLoader=false;
+  isLoadingPickUp(bool value){
+    servicePickUpLoader=value;
+    notifyListeners();
+  }
+
+  Future<bool> serialNumberExistOrNot(String serialNo) async {
+    final querySnapshot = await db
+        .collection("SERIAL_NUMBER")
+        .where("SERIAL_NUMBER", isEqualTo: serialNo.trim())
+        .get();
+
+    return querySnapshot.docs.isNotEmpty;
+  }
+
 
 
 }

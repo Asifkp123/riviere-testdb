@@ -24,6 +24,7 @@ import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Service Technician/views/homeScreen/scanQr_Screen.dart';
+import '../../../../controllers/salesManProvider.dart';
 import '../../../../models/serviceRequestSalesman.dart';
 import '../sales_details_screen.dart';
 
@@ -47,6 +48,7 @@ class ServiceScreenForPhoneOrders extends StatelessWidget {
         appBar: const Appbar_Widget(
           title: "Service",
           fontSize: 16,
+
         ),
       body: IssueListScreen(addedByName: addedByName,addedByPhone: addedByPhone,addedById: addedById,request:request, region: region,regionId: regionId,),
     );
@@ -402,51 +404,54 @@ class IssueCard extends StatelessWidget {
               fontweight: FontWeight.w500,
             ),
             sizedBoxHT12,
-            GridView.builder(
-              shrinkWrap: true,
-              itemCount: gridname.length,
-              physics: NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 8.0,
-                mainAxisSpacing: 15,
-                childAspectRatio: 4,
-              ),
-              itemBuilder: (context, index) {
-                return InkWell(
-                  onTap: () {
-                    index == 0
-                        ? showServicedDialog(context,addedById,addedByName,addedByPhone,request.serviceRequestId)
-                        : index == 1
-                            ? callNextReplacement( PickUpScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,region: region,regionId: regionId,
-                      requestId: request.serviceRequestId,request: request,), context)
-                            : index == 2
-                                ? callNextReplacement( ScanQrScreen(request:request,userPhone:addedByPhone,userName:addedByName,userId:addedById,userRouteNumber: request.routeno,userRegion: '',
-                    from: 'Standby',userPhoto:'' ,userRegionId: '',userDesignation: '',), context)
-
-                                : index == 3
-                                    ? callNextReplacement(
-                                   ReplaceScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:request.serviceRequestId,), context)
-
-                                    : null;
-                  },
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: whiteF4F4,
-                      border: Border.all(color: blue3F9D),
-                      borderRadius: BorderRadius.circular(50),
-                    ),
-                    child: Center(
-                      child: Text_Widget(
-                        color: blue3F9D,
-                        text: gridname[index],
-                        fontSize: 14,
-                        fontweight: FontWeight.w600,
-                      ),
-                    ),
+            Consumer<SalesManProvider>(
+              builder: (context5,salesManPro,child) {
+                return GridView.builder(
+                  shrinkWrap: true,
+                  itemCount: gridname.length,
+                  physics: NeverScrollableScrollPhysics(),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 8.0,
+                    mainAxisSpacing: 15,
+                    childAspectRatio: 4,
                   ),
+                  itemBuilder: (context, index) {
+                    return InkWell(
+                      onTap: () {
+                        salesManPro.pickUpProductSerialCt.clear();
+                        if(index==0){
+                          showServicedDialog(context,addedById,addedByName,addedByPhone,request.serviceRequestId);
+                        }else if(index == 1){
+                          callNextReplacement( PickUpScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,region: region,regionId: regionId,
+                            requestId: request.serviceRequestId,request: request,), context);
+                        }else if( index == 2){
+                          callNextReplacement( ScanQrScreen(request:request,userPhone:addedByPhone,userName:addedByName,userId:addedById,userRouteNumber: request.routeno,userRegion: '',
+                            from: 'Standby',userPhoto:'' ,userRegionId: '',userDesignation: '',), context);
+                        }else if(index == 3){
+                          callNextReplacement(
+                              ReplaceScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:request.serviceRequestId,), context);
+                        }
+                      },
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: whiteF4F4,
+                          border: Border.all(color: blue3F9D),
+                          borderRadius: BorderRadius.circular(50),
+                        ),
+                        child: Center(
+                          child: Text_Widget(
+                            color: blue3F9D,
+                            text: gridname[index],
+                            fontSize: 14,
+                            fontweight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 );
-              },
+              }
             ),
             sizedBoxHT17,
             Text_Widget(
