@@ -192,7 +192,7 @@ class _PendingTaskLocationTaskWidgetState extends State<PendingTaskLocationTaskW
                     children: [
                       ///
                       Container(
-                        height: height/1.65,
+                        height: height/1.40,
                         child: Consumer<PendingTasksProvider>(
                             builder: (context, val, child) {
                               return SingleChildScrollView(

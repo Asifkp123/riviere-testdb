@@ -132,12 +132,16 @@ class LoginScreenForSalesMan extends StatelessWidget {
               //   }
               //       },
               onPressed: authProvider.isLoading
-                  ? null : () async {
+                  ? null
+                  : () async {
+                authProvider.isLoadingLogin(); // <-- immediately mark as loading
+
                 try {
                   final QuerySnapshot adminSnapshot = await FirebaseFirestore.instance
                       .collection("STAFF_DETAILS")
                       .where("STAFF_PHONE_NUMBER", isEqualTo: authProvider.mobileController.text)
                       .where("STAFF_JOB_ROLE", isEqualTo: "Salesman")
+                      .limit(1) // ✅ Faster: don’t fetch more than needed
                       .get();
 
                   if (adminSnapshot.docs.isEmpty) {
@@ -157,13 +161,18 @@ class LoginScreenForSalesMan extends StatelessWidget {
                     ),
                   );
                   return;
-                }
-                if (authProvider.fixedOtpList.contains(authProvider.mobileController.text)){
-                  callNextReplacement(OtpVerificationScreenSalesMan(phone: authProvider.mobileController.text,), context);
+                } finally {
                   authProvider.dismissLoginBool();
                 }
-                else{
-                  authProvider.sendOTP(context,authProvider.mobileController.text);
+
+                if (authProvider.fixedOtpList.contains(authProvider.mobileController.text)) {
+                  callNextReplacement(
+                    OtpVerificationScreenSalesMan(phone: authProvider.mobileController.text),
+                    context,
+                  );
+
+                } else {
+                  authProvider.sendOTP(context, authProvider.mobileController.text);
                 }
               },
               child: authProvider.isLoading

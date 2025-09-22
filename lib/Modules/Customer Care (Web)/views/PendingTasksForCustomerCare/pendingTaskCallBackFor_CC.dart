@@ -266,10 +266,11 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
 
                                   return DataRow(
                                     color: MaterialStateProperty.all(
-                                      i % 2 == 1 ? whiteF4F4 : whiteFFFF,
+                                        i % 2 == 1 ? whiteF4F4 : whiteFFFF,
                                     ),
                                     cells: [
-                                      "${i + 1}",
+                                      // "${i + 1}",
+                                      task.sl.toString(),
                                       task.customerRegion,
                                       task.customerRoute,
                                       task.customerName,
@@ -305,7 +306,6 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             context,
                                           );
 
-                    print("hvkjdnvkjsdnkj");
                                         },
                                         child: Container(
                                           width: 150,

@@ -238,127 +238,249 @@ class AuthProviderForSalesMan with ChangeNotifier {
       print('Background refresh failed: $e');
     }
   }
+  // Future<void> userAuthorizedForSalesMan(String? phoneNumber, BuildContext context) async {
+  //   print("salesman phone ${phoneNumber!}");
+  //    staffId="";
+  //    staffName="";
+  //    staffPhone= "";
+  //    staffRegion= "";
+  //    staffRegionId="";
+  //    staffRoute = "";
+  //   staffRouteId = [];
+  //   staffEmployeeId = "";
+  //   staffDesignation = "";
+  //
+  //   SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
+  //   Servicerequestcontrollers salesManRequestProvider=Provider.of<Servicerequestcontrollers>(context,listen: false);
+  //   SalesmenHomescreenProvider salesmanHomeProvider=Provider.of<SalesmenHomescreenProvider>(context,listen: false);
+  //   SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
+  //   SharedPreferences prefs = await SharedPreferences.getInstance();
+  //   prefs.clear();
+  //   final QuerySnapshot staffSnapshot = await db
+  //       .collection("STAFF_DETAILS")
+  //       .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
+  //       .where("STAFF_JOB_ROLE", isEqualTo: "Salesman")
+  //       .where("STATUS", isEqualTo: "ACTIVE")
+  //       .get();
+  //   if (staffSnapshot.docs.isNotEmpty) {
+  //     debugPrint("exist data $phoneNumber");
+  //     Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
+  //
+  //     prefs.setString('phoneNumber', phoneNumber);
+  //      staffId= map["STAFF_ID"]??"";
+  //      staffName= map["STAFF_NAME"]??"";
+  //      staffPhone= map["STAFF_PHONE_NUMBER"]??"";
+  //      staffRegion= map["STAFF_REGION"]??"";
+  //      staffRegionId= map["STAFF_REGION_ID"]??"";
+  //     staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
+  //     staffEmployeeId= map["STAFF_EMPLOYEE_ID"]??"";
+  //    String staffSection= map["SECTION"]??"";
+  //    print("salesman section : $staffSection");
+  //     prefs.setString('userId', staffId);
+  //     prefs.setString('userName', staffName);
+  //     prefs.setString('region', staffRegion);
+  //     prefs.setString('regionId', staffRegionId);
+  //     prefs.setString('section', staffSection);
+  //     await prefs.setStringList('routeId', staffRouteId);
+  //     prefs.setString('job_role', map["STAFF_JOB_ROLE"]??"");
+  //
+  //     if (map.containsKey('STAFF_ROUTE')) {
+  //       List<dynamic> staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
+  //       if (staffRouteList.isNotEmpty) {
+  //         staffRoute = staffRouteList.first.toString();
+  //       }
+  //     }
+  //     prefs.setString('route', staffRoute);
+  //     Position? position;
+  //     try {
+  //       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+  //       LocationPermission permission = await Geolocator.checkPermission();
+  //
+  //       if (permission == LocationPermission.denied) {
+  //         permission = await Geolocator.requestPermission();
+  //       }
+  //
+  //       if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
+  //         position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+  //
+  //         await db.collection("STAFF_DETAILS").doc(staffId).update({
+  //           "STAFF_LATITUDE": position.latitude,
+  //           "STAFF_LONGITUDE": position.longitude,
+  //         });
+  //       } else {
+  //         debugPrint("Location permission not granted");
+  //       }
+  //     } catch (e) {
+  //       debugPrint("Error getting location: $e");
+  //     }
+  //
+  //     // switch(packageName){
+  //     //   case "com.spine.salesman":
+  //         // salesExecutiveProvider.fetchSalesExecutiveRoutes(staffId);
+  //              print(staffId+"idddd");
+  //         DateTime day = DateTime.now();
+  //         DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+  //         // salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",firstDate,endDate);
+  //     // salesManProvider.section!=staffSection;
+  //     salesManProvider.clearCachedSection();
+  //          salesExecutiveProvider.fetchDeliveryDays();
+  //     salesManProvider.fetchSaleBuildings('pending',firstDate,endDate,staffRouteId.first,staffRoute,staffRegionId,staffSection);
+  //     salesExecutiveProvider.fetchNotificationForSalesMan(staffRegionId,staffRoute);
+  //     pushAndRemoveUntil(NavBarScreenForSaleMan(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute,
+  //       userDesignation: staffDesignation, routeId: staffRouteId.first,), context);
+  //         salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
+  //         await salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
+  //          salesExecutiveProvider.couponPlusCoolerInDb();
+  //          salesExecutiveProvider.freshCoolerIdInDb();
+  //         salesmanHomeProvider.toggleModeBuildingList();
+  //        await salesManProvider.fetchPetBottlesAndTissue();
+  //         salesManProvider.fetchCoupons(staffRegionId);
+  //         salesManProvider.fetchBuildingsRouteWise(staffRegionId,staffRoute);
+  //         salesManProvider.fetchBuildingsFloorsWise(staffRegionId,staffRoute);
+  //         salesManProvider.fetchBuildingsRoomsWise(staffRegionId,staffRoute);
+  //     salesManRequestProvider.fetchPendingServiceRequests(staffRoute);
+  //
+  //
+  //
+  //     dismissLoginBool();
+  //       //   break;
+  //       // default:
+  //       //   break;
+  //     // }
+  //
+  //
+  //
+  //   }else{
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     prefs.clear();
+  //     callNextReplacement(const LoginScreenForSalesMan(), context);
+  //     debugPrint("not exist  "+phoneNumber);
+  //   }
+  //
+  // }
+
   Future<void> userAuthorizedForSalesMan(String? phoneNumber, BuildContext context) async {
     print("salesman phone ${phoneNumber!}");
-     staffId="";
-     staffName="";
-     staffPhone= "";
-     staffRegion= "";
-     staffRegionId="";
-     staffRoute = "";
+    staffId = staffName = staffPhone = staffRegion = staffRegionId = staffEmployeeId = staffDesignation = "";
+    staffRoute = "";
     staffRouteId = [];
-    staffEmployeeId = "";
-    staffDesignation = "";
 
-    SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
-    Servicerequestcontrollers salesManRequestProvider=Provider.of<Servicerequestcontrollers>(context,listen: false);
-    SalesmenHomescreenProvider salesmanHomeProvider=Provider.of<SalesmenHomescreenProvider>(context,listen: false);
-    SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    prefs.clear();
-    final QuerySnapshot staffSnapshot = await db
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.clear();
+
+    final staffSnapshot = await db
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
         .where("STAFF_JOB_ROLE", isEqualTo: "Salesman")
         .where("STATUS", isEqualTo: "ACTIVE")
+        .limit(1)
         .get();
-    if (staffSnapshot.docs.isNotEmpty) {
-      debugPrint("exist data $phoneNumber");
-      Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
 
-      prefs.setString('phoneNumber', phoneNumber);
-       staffId= map["STAFF_ID"]??"";
-       staffName= map["STAFF_NAME"]??"";
-       staffPhone= map["STAFF_PHONE_NUMBER"]??"";
-       staffRegion= map["STAFF_REGION"]??"";
-       staffRegionId= map["STAFF_REGION_ID"]??"";
-      staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
-      staffEmployeeId= map["STAFF_EMPLOYEE_ID"]??"";
-     String staffSection= map["SECTION"]??"";
-     print("salesman section : $staffSection");
-      prefs.setString('userId', staffId);
-      prefs.setString('userName', staffName);
-      prefs.setString('region', staffRegion);
-      prefs.setString('regionId', staffRegionId);
-      prefs.setString('section', staffSection);
-      await prefs.setStringList('routeId', staffRouteId);
-      prefs.setString('job_role', map["STAFF_JOB_ROLE"]??"");
+    if (staffSnapshot.docs.isEmpty) {
+      callNextReplacement(const LoginScreenForSalesMan(), context);
+      debugPrint("not exist $phoneNumber");
+      return;
+    }
 
-      if (map.containsKey('STAFF_ROUTE')) {
-        List<dynamic> staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
-        if (staffRouteList.isNotEmpty) {
-          staffRoute = staffRouteList.first.toString();
-        }
+    final map = staffSnapshot.docs.first.data();
+
+    staffId = map["STAFF_ID"] ?? "";
+    staffName = map["STAFF_NAME"] ?? "";
+    staffPhone = map["STAFF_PHONE_NUMBER"] ?? "";
+    staffRegion = map["STAFF_REGION"] ?? "";
+    staffRegionId = map["STAFF_REGION_ID"] ?? "";
+    staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
+    staffEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
+    final staffSection = map["SECTION"] ?? "";
+
+    if (map.containsKey('STAFF_ROUTE')) {
+      final staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
+      if (staffRouteList.isNotEmpty) {
+        staffRoute = staffRouteList.first.toString();
       }
-      prefs.setString('route', staffRoute);
-      Position? position;
+    }
+
+    await Future.wait([
+      prefs.setString('phoneNumber', phoneNumber),
+      prefs.setString('userId', staffId),
+      prefs.setString('userName', staffName),
+      prefs.setString('region', staffRegion),
+      prefs.setString('regionId', staffRegionId),
+      prefs.setString('section', staffSection),
+      prefs.setStringList('routeId', staffRouteId),
+      prefs.setString('job_role', map["STAFF_JOB_ROLE"] ?? ""),
+      prefs.setString('route', staffRoute),
+    ]);
+
+    // Run location update in background
+    () async {
       try {
         bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
         LocationPermission permission = await Geolocator.checkPermission();
-
         if (permission == LocationPermission.denied) {
           permission = await Geolocator.requestPermission();
         }
-
         if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
-          position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
-
+          final position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
           await db.collection("STAFF_DETAILS").doc(staffId).update({
             "STAFF_LATITUDE": position.latitude,
             "STAFF_LONGITUDE": position.longitude,
           });
-        } else {
-          debugPrint("Location permission not granted");
         }
       } catch (e) {
         debugPrint("Error getting location: $e");
       }
+    }();
 
-      // switch(packageName){
-      //   case "com.spine.salesman":
-          // salesExecutiveProvider.fetchSalesExecutiveRoutes(staffId);
-               print(staffId+"idddd");
-          DateTime day = DateTime.now();
-          DateTime firstDate = DateTime(day.year, day.month, day.day);
-          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-          // salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",firstDate,endDate);
-      // salesManProvider.section!=staffSection;
-      salesManProvider.clearCachedSection();
-           salesExecutiveProvider.fetchDeliveryDays();
-      salesManProvider.fetchSaleBuildings('pending',firstDate,endDate,staffRouteId.first,staffRoute,staffRegionId,staffSection);
-      salesExecutiveProvider.fetchNotificationForSalesMan(staffRegionId,staffRoute);
-      pushAndRemoveUntil(NavBarScreenForSaleMan(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute,
-        userDesignation: staffDesignation, routeId: staffRouteId.first,), context);
-          salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
-          await salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
-           salesExecutiveProvider.couponPlusCoolerInDb();
-           salesExecutiveProvider.freshCoolerIdInDb();
-          salesmanHomeProvider.toggleModeBuildingList();
-         await salesManProvider.fetchPetBottlesAndTissue();
-          salesManProvider.fetchCoupons(staffRegionId);
-          salesManProvider.fetchBuildingsRouteWise(staffRegionId,staffRoute);
-          salesManProvider.fetchBuildingsFloorsWise(staffRegionId,staffRoute);
-          salesManProvider.fetchBuildingsRoomsWise(staffRegionId,staffRoute);
-      salesManRequestProvider.fetchPendingServiceRequests(staffRoute);
+    final salesManProvider = Provider.of<SalesManProvider>(context, listen: false);
+    final salesManRequestProvider = Provider.of<Servicerequestcontrollers>(context, listen: false);
+    final salesmanHomeProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
+    final salesExecutiveProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
 
+    final now = DateTime.now();
+    final firstDate = DateTime(now.year, now.month, now.day);
+    final endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
+    salesManProvider.clearCachedSection();
+    salesmanHomeProvider.toggleModeBuildingList();
 
-      dismissLoginBool();
-        //   break;
-        // default:
-        //   break;
-      // }
+    await Future.wait([
+      salesManProvider.fetchSaleBuildings('pending', firstDate, endDate, staffRouteId.first, staffRoute, staffRegionId, staffSection),
+    salesManProvider.fetchBuildingsRouteWise(staffRegionId, staffRoute),
+    salesManProvider.fetchBuildingsFloorsWise(staffRegionId, staffRoute),
+    salesManProvider.fetchBuildingsRoomsWise(staffRegionId, staffRoute),
+    salesManRequestProvider.fetchPendingServiceRequests(staffRoute),
+    ]);
+
+    salesExecutiveProvider.fetchDeliveryDays();
+    salesExecutiveProvider.fetchNotificationForSalesMan(staffRegionId, staffRoute);
+    salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
+    salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
+    salesManProvider.fetchPetBottlesAndTissue();
+    salesManProvider.fetchCoupons(staffRegionId);
+// Call void-returning methods separately
+    salesExecutiveProvider.couponPlusCoolerInDb();
+    salesExecutiveProvider.freshCoolerIdInDb();
 
 
+    pushAndRemoveUntil(
+      NavBarScreenForSaleMan(
+        userId: staffId,
+        userName: staffName,
+        userPhone: staffPhone,
+        region: staffRegion,
+        regionId: staffRegionId,
+        route: staffRoute,
+        userDesignation: staffDesignation,
+        routeId: staffRouteId.first,
+      ),
+      context,
+    );
 
-    }else{
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      prefs.clear();
-      callNextReplacement(const LoginScreenForSalesMan(), context);
-      debugPrint("not exist  "+phoneNumber);
-    }
-
+    dismissLoginBool();
   }
+
 
   Future<void> sendOTP(BuildContext context,String mobileNumber) async {
     if (isLoading) return; // Prevent multiple taps
@@ -556,9 +678,12 @@ class AuthProviderForSalesMan with ChangeNotifier {
     notifyListeners();
   }
 
+  isLoadingLogin(){
+    isLoading = true;
+    notifyListeners();
+  }
   dismissLoginBool(){
     isLoading = false;
-    print("loader status : ${isLoading}");
     notifyListeners();
   }
   logOutAlert(BuildContext context,) {

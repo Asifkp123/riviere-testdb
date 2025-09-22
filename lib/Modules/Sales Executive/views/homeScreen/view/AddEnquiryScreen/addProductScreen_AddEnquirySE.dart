@@ -555,8 +555,8 @@ class _QRScannerWidgetState extends State<QRScannerWidget> {
   Widget build(BuildContext context) {
     if (!permissionGranted) {
       return Container(
-        height: 180,
-        width: 180,
+        height: 185,
+        width: 185,
         decoration: BoxDecoration(
           border: Border.all(color: Colors.red, width: 2),
           borderRadius: BorderRadius.circular(10),

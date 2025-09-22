@@ -541,6 +541,7 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
     );
   }
 }
+
 Widget getContentForSelectedCategoryForServiceTechnician(String category,BuildContext context,  String userName,
 String userId,
 String userPhone,
