@@ -984,7 +984,6 @@ print("Cancelled & Rescheduled Phone Orders Count: ${callTypeCounts['Cancelled &
       }
 
       else{
-        print("reeree11reeree2222222222222222222");
 
         baseQuery = db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
@@ -994,7 +993,6 @@ print("Cancelled & Rescheduled Phone Orders Count: ${callTypeCounts['Cancelled &
 
       // Additional filters
       if (pendingSearchController.text.isNotEmpty) {
-        print("jajsmdmasdkaksd");
         baseQuery = baseQuery.where(
           "SEARCHABLE_FIELD",
           arrayContainsAny: [pendingSearchController.text.toLowerCase()],
@@ -1039,14 +1037,13 @@ print("Cancelled & Rescheduled Phone Orders Count: ${callTypeCounts['Cancelled &
         isPendingTskFilterActive = true;
       }
       if(pro.selectedComplaintType.value != null && pro.selectedComplaintType.value?.name != "Complaint"){
-        print(pro.selectedComplaintType);
+
         print("pro.selectedComplaintType");
         baseQuery = baseQuery.where("MAIN_ISSUE_ID", isEqualTo: pro.selectedComplaintType.value?.id!);
         isPendingTskFilterActive = true;
       }
       if(pro.selectedStatusFilter != null && pro.selectedStatusFilter != "Status" ){
-        print(pro.selectedStatusFilter);
-        print("pro.selectedStatusFilter");
+
         baseQuery = baseQuery.where("CALLED_STATUS", isEqualTo: pro.selectedStatusFilter);
         isPendingTskFilterActive = true;
       }
@@ -1054,7 +1051,6 @@ print("Cancelled & Rescheduled Phone Orders Count: ${callTypeCounts['Cancelled &
       // Count total documents
       final countSnap = await baseQuery.count().get();
       pendingTaskDocCount = countSnap.count ?? 0;
-      print("Total documents found with filters: $pendingTaskDocCount");
 
       // Get first page of results
       var firstPageQuery = baseQuery
@@ -1721,6 +1717,8 @@ print("pro.selectedComplaintType");
     print("Processing ${docs.length} fetched documents for page $pendingTaskCurrentPageIndex");
     pendingTaskList.clear();
     filterpendingTaskList.clear();
+    print(pendingTaskPageSize);
+    print("pendingTaskPageSize");
 
     // print("Processing page $pendingTaskCurrentPageIndex with ${docs.length} documents");
     int startSerialNumber = pendingTaskCurrentPageIndex * pendingTaskPageSize + 1;
@@ -1979,10 +1977,11 @@ print("pro.selectedComplaintType");
           }
         }
       }
-
-
+print(startSerialNumber);
+print("startSerialNumber");
+      int serialNumber = startSerialNumber + i;
       pendingTaskList.add(ActivityModel(
-        startSerialNumber + i,
+        serialNumber,
         doc.id,
         map["CALL_TYPE"]?.toString() ?? "-",
         map["COMPLAINT_BRIEF"]?.toString() ?? "-",

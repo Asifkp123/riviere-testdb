@@ -2960,8 +2960,8 @@ notifyAgreementPdf(bool value){
          } else {
            salesMap["AGREEMENTS"]=["CANCELLED",];
            salesMap["AGREEMENTS_ID"]=["Cl$key",];
-           cancelAgreementMap['RETURN_AMOUNT']=cancelAgreementGrandTotal;
-           salesMap['RETURN_AMOUNT']=cancelAgreementGrandTotal;
+           cancelAgreementMap['RETURN_AMOUNT']=-cancelAgreementGrandTotal;
+           salesMap['RETURN_AMOUNT']=-cancelAgreementGrandTotal;
            salesMap['TOTAL_BILL_AMOUNT']=cancelAgreementGrandTotal;
            cancelAgreementMap['GRAND_TOTAL']=0;
            salesMap['GRAND_TOTAL']=0;
