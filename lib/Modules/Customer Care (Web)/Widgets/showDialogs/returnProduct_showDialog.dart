@@ -386,7 +386,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                 ],
                               ),
                               sizedBoxHT20,
-                               AssigncheckboxforcustomerPhoneOrder(routeNo: routeNo,),
+                               AssigncheckboxforcustomerPhoneOrder(routeNo: routeNo, custId: customerId,),
                               sizedBoxHT20,
                               Align(
                                 alignment: Alignment.bottomCenter,
@@ -561,7 +561,8 @@ class ReturnProductShowDialog extends StatelessWidget {
 
 class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
   String routeNo;
-   AssigncheckboxforcustomerPhoneOrder({super.key,required this.routeNo});
+  String custId;
+   AssigncheckboxforcustomerPhoneOrder({super.key,required this.routeNo,required this.custId});
 
   @override
   Widget build(BuildContext context) {
@@ -583,18 +584,26 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
               Row(
                 children: [
                   for (int j = 0; j < 4 && (i + j) < provider.fetchReturnJobRolesList.length; j++) ...[
-                    _buildCheckbox(context, provider, i + j,routeNo),
+                    _buildCheckbox(context, provider, i + j,routeNo,custId),
                     if (j < 4 && (i + j + 1) < provider.fetchReturnJobRolesList.length) sizedBoxWT25,
                   ],
                 ],
               ),
+            SizedBox(height: 10,),
+            Text_Widget(
+              text: provider.selectedPreviousRoute!=null?
+              "${provider.selectedPreviousRoute!.route} - ${provider.selectedPreviousRoute!.region} (${provider.selectedPreviousRoute!.status})" : "",
+              fontSize: font14,
+              fontweight: wt400,
+              color: grey5454,
+            ),
           ],
         );
       },
     );
   }
 
-  Widget _buildCheckbox(BuildContext context, CustomerCareWebMainProvider provider, int index,String routeNo) {
+  Widget _buildCheckbox(BuildContext context, CustomerCareWebMainProvider provider, int index,String routeNo, String custId) {
     return Row(
       children: [
         Transform.scale(
@@ -612,6 +621,10 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                 print("im seletceddddddd1111111111 ");
 
                 selectStaffListPhoneOrderSalesExecutive(context,'');
+              }
+              if(provider.fetchReturnJobRolesList[index].jobRollName == 'Route'){
+                await provider.getPreviousRoutes(custId);
+                selectPreviousRouteFromList(context);
               }
               // else{
 
@@ -760,6 +773,145 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                   content: Text("Please assign to at least one staff"),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            } else {
+                              Navigator.pop(context); // close the dialog
+                              // Proceed with assignment logic here
+                            }
+
+                            // Send selected agents logic
+                          },
+                          child: CircleAvatar(
+                            backgroundColor: Colors.indigo,
+                            radius: 22,
+                            child: const Icon(Icons.send, color: Colors.white),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  void selectPreviousRouteFromList(BuildContext context) {
+    print("asfdsacxzasdzxzxc");
+    var height = MediaQuery.of(context).size.height;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return Dialog(
+          backgroundColor: Colors.transparent, // to avoid double shadow
+          child: Consumer<CustomerCareWebMainProvider>(
+            builder: (context1, provider, child) {
+              return Container(
+                width: 350,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    /// Header
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Select route',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black,
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () {
+                            if (provider.fetchReturnJobRolesList.isNotEmpty) {
+                              provider.fetchReturnJobRolesList[0].isJobRollSelected = false;
+                              provider.selectedPreviousRoute = null;
+                              provider.notifyListeners();
+                            }
+                            Navigator.pop(context);
+                          } ,
+                          child: const Icon(Icons.close, size: 20),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    provider.isLoadingPreviousRoutes
+                        ? const Center(child: CircularProgressIndicator(color: Colors.blue))
+                        : Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: SizedBox(
+                        height: 250,
+                        child: ListView.builder(
+                          shrinkWrap: true,
+                          physics: const ScrollPhysics(),
+                          itemCount: provider.previousRouteList.length,
+                          itemBuilder: (context, index) {
+
+                              final route = provider.previousRouteList[index];
+                              final isSelected = provider.isPreviousRouteSelected(route);
+
+                              return GestureDetector(
+                                onTap: () {
+                                  provider.togglePreviousRouteSelection(route);
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+                                  margin: const EdgeInsets.only(bottom: 5),
+                                  decoration: BoxDecoration(
+                                    color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    "${route.route} - ${route.region} (${route.status})",
+                                    style: const TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
+                                  ),
+                                ),
+                              );
+
+                          },
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            height: 45,
+                            decoration: BoxDecoration(
+                              color: Colors.grey[200],
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                            alignment: Alignment.centerLeft,
+                            child: Text(provider.selectedPreviousRoute != null ?
+                              provider.selectedPreviousRoute!.route : "",
+                              style: const TextStyle(color: Color(0xff545454), fontSize: 12, fontWeight: FontWeight.w400),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        GestureDetector(
+                          onTap: () {
+                            if (provider.selectedPreviousRoute == null) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text("Please select a route"),
                                   backgroundColor: Colors.red,
                                 ),
                               );

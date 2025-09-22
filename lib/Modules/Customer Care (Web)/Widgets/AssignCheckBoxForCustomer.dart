@@ -280,6 +280,11 @@ class AssignCheckBoxForRaiseTicket extends StatelessWidget {
         return SizedBox.shrink();
       }
     }
+    if (provider.fetchRaiseTicketJobRolesList[index].jobRollName == 'Sales Executive') {
+      if (provider.chosenComplaint == null || !(provider.chosenComplaint == 'Other')) {
+        return SizedBox.shrink();
+      }
+    }
 
     return Row(
       children: [

@@ -234,11 +234,13 @@
       // Join product names (for reference, though we'll use Column for display)
       final productType = productNames.isEmpty ? 'None' : productNames.join(', ');
 
+      print("jjjjjjjjjjjiou startIndex $startIndex  index $index");
+
       final serialNumber = (startIndex + index + 1).toString();
 
       final rowData = [
-        // agreement.serialNumber,
-        serialNumber,
+        agreement.serialNumber.toString(),
+        // serialNumber,
         agreement.customerName,
         agreement.customerId,
         agreement.customerPhone,

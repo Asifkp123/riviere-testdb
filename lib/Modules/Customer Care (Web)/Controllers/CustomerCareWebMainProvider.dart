@@ -41,6 +41,7 @@ import '../modalClass/activityModel.dart';
 import '../modalClass/customerSearch.dart';
 import '../modalClass/jobRoles.dart';
 import '../modalClass/notificationModel.dart';
+import '../modalClass/routeModel.dart';
 import '../views/AdvancedSearch.dart';
 import 'activityLogsProvider.dart';
 import 'customer.dart';
@@ -12042,7 +12043,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           if (data['JOBROLL_TITLE'] != null) {
             String jobRollTitle = data['JOBROLL_TITLE'].toString();
             // Filter for only "Customer Care"
-            if (jobRollTitle == "Customer Care" || jobRollTitle == "Sales Manager") {
+            if (jobRollTitle == "Customer Care" || jobRollTitle == "Sales Manager" || jobRollTitle == "Sales Executive") {
               JobRolls jobRoll = JobRolls(
                 isJobRollSelected: false,
                 jobRollID: data['JOBROLL_ID'].toString(),
@@ -13762,6 +13763,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     final formattedDate = DateFormat('dd-MM-yyyy').format(shiftingDate!);
 
     Map<String, dynamic> productsMap = {};
+    Map<String, dynamic> previousRouteMap = {};
 
     // -- Prefixes for search
     Set<String> prefixes = {};
@@ -14855,6 +14857,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   bool isLoadingAgents = false;
   bool isLoadingExecutive = false;
+  bool isLoadingPreviousRoutes = false;
   List<Callbackmodel> agentsList = [];
   List<Callbackmodel> salesAgentList = [];
   List<Callbackmodel> salesExecutiveList = [];
@@ -18272,5 +18275,64 @@ print("returnProduct_PendingCount");
     print("🎉 Migration finished. Total processed: $processed");
   }
 
+List<PreviousRouteModel> previousRouteList = [];
+
+  PreviousRouteModel? selectedPreviousRoute;
+
+  getPreviousRoutes(String customerId) async{
+    previousRouteList.clear();
+    isLoadingPreviousRoutes = true;
+    notifyListeners();
+   await  db.collection('CUSTOMERS').doc(customerId).get().then((value) {
+      if (value.exists) {
+        final data = value.data();
+
+        if(data != null && data.containsKey('ROUTE_NUMBER')){
+          final currentRoute = data['ROUTE_NUMBER'];
+          previousRouteList.add(PreviousRouteModel(
+          data['REGION_ID']??"",
+          data['REGION']??"",
+          data['ROUTE_ID']??"",
+          data['ROUTE_NUMBER']??"",
+          "CURRENT ROUTE",
+              ));
+        }
+
+        if (data != null && data.containsKey('PREVIOUS_ROUTES')) {
+          final List<dynamic> routes = data['PREVIOUS_ROUTES'];
+
+          for (var ele in routes) {
+            previousRouteList.add(
+              PreviousRouteModel(
+                ele['REGION_ID'] ?? '',
+                ele['REGION'] ?? '',
+                ele['ROUTE_ID'] ?? '',
+                ele['ROUTE_NUMBER'] ?? '',
+                ele['ROUTE_STATUS'] ?? '',
+              ),
+            );
+          }
+
+        }
+      }
+    });
+    isLoadingPreviousRoutes = false;
+    notifyListeners();
+  }
+
+  bool isPreviousRouteSelected(PreviousRouteModel route) {
+    if(selectedPreviousRoute != null) {
+      return selectedPreviousRoute!.routeId == route.routeId;
+    }
+    else{
+      return false;
+    }
+  }
+
+  void togglePreviousRouteSelection(PreviousRouteModel route) {
+
+    selectedPreviousRoute = route;
+    notifyListeners();
+  }
 
 }
