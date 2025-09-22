@@ -140,7 +140,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                           children: [
                             InkWell(
                               onTap: (){
-                                salesmanPro.decrementLostQuantity(customerData);
+                                salesmanPro.decrementLostAgreement(customerData);
                                 salesmanPro.lostGrandTotal();
                               },
                               child: const CircleAvatar(
@@ -160,7 +160,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                             ),
                             InkWell(
                               onTap:(){
-                                salesmanPro.incrementLostQuantity(customerData.fiveGallonBottle!.deposit,customerData.fiveGallonBottle!.facility,customerData.approvedFocBottles
+                                salesmanPro.incrementLostAgreement(customerData.fiveGallonBottle!.deposit,customerData.fiveGallonBottle!.facility,customerData.approvedFocBottles
                                     ,customerData);
                                 salesmanPro.lostGrandTotal();
                               },

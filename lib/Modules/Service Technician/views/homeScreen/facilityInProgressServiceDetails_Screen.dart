@@ -275,7 +275,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                     height: 3,
                                   ),
                                   Text_Widget(
-                                    text: userRegion,
+                                    text: request.region,
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
                                     color: black1111,
@@ -373,27 +373,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              if (provider.isExpanded(0))
-                                 Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text_Widget(
-                                      text: "Customer ID",
-                                      fontSize: 12,
-                                      fontweight: FontWeight.w400,
-                                      color: grey9B9B,
-                                    ),
-                                    SizedBox(
-                                      height: 3,
-                                    ),
-                                    Text_Widget(
-                                      text: request.customerId,
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w400,
-                                      color: black1111,
-                                    ),
-                                  ],
-                                ),
+
                               const SizedBox()
                             ],
                           ),

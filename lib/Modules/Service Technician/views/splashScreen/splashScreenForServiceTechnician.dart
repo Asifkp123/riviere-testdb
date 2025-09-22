@@ -41,7 +41,7 @@ class _SplashScreenForServiceTechnicianState
       authProvider.fixedOtpChecking();
 
       // Delay for splash duration
-      await Future.delayed(Duration(seconds: 5));
+      await Future.delayed(Duration(seconds: 2));
 
       await prefs.setBool('splashShown', true);
 
