@@ -3749,34 +3749,75 @@ print("entered to cancelAgreementGrandTotal $cancelAgreementLostGrandTotal");
     notifyListeners();
   }
 
-   // void decrementLostQuantity(CustomerDetailsModel customerData) {
-   //   double depositPrice=customerData.fiveGallonBottle.depositPrice;
-   //   if (lostDepositQuantity > 0) {
-   //     lostDepositQuantity--;
-   //     showDSRSaleCount++;
-   //     if (fiveGallonLostDeposit > 0) {
-   //       fiveGallonLostDeposit--;
-   //     }
-   //     else if (fiveGallonLostFacility > 0) {
-   //       fiveGallonLostFacility--;
-   //       lostFiveGallonTotalPrice=fiveGallonLostFacility*depositPrice;
-   //       lostGrandTotal();
-   //     }
-   //     if(lostDepositQuantity>customerData.fiveGallonBottle.facility){
-   //
-   //       print("decrement deposit $lostDepositQuantity ");
-   //       cancelledDepositFiveGallon++;
-   //       lostDepositFiveGallon--;
-   //     }
-   //     else{
-   //       print("decrement facility $lostDepositQuantity ");
-   //       cancelledFacilityFiveGallon++;
-   //       lostFacilityFiveGallon--;
-   //     }
-   //   }
-   //   notifyListeners();
-   // }
+   void decrementLostAgreement(CustomerDetailsModel customerData) {
+     double depositPrice=customerData.fiveGallonBottle.depositPrice;
+     if (lostDepositQuantity > 0) {
+       lostDepositQuantity--;
+       showDSRSaleCount++;
+       if (fiveGallonLostDeposit > 0) {
+         fiveGallonLostDeposit--;
+       }
+       else if (fiveGallonLostFacility > 0) {
+         fiveGallonLostFacility--;
+         lostFiveGallonTotalPrice=fiveGallonLostFacility*depositPrice;
+         lostGrandTotal();
+       }
+       if(lostDepositQuantity>customerData.fiveGallonBottle.facility){
 
+         print("decrement deposit $lostDepositQuantity ");
+         lostDepositFiveGallon--;
+       }
+       else{
+         print("decrement facility $lostDepositQuantity ");
+
+         lostFacilityFiveGallon--;
+       }
+     }
+     notifyListeners();
+   }
+  void incrementLostAgreement(int deposit, int facility,int focBottles,CustomerDetailsModel customerData) {
+    double depositPrice=customerData.fiveGallonBottle.depositPrice;
+    int totalQuantity = (facility+focBottles+deposit);
+    if (lostDepositQuantity < totalQuantity) {
+      lostDepositQuantity++;
+      showDSRSaleCount--;
+      if (facility+focBottles > fiveGallonLostFacility) {
+        fiveGallonLostFacility++;
+        lostFiveGallonTotalPrice=fiveGallonLostFacility*depositPrice;
+        lostGrandTotal();
+      } else {
+        fiveGallonLostDeposit++;
+      }
+      if(lostDepositQuantity>customerData.fiveGallonBottle.facility){
+        print("depost doubleee  $lostDepositQuantity");
+        lostDepositFiveGallon++;
+      }else{
+        print("elseeeeeeee doubleee $lostDepositQuantity ");
+        lostFacilityFiveGallon++;
+      }
+    }
+    notifyListeners();
+  }
+
+  void incrementAccessoriesForLostAgreement(
+      String productId,
+      CustomerDetailsModel customerData,
+      String agreementType,
+      ) {
+    if (lostAccessoriesList.isEmpty) return;
+
+    final index = lostAccessoriesList.indexWhere((item) => item.productId == productId);
+
+    if (index != -1) {
+      final lostItem = lostAccessoriesList[index];
+
+      if (lostItem.quantity >lostItem.salesCount) {
+        lostAccessoriesList[index].salesCount++;
+      }
+    }
+
+    notifyListeners();
+  }
 
   void lostIncrementAccessoriesSale(
       String productId,
@@ -6990,15 +7031,35 @@ productReturnAgreement(CustomerDetailsModel customerData,String key,String taskI
 
 
 
-deleteCust() async {
-    print("ssssssssssssssssssssssssssssssssss");
-    final qq=await db.collection("CUSTOMERS").where("LOOP_NUMBER",isEqualTo: 20).where('REGION_ID',isEqualTo:"1756891204994000").get();
-    for(var ee in qq.docs){
-      db.collection("CUSTOMERS").doc(ee.id).delete();
+  changeCustomerDeposit() async {
+    final qq = await db
+        .collection("CUSTOMERS")
+        .where("LOOP_NUMBER", isEqualTo: 20)
+        .where("REGION_ID", isEqualTo: "1756891204994000")
+        .where("DELIVERY_DAY_LOWERCASE", isEqualTo: "monday") // lowercase aanu field
+        .get();
 
+    for (var ee in qq.docs) {
+      Map<String, dynamic> map = ee.data();
+      // FIVE_GALLON_BOTTLE
+      Map<String, dynamic> bottle = Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]);
+
+      // Deposit update
+      bottle["DEPOSIT"] = 6;
+
+      // DSR_BOTTLES calculate
+      int newDSR = (bottle["DEPOSIT"] ?? 0) + (bottle["FACILITY"] ?? 0);
+
+      // Firestore update
+      await db.collection("CUSTOMERS").doc(ee.id).update({
+        "FIVE_GALLON_BOTTLE": bottle,
+        "DSR_BOTTLES": newDSR,
+      });
+
+      print("Updated Customer ${map["CUSTOMER_NAME_LOWERCASE"]} → DEPOSIT: 6, DSR_BOTTLES: $newDSR");
     }
-    
-}
+  }
+
 
 }
 
