@@ -2471,16 +2471,12 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (routeNumber.isNotEmpty && routeDataMap.containsKey(routeNumber)) {
           switch (agreementType) {
             case 'NEW':
-              routeDataMap[routeNumber]!['newAgreements'] =
-                  (routeDataMap[routeNumber]!['newAgreements'] as int) + bottles;
-              routeDataMap[routeNumber]!['totalSales'] =
-                  (routeDataMap[routeNumber]!['totalSales'] as int) + bottles;
+              routeDataMap[routeNumber]!['newAgreements'] = (routeDataMap[routeNumber]!['newAgreements'] as int) + bottles;
+              // routeDataMap[routeNumber]!['totalSales'] = (routeDataMap[routeNumber]!['totalSales'] as int) + bottles;
               break;
             case 'EXTRA':
-              routeDataMap[routeNumber]!['extraAgreements'] =
-                  (routeDataMap[routeNumber]!['extraAgreements'] as int) + bottles;
-              routeDataMap[routeNumber]!['totalSales'] =
-                  (routeDataMap[routeNumber]!['totalSales'] as int) + bottles;
+              routeDataMap[routeNumber]!['extraAgreements'] = (routeDataMap[routeNumber]!['extraAgreements'] as int) + bottles;
+              // routeDataMap[routeNumber]!['totalSales'] = (routeDataMap[routeNumber]!['totalSales'] as int) + bottles;
               break;
             case 'RETURN':
               routeDataMap[routeNumber]!['returnAgreements'] =
