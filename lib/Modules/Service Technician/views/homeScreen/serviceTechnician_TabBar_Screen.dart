@@ -513,60 +513,60 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
               ),
             ),
 
-            sizedBoxWT10,
-            InkWell(
-              onTap: () => selectCategory("Completed"),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(7),
-                  color: widget.selectedCategory == "Completed" ? blue3F9D : greyF3F3,
-                ),
-                child: Center(
-                    child: Row(
-                      children: [
-                        Text_Widget(
-                          text: "Completed",
-                          fontSize: 12,
-                          fontweight: FontWeight.w400,
-                          color: widget.selectedCategory == "Completed"
-                              ? Colors.white
-                              : Colors.black,
-                        ),
-                        Visibility(
-                          visible: widget.selectedCategory == "Completed" &&
-                              widget.ServiceTechCompleted > 0,
-                          child: Row(
-                            children: [
-                              sizedBoxWT10,
-                              Container(
-                                height: 20,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                    color: const Color.fromARGB(29, 255, 255, 255),
-                                    borderRadius: BorderRadius.circular(10)),
-                                child: Center(
-                                  child: Text_Widget(
-                                    text: widget.ServiceTechCompleted.toString(),
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w400,
-                                    color: widget.selectedCategory == "Completed"
-                                        ? Colors
-                                        .white // Change to your desired selected text color
-                                        : Colors.black,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    )),
-              ),
-            ),
+            // sizedBoxWT10,
+            // InkWell(
+            //   onTap: () => selectCategory("Completed"),
+            //   child: Container(
+            //     padding: const EdgeInsets.symmetric(horizontal: 15),
+            //     height: 27,
+            //     decoration: BoxDecoration(
+            //       borderRadius: BorderRadius.circular(7),
+            //       color: widget.selectedCategory == "Completed" ? blue3F9D : greyF3F3,
+            //     ),
+            //     child: Center(
+            //         child: Row(
+            //           children: [
+            //             Text_Widget(
+            //               text: "Completed",
+            //               fontSize: 12,
+            //               fontweight: FontWeight.w400,
+            //               color: widget.selectedCategory == "Completed"
+            //                   ? Colors.white
+            //                   : Colors.black,
+            //             ),
+            //             Visibility(
+            //               visible: widget.selectedCategory == "Completed" &&
+            //                   widget.ServiceTechCompleted > 0,
+            //               child: Row(
+            //                 children: [
+            //                   sizedBoxWT10,
+            //                   Container(
+            //                     height: 20,
+            //                     padding: const EdgeInsets.symmetric(
+            //                       horizontal: 10,
+            //                     ),
+            //                     decoration: BoxDecoration(
+            //                         color: const Color.fromARGB(29, 255, 255, 255),
+            //                         borderRadius: BorderRadius.circular(10)),
+            //                     child: Center(
+            //                       child: Text_Widget(
+            //                         text: widget.ServiceTechCompleted.toString(),
+            //                         fontSize: 12,
+            //                         fontweight: FontWeight.w400,
+            //                         color: widget.selectedCategory == "Completed"
+            //                             ? Colors
+            //                             .white // Change to your desired selected text color
+            //                             : Colors.black,
+            //                       ),
+            //                     ),
+            //                   ),
+            //                 ],
+            //               ),
+            //             ),
+            //           ],
+            //         )),
+            //   ),
+            // ),
           ],
         ),
       ),

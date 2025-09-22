@@ -1500,29 +1500,31 @@ class _ServiceTechTabBodyScreenPickedUpState extends State<ServiceTechTabBodyScr
       body:Consumer<ServiceTechProvider>(
           builder: (context,value,_) {
             String selectedCategory = value.selectedCategoryForServiceTech;
-            return Column(
-              children: [
-                const SizedBox(height: 10,),
-                ServiceTechTabBar2(
-                  firstCategory: 'Facility',
-                  secondCategory: 'Sale',
-                  selectedCategory: selectedCategory,
-                  onCategorySelected: (category) {
-                    value.setCategoryForServiceTechCategory(category);
-                  },
-
-                ),
-
-                const SizedBox(height: 10,),
-                _getContentForPickupSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
-                   widget.userName,
-                   widget.userPhone,
-                   widget.userRouteNumber,
-                   widget.userRegionId,
-                   widget.userRegion,
-                   widget.userDesignation,widget.userPhoto),
-
-              ],
+            return SingleChildScrollView(
+              child: Column(
+                children: [
+                  const SizedBox(height: 10,),
+                  ServiceTechTabBar2(
+                    firstCategory: 'Facility',
+                    secondCategory: 'Sale',
+                    selectedCategory: selectedCategory,
+                    onCategorySelected: (category) {
+                      value.setCategoryForServiceTechCategory(category);
+                    },
+              
+                  ),
+              
+                  const SizedBox(height: 10,),
+                  _getContentForPickupSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
+                     widget.userName,
+                     widget.userPhone,
+                     widget.userRouteNumber,
+                     widget.userRegionId,
+                     widget.userRegion,
+                     widget.userDesignation,widget.userPhoto),
+              
+                ],
+              ),
             );
           }
       ),
@@ -1575,6 +1577,7 @@ class _ServiceTechTabBodyScreenPickedUpState extends State<ServiceTechTabBodyScr
     );
   }
 }
+
 Widget _getContentForPickupSelectedCategoryForServiceTech(String category,BuildContext context,  String userName,
 String userId,
 String userPhone,
@@ -2905,29 +2908,31 @@ class _ServiceTechTabBodyScreenPendingState extends State<ServiceTechTabBodyScre
       body: Consumer<ServiceTechProvider>(
           builder: (context,value,_) {
             String selectedCategory = value.selectedCategoryForServiceTech;
-            return Column(
-              children: [
-                const SizedBox(height: 10,),
-                ServiceTechTabBar2(
-                  firstCategory: 'Facility',
-                  secondCategory: 'Sale',
-                  selectedCategory: selectedCategory,
-                  onCategorySelected: (category) {
-                    value.setCategoryForServiceTechCategory(category);
-                  },
-
-                ),
-
-                const SizedBox(height: 10,),
-                _getContentForPendingSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
-                   widget.userName,
-                   widget.userPhone,
-                   widget.userRouteNumber,
-                   widget.userRegionId,
-                   widget.userRegion,
-                   widget.userDesignation,widget.userPhoto),
-
-              ],
+            return SingleChildScrollView(
+              child: Column(
+                children: [
+                  const SizedBox(height: 10,),
+                  ServiceTechTabBar2(
+                    firstCategory: 'Facility',
+                    secondCategory: 'Sale',
+                    selectedCategory: selectedCategory,
+                    onCategorySelected: (category) {
+                      value.setCategoryForServiceTechCategory(category);
+                    },
+              
+                  ),
+              
+                  const SizedBox(height: 10,),
+                  _getContentForPendingSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
+                     widget.userName,
+                     widget.userPhone,
+                     widget.userRouteNumber,
+                     widget.userRegionId,
+                     widget.userRegion,
+                     widget.userDesignation,widget.userPhoto),
+              
+                ],
+              ),
             );
           }
       ),
@@ -3773,28 +3778,30 @@ class _ServiceTechTabBodyScreenInProgressState extends State<ServiceTechTabBodyS
       body: Consumer<ServiceTechProvider>(
           builder: (context,value,_) {
             String selectedCategory = value.selectedCategoryForServiceTech;
-            return Column(
-              children: [
-                const SizedBox(height: 10,),
-                ServiceTechTabBar2(
-                  firstCategory: 'Facility',
-                  secondCategory: 'Sale',
-                  selectedCategory: selectedCategory,
-                  onCategorySelected: (category) {
-                    value.setCategoryForServiceTechCategory(category);
-                  },
-
-                ),
-
-                const SizedBox(height: 10,),
-                _getContentForInProgressSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
-                   widget.userName,
-                   widget.userPhone,
-                   widget.userRouteNumber,
-                   widget.userRegionId,
-                   widget.userRegion,  widget.userDesignation,widget.userPhoto),
-
-              ],
+            return SingleChildScrollView(
+              child: Column(
+                children: [
+                  const SizedBox(height: 10,),
+                  ServiceTechTabBar2(
+                    firstCategory: 'Facility',
+                    secondCategory: 'Sale',
+                    selectedCategory: selectedCategory,
+                    onCategorySelected: (category) {
+                      value.setCategoryForServiceTechCategory(category);
+                    },
+              
+                  ),
+              
+                  const SizedBox(height: 10,),
+                  _getContentForInProgressSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
+                     widget.userName,
+                     widget.userPhone,
+                     widget.userRouteNumber,
+                     widget.userRegionId,
+                     widget.userRegion,  widget.userDesignation,widget.userPhoto),
+              
+                ],
+              ),
             );
           }
       ),
@@ -3893,7 +3900,7 @@ class IssueListScreenInProgress extends StatelessWidget {
     {'status': 'In Progress', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/loading.png"},
   ];
    IssueListScreenInProgress({
-    Key? key,
+    super.key,
     required this.userName,
     required this.userId,
     required this.userPhone,
@@ -3902,7 +3909,7 @@ class IssueListScreenInProgress extends StatelessWidget {
     required this.userRegion,
     required this.userDesignation,
     required this.userPhoto,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

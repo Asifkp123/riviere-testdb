@@ -654,6 +654,8 @@ print("route  "+route );
   int shortageCount=0;
   int excessCount=0;
   double excessAmount=0;
+  double totalCreditCustomerAmount = 0;
+  int totalCreditCustomerCount = 0;
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate,
       {bool isSalesmenRequired=false})
@@ -685,6 +687,9 @@ print("route  "+route );
        shortageCount=0;
        excessCount=0;
        excessAmount=0;
+       totalCreditCustomerAmount = 0;
+       totalCreditCustomerCount = 0;
+
       print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
       final results = await Future.wait([
         // Total Sales Amount
@@ -810,6 +815,24 @@ print("route  "+route );
             .count()
             .get(),
 
+        db.collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('CREDIT'))
+            .get(),
+
+        db.collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .count()
+            .get(),
+
       ]);
 
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
@@ -867,6 +890,9 @@ print("route  "+route );
       depositReturnedAmount = results[11].getSum('RETURN_AMOUNT') ?? 0;
       totalSalesCouponAmount = results[12].getSum('COUPON') ?? 0;
       totalSalesCouponCount = results[13].count ?? 0;
+      totalCreditCustomerAmount = results[14].getSum('CREDIT') ?? 0;
+      totalCreditCustomerCount = results[15].count ?? 0;
+
 
       // shortageAmount = results[15].getSum('PRICE') ?? 0;
       // shortageCount  = results[16].count ?? 0;
@@ -2004,6 +2030,8 @@ bool isLoadingDailySettlement=false;
         'TOTAL_SALES_AMOUNT': totalSalesAmount,
         'CREATED_AT': now,
         'STATUS': 'Closed',
+        'CREDIT_CUSTOMER_COUNT': totalCreditCustomerCount,
+        'CREDIT_CUSTOMER_AMOUNT': totalCreditCustomerAmount,
       };
       await db.collection('CASHIER_SETTLEMENT').doc(millisEpoch).set(baseData);
 

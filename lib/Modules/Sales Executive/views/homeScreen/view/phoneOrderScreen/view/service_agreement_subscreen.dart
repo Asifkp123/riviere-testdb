@@ -237,18 +237,18 @@ class ServiceAgreementSubscreen extends StatelessWidget {
             provider.onCategorySelected(category);
             switch(provider.serviceAgreementCategory){
               case "Extra":
-                // salesmanPro.clearExtraAgreementControllers();
+                salesmanPro.clearExtraAgreementControllers();
                 break;
               case "Return":
                  salesmanPro.setReturnAccessoriesList(customerData);
-                // salesmanPro.clearReturnControllers();
+                salesmanPro.clearReturnControllers();
                 break;
                 case "Lost":
                    salesmanPro.setLostAccessoriesList(customerData);
-                  // salesmanPro.clearLostControllers();
+                  salesmanPro.clearLostControllers();
                   break;
               case "Cancel":
-                // salesmanPro.clearLostControllers();
+                salesmanPro.clearLostControllers();
                 // salesmanPro.clearCancelAgreement();
                 salesmanPro.setLostAccessoriesList(customerData);
                 salesmanPro.setCancelledFiveGallon(customerData);

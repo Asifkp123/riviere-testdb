@@ -6141,6 +6141,7 @@ class AdminProvider with ChangeNotifier {
 
   // product controllers.......
   TextEditingController productNameController = TextEditingController();
+  TextEditingController couponSeriesController  = TextEditingController();
   TextEditingController productDescriptionController = TextEditingController();
 
 // Dubai-specific Controllers
@@ -8809,7 +8810,8 @@ class AdminProvider with ChangeNotifier {
       'FORWARDED_BY_ID': forwardedById,
       'FORWARDED_BY_NAME': forwardedByName,
       'MAIN_ISSUE': bottleType,
-      'SUB_ISSUE': additionalData,
+      // 'SUB_ISSUE': additionalData,
+      'SUB_ISSUE': additionalData?.values.first?.toString() ?? '',
       // 'SUB_DETAILS_ISSUE': _subDetailComplaint,
       'CREATED_AT': FieldValue.serverTimestamp(),
       'CALL_TYPE': "TICKET",
@@ -13036,5 +13038,111 @@ notifyListeners();
         .isEmpty) return 0;
     return int.tryParse(val.toString()) ?? 0;
   }
+
+
+
+  /// add coupons.............
+
+  Future<void> addCoupon(BuildContext context) async {
+    final prefs = await SharedPreferences.getInstance();
+    final userId = prefs.getString('userId') ?? 'Unknown';
+    final userName = prefs.getString('userName') ?? 'Unknown';
+    final jobRole = prefs.getString('job_role') ?? 'Unknown';
+
+    try {
+      isAddProductLoading = true;
+      notifyListeners();
+
+      final productImageUrl = await uploadProductImageToFirebase();
+
+      final couponId = DateTime.now().millisecondsSinceEpoch.toString();
+
+      final Map<String, dynamic> productPrices = {};
+      for (var region in _regionsList) {
+        final regionId = region.regionId;
+        final regionName = region.regionName;
+
+        final offPrice = double.tryParse(getDiscountController(regionId).text) ?? 0.0;
+        final price = double.tryParse(getPriceController(regionId).text) ?? 0.0;
+        final offerPrice = double.tryParse(getOfferPriceController(regionId).text) ?? 0.0;
+
+        productPrices[regionName] = {
+          "COUPON_OFFER_PRICE": offPrice,
+          "COUPON_PRICE": price,
+          "SELLING_PRICE": offerPrice,
+          "REGION_ID": regionId,
+          "REGION_NAME": regionName,
+        };
+      }
+
+      final couponData = {
+        "COUPON_ID": couponId,
+        "NAME": productNameController.text.trim(),
+        "COUPON_IMAGE": productImageUrl,
+        "DESCRIPTION": productDescriptionController.text.trim(),
+        "COUPON_SERIES": couponSeriesController.text.trim(),
+        "ADDED_BY": userId,
+        "ADDED_BY_NAME": userName,
+        "ADDED_TIME": DateTime.now(),
+        "COUPON_PRICE": productPrices,
+      };
+
+      await db.collection("COUPONS").doc(couponId).set(couponData, SetOptions(merge: true));
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Coupon added successfully!'),
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+
+      clearCoupon();
+
+      if (context.mounted) {
+        await Future.delayed(const Duration(seconds: 1));
+        if (context.mounted) {
+          finish(context);
+        }
+      }
+    } catch (e) {
+      print("Error adding coupon: $e");
+
+      if (context.mounted) {
+        finish(context);
+        clearCoupon();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to add coupon: $e'),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    } finally {
+      isAddProductLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void clearCoupon() {
+    productNameController.clear();
+    productDescriptionController.clear();
+    couponSeriesController.clear();
+    selectedProductImage = null;
+
+    for (var region in _regionsList) {
+      getPriceController(region.regionId).clear();
+      getDiscountController(region.regionId).clear();
+      getOfferPriceController(region.regionId).clear();
+    }
+
+    notifyListeners();
+  }
+
 
 }

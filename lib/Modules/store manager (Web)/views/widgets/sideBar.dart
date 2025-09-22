@@ -93,7 +93,6 @@ class Sidebar extends StatelessWidget {
                 value.calculateTotalPagesInvetry('Inventory In');
                 value.fetchAllStoreTransferReport();
                 value. getInventoryInOutReports("Inventory In");
-
                 sidebarProvider.setSelectedIndex(3);
               }
             ),

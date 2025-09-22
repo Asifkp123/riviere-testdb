@@ -2471,16 +2471,12 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (routeNumber.isNotEmpty && routeDataMap.containsKey(routeNumber)) {
           switch (agreementType) {
             case 'NEW':
-              routeDataMap[routeNumber]!['newAgreements'] =
-                  (routeDataMap[routeNumber]!['newAgreements'] as int) + bottles;
-              routeDataMap[routeNumber]!['totalSales'] =
-                  (routeDataMap[routeNumber]!['totalSales'] as int) + bottles;
+              routeDataMap[routeNumber]!['newAgreements'] = (routeDataMap[routeNumber]!['newAgreements'] as int) + bottles;
+              // routeDataMap[routeNumber]!['totalSales'] = (routeDataMap[routeNumber]!['totalSales'] as int) + bottles;
               break;
             case 'EXTRA':
-              routeDataMap[routeNumber]!['extraAgreements'] =
-                  (routeDataMap[routeNumber]!['extraAgreements'] as int) + bottles;
-              routeDataMap[routeNumber]!['totalSales'] =
-                  (routeDataMap[routeNumber]!['totalSales'] as int) + bottles;
+              routeDataMap[routeNumber]!['extraAgreements'] = (routeDataMap[routeNumber]!['extraAgreements'] as int) + bottles;
+              // routeDataMap[routeNumber]!['totalSales'] = (routeDataMap[routeNumber]!['totalSales'] as int) + bottles;
               break;
             case 'RETURN':
               routeDataMap[routeNumber]!['returnAgreements'] =
@@ -7275,8 +7271,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<ProductClass> allProducts = [];
   Map<String, Map<String, dynamic>> othersData = {};
 
-  StreamSubscription<QuerySnapshot>? currentStockSubscription;
-
+  StreamSubscription<QuerySnapshot>? warehouseStockSubscription;
+  StreamSubscription<QuerySnapshot>? productsStockSubscription;
   Future<void> fetchCurrentStockStatus() async {
     try {
       isLoadingCurrent = true;
@@ -7286,9 +7282,12 @@ class StoreManagerWebProvider with ChangeNotifier {
       if (currentStaffDetails?.staffRegionId == null) {
         throw Exception("Staff region ID not found");
       }
-      await currentStockSubscription?.cancel();
 
-      currentStockSubscription = db.collection("STOCKS")
+
+      await warehouseStockSubscription?.cancel();
+      await productsStockSubscription?.cancel();
+
+      warehouseStockSubscription = db.collection("STOCKS")
           .where("TYPE", isEqualTo: "WAREHOUSE")
           .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
           .snapshots()
@@ -7302,66 +7301,29 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         try {
-
           String warehouseId = warehouseSnapshot.docs.first.id;
           Map<String, dynamic> warehouseData = warehouseSnapshot.docs.first.data() as Map<String, dynamic>;
 
           fiveGallonData['filled'] = warehouseData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
           fiveGallonData['empty'] = warehouseData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
-          // fiveGallonData['damaged'] = warehouseData['DAMAGED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
-          await _fetchDamageStock();
 
-          currentStockSubscription = db.collection("STOCKS")
-              .doc(warehouseId)
-              .collection("PRODUCTS")
-              .snapshots()
-              .listen((QuerySnapshot productsSnapshot) {
-            petBottlesData.clear();
-            accessoriesData.clear();
-            othersData.clear();
+          await fetchDamageStock();
 
-            for (var productDoc in productsSnapshot.docs) {
-              Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
-
-              String productId = productData['PRODUCT_ID'] ?? '';
-              String productName = productData['NAME'] ?? '';
-              String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
-              String productImage = productData['PRODUCT_IMAGE'] ?? '';
-              int stock = productData['STOCK'] ?? 0;
-
-              Map<String, dynamic> productInfo = {
-                'productId': productId,
-                'productName': productName,
-                'quantity': stock,
-                'category': productCategory,
-                'imageUrl': productImage,
-              };
-
-              if (productCategory == "Pet Bottles") {
-                petBottlesData[productId] = productInfo;
-              } else if (productCategory == "Accessories") {
-                accessoriesData[productId] = productInfo;
-              } else if (productCategory == "Others") {
-                othersData[productId] = productInfo;
-              }
-            }
-
-            errorMessage = "";
-            isLoadingCurrent = false;
-            notifyListeners();
-          });
-
-          errorMessage = "";
-          isLoadingCurrent = false;
           notifyListeners();
 
+          _setupProductsSubscription(warehouseId);
+
         } catch (e) {
-          print("Error processing stock data: $e");
-          errorMessage = "Error processing stock data: $e";
+          print("Error processing warehouse stock data: $e");
+          errorMessage = "Error processing warehouse stock data: $e";
           isLoadingCurrent = false;
           notifyListeners();
         }
       });
+
+      errorMessage = "";
+      isLoadingCurrent = false;
+      notifyListeners();
 
     } catch (e) {
       print("Error setting up real-time stock listener: $e");
@@ -7370,43 +7332,97 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-  Future<void> _fetchDamageStock() async {
+  void _setupProductsSubscription(String warehouseId) {
+    productsStockSubscription = db.collection("STOCKS")
+        .doc(warehouseId)
+        .collection("PRODUCTS")
+        .snapshots()
+        .listen((QuerySnapshot productsSnapshot) {
+
+      petBottlesData.clear();
+      accessoriesData.clear();
+      othersData.clear();
+
+      for (var productDoc in productsSnapshot.docs) {
+        Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
+
+        String productId = productData['PRODUCT_ID'] ?? '';
+        String productName = productData['NAME'] ?? '';
+        String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
+        String productImage = productData['PRODUCT_IMAGE'] ?? '';
+        int stock = productData['STOCK'] ?? 0;
+
+        Map<String, dynamic> productInfo = {
+          'productId': productId,
+          'productName': productName,
+          'quantity': stock,
+          'category': productCategory,
+          'imageUrl': productImage,
+        };
+
+        if (productCategory == "Pet Bottles") {
+          petBottlesData[productId] = productInfo;
+        } else if (productCategory == "Accessories") {
+          accessoriesData[productId] = productInfo;
+        } else if (productCategory == "Others") {
+          othersData[productId] = productInfo;
+        }
+      }
+
+      print("Products Data Updated: Pet Bottles=${petBottlesData.length}, Accessories=${accessoriesData.length}");
+      notifyListeners();
+    });
+  }
+  StreamSubscription<QuerySnapshot>? damageStockSubscription;
+
+  Future<void> fetchDamageStock() async {
     try {
-      int totalDamagedFilled = 0;
-      int totalDamagedEmpty = 0;
-      await currentStockSubscription?.cancel();
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
-      final damageSnapshot = await db
+      damageStockSubscription?.cancel();
+
+      damageStockSubscription = db
           .collection('MARK_DAMAGE')
           .where('REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
+          .snapshots()
+          .listen((QuerySnapshot damageSnapshot) {
 
-      for (final damageDoc in damageSnapshot.docs) {
-        final damageData = damageDoc.data() as Map<String, dynamic>;
+        try {
+          int totalDamagedFilled = 0;
+          int totalDamagedEmpty = 0;
 
-        final damagedFilledQty = (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        totalDamagedFilled += damagedFilledQty;
+          for (final damageDoc in damageSnapshot.docs) {
+            final damageData = damageDoc.data() as Map<String, dynamic>;
 
-        final damagedEmptyQty = (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        totalDamagedEmpty += damagedEmptyQty;
-      }
+            final damagedFilledQty = (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+            totalDamagedFilled += damagedFilledQty;
 
-      fiveGallonData['damaged'] = totalDamagedFilled + totalDamagedEmpty;
+            final damagedEmptyQty = (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+            totalDamagedEmpty += damagedEmptyQty;
+          }
+
+          fiveGallonData['damaged'] = totalDamagedFilled + totalDamagedEmpty;
+
+          print("Damage Stock Updated: ${fiveGallonData['damaged']}");
+          notifyListeners();
+
+        } catch (e) {
+          print("Error processing damage stock: $e");
+          fiveGallonData['damaged'] = 0;
+          notifyListeners();
+        }
+      });
 
     } catch (e) {
-      print("Error fetching damage stock: $e");
+      print("Error setting up damage stock listener: $e");
       fiveGallonData['damaged'] = 0;
     }
   }
-  Future<void> cancelCurrentStockSubscription() async {
-    await currentStockSubscription?.cancel();
-    currentStockSubscription = null;
-  }
+
   /// new stock transfer funciotns.................
 
   Set<String> _expandedItems = {};

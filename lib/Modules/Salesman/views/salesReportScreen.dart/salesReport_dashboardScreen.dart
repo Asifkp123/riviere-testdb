@@ -587,7 +587,9 @@ class salesReport_dashboardScreen extends StatelessWidget {
                   text: 'Total Cash Payable '
                   '${reportPro.amountFormat(reportPro.totalSalesByCashAmount
                     // + reportPro.totalPenalty
-                    - (reportPro.depositReturnedAmount.abs()))
+                    // - (reportPro.depositReturnedAmount.abs())
+                    - (reportPro.depositReturnedAmount)
+                  )
                   } AED ',
                 fontSize:font14,
                 fontweight: wt700,
