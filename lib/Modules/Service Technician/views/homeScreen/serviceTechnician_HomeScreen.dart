@@ -57,9 +57,9 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
 
       serviceRequestPro.fetchServiceRequestCount(widget.userRouteNumber, widget.userRegion);
       serviceRequestPro.fetchAndSetNotifications(widget.userRouteNumber, widget.userRegion);
-      serviceRequestPro.fetchAllSalesServiceRequests(widget.userRouteNumber);
-
-      serviceRequestPro.fetchAllFacilityServiceRequests(widget.userRegionId);
+      // serviceRequestPro.fetchAllSalesServiceRequests(widget.userRegionId);
+      //
+      // serviceRequestPro.fetchAllFacilityServiceRequests(widget.userRegionId);
 
       serviceRequestPro.fetchPickUpServiceRequests(widget.userRouteNumber);
       serviceRequestPro.fetchPickUpFacilityServiceRequests(widget.userRouteNumber);
@@ -520,10 +520,16 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                     final isSale = srPro.selectedCategoryForServiceTech == "Sale";
                         final selected = srPro.selectedCategoryForServiceTech;
                     return ServiceTechnicianTabBarScreen(
-                        onCategorySelected: (category) {
+                        onCategorySelected: (category) async {
                           categoryProvider.setServiceTechCategory(category);
+                          final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
+                          print("ssssssssssssss $category");
+                          if(category=="All"){
+                            await serviceRequestPro.fetchAllServiceRequests(widget.userRegionId, "Facility");
+                          }
 
-                        }, selectedCount: 0,  selectedCategory: selectedCategory,isSale:isSale
+
+                        }, selectedCount:serviceRequestPro.allServiceRequests.length ,  selectedCategory: selectedCategory,isSale:isSale
                     );
                   }
                 ),
