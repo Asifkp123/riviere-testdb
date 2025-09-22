@@ -381,6 +381,58 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                                   context,
                                 ),
                               ),
+                              if (filterProvider.hasMoreRoutes && !filterProvider.isLoadingTable)
+                                Container(
+                                  padding: EdgeInsets.all(16),
+                                  child: Center(
+                                    child: ElevatedButton(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: blue3F9D,
+                                        padding: EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                      ),
+                                      onPressed: filterProvider.isLoadingMore
+                                          ? null
+                                          : () {
+                                        filterProvider.loadMoreRoutesTable();
+                                      },
+                                      child: filterProvider.isLoadingMore
+                                          ? Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          SizedBox(
+                                            width: 16,
+                                            height: 16,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                            ),
+                                          ),
+                                          SizedBox(width: 8),
+                                          Text(
+                                            "Loading...",
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      )
+                                          : Text(
+                                        "Load More Routes",
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+
                               if (filterProvider.isLoadingTable)
                                 Center(child: const CircularProgressIndicator()),
                             ],
@@ -857,6 +909,57 @@ class ProductsReportScreen extends StatelessWidget {
                                 context,
                               ),
                             ),
+                            if (provider.hasMoreRoutes && !provider.isLoadingTable)
+                              Container(
+                                padding: EdgeInsets.all(16),
+                                child: Center(
+                                  child: ElevatedButton(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: blue3F9D,
+                                      padding: EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                    ),
+                                    onPressed: provider.isLoadingMore
+                                        ? null
+                                        : () {
+                                      provider.loadMoreProductsRoutes();
+                                    },
+                                    child: provider.isLoadingMore
+                                        ? Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        SizedBox(
+                                          width: 16,
+                                          height: 16,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                          ),
+                                        ),
+                                        SizedBox(width: 8),
+                                        Text(
+                                          "Loading...",
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                        : Text(
+                                      "Load More Routes",
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
                             if (provider.isLoadingTable)
                               Center(child: const CircularProgressIndicator()),
                           ],

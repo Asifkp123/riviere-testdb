@@ -103,13 +103,13 @@
       // Update total items for pagination
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (context.mounted) {
-          newProvider.setExtraTotalItems(filteredAgreements.length);
+          newProvider.setNewTotalItems(filteredAgreements.length);
         }
       });
 
       // Pagination
-      final startIndex = newProvider.extraStartIndex;
-      final endIndex = newProvider.extraEndIndex > filteredAgreements.length ? filteredAgreements.length : newProvider.extraEndIndex;
+      final startIndex = newProvider.newStartIndex;
+      final endIndex = newProvider.newEndIndex > filteredAgreements.length ? filteredAgreements.length : newProvider.newEndIndex;
       final pagedAgreements = filteredAgreements.sublist(startIndex, endIndex);
 
       return ListView.builder(
@@ -120,7 +120,7 @@
             return _buildTableHeader(context);
           }
           final agreement = pagedAgreements[index - 1];
-          return _buildTableRow(context, agreement, index - 1, newProvider.extraStartIndex);
+          return _buildTableRow(context, agreement, index - 1, newProvider.newStartIndex);
         },
       );
     }
@@ -237,6 +237,7 @@
       final serialNumber = (startIndex + index + 1).toString();
 
       final rowData = [
+        // agreement.serialNumber,
         serialNumber,
         agreement.customerName,
         agreement.customerId,

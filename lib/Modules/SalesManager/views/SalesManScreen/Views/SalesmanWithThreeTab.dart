@@ -1501,15 +1501,14 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                   SalesManagerMainProvider>(
                                   context,
                                   listen: false);
-                              if (
-                                  widget.staffId != null) {
+                              // if (widget.staffId != null) {
                                 // print("Selected Staff ID: ${executive!.staffId}");
                                 // print("Is Sales Executive: $isSalesExecutive");
                                 // print("Is Sales Men: $isSalesMen");
                                 print(widget.staffId+"idididdidid");
                                 print(widget.staffRoutes+"route salesMen");
                                 provider.getCustomers(widget.staffId!, false, widget.staffRoutes,'SAVED');
-                              }
+                              // }
                               callNext(CustomersSalesman_salesManager(addedById: widget.addedById, addedByName: widget.addedByName, addedByPhone: widget.addedByPhone,staffRoute: widget.staffRoutes,staffId:widget.staffId ,staffRegion: widget.addedRegion,), context);
                             },
                             child:

@@ -38,12 +38,12 @@ class CustomersSalesman_salesManager extends StatelessWidget {
     this.isSalesMen = false,
     required this.addedById,required this.addedByName,required this.addedByPhone,required this.staffRoute,required this.staffId,required this.staffRegion
   });
-
+  final TextEditingController searchController = TextEditingController();
   @override
   Widget build(BuildContext context) {
     // Get provider reference
     final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
-    final TextEditingController searchController = TextEditingController();
+
 
     return Scaffold(
       backgroundColor: whiteF4F4,

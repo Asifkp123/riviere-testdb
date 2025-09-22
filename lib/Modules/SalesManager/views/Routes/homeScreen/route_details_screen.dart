@@ -25,6 +25,7 @@ import '../../../../../Constants/progressBarWithLabel_screen.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
+import '../../../../Salesman/controllers/salesmanHomeScreenController.dart';
 import '../../../../Salesman/views/homeScreen/widgets/orderCardLIst.dart';
 // import '../../../../Salesman/views/homeScreen/widgets/salesmanSalesBuildings.dart';
 import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
@@ -718,6 +719,9 @@ class RouteDetailsScreen extends StatelessWidget {
 
               child: InkWell(
                 onTap: () async {
+                  final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+                  final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context,listen: false);
+                  categoryProvider.selectCategory("Pending");
                   managerProvider.getRouteNumbersForChange(regionId);
                   print("1111111111111111");
                   managerProvider.getDriverEnquiry(addedById,'SAVED',regionId,filterByDate: true,
@@ -726,7 +730,9 @@ class RouteDetailsScreen extends StatelessWidget {
                   DateTime date=DateTime.now();
                   final first = DateTime(date.year, date.month, date.day);
                   final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                  final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+
+
+
                   await managerProviderServive.fetchServiceAgreementsForSalesMan(
                     DateTime.now(),'salesman',
                     executive.staffRoute.first,

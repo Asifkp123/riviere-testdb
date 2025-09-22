@@ -142,6 +142,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                       children: [
                                         InkWell(
                                           onTap: (){
+
                                             salesmanPro.decrementLostQuantity(customerData);
                                             salesmanPro.cancelGrandTotal(customerData);
                                           },
@@ -182,28 +183,28 @@ class SubserviceAgreementCancel extends StatelessWidget {
                             ),
                           ],
                         ),
-                        sizedBoxHT20,
-                        const Divider(
-                          color: grey9B9B,
-                          thickness: 0.45,
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text_Widget(
-                              text: 'Amount',
-                              fontSize: font13,
-                              fontweight: wt600,
-                            ),
-                            Consumer<SalesManProvider>(
-                                builder: (context24,salesmanPro,child) {
-                                  return Text_Widget(
-                                      text: '${salesmanPro.lostFiveGallonTotalPrice} AED',
-                                      fontSize: font14,
-                                      fontweight: wt600,
-                                      color: Colors.red);}),
-                          ],
-                        ),
+                        sizedBoxHT15,
+                        // const Divider(
+                        //   color: grey9B9B,
+                        //   thickness: 0.45,
+                        // ),
+                        // Row(
+                        //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //   children: [
+                        //     Text_Widget(
+                        //       text: 'Amount',
+                        //       fontSize: font13,
+                        //       fontweight: wt600,
+                        //     ),
+                        //     Consumer<SalesManProvider>(
+                        //         builder: (context24,salesmanPro,child) {
+                        //           return Text_Widget(
+                        //               text: '${salesmanPro.lostFiveGallonTotalPrice} AED',
+                        //               fontSize: font14,
+                        //               fontweight: wt600,
+                        //               color: Colors.red);}),
+                        //   ],
+                        // ),
                       ],
                     ),
                   ),
@@ -514,32 +515,32 @@ class SubserviceAgreementCancel extends StatelessWidget {
                       ),
                     ],
                   ),
-                  sizedBoxHT20,
-                  const Divider(
-                    color: grey9B9B,
-                    thickness: 0.45,
-                  ),
                   sizedBoxHT10,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text_Widget(
-                        text: 'Return Amount',
-                        fontSize: font13,
-                        fontweight: wt600,
-                      ),
-                      Consumer<SalesManProvider>(
-                          builder: (context24,salesmanPro,child) {
-                            return Text_Widget(
-                              text: '${salesmanPro.cancelFiveGallonTotalPrice} AED',
-                              fontSize: font13,
-                              fontweight: wt600,
-                              color: Colors.black,
-                            );
-                          }
-                      ),
-                    ],
-                  ),
+                  // const Divider(
+                  //   color: grey9B9B,
+                  //   thickness: 0.45,
+                  // ),
+                  // sizedBoxHT10,
+                  // Row(
+                  //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //   children: [
+                  //     Text_Widget(
+                  //       text: 'Return Amount',
+                  //       fontSize: font13,
+                  //       fontweight: wt600,
+                  //     ),
+                  //     Consumer<SalesManProvider>(
+                  //         builder: (context24,salesmanPro,child) {
+                  //           return Text_Widget(
+                  //             text: '${salesmanPro.cancelFiveGallonTotalPrice} AED',
+                  //             fontSize: font13,
+                  //             fontweight: wt600,
+                  //             color: Colors.black,
+                  //           );
+                  //         }
+                  //     ),
+                  //   ],
+                  // ),
                   sizedBoxHT10
                 ],
               ),
@@ -704,7 +705,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                     children: [
                       Text_Widget(
                         text: 'Summary',
-                        fontSize: font14,
+                        fontSize: font18,
                         fontweight: wt500,
                       ),
                     ],

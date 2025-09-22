@@ -481,6 +481,8 @@ class CustomerCareWebProvider with ChangeNotifier {
 ///
   Future<List<ServiceAgreementModel>> fetchServiceAgreementsByType(
       String type,{String? customerId}) async {
+    print("entered fetchServiceAgreementsByType $type");
+
     final stopwatch = Stopwatch()..start();
     final db = FirebaseFirestore.instance;
 
@@ -495,6 +497,8 @@ class CustomerCareWebProvider with ChangeNotifier {
           }
 
           QuerySnapshot querySnapshot = await query.get();
+
+          print("kkkkkkkkkkkkkkkk ${querySnapshot.docs.length}");
 
 
       // Extract raw maps from Firestore docs
@@ -1503,7 +1507,7 @@ class CustomerCareWebProvider with ChangeNotifier {
   int get cancelCurrentPage => _newCurrentPage;
   int get cancelTotalPages => (_newTotalItems / itemsPerPage).ceil();
   int get cancelStartIndex => (_newCurrentPage - 1) * itemsPerPage;
-  int get cancelEndIndex => newStartIndex + itemsPerPage;
+  int get cancelEndIndex => cancelStartIndex + itemsPerPage;
 
   // Methods for Extra pagination
   void setExtraTotalItems(int total) {

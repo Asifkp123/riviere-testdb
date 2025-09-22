@@ -175,7 +175,7 @@ adminProvider.getRegionsForAddRoute();
 
       });
     }
-    if (sidebarProvider.selectedIndex == 24) {
+    if (sidebarProvider.selectedIndex == 22) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         print("Navigated to dsrclearance");
 
