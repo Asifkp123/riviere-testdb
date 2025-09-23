@@ -2528,6 +2528,7 @@ if(fromWhere == "NEW"){
       "ADDED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
       "GRAND_TOTAL": saleGrandTotalAmount,
+      "TOTAL_SALES_AMOUNT": saleGrandTotalAmount,
       "TOTAL_BILL_AMOUNT": saleGrandTotalAmount,
       "TOTAL_PRICE": saleGrandTotalAmount,
       "AGREEMENT_TYPE": "NEW",
@@ -5102,7 +5103,7 @@ int totalCountByCard=0;
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
             .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
-            .aggregate(sum('GRAND_TOTAL'))
+            .aggregate(sum('TOTAL_SALES_AMOUNT'))
             .get(),
         // Get total sales by card
         db.collection("BILLS")
@@ -5204,7 +5205,7 @@ int totalCountByCard=0;
       ]);
 
       // Process results
-      totalSalesAmount = results[0].getSum('GRAND_TOTAL') ?? 0;
+      totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       totalCountByCard = results[2].count ?? 0;
       totalSalesByCashAmount = results[3].getSum('CASH') ?? 0;

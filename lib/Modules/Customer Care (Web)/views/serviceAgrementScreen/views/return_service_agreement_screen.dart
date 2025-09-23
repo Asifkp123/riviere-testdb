@@ -824,6 +824,7 @@ class _ReturnServiceAgreementScreenState
       final homeProvider =
           Provider.of<HomeScreenProviderForCC>(context, listen: false);
       final newProvider = Provider.of<CustomerCareWebProvider>(context);
+      final servicePro = Provider.of<ServiceAgreementProvider>(context);
 
       // -----------------------------
       // Apply filters
@@ -981,8 +982,12 @@ class _ReturnServiceAgreementScreenState
                             (newProvider.extraStartIndex + index + 1)
                                 .toString();
 
+                        final slno = "${(servicePro.pendingTaskCurrentPageIndex - 1) * servicePro.pendingTaskPageSize + index + 1}";
+
+
                         final rowData = [
-                          serialNumber,
+                          // serialNumber,
+                          slno,
                           agreement.customerName,
                           agreement.customerId,
                           agreement.customerPhone,

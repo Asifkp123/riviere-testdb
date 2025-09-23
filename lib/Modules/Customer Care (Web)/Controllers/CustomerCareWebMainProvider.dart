@@ -41,6 +41,7 @@ import '../modalClass/activityModel.dart';
 import '../modalClass/customerSearch.dart';
 import '../modalClass/jobRoles.dart';
 import '../modalClass/notificationModel.dart';
+import '../modalClass/routeModel.dart';
 import '../views/AdvancedSearch.dart';
 import 'activityLogsProvider.dart';
 import 'customer.dart';
@@ -558,7 +559,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print(selectedAgents.length);
       print(selectedExecutive.length);
       print("selectedAgents.length");
-      print("selectedExecutive.length");
+      print("selectedExecutive.length    ${phoneOrderAmountController.text}");
+      print("selectedProductsForCC.fold(0.0, (sum, p) => sum + p.priceForFirebase)  ${selectedProductsForCC.fold(0.0, (sum, p) => sum + p.priceForFirebase)}");
       // -- Build phone order data
       final Map<String, dynamic> phoneOrderData = {
         'DELIVERY_DATE': formattedDate,
@@ -574,8 +576,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'URGENT_ORDER': isUrgentOrderSelected ? 'Yes' : 'No',
         'PAYMENT_TYPE': _radioVal,
         'CUSTOMER_MESSAGE': messageController.text,
-        'BANK_TRANSFER_AMOUNT': int.parse(phoneOrderAmountController.text) ,
-
+        'BANK_TRANSFER_AMOUNT': phoneOrderAmountController.text.isNotEmpty || phoneOrderAmountController.text != ""? int.parse(phoneOrderAmountController.text) : '0',
+        // 'BANK_TRANSFER_AMOUNT':int.parse(phoneOrderAmountController.text),
         // -- Assignment
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
         // 'ASSIGNED_ROUTE': (selectedAgents.isEmpty ||selectedExecutive.isEmpty) ? routeId : '',
@@ -1972,6 +1974,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         print(
             'Removed $productName (ID: ${selectedProduct.productId}) from selectedProductsForCC');
       } else {
+
+        print("selectedProduct.productPrices[region] ${selectedProduct.productPrices[region]}");
         // Get price from productPrices
         final priceData = selectedProduct.productPrices[region] ??
             ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
@@ -12042,7 +12046,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           if (data['JOBROLL_TITLE'] != null) {
             String jobRollTitle = data['JOBROLL_TITLE'].toString();
             // Filter for only "Customer Care"
-            if (jobRollTitle == "Customer Care" || jobRollTitle == "Sales Manager") {
+            if (jobRollTitle == "Customer Care" || jobRollTitle == "Sales Manager" || jobRollTitle == "Sales Executive") {
               JobRolls jobRoll = JobRolls(
                 isJobRollSelected: false,
                 jobRollID: data['JOBROLL_ID'].toString(),
@@ -13996,6 +14000,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     final type = prefs.getString('Designation');
 
     final formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
+    Map<String, dynamic> previousRouteMap = {};
 
     // Prefixes for search
     final prefixes = <String>{};
@@ -14835,7 +14840,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           doc.id,
         );
         print(product.productCategoryName);
-        print("product.productCategoryNameproduct.productCategoryName");
+        print("product.productCategoryNameproduct.productCategoryName   customerPrice $customerPrice");
 
         switch (product.productCategoryName.toLowerCase()) {
           case 'coupons':
@@ -15063,6 +15068,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   bool isLoadingAgents = false;
   bool isLoadingExecutive = false;
+  bool isLoadingPreviousRoutes = false;
   List<Callbackmodel> agentsList = [];
   List<Callbackmodel> salesAgentList = [];
   List<Callbackmodel> salesExecutiveList = [];
@@ -18480,5 +18486,64 @@ print("returnProduct_PendingCount");
     print("🎉 Migration finished. Total processed: $processed");
   }
 
+List<PreviousRouteModel> previousRouteList = [];
+
+  PreviousRouteModel? selectedPreviousRoute;
+
+  getPreviousRoutes(String customerId) async{
+    previousRouteList.clear();
+    isLoadingPreviousRoutes = true;
+    notifyListeners();
+   await  db.collection('CUSTOMERS').doc(customerId).get().then((value) {
+      if (value.exists) {
+        final data = value.data();
+
+        if(data != null && data.containsKey('ROUTE_NUMBER')){
+          final currentRoute = data['ROUTE_NUMBER'];
+          previousRouteList.add(PreviousRouteModel(
+          data['REGION_ID']??"",
+          data['REGION']??"",
+          data['ROUTE_ID']??"",
+          data['ROUTE_NUMBER']??"",
+          "CURRENT ROUTE",
+              ));
+        }
+
+        if (data != null && data.containsKey('PREVIOUS_ROUTES')) {
+          final List<dynamic> routes = data['PREVIOUS_ROUTES'];
+
+          for (var ele in routes) {
+            previousRouteList.add(
+              PreviousRouteModel(
+                ele['REGION_ID'] ?? '',
+                ele['REGION'] ?? '',
+                ele['ROUTE_ID'] ?? '',
+                ele['ROUTE_NUMBER'] ?? '',
+                ele['ROUTE_STATUS'] ?? '',
+              ),
+            );
+          }
+
+        }
+      }
+    });
+    isLoadingPreviousRoutes = false;
+    notifyListeners();
+  }
+
+  bool isPreviousRouteSelected(PreviousRouteModel route) {
+    if(selectedPreviousRoute != null) {
+      return selectedPreviousRoute!.routeId == route.routeId;
+    }
+    else{
+      return false;
+    }
+  }
+
+  void togglePreviousRouteSelection(PreviousRouteModel route) {
+
+    selectedPreviousRoute = route;
+    notifyListeners();
+  }
 
 }

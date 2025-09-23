@@ -15,6 +15,7 @@ class SelectedProduct {
   String? offerPrice;
   TextEditingController proQuantity;
 
+
   double get productPrice =>
       double.tryParse(price.replaceAll(RegExp(r'[^\d.]'), '')) ?? 0.0;
 

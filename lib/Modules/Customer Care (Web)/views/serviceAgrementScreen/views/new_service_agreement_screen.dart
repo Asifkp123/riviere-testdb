@@ -234,11 +234,16 @@
       // Join product names (for reference, though we'll use Column for display)
       final productType = productNames.isEmpty ? 'None' : productNames.join(', ');
 
+      print("jjjjjjjjjjjiou startIndex $startIndex  index $index");
+
       final serialNumber = (startIndex + index + 1).toString();
+      final slno = "${(servicePro.pendingTaskCurrentPageIndex - 1) * servicePro.pendingTaskPageSize + index + 1}";
+      print("ytrytryyyyyyyyyyy serialNumber $serialNumber  slno = $slno");
 
       final rowData = [
-        // agreement.serialNumber,
-        serialNumber,
+        // agreement.serialNumber.toString(),
+        // serialNumber,
+        slno,
         agreement.customerName,
         agreement.customerId,
         agreement.customerPhone,
