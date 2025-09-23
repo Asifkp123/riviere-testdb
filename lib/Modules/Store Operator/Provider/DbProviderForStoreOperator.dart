@@ -20,10 +20,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
   DbProviderForStoreOperator() {
-    fetchSalesExecutives();
+    // fetchSalesExecutives();
     getAssignedRoutesForReport();
     getAllProducts();
-    getAllStaffDetails();
+    // getAllStaffDetails();
     // getPendingData();
     // getApprovedData();
     getAllProductsNameForReport();
@@ -31,7 +31,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     getTransferReport();
     loadProductNames();
     // getNotification();
-    getPendingData();
+    // getPendingData();
     // getStockTranfer();
   }
   Future<void> resetAllStockValues() async {
@@ -3677,6 +3677,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
 
   Future<void> getPendingData() async {
+    print("Fetching pending data...");
     if (_isLoadingTransferData) return;
 
     _isLoadingTransferData = true;
