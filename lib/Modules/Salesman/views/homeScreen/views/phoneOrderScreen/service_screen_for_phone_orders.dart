@@ -50,48 +50,12 @@ class ServiceScreenForPhoneOrders extends StatelessWidget {
           fontSize: 16,
 
         ),
-      body: IssueListScreen(addedByName: addedByName,addedByPhone: addedByPhone,addedById: addedById,request:request, region: region,regionId: regionId,),
+      body: IssueCard(addedByName: addedByName,addedByPhone: addedByPhone,addedById: addedById,request:request, region: region,regionId: regionId,),
     );
   }
 }
 
-class IssueListScreen extends StatelessWidget {
-  final String addedById;
-  final String addedByName;
-  final String addedByPhone;
-  final String region;
-  final String regionId;
-  final ServiceRequestSalesMan request;
 
-  const IssueListScreen({
-    super.key,
-    required this.addedById,
-    required this.addedByName,
-    required this.addedByPhone,
-    required this.region,
-    required this.regionId,
-    required this.request,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      child: SingleChildScrollView(
-        child: Column(
-          children: [
-            IssueCard(
-              request: request,
-              addedById: addedById,
-              addedByName: addedByName,
-              addedByPhone: addedByPhone, region: region, regionId:regionId,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 class IssueCard extends StatelessWidget {
 
@@ -129,378 +93,387 @@ class IssueCard extends StatelessWidget {
     // ];
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.3),
-            spreadRadius: 2,
-            blurRadius: 5,
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      child: SingleChildScrollView(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.corporate_fare_outlined,
-                      color: black0000,
-                      size: 24,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: Text_Widget(
-                        text: request.buildingname,
-                        fontSize: font14,
-                        fontweight: wt500,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            sizedBoxHT8,
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  height: 100,
-                  width: 100,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(19),
-                    image: DecorationImage(
-                      image:request.serviceProductImage!=null
-                          ? MemoryImage(request.serviceProductImage!)
-                          : const AssetImage('assets/images/water.png') as ImageProvider,
-                      fit: BoxFit.cover,
-                      onError: (exception, stackTrace) => const AssetImage('assets/images/water.png'),
-                    ),
-                  ),
-                ),
-                SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text_Widget(
-                        text: request.complaintTitle,
-                        color: blue8ED0,
-                        fontweight: FontWeight.w600,
-                        fontSize: 16,
-                      ),
-                      Text_Widget(
-                        text: request.complaintDetails,
-                        color: Colors.black,
-                        fontweight: FontWeight.w500,
-                        fontSize: 10,
-                      ),
-                      // const SizedBox(height: 4),
-                      // Text_Widget(
-                      //   text:
-                      //       "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.",
-                      //   fontSize: 12,
-                      //   fontweight: wt400,
-                      // ),
-                      SizedBox(height: 4),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            formatDate(request.createdDate),
-                            style: TextStyle(color: Colors.grey, fontSize: 12),
-                          ),
-                          Text_Widget(
-                            text: request.requestStatus == "Returned" ? "4 AED" : "",
-                            fontSize: 15,
-                            fontweight: wt600,
-                            color: blue3F9D,
-                          )
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            sizedBoxHT8,
             Container(
               decoration: BoxDecoration(
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
-                color: const Color.fromARGB(125, 244, 244, 245),
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text_Widget(
-                      text: request.customerName,
-                      color: black0000,
-                      fontweight: wt400,
-                      fontSize: font10),
-                  sizedBoxHT3,
-                  Row(
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text_Widget(
-                            text:request.customerPhone,
-                            fontweight: wt400,
-                            fontSize: font10,
-                            color: grey5A5A,
-                          ),
-                          Text_Widget(
-                            text: request.customerId,
-                            fontweight: wt400,
-                            fontSize: font10,
-                            color: grey5A5A,
-                          ),
-                        ],
-                      ),
-                      Expanded(
-                        child: Consumer<SalesmenHomescreenProvider>(
-                            builder: (context1, value1, child) {
-                          return  Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                              InkWell(
-                              onTap: () {
-                              value1.launchGoogleMaps();
-                              print('map Button clicked');
-                              },
-                              child: Image.asset(
-                              'assets/mapButton.png',
-                              scale: 2.9,
-                              ),
-                              ),
-                              sizedBoxWT10,
-                              InkWell(
-                              onTap: () {
-                              whatsappLaunch(number: request.customerPhone, message: '');
-                              print('whatsapp Button clicked');
-                              },
-                              child: Image.asset(
-                              'assets/whatsAppButton.png',
-                              scale: 2.9,
-                              ),
-                              ),
-                              sizedBoxWT10,
-                              InkWell(
-                              onTap: () {
-                              launchUrl(Uri.parse("tel://${request.customerPhone}"));
-                              print('call Button clicked');
-                              },
-                              child: Image.asset(
-                              'assets/callButton.png',
-                              scale: 2.67,
-                              ),
-                              ),
-                              ],
-                              );
-                        }),
-                      ),
-                    ],
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.withOpacity(0.3),
+                    spreadRadius: 2,
+                    blurRadius: 5,
                   ),
                 ],
               ),
-            ),
-            sizedBoxHT8,
-            Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(42),
-                    color: greyF4F5,
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.corporate_fare_outlined,
-                        color: black0000,
-                        size: 14,
-                      ),
-                      const SizedBox(
-                        width: 2,
-                      ),
-                      Text_Widget(
-                        text: request.floorno,
-                        fontSize: font14,
-                        fontweight: wt500,
-                      ),
-                    ],
-                  ),
-                ),
-                sizedBoxWT8,
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(42),
-                    color: greyF4F5,
-                  ),
-                  child: Row(
-                    children: [
-                      const ImageIcon(
-                        AssetImage('assets/icons/stackIcon.png'),
-                        color: black0000,
-                        size: 14,
-                      ),
-                      const SizedBox(
-                        width: 2,
-                      ),
-                      Text_Widget(
-                        text: request.routeno,
-                        fontSize: font14,
-                        fontweight: wt500,
-                      ),
-                    ],
-                  ),
-                ),
-                sizedBoxWT8,
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(42),
-                    color: greyF4F5,
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.bed_outlined,
-                        color: black0000,
-                        size: 16,
-                      ),
-                      const SizedBox(
-                        width: 2,
-                      ),
-                      Text_Widget(
-                        text: request.buildingno,
-                        fontSize: font14,
-                        fontweight: wt500,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            sizedBoxHT8,
-            Text_Widget(
-              text: "Riviere Product",
-              fontSize: 12.73,
-              color: Colors.black,
-              fontweight: FontWeight.w500,
-            ),
-            sizedBoxHT12,
-            Consumer<SalesManProvider>(
-              builder: (context5,salesManPro,child) {
-                return GridView.builder(
-                  shrinkWrap: true,
-                  itemCount: gridname.length,
-                  physics: NeverScrollableScrollPhysics(),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 8.0,
-                    mainAxisSpacing: 15,
-                    childAspectRatio: 4,
-                  ),
-                  itemBuilder: (context, index) {
-                    return InkWell(
-                      onTap: () {
-                        salesManPro.pickUpProductSerialCt.clear();
-                        if(index==0){
-                          showServicedDialog(context,addedById,addedByName,addedByPhone,request.serviceRequestId);
-                        }else if(index == 1){
-                          callNextReplacement( PickUpScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,region: region,regionId: regionId,
-                            requestId: request.serviceRequestId,request: request,), context);
-                        }else if( index == 2){
-                          callNextReplacement( ScanQrScreen(request:request,userPhone:addedByPhone,userName:addedByName,userId:addedById,userRouteNumber: request.routeno,userRegion: '',
-                            from: 'Standby',userPhoto:'' ,userRegionId: regionId,userDesignation: '',), context);
-                        }else if(index == 3){
-                          callNextReplacement(
-                              ReplaceScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:request.serviceRequestId,), context);
-                        }
-                      },
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: whiteF4F4,
-                          border: Border.all(color: blue3F9D),
-                          borderRadius: BorderRadius.circular(50),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.corporate_fare_outlined,
+                              color: black0000,
+                              size: 24,
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8),
+                              child: Text_Widget(
+                                text: request.buildingname,
+                                fontSize: font14,
+                                fontweight: wt500,
+                              ),
+                            ),
+                          ],
                         ),
-                        child: Center(
-                          child: Text_Widget(
-                            color: blue3F9D,
-                            text: gridname[index],
-                            fontSize: 14,
-                            fontweight: FontWeight.w600,
+                      ],
+                    ),
+                    sizedBoxHT8,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          height: 100,
+                          width: 100,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(19),
+                            image: DecorationImage(
+                              image:request.serviceProductImage!=null
+                                  ? MemoryImage(request.serviceProductImage!)
+                                  : const AssetImage('assets/images/water.png') as ImageProvider,
+                              fit: BoxFit.cover,
+                              onError: (exception, stackTrace) => const AssetImage('assets/images/water.png'),
+                            ),
                           ),
                         ),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text_Widget(
+                                text: request.complaintTitle,
+                                color: blue8ED0,
+                                fontweight: FontWeight.w600,
+                                fontSize: 16,
+                              ),
+                              Text_Widget(
+                                text: request.complaintDetails,
+                                color: Colors.black,
+                                fontweight: FontWeight.w500,
+                                fontSize: 10,
+                              ),
+                              // const SizedBox(height: 4),
+                              // Text_Widget(
+                              //   text:
+                              //       "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.",
+                              //   fontSize: 12,
+                              //   fontweight: wt400,
+                              // ),
+                              SizedBox(height: 4),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    formatDate(request.createdDate),
+                                    style: TextStyle(color: Colors.grey, fontSize: 12),
+                                  ),
+                                  Text_Widget(
+                                    text: request.requestStatus == "Returned" ? "4 AED" : "",
+                                    fontSize: 15,
+                                    fontweight: wt600,
+                                    color: blue3F9D,
+                                  )
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT8,
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        color: const Color.fromARGB(125, 244, 244, 245),
                       ),
-                    );
-                  },
-                );
-              }
-            ),
-            sizedBoxHT17,
-            Text_Widget(
-              text: "Outside Brand Product",
-              fontSize: 12.73,
-              color: Colors.black,
-              fontweight: FontWeight.w500,
-            ),
-            sizedBoxHT12,
-            GridView.builder(
-              shrinkWrap: true,
-              itemCount: grindsecond.length,
-              physics: NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 8.0,
-                mainAxisSpacing: 15,
-                childAspectRatio: 4,
+                      padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text_Widget(
+                              text: request.customerName,
+                              color: black0000,
+                              fontweight: wt400,
+                              fontSize: font10),
+                          sizedBoxHT3,
+                          Row(
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text_Widget(
+                                    text:request.customerPhone,
+                                    fontweight: wt400,
+                                    fontSize: font10,
+                                    color: grey5A5A,
+                                  ),
+                                  Text_Widget(
+                                    text: request.customerId,
+                                    fontweight: wt400,
+                                    fontSize: font10,
+                                    color: grey5A5A,
+                                  ),
+                                ],
+                              ),
+                              Expanded(
+                                child: Consumer<SalesmenHomescreenProvider>(
+                                    builder: (context1, value1, child) {
+                                  return  Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                      InkWell(
+                                      onTap: () {
+                                      value1.launchGoogleMaps();
+                                      print('map Button clicked');
+                                      },
+                                      child: Image.asset(
+                                      'assets/mapButton.png',
+                                      scale: 2.9,
+                                      ),
+                                      ),
+                                      sizedBoxWT10,
+                                      InkWell(
+                                      onTap: () {
+                                      whatsappLaunch(number: request.customerPhone, message: '');
+                                      print('whatsapp Button clicked');
+                                      },
+                                      child: Image.asset(
+                                      'assets/whatsAppButton.png',
+                                      scale: 2.9,
+                                      ),
+                                      ),
+                                      sizedBoxWT10,
+                                      InkWell(
+                                      onTap: () {
+                                      launchUrl(Uri.parse("tel://${request.customerPhone}"));
+                                      print('call Button clicked');
+                                      },
+                                      child: Image.asset(
+                                      'assets/callButton.png',
+                                      scale: 2.67,
+                                      ),
+                                      ),
+                                      ],
+                                      );
+                                }),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    sizedBoxHT8,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding:
+                              const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(42),
+                            color: greyF4F5,
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.corporate_fare_outlined,
+                                color: black0000,
+                                size: 14,
+                              ),
+                              const SizedBox(
+                                width: 2,
+                              ),
+                              Text_Widget(
+                                text: request.floorno,
+                                fontSize: font14,
+                                fontweight: wt500,
+                              ),
+                            ],
+                          ),
+                        ),
+                        sizedBoxWT8,
+                        Container(
+                          padding:
+                              const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(42),
+                            color: greyF4F5,
+                          ),
+                          child: Row(
+                            children: [
+                              const ImageIcon(
+                                AssetImage('assets/icons/stackIcon.png'),
+                                color: black0000,
+                                size: 14,
+                              ),
+                              const SizedBox(
+                                width: 2,
+                              ),
+                              Text_Widget(
+                                text: request.routeno,
+                                fontSize: font14,
+                                fontweight: wt500,
+                              ),
+                            ],
+                          ),
+                        ),
+                        sizedBoxWT8,
+                        Container(
+                          padding:
+                              const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(42),
+                            color: greyF4F5,
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.bed_outlined,
+                                color: black0000,
+                                size: 16,
+                              ),
+                              const SizedBox(
+                                width: 2,
+                              ),
+                              Text_Widget(
+                                text: request.buildingno,
+                                fontSize: font14,
+                                fontweight: wt500,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT8,
+                    const Text_Widget(
+                      text: "Riviere Product",
+                      fontSize: 12.73,
+                      color: Colors.black,
+                      fontweight: FontWeight.w500,
+                    ),
+                    sizedBoxHT12,
+                    Consumer<SalesManProvider>(
+                      builder: (context5,salesManPro,child) {
+                        return GridView.builder(
+                          shrinkWrap: true,
+                          itemCount: gridname.length,
+                          physics: NeverScrollableScrollPhysics(),
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 8.0,
+                            mainAxisSpacing: 15,
+                            childAspectRatio: 4,
+                          ),
+                          itemBuilder: (context, index) {
+                            return InkWell(
+                              onTap: () {
+                                salesManPro.pickUpProductSerialCt.clear();
+                                if(index==0){
+                                  showServicedDialog(context,addedById,addedByName,addedByPhone,request.serviceRequestId);
+                                }else if(index == 1){
+                                  callNextReplacement( PickUpScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,region: region,regionId: regionId,
+                                    requestId: request.serviceRequestId,request: request,), context);
+                                }else if( index == 2){
+                                  callNextReplacement( ScanQrScreen(request:request,userPhone:addedByPhone,userName:addedByName,userId:addedById,userRouteNumber: request.routeno,userRegion: '',
+                                    from: 'Standby',userPhoto:'' ,userRegionId: regionId,userDesignation: '',), context);
+                                }else if(index == 3){
+                                  callNextReplacement(
+                                      ReplaceScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:request.serviceRequestId,), context);
+                                }
+                              },
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: whiteF4F4,
+                                  border: Border.all(color: blue3F9D),
+                                  borderRadius: BorderRadius.circular(50),
+                                ),
+                                child: Center(
+                                  child: Text_Widget(
+                                    color: blue3F9D,
+                                    text: gridname[index],
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      }
+                    ),
+                    sizedBoxHT17,
+                    Text_Widget(
+                      text: "Outside Brand Product",
+                      fontSize: 12.73,
+                      color: Colors.black,
+                      fontweight: FontWeight.w500,
+                    ),
+                    sizedBoxHT12,
+                    GridView.builder(
+                      shrinkWrap: true,
+                      itemCount: grindsecond.length,
+                      physics: NeverScrollableScrollPhysics(),
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 8.0,
+                        mainAxisSpacing: 15,
+                        childAspectRatio: 4,
+                      ),
+                      itemBuilder: (context, index) {
+                        return InkWell(
+                          onTap: () {
+                            index == 0 ? showServicedDialog(context,addedById,addedByName,addedByPhone,request.serviceRequestId) : null;
+                            index == 1
+                                ? showPickUpDialog(context)
+                                : index == 2
+                                    ? showPickUpDialogForStadBuy(context)
+                                    : null;
+                          },
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: whiteF4F4,
+                              border: Border.all(
+                                color: blue3F9D,
+                              ),
+                              borderRadius: BorderRadius.circular(50),
+                            ),
+                            child: Center(
+                              child: Text_Widget(
+                                color: blue3F9D,
+                                text: grindsecond[index],
+                                // text: 'jjjjjjjjj',
+                                fontSize: 14,
+                                fontweight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
-              itemBuilder: (context, index) {
-                return InkWell(
-                  onTap: () {
-                    index == 0 ? showServicedDialog(context,addedById,addedByName,addedByPhone,request.serviceRequestId) : null;
-                    index == 1
-                        ? showPickUpDialog(context)
-                        : index == 2
-                            ? showPickUpDialogForStadBuy(context)
-                            : null;
-                  },
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: whiteF4F4,
-                      border: Border.all(
-                        color: blue3F9D,
-                      ),
-                      borderRadius: BorderRadius.circular(50),
-                    ),
-                    child: Center(
-                      child: Text_Widget(
-                        color: blue3F9D,
-                        text: grindsecond[index],
-                        // text: 'jjjjjjjjj',
-                        fontSize: 14,
-                        fontweight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                );
-              },
             ),
           ],
         ),
