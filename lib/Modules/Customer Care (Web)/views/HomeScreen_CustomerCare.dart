@@ -293,12 +293,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                               );
                                             },
                                           );
-                                          // showDialog(
-                                          //   context: context,
-                                          //   builder: (context) {
-                                          //     return Information_TransparentContainer();
-                                          //   },
-                                          // );
+
                                         },
                                         child: Container(
                                           width: width / 6.6,
@@ -347,7 +342,6 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                       children: [
                                         Text_Widget(
                                           text: val. agentName.length > 20 ? "${val.agentName.substring(0, 20)}..." : val.agentName,
-                                          // text: "Muhammed Naushad Para...",
                                           fontSize: font11,
                                           fontweight: wt600,
                                           color: blue3F9D,
@@ -1137,11 +1131,14 @@ Future<void> handleSearch(
         String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
         String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
         String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
-        String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '0';
+        String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '-';
+
+
+        // String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '0';
         int? customerDsrBottles = customers.first['DSR_BOTTLES'] ?? 0;
         // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
 print(customerDsrBottles);
-print("customerDsrBottlesqwqwq12121212 customerPrice $customerPrice");
+print("customerDsrBottlesqwqwq12121212");
 print(routID);
 
         await carePro.setCustomerID(

@@ -1543,7 +1543,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                         // + cashierPro.totalPenalty
                                                         // + cashierPro.totalSalesByCardAmount
                                                         + cashierPro.excessAmount)
-                                                        - (cashierPro.depositReturnedAmount + cashierPro.shortageAmount)
+                                                        - (cashierPro.depositReturnedAmount.abs() + cashierPro.shortageAmount)
                                                     } AED",
                                                     fontSize: 20,
                                                     fontweight: wt600,

@@ -7,30 +7,14 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 
 class ServiceTechnicianTabBarScreen extends StatefulWidget {
   final Function(String) onCategorySelected;
-  final int ServiceTechAll;
-  final int SerivceTechPickedUp;
-  final int ServiceTechAwaitingApproval;
-  final int ServiceTechPending;
-  final int ServiceTechInProgress;
-  final int ServiceTechPostPoned;
-  final int ServiceTechServiced;
-  final int ServiceTechReturn;
-  final int ServiceTechCompleted;
+  final int selectedCount;
   late  String  selectedCategory;
   bool isSale;
 
    ServiceTechnicianTabBarScreen(
       {super.key,
         required this.onCategorySelected,
-        required this.ServiceTechAll,
-        required this.SerivceTechPickedUp,
-        required this.ServiceTechAwaitingApproval,
-        required this.ServiceTechPending,
-        required this.ServiceTechInProgress,
-        required this.ServiceTechPostPoned,
-        required this.ServiceTechServiced,
-        required this.ServiceTechReturn,
-        required this.ServiceTechCompleted,
+        required this.selectedCount,
         required this.selectedCategory,
         required this.isSale,
       });
@@ -53,7 +37,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       height: 45,
       decoration: BoxDecoration(
         border: Border.all(color: whiteE6E6),
@@ -89,7 +73,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                         ),
                         Visibility(
                           visible:
-                          widget.selectedCategory == "All" && widget.ServiceTechAll > 0,
+                          widget.selectedCategory == "All" && widget.selectedCount > 0,
                           child: Row(
                             children: [
                               sizedBoxWT10,
@@ -103,7 +87,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                     borderRadius: BorderRadius.circular(10)),
                                 child: Center(
                                   child: Text_Widget(
-                                    text: widget.ServiceTechAll.toString(),
+                                    text: widget.selectedCount.toString(),
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
                                     color: widget.selectedCategory == "All"
@@ -146,7 +130,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                         ),
                         Visibility(
                           visible: widget.selectedCategory == "Picked Up" &&
-                              widget.SerivceTechPickedUp > 0,
+                              widget.selectedCount > 0,
                           child: Row(
                             children: [
                               sizedBoxWT10,
@@ -160,7 +144,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                     borderRadius: BorderRadius.circular(10)),
                                 child: Center(
                                   child: Text_Widget(
-                                    text: widget.SerivceTechPickedUp.toString(),
+                                    text: widget.selectedCount.toString(),
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
                                     color: widget.selectedCategory == "Picked Up"
@@ -205,7 +189,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                         ),
                         Visibility(
                           visible: widget.selectedCategory == "Awaiting Approval" &&
-                              widget.ServiceTechAwaitingApproval > 0,
+                              widget.selectedCount > 0,
                           child: Row(
                             children: [
                               sizedBoxWT10,
@@ -218,7 +202,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                     borderRadius: BorderRadius.circular(10)),
                                 child: Center(
                                   child: Text_Widget(
-                                    text: widget.ServiceTechAwaitingApproval.toString(),
+                                    text: widget.selectedCount.toString(),
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
                                     color: widget.selectedCategory == "Awaiting Approval"
@@ -260,7 +244,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                         ),
                         Visibility(
                           visible: widget.selectedCategory == "Pending" &&
-                              widget.ServiceTechPending > 0,
+                              widget.selectedCount > 0,
                           child: Row(
                             children: [
                               sizedBoxWT10,
@@ -273,7 +257,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                     borderRadius: BorderRadius.circular(10)),
                                 child: Center(
                                   child: Text_Widget(
-                                    text: widget.ServiceTechPending.toString(),
+                                    text: widget.selectedCount.toString(),
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
                                     color: widget.selectedCategory == "Pending"
@@ -317,7 +301,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                         ),
                         Visibility(
                           visible:
-                          widget.selectedCategory == "In Progress" && widget.ServiceTechInProgress > 0,
+                          widget.selectedCategory == "In Progress" && widget.selectedCount > 0,
                           child: Row(
                             children: [
                               sizedBoxWT10,
@@ -331,7 +315,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                     borderRadius: BorderRadius.circular(10)),
                                 child: Center(
                                   child: Text_Widget(
-                                    text: widget.ServiceTechInProgress.toString(),
+                                    text: widget.selectedCount.toString(),
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
                                     color: widget.selectedCategory == "In Progress"
@@ -371,7 +355,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                         ),
                         Visibility(
                           visible: widget.selectedCategory == "Postponed" &&
-                              widget.ServiceTechPostPoned > 0,
+                              widget.selectedCount > 0,
                           child: Row(
                             children: [
                               sizedBoxWT10,
@@ -385,7 +369,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                     borderRadius: BorderRadius.circular(10)),
                                 child: Center(
                                   child: Text_Widget(
-                                    text: widget.ServiceTechPostPoned.toString(),
+                                    text: widget.selectedCount.toString(),
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
                                     color: widget.selectedCategory == "Postponed"
@@ -426,7 +410,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                         ),
                         Visibility(
                           visible: widget.selectedCategory == "Serviced" &&
-                              widget.ServiceTechServiced > 0,
+                              widget.selectedCount > 0,
                           child: Row(
                             children: [
                               sizedBoxWT10,
@@ -440,7 +424,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                     borderRadius: BorderRadius.circular(10)),
                                 child: Center(
                                   child: Text_Widget(
-                                    text: widget.ServiceTechServiced.toString(),
+                                    text: widget.selectedCount.toString(),
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
                                     color: widget.selectedCategory == "Serviced"
@@ -481,7 +465,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                         ),
                         Visibility(
                           visible: widget.selectedCategory == "Return" &&
-                              widget.ServiceTechReturn > 0,
+                              widget.selectedCount > 0,
                           child: Row(
                             children: [
                               sizedBoxWT10,
@@ -495,7 +479,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                     borderRadius: BorderRadius.circular(10)),
                                 child: Center(
                                   child: Text_Widget(
-                                    text: widget.ServiceTechReturn.toString(),
+                                    text: widget.selectedCount.toString(),
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
                                     color: widget.selectedCategory == "Return"

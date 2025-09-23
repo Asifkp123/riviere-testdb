@@ -992,7 +992,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                       ),
                                       Text_Widget(
                                         // text: '${summary.grandTotal+summary.totalLostAmount} AED',
-                                        text: '${summary.totalBillAmount} AED',
+                                        text: summary.agreementType=="CANCEL"?'${summary.agreementPrice} AED':'${summary.totalBillAmount} AED',
                                         fontSize: font14,
                                         fontweight: wt600,
                                       ),

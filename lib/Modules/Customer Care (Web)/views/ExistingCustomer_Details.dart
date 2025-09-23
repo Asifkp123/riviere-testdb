@@ -93,10 +93,15 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         print("displayPhone");
                                         return GestureDetector(
                                           onTap: () {
-                                            // print('Code Print hhhhhh h h eereee');
-                                            carePro.setCustomerID(  customer['CUSTOMER_STATUS'],customer['CUSTOMER_ID'], context, customer['REGION'],customer['ROUTE_ID']
-                                              ,customer['ROUTE_NUMBER'],customer['CUSTOMER_PRICE'],
 
+                                            carePro.setCustomerID(
+                                              customer['CUSTOMER_STATUS'],
+                                              customer['CUSTOMER_ID'],
+                                              context,
+                                              customer['REGION'],
+                                              customer['ROUTE_ID']??"",
+                                              customer['ROUTE_NUMBER']??"",
+                                              customer['CUSTOMER_PRICE'].toString(),
                                               customer['DSR_BOTTLES']??0,
 
                                             );

@@ -219,7 +219,6 @@ for(var element in filterSalesByCardList){
        creditCustomerCountNew = results[11].count ?? 0;
        creditAmount = results[12].getSum('CREDIT') ?? 0;
 
-
       // Count results
       totalCountByCard = results[1].count ?? 0;
       totalSalesByCorporateCustomersCount = results[2].count ?? 0;

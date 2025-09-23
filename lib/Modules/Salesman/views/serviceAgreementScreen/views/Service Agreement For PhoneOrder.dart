@@ -77,41 +77,41 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                             fontweight: wt500,
                             color: blue3F9D,
                           ),
-                          Consumer<Servicerequestcontrollers>(
-                              builder: (context,val,child) {
-                              return Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 6),
-                                    decoration: BoxDecoration(
-                                      color: greyF4F5,
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                    child: Text_Widget(
-                                      text: 'Sale ${val.saleCount.toString()}',
-                                      fontSize: font12,
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                  sizedBoxWT8,
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 6),
-                                    decoration: BoxDecoration(
-                                      color: greyF4F5,
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                    child: Text_Widget(
-                                      text: 'Facility ${val.facilityCount.toString()}',
-                                      fontSize: font12,
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                ],
-                              );
-                            }
-                          ),
+                          // Consumer<Servicerequestcontrollers>(
+                          //     builder: (context,val,child) {
+                          //     return Row(
+                          //       children: [
+                          //         Container(
+                          //           padding: const EdgeInsets.symmetric(
+                          //               horizontal: 10, vertical: 6),
+                          //           decoration: BoxDecoration(
+                          //             color: greyF4F5,
+                          //             borderRadius: BorderRadius.circular(16),
+                          //           ),
+                          //           child: Text_Widget(
+                          //             text: 'Sale ${val.saleCount.toString()}',
+                          //             fontSize: font12,
+                          //             color: Colors.black,
+                          //           ),
+                          //         ),
+                          //         sizedBoxWT8,
+                          //         Container(
+                          //           padding: const EdgeInsets.symmetric(
+                          //               horizontal: 10, vertical: 6),
+                          //           decoration: BoxDecoration(
+                          //             color: greyF4F5,
+                          //             borderRadius: BorderRadius.circular(16),
+                          //           ),
+                          //           child: Text_Widget(
+                          //             text: 'Facility ${val.facilityCount.toString()}',
+                          //             fontSize: font12,
+                          //             color: Colors.black,
+                          //           ),
+                          //         ),
+                          //       ],
+                          //     );
+                          //   }
+                          // ),
                         ],
                       ),
                       sizedBoxHT10,
