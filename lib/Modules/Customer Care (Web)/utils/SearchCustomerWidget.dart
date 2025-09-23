@@ -90,7 +90,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
           String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
           String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
           String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '-';
-          int? dstBottles = customers.first['DSR_BOTTLES'] ?? '0';
+          int? dstBottles = customers.first['DSR_BOTTLES'] ?? 0;
           // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
           print("Regionsss: $routID, Customer ID: $cusID");
           print("ROUTE_NUMBEReeeeeeeeeeeeeeee: $routID, Customer ID: $routNumber");
@@ -100,10 +100,10 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
           customerStatus,
             cusID,
             context,
-            (region.isNotEmpty ? region ?? '-' : '-'),
-            (routID.isNotEmpty ? routID ?? '-' : '-'),
-            (routNumber.isNotEmpty ?routNumber ?? '-' : '-'),
-            (customerPrice.isNotEmpty ?customerPrice ?? '-' : '-'),
+            (region.isNotEmpty ? region : '-'),
+            (routID.isNotEmpty ? routID : '-'),
+            (routNumber.isNotEmpty ?routNumber  : '-'),
+            (customerPrice.isNotEmpty ?customerPrice : '-'),
             (dstBottles != null ?dstBottles ?? 0 : 0),
           );
 

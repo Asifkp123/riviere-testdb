@@ -267,7 +267,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                     onPressed: () {
                       SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
                       salesmanPro.fetchAssignedPendingTasks(widget.regionId,widget.route,'SALESMAN',widget.userId);
-                      provider.fetchPendingServiceRequests(widget.route);
+                      provider.fetchPendingServiceRequests(widget.route,widget.regionId,);
                       // provider.fetchReturnProductTask(widget.regionId,widget.route);
                       callNext(PendingTaskScreenForSalesMan(
                         addedById: widget.userId,

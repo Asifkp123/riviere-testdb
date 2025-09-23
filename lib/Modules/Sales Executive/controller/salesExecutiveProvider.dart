@@ -8579,14 +8579,14 @@ notifyListeners();
       SerialNumberModel serialData = SerialNumberModel(
         serialNumber: serialNumber,
         productId: product.productId,
-        productName: product.productName,
+        productName: product.productName,productPrice: product.price,
         productImage: product.productImage,
         productCategory: product.productCategory,
         addedTime: DateTime.now(),
         addedByName: userName ?? '',
         addedByRegion: region ?? '',
         phoneNumber: phoneNumber,
-        route: route,
+        route: route,saleType: product.plans
       );
 
       _localSerialNumbers.add(serialData);
@@ -8639,6 +8639,7 @@ notifyListeners();
 
         if (saleDate != null) firebaseData['SALE_DATE'] = saleDate;
         if (saleDateMilli != null) firebaseData['SALE_DATE_MILLI'] = saleDateMilli;
+       firebaseData['STATUS'] = 'ACTIVE';
 
         await db.collection('SERIAL_NUMBER').doc(docId).set(firebaseData);
         print('Uploaded: ${serialData.productName} - ${serialData.serialNumber}');
@@ -9740,14 +9741,14 @@ notifyListeners();
       SerialNumberModel serialData = SerialNumberModel(
         serialNumber: serialNumber,
         productId: product.couponId,
-        productName: product.couponName,
+        productName: product.couponName,productPrice: product.couponPrice.toDouble(),
         productImage: product.couponImage,
         productCategory: "COUPON",
         addedTime: DateTime.now(),
         addedByName: userName,
         addedByRegion: region,
         phoneNumber: phoneNumber,
-        route: route,
+        route: route,saleType: 'Sale'
       );
 
       if (_isShowingSingleQRDialog) {
