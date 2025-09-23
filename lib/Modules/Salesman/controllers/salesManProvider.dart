@@ -1719,7 +1719,8 @@ bool customerDetailsLoading=false;
 
         // Ensure agreements is a List<String>
         final agreements = List<String>.from(billData["AGREEMENTS"] ?? []);
-        if (agreements.contains("CANCELLED") || agreements.contains("LOST")) {
+        if (agreements.contains("CANCELLED")) {
+        // if (agreements.contains("CANCELLED") || agreements.contains("LOST")) {
           // Fetch from SERVICE_AGREEMENTS instead
           final agreementsSnap = await db
               .collection("SERVICE_AGREEMENTS")
