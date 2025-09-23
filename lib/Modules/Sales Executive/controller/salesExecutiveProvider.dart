@@ -8639,6 +8639,7 @@ notifyListeners();
 
         if (saleDate != null) firebaseData['SALE_DATE'] = saleDate;
         if (saleDateMilli != null) firebaseData['SALE_DATE_MILLI'] = saleDateMilli;
+       firebaseData['STATUS'] = 'ACTIVE';
 
         await db.collection('SERIAL_NUMBER').doc(docId).set(firebaseData);
         print('Uploaded: ${serialData.productName} - ${serialData.serialNumber}');

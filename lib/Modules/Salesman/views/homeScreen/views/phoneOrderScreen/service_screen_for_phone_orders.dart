@@ -151,7 +151,7 @@ class IssueCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.corporate_fare_outlined,
                       color: black0000,
                       size: 24,
@@ -427,7 +427,7 @@ class IssueCard extends StatelessWidget {
                             requestId: request.serviceRequestId,request: request,), context);
                         }else if( index == 2){
                           callNextReplacement( ScanQrScreen(request:request,userPhone:addedByPhone,userName:addedByName,userId:addedById,userRouteNumber: request.routeno,userRegion: '',
-                            from: 'Standby',userPhoto:'' ,userRegionId: '',userDesignation: '',), context);
+                            from: 'Standby',userPhoto:'' ,userRegionId: regionId,userDesignation: '',), context);
                         }else if(index == 3){
                           callNextReplacement(
                               ReplaceScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:request.serviceRequestId,), context);
@@ -493,6 +493,7 @@ class IssueCard extends StatelessWidget {
                       child: Text_Widget(
                         color: blue3F9D,
                         text: grindsecond[index],
+                        // text: 'jjjjjjjjj',
                         fontSize: 14,
                         fontweight: FontWeight.w600,
                       ),

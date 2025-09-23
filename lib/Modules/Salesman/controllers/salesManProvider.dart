@@ -2547,7 +2547,8 @@ if(fromWhere=="PHONE_ORDER"){
     checkGrandAmountEqual = true;
   }
 }else{
-  double grandTotal = salesDetailsGrandTotal-returnAgreementGrandTotal;
+  // double grandTotal = salesDetailsGrandTotal-returnAgreementGrandTotal;
+  double grandTotal = salesDetailsGrandTotal;
   if (couponCount > dsrSaleCount) {
     errorText3 = "Coupon count cannot exceed $dsrSaleCount";
     paymentControllers["Coupon"]?.clear();
@@ -2559,7 +2560,12 @@ if(fromWhere=="PHONE_ORDER"){
     } else if (field == "Card") {
       errorText2 = "Amount must equal Total";
     } else if (field == "Coupon") {
-      errorText3 = "Amount must equal Total";
+      print("couponAmount $couponAmount");
+      if(couponAmount!=grandTotal){
+        print("ffffffffffffffff ");
+        errorText3 = "Amount must equal Total";
+      }
+
     }
     checkGrandAmountEqual = true;
   }
@@ -2753,10 +2759,10 @@ notifyAgreementPdf(bool value){
    //
    //   notifyListeners();
    // }
+
    void togglePaymentSelection(String value) {
      if (selectedPaymentTypes.contains(value)) {
        selectedPaymentTypes.remove(value);
-
 
        if (paymentControllers.containsKey(value)) {
          paymentControllers[value]?.clear();
@@ -7043,27 +7049,29 @@ productReturnAgreement(CustomerDetailsModel customerData,String key,String taskI
         .collection("CUSTOMERS")
         .where("LOOP_NUMBER", isEqualTo: 20)
         .where("REGION_ID", isEqualTo: "1756891204994000")
-        .where("DELIVERY_DAY_LOWERCASE", isEqualTo: "monday") // lowercase aanu field
+        .where("ROUTE_NUMBER", isEqualTo: "8086")
+        .where("DELIVERY_DAY_LOWERCASE", isEqualTo: "tuesday") // lowercase aanu field
         .get();
 
     for (var ee in qq.docs) {
       Map<String, dynamic> map = ee.data();
       // FIVE_GALLON_BOTTLE
-      Map<String, dynamic> bottle = Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]);
+      // Map<String, dynamic> bottle = Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]);
+      //
+      // // Deposit update
+      // bottle["DEPOSIT"] = 6;
+      //
+      // // DSR_BOTTLES calculate
+      // int newDSR = (bottle["DEPOSIT"] ?? 0) + (bottle["FACILITY"] ?? 0);
+      //
+      // // Firestore update
+      // await db.collection("CUSTOMERS").doc(ee.id).update({
+      //   "FIVE_GALLON_BOTTLE": bottle,
+      //   "DSR_BOTTLES": newDSR,
+      // });
+      await db.collection("CUSTOMERS").doc(ee.id).delete();
 
-      // Deposit update
-      bottle["DEPOSIT"] = 6;
-
-      // DSR_BOTTLES calculate
-      int newDSR = (bottle["DEPOSIT"] ?? 0) + (bottle["FACILITY"] ?? 0);
-
-      // Firestore update
-      await db.collection("CUSTOMERS").doc(ee.id).update({
-        "FIVE_GALLON_BOTTLE": bottle,
-        "DSR_BOTTLES": newDSR,
-      });
-
-      print("Updated Customer ${map["CUSTOMER_NAME_LOWERCASE"]} → DEPOSIT: 6, DSR_BOTTLES: $newDSR");
+      print("Updated Customer ${map["CUSTOMER_NAME_LOWERCASE"]} → DEPOSIT: 6, DSR_BOTTLES: ");
     }
   }
 bool servicePickUpLoader=false;
@@ -7076,6 +7084,7 @@ bool servicePickUpLoader=false;
     final querySnapshot = await db
         .collection("SERIAL_NUMBER")
         .where("SERIAL_NUMBER", isEqualTo: serialNo.trim())
+        .where("STATUS", isEqualTo: 'ACTIVE')
         .get();
 
     return querySnapshot.docs.isNotEmpty;
