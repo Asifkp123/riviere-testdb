@@ -255,7 +255,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                   }else{
                                                     ScaffoldMessenger.of(context).showSnackBar(
 
-                                                      SnackBar(content: Text(" Please enter customer message "),
+                                                      const SnackBar(content: Text(" Please enter customer message "),
                                                       backgroundColor: Colors.red,
                                                       ),
                                                     );
@@ -287,7 +287,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                               );
                                             }
                                           ),
-                                          SizedBox(width: 5,),
+                                          const SizedBox(width: 5,),
 
                                           Consumer<CustomerCareWebMainProvider>(
                                             builder: (context244,ccMainPro,child) {
@@ -345,22 +345,33 @@ class ExistingCustomer_Details extends StatelessWidget {
                                             // admin. clearselectedProducts();
                                             // admin. clearselectedProducts();
                                             // admin.getAllProducts();
-                                            admin.clearSelectedProducts();
-                                            admin.clearSelectedStaffIDs();
-                                            admin.fetchPhoneOrderJobRoles();
-                                            admin.getCoupenProducts(region);
+                                            String status = admin.getCustomerStatus();
+                                            if(status != 'PENDING'){
+                                              admin.clearSelectedProducts();
+                                              admin.clearSelectedStaffIDs();
+                                              admin.fetchPhoneOrderJobRoles();
+                                              admin.getCoupenProducts(region);
 
-                                            callNext(
-                                                PhoneOrderPage_CustomerCareWeb(region:region,
-                                                  cusID: value123.selectedCustomerID,docID: "",isEdit: false, routeId: value123.selectedCustomerRouteId,
-                                                  cusDsrBottles: value123.selectedCustomerDsrBottles,
-                                                  routeNo: value123.selectedCustomerRouteName,
+                                              callNext(
+                                                  PhoneOrderPage_CustomerCareWeb(region:region,
+                                                    cusID: value123.selectedCustomerID,docID: "",isEdit: false, routeId: value123.selectedCustomerRouteId,
+                                                    cusDsrBottles: value123.selectedCustomerDsrBottles,
+                                                    routeNo: value123.selectedCustomerRouteName,
 
 
 
 
+                                                  ),
+                                                  context);
+                                            }
+                                            else{
+                                              ScaffoldMessenger.of(context).showSnackBar(
+
+                                                const SnackBar(content: Text("This customer have not purchased anything yet."),
+                                                  backgroundColor: Colors.red,
                                                 ),
-                                                context);
+                                              );
+                                            }
                                           },
                                           child: Container(
                                             height: height / 14,
@@ -414,19 +425,31 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         ///raiseATicket
                                         InkWell(
                                           onTap: () {
-                                            value.clearRaisaTicketFormData();
-                                            value123.getCustomerDsrCount(value123.selectedCustomerID);
-                                            value. selectedAgents.clear();
-                                            value. selectedAll = false;
-                                            value.fetchRaiseTicketJobRoles();
-                                            showDialog(
-                                              context: context,
-                                              builder: (context) {
-                                                return RaiseATicketForCustomer(
-                                                  cusId: value123.selectedCustomerID,
-                                                );
-                                              },
-                                            );
+                                            String status = admin.getCustomerStatus();
+                                            if(status != 'PENDING'){
+                                              value.clearRaisaTicketFormData();
+                                              value123.getCustomerDsrCount(value123.selectedCustomerID);
+                                              value. selectedAgents.clear();
+                                              value. selectedAll = false;
+                                              value.fetchRaiseTicketJobRoles();
+                                              showDialog(
+                                                context: context,
+                                                builder: (context) {
+                                                  return RaiseATicketForCustomer(
+                                                    cusId: value123.selectedCustomerID,
+                                                  );
+                                                },
+                                              );
+                                            }
+                                            else{
+                                              ScaffoldMessenger.of(context).showSnackBar(
+
+                                                const SnackBar(content: Text("This customer have not purchased anything yet."),
+                                                  backgroundColor: Colors.red,
+                                                ),
+                                              );
+                                            }
+
                                           },
                                           child: Container(
                                             height: height / 14,
@@ -486,17 +509,29 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       ///serviceRequest
                                       InkWell(
                                         onTap: () {
-                                          value.setSelectedIndex();
-                                          value.cleardataForServiceRequest();
-                                          showDialog(
-                                            context: context,
-                                            builder: (BuildContext context) {
+                                          String status = value.getCustomerStatus();
+                                          if(status != 'PENDING'){
+                                            value.setSelectedIndex();
+                                            value.cleardataForServiceRequest();
+                                            showDialog(
+                                              context: context,
+                                              builder: (BuildContext context) {
 
-                                              return ServiceRequestForCustomerCare(
-                                                cusID: value123.selectedCustomerID, requestId: '',
-                                              );
-                                            },
-                                          );
+                                                return ServiceRequestForCustomerCare(
+                                                  cusID: value123.selectedCustomerID, requestId: '',
+                                                );
+                                              },
+                                            );
+                                          }
+                                          else{
+                                            ScaffoldMessenger.of(context).showSnackBar(
+
+                                              const SnackBar(content: Text("This customer have not purchased anything yet."),
+                                                backgroundColor: Colors.red,
+                                              ),
+                                            );
+                                          }
+
                                         },
                                         child: Container(
                                           height: height / 14,
@@ -552,29 +587,41 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         builder: (context33,ccWebPro,child) {
                                           return InkWell(
                                             onTap: () async {
-                                            bool alreadyMarked=await ccWebPro.checkCustomerOnVacation(customer);
+                                              String status = value.getCustomerStatus();
+                                              if(status != 'PENDING'){
+                                                bool alreadyMarked=await ccWebPro.checkCustomerOnVacation(customer);
 
-                                            if(alreadyMarked){
-                                              showDialog(
-                                                context: context,
-                                                builder: (context) {
-                                                  return EditMarkVacation_showDialog(
-                                                    customer:  value123.selectedCustomerID,
-                                                    docId: ccWebPro.markVacationId,
+                                                if(alreadyMarked){
+                                                  showDialog(
+                                                    context: context,
+                                                    builder: (context) {
+                                                      return EditMarkVacation_showDialog(
+                                                        customer:  value123.selectedCustomerID,
+                                                        docId: ccWebPro.markVacationId,
+                                                      );
+                                                    },
                                                   );
-                                                },
-                                              );
-                                            }else{
-                                              ccWebPro.clearVacationData();
-                                              showDialog(
-                                                context: context,
-                                                builder: (context) {
-                                                  return MarkVacation_showDialog(
-                                                    customer:  value123.selectedCustomerID,
+                                                }
+                                                else{
+                                                  ccWebPro.clearVacationData();
+                                                  showDialog(
+                                                    context: context,
+                                                    builder: (context) {
+                                                      return MarkVacation_showDialog(
+                                                        customer:  value123.selectedCustomerID,
+                                                      );
+                                                    },
                                                   );
-                                                },
-                                              );
-                                            }
+                                                }
+                                              }
+                                              else{
+                                                ScaffoldMessenger.of(context).showSnackBar(
+
+                                                  const SnackBar(content: Text("This customer have not purchased anything yet."),
+                                                    backgroundColor: Colors.red,
+                                                  ),
+                                                );
+                                              }
 
 
                                             },
@@ -641,25 +688,36 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       ///shiftLocation
                                       InkWell(
                                         onTap: () {
-                                          value.clearShiftCustomer();
+                                          String status = value.getCustomerStatus();
+                                          if(status != 'PENDING'){
+                                            value.clearShiftCustomer();
 
-                                          value. selectedAgents.clear();
-                                          value. selectedAll = false;
-                                          value. regionName = 'Dubai'; // Reses='Dubai';
-                                          value.selectRegion(0);
-                                          value.getRoutesByRegionCCForRoute(context, 'Dubai');
+                                            value. selectedAgents.clear();
+                                            value. selectedAll = false;
+                                            value. regionName = 'Dubai'; // Reses='Dubai';
+                                            value.selectRegion(0);
+                                            value.getRoutesByRegionCCForRoute(context, 'Dubai');
 
-                                          value.fetchDSRbottle(customer);
-                                          value.fetchShiftLocationJobRoles();
+                                            value.fetchDSRbottle(customer);
+                                            value.fetchShiftLocationJobRoles();
 
-                                          showDialog(
-                                            context: context,
-                                            barrierDismissible: false,
-                                            builder: (context) {
-                                              return ShiftCustomer_showDialogue(
-                                                region:value123.selectedCustomerRegion,cusID: value123.selectedCustomerID, routeId: value123.selectedCustomerRouteName                                           );
-                                            },
-                                          );
+                                            showDialog(
+                                              context: context,
+                                              barrierDismissible: false,
+                                              builder: (context) {
+                                                return ShiftCustomer_showDialogue(
+                                                    region:value123.selectedCustomerRegion,cusID: value123.selectedCustomerID, routeId: value123.selectedCustomerRouteName                                           );
+                                              },
+                                            );
+                                          }
+                                          else{
+                                            ScaffoldMessenger.of(context).showSnackBar(
+
+                                              const SnackBar(content: Text("This customer have not purchased anything yet."),
+                                                backgroundColor: Colors.red,
+                                              ),
+                                            );
+                                          }
 
                                         },
                                         child: Container(
@@ -717,22 +775,33 @@ class ExistingCustomer_Details extends StatelessWidget {
                                           builder: (context33,ccWebPro,custDetailsPro,child) {
                                             return InkWell(
                                               onTap: () async {
-                                                custDetailsPro.clearReturnProduct(context);
-                                                custDetailsPro.loadInHandProductData(value123.selectedCustomerID);
-                                                print(value123.selectedCustomerID);
-                                                print(value123.selectedCustomerRouteId);
-                                                print("value123.selectedCustomerID");
-                                                print("value123.selectedCustomerID");
-                                                showDialog(
-                                                  context: context,
-                                                  barrierDismissible: false,
-                                                  builder: (context) {
-                                                    return  ReturnProductShowDialog(customerId: value123.selectedCustomerID,
-                                                    routeID: value123.selectedCustomerRouteId,
-                                                      routeNo: value123.selectedCustomerRouteName,
-                                                    );
-                                                  },
-                                                );
+                                                String status = ccWebPro.getCustomerStatus();
+                                                if(status != 'PENDING'){
+                                                  custDetailsPro.clearReturnProduct(context);
+                                                  custDetailsPro.loadInHandProductData(value123.selectedCustomerID);
+                                                  print(value123.selectedCustomerID);
+                                                  print(value123.selectedCustomerRouteId);
+                                                  print("value123.selectedCustomerID");
+                                                  print("value123.selectedCustomerRouteId");
+                                                  showDialog(
+                                                    context: context,
+                                                    barrierDismissible: false,
+                                                    builder: (context) {
+                                                      return  ReturnProductShowDialog(customerId: value123.selectedCustomerID,
+                                                        routeID: value123.selectedCustomerRouteId,
+                                                        routeNo: value123.selectedCustomerRouteName,
+                                                      );
+                                                    },
+                                                  );
+                                                }
+                                                else{
+                                                  ScaffoldMessenger.of(context).showSnackBar(
+
+                                                    const SnackBar(content: Text("This customer have not purchased anything yet."),
+                                                      backgroundColor: Colors.red,
+                                                    ),
+                                                  );
+                                                }
 
 
                                               },
@@ -855,21 +924,33 @@ class ExistingCustomer_Details extends StatelessWidget {
                                     ///newConnection
                                     InkWell(
                                       onTap: ()  {
-                                        final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
-                                        final adPro = Provider.of<AdminProvider>(context, listen: false);
-                                        mobPro.clearAll();
-                                        value.customerMsgController.text=value.messageController.text;
-                                        value.setSelectedIndex();
-                                        value.cleardata();
-                                        value.fetchJobRolesForNewConnection();
-                                        value.fetchRoutes(context,value.regionList.first.regionName);
-                                        value. fetchFiveGallonBottlePrice(value.regionList.first.regionName);
-                                        value. fetchBottlePriceCalculation("0");
-                                        adPro.getSuppliers();
+                                        String status = value.getCustomerStatus();
+                                        if(status != 'PENDING'){
+                                          final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
+                                          final adPro = Provider.of<AdminProvider>(context, listen: false);
+                                          mobPro.clearAll();
+                                          value.customerMsgController.text=value.messageController.text;
+                                          value.setSelectedIndex();
+                                          value.cleardata();
+                                          value.fetchJobRolesForNewConnection();
+                                          value.fetchRoutes(context,value.regionList.first.regionName);
+                                          value. fetchFiveGallonBottlePrice(value.regionList.first.regionName);
+                                          value. fetchBottlePriceCalculation("0");
+                                          adPro.getSuppliers();
 
-                                        adPro.currentSupplierController.clear();
-                                        callNext(
-                                            const NewConnectionScreen(), context);
+                                          adPro.currentSupplierController.clear();
+                                          callNext(
+                                              const NewConnectionScreen(), context);
+                                        }
+                                        else{
+                                          ScaffoldMessenger.of(context).showSnackBar(
+
+                                            const SnackBar(content: Text("This customer have not purchased anything yet."),
+                                              backgroundColor: Colors.red,
+                                            ),
+                                          );
+                                        }
+
                                       },
                                       child: Container(
                                         height: height / 14,
@@ -921,26 +1002,36 @@ class ExistingCustomer_Details extends StatelessWidget {
                                     ///otherCall
                                     InkWell(
                                       onTap: () {
+                                        String status = value.getCustomerStatus();
+                                        if(status != 'PENDING'){
+                                          for (var role in value.jobRollsList) {
+                                            role.isJobRollSelected = false;
+                                          }
 
-                                        for (var role in value.jobRollsList) {
-                                          role.isJobRollSelected = false;
+                                          value. selectedAgents.clear();
+                                          value. remarkForCallOtherCT.clear();
+                                          value. selectedAll = false;
+                                          value. selectedOtherCallImage = null;
+                                          value.fetchOtherCallJobRoles();
+                                          showDialog(
+                                            context: context,
+                                            builder: (context) {
+                                              return OtherCallForCustomerCare(
+                                                cusId: value123.selectedCustomerID,
+                                                route: value123.selectedCustomerRouteName,
+                                                routeId: value123.selectedCustomerRouteId,
+                                              );
+                                            },
+                                          );
                                         }
+                                        else{
+                                          ScaffoldMessenger.of(context).showSnackBar(
 
-                                        value. selectedAgents.clear();
-                                        value. remarkForCallOtherCT.clear();
-                                        value. selectedAll = false;
-                                        value. selectedOtherCallImage = null;
-                                        value.fetchOtherCallJobRoles();
-                                        showDialog(
-                                          context: context,
-                                          builder: (context) {
-                                            return OtherCallForCustomerCare(
-                                              cusId: value123.selectedCustomerID,
-                                              route: value123.selectedCustomerRouteName,
-                                              routeId: value123.selectedCustomerRouteId,
-                                            );
-                                          },
-                                        );
+                                            const SnackBar(content: Text("This customer have not purchased anything yet."),
+                                              backgroundColor: Colors.red,
+                                            ),
+                                          );
+                                        }
                                       },
                                       child: Container(
                                         height: height / 14,
@@ -1200,10 +1291,10 @@ void markStorageDialog(BuildContext context, String customer) {
                               );
                             }
                           },
-                          child: CircleAvatar(
+                          child: const CircleAvatar(
                             backgroundColor: Colors.indigo,
                             radius: 22,
-                            child: const Icon(Icons.send, color: Colors.white),
+                            child: Icon(Icons.send, color: Colors.white),
                           ),
                         ),
                       ],

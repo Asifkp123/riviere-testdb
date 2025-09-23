@@ -85,8 +85,13 @@ class _ServiceTechTabAllState extends State<ServiceTechTabAll> {
                   sizedBoxHT12,
                   ServiceTechTabBar2(
                     selectedCategory: selected,
-                    onCategorySelected: (category) {
+                    onCategorySelected: (category) async {
+                      final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
+                      final mainPro = Provider.of<MainProvider>(context, listen: false);
                       value.setCategoryForServiceTechCategory(category);
+                      if( mainPro.selectedServiceTechCategory=="All"){
+                        await serviceRequestPro.fetchAllServiceRequests(widget.userRegionId,category);
+                      }
                     },
                     firstCategory: 'Facility',
                     secondCategory: 'Sale',
@@ -291,16 +296,16 @@ class IssueListScreen extends StatelessWidget {
                   return Center(child: Text("Error: ${controller.error}"));
                 }
 
-                  if (controller.filteredAllFacilityServiceRequests.isEmpty) {
+                  if (controller.allServiceRequests.isEmpty) {
                     return Text("No Service Requests",textAlign: TextAlign.center,);
                   }
 
                 return ListView.builder(
                   // Remove physics: NeverScrollableScrollPhysics() to allow scrolling
                   shrinkWrap: true,
-                  itemCount: controller.filteredAllFacilityServiceRequests.length,
+                  itemCount: controller.allServiceRequests.length,
                   itemBuilder: (context, index) {
-                    final request = controller.filteredAllFacilityServiceRequests[index];
+                    final request = controller.allServiceRequests[index];
                     // if (request.products == null || request.products!.isEmpty) {
                     //   return const SizedBox.shrink();
                     // }
@@ -394,7 +399,7 @@ class IssueCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
                       decoration: BoxDecoration(
                         color:
-                        request.requestStatus =="SERVICE_PENDING"?orange9501.withOpacity(0.06):
+                        request.requestStatus =="PENDING"?orange9501.withOpacity(0.06):
                         request.requestStatus =="PICKED_UP"?yellowFFCC00.withOpacity(0.06):
                         request.requestStatus =="IN_PROGRESS"?orange9501.withOpacity(0.06):
                         request.requestStatus =="POSTPONED"?orange9501.withOpacity(0.06):
@@ -406,7 +411,7 @@ class IssueCard extends StatelessWidget {
                       child: Row(mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text_Widget(text:  request.requestStatus, fontSize: 12,fontweight: FontWeight.w400,
-                              color:  request.requestStatus == 'SERVICE_PENDING'
+                              color:  request.requestStatus == 'PENDING'
                                   ? orange9501:
                               request.requestStatus == 'PICKED_UP'
                                   ? yellowFFCC00:
@@ -927,7 +932,7 @@ class SalesIssueListScreen extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.filteredAllSalesServiceRequests.isEmpty) {
+          if (controller.allServiceRequests.isEmpty) {
             return Text("No Service Requests sale");
           }
 
@@ -935,14 +940,13 @@ class SalesIssueListScreen extends StatelessWidget {
             physics: ScrollPhysics(),
             // shrinkWrap: true,
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-            itemCount: controller.filteredAllSalesServiceRequests.length,
+            itemCount: controller.allServiceRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.filteredAllSalesServiceRequests[index];
-              if (request.products!.isEmpty) {
-                return const SizedBox.shrink();
-              }
+              final request = controller.allServiceRequests[index];
+              // if (request.products!.isEmpty) {
+              //   return const SizedBox.shrink();
+              // }
 
-              print(index);
               return InkWell(
 
                             onTap: () {
@@ -2908,29 +2912,31 @@ class _ServiceTechTabBodyScreenPendingState extends State<ServiceTechTabBodyScre
       body: Consumer<ServiceTechProvider>(
           builder: (context,value,_) {
             String selectedCategory = value.selectedCategoryForServiceTech;
-            return Column(
-              children: [
-                const SizedBox(height: 10,),
-                ServiceTechTabBar2(
-                  firstCategory: 'Facility',
-                  secondCategory: 'Sale',
-                  selectedCategory: selectedCategory,
-                  onCategorySelected: (category) {
-                    value.setCategoryForServiceTechCategory(category);
-                  },
-
-                ),
-
-                const SizedBox(height: 10,),
-                _getContentForPendingSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
-                   widget.userName,
-                   widget.userPhone,
-                   widget.userRouteNumber,
-                   widget.userRegionId,
-                   widget.userRegion,
-                   widget.userDesignation,widget.userPhoto),
-
-              ],
+            return SingleChildScrollView(
+              child: Column(
+                children: [
+                  const SizedBox(height: 10,),
+                  ServiceTechTabBar2(
+                    firstCategory: 'Facility',
+                    secondCategory: 'Sale',
+                    selectedCategory: selectedCategory,
+                    onCategorySelected: (category) {
+                      value.setCategoryForServiceTechCategory(category);
+                    },
+              
+                  ),
+              
+                  const SizedBox(height: 10,),
+                  _getContentForPendingSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
+                     widget.userName,
+                     widget.userPhone,
+                     widget.userRouteNumber,
+                     widget.userRegionId,
+                     widget.userRegion,
+                     widget.userDesignation,widget.userPhoto),
+              
+                ],
+              ),
             );
           }
       ),
@@ -3776,28 +3782,30 @@ class _ServiceTechTabBodyScreenInProgressState extends State<ServiceTechTabBodyS
       body: Consumer<ServiceTechProvider>(
           builder: (context,value,_) {
             String selectedCategory = value.selectedCategoryForServiceTech;
-            return Column(
-              children: [
-                const SizedBox(height: 10,),
-                ServiceTechTabBar2(
-                  firstCategory: 'Facility',
-                  secondCategory: 'Sale',
-                  selectedCategory: selectedCategory,
-                  onCategorySelected: (category) {
-                    value.setCategoryForServiceTechCategory(category);
-                  },
-
-                ),
-
-                const SizedBox(height: 10,),
-                _getContentForInProgressSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
-                   widget.userName,
-                   widget.userPhone,
-                   widget.userRouteNumber,
-                   widget.userRegionId,
-                   widget.userRegion,  widget.userDesignation,widget.userPhoto),
-
-              ],
+            return SingleChildScrollView(
+              child: Column(
+                children: [
+                  const SizedBox(height: 10,),
+                  ServiceTechTabBar2(
+                    firstCategory: 'Facility',
+                    secondCategory: 'Sale',
+                    selectedCategory: selectedCategory,
+                    onCategorySelected: (category) {
+                      value.setCategoryForServiceTechCategory(category);
+                    },
+              
+                  ),
+              
+                  const SizedBox(height: 10,),
+                  _getContentForInProgressSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
+                     widget.userName,
+                     widget.userPhone,
+                     widget.userRouteNumber,
+                     widget.userRegionId,
+                     widget.userRegion,  widget.userDesignation,widget.userPhoto),
+              
+                ],
+              ),
             );
           }
       ),

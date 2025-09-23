@@ -1504,9 +1504,9 @@ class CustomerCareWebProvider with ChangeNotifier {
   int get newEndIndex => newStartIndex + itemsPerPage;
 
   // Getters for Cancel
-  int get cancelCurrentPage => _newCurrentPage;
-  int get cancelTotalPages => (_newTotalItems / itemsPerPage).ceil();
-  int get cancelStartIndex => (_newCurrentPage - 1) * itemsPerPage;
+  int get cancelCurrentPage => _cancelCurrentPage;
+  int get cancelTotalPages => (_cancelTotalItems / itemsPerPage).ceil();
+  int get cancelStartIndex => (_cancelCurrentPage - 1) * itemsPerPage;
   int get cancelEndIndex => cancelStartIndex + itemsPerPage;
 
   // Methods for Extra pagination

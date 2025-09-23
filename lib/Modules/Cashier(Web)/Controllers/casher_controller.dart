@@ -654,6 +654,8 @@ print("route  "+route );
   int shortageCount=0;
   int excessCount=0;
   double excessAmount=0;
+  double totalCreditCustomerAmount = 0;
+  int totalCreditCustomerCount = 0;
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate,
       {bool isSalesmenRequired=false})
@@ -685,6 +687,9 @@ print("route  "+route );
        shortageCount=0;
        excessCount=0;
        excessAmount=0;
+       totalCreditCustomerAmount = 0;
+       totalCreditCustomerCount = 0;
+
       print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
       final results = await Future.wait([
         // Total Sales Amount
@@ -693,7 +698,7 @@ print("route  "+route );
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('GRAND_TOTAL'))
+            .aggregate(sum('TOTAL_SALES_AMOUNT'))
             .get(),
         // Card Payments Amount
         db
@@ -735,7 +740,7 @@ print("route  "+route );
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("PAYMENT_TYPE", arrayContains: "CASH")
+            // .where("PAYMENT_TYPE", arrayContains: "CASH")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('CASH'))
@@ -788,8 +793,8 @@ print("route  "+route );
         .where("ADDED_BY_ID", isEqualTo: userId)
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
-        .aggregate(sum('TOTAL_PRICE'))
+        .where("RETURN_AMOUNT", isLessThan: 0)
+        .aggregate(sum('RETURN_AMOUNT'))
         .get(),
         /// coupon book sale
 
@@ -807,6 +812,24 @@ print("route  "+route );
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("COUPON", isGreaterThan: 0)
+            .count()
+            .get(),
+
+        db.collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('CREDIT'))
+            .get(),
+
+        db.collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .count()
             .get(),
 
@@ -853,7 +876,7 @@ print("route  "+route );
         }
       }
 
-      totalSalesAmount = results[0].getSum('GRAND_TOTAL') ?? 0;
+      totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       totalCountByCard = results[2].count ?? 0;
       totalSalesByCorporateCustomers = results[3].getSum('GRAND_TOTAL') ?? 0;
@@ -867,6 +890,9 @@ print("route  "+route );
       depositReturnedAmount = results[11].getSum('RETURN_AMOUNT') ?? 0;
       totalSalesCouponAmount = results[12].getSum('COUPON') ?? 0;
       totalSalesCouponCount = results[13].count ?? 0;
+      totalCreditCustomerAmount = results[14].getSum('CREDIT') ?? 0;
+      totalCreditCustomerCount = results[15].count ?? 0;
+
 
       // shortageAmount = results[15].getSum('PRICE') ?? 0;
       // shortageCount  = results[16].count ?? 0;
@@ -882,7 +908,7 @@ print("route  "+route );
         print("nvmmmmmmmmmmmmmmmf  : $isSalesmenRequired");
         cashierSalesReportAmountList = [
           totalSalesAmount, // index 0 totel sale amount
-          (totalSalesByCashAmount + totalSalesByCardAmount + excessAmount) - (depositReturnedAmount + shortageAmount),  // index 1 total received amount
+          (totalSalesByCashAmount + totalSalesByCardAmount + excessAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
@@ -907,7 +933,7 @@ print("route  "+route );
       } else {
         cashierSalesReportAmountList = [
           totalSalesAmount, // index 0
-          (totalSalesByCashAmount + totalSalesByCardAmount + excessAmount) - (depositReturnedAmount + shortageAmount),  // index 1 total received amount
+          (totalSalesByCashAmount + totalSalesByCardAmount + excessAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
@@ -1896,7 +1922,7 @@ String searchFieldName(String fieldName){
         // + totalPenalty
         // + totalSalesByCardAmount
         + excessAmount)
-        - (depositReturnedAmount + shortageAmount);
+        - (depositReturnedAmount.abs() + shortageAmount);
 
     if (parsedAmount == null || parsedAmount > receivableAmount) {
       salesPendingAmount = receivableAmount;
@@ -2004,6 +2030,8 @@ bool isLoadingDailySettlement=false;
         'TOTAL_SALES_AMOUNT': totalSalesAmount,
         'CREATED_AT': now,
         'STATUS': 'Closed',
+        'CREDIT_CUSTOMER_COUNT': totalCreditCustomerCount,
+        'CREDIT_CUSTOMER_AMOUNT': totalCreditCustomerAmount,
       };
       await db.collection('CASHIER_SETTLEMENT').doc(millisEpoch).set(baseData);
 
@@ -2119,7 +2147,9 @@ bool isLoadingDailySettlement=false;
           final price = (productData["PRICE"] ?? 0).toDouble();
           final category = (productData["CATEGORY"] ?? "").toString();
 
-          if (name.isNotEmpty) {
+          final productAgreementType = (productData["AGREEMENT_TYPE"] ?? "").toString();
+
+          if (name.isNotEmpty && (productAgreementType == "NEW" || productAgreementType == "EXTRA")) {
             if (!productMap.containsKey(name)) {
               productMap[name] = {
                 'name': name,
@@ -2138,9 +2168,16 @@ bool isLoadingDailySettlement=false;
       if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
         final bottleData = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
 
-        totalDeposit += (bottleData["DEPOSIT"] ?? 0).toDouble();
-        totalDepositPrice = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
-        totalFacility += (bottleData["FACILITY"] ?? 0).toDouble();
+        // totalDeposit += (bottleData["DEPOSIT"] ?? 0).toDouble();
+
+        final agreementType = (data["AGREEMENT_TYPE"] ?? "").toString();
+        if (agreementType == "NEW" || agreementType == "EXTRA") {
+          totalDeposit += (bottleData["DEPOSIT"] ?? 0).toDouble();
+          totalDepositPrice = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
+          totalFacility += (bottleData["FACILITY"] ?? 0).toDouble();
+        }
+
+
       }
       if (data["COUPON_DATA"] is Map<String, dynamic>) {
         final couponMap = Map<String, dynamic>.from(data["COUPON_DATA"]);

@@ -52,8 +52,9 @@ class _PaginationForServiceAgreemenetTaskWidgetState
                 !val.isLoadingFetchpendingTask) {
               val.fetchCountOfTotalAgreements(widget.callType,widget.fromWhere,context).then((_) {
                 if (mounted) {
-                  val.pendingTaskDocCount =
-                      val.totalAgreementsCount; // Sync the counts
+                  ///shib commented
+                  // val.pendingTaskDocCount =
+                  //     val.totalAgreementsCount; // Sync the counts
                   print(
                       "Updated pendingTaskDocCount to: ${val.pendingTaskDocCount}");
                   MemoryMonitor.logProviderState('ServiceAgreementProvider',

@@ -118,7 +118,7 @@ class _SplashScreenForServiceTechnicianState
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           image: DecorationImage(
             image: AssetImage('assets/splash.gif'),
             fit: BoxFit.cover,

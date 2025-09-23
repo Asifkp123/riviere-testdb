@@ -809,6 +809,10 @@ class ServiceAgreementProvider with ChangeNotifier {
 
       Future.microtask(() async {
         try {
+          final testQuery = query.orderBy("ADDED_BY_DATE", descending: true);
+          final total = await testQuery.get();
+          final count = total.docs.length;
+          print("wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww count $count");
           final pageQuery = query.orderBy("ADDED_BY_DATE", descending: true)
               .limit(pendingTaskPageSize);
           final value = await pageQuery.get();
@@ -822,7 +826,7 @@ class ServiceAgreementProvider with ChangeNotifier {
             pendingTaskPages = [matchedDocs];
             pendingTaskCurrentPageIndex = 1;
             pendingTaskLastDocument = matchedDocs.last;
-            pendingTaskDocCount = totalAgreementsCount;
+            // pendingTaskDocCount = totalAgreementsCount;
             // pendingTaskDocCount = 100;
             processFetchedActivities(matchedDocs);
           } else {
