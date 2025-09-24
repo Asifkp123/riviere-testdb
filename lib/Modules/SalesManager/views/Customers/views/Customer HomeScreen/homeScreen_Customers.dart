@@ -2,17 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Customer/Widget/Inactive%20List.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
-import 'package:riviere/Modules/SalesManager/views/menuScreen/customerAddEnquiryScreenForSalesManager/customerAddEnquiryScreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
-import 'package:riviere/Widgets/searchBar_Widget.dart';
-import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../../../../../../Constants/fontWeights.dart';
-import '../../widgets/CustomCustomersTabBar.dart';
 import '../../widgets/searchWidgetWithAutoComplete.dart';
 import 'Customer Details/active_CustomerDeatails.dart';
 import 'Customer Details/inactive_CustomerDetails.dart';
