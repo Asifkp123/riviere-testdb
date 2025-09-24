@@ -3444,6 +3444,7 @@ notifyAgreementPdf(bool value){
 
    Map<String, dynamic> createProductMap(String agreementType,dynamic item, String route, String key, {bool isReturn = false,bool isCancel = false}) {
      print("isCancel : ${isCancel}");
+     print("item.productId,,,,,,,,,,,,,,,, : ${item.returnProductId}");
      return {
        'AGREEMENT_TYPE': agreementType,
        'BILL_ID': "${route}_$key",
@@ -3456,6 +3457,7 @@ notifyAgreementPdf(bool value){
        'QUANTITY':item.salesCount,
        'PLAN': item.plans,
        'CATEGORY': item.productCategory ?? item.productCategory,
+       'RETURN_PRODUCT_ID': item.returnProductId,
      };
    }
 
@@ -6160,25 +6162,35 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
            for (var entry in productsMap.entries) {
              final productData = entry.value as Map<String, dynamic>;
              final String productId = productData['PRODUCT_ID'] ?? '';
+             final String returnProductId = productData['RETURN_PRODUCT_ID'] ?? '';
              final String agreementType = productData['AGREEMENT_TYPE'] ?? '';
              final int quantity = (productData['QUANTITY'] is int)
                  ? productData['QUANTITY']
                  : (productData['QUANTITY'] as num?)?.toInt() ?? 0;
 
-             if (productId.isNotEmpty && agreementType.isNotEmpty) {
-               allBillProducts[productId] = agreementType;
+             // if (productId.isNotEmpty && agreementType.isNotEmpty) {
+             //   allBillProducts[productId] = agreementType;
+
+               if (productId.isNotEmpty && agreementType.isNotEmpty) {
+               String targetProductId = productId;
+
+               if ((agreementType == "RETURN" || agreementType == "CANCEL") && returnProductId.isNotEmpty) {
+                 targetProductId = returnProductId;
+               }
+               allBillProducts[targetProductId] = agreementType;
+
 
                // Calculate sales in same loop
-               final int currentSales = productSalesMap[productId] ?? 0;
+               final int currentSales = productSalesMap[targetProductId] ?? 0;
                switch (agreementType) {
                  case "RETURN":
                  case "CANCEL":
-                   productSalesMap[productId] = currentSales - quantity;
+                   productSalesMap[targetProductId] = currentSales - quantity;
                    break;
                  case "EXTRA":
                  case "NIL":
                  case "NEW":
-                   productSalesMap[productId] = currentSales + quantity;
+                   productSalesMap[targetProductId] = currentSales + quantity;
                    break;
                }
              }
@@ -7221,6 +7233,7 @@ productReturnAgreement(CustomerDetailsModel customerData,String key,String taskI
   'QUANTITY':1,
   'PLAN': products.plans,
   'CATEGORY': products.productCategory,
+        'RETURN_PRODUCT_ID': products.returnProductId,
 };
       String productKey = "${baseTime}_$index";
       returnProductsMap[productKey] =productMap;

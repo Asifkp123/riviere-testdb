@@ -2161,7 +2161,13 @@ bool isLoadingDailySettlement=false;
               };
             }
             productMap[name]!['count'] += quantity;
-            productMap[name]!['totalAmount'] += quantity * price;
+            final plan = (productData["PLAN"] ?? "").toString();
+
+            if (category.toLowerCase() == "facility" || plan.toLowerCase() == "facility") {
+              productMap[name]!['totalAmount'] += 0;
+            } else {
+              productMap[name]!['totalAmount'] += quantity * price;
+            }
           }
         }
       }
