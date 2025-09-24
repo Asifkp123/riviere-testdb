@@ -730,12 +730,17 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
 
-  Future<void> pickUpServiceRequest(String requestId) async {
+  Future<void> pickUpServiceRequest(String requestId,String serialNumber) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'PICKED_UP',
+      'SERIAL_NUMBER': serialNumber,
       'PICKED_UP_TIMESTAMP': FieldValue.serverTimestamp(), // optional
     });
 
+final querySnapShot=await db.collection("SERIAL_NUMBER").where("SERIAL_NUMBER",isEqualTo:serialNumber).get();
+if(querySnapShot.docs.isNotEmpty){
+  db.collection("SERIAL_NUMBER").doc(querySnapShot.docs.first.id).set({"STATUS": "PICKED_UP",'PICKED_UP_TIMESTAMP': FieldValue.serverTimestamp()},SetOptions(merge: true));
+}
 
     _pendingserviceRequests.removeWhere((r) => r.serviceRequestId == requestId);
     _pendingServiceRequestsCount = _pendingserviceRequests.length;
@@ -1508,7 +1513,7 @@ Future<void> fetchAllServiceRequests(String regionId, String status) async {
 }
 
 
-  Future<void> fetchPendingServiceRequests(String servicetechroute) async {
+  Future<void> fetchPendingServiceRequests(String servicetechroute,String regionId) async {
     print("${servicetechroute} dddddddddd");
     try {
       _isLoading = true;
@@ -1517,8 +1522,8 @@ Future<void> fetchAllServiceRequests(String regionId, String status) async {
 
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('REQUEST_STATUS',
-          whereIn: ['PENDING', 'SERVICED', 'RETURNED FROM STORE'])
+          .where('REQUEST_STATUS', whereIn: ['PENDING', 'SERVICED', 'RETURNED FROM STORE'])
+          .where('REGION_ID', isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: servicetechroute)
           .get();
 

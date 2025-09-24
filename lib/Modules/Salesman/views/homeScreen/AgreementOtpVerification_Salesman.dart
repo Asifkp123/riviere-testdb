@@ -144,7 +144,8 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                           salesmanPro.productReturnSuccessAlert(context,customerDetailsModel,billId,userData["phoneNumber"]??"",userData["job_role"]??"");
 
 
-                        }else{
+                        }
+                        else{
                           if (authProvider.fixedOtpList.contains("9048521267")) {
                             // salesmanPro.setSalesAndReturnCount(customerDetailsModel.dsrBottles);
                             print("entered to fixed otp : ");

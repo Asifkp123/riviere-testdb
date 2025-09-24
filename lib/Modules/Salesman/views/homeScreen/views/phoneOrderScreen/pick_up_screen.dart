@@ -262,7 +262,7 @@ class PickUpScreen extends StatelessWidget {
 
                           callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,
                             addedByName: addedByName,requestId:requestId,from:"pickup",
-                          request: request, region: region, regionId: regionId,), context);
+                          request: request, region: region, regionId: regionId, serialNumber: serialNo,), context);
                         },
                         child: Container(
                           width: width / 2.55,

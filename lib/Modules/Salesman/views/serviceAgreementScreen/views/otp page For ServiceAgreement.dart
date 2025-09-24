@@ -4,6 +4,9 @@ import 'package:pinput/pinput.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/home_screen.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/InvoiceScreen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
@@ -24,10 +27,10 @@ class OtpPageServiceAgreement extends StatelessWidget {
   String region;
   String regionId;
   String requestId;
-  String from;
+  String from;String serialNumber;
  final ServiceRequestSalesMan request;
   OtpPageServiceAgreement({super.key,required this.addedById,required this.addedByName,required this.region,required this.regionId,
-    required this.addedByPhone,required this.requestId,required this.from,required this.request});
+    required this.addedByPhone,required this.requestId,required this.from,required this.serialNumber,required this.request});
 
   final TextEditingController otpController = TextEditingController();
 
@@ -149,7 +152,7 @@ class OtpPageServiceAgreement extends StatelessWidget {
           height: 52,
           child: ElevatedButton(
             onPressed: () {
-              _showCustomBottomSheetAndNavigate(context,addedById,addedByName,addedByPhone,region,regionId,requestId,from,request);
+              _showCustomBottomSheetAndNavigate(context,addedById,addedByName,addedByPhone,region,regionId,requestId,from,serialNumber,request,);
             },
             style: ElevatedButton.styleFrom(
               elevation: 0,
@@ -168,8 +171,9 @@ class OtpPageServiceAgreement extends StatelessWidget {
     );
   }
 }
-void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,String addedByName,String addedByPhone,String region,String regionId,String requestId,String from,
-    ServiceRequestSalesMan request ) {
+Future<void> _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,String addedByName,String addedByPhone,
+    String region,String regionId,String requestId,String from,String serialNumber,
+    ServiceRequestSalesMan request ) async {
   String gifImage = getGifForCategory();
   final salesManRequestProvider = Provider.of<Servicerequestcontrollers>(
       context, listen: false);
@@ -234,7 +238,11 @@ void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,Str
     },
   );
 
-  Future.delayed(const Duration(seconds: 3), () {
+  final prefs = await SharedPreferences.getInstance();
+  String route = prefs.getString('route')??"";
+  String region = prefs.getString('region')??"";
+  String regionId = prefs.getString('regionId')??"";
+  Future.delayed(const Duration(seconds: 1), () async {
     print(from + "Fffffffffffff");
 
     if (from == 'Standby') {
@@ -271,16 +279,37 @@ void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,Str
       //     context: context
       // );
     }else {
-      salesManRequestProvider.pickUpServiceRequest(requestId);
-      callNextReplacement(
-        PendingTaskScreenForSalesMan(
-          addedbyPhone: addedByPhone,
-          addedById: addedById,
-          addedbyName: addedByName,
-          addedRoute: '', region: '', regionId: '', taskId: '',
-        ),
-        context,
-      );
+      final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+      final customerDetailsModel = await salesmanPro.getCustomerDetails(request.customerId);
+      if (customerDetailsModel != null) {
+        final billId = DateTime.now().microsecondsSinceEpoch.toString();
+        final userData = await salesmanPro.getUserData();
+        salesmanPro.productReturnAgreement(customerDetailsModel,billId,'');
+        salesmanPro.notifyAgreementPdf(true);
+        callNextReplacement(
+          InvoiceScreenForSalesMan(
+            customerData: customerDetailsModel,
+            billId: billId,
+            totalAmount: 0,
+            userPhone: userData["phoneNumber"]??"",
+            fromWhere: "RETURN_PRODUCT",
+            userDesignation: userData["job_role"]??"",
+          ),
+          context,
+        );
+        // salesmanPro.productReturnSuccessAlert(context,customerDetailsModel,billId,userData["phoneNumber"]??"",userData["job_role"]??"");
+        salesManRequestProvider.pickUpServiceRequest(requestId,serialNumber);
+      }
+
+      // callNextReplacement(
+      //   PendingTaskScreenForSalesMan(
+      //     addedbyPhone: addedByPhone,
+      //     addedById: addedById,
+      //     addedbyName: addedByName,
+      //     addedRoute:route, region: regionId, regionId: regionId, taskId: '',
+      //   ),
+      //   context,
+      // );
     }
   });
 }

@@ -94,6 +94,8 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                             sizedBoxHT20,
                             Row(
                               children: [
+                                customerData!.customerStatus.trim().isEmpty?
+                                SizedBox():
                                 Expanded(
                                     flex: 2,
                                     child: Container(
@@ -103,7 +105,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                         color: whiteF4F4,
                                         borderRadius: BorderRadius.circular(14),
                                       ),
-                                      child: Column(
+                                      child:Column(
                                         children: [
                                           Text_Widget(
                                             text: 'Customer Status',
@@ -111,8 +113,9 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                             fontweight: wt400,
                                           ),
                                           sizedBoxHT5,
+
                                           Text_Widget(
-                                            text: 'Active',
+                                            text: customerData!.customerStatus,
                                             fontSize: 16,
                                             fontweight: wt700,
                                             color: greenCB00,

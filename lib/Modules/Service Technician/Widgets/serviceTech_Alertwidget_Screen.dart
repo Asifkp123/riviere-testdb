@@ -665,7 +665,7 @@ String userPhoto, ServiceRequestSalesMan request,String from
                                 from=='Standby'?
 
                                 callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: userPhone,addedById: userId,addedByName: userName,
-                                  requestId:request.serviceRequestId,from: 'Standby',request: request, region: userRegion,regionId: userDesignation,), context):
+                                  requestId:request.serviceRequestId,from: 'Standby',request: request, region: userRegion,regionId: userDesignation, serialNumber: '',), context):
 
                                 callNextReplacement(ServiceDetailsScreen2(userId: userId,
                                   userName: userName,

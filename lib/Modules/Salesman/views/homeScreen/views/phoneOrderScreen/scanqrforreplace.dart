@@ -226,7 +226,7 @@ void alertStandBy2ScanQr(BuildContext context,String addedById,String addedByNam
                   onTap: () {
                     callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,
                       addedByName: addedByName,requestId:request.serviceRequestId,from:"returnProduct",
-                      request: request, region: '', regionId: '',), context);
+                      request: request, region: '', regionId: '', serialNumber: '',), context);
 
                     // Navigator.of(context).pop();
                   },

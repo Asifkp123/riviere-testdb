@@ -24,9 +24,10 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
   String regionId;
   String requestId;
   String from;
+  String serialNumber;
   final ServiceRequestSalesMan request;
    ServiceAgreementForPhoneOrder({super.key,required this.addedById,required this.addedByName,
-     required this.addedByPhone,required this.region,required this.regionId,required this.requestId,required this.from,required this.request});
+     required this.addedByPhone,required this.region,required this.regionId,required this.requestId,required this.from,required this.request,required this.serialNumber,});
 
   @override
   Widget build(BuildContext context) {
@@ -77,41 +78,41 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                             fontweight: wt500,
                             color: blue3F9D,
                           ),
-                          Consumer<Servicerequestcontrollers>(
-                              builder: (context,val,child) {
-                              return Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 6),
-                                    decoration: BoxDecoration(
-                                      color: greyF4F5,
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                    child: Text_Widget(
-                                      text: 'Sale ${val.saleCount.toString()}',
-                                      fontSize: font12,
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                  sizedBoxWT8,
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 6),
-                                    decoration: BoxDecoration(
-                                      color: greyF4F5,
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                    child: Text_Widget(
-                                      text: 'Facility ${val.facilityCount.toString()}',
-                                      fontSize: font12,
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                ],
-                              );
-                            }
-                          ),
+                          // Consumer<Servicerequestcontrollers>(
+                          //     builder: (context,val,child) {
+                          //     return Row(
+                          //       children: [
+                          //         Container(
+                          //           padding: const EdgeInsets.symmetric(
+                          //               horizontal: 10, vertical: 6),
+                          //           decoration: BoxDecoration(
+                          //             color: greyF4F5,
+                          //             borderRadius: BorderRadius.circular(16),
+                          //           ),
+                          //           child: Text_Widget(
+                          //             text: 'Sale ${val.saleCount.toString()}',
+                          //             fontSize: font12,
+                          //             color: Colors.black,
+                          //           ),
+                          //         ),
+                          //         sizedBoxWT8,
+                          //         Container(
+                          //           padding: const EdgeInsets.symmetric(
+                          //               horizontal: 10, vertical: 6),
+                          //           decoration: BoxDecoration(
+                          //             color: greyF4F5,
+                          //             borderRadius: BorderRadius.circular(16),
+                          //           ),
+                          //           child: Text_Widget(
+                          //             text: 'Facility ${val.facilityCount.toString()}',
+                          //             fontSize: font12,
+                          //             color: Colors.black,
+                          //           ),
+                          //         ),
+                          //       ],
+                          //     );
+                          //   }
+                          // ),
                         ],
                       ),
                       sizedBoxHT10,
@@ -125,7 +126,8 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                             fontweight: wt400,
                           ),
                           Text_Widget(
-                            text: requestId,
+                            // text: requestId,
+                            text: serialNumber,
                             fontSize: font12,
                             color: Colors.black,
                             fontweight: wt400,
@@ -324,7 +326,7 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                         ),
                       ],
                     )),
-                Spacer(),
+                const Spacer(),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -343,7 +345,7 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                         onPressed: () {
                           callNextReplacement(
                               OtpPageServiceAgreement(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:requestId,from:from,
-                              request: request, region: region, regionId: regionId,), context);
+                              request: request, region: region, regionId: regionId, serialNumber:serialNumber ,), context);
                         },
                       ),
                     ),
