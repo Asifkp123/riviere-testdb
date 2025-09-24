@@ -24,6 +24,7 @@ import '../../../../../Sales Executive/views/salesReportScreen/salesByCardScreen
 // import '../../../../../Sales Executive/views/salesReportScreen/salesByCashScreen copy.dart';
 import '../../../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/corporateCustomersScreen.dart';
+import '../../../../../Salesman/views/salesReportScreen.dart/depositReturned_screen.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/penaltyScreen.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/salesByCardScreen.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/salesByCreditScreen.dart';
@@ -258,6 +259,27 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                         paymentData: "${amountFormat(reportPro.totalSalesByCashAmount)}AED",
                         countData: reportPro.totalSalesByCashAmountCount.toString(),
                         textColor: orange770A),
+                  );
+                }
+            ),
+            Consumer<SaleReportScreenProvider>(
+                builder: (context22,reportPro,child) {
+                  return InkWell(
+                    onTap: (){
+                      DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
+                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                      reportPro.setDepositReturnDateDefault(day);
+                      reportPro.paymentByDepositCollapse();
+                      reportPro.fetchDepositCustomers(userId,firstDate,endDate);
+                      callNext(DepositReturnedScreen(userId: userId,), context);
+                    },
+                    child: Container_Widget(
+                        backgroundColor:greyDEDEDE,
+                        title: 'Deposit Returned',
+                        paymentData: "${reportPro.amountFormat(reportPro.depositReturnedAmount)}AED",
+                        countData: reportPro.depositReturnedCount.toString(),
+                        textColor:grey4F4F),
                   );
                 }
             ),
@@ -872,7 +894,8 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
               alignment: Alignment.center,
               child: Consumer<SaleReportScreenProvider>(
                   builder: (context22,reportPro,child) {
-                    return Text_Widget(text: 'Total Cash Payable ${amountFormat(reportPro.adjustedPayableAmount)} AED ',
+                    return Text_Widget(
+                      text: 'Total Cash Payable ${reportPro.adjustedPayableAmount -(reportPro.depositReturnedAmount.abs())} AED ',
                       fontSize:font14,
                       fontweight: wt700,
                       color: blue3F9D,

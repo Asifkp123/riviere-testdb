@@ -660,7 +660,7 @@ print("route  "+route );
       String userId, DateTime startDate, DateTime endDate,
       {bool isSalesmenRequired=false})
   async {
-
+print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
     if (isFetchingSalesReport) {
       return;
     }
@@ -864,9 +864,12 @@ print("route  "+route );
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
-
+      print("Total excess documents: ${excessSnapshot.docs.length}");
       for (var doc in excessSnapshot.docs) {
         final data = doc.data();
+        print("=== Document ${doc.id} ===");
+        print("Full document: $data");
+
         List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
 
         for (var product in otherProducts) {
@@ -903,10 +906,10 @@ print("route  "+route );
 
       print("totalcreditCount  $totalSaleCreditCount");
       print("totalcreditAmount  $totalSaleCreditAmount");
-      print("cashamount  $totalSalesByCashAmount");
+      print("excessAmount  $excessAmount");
 
       if (isSalesmenRequired) {
-        print("nvmmmmmmmmmmmmmmmf  : $isSalesmenRequired");
+        print("nvmmmmmmmmmmmmmmmf  : $excessAmount");
         cashierSalesReportAmountList = [
           totalSalesAmount, // index 0 totel sale amount
           (totalSalesByCashAmount + totalSalesByCardAmount + excessAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
