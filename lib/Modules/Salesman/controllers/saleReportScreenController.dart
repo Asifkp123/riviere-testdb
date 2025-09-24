@@ -165,15 +165,18 @@ for(var element in filterSalesByCardList){
         billsBaseQuery.where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer').aggregate(sum('GRAND_TOTAL')).get(),
 
         // Return + Cancel (deposit returned)
-        serviceAgreementsBaseQuery.where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-            .aggregate(sum('RETURN_AMOUNT')).get(),
+        serviceAgreementsBaseQuery.
+        where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"]).
+        where("RETURN_AMOUNT", isLessThan: 0).aggregate(sum('RETURN_AMOUNT')).
+        get(),
 
         // Credit customer counts
         billsBaseQuery.where("CREDIT_CUSTOMER", isEqualTo: "YES").count().get(),
         billsBaseQuery.where("CREDIT_CUSTOMER", isEqualTo: "YES").aggregate(sum('CREDIT')).get(),
 
         // Negative return amounts
-        serviceAgreementsBaseQuery.where("RETURN_AMOUNT", isLessThan: 0).count().get(),
+        serviceAgreementsBaseQuery.where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+            .where("RETURN_AMOUNT", isLessThan: 0).count().get(),
       ]);
 
       // Assign values

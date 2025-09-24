@@ -4233,7 +4233,7 @@ List<ProductsModel>returnAccessoriesList=[];
 
     // Deposit return amount calculation
     if (totalRefunds > totalCharges) {
-      cancelAgreementDepositReturnAmount = totalRefunds - totalCharges; // Customer receives
+      cancelAgreementDepositReturnAmount = totalCharges-totalRefunds; // Customer receives
     } else {
       cancelAgreementDepositReturnAmount = 0;
     }
