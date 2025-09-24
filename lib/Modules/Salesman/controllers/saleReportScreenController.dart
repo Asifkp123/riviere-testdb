@@ -1157,7 +1157,7 @@ for(var item in filterCorporateReportList){
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          // .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+          .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
           .where("RETURN_AMOUNT", isLessThan: 0)
           .count()
           .get();
@@ -1168,7 +1168,7 @@ for(var item in filterCorporateReportList){
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          // .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+          .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
           .where("RETURN_AMOUNT", isLessThan: 0)
           .aggregate(sum('RETURN_AMOUNT'))
           .get();
