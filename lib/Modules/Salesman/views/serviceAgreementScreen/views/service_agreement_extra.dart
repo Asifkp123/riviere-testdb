@@ -122,7 +122,8 @@ import '../../../controllers/salesManProvider.dart';
                                     fontweight: wt400,
                                     color: Colors.black),
                                 Text_Widget(
-                                    text:"${item.fiveGallonBottle.deposit*item.fiveGallonBottle.depositPrice} AED",
+                                    text:item.agreementType=="LOST"?'0 AED':
+                                    "${item.fiveGallonBottle.deposit*item.fiveGallonBottle.depositPrice} AED",
                                     fontSize: font12h,
                                     fontweight: wt400,
                                     color: Colors.black),

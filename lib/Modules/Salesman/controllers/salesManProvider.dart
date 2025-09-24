@@ -3671,93 +3671,6 @@ print("entered to cancelAgreementGrandTotal $cancelAgreementLostGrandTotal");
    double lostAgreementGrandTotal=0;
    double lostFiveGallonTotalPrice=0;
    List<ProductsModel>lostAccessoriesList=[];
-   void incrementLostQuantity(int deposit, int facility,int focBottles,CustomerDetailsModel customerData) {
-     double depositPrice=customerData.fiveGallonBottle.depositPrice;
-     int totalCancelCount=fiveGallonCancelQuantity;
-     int totalQuantity = (facility+focBottles+deposit)-totalCancelCount;
-
-     if (lostDepositQuantity < totalQuantity) {
-       print("entered to 1");
-       lostDepositQuantity++;
-       showDSRSaleCount--;
-       if (facility+focBottles > fiveGallonLostFacility) {
-         print("entered to 2");
-         fiveGallonLostFacility++;
-         lostFiveGallonTotalPrice=fiveGallonLostFacility*depositPrice;
-       }
-       else {
-         print("entered to 3");
-         fiveGallonLostDeposit++;
-       }
-       if(lostDepositQuantity>customerData.fiveGallonBottle.facility){
-         print("entered to 4");
-         print("depost doubleee  $lostDepositQuantity");
-         // cancelledDepositFiveGallon--;
-         lostDepositFiveGallon++;
-       }else{
-         print("entered to 5");
-         print("elseeeeeeee doubleee $lostDepositQuantity ");
-         // cancelledFacilityFiveGallon--;
-         lostFacilityFiveGallon++;
-       }
-     }
-     lostGrandTotal();
-     notifyListeners();
-   }
-
-  void decrementLostQuantity(CustomerDetailsModel customerData) {
-    double depositPrice = customerData.fiveGallonBottle.depositPrice;
-
-    if (lostDepositQuantity <= 0) {
-      print("No lost bottles to decrement");
-      return;
-    }
-
-    // Decrement total lost quantity
-    lostDepositQuantity--;
-    showDSRSaleCount++;
-
-    print("Decremented lostDepositQuantity to: $lostDepositQuantity");
-    print("Current deposit bottles: ${customerData.fiveGallonBottle.deposit}");
-    print("Current facility bottles: ${customerData.fiveGallonBottle.facility}");
-
-    // Decrement logic: Deposit bottles first, then facility bottles
-    if (lostDepositFiveGallon > 0) {
-      // Decrement deposit bottle first
-      print("Decrementing deposit bottle");
-      lostDepositFiveGallon--;
-      // cancelledDepositFiveGallon++;
-
-      // Update deposit lost tracking
-      if (fiveGallonLostDeposit > 0) {
-        fiveGallonLostDeposit--;
-      }
-
-    } else if (lostFacilityFiveGallon > 0) {
-      // Then decrement facility bottle
-      print("Decrementing facility bottle");
-      lostFacilityFiveGallon--;
-      // cancelledFacilityFiveGallon++;
-
-      // Update facility lost tracking
-      if (fiveGallonLostFacility > 0) {
-        fiveGallonLostFacility--;
-      }
-    }
-
-    // Recalculate total price for all lost bottles
-    // lostFiveGallonTotalPrice = (fiveGallonLostFacility + fiveGallonLostDeposit) * depositPrice;
-    lostFiveGallonTotalPrice = fiveGallonLostFacility * depositPrice;
-
-    print("Updated lostDepositFiveGallon: $lostDepositFiveGallon");
-    print("Updated lostFacilityFiveGallon: $lostFacilityFiveGallon");
-    print("Updated lostFiveGallonTotalPrice: $lostFiveGallonTotalPrice");
-
-    // Recalculate grand total
-    lostGrandTotal();
-
-    notifyListeners();
-  }
 
    void decrementLostAgreement(CustomerDetailsModel customerData) {
      double depositPrice=customerData.fiveGallonBottle.depositPrice;
@@ -3989,32 +3902,397 @@ List<ProductsModel>returnAccessoriesList=[];
 
   int fiveGallonCancelQuantity=0;
   double cancelFiveGallonTotalPrice=0;
-  void incrementCancelQuantity(int deposit, int facility,int focBottle,double depositPrice) {
-    // int totalLostCount=lostDepositFiveGallon;
-    // int totalLostCount=lostDepositFiveGallon+lostFacilityFiveGallon;
-    int totalLostCount=lostDepositQuantity;
-    int totalQuantity = (deposit + facility+focBottle)-totalLostCount;
-    if (fiveGallonCancelQuantity < totalQuantity) {
-      fiveGallonCancelQuantity++;
-      // showDSRSaleCount--;
-      if (facility+focBottle > cancelledFacilityFiveGallon) {
-        cancelledFacilityFiveGallon++;
+
+/// old cancel with lost agreement
+  // void incrementLostQuantity(int deposit, int facility,int focBottles,CustomerDetailsModel customerData) {
+  //   double depositPrice=customerData.fiveGallonBottle.depositPrice;
+  //   int totalCancelCount=fiveGallonCancelQuantity;
+  //   int totalQuantity = (facility+focBottles+deposit)-totalCancelCount;
+  //
+  //   if (lostDepositQuantity < totalQuantity) {
+  //     print("entered to 1");
+  //     lostDepositQuantity++;
+  //     showDSRSaleCount--;
+  //     if (facility+focBottles > fiveGallonLostFacility) {
+  //       print("entered to 2");
+  //       fiveGallonLostFacility++;
+  //       lostFiveGallonTotalPrice=fiveGallonLostFacility*depositPrice;
+  //     }
+  //     else {
+  //       print("entered to 3");
+  //       fiveGallonLostDeposit++;
+  //     }
+  //     if(lostDepositQuantity>customerData.fiveGallonBottle.facility){
+  //       print("entered to 4");
+  //       print("depost doubleee  $lostDepositQuantity");
+  //       // cancelledDepositFiveGallon--;
+  //       lostDepositFiveGallon++;
+  //     }else{
+  //       print("entered to 5");
+  //       print("elseeeeeeee doubleee $lostDepositQuantity ");
+  //       // cancelledFacilityFiveGallon--;
+  //       lostFacilityFiveGallon++;
+  //     }
+  //   }
+  //   lostGrandTotal();
+  //   notifyListeners();
+  // }
+  // void decrementLostQuantity(CustomerDetailsModel customerData) {
+  //   double depositPrice = customerData.fiveGallonBottle.depositPrice;
+  //
+  //   if (lostDepositQuantity <= 0) {
+  //     print("No lost bottles to decrement");
+  //     return;
+  //   }
+  //
+  //   // Decrement total lost quantity
+  //   lostDepositQuantity--;
+  //   showDSRSaleCount++;
+  //
+  //   print("Decremented lostDepositQuantity to: $lostDepositQuantity");
+  //   print("Current deposit bottles: ${customerData.fiveGallonBottle.deposit}");
+  //   print("Current facility bottles: ${customerData.fiveGallonBottle.facility}");
+  //
+  //   // Decrement logic: Deposit bottles first, then facility bottles
+  //   if (lostDepositFiveGallon > 0) {
+  //     // Decrement deposit bottle first
+  //     print("Decrementing deposit bottle");
+  //     lostDepositFiveGallon--;
+  //     // cancelledDepositFiveGallon++;
+  //
+  //     // Update deposit lost tracking
+  //     if (fiveGallonLostDeposit > 0) {
+  //       fiveGallonLostDeposit--;
+  //     }
+  //
+  //   } else if (lostFacilityFiveGallon > 0) {
+  //     // Then decrement facility bottle
+  //     print("Decrementing facility bottle");
+  //     lostFacilityFiveGallon--;
+  //     // cancelledFacilityFiveGallon++;
+  //
+  //     // Update facility lost tracking
+  //     if (fiveGallonLostFacility > 0) {
+  //       fiveGallonLostFacility--;
+  //     }
+  //   }
+  //
+  //   // Recalculate total price for all lost bottles
+  //   // lostFiveGallonTotalPrice = (fiveGallonLostFacility + fiveGallonLostDeposit) * depositPrice;
+  //   lostFiveGallonTotalPrice = fiveGallonLostFacility * depositPrice;
+  //
+  //   print("Updated lostDepositFiveGallon: $lostDepositFiveGallon");
+  //   print("Updated lostFacilityFiveGallon: $lostFacilityFiveGallon");
+  //   print("Updated lostFiveGallonTotalPrice: $lostFiveGallonTotalPrice");
+  //
+  //   // Recalculate grand total
+  //   lostGrandTotal();
+  //
+  //   notifyListeners();
+  // }
+  // void incrementCancelQuantity(int deposit, int facility,int focBottle,double depositPrice) {
+  //   // int totalLostCount=lostDepositFiveGallon;
+  //   // int totalLostCount=lostDepositFiveGallon+lostFacilityFiveGallon;
+  //   int totalLostCount=lostDepositQuantity;
+  //   int totalQuantity = (deposit + facility+focBottle)-totalLostCount;
+  //   if (fiveGallonCancelQuantity < totalQuantity) {
+  //     fiveGallonCancelQuantity++;
+  //     // showDSRSaleCount--;
+  //     if (facility+focBottle > cancelledFacilityFiveGallon) {
+  //       cancelledFacilityFiveGallon++;
+  //     } else {
+  //       cancelledDepositFiveGallon++;
+  //       cancelFiveGallonTotalPrice=cancelledDepositFiveGallon*depositPrice;
+  //     }
+  //     returnGrandTotal();
+  //   }
+  //   notifyListeners();
+  // }
+  // void decrementCancelQuantity(double depositPrice) {
+  //   if (fiveGallonCancelQuantity > 0) {
+  //     fiveGallonCancelQuantity--;
+  //     if (cancelledDepositFiveGallon > 0) {
+  //       cancelledDepositFiveGallon--;
+  //       cancelFiveGallonTotalPrice=cancelledDepositFiveGallon*depositPrice;
+  //       returnGrandTotal();
+  //     } else if (cancelledFacilityFiveGallon > 0) {
+  //       cancelledFacilityFiveGallon--;
+  //     }
+  //   }
+  //   notifyListeners();
+  // }
+  // void cancelGrandTotal(CustomerDetailsModel customerData) {
+  //   // Calculate total amount for lost accessories
+  //   cancelAgreementLostGrandTotal=0;
+  //   cancelAgreementDepositReturnAmount=0;
+  //   double totalLostAccessoriesAmount = lostAccessoriesList
+  //       .where((product) => product.salesCount != 0)
+  //       .fold(0.0, (total, product) => total + (product.price * product.salesCount));
+  //
+  //   // Get bottle data
+  //   // int initialDepositBottles = customerData.fiveGallonBottle.deposit;
+  //   double totalDepositAmount = customerData.fiveGallonBottle.deposit*customerData.fiveGallonBottle.depositPrice;
+  //   int initialDepositBottles = cancelledDepositFiveGallon;
+  //   double depositPrice = customerData.fiveGallonBottle.depositPrice ?? 0.0;
+  //
+  //   // Calculate remaining deposit bottles (subtract any lost deposit bottles)
+  //   int remainingDepositBottles=0;
+  //   print("dlmcksmcmsociom $initialDepositBottles");
+  //   print("lostDepositFiveGallon $lostDepositFiveGallon");
+  //   print("lostFacilityFiveGallon $lostFacilityFiveGallon");
+  //
+  //   if (lostDepositFiveGallon == 0 && lostFacilityFiveGallon == 0) {
+  //     // No bottles lost
+  //     remainingDepositBottles = initialDepositBottles;
+  //   } else {
+  //     // Some bottles lost - subtract lost deposit bottles from initial deposit bottles
+  //     // remainingDepositBottles = (initialDepositBottles - lostDepositFiveGallon).clamp(0, initialDepositBottles);
+  //
+  //     if (initialDepositBottles > 0) {
+  //       // remainingDepositBottles = (initialDepositBottles - lostDepositFiveGallon).clamp(0, initialDepositBottles);
+  //       print("uuuuuuuuuuuuuuuuuu $lostDepositFiveGallon");
+  //       print("sdddddddddddddddd $initialDepositBottles");
+  //       // remainingDepositBottles = initialDepositBottles - lostDepositFiveGallon;
+  //       remainingDepositBottles = lostDepositFiveGallon;
+  //       print("remainingDepositBottles $remainingDepositBottles");
+  //       print("lostDepositFiveGallon $lostDepositFiveGallon");
+  //     } else {
+  //       print("kmxxxxxxxxxxxxxxxx ");
+  //       remainingDepositBottles = 0;
+  //     }
+  //   }
+  //   print("remainingDepositBottles $remainingDepositBottles");
+  //
+  //   // Calculate deposit refund for remaining bottles
+  //   double depositRefund = cancelledDepositFiveGallon * depositPrice;
+  //   // Use your existing lost bottle charges (this already includes all lost bottles * 20)
+  //   // double totalCharges = lostFiveGallonTotalPrice + totalLostAccessoriesAmount;
+  //   double totalCharges = (lostFacilityFiveGallon*depositPrice) + totalLostAccessoriesAmount;
+  //
+  //   print("Initial deposit bottles: $initialDepositBottles");
+  //   print("Lost deposit bottles: $lostDepositFiveGallon");
+  //   print("Lost facility bottles: $lostFacilityFiveGallon");
+  //   print("Remaining deposit bottles for refund: $remainingDepositBottles");
+  //   print("Deposit price per bottle: $depositPrice");
+  //   print("Deposit refund amount: $depositRefund");
+  //   print("Lost bottles total charge: $lostFiveGallonTotalPrice");
+  //   print("Lost accessories charges: $totalLostAccessoriesAmount");
+  //   print("Total charges: $totalCharges");
+  //
+  //   // Calculate net amount (refund - charges)
+  //
+  //   // double netAmount = totalCharges-totalDepositAmount;
+  //   double netAmount =(totalCharges-totalDepositAmount);
+  //
+  //   // Set final values
+  //   // cancelAgreementGrandTotal = netAmount > 0 ? netAmount :netAmount.abs();
+  //   cancelAgreementGrandTotal = netAmount;
+  //   // cancelAgreementTotalAmount = netAmount > 0 ? netAmount : 0.0;
+  //   cancelAgreementTotalAmount =depositRefund;
+  //   // cancelAgreementLostGrandTotal = netAmount < 0 ? netAmount.abs() : 0.0;
+  //   cancelAgreementLostGrandTotal =totalCharges;
+  //   if(depositRefund>totalCharges){
+  //     cancelAgreementDepositReturnAmount =totalCharges-totalDepositAmount;
+  //   }else{
+  //     cancelAgreementDepositReturnAmount=0;
+  //   }
+  //
+  //
+  //   print("Net amount: $netAmount");
+  //   print("cancelAgreementDepositReturnAmount: $cancelAgreementDepositReturnAmount");
+  //   print("Final refund amount: $cancelAgreementGrandTotal");
+  //   print("Final amount owed: $cancelAgreementLostGrandTotal");
+  //
+  //   notifyListeners();
+  // }
+
+  /// new cancel with lost agreement
+  void incrementLostQuantity(int deposit, int facility, int focBottles, CustomerDetailsModel customerData) {
+    double depositPrice = customerData.fiveGallonBottle.depositPrice;
+    int totalCancelCount = fiveGallonCancelQuantity;
+    int totalQuantity = (facility + focBottles + deposit) - totalCancelCount;
+
+    if (lostDepositQuantity < totalQuantity) {
+      print("entered to 1");
+      lostDepositQuantity++;
+      showDSRSaleCount--;
+
+      // Check available bottles for lost - FACILITY FIRST LOGIC
+      int totalFacilityUsed = lostFacilityFiveGallon + cancelledFacilityFiveGallon;
+      int totalDepositUsed = lostDepositFiveGallon + cancelledDepositFiveGallon;
+      int availableFacility = (facility + focBottles) - totalFacilityUsed;
+      int availableDeposit = deposit - totalDepositUsed;
+
+      if (availableFacility > 0) {
+        print("entered to facility lost - available facility: $availableFacility");
+        lostFacilityFiveGallon++;
+        fiveGallonLostFacility++;
+        // Facility lost = 20 per bottle
+        lostFiveGallonTotalPrice = fiveGallonLostFacility * depositPrice;
+      } else if (availableDeposit > 0) {
+        print("entered to deposit lost - available deposit: $availableDeposit");
+        lostDepositFiveGallon++;
+        fiveGallonLostDeposit++;
+        // Deposit lost = 0 (no charge)
+        // Total price remains same as only facility bottles are charged
       } else {
+        // Rollback if no bottles available
+        lostDepositQuantity--;
+        showDSRSaleCount++;
+        print("No bottles available for lost");
+        return;
+      }
+    }
+    lostGrandTotal();
+    notifyListeners();
+  }
+
+  void decrementLostQuantity(CustomerDetailsModel customerData) {
+    double depositPrice = customerData.fiveGallonBottle.depositPrice;
+
+    if (lostDepositQuantity <= 0) {
+      print("No lost bottles to decrement");
+      return;
+    }
+
+    lostDepositQuantity--;
+    showDSRSaleCount++;
+
+    print("Decremented lostDepositQuantity to: $lostDepositQuantity");
+
+    // DECREMENT LOGIC: Last incremented first (LIFO)
+    // Since we increment facility first, we decrement deposit first
+    if (lostDepositFiveGallon > 0) {
+      print("Decrementing deposit bottle (last added)");
+      lostDepositFiveGallon--;
+      if (fiveGallonLostDeposit > 0) {
+        fiveGallonLostDeposit--;
+      }
+    } else if (lostFacilityFiveGallon > 0) {
+      print("Decrementing facility bottle");
+      lostFacilityFiveGallon--;
+      if (fiveGallonLostFacility > 0) {
+        fiveGallonLostFacility--;
+      }
+    }
+
+    // Recalculate: Only facility bottles are charged (20 each)
+    lostFiveGallonTotalPrice = fiveGallonLostFacility * depositPrice;
+
+    print("Updated lostDepositFiveGallon: $lostDepositFiveGallon");
+    print("Updated lostFacilityFiveGallon: $lostFacilityFiveGallon");
+    print("Updated lostFiveGallonTotalPrice: $lostFiveGallonTotalPrice");
+
+    lostGrandTotal();
+    notifyListeners();
+  }
+
+  void cancelGrandTotal(CustomerDetailsModel customerData) {
+    cancelAgreementLostGrandTotal = 0;
+    cancelAgreementDepositReturnAmount = 0;
+
+    // Calculate total lost accessories amount
+    double totalLostAccessoriesAmount = lostAccessoriesList
+        .where((product) => product.salesCount != 0)
+        .fold(0.0, (total, product) => total + (product.price * product.salesCount));
+
+    double totalDepositAmount = customerData.fiveGallonBottle.deposit * customerData.fiveGallonBottle.depositPrice;
+    double depositPrice = customerData.fiveGallonBottle.depositPrice ?? 0.0;
+
+    print("Initial deposit bottles: ${customerData.fiveGallonBottle.deposit}");
+    print("Lost deposit bottles: $lostDepositFiveGallon");
+    print("Lost facility bottles: $lostFacilityFiveGallon");
+    print("Cancelled deposit bottles: $cancelledDepositFiveGallon");
+    print("Cancelled facility bottles: $cancelledFacilityFiveGallon");
+
+    // Calculate charges and refunds
+    // Lost charges: Only facility bottles charged at 20 each, deposit bottles = 0 charge
+    double lostFacilityCharges = lostFacilityFiveGallon * depositPrice; // 20 per facility bottle
+    double lostDepositCharges = 0; // Deposit lost bottles = 0 charge
+
+    // Cancel refunds: Only deposit bottles refunded at 20 each, facility bottles = 0 refund
+    double cancelDepositRefund = cancelledDepositFiveGallon * depositPrice; // 20 per deposit bottle
+    double cancelFacilityRefund = 0; // Facility cancel bottles = 0 refund
+
+    double totalCharges = lostFacilityCharges + totalLostAccessoriesAmount;
+    double totalRefunds = cancelDepositRefund;
+
+    print("Lost facility charges (20 each): $lostFacilityCharges");
+    print("Lost deposit charges (0 each): $lostDepositCharges");
+    print("Cancel deposit refund (20 each): $cancelDepositRefund");
+    print("Cancel facility refund (0 each): $cancelFacilityRefund");
+    print("Total accessories charges: $totalLostAccessoriesAmount");
+    print("Total charges: $totalCharges");
+    print("Total refunds: $totalRefunds");
+
+    // Net calculation: charges - refunds
+    double netAmount = totalCharges - totalRefunds;
+
+    // Set values based on requirement
+    cancelAgreementGrandTotal = netAmount; // Positive = customer pays, Negative = customer receives
+    cancelAgreementTotalAmount = totalRefunds;
+    cancelAgreementLostGrandTotal = totalCharges;
+
+    // Deposit return amount calculation
+    if (totalRefunds > totalCharges) {
+      cancelAgreementDepositReturnAmount = totalCharges-totalRefunds; // Customer receives
+    } else {
+      cancelAgreementDepositReturnAmount = 0;
+    }
+
+    print("Net amount (+ customer pays, - customer receives): $netAmount");
+    print("cancelAgreementDepositReturnAmount: $cancelAgreementDepositReturnAmount");
+    print("Final charges: $cancelAgreementLostGrandTotal");
+    print("Final refunds: $cancelAgreementTotalAmount");
+
+    notifyListeners();
+  }
+
+  void incrementCancelQuantity(int deposit, int facility, int focBottle, double depositPrice) {
+    int totalLostCount = lostDepositQuantity;
+    int totalQuantity = (deposit + facility + focBottle) - totalLostCount;
+
+    if (fiveGallonCancelQuantity < totalQuantity) {
+
+      // Check available bottles for cancel - FACILITY FIRST LOGIC
+      int totalFacilityUsed = lostFacilityFiveGallon + cancelledFacilityFiveGallon;
+      int totalDepositUsed = lostDepositFiveGallon + cancelledDepositFiveGallon;
+      int availableFacility = (facility + focBottle) - totalFacilityUsed;
+      int availableDeposit = deposit - totalDepositUsed;
+
+      if (availableFacility > 0) {
+        print("Cancelling facility bottle (0 refund) - available facility: $availableFacility");
+        fiveGallonCancelQuantity++;
+        cancelledFacilityFiveGallon++;
+        // Facility cancel = 0 refund
+      } else if (availableDeposit > 0) {
+        print("Cancelling deposit bottle (20 refund) - available deposit: $availableDeposit");
+        fiveGallonCancelQuantity++;
         cancelledDepositFiveGallon++;
-        cancelFiveGallonTotalPrice=cancelledDepositFiveGallon*depositPrice;
+        // Deposit cancel = 20 refund per bottle
+        cancelFiveGallonTotalPrice = cancelledDepositFiveGallon * depositPrice;
+      } else {
+        print("No bottles available for cancel");
+        return;
       }
       returnGrandTotal();
     }
     notifyListeners();
   }
+
   void decrementCancelQuantity(double depositPrice) {
     if (fiveGallonCancelQuantity > 0) {
       fiveGallonCancelQuantity--;
+
+      // DECREMENT LOGIC: Last incremented first (LIFO)
+      // Since we increment facility first, we decrement deposit first
       if (cancelledDepositFiveGallon > 0) {
+        print("Decrementing cancelled deposit bottle");
         cancelledDepositFiveGallon--;
-        cancelFiveGallonTotalPrice=cancelledDepositFiveGallon*depositPrice;
+        cancelFiveGallonTotalPrice = cancelledDepositFiveGallon * depositPrice;
         returnGrandTotal();
       } else if (cancelledFacilityFiveGallon > 0) {
+        print("Decrementing cancelled facility bottle");
         cancelledFacilityFiveGallon--;
       }
     }
@@ -4341,93 +4619,6 @@ clearExtraAgreementControllers(){
 
     notifyListeners();
   }
-
-  void cancelGrandTotal(CustomerDetailsModel customerData) {
-    // Calculate total amount for lost accessories
-    cancelAgreementLostGrandTotal=0;
-    cancelAgreementDepositReturnAmount=0;
-    double totalLostAccessoriesAmount = lostAccessoriesList
-        .where((product) => product.salesCount != 0)
-        .fold(0.0, (total, product) => total + (product.price * product.salesCount));
-
-    // Get bottle data
-    // int initialDepositBottles = customerData.fiveGallonBottle.deposit;
-    double totalDepositAmount = customerData.fiveGallonBottle.deposit*customerData.fiveGallonBottle.depositPrice;
-    int initialDepositBottles = cancelledDepositFiveGallon;
-    double depositPrice = customerData.fiveGallonBottle.depositPrice ?? 0.0;
-
-    // Calculate remaining deposit bottles (subtract any lost deposit bottles)
-    int remainingDepositBottles=0;
-    print("dlmcksmcmsociom $initialDepositBottles");
-    print("lostDepositFiveGallon $lostDepositFiveGallon");
-    print("lostFacilityFiveGallon $lostFacilityFiveGallon");
-
-    if (lostDepositFiveGallon == 0 && lostFacilityFiveGallon == 0) {
-      // No bottles lost
-      remainingDepositBottles = initialDepositBottles;
-    } else {
-      // Some bottles lost - subtract lost deposit bottles from initial deposit bottles
-      // remainingDepositBottles = (initialDepositBottles - lostDepositFiveGallon).clamp(0, initialDepositBottles);
-
-      if (initialDepositBottles > 0) {
-        // remainingDepositBottles = (initialDepositBottles - lostDepositFiveGallon).clamp(0, initialDepositBottles);
-        print("uuuuuuuuuuuuuuuuuu $lostDepositFiveGallon");
-        print("sdddddddddddddddd $initialDepositBottles");
-        // remainingDepositBottles = initialDepositBottles - lostDepositFiveGallon;
-        remainingDepositBottles = lostDepositFiveGallon;
-        print("remainingDepositBottles $remainingDepositBottles");
-        print("lostDepositFiveGallon $lostDepositFiveGallon");
-      } else {
-        print("kmxxxxxxxxxxxxxxxx ");
-        remainingDepositBottles = 0;
-      }
-    }
-    print("remainingDepositBottles $remainingDepositBottles");
-
-
-    // Calculate deposit refund for remaining bottles
-    double depositRefund = cancelledDepositFiveGallon * depositPrice;
-    // Use your existing lost bottle charges (this already includes all lost bottles * 20)
-    // double totalCharges = lostFiveGallonTotalPrice + totalLostAccessoriesAmount;
-    double totalCharges = (lostFacilityFiveGallon*depositPrice) + totalLostAccessoriesAmount;
-
-    print("Initial deposit bottles: $initialDepositBottles");
-    print("Lost deposit bottles: $lostDepositFiveGallon");
-    print("Lost facility bottles: $lostFacilityFiveGallon");
-    print("Remaining deposit bottles for refund: $remainingDepositBottles");
-    print("Deposit price per bottle: $depositPrice");
-    print("Deposit refund amount: $depositRefund");
-    print("Lost bottles total charge: $lostFiveGallonTotalPrice");
-    print("Lost accessories charges: $totalLostAccessoriesAmount");
-    print("Total charges: $totalCharges");
-
-    // Calculate net amount (refund - charges)
-
-    // double netAmount = totalCharges-totalDepositAmount;
-    double netAmount = totalDepositAmount-(totalCharges-totalDepositAmount);
-
-    // Set final values
-    // cancelAgreementGrandTotal = netAmount > 0 ? netAmount :netAmount.abs();
-    cancelAgreementGrandTotal = netAmount;
-    // cancelAgreementTotalAmount = netAmount > 0 ? netAmount : 0.0;
-    cancelAgreementTotalAmount =depositRefund;
-    // cancelAgreementLostGrandTotal = netAmount < 0 ? netAmount.abs() : 0.0;
-    cancelAgreementLostGrandTotal =totalCharges;
-    if(depositRefund>totalCharges){
-      cancelAgreementDepositReturnAmount =totalCharges-totalDepositAmount;
-    }else{
-      cancelAgreementDepositReturnAmount=0;
-    }
-
-
-    print("Net amount: $netAmount");
-    print("cancelAgreementDepositReturnAmount: $cancelAgreementDepositReturnAmount");
-    print("Final refund amount: $cancelAgreementGrandTotal");
-    print("Final amount owed: $cancelAgreementLostGrandTotal");
-
-    notifyListeners();
-  }
-
 
 
   int cancelledDepositFiveGallon=0;
