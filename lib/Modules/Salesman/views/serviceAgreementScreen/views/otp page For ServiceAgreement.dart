@@ -9,12 +9,14 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/views/InvoiceScreen.da
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Models/productModel.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../controllers/ServiceRequestControllers.dart';
 import '../../../controllers/serviceAgreementController.dart';
 import '../../../models/serviceRequestSalesman.dart';
 import '../../../pdfGenerate/invoicePdfForSalesMan.dart';
 import '../../homeScreen/views/phoneOrderScreen/scanqrforreplace.dart';
+import '../../serviceRequestScreen/productServiceReturnAgreement_view.dart';
 import '../../serviceRequestScreen/serviceRequestListScreen.dart';
 import 'ServiceAgreementInvoiceScreen.dart';
 import 'invoiceServiseAgreement.dart';
@@ -29,10 +31,10 @@ class OtpPageServiceAgreement extends StatelessWidget {
   String requestId;
   String from;String serialNumber;
  final ServiceRequestSalesMan request;
+  ServiceProductModel products;
   OtpPageServiceAgreement({super.key,required this.addedById,required this.addedByName,required this.region,required this.regionId,
-    required this.addedByPhone,required this.requestId,required this.from,required this.serialNumber,required this.request});
-
-  final TextEditingController otpController = TextEditingController();
+    required this.addedByPhone,required this.requestId,required this.from,required this.serialNumber,required this.request,
+    required this.products});
 
 
   @override
@@ -54,12 +56,13 @@ class OtpPageServiceAgreement extends StatelessWidget {
       backgroundColor: whiteF7F7,
       appBar: AppBar(
         backgroundColor: whiteFFFF,
-        leading: IconButton(
-          onPressed: () {
-            Navigator.pop(context);
-          },
-          icon: const Icon(Icons.keyboard_arrow_left, color: Colors.black),
-        ),
+        automaticallyImplyLeading: false,
+        // leading: IconButton(
+        //   onPressed: () {
+        //     Navigator.pop(context);
+        //   },
+        //   icon: const Icon(Icons.keyboard_arrow_left, color: Colors.black),
+        // ),
         title: const Text(
           "OTP Verification",
           style: TextStyle(
@@ -104,7 +107,6 @@ class OtpPageServiceAgreement extends StatelessWidget {
                 ),
               ),
               Pinput(
-                controller: otpController,
                 length: 6,
                 defaultPinTheme: defaultPinTheme.copyWith(
                   height: 40,
@@ -121,6 +123,12 @@ class OtpPageServiceAgreement extends StatelessWidget {
                     )),
                 pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
                 showCursor: true,
+                onChanged: (pin){
+                  if(pin.length==6){
+                    _showCustomBottomSheetAndNavigate(context,addedById,addedByName,addedByPhone,region,regionId,requestId,from,serialNumber,request,products);
+
+                  }
+                },
               ),
               const SizedBox(height: 25),
               TextButton(
@@ -146,34 +154,33 @@ class OtpPageServiceAgreement extends StatelessWidget {
           ),
         ],
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 33,horizontal: 20),
-        child: SizedBox(
-          height: 52,
-          child: ElevatedButton(
-            onPressed: () {
-              _showCustomBottomSheetAndNavigate(context,addedById,addedByName,addedByPhone,region,regionId,requestId,from,serialNumber,request,);
-            },
-            style: ElevatedButton.styleFrom(
-              elevation: 0,
-              backgroundColor: Color(0xff2C3F9D),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(34),
-              ),
-            ),
-            child: const Text(
-              "Verify",
-              style: TextStyle(fontSize: 16, color: Colors.white),
-            ),
-          ),
-        ),
-      ),
+      // bottomNavigationBar: Padding(
+      //   padding: const EdgeInsets.symmetric(vertical: 33,horizontal: 20),
+      //   child: SizedBox(
+      //     height: 52,
+      //     child: ElevatedButton(
+      //       onPressed: () {
+      //       },
+      //       style: ElevatedButton.styleFrom(
+      //         elevation: 0,
+      //         backgroundColor: Color(0xff2C3F9D),
+      //         shape: RoundedRectangleBorder(
+      //           borderRadius: BorderRadius.circular(34),
+      //         ),
+      //       ),
+      //       child: const Text(
+      //         "Verify",
+      //         style: TextStyle(fontSize: 16, color: Colors.white),
+      //       ),
+      //     ),
+      //   ),
+      // ),
     );
   }
 }
 Future<void> _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,String addedByName,String addedByPhone,
-    String region,String regionId,String requestId,String from,String serialNumber,
-    ServiceRequestSalesMan request ) async {
+    String region,String regionId,String requestId,String from,String serialNumber, ServiceRequestSalesMan request,ServiceProductModel products
+    ) async {
   String gifImage = getGifForCategory();
   final salesManRequestProvider = Provider.of<Servicerequestcontrollers>(
       context, listen: false);
@@ -284,21 +291,17 @@ Future<void> _showCustomBottomSheetAndNavigate(BuildContext context,String added
       if (customerDetailsModel != null) {
         final billId = DateTime.now().microsecondsSinceEpoch.toString();
         final userData = await salesmanPro.getUserData();
-        salesmanPro.productReturnAgreement(customerDetailsModel,billId,'');
+        salesmanPro.productReturnAgreement(customerDetailsModel,billId,'',"SERVICE_REQUEST",products);
         salesmanPro.notifyAgreementPdf(true);
         callNextReplacement(
-          InvoiceScreenForSalesMan(
+          ProductServiceReturnAgreementScreen(
             customerData: customerDetailsModel,
             billId: billId,
-            totalAmount: 0,
-            userPhone: userData["phoneNumber"]??"",
-            fromWhere: "RETURN_PRODUCT",
-            userDesignation: userData["job_role"]??"",
+            userPhone: userData["phoneNumber"]??"", products: products,
           ),
           context,
         );
-        // salesmanPro.productReturnSuccessAlert(context,customerDetailsModel,billId,userData["phoneNumber"]??"",userData["job_role"]??"");
-        salesManRequestProvider.pickUpServiceRequest(requestId,serialNumber);
+        salesManRequestProvider.pickUpServiceRequest(requestId,serialNumber,products.plans);
       }
 
       // callNextReplacement(

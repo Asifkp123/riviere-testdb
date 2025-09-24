@@ -730,8 +730,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
 
-  Future<void> pickUpServiceRequest(String requestId,String serialNumber) async {
+  Future<void> pickUpServiceRequest(String requestId,String serialNumber,String saleType) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
+      'SALE_TYPE': saleType,
       'REQUEST_STATUS': 'PICKED_UP',
       'SERIAL_NUMBER': serialNumber,
       'PICKED_UP_TIMESTAMP': FieldValue.serverTimestamp(), // optional
@@ -1389,7 +1390,7 @@ if(querySnapShot.docs.isNotEmpty){
 
 
 
-Future<void> fetchAllServiceRequests(String regionId, String status) async {
+Future<void> fetchAllServiceRequests(String regionId,String status ,String saleType) async {
   print("Fetching service requests for region: $regionId with status: $status");
 
   try {
@@ -1398,7 +1399,6 @@ Future<void> fetchAllServiceRequests(String regionId, String status) async {
     notifyListeners();
     allServiceRequests.clear();
     final db = FirebaseFirestore.instance;
-    final targetPlan = status.toLowerCase() == 'sale' ? 'Sale' : 'Facility';
 
     // Fetch service requests
     final QuerySnapshot querySnapshot = await db
@@ -1448,27 +1448,7 @@ Future<void> fetchAllServiceRequests(String regionId, String status) async {
       // Process each customer document
       for (var doc in customerBatchSnapshot.docs) {
         var customerData = doc.data() as Map<String, dynamic>;
-        String customerId = customerData['CUSTOMER_ID'];
 
-        if (customerData.containsKey('PRODUCTS') &&
-            customerData['PRODUCTS'] is Map) {
-          Map<String, dynamic> customerProducts = customerData['PRODUCTS'];
-
-          // Process products for this customer
-          customerProducts.forEach((productName, productDetails) {
-            if (productDetails is Map && productDetails['PLAN'] == targetPlan) {
-              products.add({
-                'CUSTOMER_ID': customerId,
-                'PRODUCT_NAME': productName,
-                'PRODUCT_DETAILS': productDetails,
-              });
-              filteredCustomerIds.add(customerId);
-              print("Added $targetPlan product for $customerId: $productName");
-            }
-          });
-        } else {
-          print("No valid PRODUCTS map for customer $customerId");
-        }
       }
     }
 
@@ -1546,7 +1526,7 @@ Future<void> fetchAllServiceRequests(String regionId, String status) async {
     }
   }
 
-  Future<void> fetchPickUpServiceRequests(String servicetechroute) async {
+  Future<void> fetchPickUpServiceRequests(String routeNumber,String saleType) async {
     try {
       _isLoading = true;
       _error = null;
@@ -1556,7 +1536,8 @@ Future<void> fetchAllServiceRequests(String regionId, String status) async {
       final querySnapshot = await db
           .collection('SERVICE_REQUEST').where(
           'REQUEST_STATUS', isEqualTo: 'PICKED_UP')
-          .where('ROUTE', isEqualTo: servicetechroute)
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('SALE_TYPE', isEqualTo: saleType)
           .get();
 
       _pickedupserviceRequests = querySnapshot.docs
@@ -1573,8 +1554,8 @@ Future<void> fetchAllServiceRequests(String regionId, String status) async {
       List<Map<String, dynamic>> salesProducts = [];
       for (String customerId in customerIds) {
         final customerSnapshot = await db
-            .collection('CUSTOMERS')
-            .where('CUSTOMER_ID', isEqualTo: customerId)
+            .collection('SERIAL_NUMBER')
+            .where('SERIAL_NUMBER', isEqualTo: customerId)
             .get();
         if(customerSnapshot.docs.isNotEmpty){
           var customerData = customerSnapshot.docs.first.data();
@@ -1600,13 +1581,13 @@ Future<void> fetchAllServiceRequests(String regionId, String status) async {
 
 
       _salesProducts = salesProducts;
-      filterServiceRequests();
+
       _isLoading = false;
       _pickedupserviceRequestsCount = _pickedupserviceRequests.length;
       notifyListeners();
 
       print("Fetched ${_pickedupserviceRequests
-          .length} pending service requests for route: $servicetechroute");
+          .length} pending service requests for route: $routeNumber");
       print("Fetched ${salesProducts
           .length} sales products with Five Gallon Bottle for customers.");
     } catch (e) {

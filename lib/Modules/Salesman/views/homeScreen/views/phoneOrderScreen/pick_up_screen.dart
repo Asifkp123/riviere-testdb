@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/views/Serv
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/my_functions.dart';
+import '../../../../../../Models/productModel.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
@@ -171,17 +172,18 @@ class PickUpScreen extends StatelessWidget {
                           onPressed:salesmanPro.servicePickUpLoader?null: () async {
                             if(salesmanPro.pickUpProductSerialCt.text.isNotEmpty){
                               salesmanPro.isLoadingPickUp(true);
-                              bool exists = await salesmanPro.serialNumberExistOrNot(salesmanPro.pickUpProductSerialCt.text);
-                              if (exists) {
-                                print("Serial number exists");
-                                alertPickUpScanQr(context,addedById,addedByName,addedByPhone,requestId,request,salesmanPro.pickUpProductSerialCt.text);
+
+                              final product = await salesmanPro.getServiceProductIfExists(salesmanPro.pickUpProductSerialCt.text);
+                              if (product != null) {
+
+                                print("✅ Found product: ${product.productName}, price: ${product.price}");
+                                alertPickUpScanQr(context,addedById,addedByName,addedByPhone,requestId,request,salesmanPro.pickUpProductSerialCt.text,product);
                                 salesmanPro.isLoadingPickUp(false);
                               } else {
-                                print("Serial number does not exist");
-                                showSnackbar(context, 'Serial number does not exist');
+                                print("❌ Product not found or not active");
+                                showSnackbar(context, 'Product not found or not active');
                                 salesmanPro.isLoadingPickUp(false);
                               }
-            
                             }
             
                           }),
@@ -197,7 +199,7 @@ class PickUpScreen extends StatelessWidget {
   }
 
   void alertPickUpScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone,String reqID,
-      ServiceRequestSalesMan request,String serialNo) {
+      ServiceRequestSalesMan request,String serialNo,ServiceProductModel products) {
     showDialog(
       context: context,
       builder: (context) {
@@ -262,7 +264,7 @@ class PickUpScreen extends StatelessWidget {
 
                           callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,
                             addedByName: addedByName,requestId:requestId,from:"pickup",
-                          request: request, region: region, regionId: regionId, serialNumber: serialNo,), context);
+                          request: request, region: region, regionId: regionId, serialNumber: serialNo, products:products,), context);
                         },
                         child: Container(
                           width: width / 2.55,

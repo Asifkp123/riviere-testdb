@@ -90,7 +90,7 @@ class _ServiceTechTabAllState extends State<ServiceTechTabAll> {
                       final mainPro = Provider.of<MainProvider>(context, listen: false);
                       value.setCategoryForServiceTechCategory(category);
                       if( mainPro.selectedServiceTechCategory=="All"){
-                        await serviceRequestPro.fetchAllServiceRequests(widget.userRegionId,category);
+                        await serviceRequestPro.fetchAllServiceRequests(widget.userRegionId,'All',category);
                       }
                     },
                     firstCategory: 'Facility',
@@ -1457,7 +1457,7 @@ String userDesignation,
   }
 }
 
-class ServiceTechTabBodyScreenPickedUp extends StatefulWidget {
+class ServiceTechTabBodyScreenPickedUp extends StatelessWidget {
   String userName;
   String userId;
   String userPhone;
@@ -1470,30 +1470,12 @@ class ServiceTechTabBodyScreenPickedUp extends StatefulWidget {
   ServiceTechTabBodyScreenPickedUp({super.key,this.selectedServiceSubCategory,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto});
 
   @override
-  State<ServiceTechTabBodyScreenPickedUp> createState() => _ServiceTechTabBodyScreenPickedUpState();
-}
-
-class _ServiceTechTabBodyScreenPickedUpState extends State<ServiceTechTabBodyScreenPickedUp> {
-  @override
-  void initState() {
-    super.initState();
-    // Schedule fetch after the build phase
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchPickUpServiceRequests(widget.userRouteNumber!);
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchPickUpFacilityServiceRequests(widget.userRouteNumber!);
-    });
-  }
-  @override
   Widget build(BuildContext context) {
     final serTechPro = Provider.of<ServiceTechProvider>(context,listen: false);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (widget.selectedServiceSubCategory != null && widget.selectedServiceSubCategory!.isNotEmpty) {
-        serTechPro.setCategoryForServiceTechCategory(widget.selectedServiceSubCategory!);
+      if (selectedServiceSubCategory != null && selectedServiceSubCategory!.isNotEmpty) {
+        serTechPro.setCategoryForServiceTechCategory(selectedServiceSubCategory!);
       }
     });
 
@@ -1515,18 +1497,18 @@ class _ServiceTechTabBodyScreenPickedUpState extends State<ServiceTechTabBodyScr
                     onCategorySelected: (category) {
                       value.setCategoryForServiceTechCategory(category);
                     },
-              
+
                   ),
-              
+
                   const SizedBox(height: 10,),
-                  _getContentForPickupSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
-                     widget.userName,
-                     widget.userPhone,
-                     widget.userRouteNumber,
-                     widget.userRegionId,
-                     widget.userRegion,
-                     widget.userDesignation,widget.userPhoto),
-              
+                  _getContentForPickupSelectedCategoryForServiceTech(selectedCategory,context, userId,
+                     userName,
+                     userPhone,
+                     userRouteNumber,
+                     userRegionId,
+                     userRegion,
+                     userDesignation,userPhoto),
+
                 ],
               ),
             );
@@ -1548,13 +1530,13 @@ class _ServiceTechTabBodyScreenPickedUpState extends State<ServiceTechTabBodyScr
                   ),
                 ),
                 onPressed: () {
-                  print(widget.userRegion+"Regionnnnn");
-                  mainPro.getRouteNumbers(widget.userRegion); // Fetch
+                  print(userRegion+"Regionnnnn");
+                  mainPro.getRouteNumbers(userRegion); // Fetch
 
-                  mainPro.fetchServiceReports( widget.userRouteNumber,'PICKED_UP',widget.userRegion);
+                  mainPro.fetchServiceReports( userRouteNumber,'PICKED_UP',userRegion);
                   // mainPro.fetchKeyServiceRequestCounts( widget.userRouteNumber,widget.userRegion);
                   print("Service Report Button clicked");
-                  callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'PICKED_UP',userRegion:widget.userRegion), context);
+                  callNext(ServiceReportScreen(userRoute: userRouteNumber,status: 'PICKED_UP',userRegion:userRegion), context);
 
                 },
                 child: Container(
@@ -1623,7 +1605,7 @@ class IssueListScreenPickedUp extends StatelessWidget {
   final String userDesignation;
   final String userPhoto;
 
-  IssueListScreenPickedUp({
+  const IssueListScreenPickedUp({
     Key? key,
     required this.userName,
     required this.userId,
