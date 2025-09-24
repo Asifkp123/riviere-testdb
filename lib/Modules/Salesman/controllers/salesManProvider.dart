@@ -2460,6 +2460,7 @@ String phoneOrderDate="";
    List<ProductModel>petBottlesWithTissueList=[];
    fetchPetBottlesAndTissue(){
      petBottlesWithTissueList.clear();
+     print("dddddddddddddddd ${salesExecutiveProvider.productsList.length}");
      petBottlesWithTissueList= salesExecutiveProvider.productsList
          .where((item) => item.productCategory == "Pet Bottles" ||
          item.productName == "Tissue (5pcs)")
@@ -4400,7 +4401,8 @@ clearExtraAgreementControllers(){
 
     // Calculate net amount (refund - charges)
 
-    double netAmount = totalCharges-totalDepositAmount;
+    // double netAmount = totalCharges-totalDepositAmount;
+    double netAmount = totalDepositAmount-(totalCharges-totalDepositAmount);
 
     // Set final values
     // cancelAgreementGrandTotal = netAmount > 0 ? netAmount :netAmount.abs();
