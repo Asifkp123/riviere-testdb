@@ -55,27 +55,27 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
         categoryProvider.setServiceTechCategory(widget.selectedServiceCategory!);
       }
 
-      serviceRequestPro.fetchServiceRequestCount(widget.userRouteNumber, widget.userRegion);
-      serviceRequestPro.fetchAndSetNotifications(widget.userRouteNumber, widget.userRegion);
+      // serviceRequestPro.fetchServiceRequestCount(widget.userRouteNumber, widget.userRegion);
+      // serviceRequestPro.fetchAndSetNotifications(widget.userRouteNumber, widget.userRegion);
       // serviceRequestPro.fetchAllSalesServiceRequests(widget.userRegionId);
       //
       // serviceRequestPro.fetchAllFacilityServiceRequests(widget.userRegionId);
 
       // serviceRequestPro.fetchPickUpServiceRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchPickUpFacilityServiceRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchServicePendingRequests(widget.userRegionId);
-      serviceRequestPro.fetchServiceFacilityServiceRequests(widget.userRegionId);
-      serviceRequestPro.fetchInProgressServiceRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchInProgressFacilityServiceRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchPostponedServiceRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchPostponedFacilityServiceRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchServicedFacilityServiceRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchReturnedFacilityServiceRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchApprovedFacilityServiceRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchCustomerApprovalServiceRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchServicedRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchReturnRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchApprovedServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchPickUpFacilityServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchServicePendingRequests(widget.userRegionId);
+      // serviceRequestPro.fetchServiceFacilityServiceRequests(widget.userRegionId);
+      // serviceRequestPro.fetchInProgressServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchInProgressFacilityServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchPostponedServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchPostponedFacilityServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchServicedFacilityServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchReturnedFacilityServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchApprovedFacilityServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchCustomerApprovalServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchServicedRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchReturnRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchApprovedServiceRequests(widget.userRouteNumber);
     });
 
   }

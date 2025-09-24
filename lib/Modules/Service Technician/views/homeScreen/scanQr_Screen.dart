@@ -6,11 +6,17 @@ import 'package:riviere/Constants/myColors.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/my_functions.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.dart';
+import '../../../Salesman/controllers/ServiceRequestControllers.dart';
+import '../../../Salesman/controllers/salesManProvider.dart';
 import '../../Widgets/serviceTech_Alertwidget_Screen.dart';
 import 'package:riviere/Modules/Salesman/models/serviceRequestSalesman.dart';
+
+import 'facilityPickedUpServiceDetails_Screen.dart';
 
 class ScanQrScreen extends StatefulWidget {
  final ServiceRequestSalesMan request;
@@ -24,7 +30,9 @@ class ScanQrScreen extends StatefulWidget {
   String userPhoto;
   String from;
 
-   ScanQrScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,required this.request,required this.from});
+   ScanQrScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,
+     required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,
+     required this.userPhoto,required this.request,required this.from});
 
   @override
   State<ScanQrScreen> createState() => _ScanQrScreenState();
@@ -135,10 +143,10 @@ sizedBoxHT29,
                       // value2.productnumberController.text=scannedBarcode;
                     });
 
-
                     // Find the matching ServiceRequestSalesMan object
                     ServiceRequestSalesMan? request;
                     try {
+
                       // request = value2.listServiceRequestSalesMan.firstWhere(
                       //       (item) => item.serviceRequestId == rawValue,
                       // );
@@ -185,8 +193,50 @@ sizedBoxHT29,
                 ),
               ),
             ),
-            sizedBoxHT29,
 
+            sizedBoxHT35,
+            Consumer<Servicerequestcontrollers>(
+                builder: (context33,serviceReqPro,child) {
+                  return Padding(
+                    padding: const EdgeInsets.only(left: 16, right: 16),
+                    child: PrimaryButton_Widget(
+                        text: 'Submit',
+                        backgroundColor: blue3F9D,
+                        textColor: Colors.white,
+                        height: 47,
+                        width: width / 1.1,
+                        fontweight: wt400,
+                        onPressed:() async {
+
+                          callNextReplacement(ServiceDetailsScreen2(userId: widget.userId,
+                              userName: widget.userName,
+                              userPhone: widget.userPhone,
+                              userRouteNumber: widget.userRouteNumber,
+                              userRegionId: widget.userRegionId,
+                              userRegion: widget.userRegion,
+                              userDesignation: widget.userDesignation,userPhoto: widget.userPhoto,request:widget.request,from:widget.from), context);
+
+
+                          // if(salesmanPro.pickUpProductSerialCt.text.isNotEmpty){
+                          //   salesmanPro.isLoadingPickUp(true);
+                          //
+                          //   final product = await salesmanPro.getServiceProductIfExists(salesmanPro.pickUpProductSerialCt.text);
+                          //   if (product != null) {
+                          //
+                          //     print("✅ Found product: ${product.productName}, price: ${product.price}");
+                          //     alertPickUpScanQr(context,addedById,addedByName,addedByPhone,requestId,request,salesmanPro.pickUpProductSerialCt.text,product);
+                          //     salesmanPro.isLoadingPickUp(false);
+                          //   } else {
+                          //     print("❌ Product not found or not active");
+                          //     showSnackbar(context, 'Product not found or not active');
+                          //     salesmanPro.isLoadingPickUp(false);
+                          //   }
+                          // }
+
+                        }),
+                  );
+                }
+            ),
 
           ],
         ),);

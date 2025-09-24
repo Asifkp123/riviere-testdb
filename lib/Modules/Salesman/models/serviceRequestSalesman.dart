@@ -137,7 +137,7 @@ class ServiceRequestSalesManOld {
       customerType: data['CUSTOMER_TYPE'] ?? '',
       buildingname: data['BUILDING_NAME'] ?? '',
       buildingno: data['ROOM_NUMBER'] ?? '',
-      routeno: data['ROUTE'] ?? '',
+      routeno: data['ROUTE_NUMBER'] ?? '',
       floorno: data['FLOOR'] ?? '',
       addedByName: data['ADDED_ADMIN_NAME'] ?? '',
       roomNo: data['ROOM_NUMBER'] ?? '',
@@ -190,7 +190,7 @@ class ServiceRequestSalesManOld {
       'CUSTOMER_TYPE': customerType,
       'BUILDING_NAME': buildingname,
       'ROOM_NUMBER': buildingno,
-      'ROUTE': routeno,
+      'ROUTE_NUMBER': routeno,
       'FLOOR': floorno,
       'ADDED_ADMIN_NAME': addedByName,
       'ROOM_NUMBER' :roomNo,
@@ -247,6 +247,7 @@ class ServiceRequestSalesMan {
   final String region;
   final double customerPrice;
   final String deliveryDay;
+  final String serialNumber;
   final List<Map<String, dynamic>> charges;
   // final FiveGallonBottleModelServiceRequest? fiveGallonBottle; // Made nullable
   // final Map<String, ProductsModelServiceRequest>? products;
@@ -290,6 +291,7 @@ class ServiceRequestSalesMan {
     required this.region,
     required this.customerPrice,
     required this.deliveryDay,
+    required this.serialNumber,
     required this.charges,
     // this.fiveGallonBottle, // Optional
     // this.products,
@@ -345,7 +347,7 @@ class ServiceRequestSalesMan {
         customerType: data['CUSTOMER_TYPE'] ?? '',
         buildingname: data['BUILDING_NAME'] ?? '',
         buildingno: data['ROOM_NUMBER'] ?? '',
-        routeno: data['ROUTE'] ?? '',
+        routeno: data['ROUTE_NUMBER'] ?? '',
         floorno: data['FLOOR'] ?? '',
         addedByName: data['ADDED_ADMIN_NAME'] ?? '',
         roomNo: data['ROOM_NUMBER'] ?? '',
@@ -359,6 +361,7 @@ class ServiceRequestSalesMan {
         region:data['REGION'] ?? '',
         customerPrice: (data['CUSTOMER_PRICE'] as double?) ?? 0.0,
         deliveryDay: data['DELIVERY_DAY'] ?? '',
+        serialNumber: data['SERIAL_NUMBER'] ?? '',
         charges: chargesList, //
         // fiveGallonBottle: data['FIVE_GALLON_BOTTLE'] != null
         //     ? FiveGallonBottleModelServiceRequest.fromMap(data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>)
@@ -398,7 +401,7 @@ class ServiceRequestSalesMan {
       'CUSTOMER_TYPE': customerType,
       'BUILDING_NAME': buildingname,
       'ROOM_NUMBER': buildingno,
-      'ROUTE': routeno,
+      'ROUTE_NUMBER': routeno,
       'FLOOR': floorno,
       'ADDED_ADMIN_NAME': addedByName,
       'ROOM_NUMBER' :roomNo,
@@ -412,6 +415,7 @@ class ServiceRequestSalesMan {
       // 'charges': charges,
       'CUSTOMER_PHONE_NUMBERS': customerPhoneNumbers ?? [],
       'DELIVERY_DAY':deliveryDay,
+      'SERIAL_NUMBER':serialNumber,
       'image': serviceProductImage != null ? Blob(serviceProductImage!) : null,
     };
   }

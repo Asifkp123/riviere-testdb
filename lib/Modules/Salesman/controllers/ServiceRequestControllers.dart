@@ -312,6 +312,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         region: customerData['REGION'] ?? '',
         customerPrice: 0,
         deliveryDay: '',
+        serialNumber: '',
         charges: [],
         // fiveGallonBottle: null,
         // products: null,
@@ -3389,8 +3390,24 @@ fetchReturnProductTask(String regionId,String routeNumber) async {
    }
     
 }
-  
-  
+
+
+  Future<ServiceProductModel?> getServiceProductIfExists(String serialNumber) async {
+    final querySnapshot = await db
+        .collection("SERIAL_NUMBER") // 👈 change to your real collection name
+        .where("SERIAL_NUMBER", isEqualTo: serialNumber.trim())
+        .where("STATUS", isEqualTo: 'PICKED_UP') // only if STATUS exists for products
+        .limit(1)
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      final data = querySnapshot.docs.first.data();
+      return ServiceProductModel.fromMap(data);
+    } else {
+      return null;
+    }
+  }
+
 
 
 }

@@ -596,7 +596,7 @@ String userPhoto, ServiceRequestSalesMan request,String from
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-               Text_Widget(
+               const Text_Widget(
                    text: "Product Serial Number",
                    fontSize: 12,
                  fontweight: FontWeight.w400,
