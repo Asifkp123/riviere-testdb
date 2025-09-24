@@ -2604,7 +2604,7 @@ if(fromWhere == "NEW"){
   }
 
 
-  Future<void> updateFiveGallonStockOld({
+  Future<void> updateFiveGallonStvockOld({
     required String loginUserId,
     required String billId,
   })

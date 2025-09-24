@@ -67,7 +67,7 @@ class NavBarScreen_Driver extends StatelessWidget {
       ),
       ServiceAgreementScreenForSalesMan(
         userName: userName,route:userRouteNumber,userPhone: userPhone,userId: userId,),
-      InventoryReport_driver(),
+      InventoryReport_driver(staffId: userId,routeId: userRouteId,),
     ];
     final driverProvider = Provider.of<DriverProvider>(context, listen: false);
     final salesManPro = Provider.of<SalesManProvider>(context, listen: false);
