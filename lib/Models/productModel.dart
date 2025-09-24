@@ -208,6 +208,7 @@ class ServiceProductModel {
       this.serialNumber,
       );
 
+  /// Convert Firestore map → Model
   factory ServiceProductModel.fromMap(Map<String, dynamic> data) {
     return ServiceProductModel(
       data['PRODUCT_ID'] ?? "",
@@ -220,10 +221,24 @@ class ServiceProductModel {
     );
   }
 
-  /// ✅ Empty model
-  factory ServiceProductModel.empty() {
-    return ServiceProductModel("", "", 0.0, "", "", "",'');
+  /// ✅ Convert Model → Firestore map
+  Map<String, dynamic> toMap() {
+    return {
+      'PRODUCT_ID': productId,
+      'PRODUCT_NAME': productName,
+      'PRODUCT_PRICE': price,
+      'SALE_TYPE': plans,
+      'PRODUCT_CATEGORY_NAME': productCategory,
+      'CUSTOMER_REGION': region,
+      'SERIAL_NUMBER': serialNumber,
+    };
   }
+
+  /// Empty model
+  factory ServiceProductModel.empty() {
+    return ServiceProductModel("", "", 0.0, "", "", "", '');
+  }
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -234,6 +249,7 @@ class ServiceProductModel {
   @override
   int get hashCode => productId.hashCode;
 }
+
 
 
 class SalesExecutiveDetailModel {

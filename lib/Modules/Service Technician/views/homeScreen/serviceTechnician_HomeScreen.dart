@@ -516,6 +516,7 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
 
                 Consumer2<MainProvider,ServiceTechProvider>(
                   builder: (context3,mainPro,srPro,child) {
+                    print("wwwwwwwwwwwwwwwww ");
                     final selectedCategory = mainPro.selectedServiceTechCategory;
                     final isSale = srPro.selectedCategoryForServiceTech == "Sale";
                         final selected = srPro.selectedCategoryForServiceTech;
@@ -538,10 +539,6 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                   child: Consumer2<MainProvider,ServiceTechProvider>(
                     builder: (context, provider,tech, child) {
                       final selectedCategory = provider.selectedServiceTechCategory;
-
-                      print(selectedCategory+"categoryyyyy");
-                      print("Ffffffffffffffff");
-
                       return getContentForSelectedCategoryForServiceTechnician(selectedCategory, context, widget.userId,
                           widget.userName,
                          widget.userPhone,

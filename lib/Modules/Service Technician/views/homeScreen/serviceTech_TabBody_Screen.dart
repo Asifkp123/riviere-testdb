@@ -1606,7 +1606,7 @@ class IssueListScreenPickedUp extends StatelessWidget {
   final String userPhoto;
 
   const IssueListScreenPickedUp({
-    Key? key,
+    super.key,
     required this.userName,
     required this.userId,
     required this.userPhone,
@@ -1615,7 +1615,7 @@ class IssueListScreenPickedUp extends StatelessWidget {
     required this.userRegion,
     required this.userDesignation,
     required this.userPhoto,
-  }) : super(key: key);
+  });
 
   String formatDate(Timestamp timestamp) {
     final date = timestamp.toDate();

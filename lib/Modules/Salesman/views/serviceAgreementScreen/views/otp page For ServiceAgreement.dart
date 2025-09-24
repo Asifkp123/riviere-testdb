@@ -288,6 +288,7 @@ Future<void> _showCustomBottomSheetAndNavigate(BuildContext context,String added
     }else {
       final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
       final customerDetailsModel = await salesmanPro.getCustomerDetails(request.customerId);
+      print("products ${products.serialNumber}");
       if (customerDetailsModel != null) {
         final billId = DateTime.now().microsecondsSinceEpoch.toString();
         final userData = await salesmanPro.getUserData();
@@ -301,7 +302,7 @@ Future<void> _showCustomBottomSheetAndNavigate(BuildContext context,String added
           ),
           context,
         );
-        salesManRequestProvider.pickUpServiceRequest(requestId,serialNumber,products.plans);
+        salesManRequestProvider.pickUpServiceRequest(requestId,serialNumber,products);
       }
 
       // callNextReplacement(
