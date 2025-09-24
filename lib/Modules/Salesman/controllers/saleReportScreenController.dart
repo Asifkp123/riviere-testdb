@@ -266,7 +266,7 @@ for(var element in filterSalesByCardList){
         }
       }
 
-      adjustedPayableAmount = totalSalesByCashAmount + totalShortageAmount - totalExcessAmount;
+      adjustedPayableAmount = totalSalesByCashAmount + totalShortageAmount;
     print("Adjusted payable amount: $adjustedPayableAmount");
       isLoadingAmounts = false;
       notifyListeners();
