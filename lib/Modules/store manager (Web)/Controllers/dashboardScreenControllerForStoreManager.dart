@@ -84,7 +84,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   String? selectedExecutiveName;
   String? routeNo;
   String? executiveId;
-  void showRouteBottleStoreWebScreen({bool executive = false, String? executiveName,String? routeNumber,String? exeId}) {
+  String? routeId;
+  void showRouteBottleStoreWebScreen({bool executive = false, String? executiveName,String? routeNumber,String? exeId,String? passRouteId}) {
     showRouteBottleStoreWeb = true;
     isExecutive = executive;
     if (executiveName != null) {
@@ -93,7 +94,9 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       print("Debug: set selectedExecutiveId = $exeId");
     }
     routeNo = routeNumber;
+    routeId =passRouteId;
     print("Debug: set routeNo = $routeNumber");
+    print("Debug: set routeNoId = $passRouteId");
     executiveId = exeId;
     notifyListeners();
   }
@@ -101,11 +104,12 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
   String? executiveName;
   String? executiveIdForClosing;
-  void showDailyClosingPage({bool executive = false, String? regionId,String? route,String? executiveName,String? executiveId}) {
+  void showDailyClosingPage({bool executive = false, String? regionId,String? route,String? executiveName,String? executiveId,String? passRouteId}) {
     showDailyClosing = true;
     isExecutiveClosing = executive;
     this.regionId = regionId;
     this.route = regionId;
+    routeId =passRouteId;
     this.selectedExecutiveName = executiveName;
     this.executiveIdForClosing = executiveId;
     notifyListeners();

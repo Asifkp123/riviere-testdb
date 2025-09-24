@@ -6062,10 +6062,10 @@ bool isDeliveryLoading = false;
   String _changeroutes = "";
   String get changeroutes => _changeroutes;
 
-  void setChangeRoutes(String newRoute) {
-    _changeroutes = newRoute;
-    notifyListeners();
-  }
+  // void setChangeRoutes(String newRoute) {
+  //   _changeroutes = newRoute;
+  //   notifyListeners();
+  // }
   Future<void> updateStaffDetailsWithRoute(String staffId) async {
     try {
       final selectedRoute = _changeroutes;
@@ -6329,26 +6329,49 @@ bool isDeliveryLoading = false;
       };
     }
   }
-  Future<void> updateStaffRoute({
-    required String staffId,
-  }) async {
-    final FirebaseFirestore firestore = FirebaseFirestore.instance;
+  // Future<void> updateStaffRoute({required String staffId}) async {
+  //   final FirebaseFirestore firestore = FirebaseFirestore.instance;
+  //
+  //   final selectedRoute = changeroutes;
+  //   final selectedRouteId = routeIdMap[selectedRoute] ?? '';
+  //   final selectedSection = changeSection;
+  //
+  //   await firestore.collection('STAFF_DETAILS').doc(staffId).update({
+  //     'STAFF_ROUTE': [selectedRoute],
+  //     'STAFF_ROUTE_ID': [selectedRouteId],
+  //     'SECTION': selectedSection,
+  //   });
+  // }
+  Future<void> updateStaffRoute({required String staffId}) async {
+    Map<String, dynamic> updateData = {};
 
-    // Get the selected route and route ID (make sure you have a route ID map)
-    final selectedRoute = changeroutes;
-    final selectedRouteId = routeIdMap[selectedRoute] ?? '';
+    if (_changeroutes.isNotEmpty) {
+      String routeId = routeIdMap[_changeroutes] ?? _changeroutes;
+      updateData['STAFF_ROUTE'] = [_changeroutes];
+      updateData['STAFF_ROUTE_ID'] = [routeId];
+      updateData['STAFF_ROUTE_LOWERCASE'] = [_changeroutes.toLowerCase()];
+    }
 
-    await firestore.collection('STAFF_DETAILS').doc(staffId).update({
-      'STAFF_ROUTE': [selectedRoute],
-      'STAFF_ROUTE_ID': [selectedRouteId],
-    });
-}
-List<StaffDetailsClass> filteredExecutivesForRoute = [];
+    if (_changeSection.isNotEmpty) {
+      updateData['SECTION'] = _changeSection;
+    }
+
+    print("Update Data: $updateData");
+
+    if (updateData.isNotEmpty) {
+      await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .doc(staffId)
+          .update(updateData);
+    }
+  }
+
+  List<StaffDetailsClass> filteredExecutivesForRoute = [];
   DateTime? selectedDates;
-  // Other existing properties (buildingsCount, progressBars, etc.)
+
 
   void setSelectedDate(DateTime date) {
-    selectedDates = DateTime(date.year, date.month, date.day); // Normalize to date only
+    selectedDates = DateTime(date.year, date.month, date.day);
     // filterExecutivesByDate();
     notifyListeners();
   }
@@ -7553,34 +7576,48 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
   final Map<String, List<CustomerModel>> _cachedCustomersForSalesMen = {};
   bool _isExecutive = false;
   String _currentStatus = '';
+  // Future<void> getCustomers(String staffId, bool isExecutive, String regionId, String status)
+  // async {
+  //   print("getCustomers called with staffId: $staffId, isExecutive: $isExecutive, regionId: $regionId, status: $status");
+  //   _isExecutive = isExecutive;
+  //   _currentStatus = status;
+  //
+  //   final cacheKey = "$staffId|$status";
+  //   final cachedList = isExecutive
+  //       ? _cachedCustomersForExecutive[cacheKey]
+  //       : _cachedCustomersForSalesMen[cacheKey];
+  //
+  //   if (cachedList != null && cachedList.isNotEmpty) {
+  //     if (isExecutive) {
+  //       filteredCustomerListForExecutive = cachedList;
+  //     } else {
+  //       filteredCustomerListForSalesMen = cachedList;
+  //     }
+  //     notifyListeners();
+  //     return;
+  //   }
+  //  print("Cache miss, fetching from Firestore");
+  //   await fetchCustomersByStaffId(staffId, isExecutive, regionId, status);
+  // }
+
   Future<void> getCustomers(
-      String staffId, bool isExecutive, String regionId, String status) async {
+      String staffId, bool isExecutive, String regionId, String status)
+  async {
+    print("getCustomers called with staffId: $staffId, "
+        "isExecutive: $isExecutive, regionId: $regionId, status: $status");
+
     _isExecutive = isExecutive;
     _currentStatus = status;
-
-    final cacheKey = "$staffId|$status";
-    final cachedList = isExecutive
-        ? _cachedCustomersForExecutive[cacheKey]
-        : _cachedCustomersForSalesMen[cacheKey];
-
-    if (cachedList != null && cachedList.isNotEmpty) {
-      if (isExecutive) {
-        filteredCustomerListForExecutive = cachedList;
-      } else {
-        filteredCustomerListForSalesMen = cachedList;
-      }
-      notifyListeners();
-      return;
-    }
+    _currentStaffId  = staffId;
 
     await fetchCustomersByStaffId(staffId, isExecutive, regionId, status);
   }
 
-
-  Future<void> fetchCustomersByStaffId(
-      String staffId, bool isExecutive, String regionId, String status) async {
+  Future<void> fetchCustomersByStaffId(String staffId, bool isExecutive, String regionId, String status)
+  async {
     print("Fetching customers for status: $status");
     print("Fetching customers for staffId: $staffId");
+    print("regionid..............."+regionId);
     _isLoading = true;
     notifyListeners();
 
@@ -7589,16 +7626,30 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
       final customersRef = FirebaseFirestore.instance.collection("ENQUIRIES");
-      QuerySnapshot querySnapshot = await customersRef
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_BY_ID", isEqualTo: staffId)
-          .where("ENQUIRY_STATUS", isEqualTo: status)
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-          .get();
+      QuerySnapshot querySnapshot;
 
+      if (status == "FOLLOW_UP") {
+        querySnapshot = await customersRef
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_ID", isEqualTo: staffId)
+            .where("ENQUIRY_STATUS", whereIn: ["FOLLOW_UP", "SAVED"])
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .get();
+      } else {
+        querySnapshot = await customersRef
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_ID", isEqualTo: staffId)
+            .where("ENQUIRY_STATUS", isEqualTo: status)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .get();
+      }
+
+      print("lllllllllllllllllllllllllll");
       final newCustomers = <CustomerModel>[];
       for (var doc in querySnapshot.docs) {
+        print("Processing document ID: ${doc.id}");
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         CustomerModel customer = CustomerModel.fromJson(data);
         newCustomers.add(customer);
@@ -7629,40 +7680,83 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
   bool isSearching = false;
   List<CustomerModel> filteredCustomerListForExecutive = [];
   List<CustomerModel> filteredCustomerListForSalesMen = [];
-  void searchCustomers(String query) {
+  // void searchCustomers(String query) {
+  //   isSearching = query.isNotEmpty;
+  //
+  //   if (query.isEmpty) {
+  //     // Restore the original or cached list
+  //     if (_isExecutive) {
+  //       filteredCustomerListForExecutive = _cachedCustomersForExecutive[_currentStatus] ?? [];
+  //     } else {
+  //       filteredCustomerListForSalesMen = _cachedCustomersForSalesMen[_currentStatus] ?? [];
+  //     }
+  //   } else {
+  //     // Filter based on the query
+  //     final sourceList = _isExecutive
+  //         ? (_cachedCustomersForExecutive[_currentStatus] ?? [])
+  //         : (_cachedCustomersForSalesMen[_currentStatus] ?? []);
+  //
+  //     if (_isExecutive) {
+  //       filteredCustomerListForExecutive = sourceList
+  //           .where((customer) =>
+  //       customer.customerName.toLowerCase().contains(query.toLowerCase()) ||
+  //           customer.customerPhone.contains(query))
+  //           .toList();
+  //     } else {
+  //       filteredCustomerListForSalesMen = sourceList
+  //           .where((customer) =>
+  //       customer.customerName.toLowerCase().contains(query.toLowerCase()) ||
+  //           customer.customerPhone.contains(query))
+  //           .toList();
+  //     }
+  //   }
+  //
+  //   notifyListeners();
+  // }
+  String _currentStaffId = '';
+  String getCurrentStaffId() => _currentStaffId;
+  String get currentStatus => _currentStatus;
+
+  bool get isExecutive => _isExecutive;
+  void searchCustomers(String query, {String? currentStatus}) {
     isSearching = query.isNotEmpty;
+    searchQueryyy = query;
+    final statusToUse = currentStatus ?? _currentStatus;
+    final cacheKey = "${getCurrentStaffId()}|$statusToUse";
 
     if (query.isEmpty) {
-      // Restore the original or cached list
       if (_isExecutive) {
-        filteredCustomerListForExecutive = _cachedCustomersForExecutive[_currentStatus] ?? [];
+        final originalList = _cachedCustomersForExecutive[cacheKey] ?? [];
+        filteredCustomerListForExecutive = List.from(originalList);
       } else {
-        filteredCustomerListForSalesMen = _cachedCustomersForSalesMen[_currentStatus] ?? [];
+        final originalList = _cachedCustomersForSalesMen[cacheKey] ?? [];
+        filteredCustomerListForSalesMen = List.from(originalList);
       }
     } else {
-      // Filter based on the query
       final sourceList = _isExecutive
-          ? (_cachedCustomersForExecutive[_currentStatus] ?? [])
-          : (_cachedCustomersForSalesMen[_currentStatus] ?? []);
+          ? (_cachedCustomersForExecutive[cacheKey] ?? [])
+          : (_cachedCustomersForSalesMen[cacheKey] ?? []);
+
+      final filteredList = sourceList
+          .where((customer) =>
+      customer.customerName.toLowerCase().contains(query.toLowerCase()) ||
+          customer.customerPhone.contains(query))
+          .toList();
 
       if (_isExecutive) {
-        filteredCustomerListForExecutive = sourceList
-            .where((customer) =>
-        customer.customerName.toLowerCase().contains(query.toLowerCase()) ||
-            customer.customerPhone.contains(query))
-            .toList();
+        filteredCustomerListForExecutive = filteredList;
       } else {
-        filteredCustomerListForSalesMen = sourceList
-            .where((customer) =>
-        customer.customerName.toLowerCase().contains(query.toLowerCase()) ||
-            customer.customerPhone.contains(query))
-            .toList();
+        filteredCustomerListForSalesMen = filteredList;
       }
     }
 
     notifyListeners();
   }
-
+  void onTabChanged(String newStatus, String staffId, bool isExecutive, String regionId) {
+    searchQueryyy = '';
+    isSearching = false;
+    getCustomers(staffId, isExecutive, regionId, newStatus);
+  }
 
   /// Stock transfer report ....... function ......
 
@@ -10372,5 +10466,35 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       print('Error fetching notifications: $e');
     }
   }
+
+  String _changeSection = "";
+  String get changeSection => _changeSection;
+
+  String? currentRoute;
+  String? currentSection;
+
+  void initializeCurrentValues(String route, String section) {
+    currentRoute = route;
+    currentSection = section;
+    _changeroutes = "";
+    _changeSection = "";
+    notifyListeners();
+  }
+
+  void setChangeRoutes(String route) {
+    _changeroutes = route;
+    String routeId = routeIdMap[route] ?? route;
+    _selectedRouteId = routeId;
+    print("Selected Route: $route");
+    print("Route ID: $routeId");
+
+    notifyListeners();
+  }
+
+  void setChangeSection(String section) {
+    _changeSection = section;
+    notifyListeners();
+  }
+
 
 }

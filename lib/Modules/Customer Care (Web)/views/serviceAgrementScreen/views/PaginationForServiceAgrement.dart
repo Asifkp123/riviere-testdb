@@ -83,7 +83,7 @@ class _PaginationForServiceAgreemenetTaskWidgetState
           totalPages = 1;
         }
 
-        int currentPage = totalPages > 0 ? val.pendingTaskCurrentPageIndex : 0;
+        int currentPage = totalPages > 0 ? val.pendingTaskCurrentPageIndex + 1 : 1;
 
 
 
@@ -241,7 +241,8 @@ class _PaginationForServiceAgreemenetTaskWidgetState
                         .ceil()
             ? () {
                 print("Page tapped: $page");
-                servicePro.fetchActivityAtPage(page, widget.callType);
+                // Convert 1-based page number to 0-based index
+                servicePro.fetchActivityAtPage(page - 1, widget.callType);
               }
             : null,
         child: Text(

@@ -1496,7 +1496,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                         Expanded(
                           child: InkWell(
                             onTap: () {
-
+                              print(widget.staffRegionId+"staffRegionId");
                               final provider = Provider.of<
                                   SalesManagerMainProvider>(
                                   context,
@@ -1507,9 +1507,10 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                 // print("Is Sales Men: $isSalesMen");
                                 print(widget.staffId+"idididdidid");
                                 print(widget.staffRoutes+"route salesMen");
-                                provider.getCustomers(widget.staffId!, false, widget.staffRoutes,'SAVED');
+
+                                provider.getCustomers(widget.staffId!, false, widget.staffRegionId,'SAVED');
                               // }
-                              callNext(CustomersSalesman_salesManager(addedById: widget.addedById, addedByName: widget.addedByName, addedByPhone: widget.addedByPhone,staffRoute: widget.staffRoutes,staffId:widget.staffId ,staffRegion: widget.addedRegion,), context);
+                              callNext(CustomersSalesman_salesManager(addedById: widget.addedById, addedByName: widget.addedByName, addedByPhone: widget.addedByPhone,staffRoute: widget.staffRoutes,staffId:widget.staffId ,staffRegion: widget.staffRegionId,), context);
                             },
                             child:
                             _buildIconColumn(
@@ -1797,11 +1798,11 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,Stri
 
                 CustomDropDownButton(
                   items: value.routeNumberChange,
-                  // initialValue: value.changeroutes,
+                  initialValue: value.changeroutes.isNotEmpty ? value.changeroutes : null,
                   onChanged: (selected) {
                     if (selected != null) {
+                      print("Route Selected: $selected");
                       value.setChangeRoutes(selected);
-
                     }
                   },
                   label: 'Select Route',
@@ -1810,11 +1811,18 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,Stri
                 ),
 
                 sizedBoxHT10,
-                const CustomDropDownButton(
-                  items: ['Section A', 'Section B'],
+                CustomDropDownButton(
+                  items: const ['Section A', 'Section B'],
+                  initialValue: value.changeSection.isNotEmpty ? value.changeSection : null,
                   label: 'Section A',
                   title: 'Building Section',
                   textColor: black1111,
+                  onChanged: (selected) {
+                    if (selected != null) {
+                      print("Section Selected: $selected");
+                      value.setChangeSection(selected);
+                    }
+                  },
                 ),
                 Row(
                   children: [

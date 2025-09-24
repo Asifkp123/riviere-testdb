@@ -6607,7 +6607,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     activityPages.clear();
     activityList.clear();
     filterActivityList.clear();
-    activityCurrentPageIndex = 1;
+    activityCurrentPageIndex = 0;
     isLoadingFetchActivity = true;
     notifyListeners();
 
@@ -6672,7 +6672,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         activityList.clear();
         filterActivityList.clear();
         activityPages = [value1.docs];
-        activityCurrentPageIndex = 1;
+        activityCurrentPageIndex = 0;
         activityLastDocument = value1.docs.last;
         processFetchedActivities(value1.docs);
         print("Fetched ${value1.docs.length} documents");
@@ -6813,7 +6813,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         List<QueryDocumentSnapshot> results = querySnapshot.docs;
 
         activityPages = [results];
-        activityCurrentPageIndex = 1;
+        activityCurrentPageIndex = 0;
         activityLastDocument = results.isNotEmpty ? results.last : null;
         processFetchedActivities(results);
       } else {
@@ -6900,29 +6900,149 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<void> fetchActivityAtPage(int pageIndex, String callType) async {
     if (pageIndex < 0 ||
         pageIndex >= (activityDocCount / activityPageSize).ceil()) {
+      print("Invalid pageIndex: $pageIndex, max pages: ${(activityDocCount / activityPageSize).ceil()}");
       return;
     }
-    isLoadingFetchActivity = true;
-    notifyListeners();
 
-    if (pageIndex < activityPages.length) {
+    print("Fetching page: $pageIndex, PageSize: $activityPageSize, CallType: $callType");
+
+    // Check if the page is already cached and has data
+    if (pageIndex < activityPages.length && 
+        activityPages[pageIndex].isNotEmpty) {
+      print("Using cached page $pageIndex");
+      isLoadingFetchActivity = true;
+      notifyListeners();
       activityCurrentPageIndex = pageIndex;
       processFetchedActivities(activityPages[pageIndex]);
       isLoadingFetchActivity = false;
       notifyListeners();
       return;
+    } else if (pageIndex < activityPages.length && 
+               activityPages[pageIndex].isEmpty) {
+      print("Cached page $pageIndex is empty, refetching...");
+      // Remove the empty cached page so it gets refetched
+      activityPages[pageIndex] = [];
     }
 
-    for (int i = activityPages.length; i <= pageIndex; i++) {
-      await fetchNextActivity(callType);
+    // Prevent concurrent fetches
+    if (isLoadingFetchActivity) {
+      print("Fetch skipped: Already loading for page $pageIndex");
+      return;
     }
 
-    if (pageIndex < activityPages.length) {
-      activityCurrentPageIndex = pageIndex;
-      processFetchedActivities(activityPages[pageIndex]);
-    }
-    isLoadingFetchActivity = false;
+    isLoadingFetchActivity = true;
     notifyListeners();
+
+    try {
+      // Fetch the specific page directly
+      await fetchSpecificActivityPage(pageIndex, callType);
+
+      // Check if the page was successfully fetched
+      if (pageIndex < activityPages.length) {
+        activityCurrentPageIndex = pageIndex;
+        processFetchedActivities(activityPages[pageIndex]);
+      } else {
+        print("Failed to fetch page $pageIndex: Not added to activityPages");
+      }
+    } catch (e) {
+      print("Error fetching page $pageIndex: $e");
+    } finally {
+      isLoadingFetchActivity = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchSpecificActivityPage(int pageIndex, String callType) async {
+    try {
+      print("Fetching specific activity page: $pageIndex for callType: $callType");
+
+      // Build the base query with filters
+      firestore.Query<Map<String, dynamic>> query = db.collection("CUSTOMER_CARE_LOGS");
+
+      // Apply call type filter
+      if (callType == "Pending") {
+        // No additional filter for pending
+      } else if (callType == "MARK VACATION") {
+        query = query
+            .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+            .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
+      } else if (callType == "PRODUCT RETURN") {
+        query = query.where("CALL_TYPE", isEqualTo: "PRODUCT RETURN");
+      } else {
+        query = query.where("CALL_TYPE", isEqualTo: callType);
+      }
+
+      // Apply search filter
+      if (activitySearchController.text.isNotEmpty) {
+        query = query.where("SEARCHABLE_FIELD",
+            arrayContainsAny: [activitySearchController.text]);
+      }
+
+      // Apply date filters
+      if (fromDate != null) {
+        query = query.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+      }
+      if (toDate != null) {
+        DateTime endOfDay =
+            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        query = query.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+      }
+
+      // Apply region filter
+      if (selectedActivityRegion.value != null &&
+          selectedActivityRegion.value!.isNotEmpty &&
+          selectedActivityRegion.value != "Select Region") {
+        query = query.where("REGION", isEqualTo: selectedActivityRegion.value);
+      }
+
+      // Apply route filter
+      if (selectedActivityRoute.value != null &&
+          selectedActivityRoute.value!.isNotEmpty &&
+          selectedActivityRoute.value != "Select Route") {
+        query = query.where("ROUTE", isEqualTo: selectedActivityRoute.value);
+      }
+
+      // Order by date descending
+      query = query.orderBy("CREATED_AT", descending: true);
+
+      // For direct page navigation, we need to skip to the specific page
+      // Calculate how many documents to skip
+      int documentsToSkip = pageIndex * activityPageSize;
+      
+      if (documentsToSkip > 0) {
+        // Get a cursor document by fetching documents up to the skip position
+        var cursorQuery = query.limit(documentsToSkip);
+        var cursorSnapshot = await cursorQuery.get();
+        
+        if (cursorSnapshot.docs.length == documentsToSkip) {
+          // Use the last document as cursor for the actual query
+          query = query.startAfterDocument(cursorSnapshot.docs.last);
+        } else {
+          // Not enough documents to skip to this page
+          print("Not enough documents to reach page $pageIndex");
+          return;
+        }
+      }
+
+      // Limit to page size
+      query = query.limit(activityPageSize);
+
+      // Execute the query
+      final snapshot = await query.get();
+      final documents = snapshot.docs;
+      print("Fetched ${documents.length} documents for page $pageIndex");
+
+      // Ensure activityPages has enough slots
+      while (activityPages.length <= pageIndex) {
+        activityPages.add([]); // Add empty lists for unfetched pages
+      }
+
+      // Store the fetched documents
+      activityPages[pageIndex] = documents;
+    } catch (e) {
+      print("Error fetching specific activity page $pageIndex: $e");
+      throw e;
+    }
   }
 
   bool _isFetching = false;
@@ -7716,7 +7836,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // Correctly calculate the start serial number
     int startSerialNumber =
-        (activityCurrentPageIndex - 1) * activityPageSize + 1;
+        activityCurrentPageIndex * activityPageSize + 1;
 
     // Counters
     int newCustomerFiveGallonTotal = 0;
