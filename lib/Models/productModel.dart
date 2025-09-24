@@ -189,6 +189,53 @@ class ProductStockModel {
 }
 
 
+class ServiceProductModel {
+  String productId;
+  String productName;
+  double price;
+  String plans;
+  String productCategory;
+  String region;
+  String serialNumber;
+
+  ServiceProductModel(
+      this.productId,
+      this.productName,
+      this.price,
+      this.plans,
+      this.productCategory,
+      this.region,
+      this.serialNumber,
+      );
+
+  factory ServiceProductModel.fromMap(Map<String, dynamic> data) {
+    return ServiceProductModel(
+      data['PRODUCT_ID'] ?? "",
+      data['PRODUCT_NAME'] ?? "",
+      (data['PRODUCT_PRICE'] as num?)?.toDouble() ?? 0.0,
+      data['SALE_TYPE'] ?? "",
+      data['PRODUCT_CATEGORY_NAME'] ?? "",
+      data['CUSTOMER_REGION'] ?? "",
+      data['SERIAL_NUMBER'] ?? "",
+    );
+  }
+
+  /// ✅ Empty model
+  factory ServiceProductModel.empty() {
+    return ServiceProductModel("", "", 0.0, "", "", "",'');
+  }
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+          other is ServiceProductModel &&
+              runtimeType == other.runtimeType &&
+              productId == other.productId;
+
+  @override
+  int get hashCode => productId.hashCode;
+}
+
+
 class SalesExecutiveDetailModel {
   String staffId;
   String staffName;

@@ -61,7 +61,7 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
       //
       // serviceRequestPro.fetchAllFacilityServiceRequests(widget.userRegionId);
 
-      serviceRequestPro.fetchPickUpServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchPickUpServiceRequests(widget.userRouteNumber);
       serviceRequestPro.fetchPickUpFacilityServiceRequests(widget.userRouteNumber);
       serviceRequestPro.fetchServicePendingRequests(widget.userRegionId);
       serviceRequestPro.fetchServiceFacilityServiceRequests(widget.userRegionId);
@@ -525,7 +525,7 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                           final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
                           print("ssssssssssssss $category");
                           if(category=="All"){
-                            await serviceRequestPro.fetchAllServiceRequests(widget.userRegionId, "Facility");
+                            await serviceRequestPro.fetchAllServiceRequests(widget.userRegionId, 'All',"Facility");
                           }
 
 

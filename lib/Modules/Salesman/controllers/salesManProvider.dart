@@ -4349,6 +4349,7 @@ clearExtraAgreementControllers(){
 
     // Get bottle data
     // int initialDepositBottles = customerData.fiveGallonBottle.deposit;
+    double totalDepositAmount = customerData.fiveGallonBottle.deposit*customerData.fiveGallonBottle.depositPrice;
     int initialDepositBottles = cancelledDepositFiveGallon;
     double depositPrice = customerData.fiveGallonBottle.depositPrice ?? 0.0;
 
@@ -4398,7 +4399,8 @@ clearExtraAgreementControllers(){
     print("Total charges: $totalCharges");
 
     // Calculate net amount (refund - charges)
-    double netAmount = totalCharges-depositRefund;
+
+    double netAmount = totalCharges-totalDepositAmount;
 
     // Set final values
     // cancelAgreementGrandTotal = netAmount > 0 ? netAmount :netAmount.abs();
@@ -4408,7 +4410,7 @@ clearExtraAgreementControllers(){
     // cancelAgreementLostGrandTotal = netAmount < 0 ? netAmount.abs() : 0.0;
     cancelAgreementLostGrandTotal =totalCharges;
     if(depositRefund>totalCharges){
-      cancelAgreementDepositReturnAmount =totalCharges-depositRefund;
+      cancelAgreementDepositReturnAmount =totalCharges-totalDepositAmount;
     }else{
       cancelAgreementDepositReturnAmount=0;
     }
@@ -4421,6 +4423,9 @@ clearExtraAgreementControllers(){
 
     notifyListeners();
   }
+
+
+
   int cancelledDepositFiveGallon=0;
 int cancelledFacilityFiveGallon=0;
 
@@ -6996,7 +7001,7 @@ notifyListeners();
 
   }
 
-productReturnAgreement(CustomerDetailsModel customerData,String key,String taskId) async {
+productReturnAgreement(CustomerDetailsModel customerData,String key,String taskId,String fromWhere,ServiceProductModel products) async {
   final userData = await getUserData();
   Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
   Map<String, dynamic> returnProductsMap = {};
@@ -7011,11 +7016,29 @@ productReturnAgreement(CustomerDetailsModel customerData,String key,String taskI
 
   int index = 0;
     int baseTime = DateTime.now().millisecondsSinceEpoch;
-    for (var accessory in getSelectedReturnAgreementItems().where((item) => item.salesCount > 0)) {
+    Map<String,dynamic>productMap={};
+    if(fromWhere=="SERVICE_REQUEST"){
+      productMap={
+        'AGREEMENT_TYPE': "RETURN",
+  'BILL_ID': "${userData["route"]?? ""}_$key",
+  'PRODUCT_ID': products.productId,
+  'NAME': products.productName,
+  // 'IMAGE_URL': products.productImage,
+  'PRICE': 0,
+  'QUANTITY':1,
+  'PLAN': products.plans,
+  'CATEGORY': products.productCategory,
+};
       String productKey = "${baseTime}_$index";
-      returnProductsMap[productKey] = createProductMap("RETURN",accessory, customerData.route, key, isReturn: true);
-      index++;
+      returnProductsMap[productKey] =productMap;
+    }else{
+      for (var accessory in getSelectedReturnAgreementItems().where((item) => item.salesCount > 0)) {
+        String productKey = "${baseTime}_$index";
+        returnProductsMap[productKey] = createProductMap("RETURN",accessory, customerData.route, key, isReturn: true);
+        index++;
+      }
     }
+  productsMapToBills.addAll(returnProductsMap);
     populateBaseSalesData(salesMap,userData,customerData,key);
     updateFiveGallonBottle(updateReturnFiveGallonBottleMap, fiveGallonReturnDeposit, fiveGallonReturnFacility, returnFiveGallonTotalPrice, false);
 
@@ -7080,15 +7103,22 @@ bool servicePickUpLoader=false;
     notifyListeners();
   }
 
-  Future<bool> serialNumberExistOrNot(String serialNo) async {
+  Future<ServiceProductModel?> getServiceProductIfExists(String serialNumber) async {
     final querySnapshot = await db
-        .collection("SERIAL_NUMBER")
-        .where("SERIAL_NUMBER", isEqualTo: serialNo.trim())
-        .where("STATUS", isEqualTo: 'ACTIVE')
+        .collection("SERIAL_NUMBER") // 👈 change to your real collection name
+        .where("SERIAL_NUMBER", isEqualTo: serialNumber.trim())
+        .where("STATUS", isEqualTo: 'ACTIVE') // only if STATUS exists for products
+        .limit(1)
         .get();
 
-    return querySnapshot.docs.isNotEmpty;
+    if (querySnapshot.docs.isNotEmpty) {
+      final data = querySnapshot.docs.first.data();
+      return ServiceProductModel.fromMap(data);
+    } else {
+      return null;
+    }
   }
+
 
 
 

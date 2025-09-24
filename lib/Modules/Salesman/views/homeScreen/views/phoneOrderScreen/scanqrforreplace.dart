@@ -10,6 +10,7 @@ import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/my_functions.dart';
+import '../../../../../../Models/productModel.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
@@ -226,7 +227,7 @@ void alertStandBy2ScanQr(BuildContext context,String addedById,String addedByNam
                   onTap: () {
                     callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,
                       addedByName: addedByName,requestId:request.serviceRequestId,from:"returnProduct",
-                      request: request, region: '', regionId: '', serialNumber: '',), context);
+                      request: request, region: '', regionId: '', serialNumber: '', products: ServiceProductModel.empty(),), context);
 
                     // Navigator.of(context).pop();
                   },

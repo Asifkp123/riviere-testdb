@@ -1137,9 +1137,6 @@ Future<void> handleSearch(
         // String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '0';
         int? customerDsrBottles = customers.first['DSR_BOTTLES'] ?? 0;
         // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
-print(customerDsrBottles);
-print("customerDsrBottlesqwqwq12121212");
-print(routID);
 
         await carePro.setCustomerID(
           customerStatus,

@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
+import '../../../Models/productModel.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../../Salesman/models/serviceRequestSalesman.dart';
@@ -665,7 +666,7 @@ String userPhoto, ServiceRequestSalesMan request,String from
                                 from=='Standby'?
 
                                 callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: userPhone,addedById: userId,addedByName: userName,
-                                  requestId:request.serviceRequestId,from: 'Standby',request: request, region: userRegion,regionId: userDesignation, serialNumber: '',), context):
+                                  requestId:request.serviceRequestId,from: 'Standby',request: request, region: userRegion,regionId: userDesignation, serialNumber: '', products: ServiceProductModel.empty(),), context):
 
                                 callNextReplacement(ServiceDetailsScreen2(userId: userId,
                                   userName: userName,
