@@ -36,7 +36,7 @@ class ProductModel {
   String region;
   TextEditingController productSaleQuantity;
   TextEditingController productFacilityQuantity;
-
+  String? returnProductId;
   ProductModel(
       this.productId,
       this.productImage,
@@ -51,6 +51,7 @@ class ProductModel {
       this.region,
       this.productSaleQuantity,
       this.productFacilityQuantity,
+  this.returnProductId,
       );
 
   @override
@@ -197,6 +198,7 @@ class ServiceProductModel {
   String productCategory;
   String region;
   String serialNumber;
+  String returnProductId;
 
   ServiceProductModel(
       this.productId,
@@ -206,6 +208,7 @@ class ServiceProductModel {
       this.productCategory,
       this.region,
       this.serialNumber,
+      this.returnProductId,
       );
 
   factory ServiceProductModel.fromMap(Map<String, dynamic> data) {
@@ -217,12 +220,13 @@ class ServiceProductModel {
       data['PRODUCT_CATEGORY_NAME'] ?? "",
       data['CUSTOMER_REGION'] ?? "",
       data['SERIAL_NUMBER'] ?? "",
+      data['RETURN_PRODUCT_ID'] ?? "",
     );
   }
 
   /// ✅ Empty model
   factory ServiceProductModel.empty() {
-    return ServiceProductModel("", "", 0.0, "", "", "",'');
+    return ServiceProductModel("", "", 0.0, "", "", "",'','');
   }
   @override
   bool operator ==(Object other) =>

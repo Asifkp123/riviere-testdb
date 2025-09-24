@@ -270,34 +270,34 @@ class ForTestProvider with ChangeNotifier {
           if (minidispensorDeposit != 0) {
             productsList.add(ProductModel(
               "1747819536664", '', 'Fresh Mini Water Dispenser',
-              350, minidispensorDeposit, false, 'Sale', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),));
+              350, minidispensorDeposit, false, 'Sale', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),''));
           }
           if (minidispensorFacility != 0) {
             productsList.add(ProductModel(
               "1747819536664", '', 'Fresh Mini Water Dispenser',
-              350, minidispensorFacility, false, 'Facility', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),));
+              350, minidispensorFacility, false, 'Facility', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),''));
           }
 
           if (coolerDeposit != 0) {
             productsList.add(ProductModel(
               "1747819277742", '', 'Fresh Hot & Cool Dispenser',
-              30, coolerDeposit, false, 'Sale', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),));
+              30, coolerDeposit, false, 'Sale', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),''));
           }
           if (coolerFacility != 0) {
             productsList.add(ProductModel(
               "1747819277742", '', 'Fresh Hot & Cool Dispenser',
-              30, coolerFacility, false, 'Facility', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),));
+              30, coolerFacility, false, 'Facility', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),''));
           }
 
           if (pumbDeposit != 0) {
             productsList.add(ProductModel(
               "1747819407171", '', ' Fresh Manual Pump',
-              15, pumbDeposit, false, 'Sale', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),));
+              15, pumbDeposit, false, 'Sale', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),''));
           }
           if (pumbFacility != 0) {
             productsList.add(ProductModel(
               "1747819407171", '', ' Fresh Manual Pump',
-              15, pumbFacility, false, 'Facility', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),));
+              15, pumbFacility, false, 'Facility', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),''));
           }
 
           for (var item in productsList) {
