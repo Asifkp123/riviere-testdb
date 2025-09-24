@@ -8620,6 +8620,14 @@ notifyListeners();
 
       for (SerialNumberModel serialData in _localSerialNumbers) {
         String docId = DateTime.now().millisecondsSinceEpoch.toString();
+        print('kgfkgf kgf  ${serialData.saleType} ');
+        for (final item in accessoriesList) {
+          if (item.isSelected && serialData.productId == item.productId) {
+            serialData.saleType = item.plans;
+          }
+        }
+
+        print('After update: ${serialData.saleType}');
 
         Map<String, dynamic> firebaseData = serialData.toFirebaseMap(
             userId ?? '',

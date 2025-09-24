@@ -296,7 +296,7 @@ class Serviceagreementinvoicescreen extends StatelessWidget {
                           print('Return Agreement Items: ${salesManPro.getSelectedReturnAgreementItems()}');
                           print('Five Gallon Lost Deposit: ${salesManPro.fiveGallonLostDeposit}');
                           print('Five Gallon Lost Facility: ${salesManPro.fiveGallonLostFacility}');
-                          print('Customer Five Gallon Bottle: ${customerData.fiveGallonBottle}');
+
 
                           // Add return agreement items (e.g., Filled/Empty Five Gallon Bottles, Accessories)
 
@@ -1428,7 +1428,6 @@ class ServiceAgreementReturnContainer extends StatelessWidget {
                   print('Return Agreement Items: ${salesManPro.getSelectedReturnAgreementItems()}');
                   print('Five Gallon Lost Deposit: ${salesManPro.fiveGallonLostDeposit}');
                   print('Five Gallon Lost Facility: ${salesManPro.fiveGallonLostFacility}');
-                  print('Customer Five Gallon Bottle: ${customerData.fiveGallonBottle}');
 
                   // Add return agreement items (e.g., Filled/Empty Five Gallon Bottles, Accessories)
 

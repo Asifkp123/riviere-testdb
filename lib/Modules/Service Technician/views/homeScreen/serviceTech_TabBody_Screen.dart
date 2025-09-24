@@ -1473,11 +1473,11 @@ class ServiceTechTabBodyScreenPickedUp extends StatelessWidget {
   Widget build(BuildContext context) {
     final serTechPro = Provider.of<ServiceTechProvider>(context,listen: false);
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (selectedServiceSubCategory != null && selectedServiceSubCategory!.isNotEmpty) {
-        serTechPro.setCategoryForServiceTechCategory(selectedServiceSubCategory!);
-      }
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   if (selectedServiceSubCategory != null && selectedServiceSubCategory!.isNotEmpty) {
+    //     serTechPro.setCategoryForServiceTechCategory(selectedServiceSubCategory!);
+    //   }
+    // });
 
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -1485,7 +1485,7 @@ class ServiceTechTabBodyScreenPickedUp extends StatelessWidget {
       backgroundColor: whiteF4F4,
       body:Consumer<ServiceTechProvider>(
           builder: (context,value,_) {
-            String selectedCategory = value.selectedCategoryForServiceTech;
+            // String selectedCategory = value.selectedCategoryForServiceTech;
             return SingleChildScrollView(
               child: Column(
                 children: [
@@ -1493,15 +1493,23 @@ class ServiceTechTabBodyScreenPickedUp extends StatelessWidget {
                   ServiceTechTabBar2(
                     firstCategory: 'Facility',
                     secondCategory: 'Sale',
-                    selectedCategory: selectedCategory,
-                    onCategorySelected: (category) {
+                    selectedCategory: value.selectedCategoryForServiceTech,
+                    onCategorySelected: (category) async {
+                      print("hddddddddddddddddd ${value.selectedCategoryForServiceTech}");
+                      print("category $category");
+                      print("userRegionId $userRegionId");
+
+                      final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
+                      final mainPro = Provider.of<MainProvider>(context, listen: false);
+                      print("mainPro.selectedServiceTechCategory ${mainPro.selectedServiceTechCategory}");
                       value.setCategoryForServiceTechCategory(category);
+                      await serviceRequestPro.fetchAllServiceRequests(userRegionId, categoryToRequestStatus(mainPro.selectedServiceTechCategory),category.trim());
                     },
 
                   ),
 
                   const SizedBox(height: 10,),
-                  _getContentForPickupSelectedCategoryForServiceTech(selectedCategory,context, userId,
+                  _getContentForPickupSelectedCategoryForServiceTech(value.selectedCategoryForServiceTech,context, userId,
                      userName,
                      userPhone,
                      userRouteNumber,
@@ -1637,16 +1645,18 @@ class IssueListScreenPickedUp extends StatelessWidget {
           return Center(child: Text("Error: ${controller.error}"));
         }
 
-        if (controller.filteredPickedUpFacilityServiceRequests.isEmpty) {
+        if (controller.allServiceRequests.isEmpty) {
           return const Center(child: Text("No Pickedup Service Requests"));
         }
 
         return ListView.builder(
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
-          itemCount: controller.filteredPickedUpFacilityServiceRequests.length,
+          itemCount: controller.allServiceRequests.length,
+          // itemCount: controller.filteredPickedUpFacilityServiceRequests.length,
           itemBuilder: (context, index) {
-            final request = controller.filteredPickedUpFacilityServiceRequests[index];
+            final request = controller.allServiceRequests[index];
+            // final request = controller.filteredPickedUpFacilityServiceRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
@@ -2306,16 +2316,16 @@ class SalesIssueListScreenPickedUp extends StatelessWidget {
           return Center(child: Text("Error: ${controller.error}"));
         }
 
-        if (controller.filteredPickedUpServiceRequests.isEmpty) {
+        if (controller.allServiceRequests.isEmpty) {
           return const Center(child: Text("No Pickedup Service Requests"));
         }
 
         return ListView.builder(
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
-          itemCount: controller.filteredPickedUpServiceRequests.length,
+          itemCount: controller.allServiceRequests.length,
           itemBuilder: (context, index) {
-            final request = controller.filteredPickedUpServiceRequests[index];
+            final request = controller.allServiceRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(

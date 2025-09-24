@@ -117,7 +117,7 @@ ExistingProductModel(
 
 class SerialNumberModel {
   final String serialNumber;
-  final String saleType;
+   String saleType;
   final String productId;
   final String productName;
   final double productPrice;

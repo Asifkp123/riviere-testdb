@@ -313,9 +313,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
         customerPrice: 0,
         deliveryDay: '',
         charges: [],
-        fiveGallonBottle: null,
-        products: null,
-        customerPhoneNumbers: null,
+        // fiveGallonBottle: null,
+        // products: null,
+        // customerPhoneNumbers: null,
         serviceProductImage: serviceProductImage!.bytes,
       );
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -1392,8 +1392,8 @@ if(querySnapShot.docs.isNotEmpty){
 
 
 
-Future<void> fetchAllServiceRequests(String regionId,String status ,String saleType) async {
-  print("Fetching service requests for region: $regionId with status: $status");
+Future<void> fetchAllServiceRequests(String regionId,String status ,String category) async {
+  print("Fetching service requests for region: $regionId with status: $status category $category");
 
   try {
     _isLoading = true;
@@ -1407,15 +1407,20 @@ Future<void> fetchAllServiceRequests(String regionId,String status ,String saleT
         .collection('SERVICE_REQUEST')
         .where('REGION_ID', isEqualTo: regionId)
         .where('REQUEST_STATUS', isEqualTo: status)
+        .where('SALE_TYPE', isEqualTo: category)
         .get();
     if(querySnapshot.docs.isNotEmpty){
+
       allServiceRequests.clear();
       for(var element in querySnapshot.docs){
         final data = element.data() as Map<String, dynamic>;
         allServiceRequests.add(ServiceRequestSalesMan.fromFirestore(data));
       }
-      print("Initial service requests fetched: ${serviceRequests.length}");
+      print("Initial service requests fetched new: ${serviceRequests.length}");
 
+      _isLoading = false;
+      notifyListeners();
+    }else{
       _isLoading = false;
       notifyListeners();
     }

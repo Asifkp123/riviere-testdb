@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-class ServiceRequestSalesMan {
+class ServiceRequestSalesManOld {
   final String serviceRequestId;
   final String customerId;
   final String requestStatus;
@@ -45,7 +45,7 @@ class ServiceRequestSalesMan {
   final List<String>? customerPhoneNumbers;// Made nullable and typed
   Uint8List? serviceProductImage;
 
-  ServiceRequestSalesMan({
+  ServiceRequestSalesManOld({
     required this.serviceRequestId,
     required this.customerId,
     required this.requestStatus,
@@ -90,7 +90,7 @@ class ServiceRequestSalesMan {
   });
 
   // Factory method to create a ServiceRequest from Firestore document
-  factory ServiceRequestSalesMan.fromFirestore(Map<String, dynamic> data) {
+  factory ServiceRequestSalesManOld.fromFirestore(Map<String, dynamic> data) {
     List<Map<String, dynamic>> chargesList = [];
     if (data['CHARGES'] != null && data['CHARGES'] is List) {
       chargesList = (data['CHARGES'] as List)
@@ -114,7 +114,7 @@ class ServiceRequestSalesMan {
         print("Error handling image data: $e");
       }
     }
-    return ServiceRequestSalesMan(
+    return ServiceRequestSalesManOld(
       serviceRequestId: data['SERVICE_REQUEST_ID'] ?? '',
       customerId: data['CUSTOMER_ID'] ?? '',
       requestStatus: data['REQUEST_STATUS'] ?? '',
@@ -161,9 +161,6 @@ class ServiceRequestSalesMan {
           : null,
         customerPhoneNumbers: customerPhoneNumbersList.isNotEmpty ? customerPhoneNumbersList : null,
         serviceProductImage:serviceProductImage
-
-
-
 
     );
   }
@@ -213,6 +210,212 @@ class ServiceRequestSalesMan {
 }
 
 
+class ServiceRequestSalesMan {
+  final String serviceRequestId;
+  final String customerId;
+  final String requestStatus;
+  final Timestamp createdDate;
+  final Timestamp pickedupDate;
+  final Timestamp serviceDate;
+  final Timestamp returnDate;
+  final Timestamp inProgressDate;
+  final Timestamp completedDate;
+  final Timestamp approvalAwaitDate;
+  final Timestamp postponedDate;
+  final Timestamp serviceDateTime;
+  final Timestamp servicePendingDate;
+  final int createdDateMillis;
+  final String complaintTitle;
+  final String complaintDetails;
+  final String servicePhoto;
+  final String customerName;
+  final String customerPhone;
+  final String customerType;
+  final String buildingname;
+  final String buildingno;
+  final String routeno;
+  final String floorno;
+  final String addedByName;
+  final String roomNo;
+  final String whatsappnum;
+  final String email;
+  final String location;
+  final String street;
+  final String mainroad;
+  final String salesmanName;
+  final String salesexeutiveName;
+  final String region;
+  final double customerPrice;
+  final String deliveryDay;
+  final List<Map<String, dynamic>> charges;
+  // final FiveGallonBottleModelServiceRequest? fiveGallonBottle; // Made nullable
+  // final Map<String, ProductsModelServiceRequest>? products;
+  final List<String>? customerPhoneNumbers;// Made nullable and typed
+  Uint8List? serviceProductImage;
+
+  ServiceRequestSalesMan({
+    required this.serviceRequestId,
+    required this.customerId,
+    required this.requestStatus,
+    required this.createdDate,
+    required this.pickedupDate,
+    required this.serviceDate,
+    required this.returnDate,
+    required this.inProgressDate,
+    required this. completedDate,
+    required this. approvalAwaitDate,
+    required this.postponedDate,
+    required this.serviceDateTime,
+    required this.servicePendingDate,
+    required this.createdDateMillis,
+    required this.complaintTitle,
+    required this.complaintDetails,
+    required this.servicePhoto,
+    required this.customerName,
+    required this.customerPhone,
+    required this.customerType,
+    required this.buildingname,
+    required this.buildingno,
+    required this.routeno,
+    required this.floorno,
+    required this.addedByName,
+    required this.roomNo,
+    required this.whatsappnum,
+    required this.email,
+    required this.location,
+    required this.street,
+    required this. mainroad,
+    required this.salesmanName,
+    required this.salesexeutiveName,
+    required this.region,
+    required this.customerPrice,
+    required this.deliveryDay,
+    required this.charges,
+    // this.fiveGallonBottle, // Optional
+    // this.products,
+    this.customerPhoneNumbers,
+    this.serviceProductImage,// Optional
+  });
+
+  // Factory method to create a ServiceRequest from Firestore document
+  factory ServiceRequestSalesMan.fromFirestore(Map<String, dynamic> data) {
+    List<Map<String, dynamic>> chargesList = [];
+    if (data['CHARGES'] != null && data['CHARGES'] is List) {
+      chargesList = (data['CHARGES'] as List)
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+    }
+    List<String>? customerPhoneNumbersList = [];
+    if (data['CUSTOMER_PHONE_NUMBERS'] != null && data['CUSTOMER_PHONE_NUMBERS'] is List) {
+      customerPhoneNumbersList = (data['CUSTOMER_PHONE_NUMBERS'] as List)
+          .map((item) => item.toString()) // Convert each item to String
+          .toList();
+    }
+
+    Uint8List? serviceProductImage;
+    if (data["image"] != null) {
+      try {
+        if (data["image"] is Blob) {
+          serviceProductImage = (data["image"] as Blob).bytes;
+        }
+      } catch (e) {
+        print("Error handling image data: $e");
+      }
+    }
+    return ServiceRequestSalesMan(
+        serviceRequestId: data['SERVICE_REQUEST_ID'] ?? '',
+        customerId: data['CUSTOMER_ID'] ?? '',
+        requestStatus: data['REQUEST_STATUS'] ?? '',
+        createdDate: data['CREATED_DATE'] ?? Timestamp.now(),
+        pickedupDate: data['PICKED_UP_TIMESTAMP'] ?? Timestamp.now(),
+        serviceDate: data['ESTIMATED_SERVICE_TIME'] ?? Timestamp.now(),
+        returnDate: data['ESTIMATED_RETURN_TIME'] ?? Timestamp.now(),
+        inProgressDate: data['INPROGRESS_TIME'] ?? Timestamp.now(),
+        completedDate: data['COMPLETED_TIME'] ?? Timestamp.now(),
+        approvalAwaitDate: data['APPROVALREQUEST_TIME'] ?? Timestamp.now(),
+        postponedDate: data['POSTPONED_TIME'] ?? Timestamp.now(),
+        serviceDateTime: data['SERVICE_TIME'] ?? Timestamp.now(),
+        servicePendingDate: data['SERVICEPENDING_TIME'] ?? Timestamp.now(),
+        createdDateMillis: data['CREATED_DATE_MILLIS'] ?? 0,
+        complaintTitle: data['COMPLAINT_TITLE'] ?? data['MAIN_ISSUE'] ?? '',
+        complaintDetails: data['COMPLAINT_DETAILS'] ?? data['COMPLAINT_BRIEF'] ??'',
+        servicePhoto: data['SERVICE_PHOTO'] ?? '',
+        customerName: data['CUSTOMER_NAME'] ?? '',
+        customerPhone: data['CUSTOMER_PHONE'] ?? '',
+        customerType: data['CUSTOMER_TYPE'] ?? '',
+        buildingname: data['BUILDING_NAME'] ?? '',
+        buildingno: data['ROOM_NUMBER'] ?? '',
+        routeno: data['ROUTE'] ?? '',
+        floorno: data['FLOOR'] ?? '',
+        addedByName: data['ADDED_ADMIN_NAME'] ?? '',
+        roomNo: data['ROOM_NUMBER'] ?? '',
+        whatsappnum:data['WHATSAPP_NUMBER'] ?? '',
+        email:data['EMAIL'] ?? '' ,
+        location:data['LOCATION'] ?? '',
+        street:data['STREET_NAME'] ?? '',
+        mainroad:data['MAIN_ROAD'] ?? '',
+        salesmanName:data['ADDED_BY_NAME'] ?? '',
+        salesexeutiveName:data['ADDED_BY_NAME'] ?? '',
+        region:data['REGION'] ?? '',
+        customerPrice: (data['CUSTOMER_PRICE'] as double?) ?? 0.0,
+        deliveryDay: data['DELIVERY_DAY'] ?? '',
+        charges: chargesList, //
+        // fiveGallonBottle: data['FIVE_GALLON_BOTTLE'] != null
+        //     ? FiveGallonBottleModelServiceRequest.fromMap(data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>)
+        //     : null,
+        // products: data['PRODUCTS'] != null
+        //     ? (data['PRODUCTS'] as Map<String, dynamic>).map((key, value) =>
+        //     MapEntry(key, ProductsModelServiceRequest.fromMap(value as Map<String, dynamic>)))
+        //     : null,
+        customerPhoneNumbers: customerPhoneNumbersList.isNotEmpty ? customerPhoneNumbersList : null,
+        serviceProductImage:serviceProductImage
+
+    );
+  }
+
+  // Convert ServiceRequest to Map (optional, for saving back to Firestore)
+  Map<String, dynamic> toMap() {
+    return {
+      'SERVICE_REQUEST_ID': serviceRequestId,
+      'CUSTOMER_ID': customerId,
+      'REQUEST_STATUS': requestStatus,
+      'CREATED_DATE': createdDate,
+      'ESTIMATED_SERVICE_TIME': serviceDate,
+      'ESTIMATED_RETURN_TIME': returnDate,
+      'PICKED_UP_TIMESTAMP': pickedupDate,
+      'INPROGRESS_TIME' :inProgressDate,
+      'COMPLETED_TIME':completedDate,
+      'APPROVALREQUEST_TIME':approvalAwaitDate,
+      'POSTPONED_TIME':postponedDate,
+      'SERVICE_TIME':serviceDateTime,
+      'SERVICEPENDING_TIME':servicePendingDate,
+      'CREATED_DATE_MILLIS': createdDateMillis,
+      'COMPLAINT_TITLE': complaintTitle,
+      'COMPLAINT_DETAILS': complaintDetails,
+      'SERVICE_PHOTO': servicePhoto,
+      'CUSTOMER_NAME': customerName,
+      'CUSTOMER_PHONE': customerPhone,
+      'CUSTOMER_TYPE': customerType,
+      'BUILDING_NAME': buildingname,
+      'ROOM_NUMBER': buildingno,
+      'ROUTE': routeno,
+      'FLOOR': floorno,
+      'ADDED_ADMIN_NAME': addedByName,
+      'ROOM_NUMBER' :roomNo,
+      'WHATSAPP_NUMBER': whatsappnum,
+      'EMAIL': email ,
+      'LOCATION':location,
+      'STREET_NAME': street,
+      'MAIN_ROAD':  mainroad,
+      'ADDED_BY_NAME': salesmanName,
+      'ADDED_BY_NAME':salesexeutiveName,
+      // 'charges': charges,
+      'CUSTOMER_PHONE_NUMBERS': customerPhoneNumbers ?? [],
+      'DELIVERY_DAY':deliveryDay,
+      'image': serviceProductImage != null ? Blob(serviceProductImage!) : null,
+    };
+  }
+}
 
 
 class ServiceReport {

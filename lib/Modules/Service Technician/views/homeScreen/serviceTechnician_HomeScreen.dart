@@ -516,18 +516,19 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
 
                 Consumer2<MainProvider,ServiceTechProvider>(
                   builder: (context3,mainPro,srPro,child) {
-                    print("wwwwwwwwwwwwwwwww ");
                     final selectedCategory = mainPro.selectedServiceTechCategory;
                     final isSale = srPro.selectedCategoryForServiceTech == "Sale";
-                        final selected = srPro.selectedCategoryForServiceTech;
+
                     return ServiceTechnicianTabBarScreen(
                         onCategorySelected: (category) async {
                           categoryProvider.setServiceTechCategory(category);
                           final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
                           print("ssssssssssssss $category");
-                          if(category=="All"){
-                            await serviceRequestPro.fetchAllServiceRequests(widget.userRegionId, 'All',"Facility");
-                          }
+
+                          await serviceRequestPro.fetchAllServiceRequests(widget.userRegionId, categoryToRequestStatus(category),srPro.selectedCategoryForServiceTech);
+                          // if(category=="All"){
+                          //   await serviceRequestPro.fetchAllServiceRequests(widget.userRegionId, 'All',"Facility");
+                          // }
 
 
                         }, selectedCount:serviceRequestPro.allServiceRequests.length ,  selectedCategory: selectedCategory,isSale:isSale
@@ -652,3 +653,5 @@ String userPhoto,
         userDesignation: userDesignation,userPhoto: userPhoto);
   }
 }
+
+
