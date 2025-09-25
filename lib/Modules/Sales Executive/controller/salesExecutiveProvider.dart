@@ -15756,7 +15756,8 @@ List<AllProductDetailsModel>allProductDetailsList=[];
         }
       }
 
-      adjustedPayableAmount = totalSalesByCashAmount + totalShortageAmount - totalExcessAmount;
+      // adjustedPayableAmount = totalSalesByCashAmount + totalShortageAmount - totalExcessAmount;
+      adjustedPayableAmount = totalSalesByCashAmount + totalShortageAmount;
 
       isLoadingAmounts = false;
       notifyListeners();
