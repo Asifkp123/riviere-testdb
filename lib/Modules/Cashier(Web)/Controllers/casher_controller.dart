@@ -912,7 +912,8 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
         print("nvmmmmmmmmmmmmmmmf  : $excessAmount");
         cashierSalesReportAmountList = [
           totalSalesAmount, // index 0 totel sale amount
-          (totalSalesByCashAmount + totalSalesByCardAmount + excessAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
+          // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
+          (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs(),
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
@@ -920,7 +921,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
           totalSalesCouponAmount, // index 5 (Penalty)
           totalPenalty, // 7
           shortageAmount,
-          excessAmount,
+          // excessAmount,
         ];
         cashierSalesReportCountList = [
           0, // index 0
@@ -932,12 +933,12 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
           totalSalesCouponCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           shortageCount,
-          excessCount,
+          // excessCount,
         ];
       } else {
         cashierSalesReportAmountList = [
           totalSalesAmount, // index 0
-          (totalSalesByCashAmount + totalSalesByCardAmount + excessAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
+          (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs(),  // index 1 total received amount
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
@@ -945,7 +946,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
           totalSalesCouponAmount, // index 5 (Penalty)
           totalPenalty, // 7
           shortageAmount,
-          excessAmount,
+          // excessAmount,
         ];
         cashierSalesReportCountList = [
           0, // index 0
@@ -957,7 +958,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
           totalSalesCouponCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           shortageCount,
-          excessCount,
+          // excessCount,
         ];
       }
 
