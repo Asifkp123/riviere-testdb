@@ -830,7 +830,7 @@ class VehicleStatusScreen extends StatelessWidget {
                       callNext(const markExess(), context);
                     },
                     child: const ButtonContainer(
-                        ButtonName: 'Mark Shortage or Excess')),
+                        ButtonName: 'Mark Shortage')),
                 const SizedBox(
                   height: 13,
                 ),
