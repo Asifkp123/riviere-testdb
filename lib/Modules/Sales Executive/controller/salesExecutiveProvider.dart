@@ -108,6 +108,8 @@ clearSalesDetailsControllers(BuildContext context){
   salesPaymentType.clear();
   saleGrandTotalAmount=0;
   numberOfCoupons=0;
+  depositQuantity=0;
+  facilityQuantity=0;
   errorText1 = null;
   errorText2 = null;
   errorText3 = null;
