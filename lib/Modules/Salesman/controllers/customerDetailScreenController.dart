@@ -520,6 +520,7 @@ class CustomerDetailsProvider with ChangeNotifier {
           serviceDay: map["DELIVERY_DAY"] ?? '',
           email: map["EMAIL_ID"] ?? '',
           fiveGallonBottle: map["FIVE_GALLON_BOTTLE"] ?? 0,
+          focBottles: map["FOC_BOTTLES"] ?? 0,
         ));
       }
 
@@ -575,6 +576,7 @@ class CustomerDetailsProvider with ChangeNotifier {
           totalPrice: (map["GRAND_TOTAL"] ?? 0).toDouble(),
           serviceDay: map["DELIVERY_DAY"] ?? '',
           email: map["EMAIL_ID"] ?? '',
+          focBottles: map["FOC_BOTTLES"] ?? 0,
         ));
       }
       notifyListeners();

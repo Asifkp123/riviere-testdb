@@ -3391,8 +3391,8 @@ fetchReturnProductTask(String regionId,String routeNumber) async {
     
 }
 
-
-  Future<ServiceProductModel?> getServiceProductIfExists(String serialNumber) async {
+  TextEditingController pickedUpProductSerialCt = TextEditingController();
+  Future<ServiceProductModel?> checkServiceProductIfExists(String serialNumber) async {
     final querySnapshot = await db
         .collection("SERIAL_NUMBER") // 👈 change to your real collection name
         .where("SERIAL_NUMBER", isEqualTo: serialNumber.trim())
@@ -3407,7 +3407,6 @@ fetchReturnProductTask(String regionId,String routeNumber) async {
       return null;
     }
   }
-
 
 
 }
