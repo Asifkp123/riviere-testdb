@@ -312,10 +312,11 @@ class Servicerequestcontrollers extends ChangeNotifier {
         region: customerData['REGION'] ?? '',
         customerPrice: 0,
         deliveryDay: '',
+        serialNumber: '',
         charges: [],
-        fiveGallonBottle: null,
-        products: null,
-        customerPhoneNumbers: null,
+        // fiveGallonBottle: null,
+        // products: null,
+        // customerPhoneNumbers: null,
         serviceProductImage: serviceProductImage!.bytes,
       );
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -730,17 +731,19 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
 
-  Future<void> pickUpServiceRequest(String requestId,String serialNumber,String saleType) async {
+  Future<void> pickUpServiceRequest(String requestId,String serialNumber,ServiceProductModel products) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
-      'SALE_TYPE': saleType,
+      'SALE_TYPE': products.plans,
       'REQUEST_STATUS': 'PICKED_UP',
       'SERIAL_NUMBER': serialNumber,
+      'PRODUCTS': products.toMap(),
       'PICKED_UP_TIMESTAMP': FieldValue.serverTimestamp(), // optional
     });
 
 final querySnapShot=await db.collection("SERIAL_NUMBER").where("SERIAL_NUMBER",isEqualTo:serialNumber).get();
 if(querySnapShot.docs.isNotEmpty){
-  db.collection("SERIAL_NUMBER").doc(querySnapShot.docs.first.id).set({"STATUS": "PICKED_UP",'PICKED_UP_TIMESTAMP': FieldValue.serverTimestamp()},SetOptions(merge: true));
+  db.collection("SERIAL_NUMBER").doc(querySnapShot.docs.first.id).set({"STATUS": "PICKED_UP",
+    'PICKED_UP_TIMESTAMP': FieldValue.serverTimestamp()},SetOptions(merge: true));
 }
 
     _pendingserviceRequests.removeWhere((r) => r.serviceRequestId == requestId);
@@ -943,27 +946,35 @@ if(querySnapShot.docs.isNotEmpty){
 
     notifyListeners();
   }
-  Future<void> pendingServicedRequest(String requestId) async {
+  Future<void> pendingServicedRequest(String requestId,String serialNumber) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'SERVICE_PENDING',
-
-
+      'PENDING_TIMESTAMP': FieldValue.serverTimestamp(),
     });
 
-
+    final querySnapShot=await db.collection("SERIAL_NUMBER").where("SERIAL_NUMBER",isEqualTo:serialNumber).get();
+    if(querySnapShot.docs.isNotEmpty){
+      db.collection("SERIAL_NUMBER").doc(querySnapShot.docs.first.id).set({"STATUS": "SERVICE_PENDING",
+        'PENDING_TIMESTAMP': FieldValue.serverTimestamp()},SetOptions(merge: true));
+    }
     _pendingserviceRequests.removeWhere((r) => r.serviceRequestId == requestId);
     _pendingServiceRequestsCount = _pendingserviceRequests.length;
 
     notifyListeners();
   }
 
-  Future<void> inProgressRequest(String requestId, DateTime eta,) async {
+  Future<void> inProgressRequest(String requestId,String serialNumber, DateTime eta,) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'IN_PROGRESS',
-      'INPROGRESS_TIME': FieldValue.serverTimestamp(),
-      'ESTIMATED_SERVICE_TIME': Timestamp.fromDate(eta),
+      'INPROGRESS_TIMESTAMP': FieldValue.serverTimestamp(),
+      'ESTIMATED_SERVICE_DATE_TIME': Timestamp.fromDate(eta),
     });
 
+    final querySnapShot=await db.collection("SERIAL_NUMBER").where("SERIAL_NUMBER",isEqualTo:serialNumber).get();
+    if(querySnapShot.docs.isNotEmpty){
+      db.collection("SERIAL_NUMBER").doc(querySnapShot.docs.first.id).set({"STATUS": "IN_PROGRESS",
+        'INPROGRESS_TIMESTAMP': FieldValue.serverTimestamp()},SetOptions(merge: true));
+    }
 
     _servicePendingRequests.removeWhere((r) => r.serviceRequestId == requestId);
     _servicePendingRequestsCount = _servicePendingRequests.length;
@@ -1390,8 +1401,8 @@ if(querySnapShot.docs.isNotEmpty){
 
 
 
-Future<void> fetchAllServiceRequests(String regionId,String status ,String saleType) async {
-  print("Fetching service requests for region: $regionId with status: $status");
+Future<void> fetchAllServiceRequests(String regionId,String status ,String category) async {
+  print("Fetching service requests for region: $regionId with status: $status category $category");
 
   try {
     _isLoading = true;
@@ -1404,85 +1415,25 @@ Future<void> fetchAllServiceRequests(String regionId,String status ,String saleT
     final QuerySnapshot querySnapshot = await db
         .collection('SERVICE_REQUEST')
         .where('REGION_ID', isEqualTo: regionId)
+        .where('REQUEST_STATUS', isEqualTo: status)
+        .where('SALE_TYPE', isEqualTo: category)
         .get();
+    if(querySnapshot.docs.isNotEmpty){
 
-    List<ServiceRequestSalesMan> serviceRequests = querySnapshot.docs
-        .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data() as Map<String, dynamic>))
-        .toList();
-    print("Initial service requests fetched: ${serviceRequests.length}");
-
-    if (serviceRequests.isEmpty) {
-      print("Warning: serviceRequests is empty. No customer IDs to process.");
       allServiceRequests.clear();
+      for(var element in querySnapshot.docs){
+        final data = element.data() as Map<String, dynamic>;
+        allServiceRequests.add(ServiceRequestSalesMan.fromFirestore(data));
+      }
+      print("Initial service requests fetched new: ${serviceRequests.length}");
+
       _isLoading = false;
       notifyListeners();
-      return;
+    }else{
+      _isLoading = false;
+      notifyListeners();
     }
 
-    // Extract unique customer IDs
-    Set<String> customerIdsSet = serviceRequests
-        .map((request) => request.customerId)
-        .toSet();
-    List<String> customerIds = customerIdsSet.toList();
-
-    print("Unique customer IDs: $customerIds");
-
-    // Batch fetch all customers in chunks to avoid Firestore 'in' query limit (10 items)
-    List<Map<String, dynamic>> products = [];
-    Set<String> filteredCustomerIds = <String>{};
-
-    const int batchSize = 10; // Firestore 'in' query limit
-
-    for (int i = 0; i < customerIds.length; i += batchSize) {
-      int end = (i + batchSize < customerIds.length) ? i + batchSize : customerIds.length;
-      List<String> batch = customerIds.sublist(i, end);
-
-      print("Processing batch ${i ~/ batchSize + 1}: ${batch.length} customers");
-
-      // Fetch customers in this batch
-      final QuerySnapshot customerBatchSnapshot = await db
-          .collection('CUSTOMERS')
-          .where('CUSTOMER_ID', whereIn: batch)
-          .get();
-
-      // Process each customer document
-      for (var doc in customerBatchSnapshot.docs) {
-        var customerData = doc.data() as Map<String, dynamic>;
-
-      }
-    }
-
-    print("${status.capitalize()} customer IDs: ${filteredCustomerIds.toList()}");
-
-    // Filter and assign results based on status
-    if (status.toLowerCase() == 'sale') {
-      // For sales, keep all service requests (as per original code)
-      allServiceRequests = serviceRequests;
-      _salesProducts = products;
-      print("Filtered service requests: ${_allserviceRequests.length}");
-
-      // Print results for sales
-      print("Fetched ${_allserviceRequests.length} sale service requests for route: $regionId");
-      print("Fetched ${products.length} sale products with Five Gallon Bottle for customers.");
-
-    }
-    else if (status.toLowerCase() == 'facility') {
-      // For facility, filter service requests by facility customer IDs
-      allServiceRequests = serviceRequests
-          .where((request) => filteredCustomerIds.contains(request.customerId))
-          .toList();
-      _facilityProducts = products;
-      print("Filtered facility service requests: ${_allFacilityserviceRequests.length}");
-
-      // Print results for facility
-      print("Fetched ${_allFacilityserviceRequests.length} facility service requestsssssssssss for REGION: $regionId");
-      print("Fetched facilituuuuu${products.length} facility products with Five Gallon Bottle for customers.");
-    }
-
-    // Call filterServiceRequests only once after all data is ready
-    filterServiceRequests();
-    _isLoading = false;
-    notifyListeners();
 
   } catch (e) {
     print('Error fetching service requests or products: $e');
@@ -3447,8 +3398,27 @@ fetchReturnProductTask(String regionId,String routeNumber) async {
    }
     
 }
-  
-  
+
+  TextEditingController pickedUpProductSerialCt = TextEditingController();
+clearSerialNumber(){
+ pickedUpProductSerialCt.clear();
+ notifyListeners();
+}
+  Future<ServiceProductModel?> checkServiceProductIfExists(String serialNumber) async {
+    final querySnapshot = await db
+        .collection("SERIAL_NUMBER") // 👈 change to your real collection name
+        .where("SERIAL_NUMBER", isEqualTo: serialNumber.trim())
+        .where("STATUS", isEqualTo: 'PICKED_UP') // only if STATUS exists for products
+        .limit(1)
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      final data = querySnapshot.docs.first.data();
+      return ServiceProductModel.fromMap(data);
+    } else {
+      return null;
+    }
+  }
 
 
 }

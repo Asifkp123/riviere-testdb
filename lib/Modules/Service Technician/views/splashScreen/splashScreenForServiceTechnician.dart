@@ -6,9 +6,12 @@ import 'package:riviere/Modules/Service%20Technician/views/homeScreen/index.dart
 import 'package:riviere/Modules/Service%20Technician/views/loginScreen/loginScreenForServiceTechnician.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../Constants/my_functions.dart';
 import '../../../Salesman/controllers/ServiceRequestControllers.dart';
 
 class SplashScreenForServiceTechnician extends StatefulWidget {
+  const SplashScreenForServiceTechnician({super.key});
+
   @override
   _SplashScreenForServiceTechnicianState createState() =>
       _SplashScreenForServiceTechnicianState();
@@ -25,29 +28,25 @@ class _SplashScreenForServiceTechnicianState
   Future<void> _initializeApp() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-
-      bool splashShown = prefs.getBool('splashShown') ?? false;
-      bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
       final phone = prefs.getString('staff_phone');
-      final userimage = prefs.getString('userimage');
-      final username = prefs.getString('userName');
-      final userid = prefs.getString('staff_phone');
-      final userempid = prefs.getString('serviceTechnicianEmployeeId');
 
       AuthProviderForServiceTechnician authProvider =
       Provider.of<AuthProviderForServiceTechnician>(context, listen: false);
-
       // Check OTP setup
       authProvider.fixedOtpChecking();
 
       // Delay for splash duration
       await Future.delayed(Duration(seconds: 2));
+      Timer(Duration(seconds: 2), ()  {
+        if (phone == null) {
+          callNextReplacement(LoginScreenForServiceTechnician(addedByName: '',addedById: '',addedByPhone: '',), context);
+        } else {
+           authProvider.userAuthorizedForServiceTechnician(phone, context);
+        }
+      }
+      );
 
-      await prefs.setBool('splashShown', true);
-
-      if (!mounted) return;
-
-      _navigateToNextScreen(isLoggedIn, phone);
+      // _navigateToNextScreen(isLoggedIn, phone);
     } catch (e) {
       print("Error in splash screen: $e");
 

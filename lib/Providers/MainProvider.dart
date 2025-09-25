@@ -2817,6 +2817,7 @@ class MainProvider with ChangeNotifier {
           region:productData['REGION'] ?? '' ,
           customerPrice: (productData['CUSTOMER_PRICE'] as double?) ?? 0.0,
           deliveryDay: productData['DELIVERY_DAY'] ?? "",
+          serialNumber: productData['SERIAL_NUMBER'] ?? "",
           charges: chargesList,
 
 

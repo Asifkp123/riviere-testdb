@@ -21,6 +21,8 @@ class ServiceAgreementModelForSalesman {
   bool isExpanded;
   String serviceDay;
   String email;
+  int focBottles;
+  int filledFiveGallonBottle;
 
   ServiceAgreementModelForSalesman({
     required this.billId,
@@ -43,6 +45,8 @@ class ServiceAgreementModelForSalesman {
     required this.totalPrice,
     required this.serviceDay,
     required this.email,
+    required this.focBottles,
+    required this.filledFiveGallonBottle,
   }) : fiveGallonBottle = fiveGallonBottle ??
       FiveGallonBottleModel(
         deposit: 0,
@@ -79,6 +83,8 @@ class ServiceAgreementModelForSalesman {
       totalPrice: order.customerPrice,
       serviceDay: order.serviceDay,
       email: order.email,
+      focBottles:0,
+      filledFiveGallonBottle:0,
     );
   }
 
@@ -110,6 +116,8 @@ class ServiceAgreementModelForSalesman {
       totalPrice: (map["TOTAL_PRICE"] ?? 0).toDouble(),
       serviceDay: map["DELIVERY_DAY"] ?? '',
       email: map["EMAIL_ID"] ?? '',
+      focBottles: map["FOC_BOTTLES"] ?? 0,
+      filledFiveGallonBottle: map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
     );
   }
 
@@ -137,6 +145,7 @@ class ServiceAgreementModelForSalesman {
       "TOTAL_PRICE": totalPrice,
       "DELIVERY_DAY": serviceDay,
       "EMAIL_ID": email,
+      "FOC_BOTTLES": focBottles,
     };
   }
 }
@@ -221,6 +230,7 @@ int fiveGallonBottle;
   bool isExpanded;
   String  serviceDay;
   String  email;
+  int  focBottles;
   PhoneOrderModelForSalesManager({
       required this.billId,
       required this.customerId,
@@ -242,6 +252,7 @@ required this.fiveGallonBottle,
   required this.totalPrice,
   required this.serviceDay,
   required this.email,
+  required this.focBottles,
 });}
 
 class ActivityModelForCustomer{
@@ -256,6 +267,7 @@ String shiftLocation;
   DateTime addedDate;
   DateTime vacationToDate;
   DateTime vacationFromDate;
+  int fiveGallonBottle;
 
   ActivityModelForCustomer({
       required this.docId,
@@ -269,6 +281,7 @@ String shiftLocation;
       required this.addedDate,
       required this.vacationToDate,
       required this.vacationFromDate,
+      required this.fiveGallonBottle,
 
 });}
 

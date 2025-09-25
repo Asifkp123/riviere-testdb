@@ -36,8 +36,16 @@ class ServiceDetailsScreen2 extends StatelessWidget {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: homeProvider.selectedDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
+      lastDate: DateTime(2200),
+      firstDate: DateTime.now(),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme:const ColorScheme.light(primary: blue3F9D),
+          ),
+          child: child!,
+        );
+      },
     );
 
     if (picked != null && picked != homeProvider.selectedDate) {
@@ -107,7 +115,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text_Widget(
-                                text: request.serviceRequestId,
+                                text: request.serialNumber,
                                 fontSize: font16,
                                 color: blue2C3F,
                                 fontweight: wt600,
@@ -159,11 +167,12 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                 height: 100,
                                 width: 100,
                                 decoration: BoxDecoration(
+                                  border: Border.all(color: grey.shade100),
                                   borderRadius: BorderRadius.circular(19),
-                                  image: DecorationImage(
-                                    image: request.servicePhoto.isNotEmpty
-                                        ? NetworkImage(request.servicePhoto)
-                                        : const AssetImage('assets/images/water.png')
+                                  image:  DecorationImage(
+                                    image: request.serviceProductImage!=null
+                                        ? MemoryImage(request.serviceProductImage!)
+                                        : const AssetImage('assets/images/cooler.jpg')
                                     as ImageProvider,
                                     fit: BoxFit.cover,
                                   ),
@@ -270,15 +279,16 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                 ),
                                 Row(mainAxisAlignment: MainAxisAlignment.start,
                                   children: [
-                                    SizedBox(
-                                      width:width/5,
-                                      child: Text_Widget(
-                                        text: request.buildingno,
-                                        fontweight: wt400,
-                                        fontSize: font10,
-                                        color: grey5A5A,
-                                      ),
-                                    ),
+                                    // SizedBox(
+                                    //   width:width/5,
+                                    //   child: Text_Widget(
+                                    //     text: request.buildingno,
+                                    //     fontweight: wt400,
+                                    //     fontSize: font10,
+                                    //     color: grey5A5A,
+                                    //   ),
+                                    // ),
+                                    sizedBoxHT3,
                                     SizedBox(
                                       width:width/2,
                                       child: Row(
@@ -289,7 +299,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                               Image.asset("assets/images/location.png",scale: 4.5,color: grey5454,),
                                               const SizedBox(width: 2,),
                                               Text_Widget(
-                                                text: request.floorno,
+                                                text: request.region,
                                                 fontweight: wt400,
                                                 fontSize: font10,
                                                 color: grey5454,
@@ -311,19 +321,19 @@ class ServiceDetailsScreen2 extends StatelessWidget {
 
                                             ],
                                           ),
-                                          Row(
-                                            children: [
-                                              Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                              const SizedBox(width: 2,),
-                                              Text_Widget(
-                                                text: 'Rahman Ali',
-                                                fontweight: wt400,
-                                                fontSize: font10,
-                                                color: grey5454,
-                                              ),
-
-                                            ],
-                                          ),
+                                          // Row(
+                                          //   children: [
+                                          //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                                          //     const SizedBox(width: 2,),
+                                          //     Text_Widget(
+                                          //       text: 'Rahman Ali',
+                                          //       fontweight: wt400,
+                                          //       fontSize: font10,
+                                          //       color: grey5454,
+                                          //     ),
+                                          //
+                                          //   ],
+                                          // ),
 
                                         ],
                                       ),
@@ -700,12 +710,11 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                       userRegionId: userRegionId,
                       userRegion: userRegion,
                       userDesignation: userDesignation,userPhoto: userPhoto), context);
-                    serviceReqPro.pendingServicedRequest(request.serviceRequestId);
-                    serviceReqPro.fetchServicePendingRequests(userRegionId);
+                    serviceReqPro.pendingServicedRequest(request.serviceRequestId,request.serialNumber);
+                    // serviceReqPro.fetchServicePendingRequests(userRegionId);
                     mainPro.setServiceTechCategory("Pending");
 
                   },
-
                   child: Container(
                     width: width/2.25,
                     padding: const EdgeInsets.symmetric(vertical: 10),
@@ -761,14 +770,16 @@ class ServiceDetailsScreen2 extends StatelessWidget {
 
                     if (dateStr.isEmpty || timeStr.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Please select date and time')),
+                        const SnackBar(
+                          backgroundColor: Colors.red,
+                            content: Text('Please select date and time')),
                       );
                       return;
                     }
 
-                    DateTime eta;
+                    DateTime estimateDateTime;
                     try {
-                      eta = DateFormat('dd/MM/yyyy hh:mm a').parse(
+                      estimateDateTime = DateFormat('dd/MM/yyyy hh:mm a').parse(
                         "${SerTechPro.selectedDateController.text} ${SerTechPro.selectedTimeController.text}",
                       );
                     } on FormatException {
@@ -778,8 +789,8 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                       return;
                     }
 
-                    await serviceReqPro.inProgressRequest(request.serviceRequestId, eta);
-                    await serviceReqPro.fetchInProgressServiceRequests(userRouteNumber);
+                    await serviceReqPro.inProgressRequest(request.serviceRequestId,request.serialNumber ,estimateDateTime);
+                    // await serviceReqPro.fetchInProgressServiceRequests(userRouteNumber);
                     mainPro.setServiceTechCategory("In Progress");
                     callNextReplacement(
                       ServiceTechnicianHomeScreen(

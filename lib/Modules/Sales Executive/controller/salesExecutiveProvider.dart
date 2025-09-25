@@ -108,6 +108,8 @@ clearSalesDetailsControllers(BuildContext context){
   salesPaymentType.clear();
   saleGrandTotalAmount=0;
   numberOfCoupons=0;
+  depositQuantity=0;
+  facilityQuantity=0;
   errorText1 = null;
   errorText2 = null;
   errorText3 = null;
@@ -8635,6 +8637,14 @@ notifyListeners();
 
       for (SerialNumberModel serialData in _localSerialNumbers) {
         String docId = DateTime.now().millisecondsSinceEpoch.toString();
+        print('kgfkgf kgf  ${serialData.saleType} ');
+        for (final item in accessoriesList) {
+          if (item.isSelected && serialData.productId == item.productId) {
+            serialData.saleType = item.plans;
+          }
+        }
+
+        print('After update: ${serialData.saleType}');
 
         Map<String, dynamic> firebaseData = serialData.toFirebaseMap(
             userId ?? '',

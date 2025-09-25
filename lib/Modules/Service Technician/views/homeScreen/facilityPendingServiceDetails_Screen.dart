@@ -560,7 +560,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                           return;
                         }
 
-                        serviceReqPro.inProgressRequest(request.serviceRequestId,eta);
+                        serviceReqPro.inProgressRequest(request.serviceRequestId,request.serialNumber,eta);
 
 
 

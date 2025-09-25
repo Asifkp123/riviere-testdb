@@ -149,6 +149,24 @@ import '../../../controllers/salesManProvider.dart';
                                 ],
                               ),
                             ):const SizedBox.shrink(),
+                            item.focBottles!=0?  Padding(
+                              padding: const EdgeInsets.only(top: 5),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text_Widget(
+                                      text: "Foc Bottle (${item.focBottles})",
+                                      fontSize: font12h,
+                                      fontweight: wt400,
+                                      color: Colors.black),
+                                  Text_Widget(
+                                      text: "0 AED",
+                                      fontSize: font12h,
+                                      fontweight: wt400,
+                                      color: Colors.black),
+                                ],
+                              ),
+                            ):const SizedBox.shrink(),
                             item.products.values.where((e)=>e.productCategory == "Pet Bottles").toList().isNotEmpty?
                             Padding(
                               padding: const EdgeInsets.only(top: 5),
