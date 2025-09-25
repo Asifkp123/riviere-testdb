@@ -3789,7 +3789,7 @@ class DriverProvider with ChangeNotifier {
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
 
-            if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
+            if (couponName.contains('28 Bottles + Cooler') ) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - couponQuantity;
               print("COUPON SALE - $couponName matched");
@@ -4172,7 +4172,7 @@ class DriverProvider with ChangeNotifier {
             final couponName = couponEntry.key;
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
-            if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
+            if (couponName.contains('28 Bottles + Cooler') ) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - couponQuantity;
               print("COUPON SALE - $couponName matched");
@@ -4527,7 +4527,7 @@ class DriverProvider with ChangeNotifier {
             final couponName = couponEntry.key;
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
-            if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
+            if (couponName.contains('28 Bottles + Cooler') ) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - couponQuantity;
               print("COUPON SALE - $couponName matched");
