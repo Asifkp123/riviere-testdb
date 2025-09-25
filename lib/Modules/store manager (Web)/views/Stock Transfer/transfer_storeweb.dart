@@ -132,7 +132,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
 
-                  dashPro.routeVisible == false
+                  (!executiveVisible && routeNumber == null)
                       ? Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
@@ -213,8 +213,8 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                         )
                       : SizedBox(), // Empty widget if routeNumber doesn't exist
                   sizedBoxHT10,
-                  dashPro.routeVisible == false &&
-                          storeManagerProvider.staffType == "Sales Executive"
+                  (!executiveVisible && routeNumber == null &&
+                      storeManagerProvider.staffType == "Sales Executive")
                       ? Container(
                           height: 50,
                           decoration: BoxDecoration(
@@ -230,8 +230,8 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
 
                       // Route Selection
                       sizedBoxHT10,
-                  dashPro.routeVisible == false &&
-                          storeManagerProvider.staffType == 'Route'
+                  (!executiveVisible && routeNumber == null &&
+                      storeManagerProvider.staffType == 'Route')
                       ? Align(
                           alignment: Alignment.topLeft,
                           child: RouteSelectionWidget(width: width),
