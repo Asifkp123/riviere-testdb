@@ -3556,9 +3556,7 @@ class DriverProvider with ChangeNotifier {
             .get(),
       ];
 
-      // എല്ലാ queries-ഉം parallel-ആയി execute ചെയ്യുന്നു
       final results = await Future.wait(futures);
-
       final loadedSnapshot = results[0];
       final unloadedSnapshot = results[1];
       final sentSnapshot = results[2];
@@ -3791,7 +3789,7 @@ class DriverProvider with ChangeNotifier {
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
 
-            if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
+            if (couponName.contains('28 Bottles + Cooler') ) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - couponQuantity;
               print("COUPON SALE - $couponName matched");
@@ -4116,19 +4114,7 @@ class DriverProvider with ChangeNotifier {
 
       for (final salesDoc in salesSnapshot.docs) {
         final salesData = salesDoc.data() as Map<String, dynamic>;
-        print("Doc ID: ${salesDoc.id}");
-        print("Full Sales Data: $salesData");
-        if (salesData.containsKey('PRODUCTS')) {
-          final products = salesData['PRODUCTS'] as Map<String, dynamic>;
-          products.forEach((key, value) {
-            final productMap = value as Map<String, dynamic>;
-            final productId = productMap['PRODUCT_ID'];
-            final quantity = productMap['QUANTITY'];
-            print("➡️ Product Name: $key | ProductId: $productId | Qty: $quantity");
-          });
-        } else {
-          print("❌ No PRODUCTS field found in this doc");
-        }
+        print("Processing sales document: ${salesDoc.id}");
         // FILLED bottles - decrement
         final filledQty = (salesData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         salesFilledBottles += filledQty;
@@ -4186,7 +4172,7 @@ class DriverProvider with ChangeNotifier {
             final couponName = couponEntry.key;
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
-            if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
+            if (couponName.contains('28 Bottles + Cooler') ) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - couponQuantity;
               print("COUPON SALE - $couponName matched");
@@ -4541,7 +4527,7 @@ class DriverProvider with ChangeNotifier {
             final couponName = couponEntry.key;
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
-            if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
+            if (couponName.contains('28 Bottles + Cooler') ) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - couponQuantity;
               print("COUPON SALE - $couponName matched");
