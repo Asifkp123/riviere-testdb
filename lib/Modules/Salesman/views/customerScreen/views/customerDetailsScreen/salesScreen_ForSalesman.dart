@@ -186,7 +186,19 @@ class SalesScreenForSalesman extends StatelessWidget {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      item.fiveGallonBottle.deposit!=0?  Row(
+                                      if(item.filledFiveGallonBottle!=0)
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text_Widget(
+                                              text: "Water (${item.filledFiveGallonBottle})",
+                                              fontSize: font12h,
+                                              fontweight: wt400,
+                                              color: Colors.black),
+                                        ],
+                                      ),
+                                   if(item.fiveGallonBottle.deposit!=0)
+                                   Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text_Widget(
@@ -195,15 +207,16 @@ class SalesScreenForSalesman extends StatelessWidget {
                                               fontweight: wt400,
                                               color: Colors.black),
                                         ],
-                                      ):const SizedBox.shrink(),
-                                      item.fiveGallonBottle.facility!=0?  Padding(
+                                      ),
+                                       if(item.fiveGallonBottle.facility!=0)
+                                       Padding(
                                         padding: const EdgeInsets.only(top: 5),
                                         child: Text_Widget(
                                             text: "Five Gallon - Facility (${item.fiveGallonBottle.facility})",
                                             fontSize: font12h,
                                             fontweight: wt400,
                                             color: Colors.black),
-                                      ):const SizedBox.shrink(),
+                                      ),
                                       item.products.values.where((e)=>e.productCategory == "Pet Bottles").toList().isNotEmpty?
                                       Padding(
                                         padding: const EdgeInsets.only(top: 5),
@@ -244,7 +257,7 @@ class SalesScreenForSalesman extends StatelessWidget {
 
                                           }):const SizedBox.shrink(),
                                       // Expanded content
-                                      const SizedBox(height: 15,),
+                                      const SizedBox(height: 10,),
                                   Row(
                                       children: [
                                                         Text_Widget(text: outputDateFormat1.format(item.addedDate),

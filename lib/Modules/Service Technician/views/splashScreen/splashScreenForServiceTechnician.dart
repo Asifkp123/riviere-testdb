@@ -10,6 +10,8 @@ import '../../../../Constants/my_functions.dart';
 import '../../../Salesman/controllers/ServiceRequestControllers.dart';
 
 class SplashScreenForServiceTechnician extends StatefulWidget {
+  const SplashScreenForServiceTechnician({super.key});
+
   @override
   _SplashScreenForServiceTechnicianState createState() =>
       _SplashScreenForServiceTechnicianState();

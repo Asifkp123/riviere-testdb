@@ -36,8 +36,16 @@ class ServiceDetailsScreen2 extends StatelessWidget {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: homeProvider.selectedDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
+      lastDate: DateTime(2200),
+      firstDate: DateTime.now(),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme:const ColorScheme.light(primary: blue3F9D),
+          ),
+          child: child!,
+        );
+      },
     );
 
     if (picked != null && picked != homeProvider.selectedDate) {
@@ -702,12 +710,11 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                       userRegionId: userRegionId,
                       userRegion: userRegion,
                       userDesignation: userDesignation,userPhoto: userPhoto), context);
-                    serviceReqPro.pendingServicedRequest(request.serviceRequestId);
-                    serviceReqPro.fetchServicePendingRequests(userRegionId);
+                    serviceReqPro.pendingServicedRequest(request.serviceRequestId,request.serialNumber);
+                    // serviceReqPro.fetchServicePendingRequests(userRegionId);
                     mainPro.setServiceTechCategory("Pending");
 
                   },
-
                   child: Container(
                     width: width/2.25,
                     padding: const EdgeInsets.symmetric(vertical: 10),
@@ -763,14 +770,16 @@ class ServiceDetailsScreen2 extends StatelessWidget {
 
                     if (dateStr.isEmpty || timeStr.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Please select date and time')),
+                        const SnackBar(
+                          backgroundColor: Colors.red,
+                            content: Text('Please select date and time')),
                       );
                       return;
                     }
 
-                    DateTime eta;
+                    DateTime estimateDateTime;
                     try {
-                      eta = DateFormat('dd/MM/yyyy hh:mm a').parse(
+                      estimateDateTime = DateFormat('dd/MM/yyyy hh:mm a').parse(
                         "${SerTechPro.selectedDateController.text} ${SerTechPro.selectedTimeController.text}",
                       );
                     } on FormatException {
@@ -780,8 +789,8 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                       return;
                     }
 
-                    await serviceReqPro.inProgressRequest(request.serviceRequestId, eta);
-                    await serviceReqPro.fetchInProgressServiceRequests(userRouteNumber);
+                    await serviceReqPro.inProgressRequest(request.serviceRequestId,request.serialNumber ,estimateDateTime);
+                    // await serviceReqPro.fetchInProgressServiceRequests(userRouteNumber);
                     mainPro.setServiceTechCategory("In Progress");
                     callNextReplacement(
                       ServiceTechnicianHomeScreen(

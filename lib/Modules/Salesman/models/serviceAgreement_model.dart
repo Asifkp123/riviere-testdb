@@ -22,6 +22,7 @@ class ServiceAgreementModelForSalesman {
   String serviceDay;
   String email;
   int focBottles;
+  int filledFiveGallonBottle;
 
   ServiceAgreementModelForSalesman({
     required this.billId,
@@ -45,6 +46,7 @@ class ServiceAgreementModelForSalesman {
     required this.serviceDay,
     required this.email,
     required this.focBottles,
+    required this.filledFiveGallonBottle,
   }) : fiveGallonBottle = fiveGallonBottle ??
       FiveGallonBottleModel(
         deposit: 0,
@@ -82,6 +84,7 @@ class ServiceAgreementModelForSalesman {
       serviceDay: order.serviceDay,
       email: order.email,
       focBottles:0,
+      filledFiveGallonBottle:0,
     );
   }
 
@@ -114,6 +117,7 @@ class ServiceAgreementModelForSalesman {
       serviceDay: map["DELIVERY_DAY"] ?? '',
       email: map["EMAIL_ID"] ?? '',
       focBottles: map["FOC_BOTTLES"] ?? 0,
+      filledFiveGallonBottle: map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
     );
   }
 
@@ -263,6 +267,7 @@ String shiftLocation;
   DateTime addedDate;
   DateTime vacationToDate;
   DateTime vacationFromDate;
+  int fiveGallonBottle;
 
   ActivityModelForCustomer({
       required this.docId,
@@ -276,6 +281,7 @@ String shiftLocation;
       required this.addedDate,
       required this.vacationToDate,
       required this.vacationFromDate,
+      required this.fiveGallonBottle,
 
 });}
 

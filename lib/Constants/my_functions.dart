@@ -494,7 +494,7 @@ void showOverlayNotification(BuildContext context, String message,Color color) {
 String categoryToRequestStatus(String category) {
   const statusMap = {
     'Picked Up': "PICKED_UP",
-    'Pending': "PENDING",
+    'Pending': "SERVICE_PENDING",
     'In Progress': "IN_PROGRESS",
     'Postponed': "POSTPONED",
     'Serviced': "SERVICED",

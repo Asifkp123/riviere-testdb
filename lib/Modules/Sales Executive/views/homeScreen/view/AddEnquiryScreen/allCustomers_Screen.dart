@@ -17,6 +17,7 @@ import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/containerWidgets/homeContainer_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../SalesManager/Widgets/showBottomSheet/showBottomSheetSalesManager.dart';
+import '../../../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../../../controller/salesExecutiveHomeScreenProvider.dart';
 
 class AllCustomersScreen extends StatelessWidget {
@@ -328,8 +329,10 @@ class AllCustomersScreen extends StatelessWidget {
                     onTap: () {
                       mainPro.toggleDismiss();
                       salesExPro.clearPickUpControllers();
-                      salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) {
+                      CustomerDetailsProvider customDetailPro=Provider.of<CustomerDetailsProvider>(context,listen: false);
+                      salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) async {
                         if (customerDetailsModel != null) {
+                      await customDetailPro.weeklyAverageConsumption(item.customerId);
                           callNext(CustomerDetailsScreen(data: customerDetailsModel), context);
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(

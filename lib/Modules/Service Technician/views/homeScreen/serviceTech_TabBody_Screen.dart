@@ -1655,7 +1655,7 @@ class IssueListScreenPickedUp extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
                 onTap: () {
-
+                  controller.clearSerialNumber();
                   if(request.requestStatus=="PICKED_UP"){
                     callNext(ScanQrScreen(
                       userId: userId,
@@ -2332,6 +2332,7 @@ class SalesIssueListScreenPickedUp extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
                 onTap: () {
+                 controller.clearSerialNumber();
                   callNext(
                     index == 0
                         ? ScanQrScreen(
@@ -2889,14 +2890,14 @@ class _ServiceTechTabBodyScreenPendingState extends State<ServiceTechTabBodyScre
   void initState() {
     super.initState();
     // Schedule fetch after the build phase
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchServicePendingRequests(widget.userRegionId!);
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchServiceFacilityServiceRequests(widget.userRegionId!);
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   Provider.of<Servicerequestcontrollers>(context, listen: false)
+    //       .fetchServicePendingRequests(widget.userRegionId!);
+    // });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   Provider.of<Servicerequestcontrollers>(context, listen: false)
+    //       .fetchServiceFacilityServiceRequests(widget.userRegionId!);
+    // });
   }
   @override
   Widget build(BuildContext context) {
@@ -3050,7 +3051,7 @@ class IssueListScreenPending extends StatelessWidget {
           return Center(child: Text('Error: ${controller.error}'));
         }
 
-        if (controller.filteredServiceFacilityPendingRequests.isEmpty) {
+        if (controller.allServiceRequests.isEmpty) {
           return const Center(child: Text('No Pending Service Requests'));
         }
 
@@ -3058,10 +3059,10 @@ class IssueListScreenPending extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          itemCount: controller.filteredServiceFacilityPendingRequests.length,
+          itemCount: controller.allServiceRequests.length,
 
           itemBuilder: (context, index) {
-            final request = controller.filteredServiceFacilityPendingRequests[index];
+            final request = controller.allServiceRequests[index];
             return InkWell(
               onTap: () => callNext(
                 FacilityPendingServiceDetailsScreen(
@@ -3759,14 +3760,14 @@ class _ServiceTechTabBodyScreenInProgressState extends State<ServiceTechTabBodyS
   void initState() {
     super.initState();
     // Schedule fetch after the build phase
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchInProgressServiceRequests(widget.userRouteNumber!);
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchInProgressFacilityServiceRequests(widget.userRouteNumber!);
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   Provider.of<Servicerequestcontrollers>(context, listen: false)
+    //       .fetchInProgressServiceRequests(widget.userRouteNumber!);
+    // });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   Provider.of<Servicerequestcontrollers>(context, listen: false)
+    //       .fetchInProgressFacilityServiceRequests(widget.userRouteNumber!);
+    // });
   }
   @override
   Widget build(BuildContext context) {
@@ -3894,10 +3895,10 @@ class IssueListScreenInProgress extends StatelessWidget {
   final String userRegion;
   final String userDesignation;
   final String userPhoto;
-  final List<Map<String, dynamic>> issues = [
-    {'status': 'In Progress', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/loading.png"},
-    {'status': 'In Progress', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/loading.png"},
-  ];
+  // final List<Map<String, dynamic>> issues = [
+  //   {'status': 'In Progress', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/loading.png"},
+  //   {'status': 'In Progress', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/loading.png"},
+  // ];
    IssueListScreenInProgress({
     super.key,
     required this.userName,
@@ -3922,16 +3923,16 @@ class IssueListScreenInProgress extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.filteredInProgressFacilityServiceRequests.isEmpty) {
+          if (controller.allServiceRequests.isEmpty) {
             return const Center(child: Text("No In progress Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.filteredInProgressFacilityServiceRequests.length,
+            itemCount: controller.allServiceRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.filteredInProgressFacilityServiceRequests[index];
+              final request = controller.allServiceRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
@@ -4016,7 +4017,7 @@ class IssueCardInProgress extends StatelessWidget {
                       ),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text_Widget(text: 'In Progress', fontSize: 12,fontweight: FontWeight.w400,
+                          const Text_Widget(text: 'In Progress', fontSize: 12,fontweight: FontWeight.w400,
                               color: yellowF395),
                           sizedBoxWT3,
                           Image.asset('assets/images/loading.png',scale: 3.5,)
@@ -4198,15 +4199,16 @@ class IssueCardInProgress extends StatelessWidget {
                   ),
                   Row(mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      SizedBox(
-                        width:width/5,
-                        child: Text_Widget(
-                          text: request.buildingno,
-                          fontweight: wt400,
-                          fontSize: font10,
-                          color: grey5A5A,
-                        ),
-                      ),
+                      // SizedBox(
+                      //   width:width/5,
+                      //   child: Text_Widget(
+                      //     text: request.buildingno,
+                      //     fontweight: wt400,
+                      //     fontSize: font10,
+                      //     color: grey5A5A,
+                      //   ),
+                      // ),
+                      sizedBoxHT3,
                       SizedBox(
                         width:width/2,
                         child: Row(
@@ -4217,7 +4219,7 @@ class IssueCardInProgress extends StatelessWidget {
                                 Image.asset("assets/images/location.png",scale: 4.5,color: grey5454,),
                                 const SizedBox(width: 2,),
                                 Text_Widget(
-                                  text: request.floorno,
+                                  text: request.region,
                                   fontweight: wt400,
                                   fontSize: font10,
                                   color: grey5454,

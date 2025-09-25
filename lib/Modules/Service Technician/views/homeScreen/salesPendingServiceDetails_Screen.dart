@@ -553,10 +553,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                           return;
                         }
 
-                        serviceReqPro.inProgressRequest(request.serviceRequestId,eta);
-
-
-
+                        serviceReqPro.inProgressRequest(request.serviceRequestId,request.serialNumber,eta);
 
                         // Navigate away …
                         callNextReplacement(

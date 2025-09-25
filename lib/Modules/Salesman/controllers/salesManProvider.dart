@@ -1570,46 +1570,63 @@ bool customerDetailsLoading=false;
    int orderedFiveGallonBottles=0;
    String phoneOrderPaymentStatus='';
    double bankTransferAmount=0;
-   Future<void> fetchPhoneOrderProducts(String phoneOrderId) async {
-     try {
-       phoneOrderPaymentStatus='';
-       _phoneOrderProductsList.clear();
-       orderedFiveGallonBottles=0;
-       bankTransferAmount=0;
-       _phoneOrderProductsLoading = true;
-       notifyListeners();
+  Future<void> fetchPhoneOrderProducts(String phoneOrderId) async {
+    try {
+      phoneOrderPaymentStatus = '';
+      _phoneOrderProductsList.clear();
+      orderedFiveGallonBottles = 0;
+      bankTransferAmount = 0;
+      _phoneOrderProductsLoading = true;
+      notifyListeners();
 
-       final docSnapshot = await db.collection('PHONE_ORDERS').doc(phoneOrderId).get();
+      print("phoneOrderId: $phoneOrderId");
 
-       if (docSnapshot.exists) {
-         final data = docSnapshot.data()!;
-         bankTransferAmount=(data["BANK_TRANSFER_AMOUNT"]??0).toDouble();
-         phoneOrderPaymentStatus=data["PHONE_ORDER_PAYMENT_STATUS"]??"";
-         orderedFiveGallonBottles= data["FIVE_GALLON_BOTTLE"]??0;
-         final productsMap = data['PRODUCTS'] as Map<String, dynamic>? ?? {};
+      final docSnapshot =
+      await db.collection('PHONE_ORDERS').doc(phoneOrderId).get();
 
-         _phoneOrderProductsList = productsMap.values
-             .map((productData) => PhoneOrderProducts.fromMap(productData as Map<String, dynamic>))
-             .toList();
-         _phoneOrderProductsList.sort((a, b) {
-           if (a.category == "Five Gallon Bottle" && b.category != "Five Gallon Bottle") {
-             return -1; // a comes first
-           } else if (a.category != "Five Gallon Bottle" && b.category == "Five Gallon Bottle") {
-             return 1; // b comes first
-           } else {
-             return 0; // keep order
-           }
-         });
-       } else {
-         _phoneOrderProductsList = [];
-       }
-     } catch (e) {
-       _phoneOrderProductsList = [];
-     } finally {
-       _phoneOrderProductsLoading = false;
-       notifyListeners();
-     }
-   }
+      if (docSnapshot.exists) {
+        final data = docSnapshot.data() ?? {};
+
+        bankTransferAmount = (data["BANK_TRANSFER_AMOUNT"] ?? 0).toDouble();
+        phoneOrderPaymentStatus = data["PHONE_ORDER_PAYMENT_STATUS"] ?? "";
+        orderedFiveGallonBottles = data["FIVE_GALLON_BOTTLE"] ?? 0;
+
+        final productsMap =
+            (data['PRODUCTS'] as Map<String, dynamic>?) ?? {};
+
+        print("orderedFiveGallonBottles: $orderedFiveGallonBottles");
+
+        _phoneOrderProductsList = productsMap.values
+            .map((productData) =>
+            PhoneOrderProducts.fromMap(productData as Map<String, dynamic>))
+            .toList();
+
+        // Sort: Five Gallon Bottle first
+        _phoneOrderProductsList.sort((a, b) {
+          if (a.category == "Five Gallon Bottle" &&
+              b.category != "Five Gallon Bottle") {
+            return -1; // a comes first
+          } else if (a.category != "Five Gallon Bottle" &&
+              b.category == "Five Gallon Bottle") {
+            return 1; // b comes first
+          } else {
+            return 0; // keep relative order
+          }
+        });
+        notifyListeners();
+      } else {
+        _phoneOrderProductsList = [];
+      }
+    } catch (e, stackTrace) {
+      print("Error fetching phone order products: $e");
+      print(stackTrace);
+      _phoneOrderProductsList = [];
+    } finally {
+      _phoneOrderProductsLoading = false;
+      notifyListeners();
+    }
+  }
+
 
    Future<CustomerDetailsModel?> getCustomerDetails(String customerId,) async {
      try {
@@ -2332,11 +2349,11 @@ String phoneOrderDate="";
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-
+print("ndjsfnindsiufuids $currentUserId");
     return db
         .collection("PHONE_ORDERS")
         .where("REGION_ID", isEqualTo: regionId)
-        .where("ASSIGNED_STAFF_ID", isEqualTo: currentUserId)
+        .where("ASSIGNED_STAFF_ID", arrayContains: currentUserId)
         .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)

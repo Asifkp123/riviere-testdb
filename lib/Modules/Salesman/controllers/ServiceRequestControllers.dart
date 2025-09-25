@@ -946,27 +946,35 @@ if(querySnapShot.docs.isNotEmpty){
 
     notifyListeners();
   }
-  Future<void> pendingServicedRequest(String requestId) async {
+  Future<void> pendingServicedRequest(String requestId,String serialNumber) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'SERVICE_PENDING',
-
-
+      'PENDING_TIMESTAMP': FieldValue.serverTimestamp(),
     });
 
-
+    final querySnapShot=await db.collection("SERIAL_NUMBER").where("SERIAL_NUMBER",isEqualTo:serialNumber).get();
+    if(querySnapShot.docs.isNotEmpty){
+      db.collection("SERIAL_NUMBER").doc(querySnapShot.docs.first.id).set({"STATUS": "SERVICE_PENDING",
+        'PENDING_TIMESTAMP': FieldValue.serverTimestamp()},SetOptions(merge: true));
+    }
     _pendingserviceRequests.removeWhere((r) => r.serviceRequestId == requestId);
     _pendingServiceRequestsCount = _pendingserviceRequests.length;
 
     notifyListeners();
   }
 
-  Future<void> inProgressRequest(String requestId, DateTime eta,) async {
+  Future<void> inProgressRequest(String requestId,String serialNumber, DateTime eta,) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'IN_PROGRESS',
-      'INPROGRESS_TIME': FieldValue.serverTimestamp(),
-      'ESTIMATED_SERVICE_TIME': Timestamp.fromDate(eta),
+      'INPROGRESS_TIMESTAMP': FieldValue.serverTimestamp(),
+      'ESTIMATED_SERVICE_DATE_TIME': Timestamp.fromDate(eta),
     });
 
+    final querySnapShot=await db.collection("SERIAL_NUMBER").where("SERIAL_NUMBER",isEqualTo:serialNumber).get();
+    if(querySnapShot.docs.isNotEmpty){
+      db.collection("SERIAL_NUMBER").doc(querySnapShot.docs.first.id).set({"STATUS": "IN_PROGRESS",
+        'INPROGRESS_TIMESTAMP': FieldValue.serverTimestamp()},SetOptions(merge: true));
+    }
 
     _servicePendingRequests.removeWhere((r) => r.serviceRequestId == requestId);
     _servicePendingRequestsCount = _servicePendingRequests.length;
@@ -3392,6 +3400,10 @@ fetchReturnProductTask(String regionId,String routeNumber) async {
 }
 
   TextEditingController pickedUpProductSerialCt = TextEditingController();
+clearSerialNumber(){
+ pickedUpProductSerialCt.clear();
+ notifyListeners();
+}
   Future<ServiceProductModel?> checkServiceProductIfExists(String serialNumber) async {
     final querySnapshot = await db
         .collection("SERIAL_NUMBER") // 👈 change to your real collection name
