@@ -213,7 +213,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
             builder: (context32,cashier,child) {
               return Text_Widget(
                 text: "${amountFormat(
-                    (cashier.totalSalesByCashAmount + cashier.totalSalesByCardAmount + cashier.excessAmount) - (cashier.depositReturnedAmount.abs() + cashier.shortageAmount)
+                    (cashier.totalSalesByCashAmount + cashier.totalSalesByCardAmount+ cashier.shortageAmount) - cashier.depositReturnedAmount.abs()
                 )} AED",
                 fontSize: 32,
                 fontweight: wt800,
