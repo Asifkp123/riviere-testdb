@@ -4038,14 +4038,19 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       final db = FirebaseFirestore.instance;
 
-      DateTime now = DateTime.now();
-      DateTime today = DateTime(now.year, now.month, now.day);
-      DateTime tomorrow = today.add(Duration(days: 1));
+      // DateTime now = DateTime.now();
+      // DateTime today = DateTime(now.year, now.month, now.day);
+      // DateTime tomorrow = today.add(Duration(days: 1));
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
       QuerySnapshot querySnapshot = await db
           .collection("SPECIAL_ORDER_REQUEST")
-          .where('VIEW_DATE', isGreaterThanOrEqualTo: today)
-          .where('VIEW_DATE', isLessThan: tomorrow)
+          // .where('VIEW_DATE', isGreaterThanOrEqualTo: today)
+          // .where('VIEW_DATE', isLessThan: tomorrow)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("ROUTE_NUMBER", arrayContains: routeNo)
           .get();
 
@@ -5542,12 +5547,15 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
           couponData.forEach((couponKey, couponValue) {
             if (couponValue is Map<String, dynamic>) {
+              String name = couponValue['NAME']?.toString() ?? couponKey;
               int quantity = couponValue['QUANTITY'] ?? 0;
 
+              if (name == "28 Bottles + Cooler" && quantity > 0) {
                 productQuantities["Fresh Hot & Cool Dispenser"] =
                     (productQuantities["Fresh Hot & Cool Dispenser"] ?? 0) + quantity;
-                print("COUPON SALE - $couponKey: $quantity added to Fresh Hot & Cool Dispenser");
 
+                print("COUPON SALE - $name: $quantity added to Fresh Hot & Cool Dispenser");
+              }
             }
           });
         }

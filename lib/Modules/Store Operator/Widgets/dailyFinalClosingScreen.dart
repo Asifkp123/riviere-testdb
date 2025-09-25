@@ -73,9 +73,9 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
               ),
 
               bottomNavigationBar:
-              // isApprovalPending
-              //     ? null
-              //     :
+              isApprovalPending
+                  ? null
+                  :
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 23),
                 child: PrimaryButton_Widget(

@@ -444,7 +444,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                       DateTime endDate = DateTime(
                           day.year, day.month, day.day, 23, 59, 59, 999);
                       serviceProvider.fetchServiceAgreementsForSalesMan(
-                          widget.userId, "NEW", firstDate, endDate);
+                          widget.userId, "EXTRA", firstDate, endDate);
                       serviceProvider.updateSelectDateExtra(day);
                       break;
                     case 4:

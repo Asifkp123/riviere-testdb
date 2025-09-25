@@ -152,6 +152,7 @@ class SalesScreenForSalesman extends StatelessWidget {
             const SizedBox(height: 15,),
             Consumer<CustomerDetailsProvider>(
                 builder: (context57, provider, child) {
+                  print("customer sales list length=${provider.customerSalesList.length}");
                   return provider.customerSalesList.isNotEmpty?Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: ListView.builder(
