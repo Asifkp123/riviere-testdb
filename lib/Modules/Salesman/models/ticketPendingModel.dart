@@ -63,7 +63,7 @@ class TicketModelSm {
       callTypeStatus: map['CALL_TYPE_STATUS'] ?? '',
       createdAt: map['CREATED_AT'] ?? Timestamp.now(),
       customerCategory: map['CUSTOMER_CATEGORY'] ?? '',
-      customerId: map['CUSTOMER_ID'] ?? '',
+      customerId:map['CUSTOMER_ID']??'',
       customerName: map['CUSTOMER_NAME'] ?? '',
       customerPhone: map['CUSTOMER_PHONE'] ?? '',
       mainIssue: map['MAIN_ISSUE'] ?? '',
