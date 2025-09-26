@@ -395,13 +395,13 @@ class _CustomTabBarForCustomerEnquiriesState
               isSelected: _selectedCategory == "Enquiries",
               onTap: () {
                 _selectCategory("Enquiries");
-                Provider.of<SalesManagerMainProvider>(context, listen: false)
-                    .getCustomers(
-                  widget.staffId,
-                  widget.isExecutive,
-                  widget.regionId,
-                  'SAVED',
-                );
+                // Provider.of<SalesManagerMainProvider>(context, listen: false)
+                //     .getCustomers(
+                //   widget.staffId,
+                //   widget.isExecutive,
+                //   widget.regionId,
+                //   'SAVED',
+                // );
               },
             ),
             const SizedBox(width: 10),
@@ -411,13 +411,13 @@ class _CustomTabBarForCustomerEnquiriesState
               isSelected: _selectedCategory == "Sales",
               onTap: () {
                 _selectCategory("Sales");
-                Provider.of<SalesManagerMainProvider>(context, listen: false)
-                    .getCustomers(
-                  widget.staffId,
-                  widget.isExecutive,
-                  widget.regionId,
-                  'SALE',
-                );
+                // Provider.of<SalesManagerMainProvider>(context, listen: false)
+                //     .getCustomers(
+                //   widget.staffId,
+                //   widget.isExecutive,
+                //   widget.regionId,
+                //   'SALE',
+                // );
               },
             ),
             const SizedBox(width: 10),
@@ -428,13 +428,13 @@ class _CustomTabBarForCustomerEnquiriesState
               onTap: () {
 
                 _selectCategory("Follow-Up");
-                Provider.of<SalesManagerMainProvider>(context, listen: false)
-                    .getCustomers(
-                  widget.staffId,
-                  widget.isExecutive,
-                  widget.regionId,
-                  'FOLLOW_UP',
-                );
+                // Provider.of<SalesManagerMainProvider>(context, listen: false)
+                //     .getCustomers(
+                //   widget.staffId,
+                //   widget.isExecutive,
+                //   widget.regionId,
+                //   'FOLLOW_UP',
+                // );
               },
             ),
           ],

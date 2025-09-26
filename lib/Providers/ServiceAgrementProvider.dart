@@ -599,6 +599,10 @@ class ServiceAgreementProvider with ChangeNotifier {
 
     print("Fetching count of total agreements for call type: $callType");
     totalAgreementsCount = 0;
+    
+    // Clear cache when fetching new count as filters might have changed
+    pendingTaskPages.clear();
+    pendingTaskCurrentPageIndex = -1;
 
     // var query = db
     //     .collection("SERVICE_AGREEMENTS")
@@ -822,7 +826,7 @@ class ServiceAgreementProvider with ChangeNotifier {
             pendingTaskList.clear();
             filterpendingTaskList.clear();
             pendingTaskPages = [matchedDocs];
-            pendingTaskCurrentPageIndex = 1;
+            pendingTaskCurrentPageIndex = 0;
             pendingTaskLastDocument = matchedDocs.last;
             // pendingTaskDocCount = totalAgreementsCount;
             // pendingTaskDocCount = 100;
@@ -1002,34 +1006,145 @@ class ServiceAgreementProvider with ChangeNotifier {
   }
 
   Future<void> fetchActivityAtPage(int pageIndex, String callType) async {
+    // Validate pageIndex
     if (pageIndex < 0 ||
         pageIndex >= (pendingTaskDocCount / pendingTaskPageSize).ceil()) {
+      print("Invalid pageIndex: $pageIndex, max pages: ${(pendingTaskDocCount / pendingTaskPageSize).ceil()}");
       return;
     }
-    print(pendingTaskPageSize.toString() + "fdddfawa");
-    isLoadingFetchpendingTask = true;
-    notifyListeners();
 
-    if (pageIndex < pendingTaskPages.length) {
+    print("Fetching page: $pageIndex, PageSize: $pendingTaskPageSize, CallType: $callType");
+
+    // Check if the page is already cached and has data
+    if (pageIndex < pendingTaskPages.length && 
+        pendingTaskPages[pageIndex].isNotEmpty) {
+      print("Using cached page $pageIndex");
+      isLoadingFetchpendingTask = true;
+      notifyListeners();
       pendingTaskCurrentPageIndex = pageIndex;
-      processFetchedActivities(pendingTaskPages[pageIndex]);
+      await processFetchedActivities(pendingTaskPages[pageIndex]);
       isLoadingFetchpendingTask = false;
       notifyListeners();
       return;
+    } else if (pageIndex < pendingTaskPages.length && 
+               pendingTaskPages[pageIndex].isEmpty) {
+      print("Cached page $pageIndex is empty, refetching...");
+      // Remove the empty cached page so it gets refetched
+      pendingTaskPages[pageIndex] = [];
     }
 
-    for (int i = pendingTaskPages.length; i <= pageIndex; i++) {
-      await fetchNextActivity(callType);
+    // Prevent concurrent fetches
+    if (isLoadingFetchpendingTask) {
+      print("Fetch skipped: Already loading for page $pageIndex");
+      return;
     }
 
-    if (pageIndex < pendingTaskPages.length) {
-      pendingTaskCurrentPageIndex = pageIndex;
-      processFetchedActivities(pendingTaskPages[pageIndex]);
-    }
-    isLoadingFetchpendingTask = false;
+    isLoadingFetchpendingTask = true;
     notifyListeners();
+
+    try {
+      // Fetch the specific page directly
+      await fetchSpecificPage(pageIndex, callType);
+
+      // Check if the page was successfully fetched
+      if (pageIndex < pendingTaskPages.length) {
+        pendingTaskCurrentPageIndex = pageIndex;
+        await processFetchedActivities(pendingTaskPages[pageIndex]);
+      } else {
+        print("Failed to fetch page $pageIndex: Not added to pendingTaskPages");
+      }
+    } catch (e) {
+      print("Error fetching page $pageIndex: $e");
+    } finally {
+      isLoadingFetchpendingTask = false;
+      notifyListeners();
+    }
   }
 
+  Future<void> fetchSpecificPage(int pageIndex, String callType) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String userID = prefs.getString('id') ?? 'Unknown';
+      print("Fetching specific page: $pageIndex for callType: $callType");
+
+      // Build the base query with all filters (same as fetchNextActivity)
+      var query = db
+          .collection("SERVICE_AGREEMENTS")
+          .where("AGREEMENT_TYPE", isEqualTo: callType);
+
+      // Apply search filter
+      if (pendingSearchController.text.isNotEmpty) {
+        query = query.where("SEARCHABLE_FIELD",
+            arrayContainsAny: [pendingSearchController.text]);
+      }
+
+      // Apply date filters
+      if (fromDate != null) {
+        query = query.where("ADDED_BY_DATE", isGreaterThanOrEqualTo: fromDate);
+      }
+      if (toDate != null) {
+        DateTime endOfDay =
+            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        query = query.where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      }
+
+      // Apply region filter
+      if (selectedPendingTaskRegion.value != null &&
+          selectedPendingTaskRegion.value!.isNotEmpty &&
+          selectedPendingTaskRegion.value != "Select Region") {
+        query =
+            query.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+      }
+
+      // Apply route filter
+      if (selectedPendingTaskRoute.value != null &&
+          selectedPendingTaskRoute.value!.isNotEmpty &&
+          selectedPendingTaskRoute.value != "Select Route") {
+        query = query.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+      }
+
+      // Order by date descending
+      query = query.orderBy("ADDED_BY_DATE", descending: true);
+
+      // For direct page navigation, we need to skip to the specific page
+      // Calculate how many documents to skip
+      int documentsToSkip = pageIndex * pendingTaskPageSize;
+      
+      if (documentsToSkip > 0) {
+        // Get a cursor document by fetching documents up to the skip position
+        var cursorQuery = query.limit(documentsToSkip);
+        var cursorSnapshot = await cursorQuery.get();
+        
+        if (cursorSnapshot.docs.length == documentsToSkip) {
+          // Use the last document as cursor for the actual query
+          query = query.startAfterDocument(cursorSnapshot.docs.last);
+        } else {
+          // Not enough documents to skip to this page
+          print("Not enough documents to reach page $pageIndex");
+          return;
+        }
+      }
+
+      // Limit to page size
+      query = query.limit(pendingTaskPageSize);
+
+      // Execute the query
+      final snapshot = await query.get();
+      final documents = snapshot.docs;
+      print("Fetched ${documents.length} documents for page $pageIndex");
+
+      // Ensure pendingTaskPages has enough slots
+      while (pendingTaskPages.length <= pageIndex) {
+        pendingTaskPages.add([]); // Add empty lists for unfetched pages
+      }
+
+      // Store the fetched documents
+      pendingTaskPages[pageIndex] = documents;
+    } catch (e) {
+      print("Error fetching specific page $pageIndex: $e");
+      throw e;
+    }
+  }
   // Future<void> fetchNextActivity(String callType) async {
   //   print("Next activity fetch started");
   //   print(pendingTaskDocCount);
@@ -1133,13 +1248,15 @@ class ServiceAgreementProvider with ChangeNotifier {
   // }
 
   Future<void> processFetchedActivities(List<DocumentSnapshot> docs ) async {
+    print("=== processFetchedActivities called ===");
     print("processFetchedActivities running...  docs=${docs.length}");
 
     if (docs.isEmpty) {
       pendingTaskLastDocument = null;
       pendingTaskList = [];
       filterpendingTaskList = [];
-      pendingTaskDocCount = 0;
+      // Don't reset pendingTaskDocCount here as it might be a cached empty page
+      // The count should only be reset during fresh fetches
       isLoadingFetchpendingTask = false;
       notifyListeners();
       return;
@@ -1155,9 +1272,9 @@ class ServiceAgreementProvider with ChangeNotifier {
         return data;
       }).toList();
 
-      // starting serial number
-      final startSerial = (pendingTaskCurrentPageIndex - 1) * pendingTaskPageSize + 1;
-
+        // starting serial number
+        final startSerial = pendingTaskCurrentPageIndex * pendingTaskPageSize + 1;
+        print("startSerial calculation: $startSerial (pageIndex: $pendingTaskCurrentPageIndex, pageSize: $pendingTaskPageSize)");
       // offload heavy parsing to isolate
       final parsedData = await compute(
         _parseAgreementsIsolate,
@@ -1169,7 +1286,16 @@ class ServiceAgreementProvider with ChangeNotifier {
 
       // convert back into models on main thread (cheap)
       final newList = parsedData
-          .map((m) => ServiceAgreementModel.fromMap(m,startSerial))
+          .asMap()
+          .entries
+          .map((entry) {
+            final index = startSerial - 1 + entry.key;
+            print("fromMap: entry.key=${entry.key}, index=$index, startSerial=$startSerial");
+            print("fromMap: map serialNumber=${entry.value['serialNumber']}");
+            final model = ServiceAgreementModel.fromMap(entry.value, index);
+            print("fromMap: model serialNumber=${model.serialNumber}");
+            return model;
+          })
           .toList();
 
       pendingTaskList = newList;
@@ -1192,11 +1318,14 @@ class ServiceAgreementProvider with ChangeNotifier {
   List<Map<String, dynamic>> _parseAgreementsIsolate(Map<String, dynamic> message) {
     final docsData = (message['docs'] as List).cast<Map<String, dynamic>>();
     final startSerial = message['startSerial'] as int;
+    print("Isolate: startSerial = $startSerial, docs count = ${docsData.length}");
 
     final List<Map<String, dynamic>> parsed = [];
     for (var i = 0; i < docsData.length; i++) {
       final map = Map<String, dynamic>.from(docsData[i]);
       map['serialNumber'] = startSerial + i; // add serial number
+      print("Isolate: serialNumber for item $i = ${startSerial + i}");
+      print("Isolate: map serialNumber = ${map['serialNumber']}");
       parsed.add(map);
     }
     return parsed;
@@ -1208,9 +1337,9 @@ class ServiceAgreementProvider with ChangeNotifier {
     pendingTaskList.clear();
     filterpendingTaskList.clear();
 
-    int startSerialNumber =
-        (pendingTaskCurrentPageIndex - 1) * pendingTaskPageSize + 1;
-    print(pendingTaskPageSize.toString() + "pagesize");
+     int startSerialNumber = pendingTaskCurrentPageIndex * pendingTaskPageSize + 1;
+    print(pendingTaskPageSize.toString() + "pagesize111111111111111111");
+    print(pendingTaskCurrentPageIndex.toString() + "pagesize222222222222222");
     // You can build the list directly from docs here
     for (int i = 0; i < docs.length; i++) {
       var doc = docs[i];
@@ -1279,9 +1408,10 @@ class ServiceAgreementProvider with ChangeNotifier {
    resetPendingFilters() {
     print("======= RESETTING FILTERS =======");
 
-    // Reset date filters
-    fromDate = null;
-    toDate = null;
+    // Set date filters to today's start and end time
+    DateTime now = DateTime.now();
+    fromDate = DateTime(now.year, now.month, now.day, 0, 0, 0); // Start of today
+    toDate = DateTime(now.year, now.month, now.day, 23, 59, 59); // End of today
     selectedWeek = "Select Week";
     selectedMonth = "Select Month";
     isAgreementFilterBool = false;

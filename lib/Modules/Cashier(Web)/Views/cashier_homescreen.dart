@@ -89,7 +89,7 @@ class CashierHomeScreen extends StatelessWidget {
     "Sales By Coupon",
     "Bottle Loss",
     "Shortage",  // Index 7
-    "Excess",
+    // "Excess",
     // Index 8
   ];
   final List<Color> colors = [
@@ -942,11 +942,11 @@ class CashierHomeScreen extends StatelessWidget {
                                 } else if  (index  == 8) {
                                   await cashierPro.fetchShortageOrExcess(cashierPro.searchStaffId, 'Shortage');
                                   callNext(shortageExcess(fromWhere: 'CASHIER', dataType: 'Shortage'), context);
-                                }
-                                else if (index == 9) {
-                                  await cashierPro.fetchShortageOrExcess(cashierPro.searchStaffId, 'Excess');
-                                  callNext(shortageExcess(fromWhere: 'CASHIER', dataType: 'Excess'), context);
-                                }
+                                }  // else if (index == 9) {
+                                //   await cashierPro.fetchShortageOrExcess(cashierPro.searchStaffId, 'Excess');
+                                //   callNext(shortageExcess(fromWhere: 'CASHIER', dataType: 'Excess'), context);
+                                // }
+
                                 // else if (index == 10) {
                                 //
                                 // } else if (index == 11) {
@@ -1537,18 +1537,23 @@ class CashierHomeScreen extends StatelessWidget {
                                               Consumer<CashierProvider>(
                                                 builder: (context25,cashierPro,child) {
                                                   // reportPro.totalReturnSalesAmount+reportPro.totalCancelledSalesAmount
+                                                  print("💰 Total Sales by Cash: ${cashierPro.totalSalesByCashAmount}");
+                                                  print("↩️ Deposit Returned Amount: ${cashierPro.depositReturnedAmount.abs()}");
+                                                  print("📉 Shortage Amount: ${cashierPro.shortageAmount}");
+                                                  print("➕ Excess Amount: ${cashierPro.excessAmount}");
                                                   return Text_Widget(
-                                                    text: "${(cashierPro.totalSalesByCashAmount
-                                                    /// it also add in total sales by cash Amount
-                                                        // + cashierPro.totalPenalty
-                                                        // + cashierPro.totalSalesByCardAmount
-                                                        + cashierPro.excessAmount)
-                                                        - (cashierPro.depositReturnedAmount.abs() + cashierPro.shortageAmount)
-                                                    } AED",
+                                                    text: "${cashierPro.totalSalesByCashAmount + (cashierPro.shortageAmount - cashierPro.depositReturnedAmount.abs())} AED",
                                                     fontSize: 20,
                                                     fontweight: wt600,
                                                     color: whiteFFFF,
                                                   );
+                                                  // return Text_Widget(
+                                                  //   text: "${(cashierPro.totalSalesByCashAmount + cashierPro.excessAmount) - (cashierPro.depositReturnedAmount.abs() + cashierPro.shortageAmount)
+                                                  //   } AED",
+                                                  //   fontSize: 20,
+                                                  //   fontweight: wt600,
+                                                  //   color: whiteFFFF,
+                                                  // );
                                                 }
                                               ),
                                             ],

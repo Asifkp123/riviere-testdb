@@ -36,6 +36,7 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
     final storeProvider = Provider.of<StoreManagerWebProvider>(context);
     print("Executive closed for name: $executiveName");
     print("Executive closed for ID: $executiveId");
+    print("Executive closed route ID: $routeID");
     final List<String> gallonBottleImg = [
       'assets/bottleFilled_Img.png',
       'assets/bottleEmpty_Img.png'

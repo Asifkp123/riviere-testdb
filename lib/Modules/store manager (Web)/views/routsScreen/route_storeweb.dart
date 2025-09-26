@@ -503,6 +503,7 @@ class RouteListManager extends StatelessWidget {
                                           print("what youndo : ${item.regionId}");
                                
                                           value3.setSelectedRoute(item.routeNumber ?? "",);
+                                          value3.setSelectedRouteId(item.routeId ?? "");
                                
                                           if (item.routeNumber != null) {
                                
@@ -522,7 +523,8 @@ class RouteListManager extends StatelessWidget {
                                             // provider.fetchDailyFinalProductsDetailsStoreManager(routeNumber: item.routeNumber??'');
                                             value2.showDailyClosingPageSecond(regionId: regionId,route: item.routeNumber ?? "");
                                           } else {
-                                            value2.showRouteBottleStoreWebScreen(executive: false,routeNumber: item.routeNumber ?? "",);
+                                            value2.showRouteBottleStoreWebScreen(executive: false,routeNumber: item.routeNumber ?? "",passRouteId: item.routeId ?? "",);
+                                            print("Route Tapped id: ${item.routeId}");
                                           }
                                         },
                                         child: Container(

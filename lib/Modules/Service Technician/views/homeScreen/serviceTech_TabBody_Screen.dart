@@ -90,7 +90,7 @@ class _ServiceTechTabAllState extends State<ServiceTechTabAll> {
                       final mainPro = Provider.of<MainProvider>(context, listen: false);
                       value.setCategoryForServiceTechCategory(category);
                       if( mainPro.selectedServiceTechCategory=="All"){
-                        await serviceRequestPro.fetchAllServiceRequests(widget.userRegionId,category);
+                        await serviceRequestPro.fetchAllServiceRequests(widget.userRegionId,'All',category);
                       }
                     },
                     firstCategory: 'Facility',
@@ -194,7 +194,7 @@ class IssueListScreen extends StatelessWidget {
   };
 
    IssueListScreen({
-    Key? key,
+    super.key,
     required this.userName,
     required this.userId,
     required this.userPhone,
@@ -204,7 +204,7 @@ class IssueListScreen extends StatelessWidget {
     required this.userDesignation,
     required this.userPhoto,
 
-  }) : super(key: key);
+  });
 
   // Map index to destination screen
   Widget _getDestinationScreen(int index,ServiceRequestSalesMan request) {
@@ -759,19 +759,19 @@ class IssueCard extends StatelessWidget {
 
                               ],
                             ),
-                            Row(
-                              children: [
-                                Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                const SizedBox(width: 2,),
-                                Text_Widget(
-                                  text: 'Rahman Ali',
-                                  fontweight: wt400,
-                                  fontSize: font10,
-                                  color: grey5454,
-                                ),
-
-                              ],
-                            ),
+                            // Row(
+                            //   children: [
+                            //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                            //     const SizedBox(width: 2,),
+                            //     Text_Widget(
+                            //       text: 'Rahman Ali',
+                            //       fontweight: wt400,
+                            //       fontSize: font10,
+                            //       color: grey5454,
+                            //     ),
+                            //
+                            //   ],
+                            // ),
 
                           ],
                         ),
@@ -1390,19 +1390,19 @@ class SalesIssueCard extends StatelessWidget {
 
                               ],
                             ),
-                            Row(
-                              children: [
-                                Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                const SizedBox(width: 2,),
-                                Text_Widget(
-                                  text: 'Rahman Ali',
-                                  fontweight: wt400,
-                                  fontSize: font10,
-                                  color: grey5454,
-                                ),
-
-                              ],
-                            ),
+                            // Row(
+                            //   children: [
+                            //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                            //     const SizedBox(width: 2,),
+                            //     Text_Widget(
+                            //       text: 'Rahman Ali',
+                            //       fontweight: wt400,
+                            //       fontSize: font10,
+                            //       color: grey5454,
+                            //     ),
+                            //
+                            //   ],
+                            // ),
 
                           ],
                         ),
@@ -1457,7 +1457,7 @@ String userDesignation,
   }
 }
 
-class ServiceTechTabBodyScreenPickedUp extends StatefulWidget {
+class ServiceTechTabBodyScreenPickedUp extends StatelessWidget {
   String userName;
   String userId;
   String userPhone;
@@ -1470,32 +1470,14 @@ class ServiceTechTabBodyScreenPickedUp extends StatefulWidget {
   ServiceTechTabBodyScreenPickedUp({super.key,this.selectedServiceSubCategory,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto});
 
   @override
-  State<ServiceTechTabBodyScreenPickedUp> createState() => _ServiceTechTabBodyScreenPickedUpState();
-}
-
-class _ServiceTechTabBodyScreenPickedUpState extends State<ServiceTechTabBodyScreenPickedUp> {
-  @override
-  void initState() {
-    super.initState();
-    // Schedule fetch after the build phase
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchPickUpServiceRequests(widget.userRouteNumber!);
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchPickUpFacilityServiceRequests(widget.userRouteNumber!);
-    });
-  }
-  @override
   Widget build(BuildContext context) {
     final serTechPro = Provider.of<ServiceTechProvider>(context,listen: false);
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (widget.selectedServiceSubCategory != null && widget.selectedServiceSubCategory!.isNotEmpty) {
-        serTechPro.setCategoryForServiceTechCategory(widget.selectedServiceSubCategory!);
-      }
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   if (selectedServiceSubCategory != null && selectedServiceSubCategory!.isNotEmpty) {
+    //     serTechPro.setCategoryForServiceTechCategory(selectedServiceSubCategory!);
+    //   }
+    // });
 
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -1503,7 +1485,7 @@ class _ServiceTechTabBodyScreenPickedUpState extends State<ServiceTechTabBodyScr
       backgroundColor: whiteF4F4,
       body:Consumer<ServiceTechProvider>(
           builder: (context,value,_) {
-            String selectedCategory = value.selectedCategoryForServiceTech;
+            // String selectedCategory = value.selectedCategoryForServiceTech;
             return SingleChildScrollView(
               child: Column(
                 children: [
@@ -1511,22 +1493,25 @@ class _ServiceTechTabBodyScreenPickedUpState extends State<ServiceTechTabBodyScr
                   ServiceTechTabBar2(
                     firstCategory: 'Facility',
                     secondCategory: 'Sale',
-                    selectedCategory: selectedCategory,
-                    onCategorySelected: (category) {
+                    selectedCategory: value.selectedCategoryForServiceTech,
+                    onCategorySelected: (category) async {
+                      final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
+                      final mainPro = Provider.of<MainProvider>(context, listen: false);
                       value.setCategoryForServiceTechCategory(category);
+                      await serviceRequestPro.fetchAllServiceRequests(userRegionId, categoryToRequestStatus(mainPro.selectedServiceTechCategory),category.trim());
                     },
-              
+
                   ),
-              
+
                   const SizedBox(height: 10,),
-                  _getContentForPickupSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
-                     widget.userName,
-                     widget.userPhone,
-                     widget.userRouteNumber,
-                     widget.userRegionId,
-                     widget.userRegion,
-                     widget.userDesignation,widget.userPhoto),
-              
+                  _getContentForPickupSelectedCategoryForServiceTech(value.selectedCategoryForServiceTech,context, userId,
+                     userName,
+                     userPhone,
+                     userRouteNumber,
+                     userRegionId,
+                     userRegion,
+                     userDesignation,userPhoto),
+
                 ],
               ),
             );
@@ -1548,13 +1533,13 @@ class _ServiceTechTabBodyScreenPickedUpState extends State<ServiceTechTabBodyScr
                   ),
                 ),
                 onPressed: () {
-                  print(widget.userRegion+"Regionnnnn");
-                  mainPro.getRouteNumbers(widget.userRegion); // Fetch
+                  print(userRegion+"Regionnnnn");
+                  mainPro.getRouteNumbers(userRegion); // Fetch
 
-                  mainPro.fetchServiceReports( widget.userRouteNumber,'PICKED_UP',widget.userRegion);
+                  mainPro.fetchServiceReports( userRouteNumber,'PICKED_UP',userRegion);
                   // mainPro.fetchKeyServiceRequestCounts( widget.userRouteNumber,widget.userRegion);
                   print("Service Report Button clicked");
-                  callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'PICKED_UP',userRegion:widget.userRegion), context);
+                  callNext(ServiceReportScreen(userRoute: userRouteNumber,status: 'PICKED_UP',userRegion:userRegion), context);
 
                 },
                 child: Container(
@@ -1623,8 +1608,8 @@ class IssueListScreenPickedUp extends StatelessWidget {
   final String userDesignation;
   final String userPhoto;
 
-  IssueListScreenPickedUp({
-    Key? key,
+  const IssueListScreenPickedUp({
+    super.key,
     required this.userName,
     required this.userId,
     required this.userPhone,
@@ -1633,13 +1618,12 @@ class IssueListScreenPickedUp extends StatelessWidget {
     required this.userRegion,
     required this.userDesignation,
     required this.userPhoto,
-  }) : super(key: key);
+  });
 
   String formatDate(Timestamp timestamp) {
     final date = timestamp.toDate();
     return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -1655,42 +1639,51 @@ class IssueListScreenPickedUp extends StatelessWidget {
           return Center(child: Text("Error: ${controller.error}"));
         }
 
-        if (controller.filteredPickedUpFacilityServiceRequests.isEmpty) {
+        if (controller.allServiceRequests.isEmpty) {
           return const Center(child: Text("No Pickedup Service Requests"));
         }
 
         return ListView.builder(
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
-          itemCount: controller.filteredPickedUpFacilityServiceRequests.length,
+          itemCount: controller.allServiceRequests.length,
+          // itemCount: controller.filteredPickedUpFacilityServiceRequests.length,
           itemBuilder: (context, index) {
-            final request = controller.filteredPickedUpFacilityServiceRequests[index];
+            final request = controller.allServiceRequests[index];
+            // final request = controller.filteredPickedUpFacilityServiceRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
                 onTap: () {
-                  callNext(
-                    index == 0
-                        ? ScanQrScreen(
-                        userId: userId,
-                        userName: userName,
-                        userPhone: userPhone,
-                        userRouteNumber: userRouteNumber,
-                        userRegionId: userRegionId,
-                        userRegion: userRegion,
-                        userDesignation: userDesignation,
-                        userPhoto: userPhoto,request: request,from:'Facility')
-                        : OtherBrandProductScreen(
-                        userId: userId,
-                        userName: userName,
-                        userPhone: userPhone,
-                        userRouteNumber: userRouteNumber,
-                        userRegionId: userRegionId,
-                        userRegion: userRegion,
-                        userDesignation: userDesignation,
-                        userPhoto: userPhoto),
-                    context,
-                  );
+                  controller.clearSerialNumber();
+                  if(request.requestStatus=="PICKED_UP"){
+                    callNext(ScanQrScreen(
+                      userId: userId,
+                      userName: userName,
+                      userPhone: userPhone,
+                      userRouteNumber: userRouteNumber,
+                      userRegionId: userRegionId,
+                      userRegion: userRegion,
+                      userDesignation: userDesignation,
+                      userPhoto: userPhoto,request: request,from:'Facility',),context,
+                    );
+                  }else{
+                    callNext(
+                    OtherBrandProductScreen(
+                          userId: userId,
+                          userName: userName,
+                          userPhone: userPhone,
+                          userRouteNumber: userRouteNumber,
+                          userRegionId: userRegionId,
+                          userRegion: userRegion,
+                          userDesignation: userDesignation,
+                          userPhoto: userPhoto),
+                      context,
+                    );
+
+
+                  }
+
                 },
                 child: Container(
                   decoration: BoxDecoration(
@@ -1714,7 +1707,7 @@ class IssueListScreenPickedUp extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text_Widget(
-                              text: request.serviceRequestId,
+                              text: request.serialNumber,
                               fontSize: font16,
                               color: blue2C3F,
                               fontweight: wt600,
@@ -1730,7 +1723,7 @@ class IssueListScreenPickedUp extends StatelessWidget {
                                   ),
                                   child: Row(
                                     children: [
-                                      Text_Widget(
+                                       Text_Widget(
                                         text: 'Picked Up',
                                         fontSize: 12,
                                         fontweight: FontWeight.w400,
@@ -1766,11 +1759,12 @@ class IssueListScreenPickedUp extends StatelessWidget {
                               height: 100,
                               width: 100,
                               decoration: BoxDecoration(
+                               border: Border.all(color: Colors.grey.shade100),
                                 borderRadius: BorderRadius.circular(19),
                                 image: DecorationImage(
-                                  image: request.servicePhoto.isNotEmpty
-                                      ? NetworkImage(request.servicePhoto)
-                                      : const AssetImage('assets/images/water.png')
+                                  image: request.serviceProductImage!=null
+                                      ? MemoryImage(request.serviceProductImage!)
+                                      : const AssetImage('assets/images/cooler.jpg')
                                   as ImageProvider,
                                   fit: BoxFit.cover,
                                 ),
@@ -1875,17 +1869,20 @@ class IssueListScreenPickedUp extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              Row(mainAxisAlignment: MainAxisAlignment.start,
+                              sizedBoxHT3,
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
-                                  SizedBox(
-                                    width:width/5,
-                                    child: Text_Widget(
-                                      text: request.buildingno,
-                                      fontweight: wt400,
-                                      fontSize: font10,
-                                      color: grey5A5A,
-                                    ),
-                                  ),
+                                  // if(request.buildingno.isNotEmpty)
+                                  // SizedBox(
+                                  //   width:width/5,
+                                  //   child: Text_Widget(
+                                  //     text: request.buildingno,
+                                  //     fontweight: wt400,
+                                  //     fontSize: font10,
+                                  //     color: grey5A5A,
+                                  //   ),
+                                  // ),
                                   SizedBox(
                                     width:width/2,
                                     child: Row(
@@ -1896,7 +1893,7 @@ class IssueListScreenPickedUp extends StatelessWidget {
                                             Image.asset("assets/images/location.png",scale: 4.5,color: grey5454,),
                                             const SizedBox(width: 2,),
                                             Text_Widget(
-                                              text: request.floorno,
+                                              text: request.region,
                                               fontweight: wt400,
                                               fontSize: font10,
                                               color: grey5454,
@@ -1918,19 +1915,19 @@ class IssueListScreenPickedUp extends StatelessWidget {
 
                                           ],
                                         ),
-                                        Row(
-                                          children: [
-                                            Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                            const SizedBox(width: 2,),
-                                            Text_Widget(
-                                              text: 'Rahman Ali',
-                                              fontweight: wt400,
-                                              fontSize: font10,
-                                              color: grey5454,
-                                            ),
-
-                                          ],
-                                        ),
+                                        // Row(
+                                        //   children: [
+                                        //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                                        //     const SizedBox(width: 2,),
+                                        //     Text_Widget(
+                                        //       text: 'Rahman Ali',
+                                        //       fontweight: wt400,
+                                        //       fontSize: font10,
+                                        //       color: grey5454,
+                                        //     ),
+                                        //
+                                        //   ],
+                                        // ),
 
                                       ],
                                     ),
@@ -2019,7 +2016,7 @@ class IssueCardPickedUp extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text_Widget(
-                            text: request.serviceRequestId,
+                            text: request.serialNumber,
                             fontSize: font16,
                             color: blue2C3F,
                             fontweight: wt600,),
@@ -2060,12 +2057,12 @@ class IssueCardPickedUp extends StatelessWidget {
                             width: 100,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(19),
-                              image: DecorationImage(
-                                image: request.servicePhoto.isNotEmpty
-                                    ? NetworkImage(request.servicePhoto)
-                                    : AssetImage('assets/images/water.png') as ImageProvider,
+                              image:  DecorationImage(
+                                image: request.serviceProductImage!=null
+                                    ? MemoryImage(request.serviceProductImage!)
+                                    : const AssetImage('assets/images/cooler.jpg')
+                                as ImageProvider,
                                 fit: BoxFit.cover,
-                                onError: (exception, stackTrace) => AssetImage('assets/images/water.png'),
                               ),
                             ),
                           ),
@@ -2290,12 +2287,9 @@ class SalesIssueListScreenPickedUp extends StatelessWidget {
   final String userDesignation;
   final String userPhoto;
 
-  final List<Map<String, dynamic>> issues = [
-    {'status': 'Picked Up', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/pickupVan.png"},
-    {'status': 'Picked Up', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/pickupVan.png"},
-  ];
-   SalesIssueListScreenPickedUp({
-    Key? key,
+
+   const SalesIssueListScreenPickedUp({
+    super.key,
     required this.userName,
     required this.userId,
     required this.userPhone,
@@ -2305,7 +2299,7 @@ class SalesIssueListScreenPickedUp extends StatelessWidget {
     required this.userDesignation,
     required this.userPhoto,
 
-  }) : super(key: key);
+  });
   @override
   Widget build(BuildContext context) {
     String formatDate(Timestamp timestamp) {
@@ -2324,20 +2318,21 @@ class SalesIssueListScreenPickedUp extends StatelessWidget {
           return Center(child: Text("Error: ${controller.error}"));
         }
 
-        if (controller.filteredPickedUpServiceRequests.isEmpty) {
+        if (controller.allServiceRequests.isEmpty) {
           return const Center(child: Text("No Pickedup Service Requests"));
         }
 
         return ListView.builder(
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
-          itemCount: controller.filteredPickedUpServiceRequests.length,
+          itemCount: controller.allServiceRequests.length,
           itemBuilder: (context, index) {
-            final request = controller.filteredPickedUpServiceRequests[index];
+            final request = controller.allServiceRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
                 onTap: () {
+                 controller.clearSerialNumber();
                   callNext(
                     index == 0
                         ? ScanQrScreen(
@@ -2383,7 +2378,7 @@ class SalesIssueListScreenPickedUp extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text_Widget(
-                              text: request.serviceRequestId,
+                              text: request.serialNumber,
                               fontSize: font16,
                               color: blue2C3F,
                               fontweight: wt600,
@@ -2437,9 +2432,9 @@ class SalesIssueListScreenPickedUp extends StatelessWidget {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(19),
                                 image: DecorationImage(
-                                  image: request.servicePhoto.isNotEmpty
-                                      ? NetworkImage(request.servicePhoto)
-                                      : const AssetImage('assets/images/water.png')
+                                  image: request.serviceProductImage!=null
+                                      ? MemoryImage(request.serviceProductImage!)
+                                      : const AssetImage('assets/images/cooler.jpg')
                                   as ImageProvider,
                                   fit: BoxFit.cover,
                                 ),
@@ -2546,15 +2541,16 @@ class SalesIssueListScreenPickedUp extends StatelessWidget {
                               ),
                               Row(mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
-                                  SizedBox(
-                                    width:width/5,
-                                    child: Text_Widget(
-                                      text: request.buildingno,
-                                      fontweight: wt400,
-                                      fontSize: font10,
-                                      color: grey5A5A,
-                                    ),
-                                  ),
+                                  // SizedBox(
+                                  //   width:width/5,
+                                  //   child: Text_Widget(
+                                  //     text: request.buildingno,
+                                  //     fontweight: wt400,
+                                  //     fontSize: font10,
+                                  //     color: grey5A5A,
+                                  //   ),
+                                  // ),
+                                  sizedBoxHT3,
                                   SizedBox(
                                     width:width/2,
                                     child: Row(
@@ -2565,7 +2561,7 @@ class SalesIssueListScreenPickedUp extends StatelessWidget {
                                             Image.asset("assets/images/location.png",scale: 4.5,color: grey5454,),
                                             const SizedBox(width: 2,),
                                             Text_Widget(
-                                              text: request.floorno,
+                                              text: request.region,
                                               fontweight: wt400,
                                               fontSize: font10,
                                               color: grey5454,
@@ -2587,19 +2583,19 @@ class SalesIssueListScreenPickedUp extends StatelessWidget {
 
                                           ],
                                         ),
-                                        Row(
-                                          children: [
-                                            Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                            const SizedBox(width: 2,),
-                                            Text_Widget(
-                                              text: 'Rahman Ali',
-                                              fontweight: wt400,
-                                              fontSize: font10,
-                                              color: grey5454,
-                                            ),
-
-                                          ],
-                                        ),
+                                        // Row(
+                                        //   children: [
+                                        //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                                        //     const SizedBox(width: 2,),
+                                        //     Text_Widget(
+                                        //       text: 'Rahman Ali',
+                                        //       fontweight: wt400,
+                                        //       fontSize: font10,
+                                        //       color: grey5454,
+                                        //     ),
+                                        //
+                                        //   ],
+                                        // ),
 
                                       ],
                                     ),
@@ -2842,19 +2838,19 @@ class SalesIssueCardPickedUp extends StatelessWidget {
 
                               ],
                             ),
-                            Row(
-                              children: [
-                                Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                const SizedBox(width: 2,),
-                                Text_Widget(
-                                  text: 'Rahman Ali',
-                                  fontweight: wt400,
-                                  fontSize: font10,
-                                  color: grey5454,
-                                ),
-
-                              ],
-                            ),
+                            // Row(
+                            //   children: [
+                            //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                            //     const SizedBox(width: 2,),
+                            //     Text_Widget(
+                            //       text: 'Rahman Ali',
+                            //       fontweight: wt400,
+                            //       fontSize: font10,
+                            //       color: grey5454,
+                            //     ),
+                            //
+                            //   ],
+                            // ),
 
                           ],
                         ),
@@ -2894,14 +2890,14 @@ class _ServiceTechTabBodyScreenPendingState extends State<ServiceTechTabBodyScre
   void initState() {
     super.initState();
     // Schedule fetch after the build phase
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchServicePendingRequests(widget.userRegionId!);
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchServiceFacilityServiceRequests(widget.userRegionId!);
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   Provider.of<Servicerequestcontrollers>(context, listen: false)
+    //       .fetchServicePendingRequests(widget.userRegionId!);
+    // });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   Provider.of<Servicerequestcontrollers>(context, listen: false)
+    //       .fetchServiceFacilityServiceRequests(widget.userRegionId!);
+    // });
   }
   @override
   Widget build(BuildContext context) {
@@ -3055,7 +3051,7 @@ class IssueListScreenPending extends StatelessWidget {
           return Center(child: Text('Error: ${controller.error}'));
         }
 
-        if (controller.filteredServiceFacilityPendingRequests.isEmpty) {
+        if (controller.allServiceRequests.isEmpty) {
           return const Center(child: Text('No Pending Service Requests'));
         }
 
@@ -3063,10 +3059,10 @@ class IssueListScreenPending extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          itemCount: controller.filteredServiceFacilityPendingRequests.length,
+          itemCount: controller.allServiceRequests.length,
 
           itemBuilder: (context, index) {
-            final request = controller.filteredServiceFacilityPendingRequests[index];
+            final request = controller.allServiceRequests[index];
             return InkWell(
               onTap: () => callNext(
                 FacilityPendingServiceDetailsScreen(
@@ -3129,7 +3125,7 @@ class IssueCardPending extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text_Widget(
-                          text: request.serviceRequestId,
+                          text: request.serialNumber,
                           fontSize: font16,
                           color: blue2C3F,
                           fontweight: wt600,),
@@ -3171,9 +3167,9 @@ class IssueCardPending extends StatelessWidget {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(19),
                             image: DecorationImage(
-                              image: request.servicePhoto.isNotEmpty
-                                  ? NetworkImage(request.servicePhoto)
-                                  : const AssetImage('assets/images/water.png')
+                              image: request.serviceProductImage!=null
+                                  ? MemoryImage(request.serviceProductImage!)
+                                  : const AssetImage('assets/images/cooler.jpg')
                               as ImageProvider,
                               fit: BoxFit.cover,
                             ),
@@ -3351,19 +3347,19 @@ class IssueCardPending extends StatelessWidget {
 
                                       ],
                                     ),
-                                    Row(
-                                      children: [
-                                        Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                        const SizedBox(width: 2,),
-                                        Text_Widget(
-                                          text: 'Rahman Ali',
-                                          fontweight: wt400,
-                                          fontSize: font10,
-                                          color: grey5454,
-                                        ),
-
-                                      ],
-                                    ),
+                                    // Row(
+                                    //   children: [
+                                    //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                                    //     const SizedBox(width: 2,),
+                                    //     Text_Widget(
+                                    //       text: 'Rahman Ali',
+                                    //       fontweight: wt400,
+                                    //       fontSize: font10,
+                                    //       color: grey5454,
+                                    //     ),
+                                    //
+                                    //   ],
+                                    // ),
 
                                   ],
                                 ),
@@ -3490,7 +3486,7 @@ class SalesIssueCardPending extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(
-                  text: request.serviceRequestId,
+                  text: request.serialNumber,
                   fontSize: font16,
                   color: blue2C3F,
                   fontweight: wt600,),
@@ -3531,10 +3527,10 @@ class SalesIssueCardPending extends StatelessWidget {
                   width: 100,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
-                    image: DecorationImage(
-                      image: request.servicePhoto.isNotEmpty
-                          ? NetworkImage(request.servicePhoto)
-                          : const AssetImage('assets/images/water.png')
+                    image:  DecorationImage(
+                      image: request.serviceProductImage!=null
+                          ? MemoryImage(request.serviceProductImage!)
+                          : const AssetImage('assets/images/cooler.jpg')
                       as ImageProvider,
                       fit: BoxFit.cover,
                     ),
@@ -3712,19 +3708,19 @@ class SalesIssueCardPending extends StatelessWidget {
 
                               ],
                             ),
-                            Row(
-                              children: [
-                                Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                const SizedBox(width: 2,),
-                                Text_Widget(
-                                  text: 'Rahman Ali',
-                                  fontweight: wt400,
-                                  fontSize: font10,
-                                  color: grey5454,
-                                ),
-
-                              ],
-                            ),
+                            // Row(
+                            //   children: [
+                            //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                            //     const SizedBox(width: 2,),
+                            //     Text_Widget(
+                            //       text: 'Rahman Ali',
+                            //       fontweight: wt400,
+                            //       fontSize: font10,
+                            //       color: grey5454,
+                            //     ),
+                            //
+                            //   ],
+                            // ),
 
                           ],
                         ),
@@ -3764,14 +3760,14 @@ class _ServiceTechTabBodyScreenInProgressState extends State<ServiceTechTabBodyS
   void initState() {
     super.initState();
     // Schedule fetch after the build phase
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchInProgressServiceRequests(widget.userRouteNumber!);
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchInProgressFacilityServiceRequests(widget.userRouteNumber!);
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   Provider.of<Servicerequestcontrollers>(context, listen: false)
+    //       .fetchInProgressServiceRequests(widget.userRouteNumber!);
+    // });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   Provider.of<Servicerequestcontrollers>(context, listen: false)
+    //       .fetchInProgressFacilityServiceRequests(widget.userRouteNumber!);
+    // });
   }
   @override
   Widget build(BuildContext context) {
@@ -3899,10 +3895,10 @@ class IssueListScreenInProgress extends StatelessWidget {
   final String userRegion;
   final String userDesignation;
   final String userPhoto;
-  final List<Map<String, dynamic>> issues = [
-    {'status': 'In Progress', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/loading.png"},
-    {'status': 'In Progress', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/loading.png"},
-  ];
+  // final List<Map<String, dynamic>> issues = [
+  //   {'status': 'In Progress', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/loading.png"},
+  //   {'status': 'In Progress', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/loading.png"},
+  // ];
    IssueListScreenInProgress({
     super.key,
     required this.userName,
@@ -3927,16 +3923,16 @@ class IssueListScreenInProgress extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.filteredInProgressFacilityServiceRequests.isEmpty) {
+          if (controller.allServiceRequests.isEmpty) {
             return const Center(child: Text("No In progress Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.filteredInProgressFacilityServiceRequests.length,
+            itemCount: controller.allServiceRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.filteredInProgressFacilityServiceRequests[index];
+              final request = controller.allServiceRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
@@ -4007,7 +4003,7 @@ class IssueCardInProgress extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(
-                  text: request.serviceRequestId,
+                  text: request.serialNumber,
                   fontSize: font16,
                   color: blue2C3F,
                   fontweight: wt600,),
@@ -4021,7 +4017,7 @@ class IssueCardInProgress extends StatelessWidget {
                       ),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text_Widget(text: 'In Progress', fontSize: 12,fontweight: FontWeight.w400,
+                          const Text_Widget(text: 'In Progress', fontSize: 12,fontweight: FontWeight.w400,
                               color: yellowF395),
                           sizedBoxWT3,
                           Image.asset('assets/images/loading.png',scale: 3.5,)
@@ -4049,9 +4045,9 @@ class IssueCardInProgress extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
                     image: DecorationImage(
-                      image: request.servicePhoto.isNotEmpty
-                          ? NetworkImage(request.servicePhoto)
-                          : const AssetImage('assets/images/water.png')
+                      image: request.serviceProductImage!=null
+                          ? MemoryImage(request.serviceProductImage!)
+                          : const AssetImage('assets/images/cooler.jpg')
                       as ImageProvider,
                       fit: BoxFit.cover,
                     ),
@@ -4098,7 +4094,7 @@ class IssueCardInProgress extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: InkWell(
               onTap: (){
-                dateTimeUpdateAlertDialog(context,'IN_PROGRESS',request.serviceRequestId);
+                dateTimeUpdateAlertDialog(context,'IN_PROGRESS',request.serialNumber);
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
@@ -4203,15 +4199,16 @@ class IssueCardInProgress extends StatelessWidget {
                   ),
                   Row(mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      SizedBox(
-                        width:width/5,
-                        child: Text_Widget(
-                          text: request.buildingno,
-                          fontweight: wt400,
-                          fontSize: font10,
-                          color: grey5A5A,
-                        ),
-                      ),
+                      // SizedBox(
+                      //   width:width/5,
+                      //   child: Text_Widget(
+                      //     text: request.buildingno,
+                      //     fontweight: wt400,
+                      //     fontSize: font10,
+                      //     color: grey5A5A,
+                      //   ),
+                      // ),
+                      sizedBoxHT3,
                       SizedBox(
                         width:width/2,
                         child: Row(
@@ -4222,7 +4219,7 @@ class IssueCardInProgress extends StatelessWidget {
                                 Image.asset("assets/images/location.png",scale: 4.5,color: grey5454,),
                                 const SizedBox(width: 2,),
                                 Text_Widget(
-                                  text: request.floorno,
+                                  text: request.region,
                                   fontweight: wt400,
                                   fontSize: font10,
                                   color: grey5454,
@@ -4244,19 +4241,19 @@ class IssueCardInProgress extends StatelessWidget {
 
                               ],
                             ),
-                            Row(
-                              children: [
-                                Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                const SizedBox(width: 2,),
-                                Text_Widget(
-                                  text: 'Rahman Ali',
-                                  fontweight: wt400,
-                                  fontSize: font10,
-                                  color: grey5454,
-                                ),
-
-                              ],
-                            ),
+                            // Row(
+                            //   children: [
+                            //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                            //     const SizedBox(width: 2,),
+                            //     Text_Widget(
+                            //       text: 'Rahman Ali',
+                            //       fontweight: wt400,
+                            //       fontSize: font10,
+                            //       color: grey5454,
+                            //     ),
+                            //
+                            //   ],
+                            // ),
 
                           ],
                         ),
@@ -4391,7 +4388,7 @@ class SalesIssueCardInProgress extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(
-                  text: request.serviceRequestId,
+                  text: request.serialNumber,
                   fontSize: font16,
                   color: blue2C3F,
                   fontweight: wt600,),
@@ -4432,10 +4429,10 @@ class SalesIssueCardInProgress extends StatelessWidget {
                   width: 100,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
-                    image: DecorationImage(
-                      image: request.servicePhoto.isNotEmpty
-                          ? NetworkImage(request.servicePhoto)
-                          : const AssetImage('assets/images/water.png')
+                    image:  DecorationImage(
+                      image: request.serviceProductImage!=null
+                          ? MemoryImage(request.serviceProductImage!)
+                          : const AssetImage('assets/images/cooler.jpg')
                       as ImageProvider,
                       fit: BoxFit.cover,
                     ),
@@ -4482,7 +4479,7 @@ class SalesIssueCardInProgress extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: InkWell(
               onTap: (){
-                dateTimeUpdateAlertDialog(context,'IN_PROGRESS',request.serviceRequestId);
+                dateTimeUpdateAlertDialog(context,'IN_PROGRESS',request.serialNumber);
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
@@ -4628,19 +4625,19 @@ class SalesIssueCardInProgress extends StatelessWidget {
 
                               ],
                             ),
-                            Row(
-                              children: [
-                                Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                const SizedBox(width: 2,),
-                                Text_Widget(
-                                  text: 'Rahman Ali',
-                                  fontweight: wt400,
-                                  fontSize: font10,
-                                  color: grey5454,
-                                ),
-
-                              ],
-                            ),
+                            // Row(
+                            //   children: [
+                            //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                            //     const SizedBox(width: 2,),
+                            //     Text_Widget(
+                            //       text: 'Rahman Ali',
+                            //       fontweight: wt400,
+                            //       fontSize: font10,
+                            //       color: grey5454,
+                            //     ),
+                            //
+                            //   ],
+                            // ),
 
                           ],
                         ),
@@ -4923,7 +4920,7 @@ class IssueCardInPostponed extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(
-                  text:request.serviceRequestId,
+                  text:request.serialNumber,
                   fontSize: font16,
                   color: blue2C3F,
                   fontweight: wt600,),
@@ -4965,9 +4962,9 @@ class IssueCardInPostponed extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
                     image: DecorationImage(
-                      image: request.servicePhoto.isNotEmpty
-                          ? NetworkImage(request.servicePhoto)
-                          : const AssetImage('assets/images/water.png')
+                      image: request.serviceProductImage!=null
+                          ? MemoryImage(request.serviceProductImage!)
+                          : const AssetImage('assets/images/cooler.jpg')
                       as ImageProvider,
                       fit: BoxFit.cover,
                     ),
@@ -5032,7 +5029,7 @@ class IssueCardInPostponed extends StatelessWidget {
               const SizedBox(height: 10,),
               InkWell(
                 onTap:(){
-                  dateTimeUpdateAlertDialog(context,'POSTPONED',request.serviceRequestId);
+                  dateTimeUpdateAlertDialog(context,'POSTPONED',request.serialNumber);
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
@@ -5180,19 +5177,19 @@ class IssueCardInPostponed extends StatelessWidget {
 
                               ],
                             ),
-                            Row(
-                              children: [
-                                Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                const SizedBox(width: 2,),
-                                Text_Widget(
-                                  text: 'Rahman Ali',
-                                  fontweight: wt400,
-                                  fontSize: font10,
-                                  color: grey5454,
-                                ),
-
-                              ],
-                            ),
+                            // Row(
+                            //   children: [
+                            //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                            //     const SizedBox(width: 2,),
+                            //     Text_Widget(
+                            //       text: 'Rahman Ali',
+                            //       fontweight: wt400,
+                            //       fontSize: font10,
+                            //       color: grey5454,
+                            //     ),
+                            //
+                            //   ],
+                            // ),
 
                           ],
                         ),
@@ -5329,7 +5326,7 @@ class SalesIssueCardInPostponed extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(
-                  text:request.serviceRequestId,
+                  text:request.serialNumber,
                   fontSize: font16,
                   color: blue2C3F,
                   fontweight: wt600,),
@@ -5371,9 +5368,9 @@ class SalesIssueCardInPostponed extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
                     image: DecorationImage(
-                      image: request.servicePhoto.isNotEmpty
-                          ? NetworkImage(request.servicePhoto)
-                          : const AssetImage('assets/images/water.png')
+                      image: request.serviceProductImage!=null
+                          ? MemoryImage(request.serviceProductImage!)
+                          : const AssetImage('assets/images/cooler.jpg')
                       as ImageProvider,
                       fit: BoxFit.cover,
                     ),
@@ -5438,7 +5435,7 @@ class SalesIssueCardInPostponed extends StatelessWidget {
               const SizedBox(height: 10,),
               InkWell(
                 onTap:(){
-                  dateTimeUpdateAlertDialog(context,'POSTPONED',request.serviceRequestId);
+                  dateTimeUpdateAlertDialog(context,'POSTPONED',request.serialNumber);
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
@@ -5586,19 +5583,19 @@ class SalesIssueCardInPostponed extends StatelessWidget {
 
                               ],
                             ),
-                            Row(
-                              children: [
-                                Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                const SizedBox(width: 2,),
-                                Text_Widget(
-                                  text: 'Rahman Ali',
-                                  fontweight: wt400,
-                                  fontSize: font10,
-                                  color: grey5454,
-                                ),
-
-                              ],
-                            ),
+                            // Row(
+                            //   children: [
+                            //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                            //     const SizedBox(width: 2,),
+                            //     Text_Widget(
+                            //       text: 'Rahman Ali',
+                            //       fontweight: wt400,
+                            //       fontSize: font10,
+                            //       color: grey5454,
+                            //     ),
+                            //
+                            //   ],
+                            // ),
 
                           ],
                         ),
@@ -5875,7 +5872,7 @@ class IssueCardInServiced extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(
-                  text: request.serviceRequestId,
+                  text: request.serialNumber,
                   fontSize: font16,
                   color: blue2C3F,
                   fontweight: wt600,),
@@ -5917,9 +5914,9 @@ class IssueCardInServiced extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
                     image: DecorationImage(
-                      image: request.servicePhoto.isNotEmpty
-                          ? NetworkImage(request.servicePhoto)
-                          : const AssetImage('assets/images/water.png')
+                      image: request.serviceProductImage!=null
+                          ? MemoryImage(request.serviceProductImage!)
+                          : const AssetImage('assets/images/cooler.jpg')
                       as ImageProvider,
                       fit: BoxFit.cover,
                     ),
@@ -6067,19 +6064,19 @@ class IssueCardInServiced extends StatelessWidget {
 
                               ],
                             ),
-                            Row(
-                              children: [
-                                Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                const SizedBox(width: 2,),
-                                Text_Widget(
-                                  text: 'Rahman Ali',
-                                  fontweight: wt400,
-                                  fontSize: font10,
-                                  color: grey5454,
-                                ),
-
-                              ],
-                            ),
+                            // Row(
+                            //   children: [
+                            //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                            //     const SizedBox(width: 2,),
+                            //     Text_Widget(
+                            //       text: 'Rahman Ali',
+                            //       fontweight: wt400,
+                            //       fontSize: font10,
+                            //       color: grey5454,
+                            //     ),
+                            //
+                            //   ],
+                            // ),
 
                           ],
                         ),
@@ -6210,7 +6207,7 @@ class SalesIssueCardInServiced extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(
-                  text: request.serviceRequestId,
+                  text: request.serialNumber,
                   fontSize: font16,
                   color: blue2C3F,
                   fontweight: wt600,),
@@ -6252,9 +6249,9 @@ class SalesIssueCardInServiced extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
                     image: DecorationImage(
-                      image: request.servicePhoto.isNotEmpty
-                          ? NetworkImage(request.servicePhoto)
-                          : const AssetImage('assets/images/water.png')
+                      image: request.serviceProductImage!=null
+                          ? MemoryImage(request.serviceProductImage!)
+                          : const AssetImage('assets/images/cooler.jpg')
                       as ImageProvider,
                       fit: BoxFit.cover,
                     ),
@@ -6402,19 +6399,19 @@ class SalesIssueCardInServiced extends StatelessWidget {
 
                               ],
                             ),
-                            Row(
-                              children: [
-                                Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                const SizedBox(width: 2,),
-                                Text_Widget(
-                                  text: 'Rahman Ali',
-                                  fontweight: wt400,
-                                  fontSize: font10,
-                                  color: grey5454,
-                                ),
-
-                              ],
-                            ),
+                            // Row(
+                            //   children: [
+                            //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                            //     const SizedBox(width: 2,),
+                            //     Text_Widget(
+                            //       text: 'Rahman Ali',
+                            //       fontweight: wt400,
+                            //       fontSize: font10,
+                            //       color: grey5454,
+                            //     ),
+                            //
+                            //   ],
+                            // ),
 
                           ],
                         ),
@@ -6694,7 +6691,7 @@ class IssueCardInReturned extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(
-                  text: request.serviceRequestId,
+                  text: request.serialNumber,
                   fontSize: font16,
                   color: blue2C3F,
                   fontweight: wt600,),
@@ -6735,10 +6732,10 @@ class IssueCardInReturned extends StatelessWidget {
                   width: 100,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
-                    image: DecorationImage(
-                      image: request.servicePhoto.isNotEmpty
-                          ? NetworkImage(request.servicePhoto)
-                          : const AssetImage('assets/images/water.png')
+                    image:  DecorationImage(
+                      image: request.serviceProductImage!=null
+                          ? MemoryImage(request.serviceProductImage!)
+                          : const AssetImage('assets/images/cooler.jpg')
                       as ImageProvider,
                       fit: BoxFit.cover,
                     ),
@@ -6886,19 +6883,19 @@ class IssueCardInReturned extends StatelessWidget {
 
                               ],
                             ),
-                            Row(
-                              children: [
-                                Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                const SizedBox(width: 2,),
-                                Text_Widget(
-                                  text: 'Rahman Ali',
-                                  fontweight: wt400,
-                                  fontSize: font10,
-                                  color: grey5454,
-                                ),
-
-                              ],
-                            ),
+                            // Row(
+                            //   children: [
+                            //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                            //     const SizedBox(width: 2,),
+                            //     Text_Widget(
+                            //       text: 'Rahman Ali',
+                            //       fontweight: wt400,
+                            //       fontSize: font10,
+                            //       color: grey5454,
+                            //     ),
+                            //
+                            //   ],
+                            // ),
 
                           ],
                         ),
@@ -7031,7 +7028,7 @@ class SalesIssueCardInReturned extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(
-                  text: request.serviceRequestId,
+                  text: request.serialNumber,
                   fontSize: font16,
                   color: blue2C3F,
                   fontweight: wt600,),
@@ -7072,10 +7069,10 @@ class SalesIssueCardInReturned extends StatelessWidget {
                   width: 100,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
-                    image: DecorationImage(
-                      image: request.servicePhoto.isNotEmpty
-                          ? NetworkImage(request.servicePhoto)
-                          : const AssetImage('assets/images/water.png')
+                    image:  DecorationImage(
+                      image: request.serviceProductImage!=null
+                          ? MemoryImage(request.serviceProductImage!)
+                          : const AssetImage('assets/images/cooler.jpg')
                       as ImageProvider,
                       fit: BoxFit.cover,
                     ),
@@ -7223,19 +7220,19 @@ class SalesIssueCardInReturned extends StatelessWidget {
 
                               ],
                             ),
-                            Row(
-                              children: [
-                                Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                const SizedBox(width: 2,),
-                                Text_Widget(
-                                  text: 'Rahman Ali',
-                                  fontweight: wt400,
-                                  fontSize: font10,
-                                  color: grey5454,
-                                ),
-
-                              ],
-                            ),
+                            // Row(
+                            //   children: [
+                            //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                            //     const SizedBox(width: 2,),
+                            //     Text_Widget(
+                            //       text: 'Rahman Ali',
+                            //       fontweight: wt400,
+                            //       fontSize: font10,
+                            //       color: grey5454,
+                            //     ),
+                            //
+                            //   ],
+                            // ),
 
                           ],
                         ),
@@ -7516,7 +7513,7 @@ class IssueCardInCompleted extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(
-                  text:request.serviceRequestId,
+                  text:request.serialNumber,
                   fontSize: font16,
                   color: blue2C3F,
                   fontweight: wt600,
@@ -7567,9 +7564,9 @@ class IssueCardInCompleted extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
                     image: DecorationImage(
-                      image: request.servicePhoto.isNotEmpty
-                          ? NetworkImage(request.servicePhoto)
-                          : const AssetImage('assets/images/water.png')
+                      image: request.serviceProductImage!=null
+                          ? MemoryImage(request.serviceProductImage!)
+                          : const AssetImage('assets/images/cooler.jpg')
                       as ImageProvider,
                       fit: BoxFit.cover,
                     ),
@@ -7716,19 +7713,19 @@ class IssueCardInCompleted extends StatelessWidget {
 
                               ],
                             ),
-                            Row(
-                              children: [
-                                Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                const SizedBox(width: 2,),
-                                Text_Widget(
-                                  text: 'Rahman Ali',
-                                  fontweight: wt400,
-                                  fontSize: font10,
-                                  color: grey5454,
-                                ),
-
-                              ],
-                            ),
+                            // Row(
+                            //   children: [
+                            //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                            //     const SizedBox(width: 2,),
+                            //     Text_Widget(
+                            //       text: 'Rahman Ali',
+                            //       fontweight: wt400,
+                            //       fontSize: font10,
+                            //       color: grey5454,
+                            //     ),
+                            //
+                            //   ],
+                            // ),
 
                           ],
                         ),
@@ -7856,7 +7853,7 @@ class SalesIssueCardInCompleted extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(
-                  text: request.serviceRequestId,
+                  text: request.serialNumber,
                   fontSize: font16,
                   color: blue2C3F,
                   fontweight: wt600,
@@ -7907,9 +7904,9 @@ class SalesIssueCardInCompleted extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
                     image: DecorationImage(
-                      image: request.servicePhoto.isNotEmpty
-                          ? NetworkImage(request.servicePhoto)
-                          : const AssetImage('assets/images/water.png')
+                      image: request.serviceProductImage!=null
+                          ? MemoryImage(request.serviceProductImage!)
+                          : const AssetImage('assets/images/cooler.jpg')
                       as ImageProvider,
                       fit: BoxFit.cover,
                     ),
@@ -8057,19 +8054,19 @@ class SalesIssueCardInCompleted extends StatelessWidget {
 
                               ],
                             ),
-                            Row(
-                              children: [
-                                Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                const SizedBox(width: 2,),
-                                Text_Widget(
-                                  text: 'Rahman Ali',
-                                  fontweight: wt400,
-                                  fontSize: font10,
-                                  color: grey5454,
-                                ),
-
-                              ],
-                            ),
+                            // Row(
+                            //   children: [
+                            //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                            //     const SizedBox(width: 2,),
+                            //     Text_Widget(
+                            //       text: 'Rahman Ali',
+                            //       fontweight: wt400,
+                            //       fontSize: font10,
+                            //       color: grey5454,
+                            //     ),
+                            //
+                            //   ],
+                            // ),
 
                           ],
                         ),
@@ -8362,7 +8359,7 @@ class IssueListScreenCardAwait extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(
-                  text:request.serviceRequestId,
+                  text:request.serialNumber,
                   fontSize: font16,
                   color: blue2C3F,
                   fontweight: wt600,
@@ -8413,9 +8410,9 @@ class IssueListScreenCardAwait extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
                     image: DecorationImage(
-                      image: request.servicePhoto.isNotEmpty
-                          ? NetworkImage(request.servicePhoto)
-                          : const AssetImage('assets/images/water.png')
+                      image: request.serviceProductImage!=null
+                          ? MemoryImage(request.serviceProductImage!)
+                          : const AssetImage('assets/images/cooler.jpg')
                       as ImageProvider,
                       fit: BoxFit.cover,
                     ),
@@ -8562,19 +8559,19 @@ class IssueListScreenCardAwait extends StatelessWidget {
 
                               ],
                             ),
-                            Row(
-                              children: [
-                                Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                const SizedBox(width: 2,),
-                                Text_Widget(
-                                  text: 'Rahman Ali',
-                                  fontweight: wt400,
-                                  fontSize: font10,
-                                  color: grey5454,
-                                ),
-
-                              ],
-                            ),
+                            // Row(
+                            //   children: [
+                            //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                            //     const SizedBox(width: 2,),
+                            //     Text_Widget(
+                            //       text: 'Rahman Ali',
+                            //       fontweight: wt400,
+                            //       fontSize: font10,
+                            //       color: grey5454,
+                            //     ),
+                            //
+                            //   ],
+                            // ),
 
                           ],
                         ),
@@ -8703,7 +8700,7 @@ class SalesIssueCardAwait extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(
-                  text: request.serviceRequestId,
+                  text: request.serialNumber,
                   fontSize: font16,
                   color: blue2C3F,
                   fontweight: wt600,
@@ -8753,10 +8750,10 @@ class SalesIssueCardAwait extends StatelessWidget {
                   width: 100,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
-                    image: DecorationImage(
-                      image: request.servicePhoto.isNotEmpty
-                          ? NetworkImage(request.servicePhoto)
-                          : const AssetImage('assets/images/water.png')
+                    image:  DecorationImage(
+                      image: request.serviceProductImage!=null
+                          ? MemoryImage(request.serviceProductImage!)
+                          : const AssetImage('assets/images/cooler.jpg')
                       as ImageProvider,
                       fit: BoxFit.cover,
                     ),
@@ -8904,19 +8901,19 @@ class SalesIssueCardAwait extends StatelessWidget {
 
                               ],
                             ),
-                            Row(
-                              children: [
-                                Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                const SizedBox(width: 2,),
-                                Text_Widget(
-                                  text: 'Rahman Ali',
-                                  fontweight: wt400,
-                                  fontSize: font10,
-                                  color: grey5454,
-                                ),
-
-                              ],
-                            ),
+                            // Row(
+                            //   children: [
+                            //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                            //     const SizedBox(width: 2,),
+                            //     Text_Widget(
+                            //       text: 'Rahman Ali',
+                            //       fontweight: wt400,
+                            //       fontSize: font10,
+                            //       color: grey5454,
+                            //     ),
+                            //
+                            //   ],
+                            // ),
 
                           ],
                         ),

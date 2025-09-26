@@ -4,14 +4,19 @@ import 'package:pinput/pinput.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/home_screen.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/InvoiceScreen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Models/productModel.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../controllers/ServiceRequestControllers.dart';
 import '../../../controllers/serviceAgreementController.dart';
 import '../../../models/serviceRequestSalesman.dart';
 import '../../../pdfGenerate/invoicePdfForSalesMan.dart';
 import '../../homeScreen/views/phoneOrderScreen/scanqrforreplace.dart';
+import '../../serviceRequestScreen/productServiceReturnAgreement_view.dart';
 import '../../serviceRequestScreen/serviceRequestListScreen.dart';
 import 'ServiceAgreementInvoiceScreen.dart';
 import 'invoiceServiseAgreement.dart';
@@ -24,12 +29,12 @@ class OtpPageServiceAgreement extends StatelessWidget {
   String region;
   String regionId;
   String requestId;
-  String from;
+  String from;String serialNumber;
  final ServiceRequestSalesMan request;
+  ServiceProductModel products;
   OtpPageServiceAgreement({super.key,required this.addedById,required this.addedByName,required this.region,required this.regionId,
-    required this.addedByPhone,required this.requestId,required this.from,required this.request});
-
-  final TextEditingController otpController = TextEditingController();
+    required this.addedByPhone,required this.requestId,required this.from,required this.serialNumber,required this.request,
+    required this.products});
 
 
   @override
@@ -51,12 +56,13 @@ class OtpPageServiceAgreement extends StatelessWidget {
       backgroundColor: whiteF7F7,
       appBar: AppBar(
         backgroundColor: whiteFFFF,
-        leading: IconButton(
-          onPressed: () {
-            Navigator.pop(context);
-          },
-          icon: const Icon(Icons.keyboard_arrow_left, color: Colors.black),
-        ),
+        automaticallyImplyLeading: false,
+        // leading: IconButton(
+        //   onPressed: () {
+        //     Navigator.pop(context);
+        //   },
+        //   icon: const Icon(Icons.keyboard_arrow_left, color: Colors.black),
+        // ),
         title: const Text(
           "OTP Verification",
           style: TextStyle(
@@ -101,7 +107,6 @@ class OtpPageServiceAgreement extends StatelessWidget {
                 ),
               ),
               Pinput(
-                controller: otpController,
                 length: 6,
                 defaultPinTheme: defaultPinTheme.copyWith(
                   height: 40,
@@ -118,6 +123,12 @@ class OtpPageServiceAgreement extends StatelessWidget {
                     )),
                 pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
                 showCursor: true,
+                onChanged: (pin){
+                  if(pin.length==6){
+                    _showCustomBottomSheetAndNavigate(context,addedById,addedByName,addedByPhone,region,regionId,requestId,from,serialNumber,request,products);
+
+                  }
+                },
               ),
               const SizedBox(height: 25),
               TextButton(
@@ -143,33 +154,33 @@ class OtpPageServiceAgreement extends StatelessWidget {
           ),
         ],
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 33,horizontal: 20),
-        child: SizedBox(
-          height: 52,
-          child: ElevatedButton(
-            onPressed: () {
-              _showCustomBottomSheetAndNavigate(context,addedById,addedByName,addedByPhone,region,regionId,requestId,from,request);
-            },
-            style: ElevatedButton.styleFrom(
-              elevation: 0,
-              backgroundColor: Color(0xff2C3F9D),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(34),
-              ),
-            ),
-            child: const Text(
-              "Verify",
-              style: TextStyle(fontSize: 16, color: Colors.white),
-            ),
-          ),
-        ),
-      ),
+      // bottomNavigationBar: Padding(
+      //   padding: const EdgeInsets.symmetric(vertical: 33,horizontal: 20),
+      //   child: SizedBox(
+      //     height: 52,
+      //     child: ElevatedButton(
+      //       onPressed: () {
+      //       },
+      //       style: ElevatedButton.styleFrom(
+      //         elevation: 0,
+      //         backgroundColor: Color(0xff2C3F9D),
+      //         shape: RoundedRectangleBorder(
+      //           borderRadius: BorderRadius.circular(34),
+      //         ),
+      //       ),
+      //       child: const Text(
+      //         "Verify",
+      //         style: TextStyle(fontSize: 16, color: Colors.white),
+      //       ),
+      //     ),
+      //   ),
+      // ),
     );
   }
 }
-void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,String addedByName,String addedByPhone,String region,String regionId,String requestId,String from,
-    ServiceRequestSalesMan request ) {
+Future<void> _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,String addedByName,String addedByPhone,
+    String region,String regionId,String requestId,String from,String serialNumber, ServiceRequestSalesMan request,ServiceProductModel products
+    ) async {
   String gifImage = getGifForCategory();
   final salesManRequestProvider = Provider.of<Servicerequestcontrollers>(
       context, listen: false);
@@ -234,7 +245,11 @@ void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,Str
     },
   );
 
-  Future.delayed(const Duration(seconds: 3), () {
+  final prefs = await SharedPreferences.getInstance();
+  String route = prefs.getString('route')??"";
+  String region = prefs.getString('region')??"";
+  String regionId = prefs.getString('regionId')??"";
+  Future.delayed(const Duration(seconds: 1), () async {
     print(from + "Fffffffffffff");
 
     if (from == 'Standby') {
@@ -271,16 +286,34 @@ void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,Str
       //     context: context
       // );
     }else {
-      salesManRequestProvider.pickUpServiceRequest(requestId);
-      callNextReplacement(
-        PendingTaskScreenForSalesMan(
-          addedbyPhone: addedByPhone,
-          addedById: addedById,
-          addedbyName: addedByName,
-          addedRoute: '', region: '', regionId: '', taskId: '',
-        ),
-        context,
-      );
+      final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+      final customerDetailsModel = await salesmanPro.getCustomerDetails(request.customerId);
+      print("products ${products.serialNumber}");
+      if (customerDetailsModel != null) {
+        final billId = DateTime.now().microsecondsSinceEpoch.toString();
+        final userData = await salesmanPro.getUserData();
+        salesmanPro.productReturnAgreement(customerDetailsModel,billId,'',"SERVICE_REQUEST",products);
+        salesmanPro.notifyAgreementPdf(true);
+        callNextReplacement(
+          ProductServiceReturnAgreementScreen(
+            customerData: customerDetailsModel,
+            billId: billId,
+            userPhone: userData["phoneNumber"]??"", products: products,
+          ),
+          context,
+        );
+        salesManRequestProvider.pickUpServiceRequest(requestId,serialNumber,products);
+      }
+
+      // callNextReplacement(
+      //   PendingTaskScreenForSalesMan(
+      //     addedbyPhone: addedByPhone,
+      //     addedById: addedById,
+      //     addedbyName: addedByName,
+      //     addedRoute:route, region: regionId, regionId: regionId, taskId: '',
+      //   ),
+      //   context,
+      // );
     }
   });
 }

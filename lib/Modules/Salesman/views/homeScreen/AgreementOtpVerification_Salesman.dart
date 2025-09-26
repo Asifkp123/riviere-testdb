@@ -16,6 +16,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Models/productModel.dart';
 import '../../controllers/authProviderForSalesMan.dart';
 
 class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
@@ -139,12 +140,13 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                           salesmanPro.setReturnProductTotal();
                           final billId = DateTime.now().microsecondsSinceEpoch.toString();
                           final userData = await salesmanPro.getUserData();
-                          salesmanPro.productReturnAgreement(customerDetailsModel,billId,phoneOrderId);
+                          salesmanPro.productReturnAgreement(customerDetailsModel,billId,phoneOrderId,"RETURN_PRODUCT",ServiceProductModel.empty());
                           salesmanPro.notifyAgreementPdf(true);
                           salesmanPro.productReturnSuccessAlert(context,customerDetailsModel,billId,userData["phoneNumber"]??"",userData["job_role"]??"");
 
 
-                        }else{
+                        }
+                        else{
                           if (authProvider.fixedOtpList.contains("9048521267")) {
                             // salesmanPro.setSalesAndReturnCount(customerDetailsModel.dsrBottles);
                             print("entered to fixed otp : ");

@@ -520,6 +520,7 @@ class CustomerDetailsProvider with ChangeNotifier {
           serviceDay: map["DELIVERY_DAY"] ?? '',
           email: map["EMAIL_ID"] ?? '',
           fiveGallonBottle: map["FIVE_GALLON_BOTTLE"] ?? 0,
+          focBottles: map["FOC_BOTTLES"] ?? 0,
         ));
       }
 
@@ -575,6 +576,7 @@ class CustomerDetailsProvider with ChangeNotifier {
           totalPrice: (map["GRAND_TOTAL"] ?? 0).toDouble(),
           serviceDay: map["DELIVERY_DAY"] ?? '',
           email: map["EMAIL_ID"] ?? '',
+          focBottles: map["FOC_BOTTLES"] ?? 0,
         ));
       }
       notifyListeners();
@@ -797,19 +799,21 @@ class CustomerDetailsProvider with ChangeNotifier {
     final aggSnap = await db
         .collection('BILLS')
         .where('CUSTOMER_ID', isEqualTo: customerId)
-        .aggregate(sum('DSR_BOTTLES'))
+        .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
         .get();
-    final totalBottles = (aggSnap.getSum('DSR_BOTTLES'))?.toDouble();
+    final totalBottles = (aggSnap.getSum('FILLED_FIVE_GALLON_BOTTLE'))?.toDouble();
     if (totalBottles == 0) return 0.0;
 
     final countAgg = await db
         .collection('BILLS')
         .where('CUSTOMER_ID', isEqualTo: customerId)
+        .where('FILLED_FIVE_GALLON_BOTTLE', isGreaterThan: 0)
         .aggregate(count())
         .get();
     final deliveryCount = countAgg.count ?? 0;
     if (deliveryCount == 0) return 0.0;
     weeklyAverage = totalBottles! / deliveryCount;
+    print("weeklyAverage $weeklyAverage");
     notifyListeners();
     return totalBottles! / deliveryCount;
   }
@@ -913,25 +917,12 @@ class CustomerDetailsProvider with ChangeNotifier {
           addedDate: addedDate,
           vacationToDate: vacationToDate,
           vacationFromDate: vacationFromDate,
+          fiveGallonBottle:map["FIVE_GALLON_BOTTLE"] ?? 0,
         ));
       }
 
       print('Customer Activity List (Length: ${customerActivityList.length}):');
-      for (var activity in customerActivityList) {
-        print('Activity: {'
-            'docId: ${activity.docId}, '
-            'customerId: ${activity.customerId}, '
-            'customerName: ${activity.customerName}, '
-            'customerPhone: ${activity.customerPhone}, '
-            'activityType: ${activity.activityType}, '
-            'remark: ${activity.remark}, '
-            'mainIssue: ${activity.mainIssue}, '
-            'shiftLocation: ${activity.shiftLocation}, '
-            'addedDate: ${activity.addedDate}, '
-            'vacationToDate: ${activity.vacationToDate}, '
-            'vacationFromDate: ${activity.vacationFromDate}'
-            '}');
-      }
+
 
       notifyListeners();
     } else {

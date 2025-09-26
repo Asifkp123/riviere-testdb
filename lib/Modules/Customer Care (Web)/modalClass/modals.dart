@@ -244,7 +244,7 @@ class ServiceAgreementModel {
           }
 
     return ServiceAgreementModel(
-      serialNumber: index + 1,
+      serialNumber: map['serialNumber'] ?? (index + 1),
       floorNumber: map['FLOOR']?.toString(),
       roomNumber: map['ROOM_NUMBER']?.toString(),
       agreementId: map['AGREEMENT_ID']?.toString() ?? '',

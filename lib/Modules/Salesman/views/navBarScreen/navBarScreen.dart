@@ -267,7 +267,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                     onPressed: () {
                       SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
                       salesmanPro.fetchAssignedPendingTasks(widget.regionId,widget.route,'SALESMAN',widget.userId);
-                      provider.fetchPendingServiceRequests(widget.route);
+                      provider.fetchPendingServiceRequests(widget.route,widget.regionId,);
                       // provider.fetchReturnProductTask(widget.regionId,widget.route);
                       callNext(PendingTaskScreenForSalesMan(
                         addedById: widget.userId,
@@ -444,7 +444,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                       DateTime endDate = DateTime(
                           day.year, day.month, day.day, 23, 59, 59, 999);
                       serviceProvider.fetchServiceAgreementsForSalesMan(
-                          widget.userId, "NEW", firstDate, endDate);
+                          widget.userId, "EXTRA", firstDate, endDate);
                       serviceProvider.updateSelectDateExtra(day);
                       break;
                     case 4:

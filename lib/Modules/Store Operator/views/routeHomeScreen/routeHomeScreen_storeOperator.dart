@@ -824,24 +824,8 @@ class _RouteListWidgetState extends State<RouteListWidget> {
             settings: RouteSettings(arguments: routeName),
           ),
         );
-      } else if (status == "Approval Pending") {
-
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => DailyfinalclosingscreenForRoute(
-              routeName: routeName,
-              addedByPhone: widget.addedByPhone,
-              addedById: widget.addedById,
-              addedByName: widget.addedByName,
-              isApprovalPending: true,
-              regionId: widget.regionId,
-              routeid: routeId,
-            ),
-            settings: RouteSettings(arguments: routeName),
-          ),
-        );
-      } else if (status == "Closed") {
+      }
+      else if (status == "Closed") {
         Navigator.push(
           context,
           MaterialPageRoute(

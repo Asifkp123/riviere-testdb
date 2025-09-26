@@ -719,6 +719,15 @@ class RouteDetailsScreen extends StatelessWidget {
 
               child: InkWell(
                 onTap: () async {
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (BuildContext context) {
+                      return Center(
+                        child: CircularProgressIndicator(),
+                      );
+                    },
+                  );
                   final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
                   final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context,listen: false);
                   categoryProvider.selectCategory("Pending");
@@ -742,8 +751,8 @@ class RouteDetailsScreen extends StatelessWidget {
                   await managerProvider.fetchTodayDeliveriesCount(regionId,routeNumber, first, last,form: "salesMen",userId: executive.staffId);
                   print("222222222222222");
 
-
-                  print("werftgh");
+                  Navigator.of(context).pop();
+                  print("werftgh"+executive.staffRegionId);
                   callNext(SalesmanDetailsWithThreeTab(
                     staffEMPID: executive.staffEmployeeId ?? '',
                     staffEID: executive.staffEmiratesId??'',

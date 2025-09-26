@@ -55,27 +55,27 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
         categoryProvider.setServiceTechCategory(widget.selectedServiceCategory!);
       }
 
-      serviceRequestPro.fetchServiceRequestCount(widget.userRouteNumber, widget.userRegion);
-      serviceRequestPro.fetchAndSetNotifications(widget.userRouteNumber, widget.userRegion);
+      // serviceRequestPro.fetchServiceRequestCount(widget.userRouteNumber, widget.userRegion);
+      // serviceRequestPro.fetchAndSetNotifications(widget.userRouteNumber, widget.userRegion);
       // serviceRequestPro.fetchAllSalesServiceRequests(widget.userRegionId);
       //
       // serviceRequestPro.fetchAllFacilityServiceRequests(widget.userRegionId);
 
-      serviceRequestPro.fetchPickUpServiceRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchPickUpFacilityServiceRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchServicePendingRequests(widget.userRegionId);
-      serviceRequestPro.fetchServiceFacilityServiceRequests(widget.userRegionId);
-      serviceRequestPro.fetchInProgressServiceRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchInProgressFacilityServiceRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchPostponedServiceRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchPostponedFacilityServiceRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchServicedFacilityServiceRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchReturnedFacilityServiceRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchApprovedFacilityServiceRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchCustomerApprovalServiceRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchServicedRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchReturnRequests(widget.userRouteNumber);
-      serviceRequestPro.fetchApprovedServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchPickUpServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchPickUpFacilityServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchServicePendingRequests(widget.userRegionId);
+      // serviceRequestPro.fetchServiceFacilityServiceRequests(widget.userRegionId);
+      // serviceRequestPro.fetchInProgressServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchInProgressFacilityServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchPostponedServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchPostponedFacilityServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchServicedFacilityServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchReturnedFacilityServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchApprovedFacilityServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchCustomerApprovalServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchServicedRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchReturnRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchApprovedServiceRequests(widget.userRouteNumber);
     });
 
   }
@@ -518,15 +518,17 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                   builder: (context3,mainPro,srPro,child) {
                     final selectedCategory = mainPro.selectedServiceTechCategory;
                     final isSale = srPro.selectedCategoryForServiceTech == "Sale";
-                        final selected = srPro.selectedCategoryForServiceTech;
+
                     return ServiceTechnicianTabBarScreen(
                         onCategorySelected: (category) async {
                           categoryProvider.setServiceTechCategory(category);
                           final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
                           print("ssssssssssssss $category");
-                          if(category=="All"){
-                            await serviceRequestPro.fetchAllServiceRequests(widget.userRegionId, "Facility");
-                          }
+
+                          await serviceRequestPro.fetchAllServiceRequests(widget.userRegionId, categoryToRequestStatus(category),srPro.selectedCategoryForServiceTech);
+                          // if(category=="All"){
+                          //   await serviceRequestPro.fetchAllServiceRequests(widget.userRegionId, 'All',"Facility");
+                          // }
 
 
                         }, selectedCount:serviceRequestPro.allServiceRequests.length ,  selectedCategory: selectedCategory,isSale:isSale
@@ -538,10 +540,6 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                   child: Consumer2<MainProvider,ServiceTechProvider>(
                     builder: (context, provider,tech, child) {
                       final selectedCategory = provider.selectedServiceTechCategory;
-
-                      print(selectedCategory+"categoryyyyy");
-                      print("Ffffffffffffffff");
-
                       return getContentForSelectedCategoryForServiceTechnician(selectedCategory, context, widget.userId,
                           widget.userName,
                          widget.userPhone,
@@ -655,3 +653,5 @@ String userPhoto,
         userDesignation: userDesignation,userPhoto: userPhoto);
   }
 }
+
+

@@ -46,7 +46,7 @@ class _PendingservicerequestlistState extends State<Pendingservicerequestlist> {
     // Schedule fetch after the build phase
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchPendingServiceRequests(widget.addedRoute);
+          .fetchPendingServiceRequests(widget.addedRoute,widget.regionId,);
     });
   }
 
@@ -111,7 +111,7 @@ class IssueListScreen extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (context) =>  ServicedForServicedList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request:request)),
+                          builder: (context) =>  ServicedForServicedList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request:request, regionId: regionId,)),
                     );
                   }
                   else if (request.requestStatus == 'RETURNED FROM STORE') {

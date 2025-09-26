@@ -34,6 +34,7 @@ class IssueListScreen extends StatelessWidget {
   late String addedById;
   late String addedByName;
   late String addedByPhone;
+  late String regionId;
   late final ServiceRequestSalesMan request;
   final List<Map<String, dynamic>> issues = [
     {
@@ -82,7 +83,8 @@ class IssueListScreen extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                      builder: (context) =>  ServicedForServicedList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request: request,)),
+                      builder: (context) =>  ServicedForServicedList(addedByPhone: addedByPhone,addedById: addedById,
+                        addedByName: addedByName,request: request, regionId: regionId,)),
                 );
               }
               else if (issue['status'] == 'Returned From Store') {

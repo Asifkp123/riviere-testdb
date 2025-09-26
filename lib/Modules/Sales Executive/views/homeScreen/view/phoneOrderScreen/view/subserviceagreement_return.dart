@@ -397,6 +397,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                                     InkWell(
                                       onTap: (){
                                         salesManPro.returnDecrementAccessoriesSale(item.productId);
+                                        print('sales count is ${item.returnProductId}');
                                       },
                                       child: const CircleAvatar(
                                         radius: 15,

@@ -880,6 +880,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                         activeColor: blue3F9D,
                                                         groupValue: item.plans,
                                                         onChanged:(String? value){
+
                                                           value1.setAccessoriesPaymentPlans(item.productName,value!);
                                                           provider.calculateOrderTotal(context);
                                                         },

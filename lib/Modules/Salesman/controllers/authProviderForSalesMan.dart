@@ -450,14 +450,14 @@ class AuthProviderForSalesMan with ChangeNotifier {
     salesManProvider.fetchBuildingsRouteWise(staffRegionId, staffRoute),
     salesManProvider.fetchBuildingsFloorsWise(staffRegionId, staffRoute),
     salesManProvider.fetchBuildingsRoomsWise(staffRegionId, staffRoute),
-    salesManRequestProvider.fetchPendingServiceRequests(staffRoute),
+    salesManRequestProvider.fetchPendingServiceRequests(staffRoute,staffRegionId),
     ]);
 
     salesExecutiveProvider.fetchDeliveryDays();
     salesExecutiveProvider.fetchNotificationForSalesMan(staffRegionId, staffRoute);
     salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
-    salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
-    salesManProvider.fetchPetBottlesAndTissue();
+    await salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
+    await salesManProvider.fetchPetBottlesAndTissue();
     salesManProvider.fetchCoupons(staffRegionId);
 // Call void-returning methods separately
     salesExecutiveProvider.couponPlusCoolerInDb();

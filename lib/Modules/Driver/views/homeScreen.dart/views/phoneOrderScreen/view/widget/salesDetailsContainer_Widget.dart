@@ -1707,7 +1707,7 @@ void showRegisterComplaintDialog(BuildContext context,String customerId,String c
                                       SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
                                       Servicerequestcontrollers provider= Provider.of<Servicerequestcontrollers>(context,listen: false);
                                      await salesmanPro.fetchAssignedPendingTasks(regionId,route,'SALESMAN',userId);
-                                      await provider.fetchPendingServiceRequests(route);
+                                      await provider.fetchPendingServiceRequests(route,regionId);
                                       Navigator.pop(context);
                                       Navigator.pop(context);
                                       // provider.fetchReturnProductTask(widget.regionId,widget.route);

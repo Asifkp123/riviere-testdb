@@ -24,6 +24,7 @@ import '../../../../../Sales Executive/views/salesReportScreen/salesByCardScreen
 // import '../../../../../Sales Executive/views/salesReportScreen/salesByCashScreen copy.dart';
 import '../../../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/corporateCustomersScreen.dart';
+import '../../../../../Salesman/views/salesReportScreen.dart/depositReturned_screen.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/penaltyScreen.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/salesByCardScreen.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/salesByCreditScreen.dart';
@@ -258,6 +259,27 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                         paymentData: "${amountFormat(reportPro.totalSalesByCashAmount)}AED",
                         countData: reportPro.totalSalesByCashAmountCount.toString(),
                         textColor: orange770A),
+                  );
+                }
+            ),
+            Consumer<SaleReportScreenProvider>(
+                builder: (context22,reportPro,child) {
+                  return InkWell(
+                    onTap: (){
+                      DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
+                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                      reportPro.setDepositReturnDateDefault(day);
+                      reportPro.paymentByDepositCollapse();
+                      reportPro.fetchDepositCustomers(userId,firstDate,endDate);
+                      callNext(DepositReturnedScreen(userId: userId,), context);
+                    },
+                    child: Container_Widget(
+                        backgroundColor:greyDEDEDE,
+                        title: 'Deposit Returned',
+                        paymentData: "${reportPro.amountFormat(reportPro.depositReturnedAmount)}AED",
+                        countData: reportPro.depositReturnedCount.toString(),
+                        textColor:grey4F4F),
                   );
                 }
             ),
@@ -693,174 +715,174 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            driverPro55.excessItemsForReport.isEmpty?
-            SizedBox.shrink():
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Container(
-                margin: const EdgeInsets.symmetric(vertical: 8),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.1),
-                      spreadRadius: 1,
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  children: [
-                    // Header Section
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.green.withOpacity(0.17),
-                        borderRadius: const BorderRadius.only(
-                          topLeft: Radius.circular(12),
-                          topRight: Radius.circular(12),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            "Excess",
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black87,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // Table Header
-                    if (driverPro55.excessItemsForReport.isNotEmpty)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: Colors.grey[100],
-                          border: Border(
-                            bottom: BorderSide(color: Colors.grey[300]!, width: 1),
-                          ),
-                        ),
-                        child: const Row(
-                          children: [
-                            Expanded(
-                              flex: 3,
-                              child: Text(
-                                "Product",
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.black87,
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              flex: 2,
-                              child: Text(
-                                "Quantity",
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.black87,
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              flex: 2,
-                              child: Text(
-                                "Amount",
-                                textAlign: TextAlign.end,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.black87,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                    // Data Rows
-                    if (driverPro55.excessItemsForReport.isEmpty)
-                      Container(
-                        padding: const EdgeInsets.all(20),
-                        child: const Text(
-                          "No excess items",
-                          style: TextStyle(
-                            color: Colors.grey,
-                            fontStyle: FontStyle.italic,
-                          ),
-                        ),
-                      )
-                    else
-                      ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: driverPro55.excessItemsForReport.length,
-                        itemBuilder: (context, index) {
-                          final item = driverPro55.excessItemsForReport[index];
-                          final amount = (item['price'] ?? 0.0) * (item['count'] ?? 0);
-                          final isLastItem = index == driverPro55.excessItemsForReport.length - 1;
-
-                          return Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                            decoration: BoxDecoration(
-                              border: !isLastItem
-                                  ? Border(bottom: BorderSide(color: Colors.grey[200]!, width: 1))
-                                  : null,
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  flex: 3,
-                                  child: Text(
-                                    item['name'] ?? "",
-                                    style: const TextStyle(
-                                      color: Colors.green,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  flex: 2,
-                                  child: Text(
-                                    "${item['count'] ?? 0}",
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      color: Colors.green,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  flex: 2,
-                                  child: Text(
-                                    "${amount.toString()}",
-                                    textAlign: TextAlign.end,
-                                    style: const TextStyle(
-                                      color: Colors.green,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-                  ],
-                ),
-              ),
-            ),
+            // driverPro55.excessItemsForReport.isEmpty?
+            // SizedBox.shrink():
+            // Padding(
+            //   padding: const EdgeInsets.symmetric(horizontal: 16),
+            //   child: Container(
+            //     margin: const EdgeInsets.symmetric(vertical: 8),
+            //     decoration: BoxDecoration(
+            //       color: Colors.white,
+            //       borderRadius: BorderRadius.circular(12),
+            //       boxShadow: [
+            //         BoxShadow(
+            //           color: Colors.grey.withOpacity(0.1),
+            //           spreadRadius: 1,
+            //           blurRadius: 4,
+            //           offset: const Offset(0, 2),
+            //         ),
+            //       ],
+            //     ),
+            //     child: Column(
+            //       children: [
+            //         // Header Section
+            //         Container(
+            //           padding: const EdgeInsets.all(16),
+            //           decoration: BoxDecoration(
+            //             color: Colors.green.withOpacity(0.17),
+            //             borderRadius: const BorderRadius.only(
+            //               topLeft: Radius.circular(12),
+            //               topRight: Radius.circular(12),
+            //             ),
+            //           ),
+            //           child: Row(
+            //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            //             children: [
+            //               const Text(
+            //                 "Excess",
+            //                 style: TextStyle(
+            //                   fontSize: 17,
+            //                   fontWeight: FontWeight.bold,
+            //                   color: Colors.black87,
+            //                 ),
+            //               ),
+            //             ],
+            //           ),
+            //         ),
+            //
+            //         // Table Header
+            //         if (driverPro55.excessItemsForReport.isNotEmpty)
+            //           Container(
+            //             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            //             decoration: BoxDecoration(
+            //               color: Colors.grey[100],
+            //               border: Border(
+            //                 bottom: BorderSide(color: Colors.grey[300]!, width: 1),
+            //               ),
+            //             ),
+            //             child: const Row(
+            //               children: [
+            //                 Expanded(
+            //                   flex: 3,
+            //                   child: Text(
+            //                     "Product",
+            //                     style: TextStyle(
+            //                       fontWeight: FontWeight.w600,
+            //                       color: Colors.black87,
+            //                     ),
+            //                   ),
+            //                 ),
+            //                 Expanded(
+            //                   flex: 2,
+            //                   child: Text(
+            //                     "Quantity",
+            //                     textAlign: TextAlign.center,
+            //                     style: TextStyle(
+            //                       fontWeight: FontWeight.w600,
+            //                       color: Colors.black87,
+            //                     ),
+            //                   ),
+            //                 ),
+            //                 Expanded(
+            //                   flex: 2,
+            //                   child: Text(
+            //                     "Amount",
+            //                     textAlign: TextAlign.end,
+            //                     style: TextStyle(
+            //                       fontWeight: FontWeight.w600,
+            //                       color: Colors.black87,
+            //                     ),
+            //                   ),
+            //                 ),
+            //               ],
+            //             ),
+            //           ),
+            //
+            //         // Data Rows
+            //         if (driverPro55.excessItemsForReport.isEmpty)
+            //           Container(
+            //             padding: const EdgeInsets.all(20),
+            //             child: const Text(
+            //               "No excess items",
+            //               style: TextStyle(
+            //                 color: Colors.grey,
+            //                 fontStyle: FontStyle.italic,
+            //               ),
+            //             ),
+            //           )
+            //         else
+            //           ListView.builder(
+            //             shrinkWrap: true,
+            //             physics: const NeverScrollableScrollPhysics(),
+            //             itemCount: driverPro55.excessItemsForReport.length,
+            //             itemBuilder: (context, index) {
+            //               final item = driverPro55.excessItemsForReport[index];
+            //               final amount = (item['price'] ?? 0.0) * (item['count'] ?? 0);
+            //               final isLastItem = index == driverPro55.excessItemsForReport.length - 1;
+            //
+            //               return Container(
+            //                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            //                 decoration: BoxDecoration(
+            //                   border: !isLastItem
+            //                       ? Border(bottom: BorderSide(color: Colors.grey[200]!, width: 1))
+            //                       : null,
+            //                 ),
+            //                 child: Row(
+            //                   children: [
+            //                     Expanded(
+            //                       flex: 3,
+            //                       child: Text(
+            //                         item['name'] ?? "",
+            //                         style: const TextStyle(
+            //                           color: Colors.green,
+            //                           fontWeight: FontWeight.w600,
+            //                           fontSize: 14,
+            //                         ),
+            //                       ),
+            //                     ),
+            //                     Expanded(
+            //                       flex: 2,
+            //                       child: Text(
+            //                         "${item['count'] ?? 0}",
+            //                         textAlign: TextAlign.center,
+            //                         style: const TextStyle(
+            //                           color: Colors.green,
+            //                           fontWeight: FontWeight.w600,
+            //                           fontSize: 14,
+            //                         ),
+            //                       ),
+            //                     ),
+            //                     Expanded(
+            //                       flex: 2,
+            //                       child: Text(
+            //                         "${amount.toString()}",
+            //                         textAlign: TextAlign.end,
+            //                         style: const TextStyle(
+            //                           color: Colors.green,
+            //                           fontWeight: FontWeight.w600,
+            //                           fontSize: 14,
+            //                         ),
+            //                       ),
+            //                     ),
+            //                   ],
+            //                 ),
+            //               );
+            //             },
+            //           ),
+            //       ],
+            //     ),
+            //   ),
+            // ),
 
 
 
@@ -872,7 +894,8 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
               alignment: Alignment.center,
               child: Consumer<SaleReportScreenProvider>(
                   builder: (context22,reportPro,child) {
-                    return Text_Widget(text: 'Total Cash Payable ${amountFormat(reportPro.adjustedPayableAmount)} AED ',
+                    return Text_Widget(
+                      text: 'Total Cash Payable ${reportPro.adjustedPayableAmount -(reportPro.depositReturnedAmount.abs())} AED ',
                       fontSize:font14,
                       fontweight: wt700,
                       color: blue3F9D,
