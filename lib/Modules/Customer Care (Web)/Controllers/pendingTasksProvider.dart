@@ -2175,12 +2175,15 @@ print("pro.selectedComplaintType");
         }
       }
       String formattedVacationToDate = "-";
+      DateTime? vacationTo;
       if (map["VACATION_TO"] != null) {
         if (map["VACATION_TO"] is Timestamp) {
+          vacationTo = (map["VACATION_TO"] as Timestamp).toDate();
           formattedVacationToDate = DateFormat('dd-MM-yyyy').format((map["VACATION_TO"] as Timestamp).toDate());
         } else if (map["VACATION_TO"] is String) {
           try {
             DateTime parsedDate = DateTime.parse(map["VACATION_TO"]);
+            vacationTo = parsedDate;
             formattedVacationToDate = DateFormat('dd-MM-yyyy').format(parsedDate);
           } catch (e) {
             formattedVacationToDate = map["VACATION_TO"];
@@ -2369,6 +2372,7 @@ print("pro.selectedComplaintType");
         map["ROOM_NUMBER"]?.toString() ?? "-",
         formattedVacationFromDate,
         formattedVacationToDate,
+          vacationTo!,
         map["ASSIGNED_TO"]?.toString() ?? "-",
         map["DELIVERY_DAY"]?.toString() ?? "-",
         map["DSR_IN_SHIFT"]?.toString() ?? "-",

@@ -944,6 +944,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   onChanged: (number)=>value.setManualWhatsApp(number)
                                                   // onAddPressed: _addWhatsappNumber,
                                                   ),
+                                              const SizedBox(height: 14,),
                                             ],
                                           )
                                         : Column(
@@ -970,12 +971,12 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               //   },
                               // ),
 
-                              // sizedBoxHT10,
+
                               Column(
                                 children: [
                                   const Padding(
                                     padding:
-                                        EdgeInsets.only(left: 4, bottom: 4),
+                                        EdgeInsets.only(left: 4, bottom: 3),
                                     child: Row(
                                       children: [
                                         Text(
@@ -1264,7 +1265,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       !value.mobilenumer3) {
                                     return Column(
                                       children: [
-                                        sizedBoxHT18,
+                                        sizedBoxHT30,
                                         buildFormField(
                                           controller:
                                               log.whatsAppNumberController,
@@ -1275,7 +1276,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           isRequired: true,
                                             onChanged: (number)=>value.setManualWhatsApp(number)
                                         ),
-                                        sizedBoxHT17,
+                                        sizedBoxHT35,
                                       ],
                                     );
                                   }
@@ -2034,8 +2035,18 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   );
                                 },
                               ),
-                              const SizedBox(
-                                height: 12,
+
+                              Consumer<MobileNumberProvider>(
+                                  builder: (context, value, child) {
+                                  if (value.mobilenumer1 &&
+                                      value.mobilenumer2 &&
+                                      !value.mobilenumer3) {
+                                  return const SizedBox(
+                                    height: 35,
+                                  );
+                                }
+                                  return const SizedBox(height: 35,);
+                              }
                               ),
                               buildFormField(
                                 controller: log.buildingNumberController,
