@@ -1040,7 +1040,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     for (var product in unloadedList) {
       product.controller.clear();
     }
-
+    clearRouteSelectionStock();
     notifyListeners();
   }
 
@@ -7920,7 +7920,11 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-
+  void clearRouteSelectionStock() {
+    _selectedRoute = '';
+    _selectedRouteId = '';
+    notifyListeners();
+  }
   /// add Stock transfer.....
 
 
@@ -7943,7 +7947,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       String currentRoute = this.selectedRoute;
-      String currentRouteId = this.selectedRouteIdd;
+      String currentRouteId = this.selectedRouteIdd.isNotEmpty
+          ? this.selectedRouteIdd
+          : this.selectedRouteId;
       String LdocumentId = DateTime
           .now()
           .add(Duration(milliseconds: 5))
