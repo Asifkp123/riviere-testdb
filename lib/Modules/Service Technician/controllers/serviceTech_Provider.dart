@@ -72,6 +72,12 @@ class ServiceTechProvider with ChangeNotifier {
   final TextEditingController selectedDateController = TextEditingController();
   final TextEditingController selectedTimeController = TextEditingController();
 
+  clearEstimateDateTime(){
+    selectedDateController.clear();
+    selectedTimeController.clear();
+    notifyListeners();
+  }
+
   DateTime get selectedDate => _selectedDate;
   TimeOfDay get selectedTime =>_selectedTime;
   void updateDate(DateTime date) {

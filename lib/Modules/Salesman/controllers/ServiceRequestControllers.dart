@@ -3420,6 +3420,11 @@ clearSerialNumber(){
     }
   }
 
+  bool isProductSerialNumberEqual(String serialNumber, String scannedId) {
+    return serialNumber == scannedId;
+  }
+
+
 
 }
 

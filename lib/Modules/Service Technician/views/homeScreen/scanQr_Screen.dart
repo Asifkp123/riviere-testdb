@@ -210,8 +210,8 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                               width: width / 1.1,
                               fontweight: wt400,
                               onPressed:() async {
-                                final product =await serviceReqPro.checkServiceProductIfExists(serviceReqPro.pickedUpProductSerialCt.text);
-                                if(product!=null){
+                                bool serialNumber =serviceReqPro.isProductSerialNumberEqual(widget.request.serialNumber,serviceReqPro.pickedUpProductSerialCt.text);
+                                if(serialNumber){
                                   callNextReplacement(ServiceDetailsScreen2(userId: widget.userId,
                                       userName: widget.userName,
                                       userPhone: widget.userPhone,
@@ -222,8 +222,8 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
               
                                 }
                                 else {
-                            print("❌ Product not found or not picked ");
-                            showSnackbar(context, 'Product not found');
+                            print("Serial number does not match");
+                            showSnackbar(context, 'Serial number does not match');
                                 }
               
                                 // if(salesmanPro.pickUpProductSerialCt.text.isNotEmpty){

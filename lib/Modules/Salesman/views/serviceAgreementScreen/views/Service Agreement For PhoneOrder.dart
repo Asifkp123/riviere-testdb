@@ -121,18 +121,22 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text_Widget(
-                            text: "Serial Number",
-                            fontSize: font13,
-                            color: Colors.black,
-                            fontweight: wt400,
+                          Expanded(
+                            child: Text_Widget(
+                              text: "Serial Number",
+                              fontSize: font13,
+                              color: Colors.black,
+                              fontweight: wt400,
+                            ),
                           ),
-                          Text_Widget(
-                            // text: requestId,
-                            text: products.serialNumber,
-                            fontSize: font12,
-                            color: Colors.black,
-                            fontweight: wt400,
+                          Expanded(
+                            child: Text_Widget(
+                              // text: requestId,
+                              text: products.serialNumber,
+                              fontSize: font12,
+                              color: Colors.black,
+                              fontweight: wt400,
+                            ),
                           ),
                         ],
                       ),
