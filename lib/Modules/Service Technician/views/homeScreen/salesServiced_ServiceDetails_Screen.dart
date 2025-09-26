@@ -703,9 +703,9 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(19),
                                 image: DecorationImage(
-                                  image: request.servicePhoto.isNotEmpty
-                                      ? NetworkImage(request.servicePhoto)
-                                      : const AssetImage('assets/images/water.png')
+                                  image: request.serviceProductImage!=null
+                                      ? MemoryImage(request.serviceProductImage!)
+                                      : const AssetImage('assets/images/cooler.jpg')
                                   as ImageProvider,
                                   fit: BoxFit.cover,
                                 ),

@@ -3032,7 +3032,7 @@ class IssueListScreenPending extends StatelessWidget {
   final String userPhoto;
 
   const IssueListScreenPending({
-    Key? key,
+    super.key,
     required this.userName,
     required this.userId,
     required this.userPhone,
@@ -3041,7 +3041,7 @@ class IssueListScreenPending extends StatelessWidget {
     required this.userRegion,
     required this.userDesignation,
     required this.userPhoto,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -3091,10 +3091,11 @@ class IssueListScreenPending extends StatelessWidget {
   }
 }
 
+
 class IssueCardPending extends StatelessWidget {
   final ServiceRequestSalesMan request;
 
-  const IssueCardPending({
+  const IssueCardPending({super.key,
     required this.request,
 
   });
@@ -3107,8 +3108,8 @@ class IssueCardPending extends StatelessWidget {
     }
     var height= MediaQuery.of(context).size.height;
     var width= MediaQuery.of(context).size.width;
-
             return Container(
+              margin: const EdgeInsets.only(bottom: 15),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
@@ -3128,11 +3129,15 @@ class IssueCardPending extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text_Widget(
-                          text: request.serialNumber,
-                          fontSize: font16,
-                          color: blue2C3F,
-                          fontweight: wt600,),
+                        Expanded(
+                          child: Text_Widget(
+                            text: request.serialNumber,
+                            maxLine: 2,
+                            textOverflow: TextOverflow.ellipsis,
+                            fontSize: font16,
+                            color: blue2C3F,
+                            fontweight: wt600,),
+                        ),
                         Column(
                           children: [
                             Container(
@@ -3143,7 +3148,7 @@ class IssueCardPending extends StatelessWidget {
                               ),
                               child: Row(mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Text_Widget(text: 'SERVICE_PENDING', fontSize: 12,fontweight: FontWeight.w400,
+                                  const Text_Widget(text: 'SERVICE_PENDING', fontSize: 12,fontweight: FontWeight.w400,
                                       color: orange9501),
                                   sizedBoxWT3,
                                   Image.asset('assets/images/avg_pace.png',scale: 3.5,)
@@ -3310,15 +3315,16 @@ class IssueCardPending extends StatelessWidget {
                           ),
                           Row(mainAxisAlignment: MainAxisAlignment.start,
                             children: [
-                              SizedBox(
-                                width:width/5,
-                                child: Text_Widget(
-                                  text: request.buildingno,
-                                  fontweight: wt400,
-                                  fontSize: font10,
-                                  color: grey5A5A,
-                                ),
-                              ),
+                              // SizedBox(
+                              //   width:width/5,
+                              //   child: Text_Widget(
+                              //     text: request.buildingno,
+                              //     fontweight: wt400,
+                              //     fontSize: font10,
+                              //     color: grey5A5A,
+                              //   ),
+                              // ),
+                              sizedBoxHT3,
                               SizedBox(
                                 width:width/2,
                                 child: Row(
@@ -3329,7 +3335,7 @@ class IssueCardPending extends StatelessWidget {
                                         Image.asset("assets/images/location.png",scale: 4.5,color: grey5454,),
                                         const SizedBox(width: 2,),
                                         Text_Widget(
-                                          text: request.floorno,
+                                          text: request.region,
                                           fontweight: wt400,
                                           fontSize: font10,
                                           color: grey5454,
@@ -3395,7 +3401,7 @@ class SalesIssueListScreenPending extends StatelessWidget {
   final String userPhoto;
 
   const SalesIssueListScreenPending({
-    Key? key,
+    super.key,
     required this.userName,
     required this.userId,
     required this.userPhone,
@@ -3404,7 +3410,7 @@ class SalesIssueListScreenPending extends StatelessWidget {
     required this.userRegion,
     required this.userDesignation,
     required this.userPhoto,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -3418,7 +3424,7 @@ class SalesIssueListScreenPending extends StatelessWidget {
           return Center(child: Text('Error: ${controller.error}'));
         }
 
-        if (controller.filteredServicePendingRequests.isEmpty) {
+        if (controller.allServiceRequests.isEmpty) {
           return const Center(child: Text('No Pending Service Requests'));
         }
 
@@ -3426,9 +3432,9 @@ class SalesIssueListScreenPending extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          itemCount: controller.filteredServicePendingRequests.length,
+          itemCount: controller.allServiceRequests.length,
           itemBuilder: (context, index) {
-            final request = controller.filteredServicePendingRequests[index];
+            final request = controller.allServiceRequests[index];
 
             return InkWell(
               onTap: () => callNext(
@@ -4006,11 +4012,15 @@ class IssueCardInProgress extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text_Widget(
-                  text: request.serialNumber,
-                  fontSize: font16,
-                  color: blue2C3F,
-                  fontweight: wt600,),
+                Expanded(
+                  child: Text_Widget(
+                    text: request.serialNumber,
+                    maxLine: 2,
+                    textOverflow: TextOverflow.ellipsis,
+                    fontSize: font16,
+                    color: blue2C3F,
+                    fontweight: wt600,),
+                ),
                 Column(
                   children: [
                     Container(
@@ -5643,14 +5653,14 @@ class _ServiceTechTabBodyScreenInServicedState extends State<ServiceTechTabBodyS
   void initState() {
     super.initState();
     // Schedule fetch after the build phase
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchServicedRequests(widget.userRouteNumber!);
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchServicedFacilityServiceRequests(widget.userRouteNumber!);
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   Provider.of<Servicerequestcontrollers>(context, listen: false)
+    //       .fetchServicedRequests(widget.userRouteNumber!);
+    // });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   Provider.of<Servicerequestcontrollers>(context, listen: false)
+    //       .fetchServicedFacilityServiceRequests(widget.userRouteNumber!);
+    // });
   }
   @override
   Widget build(BuildContext context) {
@@ -5775,12 +5785,12 @@ class IssueListScreenInServiced extends StatelessWidget {
   final String userRegion;
   final String userDesignation;
   final String userPhoto;
-  final List<Map<String, dynamic>> issues = [
-    {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
-    {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
-  ];
-  IssueListScreenInServiced({
-    Key? key,
+  // final List<Map<String, dynamic>> issues = [
+  //   {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
+  //   {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
+  // ];
+  const IssueListScreenInServiced({
+    super.key,
     required this.userName,
     required this.userId,
     required this.userPhone,
@@ -5789,7 +5799,7 @@ class IssueListScreenInServiced extends StatelessWidget {
     required this.userRegion,
     required this.userDesignation,
     required this.userPhoto,
-  }) : super(key: key);
+  });
   @override
   Widget build(BuildContext context) {
     return Consumer<Servicerequestcontrollers>(
@@ -5802,16 +5812,16 @@ class IssueListScreenInServiced extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.filteredServiceFacilityRequests.isEmpty) {
+          if (controller.allServiceRequests.isEmpty) {
             return const Center(child: Text("No  Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.filteredServiceFacilityRequests.length,
+            itemCount: controller.allServiceRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.filteredServiceFacilityRequests[index];
+              final request = controller.allServiceRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
@@ -6109,12 +6119,12 @@ class SalesIssueListScreenInServiced extends StatelessWidget {
   final String userRegion;
   final String userDesignation;
   final String userPhoto;
-  final List<Map<String, dynamic>> issues = [
-    {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
-    {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
-  ];
-  SalesIssueListScreenInServiced({
-    Key? key,
+  // final List<Map<String, dynamic>> issues = [
+  //   {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
+  //   {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
+  // ];
+  const SalesIssueListScreenInServiced({
+    super.key,
     required this.userName,
     required this.userId,
     required this.userPhone,
@@ -6123,7 +6133,7 @@ class SalesIssueListScreenInServiced extends StatelessWidget {
     required this.userRegion,
     required this.userDesignation,
     required this.userPhoto,
-  }) : super(key: key);
+  });
   @override
   Widget build(BuildContext context) {
     return Consumer<Servicerequestcontrollers>(
@@ -6136,16 +6146,16 @@ class SalesIssueListScreenInServiced extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.filteredServiceRequests.isEmpty) {
+          if (controller.allServiceRequests.isEmpty) {
             return const Center(child: Text("No  Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.filteredServiceRequests.length,
+            itemCount: controller.allServiceRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.filteredServiceRequests[index];
+              final request = controller.allServiceRequests[index];
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                 child: InkWell(
