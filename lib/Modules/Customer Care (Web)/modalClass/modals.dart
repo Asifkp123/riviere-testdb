@@ -223,6 +223,7 @@ class ServiceAgreementModel {
 
           Map<String, dynamic> fiveGallonBottleData = {};
           if (map["FIVE_GALLON_BOTTLE"] is Map) {
+            print("yyyyyyyyyyyyyyyyyyyyyyyyyyuuu ${map['FIVE_GALLON_BOTTLE']}");
             final bottleData =
                 map["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>? ?? {};
             // Only include fields that exist in the data
@@ -238,8 +239,8 @@ class ServiceAgreementModel {
             if (bottleData.containsKey("TOTAL_COUNT")) {
               fiveGallonBottleData["TOTAL_COUNT"] = bottleData["TOTAL_COUNT"];
             }
-            fiveGallonBottleData["DEPOSIT_PRICE"] = map["DEPOSIT_PRICE"] ?? 0;
-            fiveGallonBottleData["FACILITY_PRICE"] = map["FACILITY_PRICE"] ?? 0;
+            fiveGallonBottleData["DEPOSIT_PRICE"] = bottleData["DEPOSIT_PRICE"] ?? 0;
+            fiveGallonBottleData["FACILITY_PRICE"] = bottleData["FACILITY_PRICE"] ?? 0;
           }
 
     return ServiceAgreementModel(

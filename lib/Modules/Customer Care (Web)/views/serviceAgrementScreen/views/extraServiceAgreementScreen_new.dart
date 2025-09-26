@@ -268,6 +268,7 @@ class ExtraServiceAgreementScreenNew extends StatelessWidget {
       ),
       children: cells.map((cell) {
         if (cell == "Download" && agreement != null) {
+          print("dfsdfgrgdffffffff ${agreement.fiveGallonBottle}");
           return Center(child: _buildDownloadCell(agreement));
         }
 

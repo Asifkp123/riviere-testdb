@@ -102,7 +102,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                               customer['ROUTE_ID']??"",
                                               customer['ROUTE_NUMBER']??"",
                                               customer['CUSTOMER_PRICE'].toString(),
-                                              customer['DSR_BOTTLES'],
+                                              customer['DSR_BOTTLES']??0,
 
                                             );
                                             carePro.setSelectedIndexNewStructure(index);

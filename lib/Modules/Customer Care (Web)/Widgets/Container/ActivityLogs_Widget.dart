@@ -704,7 +704,9 @@ class ActivityLogs_Widget extends StatelessWidget {
           color: //log.phoneOrderDeliveryStatus.trim().toLowerCase() == "completed" ? Color(0XFFB4FFC7) :
           //log.phoneOrderDeliveryStatus.trim().toLowerCase() == "pending" ? Color(0XFFFFC471) :
           log.vacationStatus.trim().toLowerCase() == "cancelled" ||
-              log.vacationStatus.trim().toLowerCase() == "no"? Color(0XFFFFCBC8):Color(0XFFFFC471),
+              (log.vacationStatus == "ON_VACATION" && (log.vacationToDate_dateTime.isAfter(DateTime.now())))||
+              log.vacationStatus.trim().toLowerCase() == "no"? //Color(0XFFFFCBC8):Color(0XFFFFCBC8),
+          Color(0XFFFFCBC8):Color(0XFFFFC471),
           //   log.phoneOrderDeliveryStatus.trim().toLowerCase() == "delivered" ?   Color(0XFFB4FFC7) :
           // log.phoneOrderDeliveryStatus.trim().toLowerCase() == "rescheduled" ? Color(0xffFFAFDDF3) :
           // Color(0xffC3ECFF),
@@ -715,7 +717,8 @@ class ActivityLogs_Widget extends StatelessWidget {
             text: title=="Shift - Location"?log.shiftedStatus
                 :title=="Mark Vacation"?
             log.vacationStatus=="-" || log.vacationStatus=="NO"? "Pending" :
-            log.vacationStatus == "ON_VACATION" ? "ON VACATION": log.vacationStatus
+            log.vacationStatus == "ON_VACATION" && (log.vacationToDate_dateTime.isAfter(DateTime.now())) ? "ON VACATION":
+            log.vacationStatus == "ON_VACATION" && (log.vacationToDate_dateTime.isBefore(DateTime.now())) ? "ACTIVE":log.vacationStatus
             :title=="Call Back"?log.calledStatus:
             title=="Ticket Raised"?log.calledStatus=="-"? "Pending" :log.calledStatus:
 
@@ -769,7 +772,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                 ],
               ),
               sizedBoxHT15,
-              log.vacationStatus == 'ON_VACATION'?
+              log.vacationStatus == 'ON_VACATION' && (log.vacationToDate_dateTime.isAfter(DateTime.now()))?
               Consumer<ActivityLogsProvider>(
                   builder: (context1,value10,child) {
                     return Align(
