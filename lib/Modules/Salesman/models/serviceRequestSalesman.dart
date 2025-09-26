@@ -213,7 +213,7 @@ class ServiceRequestSalesManOld {
 class ServiceRequestSalesMan {
   final String serviceRequestId;
   final String customerId;
-  final String requestStatus;
+   String requestStatus;
   final Timestamp createdDate;
   final Timestamp pickedupDate;
   final Timestamp serviceDate;

@@ -265,13 +265,13 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                   Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text_Widget(
+                                      const Text_Widget(
                                         text: "Region",
                                         fontSize: 12,
                                         fontweight: FontWeight.w400,
                                         color: grey9B9B,
                                       ),
-                                      SizedBox(
+                                      const SizedBox(
                                         height: 3,
                                       ),
                                       Text_Widget(
@@ -750,9 +750,9 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(19),
                                 image: DecorationImage(
-                                  image: request.servicePhoto.isNotEmpty
-                                      ? NetworkImage(request.servicePhoto)
-                                      : const AssetImage('assets/images/water.png')
+                                  image: request.serviceProductImage!=null
+                                      ? MemoryImage(request.serviceProductImage!)
+                                      : const AssetImage('assets/images/cooler.jpg')
                                   as ImageProvider,
                                   fit: BoxFit.cover,
                                 ),

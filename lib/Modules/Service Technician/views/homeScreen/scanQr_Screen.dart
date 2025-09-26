@@ -16,6 +16,7 @@ import '../../../Salesman/controllers/salesManProvider.dart';
 import '../../Widgets/serviceTech_Alertwidget_Screen.dart';
 import 'package:riviere/Modules/Salesman/models/serviceRequestSalesman.dart';
 
+import '../../controllers/serviceTech_Provider.dart';
 import 'facilityPickedUpServiceDetails_Screen.dart';
 
 class ScanQrScreen extends StatefulWidget {
@@ -210,8 +211,10 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                               width: width / 1.1,
                               fontweight: wt400,
                               onPressed:() async {
-                                final product =await serviceReqPro.checkServiceProductIfExists(serviceReqPro.pickedUpProductSerialCt.text);
-                                if(product!=null){
+                                final serviceTechPro = Provider.of<ServiceTechProvider>(context, listen: false);
+                                serviceTechPro.clearEstimateDateTime();
+                                bool serialNumber =serviceReqPro.isProductSerialNumberEqual(widget.request.serialNumber,serviceReqPro.pickedUpProductSerialCt.text);
+                                if(serialNumber){
                                   callNextReplacement(ServiceDetailsScreen2(userId: widget.userId,
                                       userName: widget.userName,
                                       userPhone: widget.userPhone,
@@ -222,8 +225,13 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
               
                                 }
                                 else {
-                            print("❌ Product not found or not picked ");
-                            showSnackbar(context, 'Product not found');
+                                  if(serviceReqPro.pickedUpProductSerialCt.text.isEmpty){
+                                    showSnackbar(context, 'Please enter or scan serial number');
+                                  }else{
+                                    print("Serial number does not match");
+                                    showSnackbar(context, 'Serial number does not match');
+                                  }
+
                                 }
               
                                 // if(salesmanPro.pickUpProductSerialCt.text.isNotEmpty){

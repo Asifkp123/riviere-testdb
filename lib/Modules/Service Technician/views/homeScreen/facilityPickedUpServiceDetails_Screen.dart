@@ -114,11 +114,15 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text_Widget(
-                                text: request.serialNumber,
-                                fontSize: font16,
-                                color: blue2C3F,
-                                fontweight: wt600,
+                              Expanded(
+                                child: Text_Widget(
+                                  text: request.serialNumber,
+                                  fontSize: font16,
+                                  textOverflow: TextOverflow.ellipsis,
+                                  maxLine: 2,
+                                  color: blue2C3F,
+                                  fontweight: wt600,
+                                ),
                               ),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
