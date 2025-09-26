@@ -17,8 +17,6 @@ import '../homeScreen/home_screen.dart';
 
 class TransferPreviewStoreweb extends StatelessWidget {
 
-
-
   TransferPreviewStoreweb({super.key});
 
   @override

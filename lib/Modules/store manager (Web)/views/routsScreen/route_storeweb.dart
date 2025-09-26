@@ -503,6 +503,7 @@ class RouteListManager extends StatelessWidget {
                                           print("what youndo : ${item.regionId}");
                                
                                           value3.setSelectedRoute(item.routeNumber ?? "",);
+                                          value3.setSelectedRouteId(item.routeId ?? "");
                                
                                           if (item.routeNumber != null) {
                                
