@@ -225,8 +225,13 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
               
                                 }
                                 else {
-                            print("Serial number does not match");
-                            showSnackbar(context, 'Serial number does not match');
+                                  if(serviceReqPro.pickedUpProductSerialCt.text.isEmpty){
+                                    showSnackbar(context, 'Please enter or scan serial number');
+                                  }else{
+                                    print("Serial number does not match");
+                                    showSnackbar(context, 'Serial number does not match');
+                                  }
+
                                 }
               
                                 // if(salesmanPro.pickUpProductSerialCt.text.isNotEmpty){

@@ -858,7 +858,8 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              Row(mainAxisAlignment: MainAxisAlignment.start,
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
                                   SizedBox(
                                     width:width/5,

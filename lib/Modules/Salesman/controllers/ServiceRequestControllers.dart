@@ -1401,47 +1401,54 @@ if(querySnapShot.docs.isNotEmpty){
 
 
 
-Future<void> fetchAllServiceRequests(String regionId,String status ,String category) async {
-  print("Fetching service requests for region: $regionId with status: $status category $category");
+  Future<void> fetchAllServiceRequests(
+      String regionId, String status, String category) async {
+    print(
+        "Fetching service requests for region: $regionId with status: $status category $category");
 
-  try {
-    _isLoading = true;
-    _error = null;
-    notifyListeners();
-    allServiceRequests.clear();
-    final db = FirebaseFirestore.instance;
-
-    // Fetch service requests
-    final QuerySnapshot querySnapshot = await db
-        .collection('SERVICE_REQUEST')
-        .where('REGION_ID', isEqualTo: regionId)
-        .where('REQUEST_STATUS', isEqualTo: status)
-        .where('SALE_TYPE', isEqualTo: category)
-        .get();
-    if(querySnapshot.docs.isNotEmpty){
-
-      allServiceRequests.clear();
-      for(var element in querySnapshot.docs){
-        final data = element.data() as Map<String, dynamic>;
-        allServiceRequests.add(ServiceRequestSalesMan.fromFirestore(data));
-      }
-      print("Initial service requests fetched new: ${serviceRequests.length}");
-
-      _isLoading = false;
+    try {
+      _isLoading = true;
+      _error = null;
       notifyListeners();
-    }else{
+      allServiceRequests.clear();
+
+      final db = FirebaseFirestore.instance;
+
+      // Fetch service requests
+      QuerySnapshot querySnapshot;
+      if (status == "All") {
+        querySnapshot = await db
+            .collection('SERVICE_REQUEST')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('SALE_TYPE', isEqualTo: category)
+            .get();
+      } else {
+        querySnapshot = await db
+            .collection('SERVICE_REQUEST')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('REQUEST_STATUS', isEqualTo: status)
+            .where('SALE_TYPE', isEqualTo: category)
+            .get();
+      }
+
+      if (querySnapshot.docs.isNotEmpty) {
+        for (var element in querySnapshot.docs) {
+          final data = element.data() as Map<String, dynamic>;
+          allServiceRequests.add(ServiceRequestSalesMan.fromFirestore(data));
+        }
+        print("Initial service requests fetched new: ${allServiceRequests.length}");
+      } else {
+        print("No service requests found.");
+      }
+    } catch (e) {
+      print('Error fetching service requests: $e');
+      _error = e.toString();
+    } finally {
       _isLoading = false;
       notifyListeners();
     }
-
-
-  } catch (e) {
-    print('Error fetching service requests or products: $e');
-    _error = e.toString();
-    _isLoading = false;
-    notifyListeners();
   }
-}
+
 
 
   Future<void> fetchPendingServiceRequests(String servicetechroute,String regionId) async {

@@ -113,13 +113,15 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text_Widget(
-                                  text: request.serialNumber,
-                                  textOverflow: TextOverflow.ellipsis,
-                                  maxLine: 2,
-                                  fontSize: font16,
-                                  color: blue2C3F,
-                                  fontweight: wt600,
+                                Expanded(
+                                  child: Text_Widget(
+                                    text: request.serialNumber,
+                                    textOverflow: TextOverflow.ellipsis,
+                                    maxLine: 2,
+                                    fontSize: font16,
+                                    color: blue2C3F,
+                                    fontweight: wt600,
+                                  ),
                                 ),
                                 Column(crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
@@ -439,7 +441,8 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                               ),
                             ),
                           ),
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Container(
                                 height: 43,
@@ -518,13 +521,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
             children: [
               InkWell(
                 onTap: (){
-                  callNextReplacement(ServiceTechnicianHomeScreen(userId: userId,
-                    userName: userName,
-                    userPhone: userPhone,
-                    userRouteNumber: userRouteNumber,
-                    userRegionId: userRegionId,
-                    userRegion: userRegion,
-                    userDesignation: userDesignation,userPhoto: userPhoto), context);
+              finish(context);
                 },
                 child: Container(
                   width: width/2.25,
@@ -572,26 +569,9 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                         }
 
                         serviceReqPro.inProgressRequest(request.serviceRequestId,request.serialNumber,eta);
+                        finish(context);
 
-
-
-
-                        // Navigate away …
-                        callNextReplacement(
-                          ServiceTechnicianHomeScreen(
-                            selectedServiceCategory: "In Progress",
-                            userId:        userId,
-                            userName:      userName,
-                            userPhone:     userPhone,
-                            userRouteNumber: userRouteNumber,
-                            userRegionId:  userRegionId,
-                            userRegion:    userRegion,
-                            userDesignation: userDesignation,
-                            userPhoto:     userPhoto,
-                          ),
-                          context,
-                        );
-                        mainPro.setServiceTechCategory("In Progress");
+                        // mainPro.setServiceTechCategory("In Progress");
                       },
                       child: Container(
                         width: width/2.25,
