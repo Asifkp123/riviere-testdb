@@ -16,6 +16,7 @@ import '../../../Salesman/controllers/salesManProvider.dart';
 import '../../Widgets/serviceTech_Alertwidget_Screen.dart';
 import 'package:riviere/Modules/Salesman/models/serviceRequestSalesman.dart';
 
+import '../../controllers/serviceTech_Provider.dart';
 import 'facilityPickedUpServiceDetails_Screen.dart';
 
 class ScanQrScreen extends StatefulWidget {
@@ -210,6 +211,8 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                               width: width / 1.1,
                               fontweight: wt400,
                               onPressed:() async {
+                                final serviceTechPro = Provider.of<ServiceTechProvider>(context, listen: false);
+                                serviceTechPro.clearEstimateDateTime();
                                 bool serialNumber =serviceReqPro.isProductSerialNumberEqual(widget.request.serialNumber,serviceReqPro.pickedUpProductSerialCt.text);
                                 if(serialNumber){
                                   callNextReplacement(ServiceDetailsScreen2(userId: widget.userId,

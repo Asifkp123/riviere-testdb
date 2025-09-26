@@ -4682,14 +4682,14 @@ class _ServiceTechTabBodyScreenInPostponedState extends State<ServiceTechTabBody
   void initState() {
     super.initState();
     // Schedule fetch after the build phase
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchPostponedServiceRequests(widget.userRouteNumber!);
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchPostponedFacilityServiceRequests(widget.userRouteNumber!);
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   Provider.of<Servicerequestcontrollers>(context, listen: false)
+    //       .fetchPostponedServiceRequests(widget.userRouteNumber!);
+    // });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   Provider.of<Servicerequestcontrollers>(context, listen: false)
+    //       .fetchPostponedFacilityServiceRequests(widget.userRouteNumber!);
+    // });
   }
   @override
   Widget build(BuildContext context) {
@@ -4815,12 +4815,12 @@ final String userRegionId;
 final String userRegion;
 final String userDesignation;
 final String userPhoto;
-  final List<Map<String, dynamic>> issues = [
-    {'status': 'Postponed', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/postponedTime.png"},
-    {'status': 'Postponed', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/postponedTime.png"},
-  ];
+  // final List<Map<String, dynamic>> issues = [
+  //   {'status': 'Postponed', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/postponedTime.png"},
+  //   {'status': 'Postponed', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/postponedTime.png"},
+  // ];
  IssueListScreenInPostponed({
-Key? key,
+super.key,
 required this.userName,
 required this.userId,
 required this.userPhone,
@@ -4829,7 +4829,7 @@ required this.userRegionId,
 required this.userRegion,
 required this.userDesignation,
 required this.userPhoto,
-}) : super(key: key);
+});
   @override
   Widget build(BuildContext context) {
     return Consumer<Servicerequestcontrollers>(
@@ -4842,16 +4842,16 @@ required this.userPhoto,
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.filteredPostponedFacilityServiceRequests.isEmpty) {
+          if (controller.allServiceRequests.isEmpty) {
             return const Center(child: Text("No Postponed Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.filteredPostponedFacilityServiceRequests.length,
+            itemCount: controller.allServiceRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.filteredPostponedFacilityServiceRequests[index];
+              final request = controller.allServiceRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
