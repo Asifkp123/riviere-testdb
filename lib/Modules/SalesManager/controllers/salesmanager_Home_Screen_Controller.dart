@@ -1787,6 +1787,7 @@ String callType=taskData['CALL_TYPE']??"";
     }
   }
 int salesmanServiceAgreementsCount = 0;
+  bool isLoadingAgre = false;
   Future<void> fetchServiceAgreementsForSalesMan(
       DateTime selectedDate,
       String fromWhere,
@@ -1794,8 +1795,9 @@ int salesmanServiceAgreementsCount = 0;
         String? agreementType,
         String? staffId,
       }) async {
-    print("Fetching service agreements for date: $selectedDate, route: $route, agreementType: $agreementType, staffId: $staffId");
 
+    isLoadingAgre = true;
+    notifyListeners();
     serviceAgreementsBySalesMan.clear();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String regionId = prefs.getString('regionId') ?? '';
@@ -1932,6 +1934,7 @@ int salesmanServiceAgreementsCount = 0;
       // serviceAgreementsCount = 0;
     }
 
+    isLoadingAgre = false;
     notifyListeners();
   }
 

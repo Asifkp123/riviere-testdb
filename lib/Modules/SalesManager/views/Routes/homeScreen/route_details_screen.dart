@@ -741,15 +741,14 @@ class RouteDetailsScreen extends StatelessWidget {
                   final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
 
-
                   await managerProviderServive.fetchServiceAgreementsForSalesMan(
                     DateTime.now(),'salesman',
                     executive.staffRoute.first,
                     agreementType: "NEW",
                     staffId: executive.staffId,
                   );
-                  await managerProvider.fetchTodayDeliveriesCount(regionId,routeNumber, first, last,form: "salesMen",userId: executive.staffId);
-                  print("222222222222222");
+                  await managerProvider.fetchTodayDeliveriesCountSalesMen(regionId,routeNumber, first, last,form: "salesMen",userId:executive.staffId );
+                  print("222222222222222"+executive.staffId);
 
                   Navigator.of(context).pop();
                   print("werftgh"+executive.staffRegionId);
