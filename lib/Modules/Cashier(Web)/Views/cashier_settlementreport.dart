@@ -113,7 +113,7 @@ class CashierSettlementReport extends StatelessWidget {
                               Text_Widget(
                                 text: '${
     value.settlements.fold(0.0,
-    (sum, item) => sum + item.salesByCredit)
+    (sum, item) => sum + item.salesByCard)
     }',
                                 fontSize: 14,
                                 fontweight: wt700,

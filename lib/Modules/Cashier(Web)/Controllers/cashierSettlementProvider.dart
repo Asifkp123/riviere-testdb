@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:excel/excel.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
 
 import '../models/cashSettleMentModel.dart';
@@ -33,7 +34,13 @@ class CashierSettlementProvider with ChangeNotifier {
 
   Future<void> fetchTotalDocCount() async {
     Query query = _settlementReports;
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? userRegionId = prefs.getString('regionId');
+    print("region id............"+userRegionId!);
 
+    if (userRegionId != null && userRegionId.isNotEmpty) {
+      query = query.where('REGION_ID', isEqualTo: userRegionId);
+    }
     if (_filterDate != null && _filterDate!.isNotEmpty) {
       try {
         List<String> dateParts = _filterDate!.split('/');
@@ -105,7 +112,13 @@ class CashierSettlementProvider with ChangeNotifier {
 
     try {
       Query query = _settlementReports;
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? userRegionId = prefs.getString('regionId');
+      print("region id............" + userRegionId!);
 
+      if (userRegionId != null && userRegionId.isNotEmpty) {
+        query = query.where('REGION_ID', isEqualTo: userRegionId);
+      }
       if (_filterDate != null && _filterDate!.isNotEmpty) {
         try {
           List<String> dateParts = _filterDate!.split('/');
