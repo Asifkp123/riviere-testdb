@@ -72,7 +72,6 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScr
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'package:riviere/add_customer.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/pendingTaskNewSctructure/pending_tasks_new_dashboard.dart';
-import 'package:riviere/phone_orders_dashboard.dart';
 
 import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
 import 'FORTESTING/ProviderForTest/TestProvider.dart';
@@ -144,7 +143,6 @@ import 'Modules/store manager (Web)/views/web_splashscreen.dart';
 import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
 import 'Modules/store manager (Web)/views/web_splashscreen.dart';
-import 'demo_responsive_list_detail.dart';
 // import 'dart:html' as html;
 
 // const String moduleName = String.fromEnvironment('MODULE_NAME');
