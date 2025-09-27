@@ -237,7 +237,7 @@
       print("jjjjjjjjjjjiou startIndex $startIndex  index $index");
 
       final serialNumber = (startIndex + index + 1).toString();
-      final slno = "${servicePro.pendingTaskCurrentPageIndex * servicePro.pendingTaskPageSize + index + 1}";
+      final slno = "${(servicePro.pendingTaskCurrentPageIndex - 1) * servicePro.pendingTaskPageSize + index + 1}";
       print("ytrytryyyyyyyyyyy serialNumber $serialNumber  slno = $slno");
 
       final rowData = [

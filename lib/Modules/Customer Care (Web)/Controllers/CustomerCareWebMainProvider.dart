@@ -576,7 +576,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'URGENT_ORDER': isUrgentOrderSelected ? 'Yes' : 'No',
         'PAYMENT_TYPE': _radioVal,
         'CUSTOMER_MESSAGE': messageController.text,
-        'BANK_TRANSFER_AMOUNT': phoneOrderAmountController.text.isNotEmpty || phoneOrderAmountController.text != ""? int.parse(phoneOrderAmountController.text) : '0',
+        'BANK_TRANSFER_AMOUNT': phoneOrderAmountController.text.isNotEmpty || phoneOrderAmountController.text != ""? int.parse(phoneOrderAmountController.text) : 0,
         // 'BANK_TRANSFER_AMOUNT':int.parse(phoneOrderAmountController.text),
         // -- Assignment
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
@@ -6910,8 +6910,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     if (pageIndex < activityPages.length && 
         activityPages[pageIndex].isNotEmpty) {
       print("Using cached page $pageIndex");
-      isLoadingFetchActivity = true;
-      notifyListeners();
+    isLoadingFetchActivity = true;
+    notifyListeners();
       activityCurrentPageIndex = pageIndex;
       processFetchedActivities(activityPages[pageIndex]);
       isLoadingFetchActivity = false;
@@ -6938,17 +6938,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       await fetchSpecificActivityPage(pageIndex, callType);
 
       // Check if the page was successfully fetched
-      if (pageIndex < activityPages.length) {
-        activityCurrentPageIndex = pageIndex;
-        processFetchedActivities(activityPages[pageIndex]);
+    if (pageIndex < activityPages.length) {
+      activityCurrentPageIndex = pageIndex;
+      processFetchedActivities(activityPages[pageIndex]);
       } else {
         print("Failed to fetch page $pageIndex: Not added to activityPages");
-      }
+    }
     } catch (e) {
       print("Error fetching page $pageIndex: $e");
     } finally {
-      isLoadingFetchActivity = false;
-      notifyListeners();
+    isLoadingFetchActivity = false;
+    notifyListeners();
     }
   }
 
@@ -11960,6 +11960,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 jobRollName: jobRollTitle,
               );
               fetchPhoneOrderJobRolesList.add(jobRoll);
+              print(fetchPhoneOrderJobRolesList.map((e) => e.jobRollID));
+              print("fetchPhoneOrderJobRolesList.map((e) => e.jobRollID)");
             }
           }
         }
@@ -13031,7 +13033,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             deactivatedCustomers++;
             break;
         }
-
+print(data['DSR_BOTTLES']);
+print("data['DSR_BOTTLES']");
         // Convert to your model
         CustomerDetails customer = CustomerDetails(
           slNO: startSerialNumber + i,
@@ -13657,7 +13660,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   // Region list for dropdown
   ///excel exporting function using xlsio
-  void exportCustomersToExcel(List customers) {
+  void exportCustomersToExcel(List<CustomerDetails> customers) {
     print("dfsdfsdfsdopioiutuyt ${customers.length}");
     // Create a new Excel workbook
     final workbook = xlsio.Workbook();
@@ -13715,7 +13718,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       String mobile = '';
       if (customer.mobilenumber is List) {
-        if (customer.mobileNumber.isNotEmpty) {
+        if (customer.mobileNumbers.isNotEmpty) {
           mobile = customer.mobileNumbers[0];
         }
       } else {
@@ -13730,8 +13733,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         customer.customerId,
         formatDate(customer.addedDate),
         mobile,
-        "Monday",
-        customer.weeklyConsumption.toString(),
+        // "Monday",
+        customer.serviceDay,
+        customer.dsrBottleCount.toString(),
         customer.location,
         customer.buildingName,
         customer.floor,
@@ -15479,6 +15483,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<void> fetchSalesExecitiveData(String query, BuildContext context,
       String routeId, String routeNO) async {
     print("Fetching Sales Manager for Route ID: $routeId");
+    print("Fetching Sales Manager for Route ID: $routeNO");
 
     try {
       isLoadingExecutive = true;
