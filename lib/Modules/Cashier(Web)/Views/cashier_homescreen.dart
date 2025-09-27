@@ -89,7 +89,7 @@ class CashierHomeScreen extends StatelessWidget {
     "Sales By Coupon",
     "Bottle Loss",
     "Shortage",  // Index 7
-    // "Excess",
+    "Deposit Returned",
     // Index 8
   ];
   final List<Color> colors = [
@@ -897,7 +897,7 @@ class CashierHomeScreen extends StatelessWidget {
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context55, int index) {
                           print("indexxxxxxxxxxxxx"+cashierPro.cashierSalesReportAmountList[index].toString());
-                            if (!cashierPro.isDriverSelected && (index == 8 || index == 9)) {
+                            if (!cashierPro.isDriverSelected && (index == 8 )) {
                               return const SizedBox.shrink();
                             }
                             return InkWell(
@@ -942,10 +942,11 @@ class CashierHomeScreen extends StatelessWidget {
                                 } else if  (index  == 8) {
                                   await cashierPro.fetchShortageOrExcess(cashierPro.searchStaffId, 'Shortage');
                                   callNext(shortageExcess(fromWhere: 'CASHIER', dataType: 'Shortage'), context);
-                                }  // else if (index == 9) {
-                                //   await cashierPro.fetchShortageOrExcess(cashierPro.searchStaffId, 'Excess');
-                                //   callNext(shortageExcess(fromWhere: 'CASHIER', dataType: 'Excess'), context);
-                                // }
+                                }
+                                else if (index == 9) {
+                                  await cashierPro.fetchDepositReturns(cashierPro.searchStaffId, 'Excess');
+                                  callNext(DepositReturn(fromWhere: 'CASHIER'), context);
+                                }
 
                                 // else if (index == 10) {
                                 //
@@ -1537,15 +1538,15 @@ class CashierHomeScreen extends StatelessWidget {
                                               Consumer<CashierProvider>(
                                                 builder: (context25,cashierPro,child) {
                                                   // reportPro.totalReturnSalesAmount+reportPro.totalCancelledSalesAmount
-                                                  print("💰 Total Sales by Cash: ${cashierPro.totalSalesByCashAmount}");
-                                                  print("↩️ Deposit Returned Amount: ${cashierPro.depositReturnedAmount.abs()}");
-                                                  print("📉 Shortage Amount: ${cashierPro.shortageAmount}");
-                                                  print("➕ Excess Amount: ${cashierPro.excessAmount}");
-                                                  return Text_Widget(
-                                                    text: "${cashierPro.totalSalesByCashAmount + (cashierPro.shortageAmount - cashierPro.depositReturnedAmount.abs())} AED",
-                                                    fontSize: 20,
-                                                    fontweight: wt600,
-                                                    color: whiteFFFF,
+                                                  // print("💰 Total Sales by Cash: ${cashierPro.totalSalesByCashAmount}");
+                                                  // print("↩️ Deposit Returned Amount: ${cashierPro.depositReturnedAmount.abs()}");
+                                                  // print("📉 Shortage Amount: ${cashierPro.shortageAmount}");
+                                                  // print("➕ Excess Amount: ${cashierPro.excessAmount}");
+                                                    return Text_Widget(
+                                                      text: "${cashierPro.totalSalesByCashAmount + (cashierPro.shortageAmount - cashierPro.depositReturnedAmount.abs())} AED",
+                                                      fontSize: 20,
+                                                      fontweight: wt600,
+                                                      color: whiteFFFF,
                                                   );
                                                   // return Text_Widget(
                                                   //   text: "${(cashierPro.totalSalesByCashAmount + cashierPro.excessAmount) - (cashierPro.depositReturnedAmount.abs() + cashierPro.shortageAmount)
@@ -1637,11 +1638,9 @@ class CashierHomeScreen extends StatelessWidget {
                                                                 textAlign: TextAlign.center,
                                                                   onChanged: (text){
 
-                                                                    double receivableAmount = (cashierPro.totalSalesByCashAmount
-                                                                        // + cashierPro.totalPenalty
-                                                                        + cashierPro.totalSalesByCardAmount
-                                                                        + cashierPro.excessAmount)
-                                                                        - (cashierPro.depositReturnedAmount + cashierPro.shortageAmount);
+                                                                    double receivableAmount = cashierPro.totalSalesByCashAmount +
+                                                                        (cashierPro.shortageAmount - cashierPro.depositReturnedAmount.abs());
+
 
                                                                     if(receivableAmount>0){
                                                                       if (text.isNotEmpty && double.tryParse(text) != null && double.parse(text) > receivableAmount) {
@@ -2052,7 +2051,20 @@ class CashierHomeScreen extends StatelessWidget {
                           ),
                           const SizedBox(width: 16),
 
-
+                          cashierPro.isLoadingDailySettlement
+                              ? const Expanded(
+                            child: Center(
+                              child: SizedBox(
+                                width: 28,
+                                height: 28,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.blue,
+                                ),
+                              ),
+                            ),
+                          )
+                              :
                           Expanded(
                             child: ElevatedButton(
                               style: ElevatedButton.styleFrom(
