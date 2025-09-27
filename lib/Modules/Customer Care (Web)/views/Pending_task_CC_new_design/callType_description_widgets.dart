@@ -320,53 +320,74 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                decoration: BoxDecoration(
-                  color: Colors.grey[100],
-                  borderRadius: BorderRadius.circular(6),
+                decoration: const BoxDecoration(
+                  border: Border(
+                    right: BorderSide(color: Colors.grey, width: 0.2),
+                  ),
                 ),
                 child: Column(
                   children: [
                     const Row(
                       children: [
                         Expanded(
-                          flex: 3,
+                          // flex: 3,
                           child: Text(
                             'Products',
                             style: TextStyle(fontWeight: FontWeight.w600),
                           ),
                         ),
                         Expanded(
-                          flex: 1,
+                          // flex: 1,
                           child: Text(
                             'Quantity',
                             style: TextStyle(fontWeight: FontWeight.w600),
                             textAlign: TextAlign.center,
                           ),
                         ),
-                        Expanded(
-                          flex: 2,
-                          child: Text(
-                            'Delivery Date',
-                            style: TextStyle(fontWeight: FontWeight.w600),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                        Expanded(
-                          flex: 2,
-                          child: Text(
-                            'Payment Type',
-                            style: TextStyle(fontWeight: FontWeight.w600),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
+                        // Expanded(
+                        //   flex: 2,
+                        //   child: Text(
+                        //     'Delivery Date',
+                        //     style: TextStyle(fontWeight: FontWeight.w600),
+                        //     textAlign: TextAlign.center,
+                        //   ),
+                        // ),
+                        // Expanded(
+                        //   flex: 2,
+                        //   child: Text(
+                        //     'Payment Type',
+                        //     style: TextStyle(fontWeight: FontWeight.w600),
+                        //     textAlign: TextAlign.center,
+                        //   ),
+                        // ),
                       ],
                     ),
-                    _buildOrderRow('Five Gallon Bottle', '2', '24 December 2025', 'Cash'),
-                    _buildOrderRow('220 ml (1 Carton)', '1', 'Urgent Order', 'Added Agent'),
-                    _buildOrderRow('330 ml (1 Carton)', '1', 'No', 'Rashid Ali'),
+                    _buildOrderRow('Five Gallon Bottle', '2'),
+                    _buildOrderRow('220 ml (1 Carton)', '1'),
+                    _buildOrderRow('330 ml (1 Carton)', '1'),
                   ],
                 ),
               ),
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        _buildDetailItem('Delivery Date', '24 December 2025'),
+                        _buildDetailItem('Payment Type', 'Cash'),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        _buildDetailItem('Urgent Order', 'No'),
+                        _buildDetailItem('Added Agent', 'Rashid Ali'),
+                      ],
+                    ),
+                  ],
+                ),
+              )
             ],
           ),
 
@@ -377,7 +398,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
     );
   }
 
-  Widget _buildOrderRow(String product, String quantity, String deliveryDate, String paymentType) {
+  Widget _buildOrderRow(String product, String quantity,) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
       decoration: const BoxDecoration(
@@ -387,40 +408,16 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Expanded(
-            flex: 3,
-            child: Text(
-              product,
-              style: const TextStyle(fontSize: 14),
-            ),
+          Text(
+            product,
+            style: const TextStyle(fontSize: 14),
           ),
-          Expanded(
-            flex: 1,
-            child: Text(
-              quantity,
-              style: const TextStyle(fontSize: 14),
-              textAlign: TextAlign.center,
-            ),
+          Text(
+            quantity,
+            style: const TextStyle(fontSize: 14),
+            textAlign: TextAlign.center,
           ),
-          Expanded(
-            flex: 2,
-            child: Text(
-              deliveryDate,
-              style: TextStyle(
-                fontSize: 12,
-                color: deliveryDate == 'Urgent Order' ? Colors.red : Colors.black54,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          Expanded(
-            flex: 2,
-            child: Text(
-              paymentType,
-              style: const TextStyle(fontSize: 14),
-              textAlign: TextAlign.center,
-            ),
-          ),
+
         ],
       ),
     );
