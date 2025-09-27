@@ -64,22 +64,21 @@ import '../../controllers/salesmanager_Home_Screen_Controller.dart';
                 builder: (context58, categoryProvider,child) {
                   return Column(
                     children: [
+                      categoryProvider.isLoadingAgre
+                          ? Center(child: CircularProgressIndicator())
+                          :
                       ServiceScreenTabbar(
+                        currentSelectedCategory: categoryProvider.selectedServiceCategory ?? "New",
                         onCategorySelected: (category) {
-print("ussssssssssssss $userId");
-print("staffId $staffId");
-print("from $from");
+
+                          print("ussssssssssssss $userId");
+                          print("staffId $staffId");
+                          print("from $from");
+
                           DateTime day = categoryProvider.selectedDate;
                           categoryProvider.setSelectedCategory(category);
                           categoryProvider.updateSelectDateExtra(day,from!,route);
                           categoryProvider.fetchServiceAgreementsForSalesMan(day,from!, route, agreementType: category.toUpperCase(),staffId:staffId );
-                          // if(from == "salesMen") {
-                          //   categoryProvider.fetchServiceAgreementsForSalesMan(DateTime.now(), route, agreementType: category.toUpperCase(),staffId: staffId);
-                          // }
-                          // else if(from == "route") {
-                          //   categoryProvider.fetchServiceAgreementsForSalesMan(day, route, agreementType: category.toUpperCase(),staffId:staffId );
-                          // }
-                          // categoryProvider.fetchServiceAgreementsForSalesMan(day, route, agreementType: category.toUpperCase());
                         },
                         ServiceNew: categoryProvider.serviceAgreementsBySalesMan.length,
                         SerivceExtra: categoryProvider.serviceAgreementsBySalesMan.length,
@@ -89,7 +88,7 @@ print("from $from");
                       ),
                       sizedBoxHT10,
                       Expanded(
-                        child: ServiceAgreementForSalesManager(userId: userId, userName: userName, userPhone: userPhone,route: route,staffId: staffId ,from: from!,),
+                        child:ServiceAgreementForSalesManager(userId: userId, userName: userName, userPhone: userPhone,route: route,staffId: staffId ,from: from!,),
                       ),
                     ],
                   );

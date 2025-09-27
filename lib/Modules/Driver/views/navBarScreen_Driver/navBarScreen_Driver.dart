@@ -65,7 +65,7 @@ class NavBarScreen_Driver extends StatelessWidget {
         userPhone: userPhone,
         userName: userName, userRouteNumber: userRouteNumber, userRegionId: userRegionId,
       ),
-      ServiceAgreementScreenForSalesMan(
+      ServiceAgreementScreenForSalesManDriver(
         userName: userName,route:userRouteNumber,userPhone: userPhone,userId: userId,),
       InventoryReport_driver(staffId: userId,routeId: userRouteId,),
     ];
@@ -418,7 +418,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                         DateTime day = DateTime.now();
                         DateTime firstDate = DateTime(day.year, day.month, day.day);
                         DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                        serviceProvider.fetchServiceAgreementsForSalesMan(userId, "NEW", firstDate, endDate);
+                        serviceProvider.fetchServiceAgreementsForSalesMan(userId, "EXTRA", firstDate, endDate);
                         serviceProvider.updateSelectDateExtra(day);
                         break;
                       case 4:
