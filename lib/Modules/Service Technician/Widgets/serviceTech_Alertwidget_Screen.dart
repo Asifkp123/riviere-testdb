@@ -97,7 +97,8 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId
                       ),
                     ),
                   ),
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
                         height: 45,
@@ -228,7 +229,8 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId
                   sizedBoxHT15,
                   SizedBox(
                     height: 37,
-                    child: Row(mainAxisSize: MainAxisSize.max,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.max,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         InkWell(
@@ -258,6 +260,8 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId
                 onTap: () async {
                   final updatedDate = SerTechPro.selectedDate;
                   final updatedTime = SerTechPro.selectedTime;
+                  Servicerequestcontrollers servReq =
+                  Provider.of<Servicerequestcontrollers>(context, listen: false);
 
                   if (updatedDate != null && updatedTime != null) {
                     final updatedDateTime = DateTime(
@@ -270,7 +274,7 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId
 
                   print(updatedDateTime.toString);
                print("fggggggggggggggggggg $requestId");
-                    SerTechPro.updateServicePendingDate(serialNo,requestId,updatedDateTime, context);
+                    SerTechPro.updateServicePendingDate(from,serialNo,requestId,updatedDateTime, servReq);
                     finish(context);
 
                   }

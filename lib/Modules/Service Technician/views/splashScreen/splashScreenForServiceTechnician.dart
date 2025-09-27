@@ -78,7 +78,7 @@ class _SplashScreenForServiceTechnicianState
       const userDesignation = ''; // Replace with actual data if available
       final userRegion = prefs.getString('region') ?? '';// Replace with actual data if available
       const userRegionId = ''; // Replace with actual data if available
-      serReq.fetchServiceRequestCount(userRouteNumber,userRegion);
+      // serReq.fetchServiceRequestCount(userRouteNumber,userRegion);
       serReq.fetchAndSetNotifications(userRouteNumber,userRegion);
       // Navigate to ServiceTechnicianHomeScreen
       Navigator.of(context).pushAndRemoveUntil(

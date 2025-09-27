@@ -389,6 +389,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
   List<ServiceRequestSalesMan> _allFacilityserviceRequests = [];
 
   List<ServiceRequestSalesMan> allServiceRequests = [];
+  List<ServiceRequestSalesMan> allServiceRequestsList = [];
   String? _error;
 
   ///counts
@@ -605,96 +606,56 @@ class Servicerequestcontrollers extends ChangeNotifier {
   List<Map<String, dynamic>> get salesProducts => _salesProducts;
 
   List<Map<String, dynamic>> get facilityProducts => _facilityProducts;
-  int combinedTotalCount = 0;
-  int pendingTotalCount = 0;
-  int combinedcompletedCount = 0;
+  int totalServiceProductsCount = 0;
+  int totalPendingCount = 0;
+  int totalServicedCount = 0;
 
-  Future<void> fetchServiceRequestCount(String serviceTechRoute, String region,
+  Future<void> fetchServiceRequestCount(String serviceTechRoute, String regionId,
       {String statusFilter = 'ALL'}) async {
     _isLoading = true;
     notifyListeners();
 
     try {
-      // Initialize counts
-      combinedcompletedCount = 0;
-      pendingTotalCount = 0;
-      combinedTotalCount = 0;
+      // Reset counts
+      totalServicedCount = 0;
+      totalPendingCount = 0;
+      totalServiceProductsCount = 0;
 
-      // Base query for service requests by salesman route
-      var query = FirebaseFirestore.instance
+      // Base query for the region
+      var baseQuery = FirebaseFirestore.instance
           .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: serviceTechRoute);
+          .where('REGION_ID', isEqualTo: regionId);
 
-      // Apply status filter if not 'ALL'
-      if (statusFilter != 'ALL') {
-        query = query.where('REQUEST_STATUS', isEqualTo: statusFilter);
-      }
+      // Run all aggregation queries in parallel using Future.wait
+      final results = await Future.wait([
+        // Pending requests
+        baseQuery
+            .where("REQUEST_STATUS", whereIn: ['PICKED_UP','IN_PROGRESS', 'SERVICE_PENDING', 'POSTPONED'])
+            .count()
+            .get(),
+        // Serviced requests
+        baseQuery
+            .where("REQUEST_STATUS", isEqualTo: 'SERVICED')
+            .count()
+            .get(),
+        // Total requests
+        baseQuery.count().get(),
+      ]);
 
-      // Fetch data from Firestore
-      final snap = await query.get();
+      // Assign results
+      totalPendingCount = results[0].count ?? 0;
+      totalServicedCount = results[1].count ?? 0;
+      totalServiceProductsCount = results[2].count ?? 0;
 
-      // Process requests
-      final allRequests = snap.docs
-          .map((d) => ServiceRequestSalesMan.fromFirestore(d.data()))
-          .toList();
-
-      // Counters for individual statuses
-      int servicedCount = 0;
-      int returnedCount = 0;
-      int completedCount = 0;
-      int servicePendingCount = 0;
-      int inProgressCount = 0;
-      int postponedCount = 0;
-
-      // Process each request
-      for (var r in allRequests) {
-        // Count statuses for completed and pending totals
-        switch (r.requestStatus?.toUpperCase()) {
-          case 'SERVICED':
-            servicedCount++;
-            break;
-          case 'RETURNED FROM STORE':
-            returnedCount++;
-            break;
-          case 'COMPLETED':
-            completedCount++;
-            break;
-          case 'SERVICE_PENDING':
-            servicePendingCount++;
-            break;
-          case 'IN_PROGRESS':
-            inProgressCount++;
-            break;
-          case 'POSTPONED':
-            postponedCount++;
-            break;
-          default:
-            break;
-        }
-      }
-
-      // Calculate total counts
-      combinedTotalCount = combinedcompletedCount + pendingTotalCount;
-      combinedcompletedCount = servicedCount + returnedCount + completedCount;
-      pendingTotalCount =
-          servicePendingCount + inProgressCount + postponedCount;
-
-      // Log counts for debugging
-      debugPrint(
-          'Service request counts for route=$serviceTechRoute, region=$region, status=$statusFilter:');
-      debugPrint('Total Requests: $combinedTotalCount');
-      debugPrint(
-          'Completed (Serviced: $servicedCount, Returned: $returnedCount, Completed: $completedCount): $combinedcompletedCount');
-      debugPrint(
-          'Pending (Service Pending: $servicePendingCount, In Progress: $inProgressCount, Postponed: $postponedCount): $pendingTotalCount');
+      debugPrint('Counts -> Pending: $totalPendingCount, Serviced: $totalServicedCount, Total: $totalServiceProductsCount');
     } catch (e) {
       debugPrint('Error fetching service request counts: $e');
-      // Handle error (e.g., set error state, notify UI)
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
+
 
   List<String> allRoutes = ["All"];
   List<String> routeNumbers = ["All"];
@@ -1085,332 +1046,31 @@ if(querySnapShot.docs.isNotEmpty){
   // Setter for search query
   void setSearchQuery(String query) {
     _searchQuery = query.toLowerCase();
-    filterServiceRequests();
+    // filterServiceRequests();
     notifyListeners();
   }
 
-  void filterServiceRequests() {
-    bool matchesSearchAndDate(ServiceRequestSalesMan request,
-        String searchQuery) {
-      final matchesSearch = searchQuery.isEmpty ||
-          request.serviceRequestId.toLowerCase().contains(
-              searchQuery.toLowerCase()) ||
-          request.customerName.toLowerCase().contains(
-              searchQuery.toLowerCase()) ||
-          request.complaintTitle.toLowerCase().contains(
-              searchQuery.toLowerCase());
-
-
-      final matchesDate = salesManagerHomeScreenSelectedFromDate == null ||
-          salesManagerHomeScreenSelectedToDate == null ||
-          (request.createdDate.toDate().isAfter(
-              salesManagerHomeScreenSelectedFromDate!.subtract(
-                  const Duration(days: 1))) &&
-              request.createdDate.toDate().isBefore(
-                  salesManagerHomeScreenSelectedToDate!.add(
-                      const Duration(days: 1))));
-
-
-      return matchesSearch && matchesDate;
+  void filterServiceRequests(String text) {
+    if (text.isEmpty) {
+      allServiceRequests = List.from(allServiceRequestsList);
+    } else {
+      allServiceRequests = allServiceRequestsList
+          .where((e) => e.serialNumber.toLowerCase().contains(text.toLowerCase())).toList();
     }
-
-
-    _filteredAllSaleServiceRequests = _allserviceRequests.where((request) {
-      return matchesSearchAndDate(request, _searchQuery);
-    }).toList();
-
-    _filteredAllFacilityServiceRequests =
-        _allFacilityserviceRequests.where((request) {
-          return matchesSearchAndDate(request, _searchQuery);
-        }).toList();
-
-    _filteredPendingServiceRequests = _pendingserviceRequests.where((request) {
-      return matchesSearchAndDate(request, _searchQuery);
-    }).toList();
-
-    _filteredPickedUpServiceRequests =
-        _pickedupserviceRequests.where((request) {
-          return matchesSearchAndDate(request, _searchQuery);
-        }).toList();
-
-    _filteredPickedUpFacilityServiceRequests =
-        _pickedupfacilityserviceRequests.where((request) {
-          return matchesSearchAndDate(request, _searchQuery);
-        }).toList();
-
-    _filteredServicePendingRequests = _servicePendingRequests.where((request) {
-      return matchesSearchAndDate(request, _searchQuery);
-    }).toList();
-
-    _filteredServiceFacilityPendingRequests =
-        _servicefacilityPendingRequests.where((request) {
-          return matchesSearchAndDate(request, _searchQuery);
-        }).toList();
-
-    _filteredInProgressServiceRequests =
-        _inprogressserviceRequests.where((request) {
-          return matchesSearchAndDate(request, _searchQuery);
-        }).toList();
-
-    _filteredInProgressFacilityServiceRequests =
-        _inprogressfacilityserviceRequests.where((request) {
-          return matchesSearchAndDate(request, _searchQuery);
-        }).toList();
-
-    _filteredPostponedServiceRequests =
-        _postponedserviceRequests.where((request) {
-          return matchesSearchAndDate(request, _searchQuery);
-        }).toList();
-
-    _filteredPostponedFacilityServiceRequests =
-        _postponedfacilityserviceRequests.where((request) {
-          return matchesSearchAndDate(request, _searchQuery);
-        }).toList();
-
-    _filteredServiceRequests = _serviceRequests.where((request) {
-      return matchesSearchAndDate(request, _searchQuery);
-    }).toList();
-
-    _filteredServiceFacilityRequests =
-        _servicefacilityRequests.where((request) {
-          return matchesSearchAndDate(request, _searchQuery);
-        }).toList();
-
-    _filteredReturnedRequests = _returnedRequests.where((request) {
-      return matchesSearchAndDate(request, _searchQuery);
-    }).toList();
-
-    _filteredReturnedFacilityRequests =
-        _returnedfacilityRequests.where((request) {
-          return matchesSearchAndDate(request, _searchQuery);
-        }).toList();
-
-    _filteredApprovedServiceRequests =
-        _approvedserviceRequests.where((request) {
-          return matchesSearchAndDate(request, _searchQuery);
-        }).toList();
-
-    _filteredCompletedFacilityRequests =
-        _completedfacilityRequests.where((request) {
-          return matchesSearchAndDate(request, _searchQuery);
-        }).toList();
-    _filteredapprovalwaitingServiceRequests =
-        _approvalwaitingserviceRequests.where((request) {
-          return matchesSearchAndDate(request, _searchQuery);
-        }).toList();
-    // Debugging output
-    print('Search query: $_searchQuery');
-    print('Date range: ${salesManagerHomeScreenSelectedFromDate?.toString() ??
-        'null'} to ${salesManagerHomeScreenSelectedToDate?.toString() ??
-        'null'}');
-    print('Filtered All Service Requests: ${_filteredAllSaleServiceRequests
-        .length} items');
-    for (var request in _filteredAllSaleServiceRequests) {
-      print('  - Service Request ID: ${request
-          .serviceRequestId}, Customer Name: ${request
-          .customerName}, Complaint Title: ${request
-          .complaintTitle}, Created Date: ${request.createdDate.toDate()}');
-    }
-    print(
-        'Filtered All Facility Service Requests: ${_filteredAllFacilityServiceRequests
-            .length} items');
-    _filteredAllFacilityServiceRequests.forEach((request) {
-      print('  - Service Request ID: ${request
-          .serviceRequestId}, Customer Name: ${request
-          .customerName}, Complaint Title: ${request
-          .complaintTitle}, Created Date: ${request.createdDate.toDate()}');
-    });
-    // Add similar print statements for other lists if needed
-
     notifyListeners();
   }
-
-  Future<void> fetchAllSalesServiceRequests(String regionId) async {
-    try {
-      _isLoading = true;
-      _error = null;
-      notifyListeners();
-
-      final db = FirebaseFirestore.instance;
-      final querySnapshot = await db
-          .collection('SERVICE_REQUEST')
-          .where('REGION_ID', isEqualTo: regionId)
-          .get();
-      _allserviceRequests = querySnapshot.docs
-          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
-          .toList();
-      print("Initial service requests fetched: ${_allserviceRequests.length}");
-      print(
-          "Customer IDs in service requests: ${_allserviceRequests.map((r) => r
-              .customerId).toList()}");
-
-      if (_allserviceRequests.isEmpty) {
-        print("Warning: serviceRequests is empty. No customer IDs to process.");
-        _allserviceRequests = [];
-        _filteredAllSaleServiceRequests = [];
-        _salesProducts = [];
-        _isLoading = false;
-        notifyListeners();
-        return;
-      }
-
-      List<String> customerIds = _allserviceRequests
-          .map((request) => request.customerId)
-          .toSet()
-          .toList();
-      print("Unique customer IDs: $customerIds");
-
-      List<Map<String, dynamic>> salesProducts = [];
-      List<String> salesCustomerIds = [];
-      for (String customerId in customerIds) {
-        print("Fetching customer data for ID: $customerId");
-        final customerSnapshot = await db
-            .collection('CUSTOMERS')
-            .where('CUSTOMER_ID', isEqualTo: customerId)
-            .get();
-        print("Customer documents found for $customerId: ${customerSnapshot.docs
-            .length}");
-
-        for (var doc in customerSnapshot.docs) {
-          var customerData = doc.data();
-          print("Customer data for $customerId: $customerData");
-          if (customerData.containsKey('PRODUCTS') &&
-              customerData['PRODUCTS'] is Map) {
-            Map<String, dynamic> products = customerData['PRODUCTS'];
-            products.forEach((productName, productDetails) {
-              if (productDetails['PLAN'] == 'Sale') {
-                salesProducts.add({
-                  'CUSTOMER_ID': customerId,
-                  'PRODUCT_NAME': productName,
-                  'PRODUCT_DETAILS': productDetails,
-                });
-                salesCustomerIds.add(customerId);
-                print("Added sale product for $customerId: $productName");
-              }
-            });
-          } else {
-            print("No valid PRODUCTS map for customer $customerId");
-          }
-        }
-      }
-
-      print("Sales customer IDs: $salesCustomerIds");
-      // _allserviceRequests = _allserviceRequests
-      //     .where((request) => salesCustomerIds.contains(request.customerId))
-      //     .toList();
-      print("Filtered service requests: ${_allserviceRequests.length}");
-
-      _salesProducts = salesProducts;
-      filterServiceRequests();
-      _isLoading = false;
-      notifyListeners();
-
-      print("Fetched ${_allserviceRequests
-          .length} service requests for route: $regionId");
-      print("Fetched ${_salesProducts
-          .length} sale products with Five Gallon Bottle for customers.");
-    } catch (e) {
-      print('Error fetching service requests or products: $e');
-      _error = e.toString();
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> fetchAllFacilityServiceRequests(String regionId) async {
-    print("region id for facility ........."+regionId);
-    try {
-      _isLoading = true;
-      _error = null;
-      notifyListeners();
-
-      final db = FirebaseFirestore.instance;
-      final querySnapshot = await db
-          .collection('SERVICE_REQUEST')
-          .where('REGION_ID', isEqualTo: regionId)
-          .get();
-
-      _allFacilityserviceRequests = querySnapshot.docs
-          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
-          .toList();
-
-      // Step 1: Extract customer IDs from _allFacilityserviceRequests (not _allserviceRequests)
-      if (_allFacilityserviceRequests.isEmpty) {
-        print(
-            "Warning: _allFacilityserviceRequests is empty. No customer IDs to process.");
-        _allFacilityserviceRequests = [];
-        _filteredAllFacilityServiceRequests = [];
-        _facilityProducts = [];
-        _isLoading = false;
-        notifyListeners();
-        return;
-      }
-      List<String> customerIds = _allFacilityserviceRequests
-          .map((request) => request.customerId)
-          .toSet()
-          .toList();
-
-      // Rest of the code remains the same...
-      List<Map<String, dynamic>> facilityProducts = [];
-      List<String> facilityCustomerIds = [];
-      for (String customerId in customerIds) {
-        final customerSnapshot = await db
-            .collection('CUSTOMERS')
-            .where('CUSTOMER_ID', isEqualTo: customerId)
-            .get();
-
-        for (var doc in customerSnapshot.docs) {
-          var customerData = doc.data();
-          if (customerData.containsKey('PRODUCTS') &&
-              customerData['PRODUCTS'] is Map) {
-            Map<String, dynamic> products = customerData['PRODUCTS'];
-            products.forEach((productName, productDetails) {
-              if (productDetails['PLAN'] == 'Facility') {
-                facilityProducts.add({
-                  'CUSTOMER_ID': customerId,
-                  'PRODUCT_NAME': productName,
-                  'PRODUCT_DETAILS': productDetails,
-                });
-                facilityCustomerIds.add(customerId);
-              }
-            });
-          }
-        }
-      }
-
-      _allFacilityserviceRequests = _allFacilityserviceRequests
-          .where((request) => facilityCustomerIds.contains(request.customerId))
-          .toList();
-
-      _facilityProducts = facilityProducts;
-      filterServiceRequests();
-      _isLoading = false;
-      notifyListeners();
-
-      print("Fetched ${_allFacilityserviceRequests
-          .length} facility service requestsssssssssss for REGION: $regionId");
-      print("Fetched facilituuuuu${facilityProducts
-          .length} facility products with Five Gallon Bottle for customers.");
-    } catch (e) {
-      print('Error fetching service requests or products: $e');
-      _error = e.toString();
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
 
 
   Future<void> fetchAllServiceRequests(
       String regionId, String status, String category) async {
-    print(
-        "Fetching service requests for region: $regionId with status: $status category $category");
+    print("Fetching service requests for region: $regionId with status: $status category $category");
 
     try {
       _isLoading = true;
       _error = null;
       notifyListeners();
       allServiceRequests.clear();
+      allServiceRequestsList.clear();
 
       final db = FirebaseFirestore.instance;
 
@@ -1432,10 +1092,14 @@ if(querySnapShot.docs.isNotEmpty){
       }
 
       if (querySnapshot.docs.isNotEmpty) {
+        allServiceRequests.clear();
+        allServiceRequestsList.clear();
         for (var element in querySnapshot.docs) {
           final data = element.data() as Map<String, dynamic>;
-          allServiceRequests.add(ServiceRequestSalesMan.fromFirestore(data));
+          allServiceRequestsList.add(ServiceRequestSalesMan.fromFirestore(data));
         }
+        allServiceRequests=allServiceRequestsList;
+        notifyListeners();
         print("Initial service requests fetched new: ${allServiceRequests.length}");
       } else {
         print("No service requests found.");
@@ -1469,7 +1133,7 @@ if(querySnapShot.docs.isNotEmpty){
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
           .toList();
       _pendingServiceRequestsCount = _pendingserviceRequests.length;
-      filterServiceRequests();
+      // filterServiceRequests();
       _isLoading = false;
 
       notifyListeners();
@@ -1478,724 +1142,6 @@ if(querySnapShot.docs.isNotEmpty){
       print('Error fetching service requests: $e');
       _pendingServiceRequestsCount = 0; // Reset count on error
       _pendingserviceRequests = [];
-      _error = e.toString();
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> fetchPickUpServiceRequests(String routeNumber,String saleType) async {
-    try {
-      _isLoading = true;
-      _error = null;
-      notifyListeners();
-
-      final db = FirebaseFirestore.instance;
-      final querySnapshot = await db
-          .collection('SERVICE_REQUEST').where(
-          'REQUEST_STATUS', isEqualTo: 'PICKED_UP')
-          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where('SALE_TYPE', isEqualTo: saleType)
-          .get();
-
-      _pickedupserviceRequests = querySnapshot.docs
-          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
-          .toList();
-
-      // Step 1: Extract customer IDs from service requests
-      List<String> customerIds = _pickedupserviceRequests
-          .map((request) => request.customerId)
-          .toSet()
-          .toList();
-
-      // Step 2: Fetch products for each customer ID and filter for 'Sales' plan
-      List<Map<String, dynamic>> salesProducts = [];
-      for (String customerId in customerIds) {
-        final customerSnapshot = await db
-            .collection('SERIAL_NUMBER')
-            .where('SERIAL_NUMBER', isEqualTo: customerId)
-            .get();
-        if(customerSnapshot.docs.isNotEmpty){
-          var customerData = customerSnapshot.docs.first.data();
-          if (customerData.containsKey('PRODUCTS') &&
-              customerData['PRODUCTS'] is Map) {
-            Map<String, dynamic> products = customerData['PRODUCTS'];
-            // Iterate over each product entry in the PRODUCTS map
-            products.forEach((productName, productDetails) {
-              if (productDetails['PLAN'] == 'Sale') {
-                salesProducts.add({
-                  'CUSTOMER_ID': customerId,
-                  'PRODUCT_NAME': productName,
-                  'PRODUCT_DETAILS': productDetails,
-                });
-              }
-            });
-          }
-        }
-
-          // Check if PRODUCTS field exists and is a map
-
-      }
-
-
-      _salesProducts = salesProducts;
-
-      _isLoading = false;
-      _pickedupserviceRequestsCount = _pickedupserviceRequests.length;
-      notifyListeners();
-
-      print("Fetched ${_pickedupserviceRequests
-          .length} pending service requests for route: $routeNumber");
-      print("Fetched ${salesProducts
-          .length} sales products with Five Gallon Bottle for customers.");
-    } catch (e) {
-      print('Error fetching service requests or products: $e');
-      _error = e.toString();
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> fetchPickUpFacilityServiceRequests(String servicetechroute) async {
-    try {
-      _isLoading = true;
-      _error = null;
-      notifyListeners();
-
-      final db = FirebaseFirestore.instance;
-      final querySnapshot = await db
-          .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: servicetechroute).where(
-          'REQUEST_STATUS', isEqualTo: 'PICKED_UP')
-          .get();
-
-      _pickedupfacilityserviceRequests = querySnapshot.docs
-          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
-          .toList();
-
-      // Step 1: Extract customer IDs from _allserviceRequests
-      if (_pickedupfacilityserviceRequests.isEmpty) {
-        print(
-            "Warning: _allserviceRequests is empty. No customer IDs to process.");
-        _pickedupfacilityserviceRequests = [];
-        _filteredPickedUpFacilityServiceRequests = [];
-        _facilityProducts = [];
-        _isLoading = false;
-        notifyListeners();
-        return;
-      }
-      List<String> customerIds = _pickedupfacilityserviceRequests
-          .map((request) => request.customerId)
-          .toSet()
-          .toList();
-
-      // Step 2: Fetch products for each customer ID and filter for 'Facility' plan
-      List<Map<String, dynamic>> facilityProducts = [];
-      List<String> facilityCustomerIds = [
-      ]; // Track customers with Facility products
-      for (String customerId in customerIds) {
-        final customerSnapshot = await db
-            .collection('CUSTOMERS')
-            .where('CUSTOMER_ID', isEqualTo: customerId)
-            .get();
-
-        for (var doc in customerSnapshot.docs) {
-          var customerData = doc.data();
-          // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') &&
-              customerData['PRODUCTS'] is Map) {
-            Map<String, dynamic> products = customerData['PRODUCTS'];
-            // Iterate over each product entry in the PRODUCTS map
-            products.forEach((productName, productDetails) {
-              if (productDetails['PLAN'] == 'Facility') {
-                facilityProducts.add({
-                  'CUSTOMER_ID': customerId,
-                  'PRODUCT_NAME': productName,
-                  'PRODUCT_DETAILS': productDetails,
-                });
-                facilityCustomerIds.add(
-                    customerId); // Track customers with Facility products
-              }
-            });
-          }
-        }
-      }
-
-      // Step 3: Filter _allFacilityserviceRequests to include only service requests for customers with Facility products
-      _pickedupfacilityserviceRequests = _pickedupfacilityserviceRequests
-          .where((request) => facilityCustomerIds.contains(request.customerId))
-          .toList();
-
-      // Step 4: Store the filtered facility products
-      _facilityProducts = facilityProducts;
-      filterServiceRequests();
-      _isLoading = false;
-      _pickedupserviceRequestsFacilityCount =
-          _pickedupfacilityserviceRequests.length;
-      notifyListeners();
-
-      print("Fetched ${_pickedupfacilityserviceRequests
-          .length} facility service requests for route: $servicetechroute");
-      print("Fetched ${facilityProducts
-          .length} facility products with Five Gallon Bottle for customers.");
-    } catch (e) {
-      print('Error fetching service requests or products: $e');
-      _error = e.toString();
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> fetchServicePendingRequests(String regionId) async {
-    print("region id ........."+regionId);
-    try {
-      _isLoading = true;
-      _error = null;
-      notifyListeners();
-
-      final db = FirebaseFirestore.instance;
-      final querySnapshot = await db
-          .collection('SERVICE_REQUEST').where(
-          'REQUEST_STATUS', isEqualTo: 'SERVICE_PENDING')
-          .where('REGION_ID', isEqualTo: regionId)
-          .get();
-
-      _servicePendingRequests = querySnapshot.docs
-          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
-          .toList();
-
-      // Step 1: Extract customer IDs from service requests
-      List<String> customerIds = _servicePendingRequests
-          .map((request) => request.customerId)
-          .toSet()
-          .toList();
-
-      // Step 2: Fetch products for each customer ID and filter for 'Facility' plan
-      List<Map<String, dynamic>> facilityProducts = [];
-      for (String customerId in customerIds) {
-        final customerSnapshot = await db
-            .collection('CUSTOMERS')
-            .where('CUSTOMER_ID', isEqualTo: customerId)
-            .get();
-
-        for (var doc in customerSnapshot.docs) {
-          var customerData = doc.data();
-          // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') &&
-              customerData['PRODUCTS'] is Map) {
-            Map<String, dynamic> products = customerData['PRODUCTS'];
-            // Iterate over each product entry in the PRODUCTS map
-            products.forEach((productName, productDetails) {
-              if (productDetails['PLAN'] == 'Sale') {
-                facilityProducts.add({
-                  'CUSTOMER_ID': customerId,
-                  'PRODUCT_NAME': productName,
-                  'PRODUCT_DETAILS': productDetails,
-                });
-              }
-            });
-          }
-        }
-      }
-
-      // Step 3: Store the filtered facility products
-      _facilityProducts = facilityProducts;
-      filterServiceRequests();
-      _isLoading = false;
-      _serviceRequestsCount = _servicePendingRequests.length;
-      notifyListeners();
-
-      print("Fetched ${_servicePendingRequests
-          .length} pending service requests for region: $regionId");
-      print("Fetched ${facilityProducts
-          .length} facility products with Five Gallon Bottle for customers.");
-    } catch (e) {
-      print('Error fetching service requests or products: $e');
-      _error = e.toString();
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> fetchServiceFacilityServiceRequests(String regionId) async {
-    print("region id ........."+regionId);
-    try {
-      _isLoading = true;
-      _error = null;
-      notifyListeners();
-
-      final db = FirebaseFirestore.instance;
-      final querySnapshot = await db
-          .collection('SERVICE_REQUEST')
-          .where('REGION_ID', isEqualTo: regionId)
-          .where('REQUEST_STATUS', isEqualTo: 'SERVICE_PENDING')
-          .get();
-
-      _servicefacilityPendingRequests = querySnapshot.docs
-          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
-          .toList();
-
-      // Step 1: Extract customer IDs from _allserviceRequests
-      if (_servicefacilityPendingRequests.isEmpty) {
-        print(
-            "Warning: _allserviceRequests is empty. No customer IDs to process.");
-        _servicefacilityPendingRequests = [];
-        _filteredServiceFacilityPendingRequests = [];
-        _facilityProducts = [];
-        _isLoading = false;
-        notifyListeners();
-        return;
-      }
-      List<String> customerIds = _servicefacilityPendingRequests
-          .map((request) => request.customerId)
-          .toSet()
-          .toList();
-
-      // Step 2: Fetch products for each customer ID and filter for 'Facility' plan
-      List<Map<String, dynamic>> facilityProducts = [];
-      List<String> facilityCustomerIds = [
-      ]; // Track customers with Facility products
-      for (String customerId in customerIds) {
-        final customerSnapshot = await db
-            .collection('CUSTOMERS')
-            .where('CUSTOMER_ID', isEqualTo: customerId)
-            .get();
-
-        for (var doc in customerSnapshot.docs) {
-          var customerData = doc.data();
-          // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') &&
-              customerData['PRODUCTS'] is Map) {
-            Map<String, dynamic> products = customerData['PRODUCTS'];
-            // Iterate over each product entry in the PRODUCTS map
-            products.forEach((productName, productDetails) {
-              if (productDetails['PLAN'] == 'Facility') {
-                facilityProducts.add({
-                  'CUSTOMER_ID': customerId,
-                  'PRODUCT_NAME': productName,
-                  'PRODUCT_DETAILS': productDetails,
-                });
-                facilityCustomerIds.add(
-                    customerId); // Track customers with Facility products
-              }
-            });
-          }
-        }
-      }
-
-      // Step 3: Filter _allFacilityserviceRequests to include only service requests for customers with Facility products
-      _servicefacilityPendingRequests = _servicefacilityPendingRequests
-          .where((request) => facilityCustomerIds.contains(request.customerId))
-          .toList();
-
-      // Step 4: Store the filtered facility products
-      _facilityProducts = facilityProducts;
-      filterServiceRequests();
-      _servicePendingRequestsFacilityCount =
-          _servicefacilityPendingRequests.length;
-      _isLoading = false;
-      notifyListeners();
-
-      print("Fetched ${_servicefacilityPendingRequests
-          .length} facility service requests for region: $regionId");
-      print("Fetched ${facilityProducts
-          .length} facility products with Five Gallon Bottle for customers.");
-    } catch (e) {
-      print('Error fetching service requests or products: $e');
-      _error = e.toString();
-      _isLoading = false;
-
-      notifyListeners();
-    }
-  }
-
-  Future<void> fetchInProgressServiceRequests(String servicetechroute) async {
-    print(servicetechroute + "inprogresssssds dddddddd");
-    print("inProgress");
-    try {
-      _isLoading = true;
-      _error = null;
-      notifyListeners();
-
-      final db = FirebaseFirestore.instance;
-      print("Executing Firestore query for route: $servicetechroute");
-      final querySnapshot = await db
-          .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: servicetechroute)
-          .where('REQUEST_STATUS', isEqualTo: 'IN_PROGRESS')
-          .get()
-          .catchError((error) {
-        print("Firestore query failed: $error");
-        throw error; // Re-throw to ensure catch block handles it
-      });
-      print("Query returned ${querySnapshot.docs.length} documents");
-
-      _inprogressserviceRequests = querySnapshot.docs
-          .map((doc) {
-        print("Processing document: ${doc.data()}");
-        try {
-          return ServiceRequestSalesMan.fromFirestore(doc.data());
-        } catch (e) {
-          print("Error parsing document ${doc.id}: $e");
-          return null;
-        }
-      })
-          .where((request) => request != null)
-          .map((request) => request!) // Assert non-null
-          .toList();
-      print("Mapped ${_inprogressserviceRequests.length} service requests");
-
-      if (_inprogressserviceRequests.isEmpty) {
-        print(
-            "Warning: _inprogressserviceRequests is empty. No customer IDs to process.");
-        _inprogressserviceRequests = [];
-        _filteredInProgressServiceRequests = [];
-        _salesProducts = [];
-        _isLoading = false;
-        notifyListeners();
-        return;
-      }
-
-      List<String> customerIds = _inprogressserviceRequests
-          .map((request) => request.customerId)
-          .toSet()
-          .toList();
-      print("Customer IDs: $customerIds");
-
-      List<Map<String, dynamic>> saleProducts = [];
-      List<String> saleCustomerIds = [];
-      for (String customerId in customerIds) {
-        print("Fetching customer data for ID: $customerId");
-        final customerSnapshot = await db
-            .collection('CUSTOMERS')
-            .where('CUSTOMER_ID', isEqualTo: customerId)
-            .get();
-        print("Customer $customerId has ${customerSnapshot.docs
-            .length} documents");
-
-        for (var doc in customerSnapshot.docs) {
-          var customerData = doc.data();
-          print("Customer data: $customerData");
-          if (customerData.containsKey('PRODUCTS') &&
-              customerData['PRODUCTS'] is Map) {
-            Map<String, dynamic> products = customerData['PRODUCTS'];
-            print("Products for $customerId: $products");
-            products.forEach((productName, productDetails) {
-              if (productDetails['PLAN'] == 'Sale') {
-                saleProducts.add({
-                  'CUSTOMER_ID': customerId,
-                  'PRODUCT_NAME': productName,
-                  'PRODUCT_DETAILS': productDetails,
-                });
-                saleCustomerIds.add(customerId);
-                print("Added sale product for $customerId: $productName");
-              } else {
-                print(
-                    "Product $productName skipped, PLAN is ${productDetails['PLAN']}");
-              }
-            });
-          } else {
-            print("No valid PRODUCTS map for customer $customerId");
-          }
-        }
-      }
-      print("Sale customer IDs: $saleCustomerIds");
-
-      // _inprogressserviceRequests = _inprogressserviceRequests
-      //     .where((request) => saleCustomerIds.contains(request.customerId))
-      //     .toList();
-      print("Filtered in-progress requests: ${_inprogressserviceRequests
-          .length}");
-
-      _salesProducts = saleProducts;
-      filterServiceRequests();
-      _inprogressserviceRequestsCount = _inprogressserviceRequests.length;
-      _isLoading = false;
-      notifyListeners();
-
-      print(
-          "Fetched ${_inprogressserviceRequestsCount} count service requests for route: $servicetechroute");
-      print("Fetched ${_inprogressserviceRequests
-          .length} sale service requests for route: $servicetechroute");
-      print("Fetched ${_salesProducts
-          .length} sale products with Five Gallon Bottle for customers.");
-    } catch (e, stackTrace) {
-      print('Error fetching service requests or products: $e');
-      print('Stack trace: $stackTrace');
-      _error = e.toString();
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> fetchInProgressFacilityServiceRequests(
-      String servicetechroute)
-  async {print("inProgressfacility");
-    try {
-      _isLoading = true;
-      _error = null;
-      notifyListeners();
-
-      final db = FirebaseFirestore.instance;
-      final querySnapshot = await db
-          .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: servicetechroute).where(
-          'REQUEST_STATUS', isEqualTo: 'IN_PROGRESS')
-          .get();
-
-      _inprogressfacilityserviceRequests = querySnapshot.docs
-          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
-          .toList();
-
-      // Step 1: Extract customer IDs from _allserviceRequests
-      if (_inprogressfacilityserviceRequests.isEmpty) {
-        print(
-            "Warning: _allserviceRequests is empty. No customer IDs to process.");
-        _inprogressfacilityserviceRequests = [];
-        _filteredInProgressFacilityServiceRequests = [];
-        _facilityProducts = [];
-        _isLoading = false;
-        notifyListeners();
-        return;
-      }
-      List<String> customerIds = _inprogressfacilityserviceRequests
-          .map((request) => request.customerId)
-          .toSet()
-          .toList();
-
-      // Step 2: Fetch products for each customer ID and filter for 'Facility' plan
-      List<Map<String, dynamic>> facilityProducts = [];
-      List<String> facilityCustomerIds = [
-      ]; // Track customers with Facility products
-      for (String customerId in customerIds) {
-        final customerSnapshot = await db
-            .collection('CUSTOMERS')
-            .where('CUSTOMER_ID', isEqualTo: customerId)
-            .get();
-
-        for (var doc in customerSnapshot.docs) {
-          var customerData = doc.data();
-          // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') &&
-              customerData['PRODUCTS'] is Map) {
-            Map<String, dynamic> products = customerData['PRODUCTS'];
-            // Iterate over each product entry in the PRODUCTS map
-            products.forEach((productName, productDetails) {
-              if (productDetails['PLAN'] == 'Facility') {
-                facilityProducts.add({
-                  'CUSTOMER_ID': customerId,
-                  'PRODUCT_NAME': productName,
-                  'PRODUCT_DETAILS': productDetails,
-                });
-                facilityCustomerIds.add(
-                    customerId); // Track customers with Facility products
-              }
-            });
-          }
-        }
-      }
-
-      // Step 3: Filter _allFacilityserviceRequests to include only service requests for customers with Facility products
-      _inprogressfacilityserviceRequests = _inprogressfacilityserviceRequests
-          .where((request) => facilityCustomerIds.contains(request.customerId))
-          .toList();
-
-      // Step 4: Store the filtered facility products
-      _facilityProducts = facilityProducts;
-      filterServiceRequests();
-      _inprogressserviceRequestsFacilityCount =
-          _inprogressfacilityserviceRequests.length;
-      _isLoading = false;
-      notifyListeners();
-
-      print("Fetched ${_inprogressfacilityserviceRequests
-          .length} facility service requests for route: $servicetechroute");
-      print("Fetched ${facilityProducts
-          .length} facility products with Five Gallon Bottle for customers.");
-    } catch (e) {
-      print('Error fetching service requests or products: $e');
-      _error = e.toString();
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> fetchPostponedServiceRequests(String servicetechroute) async {
-    print(servicetechroute + "dddddddddd");
-    try {
-      _isLoading = true;
-      _error = null;
-      notifyListeners();
-
-      final db = FirebaseFirestore.instance;
-      final querySnapshot = await db
-          .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: servicetechroute).where(
-          'REQUEST_STATUS', isEqualTo: 'POSTPONED')
-          .get();
-
-      _postponedserviceRequests = querySnapshot.docs
-          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
-          .toList();
-
-      // Step 1: Extract customer IDs from _allserviceRequests
-      if (_postponedserviceRequests.isEmpty) {
-        print(
-            "Warning: _allserviceRequests is empty. No customer IDs to process.");
-        _postponedserviceRequests = [];
-        _filteredPostponedServiceRequests = [];
-        _salesProducts = [];
-        _isLoading = false;
-        notifyListeners();
-        return;
-      }
-      List<String> customerIds = _postponedserviceRequests
-          .map((request) => request.customerId)
-          .toSet()
-          .toList();
-
-      // Step 2: Fetch products for each customer ID and filter for 'Facility' plan
-      List<Map<String, dynamic>> saleProducts = [];
-      List<String> saleCustomerIds = [
-      ]; // Track customers with Facility products
-      for (String customerId in customerIds) {
-        final customerSnapshot = await db
-            .collection('CUSTOMERS')
-            .where('CUSTOMER_ID', isEqualTo: customerId)
-            .get();
-
-        for (var doc in customerSnapshot.docs) {
-          var customerData = doc.data();
-          // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') &&
-              customerData['PRODUCTS'] is Map) {
-            Map<String, dynamic> products = customerData['PRODUCTS'];
-            // Iterate over each product entry in the PRODUCTS map
-            products.forEach((productName, productDetails) {
-              if (productDetails['PLAN'] == 'Sale') {
-                saleProducts.add({
-                  'CUSTOMER_ID': customerId,
-                  'PRODUCT_NAME': productName,
-                  'PRODUCT_DETAILS': productDetails,
-                });
-                saleCustomerIds.add(
-                    customerId); // Track customers with Facility products
-              }
-            });
-          }
-        }
-      }
-
-      // Step 3: Filter _allFacilityserviceRequests to include only service requests for customers with Facility products
-      _postponedserviceRequests = _postponedserviceRequests
-          .where((request) => saleCustomerIds.contains(request.customerId))
-          .toList();
-
-      // Step 4: Store the filtered facility products
-      _salesProducts = saleProducts;
-      filterServiceRequests();
-      _postponedserviceRequestsCount = _postponedserviceRequests.length;
-      _isLoading = false;
-      notifyListeners();
-
-      print("Fetched ${_postponedserviceRequests
-          .length} sale service requests for route: $servicetechroute");
-      print("Fetched ${saleProducts
-          .length} sale products with Five Gallon Bottle for customers.");
-    } catch (e) {
-      print('Error fetching service requests or products: $e');
-      _error = e.toString();
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> fetchPostponedFacilityServiceRequests(
-      String servicetechroute)
-  async {
-    try {
-      _isLoading = true;
-      _error = null;
-      notifyListeners();
-
-      final db = FirebaseFirestore.instance;
-      final querySnapshot = await db
-          .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: servicetechroute).where(
-          'REQUEST_STATUS', isEqualTo: 'POSTPONED')
-          .get();
-
-      _postponedfacilityserviceRequests = querySnapshot.docs
-          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
-          .toList();
-
-      // Step 1: Extract customer IDs from _allserviceRequests
-      if (_postponedfacilityserviceRequests.isEmpty) {
-        print(
-            "Warning: _allserviceRequests is empty. No customer IDs to process.");
-        _postponedfacilityserviceRequests = [];
-        _filteredPostponedFacilityServiceRequests = [];
-        _facilityProducts = [];
-        _isLoading = false;
-        notifyListeners();
-        return;
-      }
-      List<String> customerIds = _postponedfacilityserviceRequests
-          .map((request) => request.customerId)
-          .toSet()
-          .toList();
-
-      // Step 2: Fetch products for each customer ID and filter for 'Facility' plan
-      List<Map<String, dynamic>> facilityProducts = [];
-      List<String> facilityCustomerIds = [
-      ]; // Track customers with Facility products
-      for (String customerId in customerIds) {
-        final customerSnapshot = await db
-            .collection('CUSTOMERS')
-            .where('CUSTOMER_ID', isEqualTo: customerId)
-            .get();
-
-        for (var doc in customerSnapshot.docs) {
-          var customerData = doc.data();
-          // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') &&
-              customerData['PRODUCTS'] is Map) {
-            Map<String, dynamic> products = customerData['PRODUCTS'];
-            // Iterate over each product entry in the PRODUCTS map
-            products.forEach((productName, productDetails) {
-              if (productDetails['PLAN'] == 'Facility') {
-                facilityProducts.add({
-                  'CUSTOMER_ID': customerId,
-                  'PRODUCT_NAME': productName,
-                  'PRODUCT_DETAILS': productDetails,
-                });
-                facilityCustomerIds.add(
-                    customerId); // Track customers with Facility products
-              }
-            });
-          }
-        }
-      }
-
-      // Step 3: Filter _allFacilityserviceRequests to include only service requests for customers with Facility products
-      _postponedfacilityserviceRequests = _postponedfacilityserviceRequests
-          .where((request) => facilityCustomerIds.contains(request.customerId))
-          .toList();
-
-      // Step 4: Store the filtered facility products
-      _facilityProducts = facilityProducts;
-      _postponedserviceRequestsFacilityCount =
-          _postponedfacilityserviceRequests.length;
-      filterServiceRequests();
-      _isLoading = false;
-      notifyListeners();
-
-      print("Fetched ${_postponedfacilityserviceRequests
-          .length} facility service requests for route: $servicetechroute");
-      print("Fetched ${facilityProducts
-          .length} facility products with Five Gallon Bottle for customers.");
-    } catch (e) {
-      print('Error fetching service requests or products: $e');
       _error = e.toString();
       _isLoading = false;
       notifyListeners();
@@ -2276,7 +1222,7 @@ if(querySnapShot.docs.isNotEmpty){
       // Step 4: Store the filtered facility products
       _salesProducts = saleProducts;
       _serviceRequestsCount = _serviceRequests.length;
-      filterServiceRequests();
+      // filterServiceRequests();
       _isLoading = false;
       notifyListeners();
 
@@ -2284,97 +1230,6 @@ if(querySnapShot.docs.isNotEmpty){
           .length} sale service requests for route: $servicetechroute");
       print("Fetched ${saleProducts
           .length} sale products with Five Gallon Bottle for customers.");
-    } catch (e) {
-      print('Error fetching service requests or products: $e');
-      _error = e.toString();
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> fetchServicedFacilityServiceRequests(
-      String servicetechroute)
-  async {
-    try {
-      _isLoading = true;
-      _error = null;
-      notifyListeners();
-
-      final db = FirebaseFirestore.instance;
-      final querySnapshot = await db
-          .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: servicetechroute).where(
-          'REQUEST_STATUS', isEqualTo: 'SERVICED')
-          .get();
-
-      _servicefacilityRequests = querySnapshot.docs
-          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
-          .toList();
-
-      // Step 1: Extract customer IDs from _allserviceRequests
-      if (_servicefacilityRequests.isEmpty) {
-        print(
-            "Warning: _allserviceRequests is empty. No customer IDs to process.");
-        _servicefacilityRequests = [];
-        _filteredServiceFacilityRequests = [];
-        _facilityProducts = [];
-        _isLoading = false;
-        notifyListeners();
-        return;
-      }
-      List<String> customerIds = _servicefacilityRequests
-          .map((request) => request.customerId)
-          .toSet()
-          .toList();
-
-      // Step 2: Fetch products for each customer ID and filter for 'Facility' plan
-      List<Map<String, dynamic>> facilityProducts = [];
-      List<String> facilityCustomerIds = [
-      ]; // Track customers with Facility products
-      for (String customerId in customerIds) {
-        final customerSnapshot = await db
-            .collection('CUSTOMERS')
-            .where('CUSTOMER_ID', isEqualTo: customerId)
-            .get();
-
-        for (var doc in customerSnapshot.docs) {
-          var customerData = doc.data();
-          // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') &&
-              customerData['PRODUCTS'] is Map) {
-            Map<String, dynamic> products = customerData['PRODUCTS'];
-            // Iterate over each product entry in the PRODUCTS map
-            products.forEach((productName, productDetails) {
-              if (productDetails['PLAN'] == 'Facility') {
-                facilityProducts.add({
-                  'CUSTOMER_ID': customerId,
-                  'PRODUCT_NAME': productName,
-                  'PRODUCT_DETAILS': productDetails,
-                });
-                facilityCustomerIds.add(
-                    customerId); // Track customers with Facility products
-              }
-            });
-          }
-        }
-      }
-
-      // Step 3: Filter _allFacilityserviceRequests to include only service requests for customers with Facility products
-      _servicefacilityRequests = _servicefacilityRequests
-          .where((request) => facilityCustomerIds.contains(request.customerId))
-          .toList();
-
-      // Step 4: Store the filtered facility products
-      _facilityProducts = facilityProducts;
-      filterServiceRequests();
-      _serviceRequestsFacilityCount = _servicefacilityRequests.length;
-      _isLoading = false;
-      notifyListeners();
-
-      print("Fetched ${_servicefacilityRequests
-          .length} facility service requests for route: $servicetechroute");
-      print("Fetched ${facilityProducts
-          .length} facility products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
@@ -2455,7 +1310,7 @@ if(querySnapShot.docs.isNotEmpty){
 
       // Step 4: Store the filtered facility products
       _salesProducts = saleProducts;
-      filterServiceRequests();
+      // filterServiceRequests();
       _returnedRequestsCount = _returnedRequests.length;
       _isLoading = false;
       notifyListeners();
@@ -2545,7 +1400,7 @@ if(querySnapShot.docs.isNotEmpty){
 
       // Step 4: Store the filtered facility products
       _facilityProducts = facilityProducts;
-      filterServiceRequests();
+      // filterServiceRequests();
       _returnedRequestsFacilityCount = _returnedfacilityRequests.length;
       _isLoading = false;
       notifyListeners();
@@ -2633,7 +1488,7 @@ if(querySnapShot.docs.isNotEmpty){
 
 
       _salesProducts = saleProducts;
-      filterServiceRequests();
+      // filterServiceRequests();
       _completedRequestsCount = _approvedserviceRequests.length;
       _isLoading = false;
       notifyListeners();
@@ -2723,7 +1578,7 @@ if(querySnapShot.docs.isNotEmpty){
 
 
       _facilityProducts = facilityProducts;
-      filterServiceRequests();
+      // filterServiceRequests();
       _completedRequestsFacilityCount = _completedfacilityRequests.length;
       _isLoading = false;
       notifyListeners();
@@ -2809,7 +1664,7 @@ if(querySnapShot.docs.isNotEmpty){
       //     .where((request) => saleCustomerIds.contains(request.customerId))
       //     .toList();
       _salesProducts = saleProducts;
-      filterServiceRequests();
+      // filterServiceRequests();
       _awaitingCustomerApprovalCount = _approvalwaitingserviceRequests.length;
       _isLoading = false;
       notifyListeners();
@@ -2942,7 +1797,7 @@ if(querySnapShot.docs.isNotEmpty){
     if (!showDateRowHomeScreen) {
       salesManagerHomeScreenSelectedFromDate = null;
       salesManagerHomeScreenSelectedToDate = null;
-      filterServiceRequests();
+      // filterServiceRequests();
     }
     notifyListeners();
   }
@@ -2956,7 +1811,7 @@ if(querySnapShot.docs.isNotEmpty){
     );
     if (picked != null && picked != salesManagerHomeScreenSelectedFromDate) {
       salesManagerHomeScreenSelectedFromDate = picked;
-      filterServiceRequests(); // Trigger filtering
+      // filterServiceRequests(); // Trigger filtering
       notifyListeners();
     }
   }
@@ -2975,7 +1830,7 @@ if(querySnapShot.docs.isNotEmpty){
         return;
       }
       salesManagerHomeScreenSelectedToDate = picked;
-      filterServiceRequests(); // Trigger filtering
+      // filterServiceRequests(); // Trigger filtering
       notifyListeners();
     }
   }

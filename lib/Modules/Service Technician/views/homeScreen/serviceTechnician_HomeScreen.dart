@@ -21,7 +21,7 @@ import 'barcodeScanning.dart';
 
 
 
-class ServiceTechnicianHomeScreen extends StatefulWidget {
+class ServiceTechnicianHomeScreen extends StatelessWidget {
   String userName;
   String userId;
   String userPhone;
@@ -36,52 +36,7 @@ class ServiceTechnicianHomeScreen extends StatefulWidget {
    ServiceTechnicianHomeScreen({super.key,this.selectedServiceCategory,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto});
 
   @override
-  State<ServiceTechnicianHomeScreen> createState() => _ServiceTechnicianHomeScreenState();
-}
-
-class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScreen> {
-  final GlobalKey<SearchBarWidgetState> _searchBarKey = GlobalKey();
-  ServiceRequestSalesMan? serviceRequest;
-  @override
-  void initState() {
-    super.initState();
-
-    final categoryProvider = Provider.of<MainProvider>(context, listen: false);
-    final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (widget.selectedServiceCategory != null &&
-          widget.selectedServiceCategory!.isNotEmpty) {
-        categoryProvider.setServiceTechCategory(widget.selectedServiceCategory!);
-      }
-
-      // serviceRequestPro.fetchServiceRequestCount(widget.userRouteNumber, widget.userRegion);
-      // serviceRequestPro.fetchAndSetNotifications(widget.userRouteNumber, widget.userRegion);
-      // serviceRequestPro.fetchAllSalesServiceRequests(widget.userRegionId);
-      //
-      // serviceRequestPro.fetchAllFacilityServiceRequests(widget.userRegionId);
-
-      // serviceRequestPro.fetchPickUpServiceRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchPickUpFacilityServiceRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchServicePendingRequests(widget.userRegionId);
-      // serviceRequestPro.fetchServiceFacilityServiceRequests(widget.userRegionId);
-      // serviceRequestPro.fetchInProgressServiceRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchInProgressFacilityServiceRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchPostponedServiceRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchPostponedFacilityServiceRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchServicedFacilityServiceRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchReturnedFacilityServiceRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchApprovedFacilityServiceRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchCustomerApprovalServiceRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchServicedRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchReturnRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchApprovedServiceRequests(widget.userRouteNumber);
-    });
-
-  }
-  @override
   Widget build(BuildContext context) {
-    print(widget.userRouteNumber);
     final categoryProvider = Provider.of<MainProvider>(context, listen: false);
     final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
 
@@ -102,7 +57,7 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
             children: [
               InkWell(
                 onTap: (){
-                  callNext(ProfileScreenForServiceTechnician(userId: widget.userId,userName: widget.userName,userPhone: widget.userPhone,), context);
+                  callNext(ProfileScreenForServiceTechnician(userId: userId,userName: userName,userPhone: userPhone,), context);
                 },
                 child:  CircleAvatar(
                   radius: 16,
@@ -118,7 +73,7 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                   SizedBox(
                     width: width / 2.15,
                     child:  Text_Widget(
-                      text: widget.userName,
+                      text: userName,
                       fontSize: 14,
                       fontweight: FontWeight.w600,
                       color: blue2C3F,
@@ -128,7 +83,7 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                    Row(
                     children: [
                       Text_Widget(
-                          text:widget.userPhone ,
+                          text:userPhone ,
                           fontSize: 14,
                           fontweight: FontWeight.w600,
                           color: grey5454),
@@ -144,7 +99,7 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                 builder: (context, serReq, __) => IconButton(
                   onPressed: () {
                     callNext(
-                      NotificationscreenServiceTech(serviceTechid: widget.userId,userRouteNumber: widget.userRouteNumber,userRegion: widget.userRegion,),
+                      NotificationscreenServiceTech(serviceTechid: userId,userRouteNumber: userRouteNumber,userRegion: userRegion,),
                       context,
                     );
                   },
@@ -209,12 +164,12 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 GradientText(
-                                  text:serviceRequestPro.combinedTotalCount.toString() ,
-                                  style: TextStyle(
+                                  text:serviceRequestPro.totalServiceProductsCount.toString() ,
+                                  style: const TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w800,
                                   ),
-                                  gradient: LinearGradient(
+                                  gradient: const LinearGradient(
                                     colors: [
                                       Color(0xFF0596FD),
                                       Color(0xFF007FE6),
@@ -224,13 +179,13 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                                     end: Alignment.bottomRight,
                                   ),
                                 ),
-                                Text_Widget(
+                                const Text_Widget(
                                   text: "Total",
                                   fontSize: 12,
                                   fontweight: FontWeight.w500,
                                   color: blue017A,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   height: 2,
                                 ),
                               ],
@@ -250,12 +205,12 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 GradientText(
-                                  text: serviceRequestPro.combinedcompletedCount.toString(),
-                                  style: TextStyle(
+                                  text: serviceRequestPro.totalServicedCount.toString(),
+                                  style: const TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w800,
                                   ),
-                                  gradient: LinearGradient(
+                                  gradient: const LinearGradient(
                                     colors: [
                                       Color(0xFF00CF75),
                                       Color(0xFF00BC5E),
@@ -265,13 +220,13 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                                     end: Alignment.bottomRight,
                                   ),
                                 ),
-                                Text_Widget(
-                                  text: "Completed",
+                                const Text_Widget(
+                                  text: "Serviced",
                                   fontSize: 12,
                                   fontweight: FontWeight.w500,
                                   color: green01AD,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   height: 2,
                                 ),
                               ],
@@ -292,12 +247,12 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 GradientText(
-                                  text: serviceRequestPro.pendingTotalCount.toString(),
-                                  style: TextStyle(
+                                  text: serviceRequestPro.totalPendingCount.toString(),
+                                  style: const TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w800,
                                   ),
-                                  gradient: LinearGradient(
+                                  gradient: const LinearGradient(
                                     colors: [
                                       Color(0xFFF8BA00),
                                       Color(0xFFF6A900),
@@ -307,13 +262,13 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                                     end: Alignment.bottomRight,
                                   ),
                                 ),
-                                Text_Widget(
+                                const Text_Widget(
                                   text: "Pending",
                                   fontSize: 12,
                                   fontweight: FontWeight.w500,
                                   color: yellowF49D,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   height: 2,
                                 ),
                               ],
@@ -330,18 +285,62 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    SearchBar_Widget(
-                      key: _searchBarKey,
-                      label: "Search Serial Number , Product ",
-                      length: width / 1.5,
-                      iconColor: black1616,
-
-                    ),
+                      Expanded(
+                        child: TextField(
+                                    readOnly: false, // default
+                                    focusNode: FocusNode(),
+                                    onChanged: (value) {
+                                      serreq.filterServiceRequests(value);
+                                    print("Changed: $value");
+                                    },
+                                    decoration: InputDecoration(
+                                    contentPadding: const EdgeInsets.only(bottom: 11),
+                                    filled: true,
+                                    fillColor: Colors.white,
+                                    hintText: "Search Serial Number",
+                                    hintStyle: GoogleFonts.poppins(
+                                    textStyle: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    color: Colors.grey,
+                                    ),
+                                    ),
+                                    prefixIcon: const Icon(
+                                    Icons.search,
+                                    color: Colors.black,
+                                    size: 24,
+                                    ),
+                                    suffixIcon: null, // default: no suffix icon
+                                    border: OutlineInputBorder(
+                                    borderSide: const BorderSide(
+                                    color: Colors.white,
+                                    width: 1.0,
+                                    ),
+                                    borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                    borderSide: const BorderSide(
+                                    color: Colors.white,
+                                    width: 1.0,
+                                    ),
+                                    borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    borderSide: const BorderSide(
+                                    color: Colors.white,
+                                    width: 1,
+                                    ),
+                                    ),
+                                    ),
+                                    ),
+                      ),
                     InkWell(
                       onTap: () {
                         serreq.toggleDateRowVisibilityHomeScreen();
                       },
                       child: Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 5),
                         padding:
                             const EdgeInsets.symmetric(vertical: 10.5, horizontal: 10),
                         decoration: BoxDecoration(
@@ -358,18 +357,16 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                     ),
                     InkWell(
                       onTap: () {
-
-
                           callNext(
                             Barcodescanning(
-                              userRegion: widget.userRegion,
-                              userDesignation: widget.userDesignation,
-                              userRegionId: widget.userRegionId,
-                              userRouteNumber: widget.userRouteNumber,
-                              userPhoto: widget.userPhoto,
-                              userName: widget.userName,
-                              userId: widget.userId,
-                              userPhone: widget.userPhone,
+                              userRegion: userRegion,
+                              userDesignation: userDesignation,
+                              userRegionId: userRegionId,
+                              userRouteNumber: userRouteNumber,
+                              userPhoto: userPhoto,
+                              userName: userName,
+                              userId: userId,
+                              userPhone: userPhone,
                             ),
                             context,
                           );
@@ -525,7 +522,7 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                           categoryProvider.setServiceTechCategory(category);
                           final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
                           print("ssssssssssssss $category");
-                          await serviceRequestPro.fetchAllServiceRequests(widget.userRegionId,
+                          await serviceRequestPro.fetchAllServiceRequests(userRegionId,
                               categoryToRequestStatus(category),srPro.selectedCategoryForServiceTech);
 
                         }, selectedCount:serviceRequestPro.allServiceRequests.length , selectedCategory: selectedCategory,isSale:isSale
@@ -537,13 +534,13 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                   child: Consumer2<MainProvider,ServiceTechProvider>(
                     builder: (context, provider,tech, child) {
                       final selectedCategory = provider.selectedServiceTechCategory;
-                      return ServiceTechTabAll(userId: widget.userId,
-                            userName: widget.userName,
-                            userPhone: widget.userPhone,
-                            userRouteNumber: widget.userRouteNumber,
-                            userRegionId: widget.userRegionId,
-                            userRegion: widget.userRegion,
-                            userDesignation: widget.userDesignation,userPhoto: widget.userPhoto,
+                      return ServiceTechTabAll(userId: userId,
+                            userName: userName,
+                            userPhone: userPhone,
+                            userRouteNumber: userRouteNumber,
+                            userRegionId: userRegionId,
+                            userRegion: userRegion,
+                            userDesignation: userDesignation,userPhoto: userPhoto,
                         selectedStatus:categoryToRequestStatus(provider.selectedServiceTechCategory),);
 
                       //   getContentForSelectedCategoryForServiceTechnician(selectedCategory, context, widget.userId,
@@ -565,7 +562,6 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
     );
   }
 }
-
 
 // Widget getContentForSelectedCategoryForServiceTechnician(String category,BuildContext context,  String userName,
 // String userId,

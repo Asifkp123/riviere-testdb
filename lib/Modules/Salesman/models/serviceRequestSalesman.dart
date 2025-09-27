@@ -216,7 +216,7 @@ class ServiceRequestSalesMan {
    String requestStatus;
   final Timestamp createdDate;
   final Timestamp pickedupDate;
-  final Timestamp serviceDate;
+   Timestamp serviceDate;
   final Timestamp returnDate;
   final Timestamp inProgressDate;
   final Timestamp completedDate;

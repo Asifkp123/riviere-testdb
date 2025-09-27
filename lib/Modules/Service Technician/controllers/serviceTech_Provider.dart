@@ -63,10 +63,12 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 //import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../Salesman/controllers/ServiceRequestControllers.dart';
+import '../../Salesman/models/serviceRequestSalesman.dart';
 
 class ServiceTechProvider with ChangeNotifier {
   DateTime _selectedDate = DateTime.now();
@@ -85,14 +87,38 @@ class ServiceTechProvider with ChangeNotifier {
   DateTime get selectedDate => _selectedDate;
   TimeOfDay get selectedTime =>_selectedTime;
 
+
+  fetchEstimateDateTime(ServiceRequestSalesMan request) {
+    final DateTime inProgressDate = (request.serviceDate).toDate();
+    selectedDateController.text = DateFormat('dd-MM-yyyy').format(inProgressDate);
+    selectedTimeController.text = DateFormat('hh:mm a').format(inProgressDate);
+    notifyListeners();
+  }
+
   Future<void> updateServicePendingDate(
+      String fromWhere,
       String serialNumber,
       String requestId,
       DateTime updatedDateTime,
-      BuildContext context,
+      Servicerequestcontrollers servReqPro, // pass provider
       ) async {
-
     try {
+      // --- Step 1: Update local list first ---
+      int index = servReqPro.allServiceRequests
+          .indexWhere((e) => e.serviceRequestId == requestId);
+
+      if (index != -1) {
+        servReqPro.allServiceRequests[index].requestStatus = 'IN_PROGRESS';
+        if (fromWhere != 'IN_PROGRESS') {
+          servReqPro.allServiceRequests.removeAt(index);
+        } else {
+          servReqPro.allServiceRequests[index].serviceDate =
+              Timestamp.fromDate(updatedDateTime);
+        }
+
+       notifyListeners();
+      }
+
       await FirebaseFirestore.instance
           .collection('SERVICE_REQUEST')
           .doc(requestId)
@@ -102,26 +128,23 @@ class ServiceTechProvider with ChangeNotifier {
         'INPROGRESS_TIMESTAMP': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
 
-      final querySnapShot=await FirebaseFirestore.instance.collection("SERIAL_NUMBER").where("SERIAL_NUMBER",isEqualTo:serialNumber).get();
-      if(querySnapShot.docs.isNotEmpty){
-        FirebaseFirestore.instance.collection("SERIAL_NUMBER").doc(querySnapShot.docs.first.id).set({"STATUS": "IN_PROGRESS",
-          'INPROGRESS_TIMESTAMP': FieldValue.serverTimestamp()},SetOptions(merge: true));
+      final querySnapShot = await FirebaseFirestore.instance
+          .collection("SERIAL_NUMBER")
+          .where("SERIAL_NUMBER", isEqualTo: serialNumber)
+          .get();
+
+      if (querySnapShot.docs.isNotEmpty) {
+        await FirebaseFirestore.instance
+            .collection("SERIAL_NUMBER")
+            .doc(querySnapShot.docs.first.id)
+            .set({
+          "STATUS": "IN_PROGRESS",
+          'INPROGRESS_TIMESTAMP': FieldValue.serverTimestamp()
+        }, SetOptions(merge: true));
       }
-
-
-      final servReqPro =
-      Provider.of<Servicerequestcontrollers>(context, listen: false);
-
-      int index = servReqPro.allServiceRequests
-          .indexWhere((e) => e.serviceRequestId == requestId);
-
-      if (index != -1) {
-        servReqPro.allServiceRequests[index].requestStatus = 'IN_PROGRESS';
-        servReqPro.allServiceRequests.removeAt(index);
-      }
-      notifyListeners();
     } catch (e) {
       debugPrint('Error updating service request: $e');
+      // Optionally, revert local change if needed
     }
   }
 

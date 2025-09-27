@@ -20,6 +20,7 @@ import 'package:riviere/Modules/Service%20Technician/views/loginScreen/otpVerifi
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/my_functions.dart';
+import '../../../Providers/MainProvider.dart';
 import '../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../Providers/serviceTechnicianProvider.dart';
 
@@ -733,15 +734,14 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
       } catch (e) {
         debugPrint("Error getting location: $e");
       }
-
-
-
+      final mainPro = Provider.of<MainProvider>(context, listen: false);
+      await servicerequestController.fetchAllServiceRequests(serviceTechinicianRegionId,'All','Facility');
+      mainPro.setServiceTechCategory('All');
       // bool loginSuccess = await serviceTechnicianProvider.checkServiceTechnicianLogin(context, serviceTechinicianPhone);
 
       // if (loginSuccess) {
-      servicerequestController.fetchServiceRequestCount(serviceTechinicianRouteNumber,serviceTechinicianRegion);
+      servicerequestController.fetchServiceRequestCount(serviceTechinicianRouteNumber,serviceTechinicianRegionId);
       servicerequestController.fetchAndSetNotifications(serviceTechinicianRouteNumber,serviceTechinicianRegion);
-        servicerequestController.fetchServiceRequestCount(serviceTechinicianRouteNumber,serviceTechinicianRegion);
         callNextReplacement(ServiceTechnicianHomeScreen(
           userPhone: serviceTechinicianPhone,
           userId: serviceTechinicianId,
