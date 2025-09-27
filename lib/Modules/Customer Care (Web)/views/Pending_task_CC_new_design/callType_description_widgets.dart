@@ -297,6 +297,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
 
   Widget _buildPhoneOrderDetailsCard() {
     return Container(
+      padding: EdgeInsets.only(bottom: 15),
       decoration: const BoxDecoration(
         border: Border(
           bottom: BorderSide(color: Colors.grey, width: 0.2),
@@ -305,12 +306,12 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+           Text(
             'Phone order Details',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
+            style: GoogleFonts.poppins(
+              color:black1111,
+              fontWeight: FontWeight.w400,
+              fontSize: 14,
             ),
           ),
           const SizedBox(height: 16),
@@ -320,23 +321,33 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             children: [
               Expanded(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                  padding: const EdgeInsets.symmetric( horizontal: 15),
                   decoration: const BoxDecoration(
                     border: Border(
                       right: BorderSide(color: Colors.grey, width: 0.2),
                     ),
                   ),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Row(
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
                             'Products',
-                            style: TextStyle(fontWeight: FontWeight.w600),
+                              style: GoogleFonts.poppins(
+                                color:black5454,
+                                fontWeight: FontWeight.w500,
+                                fontSize: 14,
+                              ),
                           ),
-                          Text(
+                           Text(
                             'Quantity',
-                            style: TextStyle(fontWeight: FontWeight.w600),
+                            style: GoogleFonts.poppins(
+                              color:black5454,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 14,
+                            ),
                             textAlign: TextAlign.center,
                           ),
                           // Expanded(
@@ -366,17 +377,19 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
               ),
               Expanded(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           _buildDetailItem('Delivery Date', '24 December 2025'),
                           _buildDetailItem('Payment Type', 'Cash'),
                         ],
                       ),
                       Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           _buildDetailItem('Urgent Order', 'No'),
                           _buildDetailItem('Added Agent', 'Rashid Ali'),
@@ -398,13 +411,10 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
 
   Widget _buildOrderRow(String product, String quantity,) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-      decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: Colors.grey, width: 0.2),
-        ),
-      ),
+      padding: const EdgeInsets.only(top: 12, bottom : 12, right: 25),
+
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             product,
