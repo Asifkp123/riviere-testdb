@@ -119,7 +119,6 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Container(
-                                  color: Colors.cyan,
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
@@ -199,7 +198,24 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
               flex: 3,
               child: Consumer<PendingTasksProvider>(
                   builder: (context11,val,child) {
-                    return _buildDetailsCard(val.pendingTaskList[val.selectedTaskIndex]);
+                    return Container(
+                      color: clFFFFFF,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Customer Message Section
+                          _buildCustomerMessageCard(),
+                          const SizedBox(height: 16),
+
+                          // Phone Order Details Section
+                          _buildPhoneOrderDetailsCard(),
+                          const SizedBox(height: 16),
+
+                          // Customer Details Section
+                          _buildCustomerDetailsCard(),
+                        ],
+                      ),
+                    );
                   // return val.selectedTaskIndex >= 0 && val.selectedTaskIndex < val.pendingTaskList.length
                   //     ? _buildDetailsCard(val.pendingTaskList[val.selectedTaskIndex])
                   //     : const Center(
@@ -217,51 +233,253 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
     );
   }
 
-  /// DETAILS CARD
-  Widget _buildDetailsCard(ActivityModel task) {
-    return Consumer<PendingTasksProvider>(
-        builder: (context12,val,child) {
-        return Card(
-          margin: const EdgeInsets.all(16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          elevation: 2,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  task.customerName,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+  Widget _buildCustomerMessageCard() {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.blue[100],
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                const Divider(),
-                _buildDetailRow("Phone", task.customerMainPhoneNumber),
-                _buildDetailRow("Address", "jgjgjgygyu"),
-                _buildDetailRow("Route", task.customerRoute),
-                _buildDetailRow("Region", task.customerRegion),
-                _buildDetailRow("Status", task.customerStatus),
-              ],
+                child: Icon(
+                  Icons.shopping_cart,
+                  color: Colors.blue[600],
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                'Customer Message',
+                style: GoogleFonts.poppins(
+                  color:black5454,
+                  fontWeight: FontWeight.w400,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Demo customer message',
+            style: TextStyle(
+              fontSize: 14,
+              color: Colors.black54,
+              fontWeight: FontWeight.w500
             ),
           ),
-        );
-      }
+        ],
+      ),
     );
   }
 
-  Widget _buildDetailRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+  Widget _buildPhoneOrderDetailsCard() {
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Phone order Details',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Table Header
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+              decoration: BoxDecoration(
+                color: Colors.grey[100],
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: const Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: Text(
+                      'Products',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 1,
+                    child: Text(
+                      'Quantity',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      'Delivery Date',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      'Payment Type',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Table Rows
+            _buildOrderRow('Five Gallon Bottle', '2', '24 December 2025', 'Cash'),
+            _buildOrderRow('220 ml (1 Carton)', '1', 'Urgent Order', 'Added Agent'),
+            _buildOrderRow('330 ml (1 Carton)', '1', 'No', 'Rashid Ali'),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOrderRow(String product, String quantity, String deliveryDate, String paymentType) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Colors.grey, width: 0.2),
+        ),
+      ),
       child: Row(
+        children: [
+          Expanded(
+            flex: 3,
+            child: Text(
+              product,
+              style: const TextStyle(fontSize: 14),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Text(
+              quantity,
+              style: const TextStyle(fontSize: 14),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          Expanded(
+            flex: 2,
+            child: Text(
+              deliveryDate,
+              style: TextStyle(
+                fontSize: 12,
+                color: deliveryDate == 'Urgent Order' ? Colors.red : Colors.black54,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          Expanded(
+            flex: 2,
+            child: Text(
+              paymentType,
+              style: const TextStyle(fontSize: 14),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCustomerDetailsCard() {
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Customer Details',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // First Row
+            Row(
+              children: [
+                Expanded(child: _buildDetailItem('Region', 'Dubai')),
+                Expanded(child: _buildDetailItem('Route', '102')),
+                Expanded(child: _buildDetailItem('Location', 'Demo Location')),
+                Expanded(child: _buildDetailItem('Customer Type', 'Residence')),
+                Expanded(child: _buildDetailItem('Customer Name', 'Ali Khan')),
+              ],
+            ),
+            const SizedBox(height: 16),
+
+            // Second Row
+            Row(
+              children: [
+                Expanded(child: _buildDetailItem('Customer ID', 'J257486')),
+                Expanded(child: _buildDetailItem('Mobile Number', '59874562')),
+                Expanded(child: _buildDetailItem('Service Day', 'Monday')),
+                Expanded(child: _buildDetailItem('DSR Bottles', '5')),
+                Expanded(child: _buildDetailItem('Building Name', 'Ak Residence')),
+              ],
+            ),
+            const SizedBox(height: 16),
+
+            // Third Row
+            Row(
+              children: [
+                Expanded(child: _buildDetailItem('Floor Number', '2')),
+                Expanded(child: _buildDetailItem('Room Number', '204')),
+                const Expanded(child: SizedBox()), // Empty space
+                const Expanded(child: SizedBox()), // Empty space
+                const Expanded(child: SizedBox()), // Empty space
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDetailItem(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8.0),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 100, child: Text("$label:")),
-          Expanded(
-            child: Text(
-              value,
-              style: const TextStyle(fontWeight: FontWeight.w500),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              color: Colors.black54,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: Colors.black87,
             ),
           ),
         ],
@@ -269,4 +487,5 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
     );
   }
 }
+
 
