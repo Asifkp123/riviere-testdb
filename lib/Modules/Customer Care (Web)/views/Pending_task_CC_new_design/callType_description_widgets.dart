@@ -318,74 +318,72 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           // Table Header
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                decoration: const BoxDecoration(
-                  border: Border(
-                    right: BorderSide(color: Colors.grey, width: 0.2),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                  decoration: const BoxDecoration(
+                    border: Border(
+                      right: BorderSide(color: Colors.grey, width: 0.2),
+                    ),
                   ),
-                ),
-                child: Column(
-                  children: [
-                    const Row(
-                      children: [
-                        Expanded(
-                          // flex: 3,
-                          child: Text(
+                  child: Column(
+                    children: [
+                      const Row(
+                        children: [
+                          Text(
                             'Products',
                             style: TextStyle(fontWeight: FontWeight.w600),
                           ),
-                        ),
-                        Expanded(
-                          // flex: 1,
-                          child: Text(
+                          Text(
                             'Quantity',
                             style: TextStyle(fontWeight: FontWeight.w600),
                             textAlign: TextAlign.center,
                           ),
-                        ),
-                        // Expanded(
-                        //   flex: 2,
-                        //   child: Text(
-                        //     'Delivery Date',
-                        //     style: TextStyle(fontWeight: FontWeight.w600),
-                        //     textAlign: TextAlign.center,
-                        //   ),
-                        // ),
-                        // Expanded(
-                        //   flex: 2,
-                        //   child: Text(
-                        //     'Payment Type',
-                        //     style: TextStyle(fontWeight: FontWeight.w600),
-                        //     textAlign: TextAlign.center,
-                        //   ),
-                        // ),
-                      ],
-                    ),
-                    _buildOrderRow('Five Gallon Bottle', '2'),
-                    _buildOrderRow('220 ml (1 Carton)', '1'),
-                    _buildOrderRow('330 ml (1 Carton)', '1'),
-                  ],
+                          // Expanded(
+                          //   flex: 2,
+                          //   child: Text(
+                          //     'Delivery Date',
+                          //     style: TextStyle(fontWeight: FontWeight.w600),
+                          //     textAlign: TextAlign.center,
+                          //   ),
+                          // ),
+                          // Expanded(
+                          //   flex: 2,
+                          //   child: Text(
+                          //     'Payment Type',
+                          //     style: TextStyle(fontWeight: FontWeight.w600),
+                          //     textAlign: TextAlign.center,
+                          //   ),
+                          // ),
+                        ],
+                      ),
+                      _buildOrderRow('Five Gallon Bottle', '2'),
+                      _buildOrderRow('220 ml (1 Carton)', '1'),
+                      _buildOrderRow('330 ml (1 Carton)', '1'),
+                    ],
+                  ),
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        _buildDetailItem('Delivery Date', '24 December 2025'),
-                        _buildDetailItem('Payment Type', 'Cash'),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        _buildDetailItem('Urgent Order', 'No'),
-                        _buildDetailItem('Added Agent', 'Rashid Ali'),
-                      ],
-                    ),
-                  ],
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          _buildDetailItem('Delivery Date', '24 December 2025'),
+                          _buildDetailItem('Payment Type', 'Cash'),
+                        ],
+                      ),
+                      Row(
+                        children: [
+                          _buildDetailItem('Urgent Order', 'No'),
+                          _buildDetailItem('Added Agent', 'Rashid Ali'),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               )
             ],
