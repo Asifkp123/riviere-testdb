@@ -656,6 +656,8 @@ print("route  "+route );
   double excessAmount=0;
   double totalCreditCustomerAmount = 0;
   int totalCreditCustomerCount = 0;
+  double depositReturnedAmountNew = 0.0;
+  int depositReturnedCount = 0;
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate,
       {bool isSalesmenRequired=false})
@@ -689,6 +691,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
        excessAmount=0;
        totalCreditCustomerAmount = 0;
        totalCreditCustomerCount = 0;
+      depositReturnedCount = 0;
 
       print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
       final results = await Future.wait([
@@ -834,6 +837,17 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
             .count()
             .get(),
 
+
+        db.collection("SERVICE_AGREEMENTS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+            .where("RETURN_AMOUNT", isLessThan: 0)
+            .count()
+            .get(),
+
+
       ]);
 
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
@@ -896,6 +910,8 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
       totalSalesCouponCount = results[13].count ?? 0;
       totalCreditCustomerAmount = results[14].getSum('CREDIT') ?? 0;
       totalCreditCustomerCount = results[15].count ?? 0;
+      depositReturnedCount  = results[16].count ?? 0;
+
 
 
       // shortageAmount = results[15].getSum('PRICE') ?? 0;
@@ -921,6 +937,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
           totalSalesCouponAmount, // index 5 (Penalty)
           totalPenalty, // 7
           shortageAmount,
+          depositReturnedAmount,
           // excessAmount,
         ];
         cashierSalesReportCountList = [
@@ -933,6 +950,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
           totalSalesCouponCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           shortageCount,
+          depositReturnedCount
           // excessCount,
         ];
       } else {
@@ -946,6 +964,8 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
           totalSalesCouponAmount, // index 5 (Penalty)
           totalPenalty, // 7
           shortageAmount,
+          depositReturnedAmount
+
           // excessAmount,
         ];
         cashierSalesReportCountList = [
@@ -958,6 +978,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
           totalSalesCouponCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           shortageCount,
+          depositReturnedCount
           // excessCount,
         ];
       }
@@ -1001,6 +1022,63 @@ String searchFieldName(String fieldName){
     selectedSearchFilter = filter;
     notifyListeners();
   }
+
+
+  List<Map<String, dynamic>> depositReturnList = [];
+  double totalDepositReturnAmount = 0.0;
+  int totalDepositReturnCount = 0;
+  Future<void> fetchDepositReturns(String staffId, String fromWhere) async {
+    depositReturnList.clear();
+
+    DateTime startDate = DateTime(
+      selectedCashierDateTime.year,
+      selectedCashierDateTime.month,
+      selectedCashierDateTime.day,
+    );
+    DateTime endDate = DateTime(
+      selectedCashierDateTime.year,
+      selectedCashierDateTime.month,
+      selectedCashierDateTime.day,
+      23, 59, 59, 999,
+    );
+
+    try {
+      QuerySnapshot<Map<String, dynamic>> snapshot = await db
+          .collection('SERVICE_AGREEMENTS')
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+          .where("RETURN_AMOUNT", isGreaterThan: 0)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      totalDepositReturnAmount = 0;
+      totalDepositReturnCount = snapshot.docs.length;
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
+        totalDepositReturnAmount += amount;
+
+        depositReturnList.add({
+          'customer_name': data["CUSTOMER_NAME"] ?? "",
+          'customer_phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer_id': data["CUSTOMER_ID"] ?? "",
+          'totalAmount': amount,
+          'time': (data["ADDED_BY_DATE"] as Timestamp).toDate(),
+          'payment_type': data["PAYMENT_TYPE"] ?? [],
+        });
+      }
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error fetching deposit returns: $e");
+    }
+  }
+
+
+
+
 
   String storeClosingStatusForCashier = "";
 
@@ -1981,8 +2059,10 @@ bool isLoadingDailySettlement=false;
       int salesByCardCount,
       int penaltyCount,
       double receivedAmount,
-      ) async {
+      )
+  async {
     try {
+      notifyLoader(true);
       final now = DateTime.now();
       final currentDate = DateFormat('dd/MM/yyyy').format(now);
       final currentTime = DateFormat('hh:mm a').format(now);
@@ -1992,7 +2072,8 @@ bool isLoadingDailySettlement=false;
       final cashierName = prefs.getString('userName') ?? "Unknown";
       final cashierId = prefs.getString('userId') ?? "Unknown";
       final cashierPhone = prefs.getString('phoneNumber') ?? "Unknown";
-
+      double receivableAmount = totalSalesByCashAmount +
+          (shortageAmount - depositReturnedAmount.abs());
       final baseData = {
         'DOC_ID': searchStaffId,
         'CREDIT_LIMIT': searchStaffCreditLimit,
@@ -2005,6 +2086,7 @@ bool isLoadingDailySettlement=false;
         'ADDED_TIME': currentTime,
         'CASHIER': cashierName,
         'CASHIER_ID': cashierId,
+        'RECEIVABLE_AMOUNT': receivableAmount,
         'CASHIER_PHONE': cashierPhone,
         'STAFF_NAME':searchStaffName,
         'STAFF_ID': searchStaffId,

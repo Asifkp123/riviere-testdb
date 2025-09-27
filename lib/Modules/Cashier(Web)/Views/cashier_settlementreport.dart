@@ -833,7 +833,7 @@ class CashierSettlementReport extends StatelessWidget {
                                                       alignment: Alignment.centerLeft,
                                                       height: height / 15,
                                                       child: Text(
-                                                        settlement.totalSalesAmount.toString(),
+                                                        settlement.receivableAmount.toString(),
                                                         style: GoogleFonts.poppins(
                                                           color: black1111,
                                                           fontWeight: FontWeight.w500,
