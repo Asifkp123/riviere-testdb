@@ -293,7 +293,7 @@ class LeftSidebar extends StatelessWidget {
         return AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOut,
-          width: provider.isCollapsed ? 120 : 250,
+          width: provider.isCollapsed ? 100 : 250,
           color: Colors.white,
           child: Column(
             children: [
@@ -307,23 +307,45 @@ class LeftSidebar extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                      Icon(Icons.arrow_back, color: Colors.grey[700], size: 20),
-                      const SizedBox(width: 12),
-                    if (!provider.isCollapsed) ...[
-
-                      Expanded(
-                        child: Text(
-                          'Pending Task',
-                          style: GoogleFonts.poppins(
-                            color: Colors.grey[800],
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
+                    // Back icon - fade out when collapsed
+                    AnimatedOpacity(
+                      duration: const Duration(milliseconds: 300),
+                      opacity: provider.isCollapsed ? 0 : 1,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        // width: provider.isCollapsed ? 0 : 20,
+                        child: Icon(Icons.arrow_back, color: Colors.grey[700], size: 20),
+                      ),
+                    ),
+                    
+                    // Spacing
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      width: provider.isCollapsed ? 0 : 12,
+                    ),
+                    
+                    // Title text with fade transition
+                    Expanded(
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: 300),
+                        opacity: provider.isCollapsed ? 0 : 1,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          child: provider.isCollapsed 
+                            ? const SizedBox.shrink()
+                            : Text(
+                                'Pending Task',
+                                style: GoogleFonts.poppins(
+                                  color: Colors.grey[800],
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                         ),
                       ),
-                    ],
-                    if (provider.isCollapsed)
-                      const Spacer(),
+                    ),
+                    
+                    // Collapse button
                     GestureDetector(
                       onTap: () => provider.toggleCollapse(),
                       child: Container(
@@ -474,103 +496,81 @@ class LeftSidebar extends StatelessWidget {
           onTap: onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 300),
-            width: provider.isCollapsed ? 64 : 210,
+            curve: Curves.easeInOut,
+            width: provider.isCollapsed ? 104 : 210,
             height: 45,
-            margin: EdgeInsets.symmetric(horizontal: provider.isCollapsed ? 8 : 8),
-            padding: EdgeInsets.symmetric(horizontal: provider.isCollapsed ? 4 : 8),
+            margin: const EdgeInsets.symmetric(horizontal: 8),
+            padding: EdgeInsets.symmetric(horizontal: provider.isCollapsed ? 8 : 8),
             decoration: BoxDecoration(
               color: isSelected ? Colors.blue[600] : Colors.transparent,
               borderRadius: BorderRadius.circular(6),
             ),
-            child: provider.isCollapsed 
-              ? _buildCollapsedMenuItem(icon, count, isSelected)
-              : _buildExpandedMenuItem(icon, title, count, isSelected),
+            child: Row(
+              children: [
+                // Icon (always visible)
+                Image.asset(
+                  icon,
+                  width: 20,
+                  height: 20,
+                  color: isSelected ? Colors.white : Colors.grey[600],
+                ),
+                
+                // Spacing
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  width: provider.isCollapsed ? 8 : 8,
+                ),
+                
+                // Title text with fade transition
+                if (!provider.isCollapsed)
+                  Expanded(
+                    child: AnimatedOpacity(
+                      duration: const Duration(milliseconds: 300),
+                      opacity: provider.isCollapsed ? 0 : 1,
+                      child: Text(
+                        title,
+                        style: GoogleFonts.poppins(
+                          color: isSelected ? Colors.white : Colors.grey[800],
+                          fontSize: 13,
+                          fontWeight: isSelected ? FontWeight.w400 : FontWeight.normal,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                
+                // Spacer when collapsed
+                if (provider.isCollapsed && !isSelected)
+                  const Expanded(child: SizedBox()),
+                
+                // Count (always visible)
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: provider.isCollapsed ? 4 : 6, 
+                    vertical: provider.isCollapsed ? 1 : 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isSelected ? Colors.white : Colors.red[50],
+                    borderRadius: BorderRadius.circular(provider.isCollapsed ? 8 : 10),
+                    border: Border.all(
+                      color: isSelected ? Colors.red[300]! : Colors.red[200]!,
+                      width: 1,
+                    ),
+                  ),
+                  child: Text(
+                    count.toString(),
+                    style: GoogleFonts.poppins(
+                      color: Colors.red[600],
+                      fontSize: provider.isCollapsed ? 10 : 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
-    );
-  }
-
-  Widget _buildCollapsedMenuItem(String icon, int count, bool isSelected) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        // Icon
-        Image.asset(
-          icon,
-          width: 20,
-          height: 20,
-          color: isSelected ? Colors.white : Colors.grey[600],
-        ),
-        const SizedBox(width: 5),
-        // Count
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-          decoration: BoxDecoration(
-            color: isSelected ? Colors.white : Colors.red[50],
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: isSelected ? Colors.red[300]! : Colors.red[200]!,
-              width: 1,
-            ),
-          ),
-          child: Text(
-            count.toString(),
-            style: GoogleFonts.poppins(
-              color: Colors.red[600],
-              fontSize: 10,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildExpandedMenuItem(String icon, String title, int count, bool isSelected) {
-    return Row(
-      children: [
-        // Leading Icon
-        Image.asset(
-          icon,
-          width: 20,
-          height: 20,
-          color: isSelected ? Colors.white : Colors.grey[600],
-        ),
-        const SizedBox(width: 8),
-        // Title text
-        Expanded(
-          child: Text(
-            title,
-            style: GoogleFonts.poppins(
-              color: isSelected ? Colors.white : Colors.grey[800],
-              fontSize: 13,
-              fontWeight: isSelected ? FontWeight.w400 : FontWeight.normal,
-            ),
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        // Count (trailing)
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          decoration: BoxDecoration(
-            color: isSelected ? Colors.white : Colors.red[50],
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: isSelected ? Colors.red[300]! : Colors.red[200]!,
-              width: 1,
-            ),
-          ),
-          child: Text(
-            count.toString(),
-            style: GoogleFonts.poppins(
-              color: Colors.red[600],
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
