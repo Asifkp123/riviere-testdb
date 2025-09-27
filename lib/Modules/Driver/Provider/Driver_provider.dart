@@ -3556,9 +3556,7 @@ class DriverProvider with ChangeNotifier {
             .get(),
       ];
 
-      // എല്ലാ queries-ഉം parallel-ആയി execute ചെയ്യുന്നു
       final results = await Future.wait(futures);
-
       final loadedSnapshot = results[0];
       final unloadedSnapshot = results[1];
       final sentSnapshot = results[2];
@@ -3791,7 +3789,7 @@ class DriverProvider with ChangeNotifier {
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
 
-            if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
+            if (couponName.contains('28 Bottles + Cooler') ) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - couponQuantity;
               print("COUPON SALE - $couponName matched");
@@ -4174,7 +4172,7 @@ class DriverProvider with ChangeNotifier {
             final couponName = couponEntry.key;
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
-            if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
+            if (couponName.contains('28 Bottles + Cooler') ) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - couponQuantity;
               print("COUPON SALE - $couponName matched");
@@ -4529,7 +4527,7 @@ class DriverProvider with ChangeNotifier {
             final couponName = couponEntry.key;
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
-            if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
+            if (couponName.contains('28 Bottles + Cooler') ) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - couponQuantity;
               print("COUPON SALE - $couponName matched");
@@ -8854,7 +8852,10 @@ class DriverProvider with ChangeNotifier {
 
   Future<List<StockTransferClass>> fetchStockTransferData() async {
     print("clicked...............");
+
     List<StockTransferClass> stockTransfers = [];
+    Set<String> processedTransferIds = {};
+
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? routeNumber = prefs.getString('route');
@@ -8863,131 +8864,101 @@ class DriverProvider with ChangeNotifier {
           _fromDateForReport.year,
           _fromDateForReport.month,
           _fromDateForReport.day,
-          0, 0, 0
-      );
+          0, 0, 0);
 
       DateTime endDate = DateTime(
           _toDateForReport.year,
           _toDateForReport.month,
           _toDateForReport.day,
-          23, 59, 59
-      );
+          23, 59, 59);
 
       Timestamp startTimestamp = Timestamp.fromDate(startDate);
       Timestamp endTimestamp = Timestamp.fromDate(endDate);
 
+      List<Query> queries = [];
+
+      // ROUTE_NUMBER present
       if (routeNumber != null && routeNumber.isNotEmpty) {
-        Query stringRouteQuery = FirebaseFirestore.instance
-            .collection('STOCK_TRANSFER')
-            .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
-            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_BY_TYPE', whereIn: ["Store Manager","Driver","Store Operator"])
-            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
+        queries.add(
+          FirebaseFirestore.instance
+              .collection('STOCK_TRANSFER')
+              .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
+              .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+              .where('ADDED_BY_TYPE', whereIn: ["Store Manager", "Driver", "Store Operator"])
+              .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+              .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+              .where('TRANSFER_TYPE', whereIn: ["LOADED", "UNLOADED"]), // fixed
+        );
 
-        final QuerySnapshot stringRouteSnapshot = await stringRouteQuery.get();
+        queries.add(
+          FirebaseFirestore.instance
+              .collection('STOCK_TRANSFER')
+              .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
+              .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+              .where('ADDED_BY_TYPE', whereIn: ["Store Manager", "Driver", "Store Operator"])
+              .where('ROUTE_NUMBER', arrayContains: routeNumber)
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+              .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+              .where('TRANSFER_TYPE', whereIn: ["LOADED", "UNLOADED"]),
+        );
 
-        Query arrayRouteQuery = FirebaseFirestore.instance
-            .collection('STOCK_TRANSFER')
-            .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
-            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_BY_TYPE', whereIn: ["Store Manager","Driver","Store Operator"])
-            .where('ROUTE_NUMBER', arrayContains: routeNumber)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
+        queries.add(
+          FirebaseFirestore.instance
+              .collection('STOCK_TRANSFER')
+              .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
+              .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+              .where('TRANSFER_TO', isEqualTo: 'Route')
+              .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+              .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+              .where('TRANSFER_TYPE', whereIn: ["LOADED", "UNLOADED"]),
+        );
 
-        final QuerySnapshot arrayRouteSnapshot = await arrayRouteQuery.get();
-
-        Set<String> processedTransferIds = {};
-
-        for (var doc in stringRouteSnapshot.docs) {
-          final data = doc.data() as Map<String, dynamic>;
-          String transferId = data['TRANSFER_ID'];
-
-          if (!processedTransferIds.contains(transferId)) {
-            StockTransferClass transfer = _createStockTransferFromData(data);
-            stockTransfers.add(transfer);
-            processedTransferIds.add(transferId);
-          }
-        }
-
-
-        for (var doc in arrayRouteSnapshot.docs) {
-          final data = doc.data() as Map<String, dynamic>;
-          String transferId = data['TRANSFER_ID'];
-
-          if (!processedTransferIds.contains(transferId)) {
-            StockTransferClass transfer = _createStockTransferFromData(data);
-            stockTransfers.add(transfer);
-            processedTransferIds.add(transferId);
-          }
-        }
-
+        queries.add(
+          FirebaseFirestore.instance
+              .collection('STOCK_TRANSFER')
+              .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
+              .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+              .where('TRANSFER_TO', isEqualTo: 'Route')
+              .where('TRANSFER_TO_ROUTE_NUMBER', arrayContains: routeNumber)
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+              .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+              .where('TRANSFER_TYPE', whereIn: ["LOADED", "UNLOADED"]),
+        );
       } else {
-        Query query = FirebaseFirestore.instance
-            .collection('STOCK_TRANSFER')
-            .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
-            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_BY_TYPE', whereIn: ["Store Manager","Driver","Store Operator"])
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
-
-        final QuerySnapshot querySnapshot = await query.get();
-        for (var doc in querySnapshot.docs) {
-          final data = doc.data() as Map<String, dynamic>;
-          StockTransferClass transfer = _createStockTransferFromData(data);
-          stockTransfers.add(transfer);
-        }
+        // No route filter
+        queries.add(
+          FirebaseFirestore.instance
+              .collection('STOCK_TRANSFER')
+              .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
+              .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+              .where('ADDED_BY_TYPE', whereIn: ["Store Manager", "Driver", "Store Operator"])
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+              .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+              .where('TRANSFER_TYPE', whereIn: ["LOADED", "UNLOADED"]),
+        );
       }
 
-      if (routeNumber != null && routeNumber.isNotEmpty) {
-
-        Query transferToStringQuery = FirebaseFirestore.instance
-            .collection('STOCK_TRANSFER')
-            .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
-            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('TRANSFER_TO', isEqualTo: 'Route')
-            .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
-
-        final QuerySnapshot transferToStringSnapshot = await transferToStringQuery.get();
-
-        Query transferToArrayQuery = FirebaseFirestore.instance
-            .collection('STOCK_TRANSFER')
-            .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
-            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('TRANSFER_TO', isEqualTo: 'Route')
-            .where('TRANSFER_TO_ROUTE_NUMBER', arrayContains: routeNumber)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
-
-        final QuerySnapshot transferToArraySnapshot = await transferToArrayQuery.get();
-
-        for (var doc in transferToStringSnapshot.docs) {
+      // Fetch all queries
+      for (var query in queries) {
+        final snapshot = await query.get();
+        for (var doc in snapshot.docs) {
           final data = doc.data() as Map<String, dynamic>;
-          bool exists = stockTransfers.any((transfer) => transfer.transferId == data['TRANSFER_ID']);
-          if (!exists) {
+          String transferId = data['TRANSFER_ID'] ?? '';
+          if (transferId.isNotEmpty && !processedTransferIds.contains(transferId)) {
             StockTransferClass transfer = _createStockTransferFromData(data);
             stockTransfers.add(transfer);
-          }
-        }
-
-        for (var doc in transferToArraySnapshot.docs) {
-          final data = doc.data() as Map<String, dynamic>;
-          bool exists = stockTransfers.any((transfer) => transfer.transferId == data['TRANSFER_ID']);
-          if (!exists) {
-            StockTransferClass transfer = _createStockTransferFromData(data);
-            stockTransfers.add(transfer);
+            processedTransferIds.add(transferId);
+            print("Added Transfer ID: $transferId"); // debug log
           }
         }
       }
-
     } catch (e) {
-      print('error fetch inventory reports,..... $e');
+      print('Error fetching stock transfers: $e');
     }
 
+    print("Total transfers fetched: ${stockTransfers.length}");
     return stockTransfers;
   }
 
@@ -9027,118 +8998,130 @@ class DriverProvider with ChangeNotifier {
   List<List<String>> prepareRouteData(List<StockTransferClass> transfers, {bool showAllRoutes = false}) {
     List<List<String>> rows = [];
 
+    print("==== DEBUG: prepareRouteData called with ${transfers.length} transfers ====");
+    print("selectedProduct: $selectedProduct");
+
     for (var transfer in transfers) {
-      if (transfer.transferTo == "Route" &&
+      print("Transfer ID: ${transfer.transferId}");
+      print("Transfer Type: ${transfer.transferType}");
+      print("Transfer To: ${transfer.transferTo}");
+      print("Added By Type: ${transfer.addedByType}");
+      print("Route Number: ${transfer.routeNumber}");
+      print("Transfer To Route Number: ${transfer.transferToRouteNumber}");
+
+      // Modified condition to include warehouse transfers
+      if ((transfer.transferTo == "Route" &&
           (selectedRouteForReport.isEmpty ||
-              transfer.transferToRouteNumber == selectedRouteForReport)) {
+              transfer.transferToRouteNumber == selectedRouteForReport)) ||
+          (transfer.addedByType == "Store Manager" || transfer.addedByType == "Store Operator")) {
 
-      final date = transfer.addedDate != null ?
-      DateFormat('dd/MM/yyyy').format(DateTime.parse(transfer.addedDate!)) : '';
-      final time = transfer.addedDate != null ?
-      DateFormat('hh:mm a').format(DateTime.parse(transfer.addedDate!)) : '';
+        print("✅ Transfer passed condition check");
 
-      final routeName = transfer.transferToRouteNumber != null && transfer.transferToRouteNumber!.isNotEmpty
-          ? " ${transfer.transferToRouteNumber}"
-          : " ${transfer.routeNumber}";
+        final date = transfer.addedDate != null ?
+        DateFormat('dd/MM/yyyy').format(DateTime.parse(transfer.addedDate!)) : '';
+        final time = transfer.addedDate != null ?
+        DateFormat('hh:mm a').format(DateTime.parse(transfer.addedDate!)) : '';
 
-      String loadedValue = "0";
-      String unloadedValue = "0";
+        // Modified to handle warehouse transfers
+        String routeName = "";
+        if (transfer.transferTo == "Route") {
+          routeName = transfer.transferToRouteNumber != null && transfer.transferToRouteNumber!.isNotEmpty
+              ? " ${transfer.transferToRouteNumber}"
+              : " ${transfer.routeNumber}";
+        } else {
+          // For warehouse transfers, show the route number from ROUTE_NUMBER field
+          routeName = transfer.routeNumber != null && transfer.routeNumber!.isNotEmpty
+              ? " ${transfer.routeNumber}"
+              : " Warehouse";
+        }
+
+        print("Route Name: $routeName");
+
+        String loadedValue = "0";
+        String unloadedValue = "0";
 
         if (transfer.transferType == "LOADED") {
+          print("Processing LOADED transfer");
+
           if (transfer.fiveGallonBottle != null && transfer.fiveGallonBottle! > 0) {
             if (selectedProduct.isEmpty || selectedProduct == fiveGallonProductName) {
               loadedValue = "${transfer.fiveGallonBottle}";
-              rows.add([
-                date,
-                time,
-                routeName,
-                loadedValue,
-                unloadedValue,
-                // "0",
-              ]);
+              print("Added LOADED five gallon: $loadedValue");
+              rows.add([date, time, routeName, loadedValue, unloadedValue]);
             }
           }
-
 
           if (transfer.emptyFiveGallonBottle != null && transfer.emptyFiveGallonBottle! > 0) {
             if (selectedProduct.isEmpty || selectedProduct == emptyFiveGallonProductName) {
               loadedValue = "${transfer.emptyFiveGallonBottle}";
-              rows.add([
-                date,
-                time,
-                routeName,
-                loadedValue,
-                unloadedValue,
-                // "0",
-              ]);
+              print("Added LOADED empty five gallon: $loadedValue");
+              rows.add([date, time, routeName, loadedValue, unloadedValue]);
             }
           }
 
           if (transfer.otherProducts != null && transfer.otherProducts?['OTHER_PRODUCTS'] != null) {
             List<dynamic> products = transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
+            print("Other products count: ${products.length}");
             for (var product in products) {
+              print("Product: ${product['productName']}, Quantity: ${product['quantity']}");
               if (selectedProduct.isEmpty || selectedProduct == product['productName']) {
                 loadedValue = "${product['quantity']}";
-                rows.add([
-                  date,
-                  time,
-                  routeName,
-                  loadedValue,
-                  unloadedValue,
-                  // "0",
-                ]);
+                print("Added LOADED other product: ${product['productName']} = $loadedValue");
+                rows.add([date, time, routeName, loadedValue, unloadedValue]);
               }
             }
           }
         }
         else if (transfer.transferType == "UNLOADED") {
+          print("Processing UNLOADED transfer");
+
           if (transfer.fiveGallonBottle != null && transfer.fiveGallonBottle! > 0) {
+            print("Five gallon bottle: ${transfer.fiveGallonBottle}");
+            print("Selected product: '$selectedProduct', fiveGallonProductName: '$fiveGallonProductName'");
             if (selectedProduct.isEmpty || selectedProduct == fiveGallonProductName) {
               unloadedValue = "${transfer.fiveGallonBottle}";
-              rows.add([
-                date,
-                time,
-                routeName,
-                loadedValue,
-                unloadedValue,
-                // "0",
-              ]);
+              print("✅ Added UNLOADED five gallon: $unloadedValue");
+              rows.add([date, time, routeName, loadedValue, unloadedValue]);
+            } else {
+              print("❌ Product filter not matched for five gallon");
             }
           }
 
           if (transfer.emptyFiveGallonBottle != null && transfer.emptyFiveGallonBottle! > 0) {
+            print("Empty five gallon bottle: ${transfer.emptyFiveGallonBottle}");
             if (selectedProduct.isEmpty || selectedProduct == emptyFiveGallonProductName) {
               unloadedValue = "${transfer.emptyFiveGallonBottle}";
-              rows.add([
-                date,
-                time,
-                routeName,
-                loadedValue,
-                unloadedValue,
-                // "0",
-              ]);
+              print("✅ Added UNLOADED empty five gallon: $unloadedValue");
+              rows.add([date, time, routeName, loadedValue, unloadedValue]);
             }
           }
 
           if (transfer.otherProducts != null && transfer.otherProducts?['OTHER_PRODUCTS'] != null) {
             List<dynamic> products = transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
+            print("UNLOADED Other products count: ${products.length}");
             for (var product in products) {
+              print("UNLOADED Product: ${product['productName']}, Quantity: ${product['quantity']}");
+              print("Selected product check: '$selectedProduct' == '${product['productName']}'");
               if (selectedProduct.isEmpty || selectedProduct == product['productName']) {
                 unloadedValue = "${product['quantity']}";
-                rows.add([
-                  date,
-                  time,
-                  routeName,
-                  loadedValue,
-                  unloadedValue,
-                  // "0",
-                ]);
+                print("✅ Added UNLOADED other product: ${product['productName']} = $unloadedValue");
+                rows.add([date, time, routeName, loadedValue, unloadedValue]);
+              } else {
+                print("❌ Product filter not matched for: ${product['productName']}");
               }
             }
+          } else {
+            print("❌ No other products found or null");
           }
         }
+        print("--- End of transfer processing ---");
+      } else {
+        print("❌ Transfer failed condition check");
       }
+      print("==========================================");
     }
+
+    print("Final rows count: ${rows.length}");
     return rows;
   }
 

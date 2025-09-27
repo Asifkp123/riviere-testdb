@@ -7935,13 +7935,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
         String formattedVacationToDate = "-";
+        DateTime? vacationTo;
         if (map["VACATION_TO"] != null) {
           if (map["VACATION_TO"] is Timestamp) {
+            vacationTo = (map["VACATION_TO"] as Timestamp).toDate();
             formattedVacationToDate = DateFormat('dd-MM-yyyy')
                 .format((map["VACATION_TO"] as Timestamp).toDate());
           } else if (map["VACATION_TO"] is String) {
             try {
               DateTime parsedDate = DateTime.parse(map["VACATION_TO"]);
+              vacationTo = parsedDate;
               formattedVacationToDate =
                   DateFormat('dd-MM-yyyy').format(parsedDate);
             } catch (e) {
@@ -8384,6 +8387,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             map["ROOM_NUMBER"] ?? "-",
             formattedVacationFromDate,
             formattedVacationToDate,
+          vacationTo!,
             map["ASSIGNED_TO"] ?? "-",
             map["DELIVERY_DAY"] ?? "-",
             map["DSR_IN_SHIFT"] ?? "-",
@@ -10835,6 +10839,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     try {
       markVacationId = "";
       markVacationLoading(true);
+      print("xccbj customerId $customerId");
       // Get the customer document
       QuerySnapshot customerSnapshot = await db
           .collection("CUSTOMERS")
@@ -10848,13 +10853,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       var customerData =
           customerSnapshot.docs.first.data() as Map<String, dynamic>;
 
-      if (customerData["CUSTOMER_STATUS"] == "VACATION") {
+      if (customerData["CUSTOMER_STATUS"] == "VACATION" && ((customerData['VACATION_TO'] as Timestamp).toDate().isAfter(DateTime.now()))) {
         // Assign dates
         vacationFromDate =
             (customerData['VACATION_FROM'] as Timestamp).toDate();
         vacationToDate = (customerData['VACATION_TO'] as Timestamp).toDate();
-        vacationNextDeliveryDate =
+        if(customerData['VACATION_NEXT_DELIVERY_DATE'] != null) {
+          vacationNextDeliveryDate =
             (customerData['VACATION_NEXT_DELIVERY_DATE'] as Timestamp).toDate();
+        }
         vacationRemarkController.text = customerData['VACATION_REMARKS'] ?? '';
 
         QuerySnapshot logSnapshot = await db

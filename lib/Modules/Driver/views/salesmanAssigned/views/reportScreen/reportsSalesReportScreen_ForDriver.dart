@@ -133,11 +133,11 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
                   ),
                 ):
                 ListView.builder(
-                    itemCount:provider.filterSalesReportListForSalesman.length,
+                    itemCount:provider.filterSalesReportListForSalesman.where((e)=>e.agreementType!="CANCEL").length,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemBuilder: (context59, index) {
-                      var item=provider.filterSalesReportListForSalesman[index];
+                      var item=provider.filterSalesReportListForSalesman.where((e)=>e.agreementType!="CANCEL").toList()[index];
                       return InkWell(
                         onTap: () {
                           provider.salesReportListExpand(index);
@@ -165,21 +165,22 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
-                                          text: "Customer Type", fontSize: font11),
+                                          text: "Customer Name", fontSize: font11),
                                       Container(
                                         padding:
                                         const EdgeInsets.symmetric(horizontal: 6),
                                         margin: const EdgeInsets.symmetric(horizontal: 5),
                                         constraints:
-                                        BoxConstraints(maxWidth: width / 1.6),
+                                        BoxConstraints(maxWidth: width /2.9),
                                         decoration: BoxDecoration(
                                           color: greyF3F3,
                                           borderRadius: BorderRadius.circular(16),
                                         ),
                                         child: Text_Widget(
-                                          text: item.customerType,
+                                          text: item.customerName,
                                           fontSize: font11,
                                           color: blue3F9D,
                                         ),
@@ -188,33 +189,50 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
                                   ),
                                   if (!item.isExpandedList)
                                     Text_Widget(
-                                      text: "${item.totalAmount} AED", fontSize: font14,fontweight: FontWeight.w600,),
+                                      text:
+                                      // (item.agreements.contains("CANCELLED") && !item.agreements.contains("LOST"))
+                                      //     ?
+                                      // "${formatAmount(item.totalBillAmount)} AED",
+                                      "${item.totalBillAmount} AED",
+                                      // : "${item.totalAmount} AED",
+
+                                      fontSize: font12,fontweight: FontWeight.w600,),
 
                                 ],
                               ),
                               Padding(
                                 padding: const EdgeInsets.only(top: 6),
                                 child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text_Widget(
-                                        text: "Bottle count", fontSize: font11),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 6),
-                                      margin: const EdgeInsets.symmetric(
-                                          horizontal: 5),
-                                      constraints:
-                                      BoxConstraints(maxWidth: width / 1.6),
-                                      decoration: BoxDecoration(
-                                        color: greyF3F3,
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                      child: Text_Widget(
-                                        text:item.bottleCount.toString(),
-                                        fontSize: font11,
-                                        color: blue3F9D,
-                                      ),
-                                    )
+                                    Row(
+                                      children: [
+                                        Text_Widget(
+                                          // text: "Bottle count", fontSize: font11),
+                                            text: "Water", fontSize: font11),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 8),
+                                          margin: const EdgeInsets.symmetric(
+                                              horizontal: 5),
+                                          constraints:
+                                          BoxConstraints(maxWidth: width / 1.6),
+                                          decoration: BoxDecoration(
+                                            color: greyF3F3,
+                                            borderRadius: BorderRadius.circular(16),
+                                          ),
+                                          child: Text_Widget(
+                                            text:item.waterQuantity.toString(),
+                                            fontSize: font12,fontweight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    // if (!item.isExpandedList)
+                                    //   Text_Widget(
+                                    //     text: outputDateTimeFormat.format(item.saleDate),
+                                    //     fontSize: font11,fontweight: FontWeight.w500,color: Colors.grey,),
+
                                   ],
                                 ),
                               ),
@@ -255,21 +273,18 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
                                       child: Row(
                                         children: [
                                           Text_Widget(
-                                              text: "Customer Name",
-                                              fontSize: font11),
+                                              text: "Building Name", fontSize: font11),
                                           Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 6),
-                                            margin: const EdgeInsets.symmetric(
-                                                horizontal: 5),
+                                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                                            margin: const EdgeInsets.only(left: 5),
                                             constraints:
-                                            BoxConstraints(maxWidth: width / 1.6),
+                                            BoxConstraints(maxWidth: width / 1.75),
                                             decoration: BoxDecoration(
                                               color: greyF3F3,
                                               borderRadius: BorderRadius.circular(16),
                                             ),
                                             child: Text_Widget(
-                                              text: item.customerName,
+                                              text: item.buildingName,
                                               fontSize: font11,
                                               color: blue3F9D,
                                             ),
@@ -309,18 +324,21 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
                                       child: Row(
                                         children: [
                                           Text_Widget(
-                                              text: "Building Name", fontSize: font11),
+                                              text: "Customer Type",
+                                              fontSize: font11),
                                           Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 6),
-                                            margin: const EdgeInsets.only(left: 5),
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 6),
+                                            margin: const EdgeInsets.symmetric(
+                                                horizontal: 5),
                                             constraints:
-                                            BoxConstraints(maxWidth: width / 1.75),
+                                            BoxConstraints(maxWidth: width / 1.6),
                                             decoration: BoxDecoration(
                                               color: greyF3F3,
                                               borderRadius: BorderRadius.circular(16),
                                             ),
                                             child: Text_Widget(
-                                              text: item.buildingName,
+                                              text: item.customerType,
                                               fontSize: font11,
                                               color: blue3F9D,
                                             ),
@@ -357,11 +375,16 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
                                             ],
                                           ),
                                           Text_Widget(
-                                            text: "${item.totalAmount} AED", fontSize: font14,fontweight: FontWeight.w600,),
+                                            text:  "${item.totalBillAmount} AED",
+                                            // (item.agreements.contains("CANCELLED") && !item.agreements.contains("LOST"))
+                                            //     ? "${formatAmount(item.totalBillAmount)} AED"
+                                            //     : "${item.totalAmount} AED",
+
+
+                                            fontSize: font14,fontweight: FontWeight.w600,),
                                         ],
                                       ),
                                     ),
-
                                     Padding(
                                       padding: const EdgeInsets.only(top: 6),
                                       child: Row(
@@ -391,8 +414,7 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
                                             ],
                                           ),
                                           Text_Widget(
-                                            text: outputDateTimeFormat.format(item.saleDate),
-                                            fontSize: font11,fontweight: FontWeight.w500,color: Colors.grey,),
+                                            text: outputDateTimeFormat.format(item.saleDate), fontSize: font11,fontweight: FontWeight.w500,color: Colors.grey,),
                                         ],
                                       ),
                                     ),
@@ -447,10 +469,10 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
                                                     text: '${items.productName}(${items.quantity})',
                                                     fontSize: font11,
                                                   ),
-                                                  // Text_Widget(
-                                                  //   text: '${items.price * items.quantity} AED',
-                                                  //   fontSize: font13,
-                                                  // )
+                                                  Text_Widget(
+                                                    text: '${items.price * items.quantity} AED',
+                                                    fontSize: font13,
+                                                  )
                                                 ],
                                               ),
                                             );
@@ -512,6 +534,10 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
                                             text: 'Five Gallon - Deposit (${item.fiveGallonBottle.deposit})',
                                             fontSize: font11,
                                           ),
+                                          Text_Widget(
+                                            text: '${item.fiveGallonBottle.deposit * item.fiveGallonBottle.depositPrice} AED',
+                                            fontSize: font13,
+                                          ),
                                         ],
                                       ),
                                     ) : const SizedBox.shrink(),
@@ -526,6 +552,12 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
                                           Text_Widget(
                                             text: 'Five Gallon - Facility (${item.fiveGallonBottle.facility})',
                                             fontSize: font11,
+                                          ),
+                                          Text_Widget(
+                                            text: item.agreementType=="LOST"?
+                                            '${(item.fiveGallonBottle.facility*item.fiveGallonBottle.depositPrice).toStringAsFixed(0)} AED':
+                                            '0 AED',
+                                            fontSize: font13,
                                           ),
                                         ],
                                       ),
@@ -558,11 +590,15 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
                                                   text: '${items.productName}(${items.quantity})',
                                                   fontSize: font11,
                                                 ),
+                                                Text_Widget(
+                                                  text: items.plans=="Facility"?'0 AED':
+                                                  '${items.price * items.quantity} AED',
+                                                  fontSize: font13,
+                                                ),
                                               ],
                                             ),
                                           ):const SizedBox.shrink();
                                         }): const SizedBox.shrink(),
-
 
                                   ],
                                 ),

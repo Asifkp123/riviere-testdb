@@ -36,7 +36,7 @@ class ProductModel {
   String region;
   TextEditingController productSaleQuantity;
   TextEditingController productFacilityQuantity;
-
+  String? returnProductId;
   ProductModel(
       this.productId,
       this.productImage,
@@ -51,6 +51,7 @@ class ProductModel {
       this.region,
       this.productSaleQuantity,
       this.productFacilityQuantity,
+  this.returnProductId,
       );
 
   @override
@@ -117,7 +118,7 @@ ExistingProductModel(
 
 class SerialNumberModel {
   final String serialNumber;
-  final String saleType;
+   String saleType;
   final String productId;
   final String productName;
   final double productPrice;
@@ -187,6 +188,72 @@ class ProductStockModel {
       this.stockCount,
       );
 }
+
+
+class ServiceProductModel {
+  String productId;
+  String productName;
+  double price;
+  String plans;
+  String productCategory;
+  String region;
+  String serialNumber;
+  String returnProductId;
+
+  ServiceProductModel(
+      this.productId,
+      this.productName,
+      this.price,
+      this.plans,
+      this.productCategory,
+      this.region,
+      this.serialNumber,
+      this.returnProductId,
+      );
+
+  /// Convert Firestore map → Model
+  factory ServiceProductModel.fromMap(Map<String, dynamic> data) {
+    return ServiceProductModel(
+      data['PRODUCT_ID'] ?? "",
+      data['PRODUCT_NAME'] ?? "",
+      (data['PRODUCT_PRICE'] as num?)?.toDouble() ?? 0.0,
+      data['SALE_TYPE'] ?? "",
+      data['PRODUCT_CATEGORY_NAME'] ?? "",
+      data['CUSTOMER_REGION'] ?? "",
+      data['SERIAL_NUMBER'] ?? "",
+      data['RETURN_PRODUCT_ID'] ?? "",
+    );
+  }
+
+  /// ✅ Convert Model → Firestore map
+  Map<String, dynamic> toMap() {
+    return {
+      'PRODUCT_ID': productId,
+      'PRODUCT_NAME': productName,
+      'PRODUCT_PRICE': price,
+      'SALE_TYPE': plans,
+      'PRODUCT_CATEGORY_NAME': productCategory,
+      'CUSTOMER_REGION': region,
+      'SERIAL_NUMBER': serialNumber,
+    };
+  }
+
+  /// Empty model
+  factory ServiceProductModel.empty() {
+    return ServiceProductModel("", "", 0.0, "", "", "", '','');
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+          other is ServiceProductModel &&
+              runtimeType == other.runtimeType &&
+              productId == other.productId;
+
+  @override
+  int get hashCode => productId.hashCode;
+}
+
 
 
 class SalesExecutiveDetailModel {

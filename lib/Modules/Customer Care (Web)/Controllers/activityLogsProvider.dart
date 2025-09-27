@@ -1180,12 +1180,15 @@ int selectedCustomerDsrBottles=0;
 
         // Handle VACATION_TO
         String formattedVacationToDate = "-";
+        DateTime? vacationTo;
         if (data["VACATION_TO"] != null) {
           if (data["VACATION_TO"] is Timestamp) {
+            vacationTo = (data["VACATION_TO"] as Timestamp).toDate();
             formattedVacationToDate = DateFormat('dd-MM-yyyy').format((data["VACATION_TO"] as Timestamp).toDate());
           } else if (data["VACATION_TO"] is String) {
             try {
               DateTime parsedDate = DateTime.parse(data["VACATION_TO"]);
+              vacationTo = parsedDate;
               formattedVacationToDate = DateFormat('dd-MM-yyyy').format(parsedDate);
             } catch (e) {
               formattedVacationToDate = data["VACATION_TO"].toString();
@@ -1382,6 +1385,7 @@ int selectedCustomerDsrBottles=0;
           data["ROOM_NUMBER"]?.toString() ?? "-",
           formattedVacationFromDate,
           formattedVacationToDate,
+            vacationTo!,
           data["ASSIGNED_TO"]?.toString() ?? "-",
           data["DELIVERY_DAY"]?.toString() ?? "-",
           data["DSR_IN_SHIFT"]?.toString() ?? "-",

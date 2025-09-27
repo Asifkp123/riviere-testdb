@@ -122,7 +122,8 @@ import '../../../controllers/salesManProvider.dart';
                                     fontweight: wt400,
                                     color: Colors.black),
                                 Text_Widget(
-                                    text:"${item.fiveGallonBottle.deposit*item.fiveGallonBottle.depositPrice} AED",
+                                    text:item.agreementType=="LOST"?'0 AED':
+                                    "${item.fiveGallonBottle.deposit*item.fiveGallonBottle.depositPrice} AED",
                                     fontSize: font12h,
                                     fontweight: wt400,
                                     color: Colors.black),
@@ -142,6 +143,24 @@ import '../../../controllers/salesManProvider.dart';
                                       text: item.agreementType == "LOST"
                                           ? "${item.fiveGallonBottle.facility * item.fiveGallonBottle.depositPrice} AED"
                                           : "0 AED",
+                                      fontSize: font12h,
+                                      fontweight: wt400,
+                                      color: Colors.black),
+                                ],
+                              ),
+                            ):const SizedBox.shrink(),
+                            item.focBottles!=0?  Padding(
+                              padding: const EdgeInsets.only(top: 5),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text_Widget(
+                                      text: "Foc Bottle (${item.focBottles})",
+                                      fontSize: font12h,
+                                      fontweight: wt400,
+                                      color: Colors.black),
+                                  Text_Widget(
+                                      text: "0 AED",
                                       fontSize: font12h,
                                       fontweight: wt400,
                                       color: Colors.black),

@@ -922,17 +922,17 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 builder: (context, value, child) {
                                   if (!value.mobilenumer1 &&
                                       value.mobileNumbers.isEmpty) {
-                                    return const SizedBox(height: 3,);
+                                    return const SizedBox(height: 35,);
                                   } else if (!value.mobilenumer1 &&
                                       value.mobileNumbers.isNotEmpty) {
-                                    return const SizedBox(height: 3,);
+                                    return const SizedBox(height: 35,);
                                   }
                                   else {
                                     return value.mobilenumer1 &&
                                             !value.mobilenumer2
                                         ? Column(
                                             children: [
-                                              sizedBoxHT22,
+                                              const SizedBox(height: 33,),
                                               buildFormField(
                                                   controller: log
                                                       .whatsAppNumberController,
@@ -944,11 +944,12 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   onChanged: (number)=>value.setManualWhatsApp(number)
                                                   // onAddPressed: _addWhatsappNumber,
                                                   ),
+                                              const SizedBox(height: 14,),
                                             ],
                                           )
                                         : Column(
                                             children: [
-                                              sizedBoxHT20,
+                                              sizedBoxHT35,
                                               mobileNumber(
                                                 // number: "1234567891",
                                                 number: value.mobileNumbers[1],
@@ -970,12 +971,12 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               //   },
                               // ),
 
-                              // sizedBoxHT10,
+
                               Column(
                                 children: [
                                   const Padding(
                                     padding:
-                                        EdgeInsets.only(left: 4, bottom: 4),
+                                        EdgeInsets.only(left: 4, bottom: 3),
                                     child: Row(
                                       children: [
                                         Text(
@@ -1255,7 +1256,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   }
                                   if(value.mobilenumer1 &&
                                       !value.mobilenumer2 ){
-                                    return const SizedBox(height: 20,);
+                                    return const SizedBox(height: 30,);
                                   }
 
                                   // Show WhatsApp field if 1 and 2 are true and 3 is false
@@ -1264,7 +1265,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       !value.mobilenumer3) {
                                     return Column(
                                       children: [
-                                        sizedBoxHT18,
+                                        sizedBoxHT30,
                                         buildFormField(
                                           controller:
                                               log.whatsAppNumberController,
@@ -1275,7 +1276,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           isRequired: true,
                                             onChanged: (number)=>value.setManualWhatsApp(number)
                                         ),
-                                        sizedBoxHT17,
+                                        sizedBoxHT35,
                                       ],
                                     );
                                   }
@@ -1557,7 +1558,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   );
                                 },
                               ),
-                              const SizedBox(height: 27),
+                              const SizedBox(height: 14),
                               Consumer<MapProvider>(
                                   builder: (context12, mapPro, child) {
                                 return buildFormField(
@@ -1909,16 +1910,21 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     Consumer<MobileNumberProvider>(
                                       builder: (context, value, child) {
                                         return !value.mobilenumer1///value.mobileNumbers.isEmpty
-                                            ? buildFormField(
-                                                controller: log.whatsAppNumberController,
-                                                label: 'WhatsApp Number',
-                                                hint: 'Enter WhatsApp number',
-                                                focusNode: _customerFormData
-                                                    .whatsappNumberFocus,
-                                                isRequired: true,
-                                            onChanged: (number)=>value.setManualWhatsApp(number)
-                                                // onAddPressed: _addWhatsappNumber,
-                                                )
+                                            ? Column(
+                                              children: [
+                                                buildFormField(
+                                                    controller: log.whatsAppNumberController,
+                                                    label: 'WhatsApp Number',
+                                                    hint: 'Enter WhatsApp number',
+                                                    focusNode: _customerFormData
+                                                        .whatsappNumberFocus,
+                                                    isRequired: true,
+                                                onChanged: (number)=>value.setManualWhatsApp(number)
+                                                    // onAddPressed: _addWhatsappNumber,
+                                                    ),
+                                                const SizedBox(height: 35,)
+                                              ],
+                                            )
                                             :  mobileNumber(
                                                 // number: "1234567891",
                                                 number: value.mobileNumbers[0],
@@ -2029,8 +2035,18 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   );
                                 },
                               ),
-                              const SizedBox(
-                                height: 12,
+
+                              Consumer<MobileNumberProvider>(
+                                  builder: (context, value, child) {
+                                  if (value.mobilenumer1 &&
+                                      value.mobilenumer2 &&
+                                      !value.mobilenumer3) {
+                                  return const SizedBox(
+                                    height: 35,
+                                  );
+                                }
+                                  return const SizedBox(height: 35,);
+                              }
                               ),
                               buildFormField(
                                 controller: log.buildingNumberController,
@@ -2044,7 +2060,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 nextFocus: _customerFormData.floorFocus,
                               ),
                               const SizedBox(
-                                height: 16,
+                                height: 14,
                               ),
                               buildFormField(
                                 controller: log.streetNameController,
@@ -2055,7 +2071,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 nextFocus: _customerFormData.mainRoadFocus,
                               ),
                               const SizedBox(
-                                height: 17,
+                                height: 20,
                               ),
                               Column(
                                 children: [
@@ -3436,7 +3452,7 @@ class MobileNumberForm extends StatelessWidget {
                 }
 
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 5),
           ],
         );
       },

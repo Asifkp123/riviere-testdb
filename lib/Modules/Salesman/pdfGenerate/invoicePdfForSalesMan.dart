@@ -4937,6 +4937,15 @@ class ServiceAgreementsPdfExportInDb {
             : '0.00',
       ]);
     }
+    if (agreementData.focBottles!= 0) {
+      tableData.add([
+        'Foc bottle',
+        'Facility',
+        '0',
+        agreementData.focBottles.toString(),
+        '0.00',
+      ]);
+    }
     for (var item in agreementData.products.values) {
       if (item.productCategory == "Accessories" && item.plans == "Facility") {
         tableData.add([

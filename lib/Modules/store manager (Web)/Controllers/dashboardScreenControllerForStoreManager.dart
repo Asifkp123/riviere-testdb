@@ -138,7 +138,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     String? executiveName,
   }) {
     showTransferStatusForRoute = true;
-    routeVisible = executive;
+    routeVisible = true;
 
 
     this.currentRouteNumber = routeNumber;

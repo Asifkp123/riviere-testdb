@@ -621,7 +621,6 @@ class CustomerDetailsScreen extends StatelessWidget {
                         builder: (context25,customerPro,child) {
                           return InkWell(
                             onTap: () {
-                              print("testttt");
                               customerPro.fetchCustomerActivities(data!.customerId);
                               callNext( CustomerDetailsActivity(), context);
 
@@ -644,12 +643,10 @@ class CustomerDetailsScreen extends StatelessWidget {
                                   fontSize: font14,
                                 ),
                                 const Spacer(),
-                                IconButton(
-                                  onPressed: () {},
-                                  icon: const Icon(
-                                    Icons.navigate_next_outlined,
-                                  ),
-                                ),
+                                const Padding(
+                                  padding: EdgeInsets.all(10),
+                                  child: Icon(Icons.navigate_next_outlined,),
+                                )
                               ],
                             ),
                           ),
@@ -657,7 +654,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                       }
                     ),
                   ),
-                  sizedBoxWT5,
+                  sizedBoxWT8,
                   Expanded(
                     child:Consumer<CustomerDetailsProvider>(
                         builder: (context25,customerPro,child) {
@@ -685,14 +682,10 @@ class CustomerDetailsScreen extends StatelessWidget {
                                   fontSize: font14,
                                 ),
                                 const Spacer(),
-                                IconButton(
-                                  onPressed: () {
-
-                                  },
-                                  icon: Icon(
-                                    Icons.navigate_next_outlined,
-                                  ),
-                                ),
+                                const Padding(
+                                  padding: EdgeInsets.all(10),
+                                  child: Icon(Icons.navigate_next_outlined,),
+                                )
                               ],
                             ),
                           ),
@@ -703,6 +696,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                 ],
               ),
             ),
+            sizedBoxHT8,
             Consumer<CustomerDetailsProvider>(
                 builder: (context25,customerPro,child) {
                   return InkWell(
@@ -740,18 +734,10 @@ class CustomerDetailsScreen extends StatelessWidget {
                           fontSize: font14,
                         ),
                         const Spacer(),
-                        IconButton(
-                          onPressed: () {
-                            // Navigator.push(
-                            //   context,
-                            //   MaterialPageRoute(
-                            //       builder: (context) => PhoneOrderScreen()),
-                            // );
-                          },
-                          icon: Icon(
-                            Icons.navigate_next_outlined,
-                          ),
-                        ),
+                     const Padding(
+                       padding: EdgeInsets.all(8.0),
+                       child: Icon(Icons.navigate_next_outlined,),
+                     )
                       ],
                     ),
                   ),
@@ -882,13 +868,10 @@ class CustomerDetailsScreen extends StatelessWidget {
                       fontSize: font14,
                     ),
                     const Spacer(),
-                    IconButton(
-                      // onPressed: () => showMarkVacationDialog(context),
-                      onPressed: () {},
-                      icon: Icon(
-                        Icons.navigate_next_outlined,
-                      ),
-                    ),
+                    const Padding(
+                      padding: EdgeInsets.all(8.0),
+                      child: Icon(Icons.navigate_next_outlined,),
+                    )
                   ],
                 ),
               ),
@@ -924,14 +907,10 @@ class CustomerDetailsScreen extends StatelessWidget {
                           fontSize: font14,
                         ),
                         const Spacer(),
-                        IconButton(
-                          onPressed: () {
-
-                          },
-                          icon: Icon(
-                            Icons.navigate_next_outlined,
-                          ),
-                        ),
+                        const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Icon(Icons.navigate_next_outlined,),
+                        )
                       ],
                     ),
                   ),
@@ -968,14 +947,10 @@ class CustomerDetailsScreen extends StatelessWidget {
                           fontSize: font14,
                         ),
                         const Spacer(),
-                        IconButton(
-                          onPressed: () {
-                            // showShiftLocationDialog(context);
-                          },
-                          icon: const Icon(
-                            Icons.navigate_next_outlined,
-                          ),
-                        ),
+                        const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Icon(Icons.navigate_next_outlined,),
+                        )
                       ],
                     ),
                   ),
@@ -1009,15 +984,10 @@ class CustomerDetailsScreen extends StatelessWidget {
                       fontSize: font14,
                     ),
                     const Spacer(),
-                    IconButton(
-                      onPressed: () {
-                        showRegisterComplaintDialog(context);
-                        // showShiftLocationDialog(context);
-                      },
-                      icon: Icon(
-                        Icons.navigate_next_outlined,
-                      ),
-                    ),
+                    const Padding(
+                      padding: EdgeInsets.all(8.0),
+                      child: Icon(Icons.navigate_next_outlined,),
+                    )
                   ],
                 ),
               ),

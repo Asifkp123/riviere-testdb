@@ -711,11 +711,15 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text_Widget(
-                              text: request.serviceRequestId,
-                              fontSize: font16,
-                              color: blue2C3F,
-                              fontweight: wt600,),
+                            Expanded(
+                              child: Text_Widget(
+                                text: request.serialNumber,
+                                maxLine: 2,
+                                textOverflow: TextOverflow.ellipsis,
+                                fontSize: font16,
+                                color: blue2C3F,
+                                fontweight: wt600,),
+                            ),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
                               decoration: BoxDecoration(
@@ -745,12 +749,12 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(19),
                                 image: DecorationImage(
-                                  image: request.servicePhoto.isNotEmpty
-                                      ? NetworkImage(request.servicePhoto)
-                                      : const AssetImage('assets/images/water.png')
-                                  as ImageProvider,
-                                  fit: BoxFit.cover,
-                                ),
+                              image: request.serviceProductImage!=null
+                              ? MemoryImage(request.serviceProductImage!)
+                                : const AssetImage('assets/images/cooler.jpg')
+                        as ImageProvider,
+                        fit: BoxFit.cover,
+                      ),
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -854,7 +858,8 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              Row(mainAxisAlignment: MainAxisAlignment.start,
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
                                   SizedBox(
                                     width:width/5,

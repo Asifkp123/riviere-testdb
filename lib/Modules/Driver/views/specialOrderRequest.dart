@@ -58,7 +58,7 @@ class markExess extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: 'Mark Shortage or Excess',
+        title: 'Mark Shortage',
         onBackPressed: () {
           Navigator.pop(context);
         },
@@ -71,66 +71,66 @@ class markExess extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 15),
               child: Row(
                 children: [
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        Provider.of<DriverProvider>(context, listen: false).setExcessShortageTab("Shortage");
-                      },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(vertical: 11),
-                        decoration: BoxDecoration(
-                          color: Provider.of<DriverProvider>(context).selectedExcessShortageTab == "Shortage"
-                              ?Color(0xff008ED0)
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Center(
-                          child: Text(
-                            "Shortage",
-                            style: TextStyle(
-                              color: Provider.of<DriverProvider>(context).selectedExcessShortageTab == "Shortage"
-                                  ? Colors.white
-                                  : Colors.black,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-
-                        Provider.of<DriverProvider>(context, listen: false).setExcessShortageTab("Excess");
-                        Provider.of<DriverProvider>(context, listen: false).clearShortageAndExcessValue();
-
-                        },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(vertical: 11),
-                        decoration: BoxDecoration(
-                          color: Provider.of<DriverProvider>(context).selectedExcessShortageTab == "Excess"
-                              ? Color(0xff008ED0)
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Center(
-                          child: Text(
-                            "Excess",
-                            style: TextStyle(
-                              color: Provider.of<DriverProvider>(context).selectedExcessShortageTab == "Excess"
-                                  ? Colors.white
-                                  : Colors.black,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  // Expanded(
+                  //   child: InkWell(
+                  //     onTap: () {
+                  //       Provider.of<DriverProvider>(context, listen: false).setExcessShortageTab("Shortage");
+                  //     },
+                  //     child: Container(
+                  //       padding: EdgeInsets.symmetric(vertical: 11),
+                  //       decoration: BoxDecoration(
+                  //         color: Provider.of<DriverProvider>(context).selectedExcessShortageTab == "Shortage"
+                  //             ?Color(0xff008ED0)
+                  //             : Colors.white,
+                  //         borderRadius: BorderRadius.circular(8),
+                  //       ),
+                  //       child: Center(
+                  //         child: Text(
+                  //           "Shortage",
+                  //           style: TextStyle(
+                  //             color: Provider.of<DriverProvider>(context).selectedExcessShortageTab == "Shortage"
+                  //                 ? Colors.white
+                  //                 : Colors.black,
+                  //             fontSize: 16,
+                  //             fontWeight: FontWeight.w400,
+                  //           ),
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
+                  // SizedBox(width: 10),
+                  // Expanded(
+                  //   child: InkWell(
+                  //     onTap: () {
+                  //
+                  //       Provider.of<DriverProvider>(context, listen: false).setExcessShortageTab("Excess");
+                  //       Provider.of<DriverProvider>(context, listen: false).clearShortageAndExcessValue();
+                  //
+                  //       },
+                  //     child: Container(
+                  //       padding: EdgeInsets.symmetric(vertical: 11),
+                  //       decoration: BoxDecoration(
+                  //         color: Provider.of<DriverProvider>(context).selectedExcessShortageTab == "Excess"
+                  //             ? Color(0xff008ED0)
+                  //             : Colors.white,
+                  //         borderRadius: BorderRadius.circular(8),
+                  //       ),
+                  //       child: Center(
+                  //         child: Text(
+                  //           "Excess",
+                  //           style: TextStyle(
+                  //             color: Provider.of<DriverProvider>(context).selectedExcessShortageTab == "Excess"
+                  //                 ? Colors.white
+                  //                 : Colors.black,
+                  //             fontSize: 16,
+                  //             fontWeight: FontWeight.w400,
+                  //           ),
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
                 ],
               ),
             ),

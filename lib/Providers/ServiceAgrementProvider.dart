@@ -813,14 +813,12 @@ class ServiceAgreementProvider with ChangeNotifier {
 
       Future.microtask(() async {
         try {
-          final testQuery = query.orderBy("ADDED_BY_DATE", descending: true);
-          final total = await testQuery.get();
-          final count = total.docs.length;
-          print("wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww count $count");
+
           final pageQuery = query.orderBy("ADDED_BY_DATE", descending: true)
               .limit(pendingTaskPageSize);
           final value = await pageQuery.get();
           final matchedDocs = value.docs;
+          print("wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww count ${value.docs.length}");
           // process matchedDocs (see next section: offload heavy parsing)
           // update provider lists and notifyListeners();
           if (matchedDocs.isNotEmpty) {

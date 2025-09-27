@@ -165,15 +165,18 @@ for(var element in filterSalesByCardList){
         billsBaseQuery.where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer').aggregate(sum('GRAND_TOTAL')).get(),
 
         // Return + Cancel (deposit returned)
-        serviceAgreementsBaseQuery.where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-            .aggregate(sum('RETURN_AMOUNT')).get(),
+        serviceAgreementsBaseQuery.
+        where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"]).
+        where("RETURN_AMOUNT", isLessThan: 0).aggregate(sum('RETURN_AMOUNT')).
+        get(),
 
         // Credit customer counts
         billsBaseQuery.where("CREDIT_CUSTOMER", isEqualTo: "YES").count().get(),
         billsBaseQuery.where("CREDIT_CUSTOMER", isEqualTo: "YES").aggregate(sum('CREDIT')).get(),
 
         // Negative return amounts
-        serviceAgreementsBaseQuery.where("RETURN_AMOUNT", isLessThan: 0).count().get(),
+        serviceAgreementsBaseQuery.where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+            .where("RETURN_AMOUNT", isLessThan: 0).count().get(),
       ]);
 
       // Assign values
@@ -263,8 +266,8 @@ for(var element in filterSalesByCardList){
         }
       }
 
-      adjustedPayableAmount = totalSalesByCashAmount + totalShortageAmount - totalExcessAmount;
-
+      adjustedPayableAmount = totalSalesByCashAmount + totalShortageAmount;
+    print("Adjusted payable amount: $adjustedPayableAmount");
       isLoadingAmounts = false;
       notifyListeners();
     } catch (error) {
@@ -1154,7 +1157,7 @@ for(var item in filterCorporateReportList){
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          // .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+          .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
           .where("RETURN_AMOUNT", isLessThan: 0)
           .count()
           .get();
@@ -1165,7 +1168,7 @@ for(var item in filterCorporateReportList){
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          // .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+          .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
           .where("RETURN_AMOUNT", isLessThan: 0)
           .aggregate(sum('RETURN_AMOUNT'))
           .get();

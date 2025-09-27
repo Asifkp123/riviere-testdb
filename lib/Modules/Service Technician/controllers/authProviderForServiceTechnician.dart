@@ -687,7 +687,7 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
       print("Name: $serviceTechinicianName");
       print("Phone: $serviceTechinicianPhone");
       print("Region: $serviceTechinicianRegion");
-      print("Region ID: $serviceTechinicianRegionId");
+      print("serviceTechinicianRegionId $serviceTechinicianRegionId");
       print("Employee ID: $serviceTechinicianEmployeeId");
       print("userimage $serviceTechinicianPhoto");
 
@@ -736,23 +736,25 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
 
 
 
-      bool loginSuccess = await serviceTechnicianProvider.checkServiceTechnicianLogin(context, serviceTechinicianPhone);
+      // bool loginSuccess = await serviceTechnicianProvider.checkServiceTechnicianLogin(context, serviceTechinicianPhone);
 
-      if (loginSuccess) {
+      // if (loginSuccess) {
+      servicerequestController.fetchServiceRequestCount(serviceTechinicianRouteNumber,serviceTechinicianRegion);
+      servicerequestController.fetchAndSetNotifications(serviceTechinicianRouteNumber,serviceTechinicianRegion);
         servicerequestController.fetchServiceRequestCount(serviceTechinicianRouteNumber,serviceTechinicianRegion);
         callNextReplacement(ServiceTechnicianHomeScreen(
           userPhone: serviceTechinicianPhone,
           userId: serviceTechinicianId,
           userName: serviceTechinicianName, userRouteNumber:serviceTechinicianRouteNumber, userRegionId: serviceTechinicianRegionId, userRegion: serviceTechinicianRegion, userDesignation: serviceTechinicianDesignation,userPhoto:serviceTechinicianPhoto
         ), context);
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Service Technician details not found!"),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+      // } else {
+      //   ScaffoldMessenger.of(context).showSnackBar(
+      //     const SnackBar(
+      //       content: Text("Service Technician details not found!"),
+      //       backgroundColor: Colors.red,
+      //     ),
+      //   );
+      // }
     }
   }
   void startSmsListener() async {

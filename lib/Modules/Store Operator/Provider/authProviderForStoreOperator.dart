@@ -647,7 +647,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     operatorStoreId = "";
     operatorStoreName = "";
 
-    debugPrint("⏳ Authorizing store operator with phone: $phoneNumber at ${DateTime.now()}");
+    // debugPrint("⏳ Authorizing store operator with phone: $phoneNumber at ${DateTime.now()}");
     //
     DbProviderForStoreOperator storeOperatorProvider =
     Provider.of<DbProviderForStoreOperator>(context, listen: false);
@@ -662,16 +662,16 @@ class AuthProviderForStoreOperator with ChangeNotifier {
         .get();
 
     final endQuery = DateTime.now();
-    debugPrint("✅ Firestore query finished at $endQuery , took: ${endQuery.difference(startQuery).inMilliseconds} ms");
+    // debugPrint("✅ Firestore query finished at $endQuery , took: ${endQuery.difference(startQuery).inMilliseconds} ms");
 
     if (operatorSnapshot.docs.isNotEmpty) {
-      debugPrint("📌 Found operator record at ${DateTime.now()}");
+      // debugPrint("📌 Found operator record at ${DateTime.now()}");
 
       Map<dynamic, dynamic> map = operatorSnapshot.docs.first.data() as Map;
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
       final startPrefs = DateTime.now();
-      debugPrint("💾 Writing SharedPreferences at $startPrefs");
+      // debugPrint("💾 Writing SharedPreferences at $startPrefs");
 
       operatorId = map["STAFF_ID"] ?? "";
       operatorName = map["STAFF_NAME"] ?? "";
@@ -693,16 +693,16 @@ class AuthProviderForStoreOperator with ChangeNotifier {
       prefs.setString('operatorStoreName', operatorStoreName);
 
       final endPrefs = DateTime.now();
-      debugPrint("✅ SharedPreferences saved at $endPrefs , took: ${endPrefs.difference(startPrefs).inMilliseconds} ms");
+      // debugPrint("✅ SharedPreferences saved at $endPrefs , took: ${endPrefs.difference(startPrefs).inMilliseconds} ms");
 
       final startProvider = DateTime.now();
-      debugPrint("📲 Calling provider methods at $startProvider");
+      // debugPrint("📲 Calling provider methods at $startProvider");
 
       storeOperatorProvider.checkStoreOperatorExists(context, operatorPhone);
       storeOperatorProvider.getNotification();
 
       final endProvider = DateTime.now();
-      debugPrint("✅ Provider methods done at $endProvider , took: ${endProvider.difference(startProvider).inMilliseconds} ms");
+      // debugPrint("✅ Provider methods done at $endProvider , took: ${endProvider.difference(startProvider).inMilliseconds} ms");
 
       Navigator.pushReplacement(
           context,
@@ -714,7 +714,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
                 regionId: operatorRegionId,
               )));
 
-      debugPrint("🚀 Navigation started at ${DateTime.now()}");
+      // debugPrint("🚀 Navigation started at ${DateTime.now()}");
     }
   }
 

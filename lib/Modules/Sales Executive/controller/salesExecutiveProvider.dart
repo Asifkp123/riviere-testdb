@@ -108,6 +108,8 @@ clearSalesDetailsControllers(BuildContext context){
   salesPaymentType.clear();
   saleGrandTotalAmount=0;
   numberOfCoupons=0;
+  depositQuantity=0;
+  facilityQuantity=0;
   errorText1 = null;
   errorText2 = null;
   errorText3 = null;
@@ -669,7 +671,10 @@ clearExtraAgreements(){
                     offPrice,
                     region,
                     TextEditingController(), // or preload a value if needed
-                    TextEditingController(), // or preload a value if needed
+                    TextEditingController(),
+                    map["RETURN_PRODUCT_ID"] ?? "",
+
+                  // or preload a value if needed
                 )
             );
 
@@ -2260,6 +2265,7 @@ if(fromWhere == "NEW"){
           'QUANTITY': accessories.salesCount,
           'PLAN': accessories.plans,
           'CATEGORY': accessories.productCategory,
+          'RETURN_PRODUCT_ID': accessories.returnProductId,
         };
         // if(loginUserJobRole=="Sales Executive"){
         //   await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
@@ -2416,6 +2422,7 @@ if(fromWhere == "NEW"){
         'QUANTITY': petBottle.salesCount,
         'PLAN': petBottle.plans,
         'CATEGORY': petBottle.productCategory,
+        'RETURN_PRODUCT_ID': petBottle.returnProductId,
       };
     }
 
@@ -2430,6 +2437,7 @@ if(fromWhere == "NEW"){
         'QUANTITY': accessories.salesCount,
         'PLAN': accessories.plans,
         'CATEGORY': accessories.productCategory,
+        'RETURN_PRODUCT_ID': accessories.returnProductId,
       };
     }
 
@@ -2598,7 +2606,7 @@ if(fromWhere == "NEW"){
   }
 
 
-  Future<void> updateFiveGallonStockOld({
+  Future<void> updateFiveGallonStvockOld({
     required String loginUserId,
     required String billId,
   })
@@ -3170,25 +3178,34 @@ if(fromWhere == "NEW"){
           for (var entry in productsMap.entries) {
             final productData = entry.value as Map<String, dynamic>;
             final String productId = productData['PRODUCT_ID'] ?? '';
+            final String returnProductId = productData['RETURN_PRODUCT_ID'] ?? '';
             final String agreementType = productData['AGREEMENT_TYPE'] ?? '';
             final int quantity = (productData['QUANTITY'] is int)
                 ? productData['QUANTITY']
                 : (productData['QUANTITY'] as num?)?.toInt() ?? 0;
 
-            if (productId.isNotEmpty) {
-              allBillProducts[productId] = "NEW";
+            // if (productId.isNotEmpty) {
+            //   allBillProducts[productId] = "NEW";
+
+            if (productId.isNotEmpty && agreementType.isNotEmpty) {
+              String targetProductId = productId;
+
+              if ((agreementType == "RETURN" || agreementType == "CANCEL") && returnProductId.isNotEmpty) {
+                targetProductId = returnProductId;
+              }
+              allBillProducts[targetProductId] = agreementType;
 
               // Calculate sales in same loop
-              final int currentSales = productSalesMap[productId] ?? 0;
+              final int currentSales = productSalesMap[targetProductId] ?? 0;
               switch (agreementType) {
                 case "RETURN":
                 case "CANCEL":
-                  productSalesMap[productId] = currentSales - quantity;
+                  productSalesMap[targetProductId] = currentSales - quantity;
                   break;
                 case "EXTRA":
                 case "NIL":
                 case "NEW":
-                  productSalesMap[productId] = currentSales + quantity;
+                  productSalesMap[targetProductId] = currentSales + quantity;
                   break;
               }
             }
@@ -8620,6 +8637,14 @@ notifyListeners();
 
       for (SerialNumberModel serialData in _localSerialNumbers) {
         String docId = DateTime.now().millisecondsSinceEpoch.toString();
+        print('kgfkgf kgf  ${serialData.saleType} ');
+        for (final item in accessoriesList) {
+          if (item.isSelected && serialData.productId == item.productId) {
+            serialData.saleType = item.plans;
+          }
+        }
+
+        print('After update: ${serialData.saleType}');
 
         Map<String, dynamic> firebaseData = serialData.toFirebaseMap(
             userId ?? '',
@@ -12144,7 +12169,7 @@ notifyListeners();
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
 
-            if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
+            if (couponName.contains('28 Bottles + Cooler') ) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] =
                   (salesProducts[targetProductId] ?? 0) - couponQuantity;
@@ -12545,7 +12570,7 @@ notifyListeners();
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
 
-            if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
+            if (couponName.contains('28 Bottles + Cooler') ) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - couponQuantity;
               print("COUPON SALE - $couponName matched");
@@ -12926,7 +12951,7 @@ notifyListeners();
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
 
-            if (couponName.contains('Cooler') || couponName.contains('28 Bottles')) {
+            if (couponName.contains('28 Bottles + Cooler') ) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - couponQuantity;
               print("COUPON SALE - $couponName matched");
@@ -15731,7 +15756,8 @@ List<AllProductDetailsModel>allProductDetailsList=[];
         }
       }
 
-      adjustedPayableAmount = totalSalesByCashAmount + totalShortageAmount - totalExcessAmount;
+      // adjustedPayableAmount = totalSalesByCashAmount + totalShortageAmount - totalExcessAmount;
+      adjustedPayableAmount = totalSalesByCashAmount + totalShortageAmount;
 
       isLoadingAmounts = false;
       notifyListeners();

@@ -660,7 +660,7 @@ print("route  "+route );
       String userId, DateTime startDate, DateTime endDate,
       {bool isSalesmenRequired=false})
   async {
-
+print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
     if (isFetchingSalesReport) {
       return;
     }
@@ -793,6 +793,7 @@ print("route  "+route );
         .where("ADDED_BY_ID", isEqualTo: userId)
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
         .where("RETURN_AMOUNT", isLessThan: 0)
         .aggregate(sum('RETURN_AMOUNT'))
         .get(),
@@ -863,9 +864,12 @@ print("route  "+route );
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
-
+      print("Total excess documents: ${excessSnapshot.docs.length}");
       for (var doc in excessSnapshot.docs) {
         final data = doc.data();
+        print("=== Document ${doc.id} ===");
+        print("Full document: $data");
+
         List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
 
         for (var product in otherProducts) {
@@ -902,13 +906,14 @@ print("route  "+route );
 
       print("totalcreditCount  $totalSaleCreditCount");
       print("totalcreditAmount  $totalSaleCreditAmount");
-      print("cashamount  $totalSalesByCashAmount");
+      print("excessAmount  $excessAmount");
 
       if (isSalesmenRequired) {
-        print("nvmmmmmmmmmmmmmmmf  : $isSalesmenRequired");
+        print("nvmmmmmmmmmmmmmmmf  : $excessAmount");
         cashierSalesReportAmountList = [
           totalSalesAmount, // index 0 totel sale amount
-          (totalSalesByCashAmount + totalSalesByCardAmount + excessAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
+          // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
+          (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs(),
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
@@ -916,7 +921,7 @@ print("route  "+route );
           totalSalesCouponAmount, // index 5 (Penalty)
           totalPenalty, // 7
           shortageAmount,
-          excessAmount,
+          // excessAmount,
         ];
         cashierSalesReportCountList = [
           0, // index 0
@@ -928,12 +933,12 @@ print("route  "+route );
           totalSalesCouponCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           shortageCount,
-          excessCount,
+          // excessCount,
         ];
       } else {
         cashierSalesReportAmountList = [
           totalSalesAmount, // index 0
-          (totalSalesByCashAmount + totalSalesByCardAmount + excessAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
+          (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs(),  // index 1 total received amount
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
@@ -941,7 +946,7 @@ print("route  "+route );
           totalSalesCouponAmount, // index 5 (Penalty)
           totalPenalty, // 7
           shortageAmount,
-          excessAmount,
+          // excessAmount,
         ];
         cashierSalesReportCountList = [
           0, // index 0
@@ -953,7 +958,7 @@ print("route  "+route );
           totalSalesCouponCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           shortageCount,
-          excessCount,
+          // excessCount,
         ];
       }
 
@@ -2160,7 +2165,13 @@ bool isLoadingDailySettlement=false;
               };
             }
             productMap[name]!['count'] += quantity;
-            productMap[name]!['totalAmount'] += quantity * price;
+            final plan = (productData["PLAN"] ?? "").toString();
+
+            if (category.toLowerCase() == "facility" || plan.toLowerCase() == "facility") {
+              productMap[name]!['totalAmount'] += 0;
+            } else {
+              productMap[name]!['totalAmount'] += quantity * price;
+            }
           }
         }
       }
