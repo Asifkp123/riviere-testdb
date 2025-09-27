@@ -217,7 +217,7 @@ final List<PendingTask> _demoTasks = [
 
 // Main Pending Tasks Dashboard
 class PendingTasksDashboard extends StatelessWidget {
-  const PendingTasksDashboard({super.key});
+  const   PendingTasksDashboard({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -1009,23 +1009,6 @@ class PaginationWidget extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-// Demo App
-class PendingTasksApp extends StatelessWidget {
-  const PendingTasksApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Pending Tasks Dashboard',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-        useMaterial3: true,
-      ),
-      home: const PendingTasksDashboard(),
     );
   }
 }
