@@ -15,6 +15,7 @@ class ServiceScreenTabbar extends StatefulWidget {
   final int ServiceReturn;
   final int ServiceLost;
   final int ServiceCancel;
+  final String? currentSelectedCategory;
 
   const ServiceScreenTabbar(
       {super.key,
@@ -23,7 +24,8 @@ class ServiceScreenTabbar extends StatefulWidget {
       required this.SerivceExtra,
       required this.ServiceReturn,
       required this.ServiceLost,
-      required this.ServiceCancel});
+      required this.ServiceCancel,
+        this.currentSelectedCategory, });
 
   @override
   State<ServiceScreenTabbar> createState() => _ServiceScreenTabbarState();
@@ -31,7 +33,12 @@ class ServiceScreenTabbar extends StatefulWidget {
 
 class _ServiceScreenTabbarState extends State<ServiceScreenTabbar> {
   String selectedCategory = "New";
-
+  @override
+  void initState() {
+    super.initState();
+    // Use provider value if available, otherwise default to "New"
+    selectedCategory = widget.currentSelectedCategory ?? "New";
+  }
   void selectCategory(String category) {
     setState(() {
       selectedCategory = category;

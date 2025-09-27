@@ -68,6 +68,7 @@ import '../../controllers/salesmanager_Home_Screen_Controller.dart';
                           ? Center(child: CircularProgressIndicator())
                           :
                       ServiceScreenTabbar(
+                        currentSelectedCategory: categoryProvider.selectedServiceCategory ?? "New",
                         onCategorySelected: (category) {
 
                           print("ussssssssssssss $userId");
@@ -87,9 +88,7 @@ import '../../controllers/salesmanager_Home_Screen_Controller.dart';
                       ),
                       sizedBoxHT10,
                       Expanded(
-                        child: categoryProvider.isLoadingAgre
-                            ? Center(child: CircularProgressIndicator())
-                            :ServiceAgreementForSalesManager(userId: userId, userName: userName, userPhone: userPhone,route: route,staffId: staffId ,from: from!,),
+                        child:ServiceAgreementForSalesManager(userId: userId, userName: userName, userPhone: userPhone,route: route,staffId: staffId ,from: from!,),
                       ),
                     ],
                   );
