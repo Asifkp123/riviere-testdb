@@ -310,7 +310,7 @@ class LeftSidebar extends StatelessWidget {
                     // Back icon - fade out when collapsed
                     AnimatedOpacity(
                       duration: const Duration(milliseconds: 300),
-                      opacity: provider.isCollapsed ? 0 : 1,
+                      opacity: 1,
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 300),
                         // width: provider.isCollapsed ? 0 : 20,
