@@ -2189,6 +2189,7 @@ class AdminProvider with ChangeNotifier {
   TextEditingController staffEmployeeIdController = TextEditingController();
   TextEditingController staffRoteController = TextEditingController();
   TextEditingController staffNameController = TextEditingController();
+  TextEditingController staffPasswordController = TextEditingController();
   TextEditingController staffPhoneNumberController = TextEditingController();
   TextEditingController staffWhatsappController = TextEditingController();
   TextEditingController staffEmiratesIdController = TextEditingController();
@@ -2251,6 +2252,7 @@ class AdminProvider with ChangeNotifier {
         "STAFF_REGION_UPPERCASE": _selectedRegion.toUpperCase().replaceAll(
             ' ', '_'),
         "STAFF_NAME": staffNameController.text,
+        "STAFF_PASSWORD": staffPasswordController.text,
         "STAFF_NAME_LOWERCASE": staffNameController.text.toLowerCase(),
         "STAFF_IMAGE": staffImageUrl,
         "STAFF_IMAGE_BASE64": base64CompressedStaffImage,
@@ -2404,6 +2406,8 @@ class AdminProvider with ChangeNotifier {
         "STAFF_REGION_UPPERCASE": _selectedRegion.toUpperCase().replaceAll(
             ' ', '_'),
         "STAFF_NAME": staffNameController.text,
+        "STAFF_PASSWORD": staffPasswordController.text,
+
         "STAFF_NAME_LOWERCASE": staffNameController.text.toLowerCase(),
         "STAFF_IMAGE": staffImageUrl,
         "STAFF_IMAGE_BASE64": base64CompressedStaffImage,
@@ -4581,6 +4585,8 @@ class AdminProvider with ChangeNotifier {
         "STAFF_REGION_ID": regionId,
         "STAFF_REGION": _selectedRegion,
         "STAFF_NAME": staffNameController.text,
+        "STAFF_PASSWORD": staffPasswordController.text,
+
         "STAFF_IMAGE": finalImageUrl, // Use the determined image URL
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
         "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
@@ -4643,6 +4649,8 @@ class AdminProvider with ChangeNotifier {
         staffEmployeeIdController.text = data["STAFF_EMPLOYEE_ID"] ?? '';
         staffEmiratesIdController.text = data["STAFF_EMIRATES_ID"] ?? '';
         staffNameController.text = data["STAFF_NAME"] ?? '';
+        staffPasswordController.text = data["STAFF_PASSWORD"] ?? '';
+
         staffPhoneNumberController.text = data["STAFF_PHONE_NUMBER"] ?? '';
         staffWhatsappController.text = data["STAFF_WHATSAPP_NUMBER"] ?? '';
         mobileNumber = staffPhoneNumberController.text;
