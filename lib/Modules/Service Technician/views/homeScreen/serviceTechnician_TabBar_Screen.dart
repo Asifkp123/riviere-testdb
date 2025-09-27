@@ -163,62 +163,62 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
             ),
             sizedBoxWT10,
           
-            widget.isSale?
-            InkWell(
-              onTap: () => selectCategory("Awaiting Approval"),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(7),
-                  color: widget.selectedCategory == "Awaiting Approval"
-                      ? blue3F9D // Change to your desired selected background color
-                      : greyF3F3,
-                ),
-                child: Center(
-                    child: Row(
-                      children: [
-                        Text_Widget(
-                          text: "Awaiting Approval",
-                          fontSize: 12,
-                          fontweight: FontWeight.w400,
-                          color: widget.selectedCategory == "Awaiting Approval"
-                              ? Colors
-                              .white // Change to your desired selected text color
-                              : Colors.black,
-                        ),
-                        Visibility(
-                          visible: widget.selectedCategory == "Awaiting Approval" &&
-                              widget.selectedCount > 0,
-                          child: Row(
-                            children: [
-                              sizedBoxWT10,
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                    color: const Color.fromARGB(29, 255, 255, 255),
-                                    borderRadius: BorderRadius.circular(10)),
-                                child: Center(
-                                  child: Text_Widget(
-                                    text: widget.selectedCount.toString(),
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w400,
-                                    color: widget.selectedCategory == "Awaiting Approval"
-                                        ? Colors
-                                        .white
-                                        : Colors.black,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    )),
-              ),
-            ):SizedBox.shrink(),
+            // widget.isSale?
+            // InkWell(
+            //   onTap: () => selectCategory("Awaiting Approval"),
+            //   child: Container(
+            //     padding: const EdgeInsets.symmetric(horizontal: 15),
+            //     height: 27,
+            //     decoration: BoxDecoration(
+            //       borderRadius: BorderRadius.circular(7),
+            //       color: widget.selectedCategory == "Awaiting Approval"
+            //           ? blue3F9D // Change to your desired selected background color
+            //           : greyF3F3,
+            //     ),
+            //     child: Center(
+            //         child: Row(
+            //           children: [
+            //             Text_Widget(
+            //               text: "Awaiting Approval",
+            //               fontSize: 12,
+            //               fontweight: FontWeight.w400,
+            //               color: widget.selectedCategory == "Awaiting Approval"
+            //                   ? Colors
+            //                   .white // Change to your desired selected text color
+            //                   : Colors.black,
+            //             ),
+            //             Visibility(
+            //               visible: widget.selectedCategory == "Awaiting Approval" &&
+            //                   widget.selectedCount > 0,
+            //               child: Row(
+            //                 children: [
+            //                   sizedBoxWT10,
+            //                   Container(
+            //                     padding: const EdgeInsets.symmetric(
+            //                       horizontal: 10,
+            //                     ),
+            //                     decoration: BoxDecoration(
+            //                         color: const Color.fromARGB(29, 255, 255, 255),
+            //                         borderRadius: BorderRadius.circular(10)),
+            //                     child: Center(
+            //                       child: Text_Widget(
+            //                         text: widget.selectedCount.toString(),
+            //                         fontSize: 12,
+            //                         fontweight: FontWeight.w400,
+            //                         color: widget.selectedCategory == "Awaiting Approval"
+            //                             ? Colors
+            //                             .white
+            //                             : Colors.black,
+            //                       ),
+            //                     ),
+            //                   ),
+            //                 ],
+            //               ),
+            //             ),
+            //           ],
+            //         )),
+            //   ),
+            // ):SizedBox.shrink(),
             InkWell(
               onTap: () => selectCategory("Pending"),
               child: Container(

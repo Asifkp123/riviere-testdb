@@ -472,28 +472,36 @@ class AddStaffPage extends StatelessWidget {
                           Row(
                             children: [
                               Expanded(
+                                flex: 2,
                                 child: buildTextFieldAddStaffValidator(
                                   'Staff Name',
                                   'Enter staff name',
                                   staffValue.staffNameController,
-                                  isInteger: false,
+                                  isInteger: true,
                                 ),
                               ),
                               const SizedBox(width: 16),
+
                               Expanded(
-                                child: buildTextFieldAddStaffNoValidation(
-                                  'Emirates ID',
-                                  'Enter emirates id',
-                                  staffValue.staffEmiratesIdController,
-                                  // isInteger: true,
-                                ),
+                                flex: 2,
+                                child:
+
+                                staffValue.selectedJobRole.toLowerCase() == "customer care" ?
+                                buildTextFieldAddStaffValidator(
+                                  'Staff Password',
+                                  'Enter Password',
+                                  staffValue.staffPasswordController,
+                                  isInteger: false,
+                                ):SizedBox(),
                               ),
+
                             ],
                           ),
                           const SizedBox(height: 14),
                           Row(
                             children: [
                               Expanded(
+                                flex: 2,
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -561,6 +569,16 @@ class AddStaffPage extends StatelessWidget {
                                   ],
                                 ),
                               ),
+                              Expanded(
+                                flex: 2,
+                                child: buildTextFieldAddStaffNoValidation(
+                                  'Emirates ID',
+                                  'Enter emirates id',
+                                  staffValue.staffEmiratesIdController,
+                                  // isInteger: true,
+                                ),
+                              ),
+
                               // Expanded(
                               //   child: buildTextFieldAddStaffValidator(
                               //     'Phone Number',
@@ -571,6 +589,7 @@ class AddStaffPage extends StatelessWidget {
                               // ),
                               const SizedBox(width: 16),
                               Expanded(
+
                                 child: Consumer<AdminProvider>(
                                   builder: (context, staffValue, child) {
                                     if (staffValue.showSectionDropdown) {

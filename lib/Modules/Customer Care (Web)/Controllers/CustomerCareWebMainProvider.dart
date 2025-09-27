@@ -576,7 +576,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'URGENT_ORDER': isUrgentOrderSelected ? 'Yes' : 'No',
         'PAYMENT_TYPE': _radioVal,
         'CUSTOMER_MESSAGE': messageController.text,
-        'BANK_TRANSFER_AMOUNT': phoneOrderAmountController.text.isNotEmpty || phoneOrderAmountController.text != ""? int.parse(phoneOrderAmountController.text) : '0',
+        'BANK_TRANSFER_AMOUNT': phoneOrderAmountController.text.isNotEmpty || phoneOrderAmountController.text != ""? int.parse(phoneOrderAmountController.text) : 0,
         // 'BANK_TRANSFER_AMOUNT':int.parse(phoneOrderAmountController.text),
         // -- Assignment
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
@@ -6910,8 +6910,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     if (pageIndex < activityPages.length && 
         activityPages[pageIndex].isNotEmpty) {
       print("Using cached page $pageIndex");
-      isLoadingFetchActivity = true;
-      notifyListeners();
+    isLoadingFetchActivity = true;
+    notifyListeners();
       activityCurrentPageIndex = pageIndex;
       processFetchedActivities(activityPages[pageIndex]);
       isLoadingFetchActivity = false;
@@ -6938,17 +6938,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       await fetchSpecificActivityPage(pageIndex, callType);
 
       // Check if the page was successfully fetched
-      if (pageIndex < activityPages.length) {
-        activityCurrentPageIndex = pageIndex;
-        processFetchedActivities(activityPages[pageIndex]);
+    if (pageIndex < activityPages.length) {
+      activityCurrentPageIndex = pageIndex;
+      processFetchedActivities(activityPages[pageIndex]);
       } else {
         print("Failed to fetch page $pageIndex: Not added to activityPages");
-      }
+    }
     } catch (e) {
       print("Error fetching page $pageIndex: $e");
     } finally {
-      isLoadingFetchActivity = false;
-      notifyListeners();
+    isLoadingFetchActivity = false;
+    notifyListeners();
     }
   }
 
@@ -7935,13 +7935,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
         String formattedVacationToDate = "-";
+        DateTime? vacationTo;
         if (map["VACATION_TO"] != null) {
           if (map["VACATION_TO"] is Timestamp) {
+            vacationTo = (map["VACATION_TO"] as Timestamp).toDate();
             formattedVacationToDate = DateFormat('dd-MM-yyyy')
                 .format((map["VACATION_TO"] as Timestamp).toDate());
           } else if (map["VACATION_TO"] is String) {
             try {
               DateTime parsedDate = DateTime.parse(map["VACATION_TO"]);
+              vacationTo = parsedDate;
               formattedVacationToDate =
                   DateFormat('dd-MM-yyyy').format(parsedDate);
             } catch (e) {
@@ -8384,6 +8387,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             map["ROOM_NUMBER"] ?? "-",
             formattedVacationFromDate,
             formattedVacationToDate,
+          vacationTo!,
             map["ASSIGNED_TO"] ?? "-",
             map["DELIVERY_DAY"] ?? "-",
             map["DSR_IN_SHIFT"] ?? "-",
@@ -10835,6 +10839,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     try {
       markVacationId = "";
       markVacationLoading(true);
+      print("xccbj customerId $customerId");
       // Get the customer document
       QuerySnapshot customerSnapshot = await db
           .collection("CUSTOMERS")
@@ -10848,13 +10853,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       var customerData =
           customerSnapshot.docs.first.data() as Map<String, dynamic>;
 
-      if (customerData["CUSTOMER_STATUS"] == "VACATION") {
+      if (customerData["CUSTOMER_STATUS"] == "VACATION" && ((customerData['VACATION_TO'] as Timestamp).toDate().isAfter(DateTime.now()))) {
         // Assign dates
         vacationFromDate =
             (customerData['VACATION_FROM'] as Timestamp).toDate();
         vacationToDate = (customerData['VACATION_TO'] as Timestamp).toDate();
-        vacationNextDeliveryDate =
+        if(customerData['VACATION_NEXT_DELIVERY_DATE'] != null) {
+          vacationNextDeliveryDate =
             (customerData['VACATION_NEXT_DELIVERY_DATE'] as Timestamp).toDate();
+        }
         vacationRemarkController.text = customerData['VACATION_REMARKS'] ?? '';
 
         QuerySnapshot logSnapshot = await db
@@ -11953,6 +11960,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 jobRollName: jobRollTitle,
               );
               fetchPhoneOrderJobRolesList.add(jobRoll);
+              print(fetchPhoneOrderJobRolesList.map((e) => e.jobRollID));
+              print("fetchPhoneOrderJobRolesList.map((e) => e.jobRollID)");
             }
           }
         }
@@ -13024,7 +13033,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             deactivatedCustomers++;
             break;
         }
-
+print(data['DSR_BOTTLES']);
+print("data['DSR_BOTTLES']");
         // Convert to your model
         CustomerDetails customer = CustomerDetails(
           slNO: startSerialNumber + i,
@@ -13650,7 +13660,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   // Region list for dropdown
   ///excel exporting function using xlsio
-  void exportCustomersToExcel(List customers) {
+  void exportCustomersToExcel(List<CustomerDetails> customers) {
     print("dfsdfsdfsdopioiutuyt ${customers.length}");
     // Create a new Excel workbook
     final workbook = xlsio.Workbook();
@@ -13708,7 +13718,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       String mobile = '';
       if (customer.mobilenumber is List) {
-        if (customer.mobileNumber.isNotEmpty) {
+        if (customer.mobileNumbers.isNotEmpty) {
           mobile = customer.mobileNumbers[0];
         }
       } else {
@@ -13723,8 +13733,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         customer.customerId,
         formatDate(customer.addedDate),
         mobile,
-        "Monday",
-        customer.weeklyConsumption.toString(),
+        // "Monday",
+        customer.serviceDay,
+        customer.dsrBottleCount.toString(),
         customer.location,
         customer.buildingName,
         customer.floor,
@@ -15472,6 +15483,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<void> fetchSalesExecitiveData(String query, BuildContext context,
       String routeId, String routeNO) async {
     print("Fetching Sales Manager for Route ID: $routeId");
+    print("Fetching Sales Manager for Route ID: $routeNO");
 
     try {
       isLoadingExecutive = true;

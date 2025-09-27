@@ -707,11 +707,15 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text_Widget(
-                              text: request.serviceRequestId,
-                              fontSize: font16,
-                              color: blue2C3F,
-                              fontweight: wt600,
+                            Expanded(
+                              child: Text_Widget(
+                                text: request.serialNumber,
+                                textOverflow: TextOverflow.ellipsis,
+                                maxLine: 2,
+                                fontSize: font16,
+                                color: blue2C3F,
+                                fontweight: wt600,
+                              ),
                             ),
                             Container(
                               padding: const EdgeInsets.symmetric(
@@ -750,9 +754,9 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(19),
                                 image: DecorationImage(
-                                  image: request.servicePhoto.isNotEmpty
-                                      ? NetworkImage(request.servicePhoto)
-                                      : const AssetImage('assets/images/water.png')
+                                  image: request.serviceProductImage!=null
+                                      ? MemoryImage(request.serviceProductImage!)
+                                      : const AssetImage('assets/images/cooler.jpg')
                                   as ImageProvider,
                                   fit: BoxFit.cover,
                                 ),
@@ -859,17 +863,19 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
+                              sizedBoxHT3,
                               Row(mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
-                                  SizedBox(
-                                    width:width/5,
-                                    child: Text_Widget(
-                                      text: request.buildingno,
-                                      fontweight: wt400,
-                                      fontSize: font10,
-                                      color: grey5A5A,
-                                    ),
-                                  ),
+                                  // SizedBox(
+                                  //   width:width/5,
+                                  //   child: Text_Widget(
+                                  //     text: request.buildingno,
+                                  //     fontweight: wt400,
+                                  //     fontSize: font10,
+                                  //     color: grey5A5A,
+                                  //   ),
+                                  // ),
+
                                   SizedBox(
                                     width:width/2,
                                     child: Row(
@@ -880,7 +886,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                             Image.asset("assets/images/location.png",scale: 4.5,color: grey5454,),
                                             const SizedBox(width: 2,),
                                             Text_Widget(
-                                              text: request.floorno,
+                                              text: request.region,
                                               fontweight: wt400,
                                               fontSize: font10,
                                               color: grey5454,
@@ -902,19 +908,19 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
 
                                           ],
                                         ),
-                                        Row(
-                                          children: [
-                                            Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                            const SizedBox(width: 2,),
-                                            Text_Widget(
-                                              text: 'Rahman Ali',
-                                              fontweight: wt400,
-                                              fontSize: font10,
-                                              color: grey5454,
-                                            ),
-
-                                          ],
-                                        ),
+                                        // Row(
+                                        //   children: [
+                                        //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                                        //     const SizedBox(width: 2,),
+                                        //     Text_Widget(
+                                        //       text: 'Rahman Ali',
+                                        //       fontweight: wt400,
+                                        //       fontSize: font10,
+                                        //       color: grey5454,
+                                        //     ),
+                                        //
+                                        //   ],
+                                        // ),
 
                                       ],
                                     ),
@@ -948,7 +954,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                 Consumer<Servicerequestcontrollers>(
                     builder: (context, provider, child) {
                     return Container(
-                      height: 43,
+                      height: 45,
                       width: width,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(12),

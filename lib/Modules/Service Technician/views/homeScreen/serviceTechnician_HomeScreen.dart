@@ -394,7 +394,8 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                 if (serreq.showDateRowHomeScreen)
                   Column(
                     children: [
-                      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           InkWell(
                             onTap: () => serreq.salesManagerHomeScreenSelectFromDate(context),
@@ -524,14 +525,10 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                           categoryProvider.setServiceTechCategory(category);
                           final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
                           print("ssssssssssssss $category");
+                          await serviceRequestPro.fetchAllServiceRequests(widget.userRegionId,
+                              categoryToRequestStatus(category),srPro.selectedCategoryForServiceTech);
 
-                          await serviceRequestPro.fetchAllServiceRequests(widget.userRegionId, categoryToRequestStatus(category),srPro.selectedCategoryForServiceTech);
-                          // if(category=="All"){
-                          //   await serviceRequestPro.fetchAllServiceRequests(widget.userRegionId, 'All',"Facility");
-                          // }
-
-
-                        }, selectedCount:serviceRequestPro.allServiceRequests.length ,  selectedCategory: selectedCategory,isSale:isSale
+                        }, selectedCount:serviceRequestPro.allServiceRequests.length , selectedCategory: selectedCategory,isSale:isSale
                     );
                   }
                 ),
@@ -540,16 +537,25 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                   child: Consumer2<MainProvider,ServiceTechProvider>(
                     builder: (context, provider,tech, child) {
                       final selectedCategory = provider.selectedServiceTechCategory;
-                      return getContentForSelectedCategoryForServiceTechnician(selectedCategory, context, widget.userId,
-                          widget.userName,
-                         widget.userPhone,
-                         widget.userRouteNumber,
-                         widget.userRegionId,
-                         widget.userRegion,
-                         widget.userDesignation,widget.userPhoto,
-                      );
+                      return ServiceTechTabAll(userId: widget.userId,
+                            userName: widget.userName,
+                            userPhone: widget.userPhone,
+                            userRouteNumber: widget.userRouteNumber,
+                            userRegionId: widget.userRegionId,
+                            userRegion: widget.userRegion,
+                            userDesignation: widget.userDesignation,userPhoto: widget.userPhoto,
+                        selectedStatus:categoryToRequestStatus(provider.selectedServiceTechCategory),);
+
+                      //   getContentForSelectedCategoryForServiceTechnician(selectedCategory, context, widget.userId,
+                      //     widget.userName,
+                      //    widget.userPhone,
+                      //    widget.userRouteNumber,
+                      //    widget.userRegionId,
+                      //    widget.userRegion,
+                      //    widget.userDesignation,widget.userPhoto,
+                      // );
                     },
-                  ),  ),
+                  ),),
 
               ],
             );
@@ -560,98 +566,99 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
   }
 }
 
-Widget getContentForSelectedCategoryForServiceTechnician(String category,BuildContext context,  String userName,
-String userId,
-String userPhone,
-String userRouteNumber,
-String userRegionId,
-String userRegion,
-String userDesignation,
-String userPhoto,
-    ) {
 
-  switch (category) {
-    case "All":
-      return  ServiceTechTabAll(userId: userId,
-        userName: userName,
-        userPhone: userPhone,
-        userRouteNumber: userRouteNumber,
-        userRegionId: userRegionId,
-        userRegion: userRegion,
-        userDesignation: userDesignation,userPhoto: userPhoto);
-    case "Picked Up":
-      return ServiceTechTabBodyScreenPickedUp(userId: userId,
-        userName: userName,
-        userPhone: userPhone,
-        userRouteNumber: userRouteNumber,
-        userRegionId: userRegionId,
-        userRegion: userRegion,
-        userDesignation: userDesignation,userPhoto: userPhoto);
-    case "Awaiting Approval":
-      return ServiceTechTabBodyScreenAppraisal(userId: userId,
-          userName: userName,
-          userPhone: userPhone,
-          userRouteNumber: userRouteNumber,
-          userRegionId: userRegionId,
-          userRegion: userRegion,
-          userDesignation: userDesignation,userPhoto: userPhoto);
-    case "Pending":
-      return  ServiceTechTabBodyScreenPending(userId: userId,
-        userName: userName,
-        userPhone: userPhone,
-        userRouteNumber: userRouteNumber,
-        userRegionId: userRegionId,
-        userRegion: userRegion,
-        userDesignation: userDesignation,userPhoto: userPhoto);
-    case "In Progress":
-      return  ServiceTechTabBodyScreenInProgress(userId: userId,
-        userName: userName,
-        userPhone: userPhone,
-        userRouteNumber: userRouteNumber,
-        userRegionId: userRegionId,
-        userRegion: userRegion,
-        userDesignation: userDesignation,userPhoto: userPhoto);
-    case "Postponed":
-      return  ServiceTechTabBodyScreenInPostponed(userId: userId,
-        userName: userName,
-        userPhone: userPhone,
-        userRouteNumber: userRouteNumber,
-        userRegionId: userRegionId,
-        userRegion: userRegion,
-        userDesignation: userDesignation,userPhoto: userPhoto);
-    case "Serviced":
-      return  ServiceTechTabBodyScreenInServiced(userId: userId,
-          userName: userName,
-          userPhone: userPhone,
-          userRouteNumber: userRouteNumber,
-          userRegionId: userRegionId,
-          userRegion: userRegion,
-          userDesignation: userDesignation,userPhoto: userPhoto);
-    case "Return":
-      return  ServiceTechTabBodyScreenInReturned(userId: userId,
-          userName: userName,
-          userPhone: userPhone,
-          userRouteNumber: userRouteNumber,
-          userRegionId: userRegionId,
-          userRegion: userRegion,
-          userDesignation: userDesignation,userPhoto: userPhoto);
-     case "Completed":
-      return  ServiceTechTabBodyScreenInCompleted(userId: userId,
-          userName: userName,
-          userPhone: userPhone,
-          userRouteNumber: userRouteNumber,
-          userRegionId: userRegionId,
-          userRegion: userRegion,
-          userDesignation: userDesignation,userPhoto: userPhoto);
-    default:
-      return  ServiceTechTabAll(userId: userId,
-        userName: userName,
-        userPhone: userPhone,
-        userRouteNumber: userRouteNumber,
-        userRegionId: userRegionId,
-        userRegion: userRegion,
-        userDesignation: userDesignation,userPhoto: userPhoto);
-  }
-}
+// Widget getContentForSelectedCategoryForServiceTechnician(String category,BuildContext context,  String userName,
+// String userId,
+// String userPhone,
+// String userRouteNumber,
+// String userRegionId,
+// String userRegion,
+// String userDesignation,
+// String userPhoto,
+//     ) {
+//
+//   switch (category) {
+//     case "All":
+//       return  ServiceTechTabAll(userId: userId,
+//         userName: userName,
+//         userPhone: userPhone,
+//         userRouteNumber: userRouteNumber,
+//         userRegionId: userRegionId,
+//         userRegion: userRegion,
+//         userDesignation: userDesignation,userPhoto: userPhoto, selectedStatus: '',);
+//     case "Picked Up":
+//       return ServiceTechTabBodyScreenPickedUp(userId: userId,
+//         userName: userName,
+//         userPhone: userPhone,
+//         userRouteNumber: userRouteNumber,
+//         userRegionId: userRegionId,
+//         userRegion: userRegion,
+//         userDesignation: userDesignation,userPhoto: userPhoto);
+//     case "Awaiting Approval":
+//       return ServiceTechTabBodyScreenAppraisal(userId: userId,
+//           userName: userName,
+//           userPhone: userPhone,
+//           userRouteNumber: userRouteNumber,
+//           userRegionId: userRegionId,
+//           userRegion: userRegion,
+//           userDesignation: userDesignation,userPhoto: userPhoto);
+//     case "Pending":
+//       return  ServiceTechTabBodyScreenPending(userId: userId,
+//         userName: userName,
+//         userPhone: userPhone,
+//         userRouteNumber: userRouteNumber,
+//         userRegionId: userRegionId,
+//         userRegion: userRegion,
+//         userDesignation: userDesignation,userPhoto: userPhoto);
+//     case "In Progress":
+//       return  ServiceTechTabBodyScreenInProgress(userId: userId,
+//         userName: userName,
+//         userPhone: userPhone,
+//         userRouteNumber: userRouteNumber,
+//         userRegionId: userRegionId,
+//         userRegion: userRegion,
+//         userDesignation: userDesignation,userPhoto: userPhoto);
+//     case "Postponed":
+//       return  ServiceTechTabBodyScreenInPostponed(userId: userId,
+//         userName: userName,
+//         userPhone: userPhone,
+//         userRouteNumber: userRouteNumber,
+//         userRegionId: userRegionId,
+//         userRegion: userRegion,
+//         userDesignation: userDesignation,userPhoto: userPhoto);
+//     case "Serviced":
+//       return  ServiceTechTabBodyScreenInServiced(userId: userId,
+//           userName: userName,
+//           userPhone: userPhone,
+//           userRouteNumber: userRouteNumber,
+//           userRegionId: userRegionId,
+//           userRegion: userRegion,
+//           userDesignation: userDesignation,userPhoto: userPhoto);
+//     case "Return":
+//       return  ServiceTechTabBodyScreenInReturned(userId: userId,
+//           userName: userName,
+//           userPhone: userPhone,
+//           userRouteNumber: userRouteNumber,
+//           userRegionId: userRegionId,
+//           userRegion: userRegion,
+//           userDesignation: userDesignation,userPhoto: userPhoto);
+//      case "Completed":
+//       return  ServiceTechTabBodyScreenInCompleted(userId: userId,
+//           userName: userName,
+//           userPhone: userPhone,
+//           userRouteNumber: userRouteNumber,
+//           userRegionId: userRegionId,
+//           userRegion: userRegion,
+//           userDesignation: userDesignation,userPhoto: userPhoto);
+//     default:
+//       return  ServiceTechTabAll(userId: userId,
+//         userName: userName,
+//         userPhone: userPhone,
+//         userRouteNumber: userRouteNumber,
+//         userRegionId: userRegionId,
+//         userRegion: userRegion,
+//         userDesignation: userDesignation,userPhoto: userPhoto, selectedStatus: '',);
+//   }
+// }
 
 

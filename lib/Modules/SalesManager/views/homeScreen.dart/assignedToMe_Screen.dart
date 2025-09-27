@@ -195,12 +195,15 @@ Widget pending(BuildContext context, String addedById,
                                 ),
                               ),
                               // Complaint Brief
-                              Text(
-                                task.complaintBrief ?? '-',
-                                style: GoogleFonts.inter(
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 12,
+                              SizedBox(
+                                width: width*.82,
+                                child: Text(
+                                  task.complaintBrief ?? '-',
+                                  style: GoogleFonts.inter(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 12,
+                                  ),
                                 ),
                               ),
                               // Customer Message

@@ -137,7 +137,6 @@ class BottomNavigation extends StatelessWidget {
                               // sePro.fetchAssignedPendingTicketsForSe(regionId,userId);
                               // callNext(TaskScreenForSe(), context);
 
-                              ///
                               SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
                               salesmanPro.fetchAssignedPendingTasks(regionId,'','SALES_EXECUTIVE',userId);
                               // provider.fetchPendingServiceRequests(route);

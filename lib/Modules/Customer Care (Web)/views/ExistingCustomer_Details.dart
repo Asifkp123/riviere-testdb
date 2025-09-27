@@ -34,7 +34,7 @@ import 'newConnectionScreen.dart';
 
 class ExistingCustomer_Details extends StatelessWidget {
   String customer,region;
-  final List<Map<String, dynamic>> customers;
+    final List<Map<String, dynamic>> customers;
   ExistingCustomer_Details({super.key, required this.customer,required this.region,required this.customers});
 
   @override
@@ -102,7 +102,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                               customer['ROUTE_ID']??"",
                                               customer['ROUTE_NUMBER']??"",
                                               customer['CUSTOMER_PRICE'].toString(),
-                                              customer['DSR_BOTTLES'],
+                                              customer['DSR_BOTTLES']??0,
 
                                             );
                                             carePro.setSelectedIndexNewStructure(index);

@@ -418,7 +418,7 @@ class ServiceAgreementServiceAgreementPDF {
     List<List<String>> tableData = [];
 
     num _toNum(dynamic value) {
-      print("kkkkkkkkkkkkjhghcggd $value");
+      print("kkkkkkkkkkkkjhghcggd ${value.runtimeType}");
       if (value == null) return 0;
       if (value is num) return value;
       return num.tryParse(value.toString()) ?? 0;
