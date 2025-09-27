@@ -776,6 +776,7 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                 print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
                 print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
                 print(routeId);
+                print(routeNo);
                 await provider.fetchSalesExecitiveData('',context,routeId,routeNo);
                 print("im seletceddddddd1111111111 ");
 

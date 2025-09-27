@@ -34,7 +34,7 @@ import 'newConnectionScreen.dart';
 
 class ExistingCustomer_Details extends StatelessWidget {
   String customer,region;
-  final List<Map<String, dynamic>> customers;
+    final List<Map<String, dynamic>> customers;
   ExistingCustomer_Details({super.key, required this.customer,required this.region,required this.customers});
 
   @override

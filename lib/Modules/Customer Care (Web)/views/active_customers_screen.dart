@@ -984,7 +984,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                       InkWell(
                         onTap: () {
                           // Get filtered customers and export to Excel
-                          final filteredCustomers = provider.getFilteredCustomers(provider.customerList);
+                         List<CustomerDetails>  filteredCustomers = provider.getFilteredCustomers(provider.customerList);
                           provider.exportCustomersToExcel(filteredCustomers);
                         },
                         child: Container(

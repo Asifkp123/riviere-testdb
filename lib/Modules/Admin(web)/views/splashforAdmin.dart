@@ -21,17 +21,32 @@ class _SplashScreenState extends State<SplashScreenForAdmin> {
   @override
   void initState() {
     super.initState();
-    localDB();
+    // localDB();
     Timer(const Duration(seconds: 4), () {
       AuthProviderForAdmin authProviderForAdmin = Provider.of<AuthProviderForAdmin>(context, listen: false);
-      authProviderForAdmin.fixedOtpChecking();
-      var user = prefs.getString("PHONE_NUMBER");
+      // authProviderForAdmin.fixedOtpChecking();
+      print("here");
+      ///asif commented
+      // var user = prefs.getString("PHONE_NUMBER");
+      var user = "9946063002";
+
+      ///asif commented
+
       if (user == null) {
-        authProviderForAdmin.notifyOtpSendValue(false);
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) =>  LoginScreenAdmin()),
-        );
+        ///asif commented
+
+        // authProviderForAdmin.notifyOtpSendValue(false);
+        ///asif commented
+
+        authProviderForAdmin.userAuthorizedForAdmin(user, context);
+        ///asif commented
+
+        // Navigator.pushReplacement(
+        //   context,
+        //   MaterialPageRoute(builder: (context) =>  LoginScreenAdmin()),
+        // );
+        ///asif commented
+
       } else {
         authProviderForAdmin.userAuthorizedForAdmin(user, context);
       }
