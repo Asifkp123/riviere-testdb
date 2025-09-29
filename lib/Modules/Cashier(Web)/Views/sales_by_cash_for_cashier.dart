@@ -506,7 +506,7 @@ class DepositReturn extends StatelessWidget {
                                   if(fromWhere=="CASHIER"){
                                     back(context);
                                   }else if(fromWhere=="HC"){
-                                    hcDPro.showBackHeadCashierInfo();
+                                    back(context);
                                   }else{
                                     hcDPro.backToPreviousScreen();
                                   }

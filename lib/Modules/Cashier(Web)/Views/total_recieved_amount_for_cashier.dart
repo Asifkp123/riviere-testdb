@@ -29,11 +29,12 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                       children: [
                         Consumer<HeadCashierDashboardScreenProvider>(
                           builder: (context21,hcDPro,child) {
+                            print("frome............"+fromWhere);
                             return InkWell(
                               onTap: () {
                                 if(fromWhere=="CASHIER"){
                                   back(context);
-                                }else if(fromWhere=="HC"){
+                                }else if(fromWhere=="DASHBOARD"){
                                   hcDPro.showBackHeadCashierInfo();
                                   }else{
                                   hcDPro.backToPreviousScreen();

@@ -2277,6 +2277,7 @@ bool isLoadingDailySettlement=false;
 
   List<Map<String, dynamic>> totalSalesProductsHistory = [];
   Future<void> fetchTotalProductsFromTotalSales(String staffId) async {
+    print("sataffid"+staffId);
     final Map<String, Map<String, dynamic>> productMap = {};
     double totalDeposit = 0.0;
     double totalDepositPrice = 0.0;
@@ -2308,7 +2309,7 @@ bool isLoadingDailySettlement=false;
 
           final productAgreementType = (productData["AGREEMENT_TYPE"] ?? "").toString();
 
-          if (name.isNotEmpty && (productAgreementType == "NEW" || productAgreementType == "EXTRA")) {
+          if (name.isNotEmpty && (productAgreementType == "NEW" || productAgreementType == "EXTRA"|| productAgreementType == "NIL")) {
             if (!productMap.containsKey(name)) {
               productMap[name] = {
                 'name': name,

@@ -370,7 +370,10 @@ class TotalSalesAmountForCashier extends StatelessWidget {
                                     back(context);
                                   } else if(fromWhere=="HC"){
                                     hcDPro.showBackHeadCashierInfo();
-                                  }else{
+                                  }else if(fromWhere=="DASHBOARD"){
+                                    hcDPro.backInfoScreen();
+                                  }
+                                  else{
                                     hcDPro.backToPreviousScreen();
                                   }
 
@@ -548,9 +551,21 @@ class TotalSalesAmountForCashier extends StatelessWidget {
                 color: blue3F9D,
               );
             },
+          ) : fromWhere == "HC"
+              ? Consumer<HeadCashierMainProvider>(
+            builder: (context, hcProvider, child) {
+              print("total dffamount"+hcProvider.totalSaleAmount.toString());
+              return Text_Widget(
+                text: "${hcProvider.totalSaleAmount} AED",
+                fontSize: 32,
+                fontweight: wt800,
+                color: blue3F9D,
+              );
+            },
           )
               : Consumer<CashierProvider>(
             builder: (context32, cashierPro, child) {
+              print("total amountttttttttt"+cashierPro.totalSalesAmount.toString());
               return Text_Widget(
                 text: "${amountFormat(cashierPro.totalSalesAmount)} AED",
                 fontSize: 32,

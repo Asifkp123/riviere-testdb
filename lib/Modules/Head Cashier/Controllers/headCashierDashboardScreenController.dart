@@ -306,8 +306,14 @@ String regionId="";
     showPaymentHistoryScreen = false;
     showCorporateCustomer2DetailScreen = false;
     showCouponBookSaleDetailScreen = false;
+    showHeadCashierTotalReceivedScreen = false;
     notifyListeners();
   }
+   void backInfoScreen(){
+     showHeadCashierTotalSalesScreen = false;
+     showTotalSalesAmountDetailScreen = false;
+     notifyListeners();
+   }
   double _toDouble(dynamic value) {
     if (value == null) return 0.0;
     if (value is int) return value.toDouble();

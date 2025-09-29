@@ -8188,10 +8188,11 @@ class StoreManagerWebProvider with ChangeNotifier {
         } else {
           await pendingStatusAddRoute(currentRouteId, currentRoute);
         }
+
         // getRoutePendingTransfers();
         if (selectedExecutiveId == null || selectedExecutiveId.isEmpty) {
-          if (selectedRouteId != null && selectedRouteId.isNotEmpty) {
-            await statusSetting(routeId: selectedRouteId);
+          if (currentRouteId != null && currentRouteId.isNotEmpty) {
+            await statusSetting(routeId: currentRouteId);
           }
         } else {
           await statusSetting(executiveId: selectedExecutiveId);
