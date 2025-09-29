@@ -582,7 +582,7 @@ class MyApp extends StatelessWidget {
             //  home: HomeScreen_CustomerCare(),
             // home:LoginScreenForStoreManager(),
             // home:SplashScreenForFinanceManager(),
-            // home:PendingTaskCallTypeDescription(),
+            // home:ActivitiesNewStructure(),
           );
         });
   }

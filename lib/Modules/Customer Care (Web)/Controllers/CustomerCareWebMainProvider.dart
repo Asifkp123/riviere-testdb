@@ -18678,4 +18678,78 @@ List<PreviousRouteModel> previousRouteList = [];
     notifyListeners();
   }
 
+
+  ///****************** NEW ACTIVITIES STRUCTURE**************************///
+  String _selectedCategory = 'All';
+  int _currentActivitiesPage = 1;
+  int _totalPages = 10;
+  String _searchActivitiesQuery = '';
+  bool _isCollapsed = false;
+
+  String get selectedCategory => _selectedCategory;
+  int get currentActivitiesPage => _currentActivitiesPage;
+  int get totalActivitiesPages => _totalPages;
+  String get searchActivitiesQuery => _searchActivitiesQuery;
+  bool get isCollapsed => _isCollapsed;
+
+  int selectedTaskIndex = 0;
+
+  ValueNotifier<String> thisPage = ValueNotifier("listing");
+
+  changeThisPageValue(String page){
+    thisPage.value = page.toLowerCase();
+    if(page == 'description' ){
+      _isCollapsed = true;
+    }
+    notifyListeners();
+  }
+
+  void selectCategory(String category) {
+    thisPage.value = 'listing';
+    _selectedCategory = category;
+    _currentActivitiesPage = 1;
+    notifyListeners();
+  }
+
+  void setCurrentPage(int page) {
+    _currentActivitiesPage = page;
+    notifyListeners();
+  }
+
+  void setActivitiesSearchQuery(String query) {
+    _searchActivitiesQuery = query;
+    notifyListeners();
+  }
+
+  void toggleCollapse() {
+    _isCollapsed = !_isCollapsed;
+    notifyListeners();
+  }
+
+  // List<PendingTask> get filteredTasks {
+  //   List<PendingTask> tasks = _demoTasks;
+  //
+  //   if (_selectedCategory != 'All') {
+  //     tasks = tasks.where((task) => task.type == _selectedCategory).toList();
+  //   }
+  //
+  //   if (_searchQuery.isNotEmpty) {
+  //     tasks = tasks.where((task) =>
+  //     task.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+  //         task.assignee.toLowerCase().contains(_searchQuery.toLowerCase())
+  //     ).toList();
+  //   }
+  //
+  //   return tasks;
+  // }
+
+  // Map<String, int> get categoryCounts {
+  //   Map<String, int> counts = {};
+  //   for (var task in _demoTasks) {
+  //     counts[task.type] = (counts[task.type] ?? 0) + 1;
+  //   }
+  //   counts['All'] = _demoTasks.length;
+  //   return counts;
+  // }
+
 }
