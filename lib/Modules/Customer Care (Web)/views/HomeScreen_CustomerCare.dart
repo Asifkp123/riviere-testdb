@@ -23,6 +23,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCus
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/active_customers_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/callLoggs/call_loggs.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/loginScreen_CustomerCare.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/pendingTaskNewSctructure/pending_tasks_new_dashboard.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/service_agremen_screen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Inventory%20Transfer/inventory_warehouse_storemanager_web.dart';
@@ -567,6 +568,89 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                         sizedBoxWT5,
                                                         Text_Widget(
                                                           text: "Pending Task",
+                                                          fontSize: font14,
+                                                          fontweight: wt700,
+                                                          color: black0000,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+
+                                                  // Positioned badge
+                                                  if (pendingTaskPro.totalallCount > 0)
+                                                    Positioned(
+                                                      top: 0,
+                                                      right: 1,
+                                                      child: Container(
+                                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                                        constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                                                        decoration: const BoxDecoration(
+                                                          color: Colors.red,
+                                                          borderRadius: BorderRadius.only(
+                                                            topRight: Radius.circular(10),
+                                                            bottomLeft: Radius.circular(10),),),
+                                                        child: Text(
+                                                          '${pendingTaskPro.totalallCount}',
+                                                          style: const TextStyle(
+                                                            color: Colors.white,
+                                                            fontSize: 10,
+                                                            fontWeight: FontWeight.bold,
+                                                          ),
+                                                          textAlign: TextAlign.center,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                ],
+                                              )
+
+                                          );
+                                        }
+                                    ),
+
+
+                                    Consumer2<MainProvider,PendingTasksProvider>(
+                                        builder: (context1,mainPro,pendingTaskPro,child) {
+                                          return InkWell(
+                                              onTap: () async {
+
+                                                mainPro.setSelectedCategory('Call Back');
+                                                await pendingTaskPro. getPendingTasksHeaderCount();
+                                                pendingTaskPro.fetchInitalPendingTasks("CALL_BACK",context);
+                                                mainPro.setSecondFilter("Tickets Raised",0);
+                                                pendingTaskPro.setCallBackAsselectedCallTypeNotifier();
+                                                mainPro.selectFirstIndex(0,"Call Back");
+                                                pendingTaskPro.isPendingTskFilterActive = false;
+
+                                                callNext(const PendingTasksDashboard(), context);
+                                              },
+                                              child: Stack(
+                                                clipBehavior: Clip.none,
+                                                children: [
+                                                  Container(
+                                                    width: width / 6.8,
+                                                    height: height / 16,
+                                                    decoration: BoxDecoration(
+                                                      color: whiteFFFF,
+                                                      borderRadius: BorderRadius.circular(8),
+                                                      boxShadow: [
+                                                        BoxShadow(
+                                                          color: Colors.grey.withOpacity(0.5),
+                                                          spreadRadius: -4,
+                                                          blurRadius: 13,
+                                                          offset: const Offset(0, 5),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisAlignment: MainAxisAlignment.center,
+                                                      children: [
+                                                        Image.asset(
+                                                          "assets/icons/pendingTaskBlue.png",
+                                                          scale: 5.5,
+                                                        ),
+                                                        sizedBoxWT5,
+                                                        Text_Widget(
+                                                          text: "Pending Task Demo",
                                                           fontSize: font14,
                                                           fontweight: wt700,
                                                           color: black0000,
