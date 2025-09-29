@@ -2585,7 +2585,8 @@ DateTime selectedDateForCashier=DateTime.now();
   int totalSalesByCorporateCustomersCount = 0;
   double totalPenalty = 0;
   int totalPenaltyCount = 0;
-
+  double depositReturnedAmount = 0.0;
+  int depositReturnedCount = 0;
   double shortageAmount = 0;
   int shortageCount = 0;
   double excessAmount = 0;
@@ -2606,6 +2607,7 @@ DateTime selectedDateForCashier=DateTime.now();
       cashierSalesReportCountList.clear();
       isFetchingSalesReport = true;
       totalSalesAmount = 0;
+      depositReturnedAmount=0;
       totalSalesByCardAmount = 0;
       totalSalesByCashAmount = 0;
       totalSalesByCashAmountCount = 0;
@@ -2619,28 +2621,14 @@ DateTime selectedDateForCashier=DateTime.now();
       shortageCount=0;
       excessCount=0;
       excessAmount=0;
-      QuerySnapshot<Map<String, dynamic>> allBillsDebug = await db
-          .collection("BILLS")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .get();
 
-      // print("DEBUG: Total Bills Count: ${allBillsDebug.docs.length}");
-      double debugGrandTotalSum = 0;
-      for (var doc in allBillsDebug.docs) {
-        double grandTotal = (doc.data()['GRAND_TOTAL'] ?? 0).toDouble();
-        debugGrandTotalSum += grandTotal;
-        // print(" DEBUG: Bill ID: ${doc.data()['BILL_ID']}, GRAND_TOTAL: $grandTotal");
-      }
-      // print("DEBUG: Manual GRAND_TOTAL Sum: $debugGrandTotalSum");
       final results = await Future.wait([
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('GRAND_TOTAL'))
+            .aggregate(sum('TOTAL_SALES_AMOUNT'))
             .get(),
 
         db.collection("BILLS")
@@ -2676,7 +2664,6 @@ DateTime selectedDateForCashier=DateTime.now();
             .get(),
         db.collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("PAYMENT_TYPE", arrayContains: "CASH")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('CASH'))
@@ -2716,9 +2703,63 @@ DateTime selectedDateForCashier=DateTime.now();
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
             .count()
             .get(),
-
-
+        db.collection("SERVICE_AGREEMENTS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+            .where("RETURN_AMOUNT", isLessThan: 0)
+            .aggregate(sum('RETURN_AMOUNT'))
+            .get(),
       ]);
+
+
+
+
+
+      // QuerySnapshot<Map<String, dynamic>> cashBillsSnapshot = await db
+      //     .collection("BILLS")
+      //     .where("REGION_ID", isEqualTo: regionId)
+      //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+      //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+      //     .get();
+      //
+      // double totalCashAmount = 0;
+      // int cashBillsCount = 0;
+      // List<String> cashDocumentIds = [];
+      //
+      // print("=== ALL BILLS IN REGION ===");
+      // for (var doc in cashBillsSnapshot.docs) {
+      //   final data = doc.data();
+      //   double cashAmount = (data["CASH"] ?? 0.0).toDouble();
+      //
+      //   print("Doc ID: ${doc.id}");
+      //   print("  ADDED_BY_ID: ${data["ADDED_BY_ID"]}");
+      //   print("  CASH: $cashAmount");
+      //   print("  CARD: ${data["CARD"] ?? 0}");
+      //   print("  PAYMENT_TYPE: ${data["PAYMENT_TYPE"]}");
+      //   print("  TOTAL_SALES_AMOUNT: ${data["TOTAL_SALES_AMOUNT"]}");
+      //   print("  ---");
+      //
+      //   if (cashAmount > 0) {
+      //     totalCashAmount += cashAmount;
+      //     cashBillsCount++;
+      //     cashDocumentIds.add(doc.id);
+      //   }
+      // }
+      //
+      // print("\n=== SUMMARY ===");
+      // print("Total Cash Amount: $totalCashAmount");
+      // print("Cash Bills Count: $cashBillsCount");
+      // print("Cash Document IDs: $cashDocumentIds");
+      //
+      //
+      // totalSalesByCashAmount = totalCashAmount;
+      // totalSalesByCashAmountCount = cashBillsCount;
+      //
+
+
+
 
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
           .collection("SHORTAGE_OR_EXCESS")
@@ -2762,10 +2803,7 @@ DateTime selectedDateForCashier=DateTime.now();
       }
 
 
-
-
-
-      totalSalesAmount = results[0].getSum('GRAND_TOTAL') ?? 0;
+      totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       totalCountByCard = results[2].count ?? 0;
       totalSalesByCorporateCustomers = results[3].getSum('GRAND_TOTAL') ?? 0;
@@ -2776,10 +2814,11 @@ DateTime selectedDateForCashier=DateTime.now();
       totalPenaltyCount = results[8].count ?? 0;
       totalStaffCount = results[9].count ?? 0;
       totalCompletedStaffCount = results[10].count ?? 0;
+      depositReturnedAmount = results[11].getSum('RETURN_AMOUNT') ?? 0;
 
       cashierSalesReportAmountList = [
         totalSalesAmount,
-        totalSalesByCashAmount + totalSalesByCardAmount,
+        (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs(),
         totalSalesByCashAmount,
         totalSalesByCardAmount,
         totalPenalty,
@@ -2793,6 +2832,20 @@ DateTime selectedDateForCashier=DateTime.now();
         totalPenaltyCount,
         totalSalesByCorporateCustomersCount,
       ];
+
+
+      // double totalReceivedDebug =
+      //     (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs();
+      //
+      // debugPrint("==== DEBUG RECEIVED AMOUNT CALCULATION ====");
+      // debugPrint("totalSalesByCashAmount: $totalSalesByCashAmount");
+      // debugPrint("totalSalesByCardAmount: $totalSalesByCardAmount");
+      // debugPrint("shortageAmount: $shortageAmount");
+      // debugPrint("depositReturnedAmount (abs): ${depositReturnedAmount.abs()}");
+      // debugPrint("------------------------------------------");
+      // debugPrint("FINAL totalReceivedDebug: $totalReceivedDebug");
+      // debugPrint("==========================================");
+
       notifyListeners();
     }catch(e){
       debugPrint("djjjjjjjjjjjj : "+e.toString());

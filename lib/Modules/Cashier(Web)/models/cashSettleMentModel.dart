@@ -29,6 +29,7 @@ class CashierSettlement {
   double PenaltyCount;
   double pendingAmount;
   double totalSalesAmount;
+  double receivableAmount;
 
   CashierSettlement({
     required this.docId,
@@ -59,6 +60,7 @@ class CashierSettlement {
     required this.PenaltyCount,
     required this.pendingAmount,
     required this.totalSalesAmount,
+    required this.receivableAmount,
 
   });
 
@@ -92,6 +94,7 @@ class CashierSettlement {
       PenaltyCount: (data['PENALTY_COUNT'] as num?)?.toDouble() ?? 0.0,
       pendingAmount: (data['PENDING_AMOUNT'] as num?)?.toDouble() ?? 0.0,
       totalSalesAmount: (data['TOTAL_SALES_AMOUNT'] as num?)?.toDouble() ?? 0.0,
+      receivableAmount: (data['RECEIVABLE_AMOUNT'] as num?)?.toDouble() ?? 0.0,
 
     );
   }
