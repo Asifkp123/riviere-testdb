@@ -97,7 +97,8 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId
                       ),
                     ),
                   ),
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
                         height: 45,
@@ -228,7 +229,8 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId
                   sizedBoxHT15,
                   SizedBox(
                     height: 37,
-                    child: Row(mainAxisSize: MainAxisSize.max,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.max,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         InkWell(
@@ -258,6 +260,8 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId
                 onTap: () async {
                   final updatedDate = SerTechPro.selectedDate;
                   final updatedTime = SerTechPro.selectedTime;
+                  Servicerequestcontrollers servReq =
+                  Provider.of<Servicerequestcontrollers>(context, listen: false);
 
                   if (updatedDate != null && updatedTime != null) {
                     final updatedDateTime = DateTime(
@@ -270,7 +274,7 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId
 
                   print(updatedDateTime.toString);
                print("fggggggggggggggggggg $requestId");
-                    SerTechPro.updateServicePendingDate(serialNo,requestId,updatedDateTime, context);
+                    SerTechPro.updateServicePendingDate(from,serialNo,requestId,updatedDateTime, servReq);
                     finish(context);
 
                   }
@@ -834,7 +838,15 @@ void alertDialogForPostponed(
       context: context,
       initialDate: homeProvider.selectedDate ?? DateTime.now(),
       firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 365)), // Allow future dates
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme:const ColorScheme.light(primary: blue3F9D),
+          ),
+          child: child!,
+        );
+      },
     );
 
     if (picked != null && picked != homeProvider.selectedDate) {
@@ -869,7 +881,7 @@ void alertDialogForPostponed(
           borderRadius: BorderRadius.circular(20),
         ),
         content: Consumer<ServiceTechProvider>(
-          builder: (context, serTechPro, _) {
+          builder: (context5, serTechPro, _) {
             return Container(
               width: width,
               decoration: BoxDecoration(
@@ -1155,7 +1167,7 @@ void alertDialogForPostponed(
 
                   ),
                   sizedBoxHT15,
-                  Container(
+                  SizedBox(
                     height: 37,
                     child: Row(
                       mainAxisSize: MainAxisSize.max,
@@ -1187,61 +1199,41 @@ void alertDialogForPostponed(
                           onTap: () async {
                             final dateStr = serTechPro.selectedDateController.text.trim();
                             final timeStr = serTechPro.selectedTimeController.text.trim();
-                            final reason = reasonController.text.trim();
+                            final reason  = reasonController.text.trim();
 
-                            if (dateStr.isEmpty || timeStr.isEmpty || reason.isEmpty) {
+                            // Validate required inputs in one go
+                            if ([dateStr, timeStr, reason].any((e) => e.isEmpty)) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                    content: Text('Please select date, time, and reason')),
+                                const SnackBar(content: Text('Please select date, time, and reason')),
                               );
                               return;
                             }
 
-                            DateTime eta;
+                            // Parse DateTime safely
+                            late DateTime eta;
                             try {
-                              eta = DateFormat('dd/MM/yyyy hh:mm a').parse(
-                                "$dateStr $timeStr",
-                              );
-                            } on FormatException {
+                              eta = DateFormat('dd/MM/yyyy hh:mm a').parse('$dateStr $timeStr');
+                            } catch (_) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(content: Text('Invalid date/time format')),
                               );
                               return;
                             }
 
-                            // Call postponedRequest with the selected reason
+                            // Debug log
+                            debugPrint("Postponed requestId: ${request.serviceRequestId}");
+
+                            // API call
                             await serviceReqPro.postponedRequest(
                               request.serviceRequestId,
                               eta,
-                              reason, // Use the selected reason
+                              reason,
+                              request.serialNumber,
                             );
 
-                            // Save staff details to SharedPreferences using input parameters
-                            SharedPreferences prefs = await SharedPreferences.getInstance();
-                            await prefs.setString('serviceTechnicianEmployeeId', userId);
-                            await prefs.setString('serviceTechnicianphoneNumber', userPhone);
-                            await prefs.setString('region', userRegion);
-                            await prefs.setString('regionId', userRegionId);
-                            await prefs.setString('userId', userId);
-                            await prefs.setString('userName', userName);
-                            await prefs.setString('staff_phone', userPhone);
-                            await prefs.setString('job_role', userDesignation);
-
-                            // Navigate to ServiceTechnicianHomeScreen
-                            callNextReplacement(
-                              ServiceTechnicianHomeScreen(
-                                selectedServiceCategory: "Postponed",
-                                userId: userId,
-                                userName: userName,
-                                userPhone: userPhone,
-                                userRouteNumber: userRouteNumber,
-                                userRegionId: userRegionId,
-                                userRegion: userRegion,
-                                userDesignation: userDesignation,
-                                userPhoto: userPhoto,
-                              ),
-                              context,
-                            );
+                            // Close current screen(s)
+                            Navigator.pop(context);
+                            Navigator.pop(context);
                           },
                           child: Container(
                             width: width / 2.6,

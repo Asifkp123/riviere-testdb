@@ -71,6 +71,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderFo
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'package:riviere/add_customer.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/pendingTaskNewSctructure/pending_tasks_new_dashboard.dart';
 
 import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
 import 'FORTESTING/ProviderForTest/TestProvider.dart';
@@ -559,7 +560,7 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
             // home:SplashScreenForSalesManager(),
-            // home:SplashScreenForCashier(),
+            home:SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home: LoginScreen(),
             // home: LoopScreen(),
