@@ -861,15 +861,15 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
-                                  SizedBox(
-                                    width:width/5,
-                                    child: Text_Widget(
-                                      text: request.buildingno,
-                                      fontweight: wt400,
-                                      fontSize: font10,
-                                      color: grey5A5A,
-                                    ),
-                                  ),
+                                  // SizedBox(
+                                  //   width:width/5,
+                                  //   child: Text_Widget(
+                                  //     text: request.buildingno,
+                                  //     fontweight: wt400,
+                                  //     fontSize: font10,
+                                  //     color: grey5A5A,
+                                  //   ),
+                                  // ),
                                   SizedBox(
                                     width:width/2,
                                     child: Row(
@@ -895,19 +895,6 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                                             const SizedBox(width: 2,),
                                             Text_Widget(
                                               text: request.routeno,
-                                              fontweight: wt400,
-                                              fontSize: font10,
-                                              color: grey5454,
-                                            ),
-
-                                          ],
-                                        ),
-                                        Row(
-                                          children: [
-                                            Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                            const SizedBox(width: 2,),
-                                            Text_Widget(
-                                              text: 'Rahman Ali',
                                               fontweight: wt400,
                                               fontSize: font10,
                                               color: grey5454,

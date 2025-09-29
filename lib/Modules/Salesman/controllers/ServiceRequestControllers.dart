@@ -319,6 +319,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         // products: null,
         // customerPhoneNumbers: null,
         serviceProductImage: serviceProductImage!.bytes,
+         postponedReason:customerData['POSTPONED_REASON'] ?? "",
       );
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         backgroundColor: Colors.green,
@@ -332,7 +333,6 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final userPhone = prefs.getString('phoneNumber') ?? "Unknown";
       final region = prefs.getString('region') ?? "Unknown";
       final regionId = prefs.getString('regionId') ?? "Unknown";
-
 
       print("sadkjanskdjnaklsd");
 
@@ -1824,9 +1824,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
   List<ServiceReport> _filterserviceReports = [];
 
 
-  List<ServiceReport> get serviceReports => _serviceReports;
-
-  List<ServiceReport> get filterserviceReports => _filterserviceReports;
+  // List<ServiceReport> get serviceReports => _serviceReports;
+  //
+  // List<ServiceReport> get filterserviceReports => _filterserviceReports;
 
   final List<String> _customerNames = [];
   final List<String> _customerIds = [];
@@ -1975,108 +1975,141 @@ class Servicerequestcontrollers extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> fetchServiceReports(String servicetechroute, String from,
-      String region) async {
-    _isLoading = true;
-    notifyListeners();
+  // Future<void> fetchServiceReports(String servicetechroute, String from,
+  //     String region) async {
+  //   _isLoading = true;
+  //   notifyListeners();
+  //
+  //
+  //   var query = FirebaseFirestore.instance
+  //       .collection('SERVICE_REQUEST')
+  //       .where('ROUTE', isEqualTo: servicetechroute);
+  //
+  //
+  //   switch (from.toUpperCase()) {
+  //     case 'PICKED_UP':
+  //       query = query.where('REQUEST_STATUS', isEqualTo: 'PICKED_UP');
+  //       break;
+  //     case 'SERVICE_PENDING':
+  //       query = query.where('REQUEST_STATUS', isEqualTo: 'SERVICE_PENDING');
+  //       break;
+  //     case 'IN_PROGRESS':
+  //       query = query.where('REQUEST_STATUS', isEqualTo: 'IN_PROGRESS');
+  //       break;
+  //     case 'POSTPONED':
+  //       query = query.where('REQUEST_STATUS', isEqualTo: 'POSTPONED');
+  //       break;
+  //     case 'SERVICED':
+  //       query = query.where('REQUEST_STATUS', isEqualTo: 'SERVICED');
+  //       break;
+  //     case 'RETURNED FROM STORE':
+  //       query = query.where('REQUEST_STATUS', isEqualTo: 'RETURNED FROM STORE');
+  //       break;
+  //     case 'COMPLETED':
+  //       query = query.where('REQUEST_STATUS', isEqualTo: 'COMPLETED');
+  //       break;
+  //     case 'ALL':
+  //     default:
+  //       break;
+  //   }
+  //
+  //   final snap = await query.get();
+  //
+  //   final allRequests = snap.docs
+  //       .map((d) => ServiceRequestSalesMan.fromFirestore(d.data()))
+  //       .toList();
+  //
+  //   final nameSet = <String>{};
+  //   final idSet = <String>{};
+  //   final reports = <ServiceReport>[];
+  //
+  //   for (var i = 0; i < allRequests.length; i++) {
+  //     final r = allRequests[i];
+  //     nameSet.add(r.customerName);
+  //     idSet.add(r.customerId);
+  //
+  //     reports.add(ServiceReport(
+  //       sl: '${i + 1}',
+  //       serialNumber: r.serviceRequestId,
+  //       complaint: r.complaintTitle,
+  //       complaintBrief: r.complaintDetails,
+  //       customer: r.customerName,
+  //       customerId: r.customerId,
+  //       region: region,
+  //       route: r.routeno,
+  //       salesman: r.addedByName ?? '',
+  //       initiationDate: DateFormat('dd/MM/yyyy').format(r.createdDate.toDate()),
+  //       servicedDate: r.serviceDate == null
+  //           ? ''
+  //           : DateFormat('dd/MM/yyyy').format(r.serviceDate!.toDate()),
+  //       returnedDate: DateFormat('dd/MM/yyyy').format(r.returnDate.toDate()),
+  //     ));
+  //   }
+  //
+  //   _customerNames
+  //     ..clear()
+  //     ..addAll(nameSet.toList()
+  //       ..sort());
+  //
+  //   _customerIds
+  //     ..clear()
+  //     ..addAll(idSet.toList()
+  //       ..sort());
+  //
+  //   _serviceReports
+  //     ..clear()
+  //     ..addAll(reports);
+  //
+  //   if (selectedCustomerName == null &&
+  //       selectedCustomerId == null &&
+  //       selectedRoute == null &&
+  //       selectedFromDateSalesManager == null &&
+  //       selectedToDateSalesManager == null) {
+  //     _filterserviceReports
+  //       ..clear()
+  //       ..addAll(reports);
+  //   }
+  //
+  //   debugPrint('fetchServiceReports called: route=$servicetechroute, from=$from');
+  //   debugPrint('Total reports: ${_serviceReports.length}');
+  //   debugPrint('Filtered reports: ${_filterserviceReports.length}');
+  //
+  //   _isLoading = false;
+  //   notifyListeners();
+  // }
+  
+  
+  List<ServiceReport>serviceReportList=[];
+  List<ServiceReport>filterServiceReports=[];
 
 
-    var query = FirebaseFirestore.instance
-        .collection('SERVICE_REQUEST')
-        .where('ROUTE', isEqualTo: servicetechroute);
+  Future<void> fetchServiceReports(String regionId,DateTime startDate,DateTime endDate) async {
+    serviceReportList.clear(); // Clear the list at the start
+    filterServiceReports.clear(); // Clear the list at the start
+print("regionId $regionId");
+    final reportQuery = await db
+        .collection("SERVICE_REQUEST")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("REQUEST_STATUS", isEqualTo: "PICKED_UP")
+        // .where("SERVICE_TIME", isGreaterThanOrEqualTo: startDate)
+        // .where("SERVICE_TIME", isLessThanOrEqualTo: endDate)
+        .get();
 
-
-    switch (from.toUpperCase()) {
-      case 'PICKED_UP':
-        query = query.where('REQUEST_STATUS', isEqualTo: 'PICKED_UP');
-        break;
-      case 'SERVICE_PENDING':
-        query = query.where('REQUEST_STATUS', isEqualTo: 'SERVICE_PENDING');
-        break;
-      case 'IN_PROGRESS':
-        query = query.where('REQUEST_STATUS', isEqualTo: 'IN_PROGRESS');
-        break;
-      case 'POSTPONED':
-        query = query.where('REQUEST_STATUS', isEqualTo: 'POSTPONED');
-        break;
-      case 'SERVICED':
-        query = query.where('REQUEST_STATUS', isEqualTo: 'SERVICED');
-        break;
-      case 'RETURNED FROM STORE':
-        query = query.where('REQUEST_STATUS', isEqualTo: 'RETURNED FROM STORE');
-        break;
-      case 'COMPLETED':
-        query = query.where('REQUEST_STATUS', isEqualTo: 'COMPLETED');
-        break;
-      case 'ALL':
-      default:
-        break;
+    if (reportQuery.docs.isNotEmpty) {
+      serviceReportList.clear(); // Clear the list at the start
+      filterServiceReports.clear();
+      for (var doc in reportQuery.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        final reportModel = ServiceReport.fromJson(data);
+        serviceReportList.add(reportModel);
+      }
+      filterServiceReports=serviceReportList;
+      print("dddddddddddddddddddd ${filterServiceReports.length}");
+      notifyListeners();
     }
-
-    final snap = await query.get();
-
-    final allRequests = snap.docs
-        .map((d) => ServiceRequestSalesMan.fromFirestore(d.data()))
-        .toList();
-
-    final nameSet = <String>{};
-    final idSet = <String>{};
-    final reports = <ServiceReport>[];
-
-    for (var i = 0; i < allRequests.length; i++) {
-      final r = allRequests[i];
-      nameSet.add(r.customerName);
-      idSet.add(r.customerId);
-
-      reports.add(ServiceReport(
-        sl: '${i + 1}',
-        serialNumber: r.serviceRequestId,
-        complaint: r.complaintTitle,
-        complaintBrief: r.complaintDetails,
-        customer: r.customerName,
-        customerId: r.customerId,
-        region: region,
-        route: r.routeno,
-        salesman: r.addedByName ?? '',
-        initiationDate: DateFormat('dd/MM/yyyy').format(r.createdDate.toDate()),
-        servicedDate: r.serviceDate == null
-            ? ''
-            : DateFormat('dd/MM/yyyy').format(r.serviceDate!.toDate()),
-        returnedDate: DateFormat('dd/MM/yyyy').format(r.returnDate.toDate()),
-      ));
-    }
-
-    _customerNames
-      ..clear()
-      ..addAll(nameSet.toList()
-        ..sort());
-
-    _customerIds
-      ..clear()
-      ..addAll(idSet.toList()
-        ..sort());
-
-    _serviceReports
-      ..clear()
-      ..addAll(reports);
-
-    if (selectedCustomerName == null &&
-        selectedCustomerId == null &&
-        selectedRoute == null &&
-        selectedFromDateSalesManager == null &&
-        selectedToDateSalesManager == null) {
-      _filterserviceReports
-        ..clear()
-        ..addAll(reports);
-    }
-
-    debugPrint('fetchServiceReports called: route=$servicetechroute, from=$from');
-    debugPrint('Total reports: ${_serviceReports.length}');
-    debugPrint('Filtered reports: ${_filterserviceReports.length}');
-
-    _isLoading = false;
-    notifyListeners();
   }
+
+
   int saleCount = 0;
   int facilityCount = 0;
   Future<void> getFiveGallonCounts(String customerId) async {
