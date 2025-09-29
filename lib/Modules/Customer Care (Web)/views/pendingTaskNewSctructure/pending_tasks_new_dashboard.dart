@@ -57,7 +57,7 @@ class PendingTaskProvider extends ChangeNotifier {
   }
 
   void selectCategory(String category) {
-    thisPage = 'listing';
+    thisPage.value = 'listing';
     _selectedCategory = category;
     _currentPage = 1;
     notifyListeners();
