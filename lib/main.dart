@@ -71,6 +71,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderFo
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'package:riviere/add_customer.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/pendingTaskNewSctructure/pending_tasks_new_dashboard.dart';
 
 import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
 import 'FORTESTING/ProviderForTest/TestProvider.dart';
@@ -90,8 +91,10 @@ import 'Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/testPaginationProvider.dart';
 import 'Modules/Customer Care (Web)/views/AdvancedSearch.dart';
 import 'Modules/Customer Care (Web)/views/PendingTasksForCustomerCare/pendingTaskCallBackFor_CC.dart';
+import 'Modules/Customer Care (Web)/views/Pending_task_CC_new_design/callType_description_widgets.dart';
 import 'Modules/Customer Care (Web)/views/activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
 import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
+import 'Modules/Customer Care (Web)/views/pendingTaskNewSctructure/pending_tasks_new_dashboard.dart';
 import 'Modules/Customer Care (Web)/views/serviceAgrementScreen/service_agremen_screen.dart';
 import 'Modules/Driver/views/splashScreen/splashScreenForDriver.dart';
 import 'Modules/Driver/views/loginScreen/loginScreenForDriver.dart';
@@ -579,7 +582,7 @@ class MyApp extends StatelessWidget {
             //  home: HomeScreen_CustomerCare(),
             // home:LoginScreenForStoreManager(),
             // home:SplashScreenForFinanceManager(),
-            // home:SplashScreenForBranchManager(),
+            // home:PendingTaskCallTypeDescription(),
           );
         });
   }

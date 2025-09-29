@@ -7254,7 +7254,8 @@ productReturnAgreement(CustomerDetailsModel customerData,String key,String taskI
 };
       String productKey = "${baseTime}_$index";
       returnProductsMap[productKey] =productMap;
-    }else{
+    }
+    else{
       for (var accessory in getSelectedReturnAgreementItems().where((item) => item.salesCount > 0)) {
         String productKey = "${baseTime}_$index";
         returnProductsMap[productKey] = createProductMap("RETURN",accessory, customerData.route, key, isReturn: true);

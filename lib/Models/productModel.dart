@@ -118,6 +118,7 @@ ExistingProductModel(
 
 class SerialNumberModel {
   final String serialNumber;
+  final String returnProductId;
    String saleType;
   final String productId;
   final String productName;
@@ -133,6 +134,7 @@ class SerialNumberModel {
 
   SerialNumberModel({
     required this.serialNumber,
+    required this.returnProductId,
     required this.saleType,
     required this.productId,
     required this.productName,
@@ -152,6 +154,7 @@ class SerialNumberModel {
     String docId = DateTime.now().millisecondsSinceEpoch.toString();
     return {
       'SERIAL_NUMBER': serialNumber,
+      'RETURN_PRODUCT_ID': returnProductId,
       'SALE_TYPE': saleType,
       'ADDED_TIME': addedTime,
       'ADDED_BY_ID': userId,
@@ -168,6 +171,7 @@ class SerialNumberModel {
       'ADDED_BY_ROUTE': route ?? '',
       'ADDED_BY_ROUTE_ID': routeId ?? '',
       'DOC_ID': docId,
+
 
     };
   }

@@ -529,7 +529,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
               Consumer<MainProvider>(
                   builder: (context,mainPro,_) {
                     return InkWell(
-                      onTap: (){
+                      onTap: () {
                         final dateStr = SerTechPro.selectedDateController.text.trim();
                         final timeStr = SerTechPro.selectedTimeController.text.trim();
 
@@ -540,38 +540,30 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                           return;
                         }
 
-                        DateTime eta;
+                        DateTime? eta;
                         try {
-                          eta = DateFormat('dd/MM/yyyy hh:mm a').parse(
-                            "${SerTechPro.selectedDateController.text} ${SerTechPro.selectedTimeController.text}",
-                          );
-                          // Use eta...
-                        } on FormatException {
+                          eta = DateFormat("dd/MM/yyyy hh:mm a").parseStrict("$dateStr $timeStr");
+                        } catch (e) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(content: Text('Invalid date/time format')),
                           );
                           return;
                         }
 
-                        serviceReqPro.inProgressRequest(request.serviceRequestId,request.serialNumber,eta);
-
-                        // Navigate away …
-                        callNextReplacement(
-                          ServiceTechnicianHomeScreen(
-                            selectedServiceCategory: "In Progress",
-                            userId:        userId,
-                            userName:      userName,
-                            userPhone:     userPhone,
-                            userRouteNumber: userRouteNumber,
-                            userRegionId:  userRegionId,
-                            userRegion:    userRegion,
-                            userDesignation: userDesignation,
-                            userPhoto:     userPhoto,
-                          ),
-                          context,
+                        // Proceed only if eta is valid
+                        serviceReqPro.inProgressRequest(
+                          request.serviceRequestId,
+                          request.serialNumber,
+                          eta,
                         );
-                        mainPro.setServiceTechCategory("In Progress");
+
+                        // Close dialogs/screens
+                        finish(context);
+                        finish(context);
+
+                        // If you need navigation later, you can restore your commented code here.
                       },
+
                       child: Container(
                         width: width/2.25,
                         padding: const EdgeInsets.symmetric(vertical: 10),

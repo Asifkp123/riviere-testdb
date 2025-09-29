@@ -38,6 +38,7 @@ import '../Controllers/authProviderForCustomerCare.dart';
 import '../Controllers/callback_alert_provider.dart';
 import '../Controllers/home_screen_provider.dart';
 import '../modalClass/customerSearch.dart';
+import 'Pending_task_CC_new_design/callType_description_widgets.dart';
 import 'activities_custom_tab_care_web.dart';
 
 class HomeScreen_CustomerCare extends StatefulWidget {
@@ -538,7 +539,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                 mainPro.selectFirstIndex(0,"Call Back");
                                                 pendingTaskPro.isPendingTskFilterActive = false;
 
-                                                callNext(const PendingTasksHomeForCustomerCare(), context);
+                                                // callNext(const PendingTasksHomeForCustomerCare(), context);
+                                                callNext(const PendingTasksDashboard(), context);
                                               },
                                               child: Stack(
                                                 clipBehavior: Clip.none,

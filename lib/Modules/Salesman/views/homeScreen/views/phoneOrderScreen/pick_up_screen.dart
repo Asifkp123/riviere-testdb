@@ -175,7 +175,7 @@ class PickUpScreen extends StatelessWidget {
 
                               final product = await salesmanPro.getServiceProductIfExists(salesmanPro.pickUpProductSerialCt.text);
                               if (product != null) {
-                                print("✅ Found product: ${product.productName}, price: ${product.price}");
+                                print("✅ Found product: ${product.productName}, price: ${product.price} returnid ${product.returnProductId}");
                                 alertPickUpScanQr(context,addedById,addedByName,addedByPhone,requestId,request,salesmanPro.pickUpProductSerialCt.text,product);
                                 salesmanPro.isLoadingPickUp(false);
                               } else {
