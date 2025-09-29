@@ -91,6 +91,7 @@ import 'Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/testPaginationProvider.dart';
 import 'Modules/Customer Care (Web)/views/AdvancedSearch.dart';
 import 'Modules/Customer Care (Web)/views/PendingTasksForCustomerCare/pendingTaskCallBackFor_CC.dart';
+import 'Modules/Customer Care (Web)/views/activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
 import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
 import 'Modules/Customer Care (Web)/views/serviceAgrementScreen/service_agremen_screen.dart';
 import 'Modules/Driver/views/splashScreen/splashScreenForDriver.dart';
@@ -574,7 +575,7 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForHC(),
             //  home: const SplashScreen(),
             //  home:  ResponsiveListDetailApp(),
-             home:  const PendingTasksDashboard(),
+             home:  const ActivitiesNewStructure(),
             //  home: const HomePageForCustomerCareManager(),
             //  home: AdvancedSearch(),
             //  home: HomeScreen_CustomerCare(),
