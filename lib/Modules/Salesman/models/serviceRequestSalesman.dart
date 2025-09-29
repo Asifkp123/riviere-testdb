@@ -253,6 +253,7 @@ class ServiceRequestSalesMan {
   // final Map<String, ProductsModelServiceRequest>? products;
   final List<String>? customerPhoneNumbers;// Made nullable and typed
   Uint8List? serviceProductImage;
+  final String postponedReason;
 
   ServiceRequestSalesMan({
     required this.serviceRequestId,
@@ -297,6 +298,7 @@ class ServiceRequestSalesMan {
     // this.products,
     this.customerPhoneNumbers,
     this.serviceProductImage,// Optional
+    required this.postponedReason,// Optional
   });
 
   // Factory method to create a ServiceRequest from Firestore document
@@ -371,7 +373,9 @@ class ServiceRequestSalesMan {
         //     MapEntry(key, ProductsModelServiceRequest.fromMap(value as Map<String, dynamic>)))
         //     : null,
         customerPhoneNumbers: customerPhoneNumbersList.isNotEmpty ? customerPhoneNumbersList : null,
-        serviceProductImage:serviceProductImage
+        serviceProductImage:serviceProductImage,
+      postponedReason: data['POSTPONED_REASON'] ?? '',
+
 
     );
   }
@@ -417,6 +421,7 @@ class ServiceRequestSalesMan {
       'DELIVERY_DAY':deliveryDay,
       'SERIAL_NUMBER':serialNumber,
       'image': serviceProductImage != null ? Blob(serviceProductImage!) : null,
+      'POSTPONED_REASON':postponedReason
     };
   }
 }
@@ -468,6 +473,11 @@ class ServiceReport {
       returnedDate: json['returnedDate'] ?? '',
     );
   }
+
+  // factory ServiceReport.fromMap(Map<String, dynamic> data) {
+  //
+  // }
+
 }
 class ServiceTechNotificationModel {
   final String id;

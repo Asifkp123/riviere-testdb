@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Salesman/controllers/ServiceRequestControllers.d
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
@@ -19,8 +20,10 @@ class ServiceReportScreen extends StatefulWidget {
   String userRoute;
   String status;
   String userRegion;
+  String userRegionId;
 
-  ServiceReportScreen( {super.key, required this.userRoute,required this.status,required this.userRegion});
+  ServiceReportScreen( {super.key, required this.userRoute,required this.status,required this.userRegion,
+    required this.userRegionId});
 
   @override
   State<ServiceReportScreen> createState() => _ServiceReportScreenState();
@@ -253,27 +256,33 @@ class _ServiceReportScreenState extends State<ServiceReportScreen> {
     }).toList();
   }
 
-  Widget _buildDataTable(List<String> columns, List<List<String>> rows) {
+  Widget _buildDataTable(List<String> columns,) {
     return Consumer<Servicerequestcontrollers>(
       builder: (context, requestPro, _) {
+        print("ddddddddddddddddddd ${requestPro.filterServiceReports}");
+
         if (requestPro.isLoading) {
-          return Center(child: CircularProgressIndicator());
+          return const Center(child: CircularProgressIndicator());
         }
 
-        if (requestPro.filterserviceReports.isEmpty) {
+        if (requestPro.filterServiceReports.isEmpty) {
           return Text("No data found");
         }
+
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: DataTable(
             dividerThickness: 0,
             border: TableBorder.all(color: whiteF7F7),
             columns: buildDataColumns(columns),
-            rows: requestPro.filterserviceReports.map((report) {
+            rows: requestPro.filterServiceReports.map((report) {
+              print("dddddddddddddddd : ${report.serialNumber}");
               return DataRow(
                 cells: [
                   DataCell(Text_Widget(
-                      text: report.sl, fontSize: font14, color: black2129)),
+                      // text: report.sl,
+                      text: '11',
+                      fontSize: font14, color: black2129)),
                   DataCell(Text_Widget(
                       text: report.serialNumber,
                       fontSize: font14,
@@ -360,7 +369,23 @@ class _ServiceReportScreenState extends State<ServiceReportScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           InkWell(
-                            onTap: () => routeProvider.selectFromDate(context),
+                            // onTap: () => routeProvider.selectFromDate(context),
+                            onTap: (){
+                              selectDateDialogue(
+                                context: context,
+                                lastDate: DateTime.now(),
+                                firstDate: DateTime(2015),
+                                initialDate: DateTime.now(),
+                                iconColor: blue3F9D,
+                                onDateSelected: (DateTime selectedDate) async {
+                                  DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                  DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                  routeProvider.salesManagerFromDate(selectedDate);
+                                  routeProvider.fetchServiceReports(widget.userRegionId,firstDate,endDate);
+                                },
+                              );
+
+                            },
                             child: Container(
                               width: width / 2.25,
                               padding: const EdgeInsets.symmetric(
@@ -392,7 +417,23 @@ class _ServiceReportScreenState extends State<ServiceReportScreen> {
                             ),
                           ),
                           InkWell(
-                            onTap: () => routeProvider.selectToDate(context),
+                            // onTap: () => routeProvider.selectToDate(context),
+                            onTap: (){
+                              selectDateDialogue(
+                                context: context,
+                                lastDate: DateTime.now(),
+                                firstDate: DateTime(2015),
+                                initialDate: DateTime.now(),
+                                iconColor: blue3F9D,
+                                onDateSelected: (DateTime selectedDate) async {
+                                  DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                  routeProvider.salesManagerToDate(selectedDate);
+                                  routeProvider.fetchServiceReports(widget.userRegionId,routeProvider.selectedFromDateSalesManager!,endDate);
+
+                                },
+                              );
+
+                            },
                             child: Container(
                               width: width / 2.25,
                               padding: const EdgeInsets.symmetric(
@@ -427,426 +468,425 @@ class _ServiceReportScreenState extends State<ServiceReportScreen> {
                       );
                     }
                   ),
-                  const SizedBox(height: 16),
+                  // const SizedBox(height: 16),
                   // Customer Name and Customer ID Autocomplete
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          decoration: const BoxDecoration(
-                            borderRadius: BorderRadius.all(Radius.circular(8)),
-                            color: Colors.white,
-                          ),
-                          child: Autocomplete<String>(
-                            optionsBuilder: (value) {
-                              return routeProvider.customerNames
-                                  .where((name) => name
-                                      .toLowerCase()
-                                      .contains(value.text.toLowerCase()))
-                                  .toList();
-                            },
-                            displayStringForOption: (String option) => option,
-                            fieldViewBuilder: (BuildContext context,
-                                TextEditingController
-                                    fieldTextEditingController,
-                                FocusNode fieldFocusNode,
-                                VoidCallback onFieldSubmitted) {
-                              return TextField(
-                                textAlign: TextAlign.left,
-                                focusNode: fieldFocusNode,
-                                controller: fieldTextEditingController,
-                                decoration: InputDecoration(
-                                  contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 20, vertical: 12),
-                                  border: const OutlineInputBorder(
-                                    borderRadius:
-                                        BorderRadius.all(Radius.circular(8)),
-                                    borderSide: BorderSide.none,
-                                  ),
-                                  focusedBorder: const OutlineInputBorder(
-                                    borderRadius:
-                                        BorderRadius.all(Radius.circular(8)),
-                                    borderSide: BorderSide.none,
-                                  ),
-                                  enabledBorder: const OutlineInputBorder(
-                                    borderRadius:
-                                        BorderRadius.all(Radius.circular(8)),
-                                    borderSide: BorderSide.none,
-                                  ),
-                                  hintText: "Customer",
-                                  hintStyle: GoogleFonts.poppins(
-                                    color: Colors.grey,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                  suffixIcon: GestureDetector(
-                                    onTap: () {
-                                      fieldFocusNode.requestFocus();
-                                    },
-                                    child: const Icon(Icons.keyboard_arrow_down,
-                                        color: Colors.grey),
-                                  ),
-                                ),
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w400, fontSize: 14),
-                              );
-                            },
-                            onSelected: (String selection) {
-                              routeProvider.setSelectedCustomerName(selection);
-                            },
-                            optionsViewBuilder: (BuildContext context,
-                                AutocompleteOnSelected<String> onSelected,
-                                Iterable<String> options) {
-                              return Align(
-                                alignment: Alignment.topLeft,
-                                child: Material(
-                                  child: Container(
-                                    width: width - 30,
-                                    height: 200,
-                                    color: Colors.white,
-                                    child: ListView.builder(
-                                      padding: const EdgeInsets.all(10.0),
-                                      itemCount: options.length,
-                                      itemBuilder:
-                                          (BuildContext context, int index) {
-                                        final String option =
-                                            options.elementAt(index);
-                                        return GestureDetector(
-                                          onTap: () {
-                                            onSelected(option);
-                                          },
-                                          child: Container(
-                                            color: Colors.white,
-                                            height: 50,
-                                            width: width - 30,
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  option,
-                                                  style: const TextStyle(
-                                                    fontWeight: FontWeight.w500,
-                                                    color: Colors.grey,
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 10),
-                                              ],
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Container(
-                          decoration: const BoxDecoration(
-                            borderRadius: BorderRadius.all(Radius.circular(8)),
-                            color: Colors.white,
-                          ),
-                          child: Autocomplete<String>(
-                            optionsBuilder: (value) {
-                              return routeProvider.customerIds
-                                  .where((id) => id
-                                      .toLowerCase()
-                                      .contains(value.text.toLowerCase()))
-                                  .toList();
-                            },
-                            displayStringForOption: (String option) => option,
-                            fieldViewBuilder: (BuildContext context,
-                                TextEditingController
-                                    fieldTextEditingController,
-                                FocusNode fieldFocusNode,
-                                VoidCallback onFieldSubmitted) {
-                              return TextField(
-                                textAlign: TextAlign.left,
-                                focusNode: fieldFocusNode,
-                                controller: fieldTextEditingController,
-                                decoration: InputDecoration(
-                                  contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 20, vertical: 12),
-                                  border: const OutlineInputBorder(
-                                    borderRadius:
-                                        BorderRadius.all(Radius.circular(8)),
-                                    borderSide: BorderSide.none,
-                                  ),
-                                  focusedBorder: const OutlineInputBorder(
-                                    borderRadius:
-                                        BorderRadius.all(Radius.circular(8)),
-                                    borderSide: BorderSide.none,
-                                  ),
-                                  enabledBorder: const OutlineInputBorder(
-                                    borderRadius:
-                                        BorderRadius.all(Radius.circular(8)),
-                                    borderSide: BorderSide.none,
-                                  ),
-                                  hintText: "Customer ID",
-                                  hintStyle: GoogleFonts.poppins(
-                                    color: Colors.grey,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                  suffixIcon: GestureDetector(
-                                    onTap: () {
-                                      fieldFocusNode.requestFocus();
-                                    },
-                                    child: const Icon(Icons.keyboard_arrow_down,
-                                        color: Colors.grey),
-                                  ),
-                                ),
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w400, fontSize: 14),
-                              );
-                            },
-                            onSelected: (String selection) {
-                              routeProvider.setSelectedCustomerId(selection);
-                            },
-                            optionsViewBuilder: (BuildContext context,
-                                AutocompleteOnSelected<String> onSelected,
-                                Iterable<String> options) {
-                              return Align(
-                                alignment: Alignment.topLeft,
-                                child: Material(
-                                  child: Container(
-                                    width: width - 30,
-                                    height: 200,
-                                    color: Colors.white,
-                                    child: ListView.builder(
-                                      padding: const EdgeInsets.all(10.0),
-                                      itemCount: options.length,
-                                      itemBuilder:
-                                          (BuildContext context, int index) {
-                                        final String option =
-                                            options.elementAt(index);
-                                        return GestureDetector(
-                                          onTap: () {
-                                            onSelected(option);
-                                          },
-                                          child: Container(
-                                            color: Colors.white,
-                                            height: 50,
-                                            width: width - 30,
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  option,
-                                                  style: const TextStyle(
-                                                    fontWeight: FontWeight.w500,
-                                                    color: Colors.grey,
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 10),
-                                              ],
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
+                  // Row(
+                  //   children: [
+                  //     Expanded(
+                  //       child: Container(
+                  //         decoration: const BoxDecoration(
+                  //           borderRadius: BorderRadius.all(Radius.circular(8)),
+                  //           color: Colors.white,
+                  //         ),
+                  //         child: Autocomplete<String>(
+                  //           optionsBuilder: (value) {
+                  //             return routeProvider.customerNames
+                  //                 .where((name) => name
+                  //                     .toLowerCase()
+                  //                     .contains(value.text.toLowerCase()))
+                  //                 .toList();
+                  //           },
+                  //           displayStringForOption: (String option) => option,
+                  //           fieldViewBuilder: (BuildContext context,
+                  //               TextEditingController
+                  //                   fieldTextEditingController,
+                  //               FocusNode fieldFocusNode,
+                  //               VoidCallback onFieldSubmitted) {
+                  //             return TextField(
+                  //               textAlign: TextAlign.left,
+                  //               focusNode: fieldFocusNode,
+                  //               controller: fieldTextEditingController,
+                  //               decoration: InputDecoration(
+                  //                 contentPadding: const EdgeInsets.symmetric(
+                  //                     horizontal: 20, vertical: 12),
+                  //                 border: const OutlineInputBorder(
+                  //                   borderRadius:
+                  //                       BorderRadius.all(Radius.circular(8)),
+                  //                   borderSide: BorderSide.none,
+                  //                 ),
+                  //                 focusedBorder: const OutlineInputBorder(
+                  //                   borderRadius:
+                  //                       BorderRadius.all(Radius.circular(8)),
+                  //                   borderSide: BorderSide.none,
+                  //                 ),
+                  //                 enabledBorder: const OutlineInputBorder(
+                  //                   borderRadius:
+                  //                       BorderRadius.all(Radius.circular(8)),
+                  //                   borderSide: BorderSide.none,
+                  //                 ),
+                  //                 hintText: "Customer",
+                  //                 hintStyle: GoogleFonts.poppins(
+                  //                   color: Colors.grey,
+                  //                   fontSize: 13,
+                  //                   fontWeight: FontWeight.w500,
+                  //                 ),
+                  //                 suffixIcon: GestureDetector(
+                  //                   onTap: () {
+                  //                     fieldFocusNode.requestFocus();
+                  //                   },
+                  //                   child: const Icon(Icons.keyboard_arrow_down,
+                  //                       color: Colors.grey),
+                  //                 ),
+                  //               ),
+                  //               style: const TextStyle(
+                  //                   fontWeight: FontWeight.w400, fontSize: 14),
+                  //             );
+                  //           },
+                  //           onSelected: (String selection) {
+                  //             routeProvider.setSelectedCustomerName(selection);
+                  //           },
+                  //           optionsViewBuilder: (BuildContext context,
+                  //               AutocompleteOnSelected<String> onSelected,
+                  //               Iterable<String> options) {
+                  //             return Align(
+                  //               alignment: Alignment.topLeft,
+                  //               child: Material(
+                  //                 child: Container(
+                  //                   width: width - 30,
+                  //                   height: 200,
+                  //                   color: Colors.white,
+                  //                   child: ListView.builder(
+                  //                     padding: const EdgeInsets.all(10.0),
+                  //                     itemCount: options.length,
+                  //                     itemBuilder:
+                  //                         (BuildContext context, int index) {
+                  //                       final String option =
+                  //                           options.elementAt(index);
+                  //                       return GestureDetector(
+                  //                         onTap: () {
+                  //                           onSelected(option);
+                  //                         },
+                  //                         child: Container(
+                  //                           color: Colors.white,
+                  //                           height: 50,
+                  //                           width: width - 30,
+                  //                           child: Column(
+                  //                             crossAxisAlignment:
+                  //                                 CrossAxisAlignment.start,
+                  //                             children: [
+                  //                               Text(
+                  //                                 option,
+                  //                                 style: const TextStyle(
+                  //                                   fontWeight: FontWeight.w500,
+                  //                                   color: Colors.grey,
+                  //                                 ),
+                  //                               ),
+                  //                               const SizedBox(height: 10),
+                  //                             ],
+                  //                           ),
+                  //                         ),
+                  //                       );
+                  //                     },
+                  //                   ),
+                  //                 ),
+                  //               ),
+                  //             );
+                  //           },
+                  //         ),
+                  //       ),
+                  //     ),
+                  //     const SizedBox(width: 10),
+                  //     Expanded(
+                  //       child: Container(
+                  //         decoration: const BoxDecoration(
+                  //           borderRadius: BorderRadius.all(Radius.circular(8)),
+                  //           color: Colors.white,
+                  //         ),
+                  //         child: Autocomplete<String>(
+                  //           optionsBuilder: (value) {
+                  //             return routeProvider.customerIds
+                  //                 .where((id) => id
+                  //                     .toLowerCase()
+                  //                     .contains(value.text.toLowerCase()))
+                  //                 .toList();
+                  //           },
+                  //           displayStringForOption: (String option) => option,
+                  //           fieldViewBuilder: (BuildContext context,
+                  //               TextEditingController
+                  //                   fieldTextEditingController,
+                  //               FocusNode fieldFocusNode,
+                  //               VoidCallback onFieldSubmitted) {
+                  //             return TextField(
+                  //               textAlign: TextAlign.left,
+                  //               focusNode: fieldFocusNode,
+                  //               controller: fieldTextEditingController,
+                  //               decoration: InputDecoration(
+                  //                 contentPadding: const EdgeInsets.symmetric(
+                  //                     horizontal: 20, vertical: 12),
+                  //                 border: const OutlineInputBorder(
+                  //                   borderRadius:
+                  //                       BorderRadius.all(Radius.circular(8)),
+                  //                   borderSide: BorderSide.none,
+                  //                 ),
+                  //                 focusedBorder: const OutlineInputBorder(
+                  //                   borderRadius:
+                  //                       BorderRadius.all(Radius.circular(8)),
+                  //                   borderSide: BorderSide.none,
+                  //                 ),
+                  //                 enabledBorder: const OutlineInputBorder(
+                  //                   borderRadius:
+                  //                       BorderRadius.all(Radius.circular(8)),
+                  //                   borderSide: BorderSide.none,
+                  //                 ),
+                  //                 hintText: "Customer ID",
+                  //                 hintStyle: GoogleFonts.poppins(
+                  //                   color: Colors.grey,
+                  //                   fontSize: 13,
+                  //                   fontWeight: FontWeight.w500,
+                  //                 ),
+                  //                 suffixIcon: GestureDetector(
+                  //                   onTap: () {
+                  //                     fieldFocusNode.requestFocus();
+                  //                   },
+                  //                   child: const Icon(Icons.keyboard_arrow_down,
+                  //                       color: Colors.grey),
+                  //                 ),
+                  //               ),
+                  //               style: const TextStyle(
+                  //                   fontWeight: FontWeight.w400, fontSize: 14),
+                  //             );
+                  //           },
+                  //           onSelected: (String selection) {
+                  //             routeProvider.setSelectedCustomerId(selection);
+                  //           },
+                  //           optionsViewBuilder: (BuildContext context,
+                  //               AutocompleteOnSelected<String> onSelected,
+                  //               Iterable<String> options) {
+                  //             return Align(
+                  //               alignment: Alignment.topLeft,
+                  //               child: Material(
+                  //                 child: Container(
+                  //                   width: width - 30,
+                  //                   height: 200,
+                  //                   color: Colors.white,
+                  //                   child: ListView.builder(
+                  //                     padding: const EdgeInsets.all(10.0),
+                  //                     itemCount: options.length,
+                  //                     itemBuilder:
+                  //                         (BuildContext context, int index) {
+                  //                       final String option =
+                  //                           options.elementAt(index);
+                  //                       return GestureDetector(
+                  //                         onTap: () {
+                  //                           onSelected(option);
+                  //                         },
+                  //                         child: Container(
+                  //                           color: Colors.white,
+                  //                           height: 50,
+                  //                           width: width - 30,
+                  //                           child: Column(
+                  //                             crossAxisAlignment:
+                  //                                 CrossAxisAlignment.start,
+                  //                             children: [
+                  //                               Text(
+                  //                                 option,
+                  //                                 style: const TextStyle(
+                  //                                   fontWeight: FontWeight.w500,
+                  //                                   color: Colors.grey,
+                  //                                 ),
+                  //                               ),
+                  //                               const SizedBox(height: 10),
+                  //                             ],
+                  //                           ),
+                  //                         ),
+                  //                       );
+                  //                     },
+                  //                   ),
+                  //                 ),
+                  //               ),
+                  //             );
+                  //           },
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ],
+                  // ),
+                  // const SizedBox(height: 16),
                   // Route Autocomplete
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          decoration: const BoxDecoration(
-                            borderRadius: BorderRadius.all(Radius.circular(8)),
-                            color: Colors.white,
-                          ),
-                          child: Autocomplete<String>(
-                            optionsBuilder: (value) {
-                              return routeProvider.routeNumbers
-                                  .where((id) => id
-                                      .toLowerCase()
-                                      .contains(value.text.toLowerCase()))
-                                  .toList();
-                            },
-                            displayStringForOption: (String option) => option,
-                            fieldViewBuilder: (BuildContext context,
-                                TextEditingController
-                                    fieldTextEditingController,
-                                FocusNode fieldFocusNode,
-                                VoidCallback onFieldSubmitted) {
-                              return TextField(
-                                textAlign: TextAlign.left,
-                                focusNode: fieldFocusNode,
-                                controller: fieldTextEditingController,
-                                decoration: InputDecoration(
-                                  contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 20, vertical: 12),
-                                  border: const OutlineInputBorder(
-                                    borderRadius:
-                                        BorderRadius.all(Radius.circular(8)),
-                                    borderSide: BorderSide.none,
-                                  ),
-                                  focusedBorder: const OutlineInputBorder(
-                                    borderRadius:
-                                        BorderRadius.all(Radius.circular(8)),
-                                    borderSide: BorderSide.none,
-                                  ),
-                                  enabledBorder: const OutlineInputBorder(
-                                    borderRadius:
-                                        BorderRadius.all(Radius.circular(8)),
-                                    borderSide: BorderSide.none,
-                                  ),
-                                  hintText: "Select Route",
-                                  hintStyle: GoogleFonts.poppins(
-                                    color: Colors.grey,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                  suffixIcon: GestureDetector(
-                                    onTap: () {
-                                      fieldFocusNode.requestFocus();
-                                    },
-                                    child: const Icon(Icons.keyboard_arrow_down,
-                                        color: Colors.grey),
-                                  ),
-                                ),
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w400, fontSize: 14),
-                              );
-                            },
-                            onSelected: (String selection) {
-                              routeProvider.setSelectedRoute(
-                                  selection); // Fix: Use routeProvider
-                            },
-                            optionsViewBuilder: (BuildContext context,
-                                AutocompleteOnSelected<String> onSelected,
-                                Iterable<String> options) {
-                              return Align(
-                                alignment: Alignment.topLeft,
-                                child: Material(
-                                  child: Container(
-                                    width: width - 30,
-                                    height: 200,
-                                    color: Colors.white,
-                                    child: ListView.builder(
-                                      padding: const EdgeInsets.all(10.0),
-                                      itemCount: options.length,
-                                      itemBuilder:
-                                          (BuildContext context, int index) {
-                                        final String option =
-                                            options.elementAt(index);
-                                        return GestureDetector(
-                                          onTap: () {
-                                            onSelected(option);
-                                          },
-                                          child: Container(
-                                            color: Colors.white,
-                                            height: 50,
-                                            width: width - 30,
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  option,
-                                                  style: const TextStyle(
-                                                    fontWeight: FontWeight.w500,
-                                                    color: Colors.grey,
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 10),
-                                              ],
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: 20,),
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            // Fetch reports with selected filters and date range
-                            routeProvider.resetFilters();
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: blue3F9D,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(Icons.lock_reset, color: Colors.white),
-                                const SizedBox(width: 5),
-                                Text(
-                                  "Reset",
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w500,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
+                  // Row(
+                  //   children: [
+                  //     Expanded(
+                  //       child: Container(
+                  //         decoration: const BoxDecoration(
+                  //           borderRadius: BorderRadius.all(Radius.circular(8)),
+                  //           color: Colors.white,
+                  //         ),
+                  //         child: Autocomplete<String>(
+                  //           optionsBuilder: (value) {
+                  //             return routeProvider.routeNumbers
+                  //                 .where((id) => id
+                  //                     .toLowerCase()
+                  //                     .contains(value.text.toLowerCase()))
+                  //                 .toList();
+                  //           },
+                  //           displayStringForOption: (String option) => option,
+                  //           fieldViewBuilder: (BuildContext context,
+                  //               TextEditingController
+                  //                   fieldTextEditingController,
+                  //               FocusNode fieldFocusNode,
+                  //               VoidCallback onFieldSubmitted) {
+                  //             return TextField(
+                  //               textAlign: TextAlign.left,
+                  //               focusNode: fieldFocusNode,
+                  //               controller: fieldTextEditingController,
+                  //               decoration: InputDecoration(
+                  //                 contentPadding: const EdgeInsets.symmetric(
+                  //                     horizontal: 20, vertical: 12),
+                  //                 border: const OutlineInputBorder(
+                  //                   borderRadius:
+                  //                       BorderRadius.all(Radius.circular(8)),
+                  //                   borderSide: BorderSide.none,
+                  //                 ),
+                  //                 focusedBorder: const OutlineInputBorder(
+                  //                   borderRadius:
+                  //                       BorderRadius.all(Radius.circular(8)),
+                  //                   borderSide: BorderSide.none,
+                  //                 ),
+                  //                 enabledBorder: const OutlineInputBorder(
+                  //                   borderRadius:
+                  //                       BorderRadius.all(Radius.circular(8)),
+                  //                   borderSide: BorderSide.none,
+                  //                 ),
+                  //                 hintText: "Select Route",
+                  //                 hintStyle: GoogleFonts.poppins(
+                  //                   color: Colors.grey,
+                  //                   fontSize: 13,
+                  //                   fontWeight: FontWeight.w500,
+                  //                 ),
+                  //                 suffixIcon: GestureDetector(
+                  //                   onTap: () {
+                  //                     fieldFocusNode.requestFocus();
+                  //                   },
+                  //                   child: const Icon(Icons.keyboard_arrow_down,
+                  //                       color: Colors.grey),
+                  //                 ),
+                  //               ),
+                  //               style: const TextStyle(
+                  //                   fontWeight: FontWeight.w400, fontSize: 14),
+                  //             );
+                  //           },
+                  //           onSelected: (String selection) {
+                  //             routeProvider.setSelectedRoute(
+                  //                 selection); // Fix: Use routeProvider
+                  //           },
+                  //           optionsViewBuilder: (BuildContext context,
+                  //               AutocompleteOnSelected<String> onSelected,
+                  //               Iterable<String> options) {
+                  //             return Align(
+                  //               alignment: Alignment.topLeft,
+                  //               child: Material(
+                  //                 child: Container(
+                  //                   width: width - 30,
+                  //                   height: 200,
+                  //                   color: Colors.white,
+                  //                   child: ListView.builder(
+                  //                     padding: const EdgeInsets.all(10.0),
+                  //                     itemCount: options.length,
+                  //                     itemBuilder:
+                  //                         (BuildContext context, int index) {
+                  //                       final String option =
+                  //                           options.elementAt(index);
+                  //                       return GestureDetector(
+                  //                         onTap: () {
+                  //                           onSelected(option);
+                  //                         },
+                  //                         child: Container(
+                  //                           color: Colors.white,
+                  //                           height: 50,
+                  //                           width: width - 30,
+                  //                           child: Column(
+                  //                             crossAxisAlignment:
+                  //                                 CrossAxisAlignment.start,
+                  //                             children: [
+                  //                               Text(
+                  //                                 option,
+                  //                                 style: const TextStyle(
+                  //                                   fontWeight: FontWeight.w500,
+                  //                                   color: Colors.grey,
+                  //                                 ),
+                  //                               ),
+                  //                               const SizedBox(height: 10),
+                  //                             ],
+                  //                           ),
+                  //                         ),
+                  //                       );
+                  //                     },
+                  //                   ),
+                  //                 ),
+                  //               ),
+                  //             );
+                  //           },
+                  //         ),
+                  //       ),
+                  //     ),
+                  //     SizedBox(width: 20,),
+                  //     Expanded(
+                  //       child: GestureDetector(
+                  //         onTap: () {
+                  //           // Fetch reports with selected filters and date range
+                  //           routeProvider.resetFilters();
+                  //         },
+                  //         child: Container(
+                  //           padding: const EdgeInsets.symmetric(
+                  //               horizontal: 10, vertical: 10),
+                  //           decoration: BoxDecoration(
+                  //             color: blue3F9D,
+                  //             borderRadius: BorderRadius.circular(8),
+                  //           ),
+                  //           child: Row(
+                  //             mainAxisAlignment: MainAxisAlignment.center,
+                  //             children: [
+                  //               const Icon(Icons.lock_reset, color: Colors.white),
+                  //               const SizedBox(width: 5),
+                  //               Text(
+                  //                 "Reset",
+                  //                 style: GoogleFonts.poppins(
+                  //                   fontSize: 16,
+                  //                   fontWeight: FontWeight.w500,
+                  //                   color: Colors.white,
+                  //                 ),
+                  //               ),
+                  //             ],
+                  //           ),
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ],
+                  // ),
+                  // const SizedBox(height: 16),
                   // Search Button
-                  GestureDetector(
-                    onTap: () {
-                      // Fetch reports with selected filters and date range
-                      routeProvider.fetchServiceReports(widget
-                          .userRoute,widget.status,widget.userRegion); // Replace with actual salesmanRoute
-                      routeProvider.searchServiceReports();
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 10),
-                      decoration: BoxDecoration(
-                        color:blue3F9D,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.search_sharp, color: Colors.white),
-                          const SizedBox(width: 5),
-                          Text(
-                            "Search",
-                            style: GoogleFonts.poppins(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  // GestureDetector(
+                  //   onTap: () {
+                  //     // Fetch reports with selected filters and date range
+                  //     routeProvider.fetchServiceReports(widget.userRegionId); // Replace with actual salesmanRoute
+                  //     routeProvider.searchServiceReports();
+                  //   },
+                  //   child: Container(
+                  //     padding: const EdgeInsets.symmetric(
+                  //         horizontal: 10, vertical: 10),
+                  //     decoration: BoxDecoration(
+                  //       color:blue3F9D,
+                  //       borderRadius: BorderRadius.circular(8),
+                  //     ),
+                  //     child: Row(
+                  //       mainAxisAlignment: MainAxisAlignment.center,
+                  //       children: [
+                  //         const Icon(Icons.search_sharp, color: Colors.white),
+                  //         const SizedBox(width: 5),
+                  //         Text(
+                  //           "Search",
+                  //           style: GoogleFonts.poppins(
+                  //             fontSize: 16,
+                  //             fontWeight: FontWeight.w500,
+                  //             color: Colors.white,
+                  //           ),
+                  //         ),
+                  //       ],
+                  //     ),
+                  //   ),
+                  // ),
                   sizedBoxHT20,
-                  _buildDataTable(allColumns, allRows),
+                  _buildDataTable(allColumns),
                 ],
               ),
             ),

@@ -121,12 +121,15 @@ class ServiceTechTabAll extends StatelessWidget {
                   ),
                   onPressed: () {
                     print(userRegion+"Regionnnnn");
-                    mainPro.getRouteNumbers(userRegion); // Fetch
-
-                    mainPro.fetchServiceReports( userRouteNumber,'ALL',userRegion);
+                    // mainPro.getRouteNumbers(userRegion); // Fetch
+                    DateTime day=DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                    mainPro.fetchServiceReports(userRegionId,firstDate,endDate);
                     // mainPro.fetchKeyServiceRequestCounts( userRouteNumber,userRegion);
                     print("Service Report Button clicked");
-                    callNext(ServiceReportScreen(userRoute: userRouteNumber,status: 'ALL',userRegion: userRegion,), context);
+                    callNext(ServiceReportScreen(userRoute: userRouteNumber,status: 'ALL',userRegion: userRegion,
+                      userRegionId: userRegionId,), context);
                   },
                   child: Container(
                     child: Row(
@@ -349,6 +352,7 @@ class IssueCard extends StatelessWidget {
       formattedDate = DateFormat("dd-MM-yyyy").format(estimatedTime);
       formattedTime = DateFormat("hh:mm a").format(estimatedTime);
     }
+
     var height= MediaQuery.of(context).size.height;
     var width= MediaQuery.of(context).size.width;
     return Container(
@@ -571,13 +575,17 @@ class IssueCard extends StatelessWidget {
                     color: whiteF4F5,
                     borderRadius: BorderRadius.circular(42)
                   ),
-                  child: const Align(
+                  child: Align(
                     alignment: Alignment.centerLeft,
-                    child: Text_Widget(
-                      text: 'Awaiting required spare parts or materials.',
-                      fontSize: 12,
-                      fontweight: FontWeight.w400,
-                      color: yellowF395,
+                    child: Padding(
+                      padding: const EdgeInsets.all(5.0),
+                      child: Text_Widget(
+                        // text: 'Awaiting required spare parts or materials',
+                        text: request.postponedReason,
+                        fontSize: 12,maxLine: 3,textOverflow: TextOverflow.ellipsis,
+                        fontweight: FontWeight.w400,
+                        color: yellowF395,
+                      ),
                     ),
                   ),
                 ),

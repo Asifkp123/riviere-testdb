@@ -298,6 +298,7 @@ class CashierProvider with ChangeNotifier {
       "Coupon",
       "Accessories",
       "Pet Bottles",
+      'Others',
       "Total",
     ];
     totalSalesProductsHistory.sort((a, b) {
