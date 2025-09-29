@@ -59,7 +59,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                 onTap: (){
                   callNext(ProfileScreenForServiceTechnician(userId: userId,userName: userName,userPhone: userPhone,), context);
                 },
-                child:  CircleAvatar(
+                child:  const CircleAvatar(
                   radius: 16,
                   backgroundImage: AssetImage('assets/images/personimg.png'),
                 ),
@@ -291,7 +291,6 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                                     focusNode: FocusNode(),
                                     onChanged: (value) {
                                       serreq.filterServiceRequests(value);
-                                    print("Changed: $value");
                                     },
                                     decoration: InputDecoration(
                                     contentPadding: const EdgeInsets.only(bottom: 11),
@@ -337,7 +336,10 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                       ),
                     InkWell(
                       onTap: () {
+                        final now = DateTime.now();
                         serreq.toggleDateRowVisibilityHomeScreen();
+                        serreq.setHomeFromDate(now);
+                        serreq.setHomeToDate(now);
                       },
                       child: Container(
                         margin: const EdgeInsets.symmetric(horizontal: 5),
@@ -391,76 +393,118 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                 if (serreq.showDateRowHomeScreen)
                   Column(
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          InkWell(
-                            onTap: () => serreq.salesManagerHomeScreenSelectFromDate(context),
-                            child: Container(
-                              width: width / 2.15,
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 12, horizontal: 16),
-                              decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  const Icon(
-                                    Icons.calendar_month_outlined,
-                                    color: blue2C3F,
+                      Consumer2<MainProvider,ServiceTechProvider>(
+                          builder: (context3,mainPro,srPro,child) {
+                          return Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              InkWell(
+                                onTap: () async {
+                                  selectDateDialogue(
+                                    context: context,
+                                    lastDate: DateTime(2200),
+                                    firstDate: DateTime(2025),
+                                    initialDate:DateTime.now(),
+                                    iconColor: blue3F9D,
+                                    onDateSelected: (DateTime selectedDate) async {
+                                      DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                      DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                      serreq.setHomeFromDate(selectedDate);
+                                      final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
+                                      await serviceRequestPro.fetchAllServiceRequests(userRegionId,
+                                       categoryToRequestStatus(mainPro.selectedServiceTechCategory),srPro.selectedCategoryForServiceTech,firstDate,endDate);
+
+                                    },
+                                  );
+                                      },
+                                child: Container(
+                                  width: width / 2.15,
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 12, horizontal: 16),
+                                  decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(14),
                                   ),
-                                  const SizedBox(
-                                    width: 5,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      const Icon(
+                                        Icons.calendar_month_outlined,
+                                        color: blue2C3F,
+                                      ),
+                                      const SizedBox(
+                                        width: 5,
+                                      ),
+                                      serreq.salesManagerHomeScreenSelectedFromDate != null
+                                          ? Text(DateFormat('dd-MM-yyyy').format(
+                                          serreq.salesManagerHomeScreenSelectedFromDate!))
+                                          : Text("From Date",
+                                              style: GoogleFonts.poppins(
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w300,
+                                                fontSize: 14,
+                                              )),
+                                    ],
                                   ),
-                                  serreq.salesManagerHomeScreenSelectedFromDate != null
-                                      ? Text(DateFormat('dd/MM/yyyy').format(
-                                      serreq.salesManagerHomeScreenSelectedFromDate!))
-                                      : Text("From Date",
-                                          style: GoogleFonts.poppins(
-                                            color: grey5454,
-                                            fontWeight: FontWeight.w300,
-                                            fontSize: 14,
-                                          )),
-                                ],
+                                ),
                               ),
-                            ),
-                          ),
-                          InkWell(
-                            onTap: () => serreq.salesManagerHomeScreenSelectToDate(context),
-                            child: Container(
-                              width: width / 2.15,
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 12, horizontal: 16),
-                              decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  const Icon(
-                                    Icons.calendar_month_outlined,
-                                    color: blue2C3F,
+                              InkWell(
+                                onTap: (){
+                                  selectDateDialogue(
+                                    context: context,
+                                    lastDate: DateTime(2200),
+                                    firstDate: DateTime(2025),
+                                    initialDate:DateTime.now(),
+                                    iconColor: blue3F9D,
+                                    onDateSelected: (DateTime selectedDate) async {
+                                      if(serreq.salesManagerHomeScreenSelectedFromDate!=null){
+                                        DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                        serreq.setHomeToDate(selectedDate);
+                                        final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
+                                        await serviceRequestPro.fetchAllServiceRequests(userRegionId,
+                                            categoryToRequestStatus(mainPro.selectedServiceTechCategory),srPro.selectedCategoryForServiceTech,serreq.salesManagerHomeScreenSelectedFromDate!,endDate);
+
+                                      }
+
+                                    },
+                                  );
+
+                                   },
+                                    // serreq.salesManagerHomeScreenSelectToDate(context),
+                                child: Container(
+                                  width: width / 2.15,
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 12, horizontal: 16),
+                                  decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(14),
                                   ),
-                                  const SizedBox(
-                                    width: 5,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      const Icon(
+                                        Icons.calendar_month_outlined,
+                                        color: blue2C3F,
+                                      ),
+                                      const SizedBox(
+                                        width: 5,
+                                      ),
+                                      serreq.salesManagerHomeScreenSelectedToDate != null
+                                          ? Text(DateFormat('dd-MM-yyyy').format(
+                                          serreq.salesManagerHomeScreenSelectedToDate!))
+                                          : Text("To Date",
+                                              style: GoogleFonts.poppins(
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w300,
+                                                fontSize: 14,
+                                              )),
+                                    ],
                                   ),
-                                  serreq.salesManagerHomeScreenSelectedToDate != null
-                                      ? Text(DateFormat('dd/MM/yyyy').format(
-                                      serreq.salesManagerHomeScreenSelectedToDate!))
-                                      : Text("To Date",
-                                          style: GoogleFonts.poppins(
-                                            color: grey5454,
-                                            fontWeight: FontWeight.w300,
-                                            fontSize: 14,
-                                          )),
-                                ],
+                                ),
                               ),
-                            ),
-                          ),
-                        ],
+                            ],
+                          );
+                        }
                       ),
                       const SizedBox(height: 16,),
                     ],
@@ -521,11 +565,16 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                         onCategorySelected: (category) async {
                           categoryProvider.setServiceTechCategory(category);
                           final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
-                          print("ssssssssssssss $category");
+                          final now = DateTime.now();
+                          final firstDate = DateTime(now.year, now.month, now.day);
+                          final endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                          serviceRequestPro.hideDateFilter();
                           await serviceRequestPro.fetchAllServiceRequests(userRegionId,
-                              categoryToRequestStatus(category),srPro.selectedCategoryForServiceTech);
+                              categoryToRequestStatus(category),srPro.selectedCategoryForServiceTech,firstDate,endDate);
 
-                        }, selectedCount:serviceRequestPro.allServiceRequests.length , selectedCategory: selectedCategory,isSale:isSale
+                        },
+                        selectedCount:serviceRequestPro.allServiceRequests.length ,
+                        selectedCategory: selectedCategory,isSale:isSale
                     );
                   }
                 ),
@@ -533,7 +582,6 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                 Expanded(
                   child: Consumer2<MainProvider,ServiceTechProvider>(
                     builder: (context, provider,tech, child) {
-                      final selectedCategory = provider.selectedServiceTechCategory;
                       return ServiceTechTabAll(userId: userId,
                             userName: userName,
                             userPhone: userPhone,

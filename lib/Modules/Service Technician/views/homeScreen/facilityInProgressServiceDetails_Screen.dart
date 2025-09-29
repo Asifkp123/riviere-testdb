@@ -1072,7 +1072,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
         resizeToAvoidBottomInset: false,
         floatingActionButton:Consumer<Servicerequestcontrollers>(
-            builder: (context, provider, child) {
+            builder: (context28, provider, child) {
             return Container(
               margin: const EdgeInsets.symmetric(horizontal: 16),
               height: 43,
@@ -1081,8 +1081,11 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                 children: [
                   InkWell(
                     onTap: () {
-            
-                      alertDialogForPostponed(context, userId,
+                      final serviceTechPro = Provider.of<ServiceTechProvider>(context, listen: false);
+                      serviceTechPro.clearEstimateDateTime();
+                      alertDialogForPostponed(
+                          context,
+                          userId,
                          userName,
                          userPhone,
                          userRouteNumber,

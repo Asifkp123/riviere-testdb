@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riviere/Modules/Salesman/models/serviceRequestSalesman.dart';
 
+import '../../../Constants/myColors.dart';
 import '../../../Models/productModel.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
@@ -692,26 +693,44 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
 
-  Future<void> pickUpServiceRequest(String requestId,String serialNumber,ServiceProductModel products) async {
-    await db.collection('SERVICE_REQUEST').doc(requestId).update({
+  Future<void> pickUpServiceRequest(
+      String requestId,
+      String serialNumber,
+      ServiceProductModel products,
+      ) async {
+    // Update local list
+    final index = allServiceRequests.indexWhere((e) => e.serviceRequestId == requestId);
+    if (index != -1) {
+      allServiceRequests[index].requestStatus = 'PICKED_UP';
+      allServiceRequests.removeAt(index); // faster than removeWhere since index known
+      notifyListeners();
+    }
+
+    // Update SERVICE_REQUEST document
+    await db.collection('SERVICE_REQUEST').doc(requestId).set({
       'SALE_TYPE': products.plans,
       'REQUEST_STATUS': 'PICKED_UP',
       'SERIAL_NUMBER': serialNumber,
       'PRODUCTS': products.toMap(),
-      'PICKED_UP_TIMESTAMP': FieldValue.serverTimestamp(), // optional
-    });
+      'PICKED_UP_TIMESTAMP': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
 
-final querySnapShot=await db.collection("SERIAL_NUMBER").where("SERIAL_NUMBER",isEqualTo:serialNumber).get();
-if(querySnapShot.docs.isNotEmpty){
-  db.collection("SERIAL_NUMBER").doc(querySnapShot.docs.first.id).set({"STATUS": "PICKED_UP",
-    'PICKED_UP_TIMESTAMP': FieldValue.serverTimestamp()},SetOptions(merge: true));
-}
+    // Update SERIAL_NUMBER collection
+    final querySnapshot = await db
+        .collection("SERIAL_NUMBER")
+        .where("SERIAL_NUMBER", isEqualTo: serialNumber)
+        .limit(1) // optimization, we only need first match
+        .get();
 
-    _pendingserviceRequests.removeWhere((r) => r.serviceRequestId == requestId);
-    _pendingServiceRequestsCount = _pendingserviceRequests.length;
-
-    notifyListeners();
+    if (querySnapshot.docs.isNotEmpty) {
+      final docId = querySnapshot.docs.first.id;
+      await db.collection("SERIAL_NUMBER").doc(docId).set({
+        "STATUS": "PICKED_UP",
+        "PICKED_UP_TIMESTAMP": FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    }
   }
+
   addExtraAgreementFromServiceRequest(
       BuildContext context,
       String customerId,String userID,String userName,String  userPhone,String serviceRequestId
@@ -785,6 +804,7 @@ if(querySnapShot.docs.isNotEmpty){
 
     notifyListeners();
   }
+
   addReturnAgreementFromServiceRequest(
       BuildContext context,
       String customerId,
@@ -883,6 +903,7 @@ if(querySnapShot.docs.isNotEmpty){
 
 
   }
+
   Future<void> standByServiceRequest(String requestId) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'STAND_BY',
@@ -907,6 +928,7 @@ if(querySnapShot.docs.isNotEmpty){
 
     notifyListeners();
   }
+
   Future<void> pendingServicedRequest(String requestId,String serialNumber) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'SERVICE_PENDING',
@@ -924,24 +946,47 @@ if(querySnapShot.docs.isNotEmpty){
     notifyListeners();
   }
 
-  Future<void> inProgressRequest(String requestId,String serialNumber, DateTime eta,) async {
-    await db.collection('SERVICE_REQUEST').doc(requestId).update({
-      'REQUEST_STATUS': 'IN_PROGRESS',
-      'INPROGRESS_TIMESTAMP': FieldValue.serverTimestamp(),
-      'ESTIMATED_SERVICE_DATE_TIME': Timestamp.fromDate(eta),
-    });
-
-    final querySnapShot=await db.collection("SERIAL_NUMBER").where("SERIAL_NUMBER",isEqualTo:serialNumber).get();
-    if(querySnapShot.docs.isNotEmpty){
-      db.collection("SERIAL_NUMBER").doc(querySnapShot.docs.first.id).set({"STATUS": "IN_PROGRESS",
-        'INPROGRESS_TIMESTAMP': FieldValue.serverTimestamp()},SetOptions(merge: true));
+  Future<void> inProgressRequest(
+      String requestId,
+      String serialNumber,
+      DateTime eta,
+      ) async {
+    // Update local list
+    final index = allServiceRequests.indexWhere((e) => e.serviceRequestId == requestId);
+    if (index != -1) {
+      allServiceRequests[index].requestStatus = 'IN_PROGRESS';
+      allServiceRequests[index].inProgressDate = Timestamp.fromDate(eta);
+      allServiceRequests[index].serviceDate = Timestamp.fromDate(eta);
+      notifyListeners();
     }
 
-    _servicePendingRequests.removeWhere((r) => r.serviceRequestId == requestId);
-    _servicePendingRequestsCount = _servicePendingRequests.length;
+    // Update SERVICE_REQUEST document
+    await db.collection('SERVICE_REQUEST').doc(requestId).set({
+      'REQUEST_STATUS': 'IN_PROGRESS',
+      'INPROGRESS_TIMESTAMP': FieldValue.serverTimestamp(),   // when status changed
+      'ESTIMATED_SERVICE_DATE_TIME': Timestamp.fromDate(eta), // target ETA
+    }, SetOptions(merge: true));
 
+    // Update SERIAL_NUMBER collection
+    final querySnapshot = await db
+        .collection("SERIAL_NUMBER")
+        .where("SERIAL_NUMBER", isEqualTo: serialNumber)
+        .limit(1) // optimization: only need first match
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      final docId = querySnapshot.docs.first.id;
+      await db.collection("SERIAL_NUMBER").doc(docId).set({
+        "STATUS": "IN_PROGRESS",
+        "INPROGRESS_TIMESTAMP": FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    }
+
+    // Notify UI after Firestore update
     notifyListeners();
   }
+
+
   Future<void> awaitApprovalRequest(String requestId) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'APPROVAL WAITING',
@@ -956,21 +1001,44 @@ if(querySnapShot.docs.isNotEmpty){
     notifyListeners();
   }
 
-  Future<void> postponedRequest(String requestId, DateTime eta,
-      String reason) async {
-    await db.collection('SERVICE_REQUEST').doc(requestId).update({
+  Future<void> postponedRequest(
+      String requestId,
+      DateTime eta,
+      String reason,
+      String serialNumber,
+      ) async {
+
+    final index = allServiceRequests.indexWhere((e) => e.serviceRequestId == requestId);
+    if (index != -1) {
+      allServiceRequests[index].requestStatus = 'POSTPONED';
+      allServiceRequests[index].postponedDate = Timestamp.fromDate(eta);
+      notifyListeners();
+    }
+
+    // Update SERVICE_REQUEST document
+    await db.collection('SERVICE_REQUEST').doc(requestId).set({
       'REQUEST_STATUS': 'POSTPONED',
       'POSTPONED_REASON': reason,
-      'POSTPONED_TIME': FieldValue.serverTimestamp(),
-      'ESTIMATED_SERVICE_TIME': Timestamp.fromDate(eta),
-    });
+      'POSTPONED_DATE_TIME': FieldValue.serverTimestamp(), // record when it was postponed
+      'POSTPONED_TIME': Timestamp.fromDate(eta),           // actual postponed ETA
+      // 'ESTIMATED_SERVICE_TIME': Timestamp.fromDate(eta), // optional if needed later
+    }, SetOptions(merge: true));
 
+    // Update SERIAL_NUMBER collection
+    final querySnapshot = await db
+        .collection("SERIAL_NUMBER")
+        .where("SERIAL_NUMBER", isEqualTo: serialNumber)
+        .limit(1) // optimization: only need one
+        .get();
 
-    _postponedserviceRequests.removeWhere((r) =>
-    r.serviceRequestId == requestId);
-    _postponedserviceRequestsCount = _postponedserviceRequests.length;
+    if (querySnapshot.docs.isNotEmpty) {
+      final docId = querySnapshot.docs.first.id;
+      await db.collection("SERIAL_NUMBER").doc(docId).set({
+        "STATUS": "POSTPONED",
+        "POSTPONED_TIME": Timestamp.fromDate(eta),
+      }, SetOptions(merge: true));
+    }
 
-    notifyListeners();
   }
 
   Future<void> servicedRequest(String requestId, String reason) async {
@@ -1060,10 +1128,27 @@ if(querySnapShot.docs.isNotEmpty){
     notifyListeners();
   }
 
+  String getStatusDates(String status) {
+    switch (status) {
+      case "All":
+        return "CREATED_DATE";
+      case "PICKED_UP":
+        return "PICKED_UP_TIMESTAMP";
+      case "SERVICE_PENDING":
+        return "PICKED_UP_TIMESTAMP";
+      case "IN_PROGRESS":
+        return "ESTIMATED_SERVICE_DATE_TIME";
+      case "POSTPONED":
+        return "POSTPONED_TIME";
+      case "SERVICED":
+        return "SERVICE_TIME";
+      default:
+        return ""; // or throw Exception("Unknown status");
+    }
+  }
 
-  Future<void> fetchAllServiceRequests(
-      String regionId, String status, String category) async {
-    print("Fetching service requests for region: $regionId with status: $status category $category");
+
+  Future<void> fetchAllServiceRequests(String regionId, String status, String category,DateTime startDate,DateTime endDate) async {
 
     try {
       _isLoading = true;
@@ -1073,7 +1158,7 @@ if(querySnapShot.docs.isNotEmpty){
       allServiceRequestsList.clear();
 
       final db = FirebaseFirestore.instance;
-
+      final dateField = getStatusDates(status);
       // Fetch service requests
       QuerySnapshot querySnapshot;
       if (status == "All") {
@@ -1081,6 +1166,8 @@ if(querySnapShot.docs.isNotEmpty){
             .collection('SERVICE_REQUEST')
             .where('REGION_ID', isEqualTo: regionId)
             .where('SALE_TYPE', isEqualTo: category)
+            .where('CREATED_AT', isGreaterThanOrEqualTo: startDate)
+            .where('CREATED_AT', isLessThanOrEqualTo: endDate)
             .get();
       } else {
         querySnapshot = await db
@@ -1088,6 +1175,8 @@ if(querySnapShot.docs.isNotEmpty){
             .where('REGION_ID', isEqualTo: regionId)
             .where('REQUEST_STATUS', isEqualTo: status)
             .where('SALE_TYPE', isEqualTo: category)
+            .where(dateField, isGreaterThanOrEqualTo: startDate)
+            .where(dateField, isLessThanOrEqualTo: endDate)
             .get();
       }
 
@@ -1100,7 +1189,7 @@ if(querySnapShot.docs.isNotEmpty){
         }
         allServiceRequests=allServiceRequestsList;
         notifyListeners();
-        print("Initial service requests fetched new: ${allServiceRequests.length}");
+
       } else {
         print("No service requests found.");
       }
@@ -1792,6 +1881,11 @@ if(querySnapShot.docs.isNotEmpty){
   DateTime? salesManagerHomeScreenSelectedToDate;
   bool showDateRowHomeScreen = false;
 
+
+  hideDateFilter(){
+    showDateRowHomeScreen=false;
+    notifyListeners();
+  }
   void toggleDateRowVisibilityHomeScreen() {
     showDateRowHomeScreen = !showDateRowHomeScreen;
     if (!showDateRowHomeScreen) {
@@ -1802,12 +1896,30 @@ if(querySnapShot.docs.isNotEmpty){
     notifyListeners();
   }
 
+
+  setHomeFromDate(DateTime pickedDate){
+    salesManagerHomeScreenSelectedFromDate=pickedDate;
+    notifyListeners();
+  }
+  setHomeToDate(DateTime pickedDate){
+    salesManagerHomeScreenSelectedToDate=pickedDate;
+    notifyListeners();
+  }
+
   void salesManagerHomeScreenSelectFromDate(BuildContext context) async {
     DateTime? picked = await showDatePicker(
       context: context,
       initialDate: salesManagerHomeScreenSelectedFromDate ?? DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
+      lastDate: DateTime.now(),
+      firstDate: DateTime(2025),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme:const ColorScheme.light(primary: blue3F9D),
+          ),
+          child: child!,
+        );
+      },
     );
     if (picked != null && picked != salesManagerHomeScreenSelectedFromDate) {
       salesManagerHomeScreenSelectedFromDate = picked;
@@ -1820,8 +1932,16 @@ if(querySnapShot.docs.isNotEmpty){
     DateTime? picked = await showDatePicker(
       context: context,
       initialDate: salesManagerHomeScreenSelectedToDate ?? DateTime.now(),
-      firstDate: DateTime(2000),
+      firstDate: DateTime(2020),
       lastDate: DateTime(2100),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme:const ColorScheme.light(primary: blue3F9D),
+          ),
+          child: child!,
+        );
+      },
     );
     if (picked != null && picked != salesManagerHomeScreenSelectedToDate) {
       if (salesManagerHomeScreenSelectedFromDate != null &&

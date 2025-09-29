@@ -735,8 +735,12 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
         debugPrint("Error getting location: $e");
       }
       final mainPro = Provider.of<MainProvider>(context, listen: false);
-      await servicerequestController.fetchAllServiceRequests(serviceTechinicianRegionId,'All','Facility');
+      final now = DateTime.now();
+      final firstDate = DateTime(now.year, now.month, now.day);
+      final endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      await servicerequestController.fetchAllServiceRequests(serviceTechinicianRegionId,'All','Facility',firstDate,endDate);
       mainPro.setServiceTechCategory('All');
+      servicerequestController.toggleDateRowVisibilityHomeScreen();
       // bool loginSuccess = await serviceTechnicianProvider.checkServiceTechnicianLogin(context, serviceTechinicianPhone);
 
       // if (loginSuccess) {

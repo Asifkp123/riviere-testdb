@@ -218,10 +218,10 @@ class ServiceRequestSalesMan {
   final Timestamp pickedupDate;
    Timestamp serviceDate;
   final Timestamp returnDate;
-  final Timestamp inProgressDate;
+   Timestamp inProgressDate;
   final Timestamp completedDate;
   final Timestamp approvalAwaitDate;
-  final Timestamp postponedDate;
+   Timestamp postponedDate;
   final Timestamp serviceDateTime;
   final Timestamp servicePendingDate;
   final int createdDateMillis;
