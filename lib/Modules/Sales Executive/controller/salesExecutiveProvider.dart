@@ -8595,6 +8595,7 @@ notifyListeners();
 
       SerialNumberModel serialData = SerialNumberModel(
         serialNumber: serialNumber,
+        returnProductId: product.returnProductId??"",
         productId: product.productId,
         productName: product.productName,productPrice: product.price,
         productImage: product.productImage,
@@ -9766,6 +9767,7 @@ notifyListeners();
       SerialNumberModel serialData = SerialNumberModel(
         serialNumber: serialNumber,
         productId: product.couponId,
+        returnProductId: "",
         productName: product.couponName,productPrice: product.couponPrice.toDouble(),
         productImage: product.couponImage,
         productCategory: "COUPON",

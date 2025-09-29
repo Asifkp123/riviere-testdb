@@ -50,7 +50,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
         ),
         body: SingleChildScrollView(
           child: Padding(
-            padding:  EdgeInsets.all(16.0),
+            padding:  const EdgeInsets.all(16.0),
             child: Column(
               children: [
                 Consumer<ServiceTechProvider>(
@@ -60,8 +60,8 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                       provider.toggle(0);
                     },
                     child: AnimatedContainer(
-                      duration:  Duration(milliseconds: 300),
-                      padding:  EdgeInsets.symmetric(
+                      duration:  const Duration(milliseconds: 300),
+                      padding:  const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 16),
                       decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(16),
@@ -936,133 +936,133 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                SizedBox(
+                const SizedBox(
                   height: 10,
                 ),
-                const Padding(
-                  padding: EdgeInsets.only(left: 2),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text_Widget(
-                      text: "Remark",
-                      fontSize: 14,
-                      fontweight: FontWeight.w400,
-                      color: grey9B9B,
-                    ),
-                  ),
-                ),
-                Consumer<Servicerequestcontrollers>(
-                    builder: (context, provider, child) {
-                    return Container(
-                      height: 45,
-                      width: width,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: whiteFFFF,
-                      ),
-                      child: TextFormField(
-                        controller: provider.remarkController,
-                        decoration: InputDecoration(
-                          hintText: "Type Here",
-                          hintStyle: GoogleFonts.poppins(
-                            fontWeight: FontWeight.w400,
-                            fontSize: 14,
-                            color: grey9B9B,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                                color: Colors.transparent), // Remove border here
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                                color: Colors.transparent), // Remove border here
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                                color: Colors.transparent), // Remove border here
-                          ),
-                          disabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                                color: Colors.transparent), // Remove border here
-                          ),
-                        ),
-                      ),
-                    );
-                  }
-                ),
-                SizedBox(
-                  height: 23,
-                ),
-                InkWell(
-                  onTap: () {
-                    print("choose image to upload");
-                    showBottomSheet(context, request);
-                  },
-                  child: DottedBorder(
-                    borderType: BorderType.RRect,
-                    radius: const Radius.circular(12),
-                    strokeWidth: 1,
-                    color: blue8ED0,
-                    child: Consumer<Servicerequestcontrollers>(
-                      builder: (context, provider, child) {
-                        return Container(
-                          height: height / 5.5,
-                          width: width,
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: provider.serviceRequestPhotoFile != null
-                              ? Image.file(
-                            provider.serviceRequestPhotoFile!,
-                            fit: BoxFit.fill,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Image.asset(
-                                    "assets/icons/uploadImage.png",
-                                    scale: 5,
-                                  ),
-                                  sizedBoxHT10,
-                                  const Text_Widget(
-                                    text: "Error Loading Image",
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w400,
-                                    textAlign: TextAlign.center,
-                                    color: black1111,
-                                  ),
-                                ],
-                              );
-                            },
-                          )
-                              : Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                "assets/icons/uploadImage.png",
-                                scale: 5,
-                              ),
-                              sizedBoxHT10,
-                              const Text_Widget(
-                                text: "Upload Product\nImage ",
-                                fontSize: 14,
-                                fontweight: FontWeight.w400,
-                                textAlign: TextAlign.center,
-                                color: black1111,
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                SizedBox(
+                // const Padding(
+                //   padding: EdgeInsets.only(left: 2),
+                //   child: Align(
+                //     alignment: Alignment.centerLeft,
+                //     child: Text_Widget(
+                //       text: "Remark",
+                //       fontSize: 14,
+                //       fontweight: FontWeight.w400,
+                //       color: grey9B9B,
+                //     ),
+                //   ),
+                // ),
+                // Consumer<Servicerequestcontrollers>(
+                //     builder: (context, provider, child) {
+                //     return Container(
+                //       height: 45,
+                //       width: width,
+                //       decoration: BoxDecoration(
+                //         borderRadius: BorderRadius.circular(12),
+                //         color: whiteFFFF,
+                //       ),
+                //       child: TextFormField(
+                //         controller: provider.remarkController,
+                //         decoration: InputDecoration(
+                //           hintText: "Type Here",
+                //           hintStyle: GoogleFonts.poppins(
+                //             fontWeight: FontWeight.w400,
+                //             fontSize: 14,
+                //             color: grey9B9B,
+                //           ),
+                //           border: OutlineInputBorder(
+                //             borderRadius: BorderRadius.circular(12),
+                //             borderSide: const BorderSide(
+                //                 color: Colors.transparent), // Remove border here
+                //           ),
+                //           enabledBorder: OutlineInputBorder(
+                //             borderRadius: BorderRadius.circular(12),
+                //             borderSide: const BorderSide(
+                //                 color: Colors.transparent), // Remove border here
+                //           ),
+                //           focusedBorder: OutlineInputBorder(
+                //             borderRadius: BorderRadius.circular(12),
+                //             borderSide: const BorderSide(
+                //                 color: Colors.transparent), // Remove border here
+                //           ),
+                //           disabledBorder: OutlineInputBorder(
+                //             borderRadius: BorderRadius.circular(12),
+                //             borderSide: const BorderSide(
+                //                 color: Colors.transparent), // Remove border here
+                //           ),
+                //         ),
+                //       ),
+                //     );
+                //   }
+                // ),
+                // const SizedBox(
+                //   height: 23,
+                // ),
+                // InkWell(
+                //   onTap: () {
+                //     print("choose image to upload");
+                //     showBottomSheet(context, request);
+                //   },
+                //   child: DottedBorder(
+                //     borderType: BorderType.RRect,
+                //     radius: const Radius.circular(12),
+                //     strokeWidth: 1,
+                //     color: blue8ED0,
+                //     child: Consumer<Servicerequestcontrollers>(
+                //       builder: (context, provider, child) {
+                //         return Container(
+                //           height: height / 5.5,
+                //           width: width,
+                //           decoration: BoxDecoration(
+                //             color: whiteFFFF,
+                //             borderRadius: BorderRadius.circular(12),
+                //           ),
+                //           child: provider.serviceRequestPhotoFile != null
+                //               ? Image.file(
+                //             provider.serviceRequestPhotoFile!,
+                //             fit: BoxFit.fill,
+                //             errorBuilder: (context, error, stackTrace) {
+                //               return Column(
+                //                 mainAxisAlignment: MainAxisAlignment.center,
+                //                 children: [
+                //                   Image.asset(
+                //                     "assets/icons/uploadImage.png",
+                //                     scale: 5,
+                //                   ),
+                //                   sizedBoxHT10,
+                //                   const Text_Widget(
+                //                     text: "Error Loading Image",
+                //                     fontSize: 14,
+                //                     fontweight: FontWeight.w400,
+                //                     textAlign: TextAlign.center,
+                //                     color: black1111,
+                //                   ),
+                //                 ],
+                //               );
+                //             },
+                //           )
+                //               : Column(
+                //             mainAxisAlignment: MainAxisAlignment.center,
+                //             children: [
+                //               Image.asset(
+                //                 "assets/icons/uploadImage.png",
+                //                 scale: 5,
+                //               ),
+                //               sizedBoxHT10,
+                //               const Text_Widget(
+                //                 text: "Upload Product\nImage ",
+                //                 fontSize: 14,
+                //                 fontweight: FontWeight.w400,
+                //                 textAlign: TextAlign.center,
+                //                 color: black1111,
+                //               ),
+                //             ],
+                //           ),
+                //         );
+                //       },
+                //     ),
+                //   ),
+                // ),
+                const SizedBox(
                   height: 60,
                 ),
               ],
@@ -1072,7 +1072,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
         resizeToAvoidBottomInset: false,
         floatingActionButton:Consumer<Servicerequestcontrollers>(
-            builder: (context, provider, child) {
+            builder: (context28, provider, child) {
             return Container(
               margin: const EdgeInsets.symmetric(horizontal: 16),
               height: 43,
@@ -1081,8 +1081,11 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                 children: [
                   InkWell(
                     onTap: () {
-            
-                      alertDialogForPostponed(context, userId,
+                      final serviceTechPro = Provider.of<ServiceTechProvider>(context, listen: false);
+                      serviceTechPro.clearEstimateDateTime();
+                      alertDialogForPostponed(
+                          context,
+                          userId,
                          userName,
                          userPhone,
                          userRouteNumber,

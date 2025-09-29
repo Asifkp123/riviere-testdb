@@ -2403,6 +2403,7 @@ bool isLoadingDailySettlement=false;
       "Coupon",
       "Accessories",
       "Pet Bottles",
+      'Others',
       "Total",
     ];
     totalSalesProductsHistory.sort((a, b) {
