@@ -184,6 +184,7 @@ void main() async {
 //   }
 
   if (kIsWeb) {
+
     await Firebase.initializeApp(
       options: const FirebaseOptions(
         apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
@@ -557,13 +558,13 @@ class MyApp extends StatelessWidget {
             // home:SplashScreenForCashier(),
             // home:SplashScreenForSalesManager(),
             // home:SplashScreenForCashier(),
-            home: SplashScreenForHeadCashier(),
+            // home: SplashScreenForHeadCashier(),
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',sa`lesmanRegion: '',),
             // home: const LoopScreen(),
-            // home: SplashScreenForAdmin(),
+            home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home: LoginScreenForCustomerCare(),
             //  home: SplashScreenForAdmin(),
