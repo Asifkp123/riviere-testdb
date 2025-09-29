@@ -1028,8 +1028,8 @@ String searchFieldName(String fieldName){
   double totalDepositReturnAmount = 0.0;
   int totalDepositReturnCount = 0;
   Future<void> fetchDepositReturns(String staffId, String fromWhere) async {
-    depositReturnList.clear();
 
+    depositReturnList.clear();
     DateTime startDate = DateTime(
       selectedCashierDateTime.year,
       selectedCashierDateTime.month,
@@ -1044,12 +1044,12 @@ String searchFieldName(String fieldName){
 
     try {
       QuerySnapshot<Map<String, dynamic>> snapshot = await db
-          .collection('SERVICE_AGREEMENTS')
+          .collection("SERVICE_AGREEMENTS")
           .where("ADDED_BY_ID", isEqualTo: staffId)
-          .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-          .where("RETURN_AMOUNT", isGreaterThan: 0)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+          .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
 
       totalDepositReturnAmount = 0;
@@ -1059,22 +1059,22 @@ String searchFieldName(String fieldName){
         final data = doc.data();
         double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
         totalDepositReturnAmount += amount;
-
         depositReturnList.add({
-          'customer_name': data["CUSTOMER_NAME"] ?? "",
-          'customer_phone': data["CUSTOMER_PHONE"] ?? "",
-          'customer_id': data["CUSTOMER_ID"] ?? "",
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
           'totalAmount': amount,
           'time': (data["ADDED_BY_DATE"] as Timestamp).toDate(),
           'payment_type': data["PAYMENT_TYPE"] ?? [],
         });
       }
-
       notifyListeners();
+      debugPrint("Listeners notified, function completed");
     } catch (e) {
       debugPrint("Error fetching deposit returns: $e");
     }
   }
+
 
 
 

@@ -699,7 +699,7 @@ class DepositReturn extends StatelessWidget {
                   Image.asset('assets/images/salesByCash.png', scale: 4),
                   const SizedBox(width: 8),
                   Text(
-                    'Sales By Cash',
+                    'Deposit Return',
                     style: TextStyle(
                         fontSize: 14,
                         fontWeight: wt600,
@@ -729,8 +729,8 @@ class DepositReturn extends StatelessWidget {
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _buildSummaryColumn('${cashierPro.totalSalesByCashAmountCount}', 'Count'),
-                    _buildSummaryColumn('${amountFormat(cashierPro.totalSalesByCashAmount)} AED', 'Payments'),
+                    _buildSummaryColumn('${cashierPro.totalDepositReturnCount}', 'Count'),
+                    _buildSummaryColumn('${amountFormat(cashierPro.totalDepositReturnAmount)} AED', 'Payments'),
                   ],
                 );
               }
