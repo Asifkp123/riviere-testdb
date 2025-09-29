@@ -367,7 +367,7 @@ class LeftSidebar extends StatelessWidget {
                     ),
                     
                     // Collapse button
-                    if(provider.thisPage == 'listing')
+                    if(provider.thisPage.value == 'listing')
                     GestureDetector(
                       onTap: () => provider.toggleCollapse(),
                       child: Container(
@@ -1419,20 +1419,25 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
               Expanded(
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 15),
+
                   child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children :[
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         _buildDetailItem('Delivery Date', '24 December 2025'),
+                        SizedBox(height: 30,),
                         _buildDetailItem('Urgent Order', 'No'),
                       ],
                     ),
                     Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children:[
                         _buildDetailItem('Payment Type', 'Cash'),
+                        SizedBox(height: 30,),
                         _buildDetailItem('Added Agent', 'Rashid Ali'),
                       ]
                     )
@@ -1460,11 +1465,19 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         children: [
           Text(
             product,
-            style: const TextStyle(fontSize: 14),
+            style: GoogleFonts.poppins(
+              color:black1111,
+              fontWeight: FontWeight.w500,
+              fontSize: 14,
+            ),
           ),
           Text(
             quantity,
-            style: const TextStyle(fontSize: 14),
+            style: GoogleFonts.poppins(
+              color:black1111,
+              fontWeight: FontWeight.w500,
+              fontSize: 14,
+            ),
             textAlign: TextAlign.center,
           ),
 
@@ -1477,12 +1490,12 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+         Text(
           'Customer Details',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
+          style: GoogleFonts.poppins(
+            color:black1111,
+            fontWeight: FontWeight.w400,
+            fontSize: 14,
           ),
         ),
         const SizedBox(height: 16),
@@ -1533,19 +1546,19 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Colors.black54,
-              fontWeight: FontWeight.w500,
+            style: GoogleFonts.poppins(
+              color:black5454,
+              fontWeight: FontWeight.w400,
+              fontSize: 14,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             value,
-            style: const TextStyle(
+            style: GoogleFonts.poppins(
+              color:black1111,
+              fontWeight: FontWeight.w500,
               fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Colors.black87,
             ),
           ),
         ],
