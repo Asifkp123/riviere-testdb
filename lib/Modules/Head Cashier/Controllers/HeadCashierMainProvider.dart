@@ -2711,6 +2711,15 @@ DateTime selectedDateForCashier=DateTime.now();
             .where("RETURN_AMOUNT", isLessThan: 0)
             .aggregate(sum('RETURN_AMOUNT'))
             .get(),
+        db.collection("SERVICE_AGREEMENTS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+            .where("RETURN_AMOUNT", isLessThan: 0)
+            .aggregate(sum('RETURN_AMOUNT'))
+            .count()
+            .get(),
       ]);
 
 
@@ -2815,6 +2824,7 @@ DateTime selectedDateForCashier=DateTime.now();
       totalStaffCount = results[9].count ?? 0;
       totalCompletedStaffCount = results[10].count ?? 0;
       depositReturnedAmount = results[11].getSum('RETURN_AMOUNT') ?? 0;
+      depositReturnedCount  = results[12].count ?? 0;
 
       cashierSalesReportAmountList = [
         totalSalesAmount,
@@ -2834,17 +2844,17 @@ DateTime selectedDateForCashier=DateTime.now();
       ];
 
 
-      // double totalReceivedDebug =
-      //     (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs();
-      //
-      // debugPrint("==== DEBUG RECEIVED AMOUNT CALCULATION ====");
-      // debugPrint("totalSalesByCashAmount: $totalSalesByCashAmount");
-      // debugPrint("totalSalesByCardAmount: $totalSalesByCardAmount");
-      // debugPrint("shortageAmount: $shortageAmount");
-      // debugPrint("depositReturnedAmount (abs): ${depositReturnedAmount.abs()}");
-      // debugPrint("------------------------------------------");
-      // debugPrint("FINAL totalReceivedDebug: $totalReceivedDebug");
-      // debugPrint("==========================================");
+      double totalReceivedDebug =
+          (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs();
+
+      debugPrint("==== DEBUG RECEIVED AMOUNT CALCULATION ====");
+      debugPrint("totalSalesByCashAmount: $totalSalesAmount");
+      debugPrint("totalSalesByCardAmount: $totalSalesByCardAmount");
+      debugPrint("shortageAmount: $shortageAmount");
+      debugPrint("depositReturnedAmount (abs): ${depositReturnedAmount.abs()}");
+      debugPrint("------------------------------------------");
+      debugPrint("FINAL totalReceivedDebug: $totalReceivedDebug");
+      debugPrint("==========================================");
 
       notifyListeners();
     }catch(e){
