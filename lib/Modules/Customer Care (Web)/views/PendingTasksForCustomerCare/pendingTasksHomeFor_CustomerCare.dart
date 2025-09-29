@@ -410,19 +410,8 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                     );
                                   },
                                 ):
-
-
-
-
                               const SizedBox(),
-
-
-
-
-
-
                                 const SizedBox(width: 10,),
-
                                 Row(
                                   children: [
                                     // sizedBoxWT5,
