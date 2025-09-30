@@ -146,7 +146,7 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     notifyListeners();
   }
   void showBackHeadCashierInfo() {
-    showHeadCashierInfoScreen = true;
+    showHeadCashierInfoScreen = false;
     showHeadCashierTotalReceivedScreen = false;
     showSalesByCashHC = false;
     showSalesByCashHC = false;
@@ -154,7 +154,15 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     showPenaltyDetailScreenHC = false;
     showHeadCashierTotalSalesScreen = false;
     showCorporateCustomersDetailScreenHC = false;
+    showTotalReceivedDetailScreen = false;
     _selectedIndex=1;
+    notifyListeners();
+  }
+
+
+  void showBackHeadCashierInfoRc() {
+    showHeadCashierTotalSalesScreen = false;
+    showHeadCashierTotalReceivedScreen = false;
     notifyListeners();
   }
 

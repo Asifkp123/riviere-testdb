@@ -26,6 +26,8 @@ class CashiersDetailsScreen extends StatelessWidget {
     "Sales By Card",
     "Bottle Loss",
     "Corporate Customers",
+    "Shortage",
+    "Sales By Credit",
   ];
   List<String> gridname = [
     "13,360 AED",
@@ -42,6 +44,8 @@ class CashiersDetailsScreen extends StatelessWidget {
     "assets/images/credit-card-svgrepo-com (1) 1.png",
     "assets/images/credit red.png",
     "assets/images/credit green.png",
+    "assets/images/credit red.png",
+    "assets/images/credit green.png",
   ];
 
   List<String> headname = [
@@ -51,6 +55,8 @@ class CashiersDetailsScreen extends StatelessWidget {
     "Sales By Card",
     "Bottle Loss",
     "Corporate Customers",
+  "Shortage",
+  "Sales By Credit",
   ];
 
   @override
@@ -577,6 +583,22 @@ class CashiersDetailsScreen extends StatelessWidget {
                           } else if (originalIndex == 5) {
                             await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!, 'CREDIT');
                             provider.showCorporateCustomersScreenHC();
+                          }else if (originalIndex == 6) {
+
+                            // await cashierPro.fetchShortageData(
+                            //     value.selectedStaffId!,
+                            //     startDate,
+                            //     endDate
+                            // );
+                            // provider.showShortageScreenHC();
+                          }
+                          else if (originalIndex == 7) {
+                            // await cashierPro.fetchSalesByCredit(
+                            //     value.selectedStaffId!,
+                            //     startDate,
+                            //     endDate
+                            // );
+                            // provider.showSalesByCreditScreenHC();
                           }
                         },
                         child: Container(
@@ -658,6 +680,10 @@ class CashiersDetailsScreen extends StatelessWidget {
                                             ? "${value.isSearchingExecutive ? (value.corporateCustomerCount ?? 0) : (value.penaltyCount ?? 0)}"
                                             : index == 5
                                             ? "${value.corporateCustomerCount ?? 0}"
+                                            : index == 6
+                                            ? "${value.shortageCount ?? 0}"
+                                            : index == 7
+                                            ? "${value.salesByCreditCountInfo ?? 0}"
                                             : "0",
                                         fontSize: 24,
                                         fontweight: wt600,
@@ -669,6 +695,10 @@ class CashiersDetailsScreen extends StatelessWidget {
                                             ? (value.isSearchingExecutive ? green500 : blue51C2)
                                             : index == 5
                                             ? green500
+                                            : index == 6
+                                            ? Colors.red
+                                            : index == 7
+                                            ? Colors.purple
                                             : blue51C2,
                                       ),
                                       Text_Widget(
@@ -694,6 +724,10 @@ class CashiersDetailsScreen extends StatelessWidget {
                                                 ? "${value.isSearchingExecutive ? (value.corporateCustomerAmount?.toStringAsFixed(1) ?? '0') : (value.penalty?.toStringAsFixed(0) ?? '0')}"
                                                 : index == 5
                                                 ? "${value.corporateCustomerAmount?.toStringAsFixed(1) ?? '0'}"
+                                                : index == 6
+                                                ? "${value.shortageAmount?.toStringAsFixed(1) ?? '0'}"
+                                                : index == 7
+                                                ? "${value.salesByCredit?.toStringAsFixed(1) ?? '0'}"
                                                 : "0",
                                             fontSize: 24,
                                             fontweight: wt600,
@@ -705,7 +739,13 @@ class CashiersDetailsScreen extends StatelessWidget {
                                                 ? (value.isSearchingExecutive ? green500 : blue51C2)
                                                 : index == 5
                                                 ? green500
+                                                : index == 6
+                                                ? Colors.red
+                                                : index == 7
+                                                ? Colors.purple
                                                 : blue51C2,
+
+
                                           ),
                                           Text_Widget(
                                             text: "AED",

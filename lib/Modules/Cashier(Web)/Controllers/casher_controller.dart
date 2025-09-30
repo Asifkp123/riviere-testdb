@@ -203,7 +203,7 @@ class CashierProvider with ChangeNotifier {
 
           final productAgreementType = (productData["AGREEMENT_TYPE"] ?? "").toString();
 
-          if (name.isNotEmpty && (productAgreementType == "NEW" || productAgreementType == "EXTRA")) {
+          if (name.isNotEmpty && (productAgreementType == "NEW" || productAgreementType == "EXTRA" || productAgreementType == "NIL")) {
             if (!productMap.containsKey(name)) {
               productMap[name] = {
                 'name': name,
