@@ -636,17 +636,17 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                 builder: (context, value, child) {
                                   if (!value.mobilenumer1 &&
                                       value.mobileNumbers.isEmpty) {
-                                    return const SizedBox();
+                                    return const SizedBox(height: 35,);
                                   }else if (!value.mobilenumer1 &&
                                       value.mobileNumbers.isNotEmpty) {
-                                    return const SizedBox();
+                                    return const SizedBox(height: 35,);
                                   }
                                   else {
                                     return value.mobilenumer1 &&
                                         !value.mobilenumer2
                                         ? Column(
                                       children: [
-                                        sizedBoxHT10,
+                                        const SizedBox(height: 28,),
                                         _buildFormField(
                                             controller: log
                                                 .whatsAppNumberController,
@@ -658,11 +658,12 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                             onChanged: (number)=>value.setManualWhatsApp(number)
                                           // onAddPressed: _addWhatsappNumber,
                                         ),
+                                        // const SizedBox(height: 14,),
                                       ],
                                     )
                                         : Column(
                                       children: [
-                                        sizedBoxHT10,
+                                        sizedBoxHT30,
                                         mobileNumber(
                                           // number: "1234567891",
                                           number: value.mobileNumbers[1],
@@ -674,10 +675,11 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                 },
                               ),
                               Column(
+                                mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
                                   const Padding(
                                     padding:
-                                        EdgeInsets.only(left: 4, bottom: 4),
+                                        EdgeInsets.only(left: 4, bottom: 3),
                                     child: Row(
                                       children: [
                                         Text(
@@ -729,24 +731,33 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                       },
                                     );
                                   }),
+                                  // sizedBoxHT12,
+                                  sizedBoxHT13
                                 ],
                               ),
+
+                              // SizedBox(height: 16,),
                               Consumer<CustomerCareWebMainProvider>(
                                   builder: (context, log, child) {
                                 return log.selectedCustomerType == "Watchman"
-                                    ? _buildFormField(
-                                        controller: log.customerfocController,
-                                        label: "Enter FOC",
-                                        hint: "Enter FOC",
-                                        focusNode: _customerFormData.floorFocus,
-                                        nextFocus: _customerFormData
-                                            .numberofDispenserFocus,
-                                        isRequired: true,
-                                        keyboardType: TextInputType.number)
+                                    ? Column(
+                                      children: [
+                                        _buildFormField(
+                                            controller: log.customerfocController,
+                                            label: "Enter FOC",
+                                            hint: "Enter FOC",
+                                            focusNode: _customerFormData.floorFocus,
+                                            nextFocus: _customerFormData
+                                                .numberofDispenserFocus,
+                                            isRequired: true,
+                                            keyboardType: TextInputType.number),
+                                        sizedBoxHT13
+                                      ],
+                                    )
                                     : const SizedBox();
                               }),
 
-                              sizedBoxHT10,
+
 
                               // _buildFormField(
                               //   controller: log.mobileNumberController,
@@ -914,7 +925,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                   ),
                                 ],
                               ),
-                              sizedBoxHT15,
+                              sizedBoxHT12,
                               _buildFormField(
                                 controller: log.emailController,
                                 // controller: _customerFormData.emailController,
@@ -954,7 +965,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                   }
                                   if(value.mobilenumer1 &&
                                       !value.mobilenumer2 ){
-                                    return const SizedBox(height: 20,);
+                                    return const SizedBox(height: 25,);
                                   }
 
                                   // Show WhatsApp field if 1 and 2 are true and 3 is false
@@ -963,7 +974,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                       !value.mobilenumer3) {
                                     return Column(
                                       children: [
-                                        sizedBoxHT18,
+                                        sizedBoxHT30,
                                         _buildFormField(
                                             controller:
                                             log.whatsAppNumberController,
@@ -974,7 +985,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                             isRequired: true,
                                             onChanged: (number)=>value.setManualWhatsApp(number)
                                         ),
-                                        sizedBoxHT17,
+                                        sizedBoxHT35,
                                       ],
                                     );
                                   }
@@ -1004,6 +1015,9 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                   fontWeight: FontWeight.w500,
                                   color: Color(0xFF545454),
                                 ),
+                              ),
+                              const SizedBox(
+                                height: 3,
                               ),
                               Consumer<CustomerCareWebMainProvider>(
                                   builder: (context, routeValue, child) {
@@ -1040,7 +1054,9 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                         },
                                       );
                               }),
-                              sizedBoxHT15,
+                              const SizedBox(
+                                height: 14,
+                              ),
                                Text(
                                 "Building Name",
                                 style: TextStyle(
@@ -1048,6 +1064,9 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                   fontWeight: FontWeight.w500,
                                   color: Color(0xFF545454),
                                 ),
+                              ),
+                              const SizedBox(
+                                height: 3,
                               ),
                               Consumer<CustomerCareWebMainProvider>(
                                 builder: (context, nValue, child) {
@@ -1112,7 +1131,8 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                   );
                                 },
                               ),
-                              const SizedBox(height: 15),
+                              const SizedBox(height: 14),
+                              const SizedBox(height: 12),
                               Consumer<MapProvider>(
                                   builder: (context12, mapPro, child) {
                                 return _buildFormField(
@@ -1151,7 +1171,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                 );
                               }),
                                SizedBox(
-                                height: 15,
+                                height: 14,
                               ),
                               Row(
                                 children: [
@@ -1447,15 +1467,20 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                     Consumer<MobileNumberProvider>(
                                       builder: (context, value, child) {
                                         return !value.mobilenumer1///value.mobileNumbers.isEmpty
-                                            ? _buildFormField(
-                                            controller: log.whatsAppNumberController,
-                                            label: 'WhatsApp Number',
-                                            hint: 'Enter WhatsApp number',
-                                            focusNode: _customerFormData.whatsappNumberFocus,
-                                            isRequired: true,
-                                            onChanged: (number)=>value.setManualWhatsApp(number)
-                                          // onAddPressed: _addWhatsappNumber,
-                                        ):mobileNumber(
+                                            ? Column(
+                                              children: [
+                                                _buildFormField(
+                                                controller: log.whatsAppNumberController,
+                                                label: 'WhatsApp Number',
+                                                hint: 'Enter WhatsApp number',
+                                                focusNode: _customerFormData.whatsappNumberFocus,
+                                                isRequired: true,
+                                                onChanged: (number)=>value.setManualWhatsApp(number)
+                                                                                          // onAddPressed: _addWhatsappNumber,
+                                                                                        ),
+                                                const SizedBox(height: 35,)
+                                              ],
+                                            ):mobileNumber(
                                           // number: "1234567891",
                                           number: value.mobileNumbers[0],
                                           lable: "Mobile Number 1",
@@ -1473,22 +1498,26 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                       value.mobilenumer3;
 
                                   return showWhatsApp
-                                      ? _buildFormField(
-                                      controller:
-                                      log.whatsAppNumberController,
-                                      label: 'WhatsApp Number',
-                                      hint: 'Enter WhatsApp number',
-                                      focusNode: _customerFormData
-                                          .whatsappNumberFocus,
-                                      isRequired: true,
-                                      onChanged: (number)=>value.setManualWhatsApp(number)
-                                  )
-                                      : const SizedBox(); // Or your placeholder
+                                      ? Column(
+                                        children: [
+                                          SizedBox(height: 5,),
+                                          _buildFormField(
+                                          controller:
+                                          log.whatsAppNumberController,
+                                          label: 'WhatsApp Number',
+                                          hint: 'Enter WhatsApp number',
+                                          focusNode: _customerFormData
+                                              .whatsappNumberFocus,
+                                          isRequired: true,
+                                          onChanged: (number)=>value.setManualWhatsApp(number)
+                                                                            ),
+                                          const SizedBox(height: 33,)
+                                        ],
+                                      )
+                                      : const SizedBox(height: 4,); // Or your placeholder
                                 },
                               ),
-                              const SizedBox(
-                                height: 1,
-                              ),
+
                               const Text(
                                 "Location",
                                 style: TextStyle(
@@ -1496,6 +1525,9 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                   fontWeight: FontWeight.w500,
                                   color: Color(0xFF545454),
                                 ),
+                              ),
+                              const SizedBox(
+                                height: 2,
                               ),
                               Consumer<CustomerCareWebMainProvider>(
                                 builder: (context, locValue, child) {
@@ -1568,8 +1600,17 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                   );
                                 },
                               ),
-                              const SizedBox(
-                                height: 15,
+                              Consumer<MobileNumberProvider>(
+                                  builder: (context, value, child) {
+                                    if (value.mobilenumer1 &&
+                                        value.mobilenumer2 &&
+                                        !value.mobilenumer3) {
+                                      return const SizedBox(
+                                        height: 35,
+                                      );
+                                    }
+                                    return const SizedBox(height: 12,);
+                                  }
                               ),
                               _buildFormField(
                                 controller: log.buildingNumberController,
@@ -1595,12 +1636,12 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                 nextFocus: _customerFormData.mainRoadFocus,
                               ),
                               const SizedBox(
-                                height: 15,
+                                height: 18,
                               ),
                               Container(
                                 height: 50,
                                 margin:
-                                    const EdgeInsets.symmetric(vertical: 16),
+                                    const EdgeInsets.symmetric(vertical: 15),
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 16, vertical: 12),
                                 decoration: BoxDecoration(

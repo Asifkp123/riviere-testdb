@@ -35,7 +35,10 @@ class BottleLossForCashier extends StatelessWidget {
                               onTap: () {
                                 if(fromWhere=="CASHIER"){
                                   back(context);
-                                }else{
+                                }else if(fromWhere=="HC"){
+                                  hcDPro.showSalesByCashScreenHCBck();
+                                }
+                                else{
                                   hcDPro.showBackHeadCashierInfo();
                                 }
 
@@ -522,7 +525,10 @@ class shortageExcess extends StatelessWidget {
                                 onTap: () {
                                   if (fromWhere == "CASHIER") {
                                     back(context);
-                                  } else {
+                                  } else if(fromWhere=="HC"){
+                                    back(context);
+                                  }
+                                  else {
                                     hcDPro.showBackHeadCashierInfo();
                                   }
                                 },
@@ -739,16 +745,24 @@ class shortageExcess extends StatelessWidget {
           sizedBoxHT15,
           Consumer<CashierProvider>(
               builder: (context21, cashierPro, child) {
+                int count;
+                double totalAmount;
 
-                int count = cashierPro.customersByPaymentTypeList.fold<int>(
-                  0,
-                      (sum, item) => sum + ((item['quantity'] ?? 0) as int),
-                );
+                if (fromWhere == "HC") {
+                  final hcPro = Provider.of<HeadCashierMainProvider>(context21, listen: false);
+                  count = hcPro.shortageCount ?? 0;
+                  totalAmount = hcPro.shortageAmount ?? 0.0;
+                } else {
+                  count = cashierPro.customersByPaymentTypeList.fold<int>(
+                    0,
+                        (sum, item) => sum + ((item['quantity'] ?? 0) as int),
+                  );
 
-                double totalAmount = cashierPro.customersByPaymentTypeList.fold<double>(
-                  0.0,
-                      (sum, item) => sum + (((item['price'] ?? 0.0) as num).toDouble() * ((item['quantity'] ?? 0) as int)),
-                );
+                  totalAmount = cashierPro.customersByPaymentTypeList.fold<double>(
+                    0.0,
+                        (sum, item) => sum + (((item['price'] ?? 0.0) as num).toDouble() * ((item['quantity'] ?? 0) as int)),
+                  );
+                }
 
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -758,7 +772,7 @@ class shortageExcess extends StatelessWidget {
                   ],
                 );
               }
-          ),
+          )
         ],
       ),
     );

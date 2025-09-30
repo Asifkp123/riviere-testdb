@@ -7,6 +7,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/FORTESTING/ProviderForTest/TestProvider.dart';
 
 import '../Modules/Admin(web)/controllers/admin_controllers.dart';
+import '../Providers/MainProvider.dart';
 import 'loopCustomers.dart';
 
 class LoopScreen extends StatefulWidget {
@@ -782,12 +783,39 @@ class _LoopScreenState extends State<LoopScreen> {
                       // clearStockById("Route1755322966011");
                       // clearStockById("1749710106477");
                       // clearStockById("1749710106477");
-                      deleteProduct("1752650742112");
+                      // deleteProduct("1752650742112");
+                      deleteUnwantedRoutes();
                       // deleteBillsByRoute("8181");
                       // addRegionForAllProducts("Test Region");
 
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
+                        color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
+                    ),),
+                  ),
+                );
+              }
+          ),
+          Consumer<MainProvider>(
+              builder: (context15,testPro,child) {
+                return Center(
+                  child: ElevatedButton(
+                    style: const ButtonStyle(
+                        backgroundColor:WidgetStatePropertyAll(Colors.blueAccent)
+                    ),
+                    onPressed: (){
+                      print("cliked...............");
+                      // resetAllStockValues();
+                      // clearStockById("Route1755322966011");
+                      // clearStockById("1749710106477");
+                      // clearStockById("1749710106477");
+                      // deleteProduct("1752650742112");
+                      testPro.addProductsToStocksSubcollection();
+                      // deleteBillsByRoute("8181");
+                      // addRegionForAllProducts("Test Region");
+
+                    },
+                    child: const Text('Clear all stock one click',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
                     ),),
                   ),
@@ -1155,6 +1183,38 @@ Future<void> deleteProduct(String productId) async {
   }
 }
 
+final List<String> keepRoutes = ["001", "9977", "9966", "9955", "9944","9048","4070","8086"];
+
+Future<void> deleteUnwantedRoutes() async {
+  try {
+    CollectionReference routesRef = FirebaseFirestore.instance.collection('ROUTES');
+
+    QuerySnapshot snapshot = await routesRef.get();
+    for (var doc in snapshot.docs) {
+      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+      String routeNo = data['ROUTE_NO'] ?? '';
+
+      if (!keepRoutes.contains(routeNo)) {
+        await doc.reference.delete();
+        print('Deleted Route: $routeNo');
+      }
+    }
+
+    print('Delete completed!');
+
+  } catch (e) {
+    print('Error: $e');
+  }
+}
+
+
+
+
+bool _isClearing = false;
+String _message = '';
+
+bool get isClearing => _isClearing;
+String get message => _message;
 
 
 
@@ -1588,5 +1648,6 @@ loopProductImage(){
     }
   });
 
-  
+
 }
+
