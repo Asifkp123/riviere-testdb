@@ -188,6 +188,7 @@ void main() async {
 //   }
 
   if (kIsWeb) {
+
     await Firebase.initializeApp(
       options: const FirebaseOptions(
         apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
