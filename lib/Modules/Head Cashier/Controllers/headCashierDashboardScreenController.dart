@@ -202,6 +202,14 @@ String customerId="";
     showSalesByCashHC = true;
     notifyListeners();
   }
+  void showSalesByCashScreenHCBck() {
+    showSalesByCashHC = false;
+    showSalesByCardHC = false;
+    showPenaltyDetailScreenHC = false;
+    showCorporateCustomersDetailScreenHC = false;
+    notifyListeners();
+  }
+
 
   void showPenaltyScreenHC() {
     showPenaltyDetailScreenHC = true;

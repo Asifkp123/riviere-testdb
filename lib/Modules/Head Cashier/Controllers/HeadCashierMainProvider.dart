@@ -519,6 +519,7 @@ DateTime selectedDateForCashier=DateTime.now();
   double? salesByCard = 0.0;
   int? salesByCardCount = 0;
   double? salesByCredit = 0.0;
+  double? salesByCreditInfo = 0.0;
   int? salesByCreditCount = 0;
   int? salesByCreditCountInfo = 0;
   double? salesByOfflineCoupon = 0.0;
@@ -550,6 +551,7 @@ DateTime selectedDateForCashier=DateTime.now();
       salesByCard = 0.0;
       salesByCardCount = 0;
       salesByCredit = 0.0;
+      salesByCreditInfo = 0.0;
       salesByCreditCount = 0;
       salesByCreditCountInfo = 0;
       salesByOfflineCoupon = 0.0;
@@ -677,7 +679,7 @@ DateTime selectedDateForCashier=DateTime.now();
         for (var doc in creditBillsSnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           double creditAmount = (data['CREDIT'] as num?)?.toDouble() ?? 0.0;
-          salesByCredit = (salesByCredit ?? 0) + creditAmount;
+          salesByCreditInfo = (salesByCreditInfo ?? 0) + creditAmount;
         }
       }
 
@@ -708,7 +710,7 @@ DateTime selectedDateForCashier=DateTime.now();
       // print("couponBookSaleCount: $couponBookSaleCount");
       // print("cashReceived: $cashReceived");
       // print("pendingAmount: $pendingAmount");
-      // print("totalSalseAmount: $totalSaleAmount");
+      print("totalSalseAmount: $salesByCreditInfo");
       // print("cashierId: $cashierId");
       // print("cashier: $cashier");
       // print("cashierPhone: $cashierPhone");

@@ -8,8 +8,11 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../Admin(web)/models/adminModels.dart';
+import '../../../Cashier(Web)/Views/penalty_for_cashier.dart';
+import '../../../Cashier(Web)/Views/sales_by_creditCustomers.dart';
 import '../../Controllers/HeadCashierMainProvider.dart';
 
 class CashiersDetailsScreen extends StatelessWidget {
@@ -584,21 +587,13 @@ class CashiersDetailsScreen extends StatelessWidget {
                             await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!, 'CREDIT');
                             provider.showCorporateCustomersScreenHC();
                           }else if (originalIndex == 6) {
-
-                            // await cashierPro.fetchShortageData(
-                            //     value.selectedStaffId!,
-                            //     startDate,
-                            //     endDate
-                            // );
-                            // provider.showShortageScreenHC();
+                            await cashierPro.fetchShortageOrExcess(value.selectedStaffId!, 'Shortage');
+                            callNext(shortageExcess(fromWhere: 'HC', dataType: 'Shortage'), context);
                           }
                           else if (originalIndex == 7) {
-                            // await cashierPro.fetchSalesByCredit(
-                            //     value.selectedStaffId!,
-                            //     startDate,
-                            //     endDate
-                            // );
-                            // provider.showSalesByCreditScreenHC();
+
+                            await cashierPro.fetchCustomersCredit(value.selectedStaffId!, startDate, endDate);
+                            callNext(SalesByCreditCutomersForCashier(fromWhere: 'HC'), context);
                           }
                         },
                         child: Container(
@@ -727,7 +722,7 @@ class CashiersDetailsScreen extends StatelessWidget {
                                                 : index == 6
                                                 ? "${value.shortageAmount?.toStringAsFixed(1) ?? '0'}"
                                                 : index == 7
-                                                ? "${value.salesByCredit?.toStringAsFixed(1) ?? '0'}"
+                                                ? "${value.salesByCreditInfo?.toStringAsFixed(1) ?? '0'}"
                                                 : "0",
                                             fontSize: 24,
                                             fontweight: wt600,

@@ -36,7 +36,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
                                   if(fromWhere=="CASHIER"){
                                     back(context);
                                   }else if(fromWhere=="HC"){
-                                    hcDPro.showBackHeadCashierInfo();
+                                    back(context);
                                   }else{
                                     hcDPro.backToPreviousScreen();
                                   }
@@ -247,8 +247,8 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
               return Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildSummaryColumn('${hcProvider.salesByCashCount}', 'Count'),
-                  _buildSummaryColumn('${hcProvider.salesByCash} AED', 'Payments'),
+                  _buildSummaryColumn('${hcProvider.salesByCreditCountInfo}', 'Count'),
+                  _buildSummaryColumn('${hcProvider.salesByCreditInfo} AED', 'Payments'),
                 ],
               );
             },

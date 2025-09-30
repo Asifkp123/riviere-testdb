@@ -36,8 +36,9 @@ class SalesByCashForCashier extends StatelessWidget {
                               onTap: () {
                                 if(fromWhere=="CASHIER"){
                                   back(context);
-                                }else if(fromWhere=="HC"){
-                                  hcDPro.backToPreviousScreen();
+                                }
+                                else if(fromWhere=="HC"){
+                                  hcDPro.showSalesByCashScreenHCBck();
                                 }else{
                                   hcDPro.backToPreviousScreen();
                                 }
