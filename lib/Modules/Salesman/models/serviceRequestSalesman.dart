@@ -253,6 +253,7 @@ class ServiceRequestSalesMan {
   // final Map<String, ProductsModelServiceRequest>? products;
   final List<String>? customerPhoneNumbers;// Made nullable and typed
   Uint8List? serviceProductImage;
+  final String postponedReason;
 
   ServiceRequestSalesMan({
     required this.serviceRequestId,
@@ -297,6 +298,7 @@ class ServiceRequestSalesMan {
     // this.products,
     this.customerPhoneNumbers,
     this.serviceProductImage,// Optional
+    required this.postponedReason,// Optional
   });
 
   // Factory method to create a ServiceRequest from Firestore document
@@ -371,7 +373,9 @@ class ServiceRequestSalesMan {
         //     MapEntry(key, ProductsModelServiceRequest.fromMap(value as Map<String, dynamic>)))
         //     : null,
         customerPhoneNumbers: customerPhoneNumbersList.isNotEmpty ? customerPhoneNumbersList : null,
-        serviceProductImage:serviceProductImage
+        serviceProductImage:serviceProductImage,
+      postponedReason: data['POSTPONED_REASON'] ?? '',
+
 
     );
   }
@@ -417,6 +421,7 @@ class ServiceRequestSalesMan {
       'DELIVERY_DAY':deliveryDay,
       'SERIAL_NUMBER':serialNumber,
       'image': serviceProductImage != null ? Blob(serviceProductImage!) : null,
+      'POSTPONED_REASON':postponedReason
     };
   }
 }
@@ -432,9 +437,9 @@ class ServiceReport {
   final String region;
   final String route;
   final String salesman;
-  final String initiationDate;
-  final String servicedDate;
-  final String returnedDate;
+  final DateTime initiationDate;
+  final DateTime? servicedDate;
+  final DateTime? returnedDate;
 
   ServiceReport({
     required this.sl,
@@ -447,27 +452,35 @@ class ServiceReport {
     required this.route,
     required this.salesman,
     required this.initiationDate,
-    required this.servicedDate,
-    required this.returnedDate,
+    this.servicedDate,
+     this.returnedDate,
   });
 
-  // Factory method to create a ServiceReport from Firestore data
-  factory ServiceReport.fromJson(Map<String, dynamic> json) {
+
+
+  factory ServiceReport.fromMap(Map<String, dynamic> data) {
     return ServiceReport(
-      sl: json['sl'] ?? '',
-      serialNumber: json['serialNumber'] ?? '',
-      complaint: json['complaint'] ?? '',
-      complaintBrief: json['complaintBrief'] ?? '',
-      customer: json['customer'] ?? '',
-      customerId: json['customerId'] ?? '',
-      region: json['region'] ?? '',
-      route: json['route'] ?? '',
-      salesman: json['salesman'] ?? '',
-      initiationDate: json['initiationDate'] ?? '',
-      servicedDate: json['servicedDate'] ?? '',
-      returnedDate: json['returnedDate'] ?? '',
+      sl: '',
+      serialNumber:data['SERIAL_NUMBER']??"",
+        complaint:data['MAIN_ISSUE']??"",
+        complaintBrief:data['COMPLAINT_BRIEF']??"",
+        customer:data['CUSTOMER_NAME']??"",
+        customerId:data['CUSTOMER_ID']??"",
+        region:data['REGION']??"",
+        route:data['ROUTE_NUMBER']??"",
+        salesman: '',
+      initiationDate: (data['CREATED_AT'] is Timestamp)
+          ? (data['CREATED_AT'] as Timestamp).toDate()
+          : DateTime.now(),
+      servicedDate: (data['SERVICE_TIME'] is Timestamp)
+          ? (data['SERVICE_TIME'] as Timestamp).toDate()
+          :null,
+      returnedDate: (data['RETURNED_DATE'] is Timestamp)
+          ? (data['RETURNED_DATE'] as Timestamp).toDate()
+          :null,
     );
   }
+
 }
 class ServiceTechNotificationModel {
   final String id;

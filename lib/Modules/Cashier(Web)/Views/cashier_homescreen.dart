@@ -36,96 +36,96 @@ class CashierHomeScreen extends StatelessWidget {
   final bool isSalesmenRequired;
   CashierHomeScreen({super.key,required this.docId,required this.fromWhere,required this.regionId,
     required this.routeNumber,required this.searchedModel,required this.queryId,required this.cashierId,required this.staffName,required this.routeList,required this.staffJobRole,
-    this.isSalesmenRequired = false,});
-
-  List<String> gridcount = [
-    "Total Sales Amount",
-    "Total Recieved Amount",
-    "Total Recieved Amount",
-    "Total Recieved Amount",
-    "Total Recieved Amount",
-    "Total Recieved Amount",
-    "Total Recieved Amount",
-    "Total Recieved Amount",
-    "Total Recieved Amount",
-    "Total Recieved Amount",
-    "Total Recieved Amount",
-    "Total Recieved Amount",
-  ];
-  List<String> headimage = [
-    "",
-    "",
-    "assets/images/cash Icon.png",
-    "assets/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
-    "assets/images/credit red.png",
-    "assets/images/credit green.png",
-    "assets/images/company-enterprise-icon 1.png",
-    "assets/images/company-enterprise-icon 1.png",
-    "assets/images/credit green.png",
-    "assets/images/company-enterprise-icon 1.png",
-    "assets/images/shortage-icon.png",
-    "assets/images/excess-icon.png",
-  ];
-  List<Color> get headColors => [
-    Colors.transparent,
-    Colors.transparent,
-    orange770A,
-    green7100,
-    yellowB500,
-    yellowF49D,
-    blue7BD9,
-   blue51C2,
-    red70000,    // Index 7 - Shortage
-    greenC5000,  // Index 8 - Excess
-  ];
-
-  List<String> get headname => [
-    "",
-    "",
-    "Sales By Cash",
-    "Sales By Card",
-    "Corporate Customers",
-    "Sales By Credit",
-    "Sales By Coupon",
-    "Bottle Loss",
-    "Shortage",  // Index 7
-    "Deposit Returned",
-    // Index 8
-  ];
-  final List<Color> colors = [
-    orange770A,
-    blueAFC2,
-    orange770A,
-    green7100,
-    green500,
-    blue51C2,
-    green71000,
-    red70000,
-    greenC5000,
-    blue8ED0,
-    greenA500,
-    violet13A2,
-  ];
-
-  final List<Color> countColors = [
-    orange770A,
-    blueAFC2,
-    orange770A,
-    green7100,
-    green500,
-    blue51C2,
-    green71000,
-    red70000,
-    greenC5000,
-    blue8ED0,
-    greenA500,
-    violet13A2,
-  ];
-
-
-  @override
-  Widget build(BuildContext context) {
-    print("dddddddddddddddddd : $isSalesmenRequired");
+      this.isSalesmenRequired = false,});
+  
+    List<String> gridcount = [
+      "Total Sales Amount",
+      "Total Recieved Amount",
+      "Total Recieved Amount",
+      "Total Recieved Amount",
+      "Total Recieved Amount",
+      "Total Recieved Amount",
+      "Total Recieved Amount",
+      "Total Recieved Amount",
+      "Total Recieved Amount",
+      "Total Recieved Amount",
+      "Total Recieved Amount",
+      "Total Recieved Amount",
+    ];
+    List<String> headimage = [
+      "",
+      "",
+      "assets/images/cash Icon.png",
+      "assets/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+      "assets/images/credit red.png",
+      "assets/images/credit green.png",
+      "assets/images/company-enterprise-icon 1.png",
+      "assets/images/company-enterprise-icon 1.png",
+      "assets/images/credit green.png",
+      "assets/images/company-enterprise-icon 1.png",
+      "assets/images/shortage-icon.png",
+      "assets/images/excess-icon.png",
+    ];
+    List<Color> get headColors => [
+      Colors.transparent,
+      Colors.transparent,
+      orange770A,
+      green7100,
+      yellowB500,
+      yellowF49D,
+      blue7BD9,
+     blue51C2,
+      red70000,    // Index 7 - Shortage
+      greenC5000,  // Index 8 - Excess
+    ];
+  
+    List<String> get headname => [
+      "",
+      "",
+      "Sales By Cash",
+      "Sales By Card",
+      "Corporate Customers",
+      "Sales By Credit",
+      "Sales By Coupon",
+      "Bottle Loss",
+      "Shortage",  // Index 7
+      "Deposit Returned",
+      // Index 8
+    ];
+    final List<Color> colors = [
+      orange770A,
+      blueAFC2,
+      orange770A,
+      green7100,
+      green500,
+      blue51C2,
+      green71000,
+      red70000,
+      greenC5000,
+      blue8ED0,
+      greenA500,
+      violet13A2,
+    ];
+  
+    final List<Color> countColors = [
+      orange770A,
+      blueAFC2,
+      orange770A,
+      green7100,
+      green500,
+      blue51C2,
+      green71000,
+      red70000,
+      greenC5000,
+      blue8ED0,
+      greenA500,
+      violet13A2,
+    ];
+  
+  
+    @override
+    Widget build(BuildContext context) {
+      print("dddddddddddddddddd : $isSalesmenRequired");
     final rrrrrrrrrr = Provider.of<CashierProvider>(context, listen: false);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -943,7 +943,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   callNext(shortageExcess(fromWhere: 'CASHIER', dataType: 'Shortage'), context);
                                 }
                                 else if (index == 9) {
-                                  await cashierPro.fetchDepositReturns(cashierPro.searchStaffId, 'Excess');
+                                  await cashierPro.fetchDepositReturns(cashierPro.searchStaffId,'');
                                   callNext(DepositReturn(fromWhere: 'CASHIER'), context);
                                 }
 

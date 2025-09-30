@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/sta
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/totalAmountCard.dart';
 
 import '../../../../Cashier(Web)/Views/penalty_for_cashier.dart';
+import '../../../../Cashier(Web)/Views/sales_by_cash_for_cashier.dart';
 
 class StatsGridForHeadCashier extends StatelessWidget {
   String  adminRegionId;
@@ -18,6 +19,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     final mainprovider = Provider.of<HeadCashierMainProvider>(context);
+    final cash = Provider.of<CashierProvider>(context);
     return GridView(
       shrinkWrap: true,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -156,21 +158,21 @@ class StatsGridForHeadCashier extends StatelessWidget {
               amount: mainprovider.shortageAmount.toString(),
               color: Color(0xFFFFF5F5)),
         ),
-        InkWell(
-          onTap: () async {
-            print('adminRegionId $adminRegionId');
-            await mainprovider.fetchShortageOrExcessForHeadCashier(
-                adminRegionId, 'Excess');
-            callNext(HeadCashierShortageExcess(dataType: 'Excess', adminRegionId: adminRegionId), context);
-          },
-          child: StatCardForHeadCashier(
-              icon: "assets/finantialManager/penalty.png",
-              themeColor: Colors.green,
-              title: 'Excess',
-              count: mainprovider.excessCount.toString(),
-              amount: mainprovider.excessAmount.toString(),
-              color: Color(0xFFF0FFF4)),
-        ),
+        // InkWell(
+        //   onTap: () async {
+        //     print('adminRegionId $adminRegionId');
+        //     await mainprovider.fetchShortageOrExcessForHeadCashier(
+        //         adminRegionId, 'Excess');
+        //     callNext(HeadCashierShortageExcess(dataType: 'Excess', adminRegionId: adminRegionId), context);
+        //   },
+        //   child: StatCardForHeadCashier(
+        //       icon: "assets/finantialManager/penalty.png",
+        //       themeColor: Colors.green,
+        //       title: 'Excess',
+        //       count: mainprovider.excessCount.toString(),
+        //       amount: mainprovider.excessAmount.toString(),
+        //       color: Color(0xFFF0FFF4)),
+        // ),
         InkWell(
           onTap: () {
             final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
@@ -189,6 +191,22 @@ class StatsGridForHeadCashier extends StatelessWidget {
             themeColor: violet13A2,
           ),
         ),
+        InkWell(
+          onTap: () async {
+            await cash.fetchDepositReturnsHeadCash(
+                adminRegionId);
+            callNext(DepositReturn(fromWhere: 'HC'), context);
+          },
+          child: StatCardForHeadCashier(
+            icon: "assets/images/company-enterprise-icon 1.png",
+            themeColor: Colors.blueAccent,
+            title: 'Deposit Returned',
+            count: mainprovider.depositReturnedCount.toString(),
+            amount: mainprovider.depositReturnedAmount.toString(),
+            color: const Color(0xFFEFF6FF), // light background
+          ),
+        ),
+
 
       ],
     );

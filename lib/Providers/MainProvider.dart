@@ -2819,6 +2819,7 @@ class MainProvider with ChangeNotifier {
           deliveryDay: productData['DELIVERY_DAY'] ?? "",
           serialNumber: productData['SERIAL_NUMBER'] ?? "",
           charges: chargesList,
+            postponedReason:productData['POSTPONED_REASON'] ?? "",
 
 
         );

@@ -712,13 +712,13 @@ class DepositReturn extends StatelessWidget {
           ),
           const SizedBox(height: 15),
           fromWhere == "HC"
-              ? Consumer<CashierProvider>(
+              ? Consumer<HeadCashierMainProvider>(
             builder: (context21, cashierPro, child) {
               return Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildSummaryColumn('${cashierPro.totalDepositReturnCount}', 'Count'),
-                  _buildSummaryColumn('${amountFormat(cashierPro.totalDepositReturnAmount)} AED', 'Payments'),
+                  _buildSummaryColumn('${cashierPro.depositReturnedCount}', 'Count'),
+                  _buildSummaryColumn('${amountFormat(cashierPro.depositReturnedAmount)} AED', 'Payments'),
                 ],
               );
             },

@@ -2921,7 +2921,7 @@ class CreditSettlementScreen extends StatelessWidget {
       barrierDismissible: false,
       builder: (BuildContext context) {
         return Dialog(
-          insetPadding: EdgeInsets.symmetric(horizontal: 15),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 15),
           backgroundColor: whiteF7F7,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
@@ -2989,7 +2989,7 @@ class CreditSettlementScreen extends StatelessWidget {
                     );
                   }),
                   sizedBoxHT12,
-                  Text_Widget(
+                  const Text_Widget(
                     text: "Credit Payment",
                     fontSize: 20,
                     fontweight: FontWeight.w500,
@@ -3001,7 +3001,7 @@ class CreditSettlementScreen extends StatelessWidget {
                       Consumer<CashierProvider>(
                           builder: (context, provider, _) {
                         return Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                               horizontal: 13, vertical: 8),
                           // height: 100,
                           width: width / 6.2,
@@ -3061,7 +3061,7 @@ class CreditSettlementScreen extends StatelessWidget {
                       Consumer<CashierProvider>(
                           builder: (context, provider, _) {
                         return Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                               horizontal: 13, vertical: 10),
                           height: 74,
                           width: width / 6.2,
@@ -3123,14 +3123,12 @@ class CreditSettlementScreen extends StatelessWidget {
                             width: width / 3.1,
                           ),
                         ),
-                        SizedBox(width: 10),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: PrimaryButton_Widget(
                             text: 'Submit',
                             onPressed: () async {
-                              if (provider.recivedAmountController.text
-                                  .trim()
-                                  .isEmpty) {
+                              if (provider.recivedAmountController.text.trim().isEmpty) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content:
@@ -3150,7 +3148,7 @@ class CreditSettlementScreen extends StatelessWidget {
                               if (receivedAmount >
                                   provider.selectedSalesmanCredit) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
+                                  const SnackBar(
                                     content: Text(
                                         'Received amount cannot exceed the credit amount'),
                                     backgroundColor: Colors.red,
@@ -3165,7 +3163,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                 context: context,
                                 barrierDismissible: false,
                                 builder: (BuildContext ctx) {
-                                  return Center(
+                                  return const Center(
                                     child: CircularProgressIndicator(),
                                   );
                                 },
