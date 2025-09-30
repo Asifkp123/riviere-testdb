@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:typed_data';
+import 'package:algolia_client_search/algolia_client_search.dart';
 import 'package:excel/excel.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
@@ -11304,7 +11305,6 @@ class AdminProvider with ChangeNotifier {
   int customersPageSize = 10;
   List<CustomerReportModel> customersReportList = [];
   List<CustomerReportModel> filterCustomersReportList = [];
-// 🔹 Process Fetched Customer Data (your existing logic moved here)
 
   void _processFetchedDataForCustomers(List<DocumentSnapshot> docs,
       Map<String, List<Map<String, dynamic>>> groupedBills) {
@@ -11324,8 +11324,9 @@ class AdminProvider with ChangeNotifier {
         }
 
         String getStringValue(dynamic value, {bool isPhone = false}) {
-          if (value is String)
+          if (value is String) {
             return isPhone ? value.replaceAll(RegExp(r'[^0-9]'), '') : value;
+          }
           if (value is List) {
             return value.isNotEmpty
                 ? (isPhone
@@ -11390,43 +11391,87 @@ class AdminProvider with ChangeNotifier {
         List<CustomerReportModel>.from(customersReportList);
     notifyListeners();
   }
-
-  Future<void> fetchInitialCustomersReport() async {
+  Future<void> fetchInitialCustomersReport({
+    String? queryText,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    int? dsrBottlesQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     isLoadingCustomers = true;
     notifyListeners();
+
     try {
-      // Preload all bills
-      final allBillsSnapshot = await db.collection("BILLS").get();
-      final allBills = allBillsSnapshot.docs
-          .map((doc) => doc.data() as Map<String, dynamic>)
-          .toList();
-      final Map<String, List<Map<String, dynamic>>> groupedBills = {};
-      for (var bill in allBills) {
-        final customerId = bill["CUSTOMER_ID"];
-        if (customerId != null) {
-          groupedBills.putIfAbsent(customerId, () => []).add(bill);
-        }
-      }
-      // Main query with pagination
-      dynamic countQuery = db.collection("CUSTOMERS");
+      // 🔹 If a filter/search is applied, use Algolia instead of raw Firestore
+      final hasFilters = [
+        queryText,
+        regionQuery,
+        salesExecutiveQuery,
+        customerTypeQuery,
+        serviceDayQuery,
+        statusQuery,
+        dsrBottlesQuery,
+        fromDate,
+        toDate
+      ].any((e) => e != null && e.toString().isNotEmpty);
 
-      dynamic query = db
-          .collection("CUSTOMERS")
-          .orderBy("ENQUIRY_DATE", descending: true)
-          .limit(customersPageSize);
-      final countQuerySnapshot = await countQuery.count().get(source: AggregateSource.server,);
+      if (hasFilters) {
+        final results = await searchAllCustomers(
+          queryText: queryText,
+          regionQuery: regionQuery,
+          salesExecutiveQuery: salesExecutiveQuery,
+          customerTypeQuery: customerTypeQuery,
+          serviceDayQuery: serviceDayQuery,
+          statusQuery: statusQuery,
+          dsrBottlesQuery: dsrBottlesQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+        );
 
-      customersDocCount = countQuerySnapshot.count!;
-
-      final value = await query.get();
-      if (value.docs.isNotEmpty) {
-        customersPages = [value.docs];
-        customersCurrentPageIndex = 0;
-        customersLastDocument = value.docs.last;
-        _processFetchedDataForCustomers(value.docs, groupedBills);
+        customersReportList = results;
+        filterCustomersReportList = List<CustomerReportModel>.from(results);
+        customersDocCount = results.length;
+        customersPages = []; // Algolia handles its own pagination
       } else {
-        customersReportList.clear();
-        filterCustomersReportList.clear();
+        // 🔹 Your existing Firestore pagination logic
+        final allBillsSnapshot = await db.collection("BILLS").get();
+        final allBills = allBillsSnapshot.docs
+            .map((doc) => doc.data() as Map<String, dynamic>)
+            .toList();
+
+        final Map<String, List<Map<String, dynamic>>> groupedBills = {};
+        for (var bill in allBills) {
+          final customerId = bill["CUSTOMER_ID"];
+          if (customerId != null) {
+            groupedBills.putIfAbsent(customerId, () => []).add(bill);
+          }
+        }
+
+        dynamic query = db
+            .collection("CUSTOMERS")
+            .orderBy("ENQUIRY_DATE", descending: true)
+            .limit(customersPageSize);
+
+        final countQuerySnapshot = await db.collection("CUSTOMERS").count().get(
+          source: AggregateSource.server,
+        );
+
+        customersDocCount = countQuerySnapshot.count!;
+        final value = await query.get();
+
+        if (value.docs.isNotEmpty) {
+          customersPages = [value.docs];
+          customersCurrentPageIndex = 0;
+          customersLastDocument = value.docs.last;
+          _processFetchedDataForCustomers(value.docs, groupedBills);
+        } else {
+          customersReportList.clear();
+          filterCustomersReportList.clear();
+        }
       }
     } catch (e, stacktrace) {
       print("Error in fetchInitialCustomersReport: $e");
@@ -11488,8 +11533,6 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
-  // 🔹 Fetch next page
   Future<void> fetchNextCustomersReport() async {
     if (customersLastDocument == null && customersPages.isNotEmpty) return;
     dynamic query = FirebaseFirestore.instance
@@ -11528,6 +11571,85 @@ class AdminProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+
+  ///search customers
+
+  static final SearchClient _client = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: 'f164031d32ef57a50209bebddca37df1',
+  );
+
+  Future<List<CustomerReportModel>> searchAllCustomers({
+    String? queryText,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    int? dsrBottlesQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+  }) async {
+    final fieldQueries = {
+      'CUSTOMER_NAME': queryText,
+      'CUSTOMER_ID': queryText,
+      'BUILDING_NAME': queryText,
+      'CUSTOMER_PHONE': queryText,
+      'REGION': regionQuery,
+      'SALESEXECUTIVE': salesExecutiveQuery,
+      'CUSTOMER_CATEGORY': customerTypeQuery,
+      'DELIVERY_DAY': serviceDayQuery,
+      'ENQUIRY_STATUS': statusQuery,
+      'DSR_BOTTLES': dsrBottlesQuery?.toString(),
+    };
+
+    // filter out empty fields
+    final nonEmpty = fieldQueries.entries
+        .where((e) => e.value != null && e.value!.isNotEmpty)
+        .toList();
+
+    // date range filter
+    String dateFilter = '';
+    if (fromDate != null && toDate != null) {
+      dateFilter =
+      'ENQUIRY_DATE >= ${fromDate.millisecondsSinceEpoch} AND ENQUIRY_DATE <= ${toDate.millisecondsSinceEpoch}';
+    }
+
+    String filters = nonEmpty.map((e) => '${e.key}:"${e.value}"').join(" AND ");
+    if (dateFilter.isNotEmpty) {
+      filters = filters.isEmpty ? dateFilter : "$filters AND $dateFilter";
+    }
+
+    final combinedQuery = queryText ?? "";
+    print(combinedQuery);
+    print("combinedQuery");
+    try {
+      final searchParams = SearchForHits(
+        indexName:  'customer care advanced search',
+        query: combinedQuery,
+        hitsPerPage: customersPageSize,
+        page: page,
+        filters: filters,
+      );
+
+      final response = await _client.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+
+      final hits = response.results.first['hits'] as List;
+      print(hits);
+      print("hoitssssssssssssssssssssssss");
+
+      return hits
+          .map((hit) => CustomerReportModel.fromMap(hit as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      print("Algolia search error: $e");
+      return [];
+    }
+  }
+
 
   bool isLoadingCustomersReport = false;
   loadingCustomersOn() {

@@ -160,7 +160,6 @@ class AllCustomersScreen extends StatelessWidget {
   }
 
 
-
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -186,7 +185,7 @@ class AllCustomersScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Container(
-                    padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                     decoration: BoxDecoration(
                       color: whiteFFFF,
                       boxShadow: [
@@ -258,9 +257,9 @@ class AllCustomersScreen extends StatelessWidget {
                           ),
                           child:  TextField(
                             controller: adminPro.searchControllerforCustomerReport,
-                            onChanged: (val) {
-                              adminPro.searchCustomerReport(val);
-                            },
+                            // onChanged: (val) {
+                            //   adminPro.searchCustomerReport(val);
+                            // },
                             decoration: const InputDecoration(
                               fillColor: whiteFFFF,
                               filled: true,
@@ -458,33 +457,37 @@ class AllCustomersScreen extends StatelessWidget {
                         // Expanded(flex: 2, child: SizedBox()),
                         Row(
                           children: [
-                            InkWell(
-                              onTap: (){
-                                adminPro.filterCustomerReport();
-                              },
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                    vertical: 12, horizontal: 15),
-                                decoration: BoxDecoration(
-                                    color: blue3F9D,
-                                    borderRadius: BorderRadius.circular(27)),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.search,
-                                      color: whiteFFFF,
+                            Consumer<AdminProvider>(
+                              builder: (context1,adminPro,child) {
+                                return InkWell(
+                                  onTap: (){
+                                    adminPro.fetchInitialCustomersReport(queryText: adminPro.searchControllerforCustomerReport.text);
+                                  },
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(
+                                        vertical: 12, horizontal: 15),
+                                    decoration: BoxDecoration(
+                                        color: blue3F9D,
+                                        borderRadius: BorderRadius.circular(27)),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.search,
+                                          color: whiteFFFF,
+                                        ),
+                                        sizedBoxWT5,
+                                        Text_Widget(
+                                          text: 'Search',
+                                          fontSize: 15,
+                                          fontweight: FontWeight.w500,
+                                          color: whiteF4F4,
+                                        )
+                                      ],
                                     ),
-                                    sizedBoxWT5,
-                                    Text_Widget(
-                                      text: 'Search',
-                                      fontSize: 15,
-                                      fontweight: FontWeight.w500,
-                                      color: whiteF4F4,
-                                    )
-                                  ],
-                                ),
-                              ),
+                                  ),
+                                );
+                              }
                             ),
                             const SizedBox(width: 10.0),
                             InkWell(
@@ -714,9 +717,13 @@ class AllCustomersScreen extends StatelessWidget {
                       children: [
                         _buildDataTable(headingsForCustomerConsumption,
                             convertCustomerReportToRows(adminPro.filterCustomersReportList), context),
-              Padding(
-              padding: const EdgeInsets.all(16),
-              child: _buildPagination(width,height),
+              Consumer<AdminProvider>(
+                builder: (context,va,child) {
+                  return Padding(
+                  padding: const EdgeInsets.all(16),
+                  child:  va.isLoadingCustomers?const CircularProgressIndicator(color: blue0DED,constraints: BoxConstraints(minHeight: 24,minWidth: 24),):_buildPagination(width,height),
+                  );
+                }
               ),
                       ],
                     ),
@@ -1035,7 +1042,7 @@ Widget _buildPagination(double width, double height) {
 
             // First page
             if (totalPages > 0)
-              va.isLoadingCustomers?const CircularProgressIndicator(color: blue0DED,constraints: BoxConstraints(minHeight: 24,minWidth: 24),):  _subscriberPageButton(1, currentPage, va, width),
+               _subscriberPageButton(1, currentPage, va, width),
 
             // Ellipsis before
             if (currentPage > 4)
@@ -1056,9 +1063,9 @@ Widget _buildPagination(double width, double height) {
                 child: Text('...', style: TextStyle(color: Colors.grey)),
               ),
 
-            // Last page
-            if (totalPages > 1)
-              _subscriberPageButton(totalPages, currentPage, va, width),
+            // // Last page
+            // if (totalPages > 1)
+            //   _subscriberPageButton(totalPages, currentPage, va, width),
 
             // Next Page
             IconButton(
