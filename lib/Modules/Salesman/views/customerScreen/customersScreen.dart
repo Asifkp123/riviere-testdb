@@ -27,14 +27,15 @@ class CustomersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print("user $userId");
+    SalesManProvider salesPro=Provider.of<SalesManProvider>(context,listen: false);
     return Scaffold(
       backgroundColor: whiteF7F7,
-      floatingActionButton: Consumer2<SalesExecutiveProvider,SalesManProvider>(
-          builder: (context2,provider,salesManPro,child) {
+      floatingActionButton: Consumer<SalesManProvider>(
+          builder: (context2,salesManPro,child) {
           return salesManPro.selectedCategory=="Enquiries"?
             FloatingActionButton(
             onPressed: () {
+              SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
               if(provider.selectedRoute.isEmpty){
                 provider.selectedRoute=route;
               }
@@ -44,8 +45,9 @@ class CustomersScreen extends StatelessWidget {
               provider.fetchPetBottlesAndAccessories(region);
               provider.fetchLocation(provider.selectedRoute,region);
               provider.fetchSuppliers();
+              provider.setSalesManEnquiryRoute(route);
               callNext(CustomerAddEnquiryScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
-                regionId: regionId, fromWhere: 'NEW', enquiryId: '', route: route,), context);
+                regionId: regionId, fromWhere: 'NEW', enquiryId: '', route: route, taskId: '',), context);
 
             },
             backgroundColor: blue3F9D,
@@ -60,15 +62,17 @@ class CustomersScreen extends StatelessWidget {
       ),
       body: Padding(
         padding: const EdgeInsets.all(12.0),
-        child: Consumer2<CustomerStatusScreenProvider,CustomerDetailsProvider>(
-          builder: (context25,custPro,value,child) {
+        child: Consumer<CustomerDetailsProvider>(
+          builder: (context25,value,child) {
             return Column(
               children: [
-              Consumer2<SalesManProvider,SalesExecutiveProvider>(
-                builder: (context54,salesPro,salesExPro,child) {
+              Consumer<SalesExecutiveProvider>(
+                builder: (context54,salesExPro,child) {
                   return CustomerScreenTabBar(
                   selectedCategory: salesPro.selectedCategory,
                   onCategorySelected: (category) {
+                    SalesExecutiveProvider salesExPro=Provider.of<SalesExecutiveProvider>(context,listen: false);
+                    SalesManProvider salesPro=Provider.of<SalesManProvider>(context,listen: false);
                     salesExPro.clearCustomerSearch();
                    salesPro.categorySelection(category);
                    switch(category){
@@ -88,10 +92,15 @@ class CustomersScreen extends StatelessWidget {
                        break;
                        case 'Follow-Up':
                          salesExPro.clearCalenderVariables();
-                         DateTime now = DateTime.now();
-                         final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
-                         final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59);
-                         salesExPro.fetchEnquiries(userId,"FOLLOW_UP",regionId,route,todayStart,tomorrowEnd);
+
+                         // final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
+                         // final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59);
+
+
+                         DateTime day = DateTime.now();
+                         DateTime firstDate = DateTime(day.year, day.month, day.day);
+                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                         salesExPro.fetchEnquiries(userId,"FOLLOW_UP",regionId,route,firstDate,endDate);
                        break;
                        default:
                          salesExPro.clearCalenderVariables();
@@ -102,7 +111,7 @@ class CustomersScreen extends StatelessWidget {
                   CustomerCount: salesExPro.searchAllCustomersList.length,
                   EnqiriesCount: salesExPro.filterEnquiriesList.length,
                   SalesCount: salesExPro.filterEnquiriesList.length,
-                  Follow_UpCount: salesExPro.filterEnquiriesList.length,);
+                  Follow_UpCount: salesExPro.filterEnquiriesList.length+salesExPro.followedUpEnquiriesList.length,);
                 }
               ),
 
@@ -130,7 +139,7 @@ class CustomersScreen extends StatelessWidget {
       case "Sales":
         return SalesmanSalesList(userId:userId, userName:userName, userPhone:userPhone, region:region, regionId:regionId,);
       case "Follow-Up":
-        return SalesmanFollowupList(userId:userId, userName:userName, userPhone:userPhone, region:region, regionId:regionId,);
+        return SalesmanFollowupList(userId:userId, userName:userName, userPhone:userPhone, region:region, regionId:regionId, route: route,);
       default:
         return SalesmanCustomersList(userId:userId, userName:userName, userPhone:userPhone, region:region, regionId:regionId,route:route,);
     }

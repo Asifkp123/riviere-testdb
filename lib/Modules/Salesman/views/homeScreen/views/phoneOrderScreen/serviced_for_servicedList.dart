@@ -18,13 +18,15 @@ class ServicedForServicedList extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String regionId;
   final ServiceRequestSalesMan request;
-   ServicedForServicedList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.request});
+   ServicedForServicedList({super.key,required this.addedById,required this.addedByName,
+     required this.addedByPhone,required this.request,required this.regionId,});
 
   @override
   Widget build(BuildContext context) {
     Future.delayed(const Duration(seconds: 2), () {
-      alertServiceScanQr(context,addedById,addedByName,addedByPhone,request.serviceRequestId);
+      alertServiceScanQr(context,addedById,addedByName,addedByPhone,request.serviceRequestId,regionId);
     });
 
     return Scaffold(
@@ -102,13 +104,12 @@ class ServicedForServicedList extends StatelessWidget {
     );
   }
 
-  void alertServiceScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone,String requestId) {
+  void alertServiceScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone,String requestId,String regionId,) {
     showDialog(
       context: context,
       builder: (context) {
         var height = MediaQuery.of(context).size.height;
         var width = MediaQuery.of(context).size.width;
-
         return AlertDialog(
           backgroundColor: greyF3F3,
           insetPadding: const EdgeInsets.symmetric(horizontal: 10),
@@ -186,7 +187,7 @@ class ServicedForServicedList extends StatelessWidget {
                             return;
                           }
                           serReq.returnRequest(requestId,eta);
-                          serReq.fetchPendingServiceRequests(requestId);
+                          serReq.fetchPendingServiceRequests(requestId,regionId);
                           Navigator.of(context).pop();
                           servicedSuccessAlertDialog(context,addedById,addedByName,addedByPhone);
                         },

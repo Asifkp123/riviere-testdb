@@ -954,24 +954,41 @@ class CreditSettlementScreen extends StatelessWidget {
     this.staffId,
     this.route,
     this.staffName,
+    this.staffJobRole,
     this.routeList,
     required this.fromWhere,
     this.isSelectedStaff = false,
+    this.autoOpenDialog = false,
+
   });
   final selectedRouteNotifier = ValueNotifier<String?>(null);
   ScrollController verticalScrollCT = ScrollController();
   String? staffId;
   String? route;
   String? staffName;
+  String? staffJobRole;
   String fromWhere;
   String? routeList;
   final bool isSelectedStaff;
+  final bool autoOpenDialog;
 
   String? regionid;
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    if (autoOpenDialog && isSelectedStaff && staffId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        final provider = Provider.of<CashierProvider>(context, listen: false);
+
+        await provider.loadStaffCreditInfo(staffId ?? '');
+        // await provider.calculateSalesmanCreditsForSelectedStaff(staffId ?? '',);
+
+        if (context.mounted) {
+          showStaffCreditSettlementDialog(context, staffId!, staffName!,route??"",staffJobRole??"");
+        }
+      });
+    }
 
     // Add initState equivalent
     // WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1050,13 +1067,12 @@ class CreditSettlementScreen extends StatelessWidget {
                   );
 
                   await provider.loadStaffCreditInfo(staffId ?? '');
-                  await provider
-                      .calculateSalesmanCreditsForSelectedStaff(staffId ?? '');
+                  // await provider.calculateSalesmanCreditsForSelectedStaff(staffId ?? '',);
 
                   Navigator.pop(context);
                   if (context.mounted) {
                     showStaffCreditSettlementDialog(
-                        context, staffId!, staffName!);
+                        context, staffId!, staffName!,route??"",staffJobRole??"");
                   }
                 } else {
                   searchStaffCreditSettleDialog(context, regionid!);
@@ -1338,8 +1354,11 @@ class CreditSettlementScreen extends StatelessWidget {
                       ),
                       Center(
                         child: InkWell(
-                          onTap: () =>
-                              provider.downloadFilteredSettlementsAsPDF(),
+                          onTap: () {
+                            print("cliked..........");
+                  provider.downloadFilteredSettlementsAsPDF();
+                  },
+
                           child: Container(
                             width: 44,
                             height: 44,
@@ -2328,11 +2347,13 @@ class CreditSettlementScreen extends StatelessWidget {
                                                         ),
                                                       ),
                                                       onTap: () {
+                                                        print("ddddddddddddddddddddddddddddd " +option['id']);
+                                                        print("dddddddddddddddddddddd route " +option['route']);
+                                                        print("dddddddddddddddddddddd jobRole" +option['jobRole']);
                                                         onSelected(option);
-                                                        provider.selectedSalesmanId =
-                                                            option['id'];
-                                                        provider
-                                                            .calculateSalesmanCredits();
+                                                        provider.selectedSalesmanId = option['id'];
+                                                        provider.selectedStaffJobRole = option['jobRole'];
+                                                        provider.calculateSalesmanCredits(option['id'],option['route'],option['jobRole'],regionid??"");
                                                       },
                                                     );
                                                   },
@@ -2344,9 +2365,9 @@ class CreditSettlementScreen extends StatelessWidget {
                                         onSelected:
                                             (Map<String, dynamic> selection) {
                                           // Update selected salesman
-                                          provider.selectedSalesmanId =
-                                              selection['id'];
-                                          provider.calculateSalesmanCredits();
+                                          provider.selectedSalesmanId = selection['id'];
+                                          provider.selectedStaffJobRole = selection['jobRole'];
+                                          provider.calculateSalesmanCredits(selection['id'],selection['route'],selection['jobRole'],regionid??"");
                                         },
                                       ),
                                     ),
@@ -2439,8 +2460,8 @@ class CreditSettlementScreen extends StatelessWidget {
                     );
                   }),
                   sizedBoxHT12,
-                  Text_Widget(
-                    text: "Credit Payment",
+                  const Text_Widget(
+                    text: "Credit Payment ",
                     fontSize: 20,
                     fontweight: FontWeight.w500,
                   ),
@@ -2449,7 +2470,7 @@ class CreditSettlementScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Consumer<CashierProvider>(
-                          builder: (context, provider, _) {
+                          builder: (context59, provider, _) {
                         return Container(
                           padding: EdgeInsets.symmetric(
                               horizontal: 13, vertical: 8),
@@ -2597,7 +2618,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                   .trim()
                                   .isEmpty) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
+                                  const SnackBar(
                                     content:
                                         Text('Received amount is required'),
                                     backgroundColor: Colors.red,
@@ -2624,7 +2645,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                 return;
                               }
 
-                              provider.addCreditsettlementReport();
+                              provider.addCreditsettlementReport(provider.selectedStaffJobRole);
                               provider.getCreditSettlementReport(regionId);
                               provider.searchController.clear();
                               Navigator.pop(context);
@@ -2884,21 +2905,23 @@ class CreditSettlementScreen extends StatelessWidget {
   //     },
   //   );
   // }
+
+
   void showStaffCreditSettlementDialog(
-      BuildContext context, String staffId, String staffName) {
+      BuildContext context, String staffId, String staffName,String staffRoute,String jobRole) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
     final provider = Provider.of<CashierProvider>(context, listen: false);
     provider.selectedSalesmanId = staffId;
-    provider.calculateSalesmanCredits();
+    // provider.calculateSalesmanCredits(staffId,staffRoute,jobRole,regionid??"");
 
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
         return Dialog(
-          insetPadding: EdgeInsets.symmetric(horizontal: 15),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 15),
           backgroundColor: whiteF7F7,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
@@ -2966,7 +2989,7 @@ class CreditSettlementScreen extends StatelessWidget {
                     );
                   }),
                   sizedBoxHT12,
-                  Text_Widget(
+                  const Text_Widget(
                     text: "Credit Payment",
                     fontSize: 20,
                     fontweight: FontWeight.w500,
@@ -2978,7 +3001,7 @@ class CreditSettlementScreen extends StatelessWidget {
                       Consumer<CashierProvider>(
                           builder: (context, provider, _) {
                         return Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                               horizontal: 13, vertical: 8),
                           // height: 100,
                           width: width / 6.2,
@@ -3038,7 +3061,7 @@ class CreditSettlementScreen extends StatelessWidget {
                       Consumer<CashierProvider>(
                           builder: (context, provider, _) {
                         return Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                               horizontal: 13, vertical: 10),
                           height: 74,
                           width: width / 6.2,
@@ -3100,14 +3123,12 @@ class CreditSettlementScreen extends StatelessWidget {
                             width: width / 3.1,
                           ),
                         ),
-                        SizedBox(width: 10),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: PrimaryButton_Widget(
                             text: 'Submit',
                             onPressed: () async {
-                              if (provider.recivedAmountController.text
-                                  .trim()
-                                  .isEmpty) {
+                              if (provider.recivedAmountController.text.trim().isEmpty) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content:
@@ -3127,7 +3148,7 @@ class CreditSettlementScreen extends StatelessWidget {
                               if (receivedAmount >
                                   provider.selectedSalesmanCredit) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
+                                  const SnackBar(
                                     content: Text(
                                         'Received amount cannot exceed the credit amount'),
                                     backgroundColor: Colors.red,
@@ -3142,7 +3163,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                 context: context,
                                 barrierDismissible: false,
                                 builder: (BuildContext ctx) {
-                                  return Center(
+                                  return const Center(
                                     child: CircularProgressIndicator(),
                                   );
                                 },
@@ -3152,7 +3173,8 @@ class CreditSettlementScreen extends StatelessWidget {
                                 // First add the settlement report
                                 await provider.addCreditsettlementReportForSe(
                                     routeList ?? 'no route',
-                                    staffName ?? 'no name');
+                                    staffName ?? 'no name',staffJobRole??""
+                                );
 
                                 // Then fetch the updated data to refresh the UI
                                 await provider

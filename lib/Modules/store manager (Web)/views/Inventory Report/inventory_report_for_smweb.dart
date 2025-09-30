@@ -28,7 +28,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
     'Particulars',
     'Inventory In',
     'Inventory Out',
-    'Balance'
+    // 'Balance'
   ];
   List<List<String>> allRows = [
     ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485'],
@@ -47,7 +47,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
     'Particulars',
     'Products',
     'Count',
-    'Balance'
+    // 'Balance'
   ];
   List<String> inventoryOutColumns = [
     'Date',
@@ -55,7 +55,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
     'Particulars',
     'Products',
     'Count',
-    'Balance'
+    // 'Balance'
   ];
   List<String> routeColumns = [
     'Date',
@@ -64,7 +64,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
     'Products',
     'Loaded',
     'Unloaded',
-    'Balance'
+    // 'Balance'
   ];
 
   List<String> executiveColumns = [
@@ -74,7 +74,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
     'Products',
     'Loaded',
     'Unloaded',
-    'Balance'
+    // 'Balance'
   ];
 
   List<String> wareHouseColumns = [
@@ -84,7 +84,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
     'Products',
     'Loaded',
     'Unloaded',
-    'Balance'
+    // 'Balance'
   ];
 
   // Widget _buildDataTable(List<String> columns, List<List<String>> rows, BuildContext context) {
@@ -1124,7 +1124,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                   productProvider. allStoreTransferList.clear();
                                   productProvider. allRows.clear();
                                   productProvider. calculateTotalPages();
-                                  productProvider.fetchAllStoreTransferReport();
+                                  // productProvider.fetchAllStoreTransferReport();
                                   productProvider.applyAllFilters();
 
 
@@ -1822,7 +1822,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
   //         case 'Warehouse':
   //           selectedValue = productProvider.selectedWarehouseProduct;
   //           break;
-  //           case 'All':
+  //         case 'All':
   //           selectedValue = productProvider.selectedProductAllTransfer;
   //           break;
   //         default:
@@ -1849,6 +1849,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
   //               ),
   //             ),
   //             items: productProvider.allProducts.map((product) {
+  //               print('selected Product for filtter: ${product.productName}, ID: ${product.productId}');
   //               return DropdownMenuItem<String>(
   //                 value: product.productId,
   //                 child: Padding(
@@ -1857,7 +1858,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
   //                 ),
   //               );
   //             }).toList(),
-  //             onChanged: (value) {
+  //             onChanged: (value) async {
   //               switch (productProvider.selectedFilter) {
   //                 case 'Inventory In':
   //                   productProvider.setSelectedProductInventoryIn(value!);
@@ -1865,11 +1866,21 @@ class InventoryReportForSMWeb extends StatelessWidget {
   //                   break;
   //                 case 'Inventory Out':
   //                   productProvider.setSelectedProductInventoryOut(value!);
-  //                   productProvider.getInventoryInOutReports('Inventory Out', productId: value);
+  //                   productProvider.getInventoryInOutReports('OUT', productId: value);
   //                   break;
   //                 case 'Route':
   //                   productProvider.setSelectedRouteProduct(value!);
-  //                   productProvider.applyRouteReportFilters();
+  //                   if (productProvider.routeRows.isEmpty) {
+  //
+  //                     await productProvider.getRouteTransferReports(
+  //                       productId: value,
+  //                       fromDate: productProvider.fromDateCurrentReportRoute,
+  //                       toDate: productProvider.toDateCurrentReportRoute,
+  //                     );
+  //                   } else {
+  //
+  //                     productProvider.applyRouteReportFilters();
+  //                   }
   //                   break;
   //                 case 'SalesExecutive':
   //                   productProvider.setSelectedSalesExecutiveProduct(value!);
@@ -1880,13 +1891,19 @@ class InventoryReportForSMWeb extends StatelessWidget {
   //                   productProvider.getWareHouseTransferReports(productId: value);
   //                   break;
   //                 case 'All':
+  //                   // print('Dropdown selected value: $value');
+  //                   // print('All products: ${productProvider.allProducts.map((p) => '${p.productId}: ${p.productName}').toList()}');
+  //                   // print('Before filter - allRows length: ${productProvider.allRows.length}');
   //                   final selectedProduct = productProvider.allProducts.firstWhere(
   //                         (product) => product.productId == value,
   //                   );
-  //
-  //                   print(value.toString()+' KFMRKMFRKF  '+selectedProduct.productName);
+  //                   //
+  //                   // print('Selected product: ${selectedProduct.productName} (ID: ${selectedProduct.productId})');
+  //                   // print(value.toString()+' KFMRKMFRKF  '+selectedProduct.productName);
   //                   productProvider.setSelectedAllTransfer(value!);
-  //                   productProvider.fetchAllStoreTransferReportByProduct(value,selectedProduct.productName);
+  //                   await  productProvider.fetchAllStoreTransferReportByProduct(value,selectedProduct.productName);
+  //                   // print('After filter - allRows length: ${productProvider.allRows.length}');
+  //                   productProvider.notifyListeners();
   //                   break;
   //               }
   //             },
@@ -1918,6 +1935,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
   //     },
   //   );
   // }
+
   Widget productDropDown(String hint) {
     return Consumer<StoreManagerWebProvider>(
       builder: (context, productProvider, child) {
@@ -1946,17 +1964,39 @@ class InventoryReportForSMWeb extends StatelessWidget {
             selectedValue = null;
         }
 
+
+        List<DropdownMenuItem<String>> dropdownItems = [
+          DropdownMenuItem<String>(
+            value: "All",
+            child: Padding(
+              padding: const EdgeInsets.only(left: 12),
+              child: Text("All"),
+            ),
+          ),
+          // Add all products
+          ...productProvider.allProducts.map((product) {
+            print('selected Product for filtter: ${product.productName}, ID: ${product.productId}');
+            return DropdownMenuItem<String>(
+              value: product.productId,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 12),
+                child: Text(product.productName),
+              ),
+            );
+          }).toList(),
+        ];
+
         return Container(
-          height: 50, // Consistent height
+          height: 50,
           decoration: BoxDecoration(
             border: Border.all(color: Colors.grey.shade300),
             borderRadius: BorderRadius.circular(8),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
-              value: selectedValue, // Selected value dynamically updates
+              value: selectedValue,
               hint: Padding(
-                padding: const EdgeInsets.only(left: 12), // Left padding
+                padding: const EdgeInsets.only(left: 12),
                 child: Text(
                   hint,
                   style: TextStyle(
@@ -1965,17 +2005,20 @@ class InventoryReportForSMWeb extends StatelessWidget {
                   ),
                 ),
               ),
-              items: productProvider.allProducts.map((product) {
-                print('selected Product for filtter: ${product.productName}, ID: ${product.productId}');
-                return DropdownMenuItem<String>(
-                  value: product.productId,
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 12), // Left padding for text
-                    child: Text(product.productName),
-                  ),
-                );
-              }).toList(),
+              items: dropdownItems,
               onChanged: (value) async {
+
+                if (value == "All") {
+                  productProvider.clearDropdownSelection();
+                  productProvider.getInventoryInOutReports("Inventory In");
+                  productProvider.getInventoryInOutReports("Out");
+                  productProvider.getRouteTransferReports();
+                  productProvider.getExecutiveTransferReports();
+                  productProvider.getWareHouseTransferReports();
+                  return;
+                }
+
+                // Handle individual product selection based on current filter
                 switch (productProvider.selectedFilter) {
                   case 'Inventory In':
                     productProvider.setSelectedProductInventoryIn(value!);
@@ -1988,14 +2031,12 @@ class InventoryReportForSMWeb extends StatelessWidget {
                   case 'Route':
                     productProvider.setSelectedRouteProduct(value!);
                     if (productProvider.routeRows.isEmpty) {
-
                       await productProvider.getRouteTransferReports(
                         productId: value,
                         fromDate: productProvider.fromDateCurrentReportRoute,
                         toDate: productProvider.toDateCurrentReportRoute,
                       );
                     } else {
-
                       productProvider.applyRouteReportFilters();
                     }
                     break;
@@ -2008,18 +2049,11 @@ class InventoryReportForSMWeb extends StatelessWidget {
                     productProvider.getWareHouseTransferReports(productId: value);
                     break;
                   case 'All':
-                    // print('Dropdown selected value: $value');
-                    // print('All products: ${productProvider.allProducts.map((p) => '${p.productId}: ${p.productName}').toList()}');
-                    // print('Before filter - allRows length: ${productProvider.allRows.length}');
                     final selectedProduct = productProvider.allProducts.firstWhere(
                           (product) => product.productId == value,
                     );
-                    //
-                    // print('Selected product: ${selectedProduct.productName} (ID: ${selectedProduct.productId})');
-                    // print(value.toString()+' KFMRKMFRKF  '+selectedProduct.productName);
                     productProvider.setSelectedAllTransfer(value!);
-                    await  productProvider.fetchAllStoreTransferReportByProduct(value,selectedProduct.productName);
-                    // print('After filter - allRows length: ${productProvider.allRows.length}');
+                    await productProvider.fetchAllStoreTransferReportByProduct(value, selectedProduct.productName);
                     productProvider.notifyListeners();
                     break;
                 }
@@ -2030,21 +2064,40 @@ class InventoryReportForSMWeb extends StatelessWidget {
                 child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
               ),
               selectedItemBuilder: (BuildContext context) {
-                return productProvider.allProducts.map((product) {
-                  return Align(
-                    alignment: Alignment.centerLeft, // Center-left alignment
+                // Create selected item builder with "All" option
+                List<Widget> selectedItems = [
+                  // "All" option
+                  Align(
+                    alignment: Alignment.centerLeft,
                     child: Padding(
-                      padding: const EdgeInsets.only(left: 12), // Left padding
+                      padding: const EdgeInsets.only(left: 12),
                       child: Text(
-                        product.productName,
+                        "All",
                         style: TextStyle(
                           color: Colors.black,
                           fontSize: 14,
                         ),
                       ),
                     ),
-                  );
-                }).toList();
+                  ),
+                  // All products
+                  ...productProvider.allProducts.map((product) {
+                    return Align(
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 12),
+                        child: Text(
+                          product.productName,
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ];
+                return selectedItems;
               },
             ),
           ),
@@ -2052,6 +2105,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
       },
     );
   }
+
+
 
   Widget _buildBalanceCard(String title, String value) {
     return Container(

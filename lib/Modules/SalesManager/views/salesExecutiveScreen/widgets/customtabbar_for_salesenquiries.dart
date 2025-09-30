@@ -37,6 +37,7 @@ class _CustomtabbarForSalesenquiriesState extends State<CustomtabbarForSalesenqu
 
   @override
   Widget build(BuildContext context) {
+    print("dmkfjdvnindivundfvi");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<SalesManagerMainProvider>(
@@ -240,7 +241,7 @@ class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarFor
                     // count: 5,
                     isSelected: selectedCategory == "Sales",
                     onTap: () {
-
+                      print("sssssssssssssss");
                       selectCategory("Sales");
                       value.getSalesExecutiveEnquiry(
                         widget.staffId,
@@ -262,6 +263,7 @@ class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarFor
                     isSelected: selectedCategory == "Follow-Up",
                     onTap: () {
                       selectCategory("Follow-Up");
+print("fvmkmdfvmdfovmod");
                       value.getSalesExecutiveEnquiry(
                         widget.staffId,
                         "FOLLOW_UP",
@@ -269,6 +271,8 @@ class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarFor
                         filterByDate: isDateFilterActive,
                         filterDate: selectedDate,
                       );
+
+
                       // value.clearSelectedDate();
                     },
                   ),
@@ -391,13 +395,13 @@ class _CustomTabBarForCustomerEnquiriesState
               isSelected: _selectedCategory == "Enquiries",
               onTap: () {
                 _selectCategory("Enquiries");
-                Provider.of<SalesManagerMainProvider>(context, listen: false)
-                    .getCustomers(
-                  widget.staffId,
-                  widget.isExecutive,
-                  widget.regionId,
-                  'SAVED',
-                );
+                // Provider.of<SalesManagerMainProvider>(context, listen: false)
+                //     .getCustomers(
+                //   widget.staffId,
+                //   widget.isExecutive,
+                //   widget.regionId,
+                //   'SAVED',
+                // );
               },
             ),
             const SizedBox(width: 10),
@@ -407,13 +411,13 @@ class _CustomTabBarForCustomerEnquiriesState
               isSelected: _selectedCategory == "Sales",
               onTap: () {
                 _selectCategory("Sales");
-                Provider.of<SalesManagerMainProvider>(context, listen: false)
-                    .getCustomers(
-                  widget.staffId,
-                  widget.isExecutive,
-                  widget.regionId,
-                  'SALE',
-                );
+                // Provider.of<SalesManagerMainProvider>(context, listen: false)
+                //     .getCustomers(
+                //   widget.staffId,
+                //   widget.isExecutive,
+                //   widget.regionId,
+                //   'SALE',
+                // );
               },
             ),
             const SizedBox(width: 10),
@@ -422,14 +426,15 @@ class _CustomTabBarForCustomerEnquiriesState
               count: widget.followUpCount,
               isSelected: _selectedCategory == "Follow-Up",
               onTap: () {
+
                 _selectCategory("Follow-Up");
-                Provider.of<SalesManagerMainProvider>(context, listen: false)
-                    .getCustomers(
-                  widget.staffId,
-                  widget.isExecutive,
-                  widget.regionId,
-                  'FOLLOW_UP',
-                );
+                // Provider.of<SalesManagerMainProvider>(context, listen: false)
+                //     .getCustomers(
+                //   widget.staffId,
+                //   widget.isExecutive,
+                //   widget.regionId,
+                //   'FOLLOW_UP',
+                // );
               },
             ),
           ],

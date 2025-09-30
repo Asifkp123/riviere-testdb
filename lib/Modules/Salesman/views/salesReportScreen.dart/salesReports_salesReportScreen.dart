@@ -83,7 +83,7 @@ class SalesReportForSalesMan extends StatelessWidget {
               },
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 14),
-                padding: const EdgeInsets.only(left: 15),
+                padding: const EdgeInsets.only(left: 15,top: 5,bottom: 5),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
                   color: blue8ED0,
@@ -107,12 +107,10 @@ class SalesReportForSalesMan extends StatelessWidget {
                       color: whiteFFFF,
                     ),
                     Spacer(),
-                    IconButton(
-                      onPressed: () {
-                        // callNext(ProductWiseSaleScreen(), context);
-                      },
-                      icon: Icon(Icons.navigate_next_outlined,
-                          color: whiteFFFF, size: 15),
+                    const Padding(
+                      padding: EdgeInsets.all(8.0),
+                      child: Icon(Icons.navigate_next_outlined,
+                          color: whiteFFFF, size: 20),
                     ),
                   ],
                 ),
@@ -143,11 +141,11 @@ class SalesReportForSalesMan extends StatelessWidget {
                   ),
                 ):
                 ListView.builder(
-                    itemCount:provider.filterSalesReportListForSalesman.length,
+                    itemCount:provider.filterSalesReportListForSalesman.where((e)=>e.agreementType!="CANCEL").length,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemBuilder: (context59, index) {
-                      var item=provider.filterSalesReportListForSalesman[index];
+                      var item=provider.filterSalesReportListForSalesman.where((e)=>e.agreementType!="CANCEL").toList()[index];
                       return InkWell(
                         onTap: () {
                           provider.salesReportListExpand(index);
@@ -199,7 +197,14 @@ class SalesReportForSalesMan extends StatelessWidget {
                                   ),
                                   if (!item.isExpandedList)
                                     Text_Widget(
-                                      text: "${item.totalAmount} AED", fontSize: font12,fontweight: FontWeight.w600,),
+                                      text:
+                                      // (item.agreements.contains("CANCELLED") && !item.agreements.contains("LOST"))
+                                      //     ?
+                      // "${formatAmount(item.totalBillAmount)} AED",
+                      "${item.totalBillAmount} AED",
+                                          // : "${item.totalAmount} AED",
+
+                                      fontSize: font12,fontweight: FontWeight.w600,),
 
                                 ],
                               ),
@@ -211,7 +216,8 @@ class SalesReportForSalesMan extends StatelessWidget {
                                     Row(
                                       children: [
                                         Text_Widget(
-                                            text: "Bottle count", fontSize: font11),
+                                            // text: "Bottle count", fontSize: font11),
+                                            text: "Water", fontSize: font11),
                                         Container(
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 8),
@@ -224,7 +230,7 @@ class SalesReportForSalesMan extends StatelessWidget {
                                             borderRadius: BorderRadius.circular(16),
                                           ),
                                           child: Text_Widget(
-                                            text:item.bottleCount.toString(),
+                                            text:item.waterQuantity.toString(),
                                             fontSize: font12,fontweight: FontWeight.w600,
                                           ),
                                         ),
@@ -377,11 +383,16 @@ class SalesReportForSalesMan extends StatelessWidget {
                                             ],
                                           ),
                                           Text_Widget(
-                                            text: "${item.totalAmount} AED", fontSize: font14,fontweight: FontWeight.w600,),
+                                            text:  "${item.totalBillAmount} AED",
+                                            // (item.agreements.contains("CANCELLED") && !item.agreements.contains("LOST"))
+                                            //     ? "${formatAmount(item.totalBillAmount)} AED"
+                                            //     : "${item.totalAmount} AED",
+
+
+                                            fontSize: font14,fontweight: FontWeight.w600,),
                                         ],
                                       ),
                                     ),
-
                                     Padding(
                                       padding: const EdgeInsets.only(top: 6),
                                       child: Row(
@@ -415,7 +426,187 @@ class SalesReportForSalesMan extends StatelessWidget {
                                         ],
                                       ),
                                     ),
+                                    item.products.values
+                                        .where((e) => e.productCategory == "Pet Bottles"|| e.productCategory == "Others")
+                                        .toList()
+                                        .isNotEmpty|| item.couponDataList.values.toList()
+                                        .isNotEmpty
+                                        ? Padding(
+                                      padding: const EdgeInsets.only(top: 5),
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                                            decoration: BoxDecoration(
+                                                color: blueF3FF,
+                                                borderRadius: BorderRadius.circular(26)),
+                                            child: Text_Widget(
+                                              text: 'Other Items',
+                                              fontSize: font10,
+                                              color: blue3F9D,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    )
+                                        : const SizedBox.shrink(),
 
+                                    item.products.values
+                                        .where((e) => e.productCategory == "Pet Bottles"|| e.productCategory == "Others")
+                                        .toList()
+                                        .isNotEmpty
+                                        ? Padding(
+                                      padding: const EdgeInsets.only(top: 3),
+                                      child: ListView.builder(
+                                          itemCount: item.products.values
+                                              .where((e) => e.productCategory == "Pet Bottles"|| e.productCategory == "Others")
+                                              .length,
+                                          physics: const NeverScrollableScrollPhysics(),
+                                          shrinkWrap: true,
+                                          itemBuilder: (BuildContext context5, int index) {
+                                            var items = item.products.values
+                                                .where((e) => e.productCategory == "Pet Bottles"|| e.productCategory == "Others")
+                                                .toSet()
+                                                .toList()[index];
+                                            return Padding(
+                                              padding: const EdgeInsets.only(top: 3),
+                                              child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Text_Widget(
+                                                    text: '${items.productName}(${items.quantity})',
+                                                    fontSize: font11,
+                                                  ),
+                                                  Text_Widget(
+                                                    text: '${items.price * items.quantity} AED',
+                                                    fontSize: font13,
+                                                  )
+                                                ],
+                                              ),
+                                            );
+                                          }),
+                                    )
+                                        : const SizedBox.shrink(),
+
+                                    item.couponDataList.values.toList()
+                                        .isNotEmpty
+                                        ? ListView.builder(
+                                        itemCount: item.couponDataList.values.length,
+                                        physics: const NeverScrollableScrollPhysics(),
+                                        shrinkWrap: true,
+                                        itemBuilder: (BuildContext context5, int index) {
+                                          var items = item.couponDataList.values.toList()[index];
+                                          return Padding(
+                                            padding: const EdgeInsets.only(top: 5),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text_Widget(
+                                                  text: '${items.name}',
+                                                  fontSize: font11,
+                                                ),
+
+                                              ],
+                                            ),
+                                          );
+                                        })
+                                        : const SizedBox.shrink(),
+                                    // Agreement Type Section
+
+                                    item.agreementType.isNotEmpty
+                                        ? Padding(
+                                      padding: const EdgeInsets.only(top: 8),
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                                            decoration: BoxDecoration(
+                                                color: blueF3FF,
+                                                borderRadius: BorderRadius.circular(26)),
+                                            child: Text_Widget(
+                                              text: '${capitalizeFirstLetter(item.agreementType)} Agreement',
+                                              fontSize: font10,
+                                              color: blue3F9D,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ) : const SizedBox.shrink(),
+                                    item.fiveGallonBottle.deposit != 0
+                                        ? Padding(
+                                      padding: const EdgeInsets.only(top: 5),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text_Widget(
+                                            text: 'Five Gallon - Deposit (${item.fiveGallonBottle.deposit})',
+                                            fontSize: font11,
+                                          ),
+                                          Text_Widget(
+                                            text: '${item.fiveGallonBottle.deposit * item.fiveGallonBottle.depositPrice} AED',
+                                            fontSize: font13,
+                                          ),
+                                        ],
+                                      ),
+                                    ) : const SizedBox.shrink(),
+
+                                    // Five Gallon Facility
+                                    item.fiveGallonBottle.facility != 0
+                                        ? Padding(
+                                      padding: const EdgeInsets.only(top: 5),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text_Widget(
+                                            text: 'Five Gallon - Facility (${item.fiveGallonBottle.facility})',
+                                            fontSize: font11,
+                                          ),
+                                          Text_Widget(
+                                            text: item.agreementType=="LOST"?
+                                            '${(item.fiveGallonBottle.facility*item.fiveGallonBottle.depositPrice).toStringAsFixed(0)} AED':
+                                            '0 AED',
+                                            fontSize: font13,
+                                          ),
+                                        ],
+                                      ),
+                                    )
+                                        : const SizedBox.shrink(),
+
+                                    item.products.values
+                                        .where((e) => e.productCategory == "Accessories")
+                                        .toList()
+                                        .isNotEmpty
+                                        ? ListView.builder(
+                                        itemCount: item.products.values
+                                            .where((e) => e.productCategory == "Accessories")
+                                            .length,
+                                        padding: const EdgeInsets.only(top: 3),
+                                        physics: const NeverScrollableScrollPhysics(),
+                                        shrinkWrap: true,
+                                        itemBuilder: (BuildContext context5, int index) {
+                                          var items = item.products.values
+                                              .where((e) => e.productCategory == "Accessories")
+                                              .toSet()
+                                              .toList()[index];
+                                          return items.quantity!=0?
+                                            Padding(
+                                            padding: const EdgeInsets.only(top: 3),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text_Widget(
+                                                  text: '${items.productName}(${items.quantity})',
+                                                  fontSize: font11,
+                                                ),
+                                                Text_Widget(
+                                                  text: items.plans=="Facility"?'0 AED':
+                                                  '${items.price * items.quantity} AED',
+                                                  fontSize: font13,
+                                                ),
+                                              ],
+                                            ),
+                                          ):const SizedBox.shrink();
+                                        }): const SizedBox.shrink(),
 
                                   ],
                                 ),
@@ -594,4 +785,8 @@ class SearchBar_WidgetVacation extends StatelessWidget {
           ));
     });
   }
+}
+String formatAmount(num amount) {
+  if (amount == 0) return "0";
+  return amount.isNegative ? "$amount" : "-$amount";
 }

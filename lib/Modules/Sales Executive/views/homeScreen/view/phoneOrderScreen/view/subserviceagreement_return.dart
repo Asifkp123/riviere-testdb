@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../../../Constants/my_functions.dart';
 import '../../../../../models/customerDetailsModel.dart';
 
 class SubServiceAgreementReturn extends StatelessWidget {
@@ -91,7 +92,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Text_Widget(
-                            text: 'Facility ${customerData.fiveGallonBottle.facility}',
+                            text: 'Facility ${customerData.fiveGallonBottle.facility+customerData.approvedFocBottles}',
                             fontSize: font12,
                             color: Colors.black,
                           ),
@@ -161,7 +162,27 @@ class SubServiceAgreementReturn extends StatelessWidget {
                               ),
                               InkWell(
                                 onTap: (){
-                                  salesmanPro.incrementReturnQuantity(customerData.fiveGallonBottle.deposit,customerData.fiveGallonBottle.facility,customerData.fiveGallonBottle.depositPrice);
+                                  int totalBottles = customerData.fiveGallonBottle.deposit + customerData.fiveGallonBottle.facility+customerData.approvedFocBottles;
+                                  if (salesmanPro.fiveGallonReturnQuantity >= totalBottles - 1) {
+                                    showSnackbar(
+                                      context,
+                                      'You cannot return complete DSR bottles using the return agreement option. Please use the cancel option to return complete DSR bottles.',
+                                    );
+                                    return;
+                                  }
+
+                                  if ((totalBottles-salesmanPro.fiveGallonReturnQuantity)<1) {
+                                    showSnackbar(
+                                      context,
+                                      'You to return complete DSR bottles.',
+                                      // 'You cannot return complete DSR bottles using the return agreement option. Please use the cancel option to return complete DSR bottles.',
+                                    );
+                                    return;
+                                  }
+
+                                  salesmanPro.incrementReturnQuantity(customerData.fiveGallonBottle.deposit,
+                                      customerData.fiveGallonBottle.facility,customerData.approvedFocBottles,
+                                      customerData.fiveGallonBottle.depositPrice);
                                 },
                                 child: const CircleAvatar(
                                   radius: 15,
@@ -376,6 +397,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                                     InkWell(
                                       onTap: (){
                                         salesManPro.returnDecrementAccessoriesSale(item.productId);
+                                        print('sales count is ${item.returnProductId}');
                                       },
                                       child: const CircleAvatar(
                                         radius: 15,

@@ -94,6 +94,8 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                             sizedBoxHT20,
                             Row(
                               children: [
+                                customerData!.customerStatus.trim().isEmpty?
+                                SizedBox():
                                 Expanded(
                                     flex: 2,
                                     child: Container(
@@ -103,7 +105,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                         color: whiteF4F4,
                                         borderRadius: BorderRadius.circular(14),
                                       ),
-                                      child: Column(
+                                      child:Column(
                                         children: [
                                           Text_Widget(
                                             text: 'Customer Status',
@@ -111,8 +113,9 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                             fontweight: wt400,
                                           ),
                                           sizedBoxHT5,
+
                                           Text_Widget(
-                                            text: 'Active',
+                                            text: customerData!.customerStatus,
                                             fontSize: 16,
                                             fontweight: wt700,
                                             color: greenCB00,
@@ -177,7 +180,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                     ),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                      text: 'Dubai',
+                                      text:customerData!.region??"",
                                       fontSize: 14,
                                       fontweight: wt400,
                                       color: black1111,
@@ -239,14 +242,14 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                             ),
                             sizedBoxHT15,
                             Text_Widget(
-                              text: 'Five Gallon Bottle Prize',
+                              text: 'Bottle Price',
                               fontSize: 12,
                               fontweight: wt400,
                               color: grey9B9B,
                             ),
                             sizedBoxHT5,
                             Text_Widget(
-                              text: '6.5 AED',
+                              text: '${customerData!.customerPrice} AED',
                               fontSize: 14,
                               fontweight: wt400,
                               color: black1111,
@@ -334,7 +337,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                       fontSize: font12),
                                   sizedBoxHT5,
                                   Text_Widget(
-                                      text: customerData!.emailId??"", fontSize: font14),
+                                      text: customerData!.emailId??"Nil", fontSize: font14),
                                   sizedBoxHT10,
                                   Text_Widget(
                                       text: "Location",

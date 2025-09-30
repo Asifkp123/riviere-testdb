@@ -73,7 +73,7 @@ class CompletedOrderDetailCard extends StatelessWidget {
                     ),
 
                     Container(
-                      padding: EdgeInsets.symmetric(horizontal: 5),
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
                       height: 30,
                       decoration: BoxDecoration(
                           color: blueF3FF, borderRadius: BorderRadius.circular(13)),

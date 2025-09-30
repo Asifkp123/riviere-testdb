@@ -208,7 +208,6 @@ class _SplashScreenForDriverState extends State<SplashScreenForDriver> {
     try {
       final prefs = await SharedPreferences.getInstance();
 
-      // Get all values in parallel
       final futures = await Future.wait([
         Future.value(prefs.getBool('splashShown') ?? false),
         Future.value(prefs.getBool('isLoggedIn') ?? false),
@@ -225,19 +224,16 @@ class _SplashScreenForDriverState extends State<SplashScreenForDriver> {
       AuthProviderForSalesMan authProviderForSalesMan =
       Provider.of<AuthProviderForSalesMan>(context, listen: false);
 
-      // Do OTP checking in parallel (don't await)
       authProviderForSalesMan.fixedOtpChecking();
       authProvider.fixedOtpChecking();
 
       if (splashShown) {
-        // If splash already shown, navigate immediately
         _navigateToNextScreen(isLoggedIn, phone);
         return;
       }
 
-      // For first time, show splash for minimum time (500ms instead of 3 seconds)
       await Future.wait([
-        Future.delayed(Duration(milliseconds: 500)), // Reduced from 3 seconds
+        Future.delayed(Duration(milliseconds: 500)),
         prefs.setBool('splashShown', true),
       ]);
 
@@ -260,7 +256,6 @@ class _SplashScreenForDriverState extends State<SplashScreenForDriver> {
     Provider.of<AuthProviderForDriver>(context, listen: false);
 
     if (phone != null && phone.isNotEmpty && isLoggedIn) {
-      // Navigate to home screen
       authProvider.userAuthorizedForDriver(phone, 'DRIVER', context);
     } else {
       // Navigate to login screen

@@ -9,6 +9,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
+import '../../../../../Models/productModel.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../controllers/ServiceRequestControllers.dart';
@@ -20,10 +21,15 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String region;
+  String regionId;
   String requestId;
   String from;
+  String serialNumber;
   final ServiceRequestSalesMan request;
-   ServiceAgreementForPhoneOrder({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.requestId,required this.from,required this.request});
+  ServiceProductModel products;
+   ServiceAgreementForPhoneOrder({super.key,required this.addedById,required this.addedByName,
+     required this.addedByPhone,required this.region,required this.regionId,required this.requestId,required this.from,required this.request,required this.serialNumber,required this.products,});
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +46,7 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
           icon: const Icon(Icons.keyboard_arrow_left, color: Colors.black),
         ),
         title: const Text(
-          "Service Agreement",
+          "Service Agreement ",
           style: TextStyle(
             color: Colors.black,
             fontSize: 15,
@@ -57,7 +63,7 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
               children: [
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
                     borderRadius: BorderRadius.circular(24),
@@ -69,63 +75,68 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text_Widget(
-                            text: 'Hot & Cool Dispenser',
+                            text:products.productName,
                             fontSize: font16,
                             fontweight: wt500,
                             color: blue3F9D,
                           ),
-                          Consumer<Servicerequestcontrollers>(
-                              builder: (context,val,child) {
-                              return Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 6),
-                                    decoration: BoxDecoration(
-                                      color: greyF4F5,
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                    child: Text_Widget(
-                                      text: 'Sale ${val.saleCount.toString()}',
-                                      fontSize: font12,
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                  sizedBoxWT8,
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 6),
-                                    decoration: BoxDecoration(
-                                      color: greyF4F5,
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                    child: Text_Widget(
-                                      text: 'Facility ${val.facilityCount.toString()}',
-                                      fontSize: font12,
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                ],
-                              );
-                            }
-                          ),
+                          // Consumer<Servicerequestcontrollers>(
+                          //     builder: (context,val,child) {
+                          //     return Row(
+                          //       children: [
+                          //         Container(
+                          //           padding: const EdgeInsets.symmetric(
+                          //               horizontal: 10, vertical: 6),
+                          //           decoration: BoxDecoration(
+                          //             color: greyF4F5,
+                          //             borderRadius: BorderRadius.circular(16),
+                          //           ),
+                          //           child: Text_Widget(
+                          //             text: 'Sale ${val.saleCount.toString()}',
+                          //             fontSize: font12,
+                          //             color: Colors.black,
+                          //           ),
+                          //         ),
+                          //         sizedBoxWT8,
+                          //         Container(
+                          //           padding: const EdgeInsets.symmetric(
+                          //               horizontal: 10, vertical: 6),
+                          //           decoration: BoxDecoration(
+                          //             color: greyF4F5,
+                          //             borderRadius: BorderRadius.circular(16),
+                          //           ),
+                          //           child: Text_Widget(
+                          //             text: 'Facility ${val.facilityCount.toString()}',
+                          //             fontSize: font12,
+                          //             color: Colors.black,
+                          //           ),
+                          //         ),
+                          //       ],
+                          //     );
+                          //   }
+                          // ),
                         ],
                       ),
                       sizedBoxHT10,
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text_Widget(
-                            text: "Serial Number",
-                            fontSize: font13,
-                            color: Colors.black,
-                            fontweight: wt400,
+                          Expanded(
+                            child: Text_Widget(
+                              text: "Serial Number",
+                              fontSize: font13,
+                              color: Colors.black,
+                              fontweight: wt400,
+                            ),
                           ),
-                          Text_Widget(
-                            text: requestId,
-                            fontSize: font12,
-                            color: Colors.black,
-                            fontweight: wt400,
+                          Expanded(
+                            child: Text_Widget(
+                              // text: requestId,
+                              text: products.serialNumber,
+                              fontSize: font12,
+                              color: Colors.black,
+                              fontweight: wt400,
+                            ),
                           ),
                         ],
                       ),
@@ -251,7 +262,7 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                             fontweight: wt600,
                           ),
                           Text_Widget(
-                              text: '0 AED',
+                              text:products.plans=="Sale"?"${products.price.toStringAsFixed(2)} AED":'0 AED',
                               fontSize: font13,
                               fontweight: wt600,
                               color: Colors.black),
@@ -285,13 +296,13 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text_Widget(
-                              text: "Hot & Cool Dispenser",
+                              text: products.productName,
                               fontSize: font13,
                               color: Colors.black,
                               fontweight: wt400,
                             ),
                             Text_Widget(
-                              text: ' 0 AED',
+                              text:products.plans=="Sale"?"${products.price.toStringAsFixed(2)} AED":'0 AED',
                               fontSize: font12,
                               color: Colors.black,
                               fontweight: wt400,
@@ -313,7 +324,7 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                               fontweight: wt600,
                             ),
                             Text_Widget(
-                              text: '0 AED',
+                              text:products.plans=="Sale"?"${products.price.toStringAsFixed(2)} AED":'0 AED',
                               fontSize: font12,
                               fontweight: wt600,
                             ),
@@ -321,7 +332,7 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                         ),
                       ],
                     )),
-                Spacer(),
+                const Spacer(),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -340,7 +351,7 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                         onPressed: () {
                           callNextReplacement(
                               OtpPageServiceAgreement(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:requestId,from:from,
-                              request: request,), context);
+                              request: request, region: region, regionId: regionId, serialNumber:serialNumber, products: products,), context);
                         },
                       ),
                     ),

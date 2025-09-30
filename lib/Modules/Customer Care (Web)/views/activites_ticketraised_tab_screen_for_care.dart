@@ -39,471 +39,6 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
 
             return Column(
               children: [
-                // Row(
-                //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                //   children: [
-                //     Container(
-                //       width: width / 1.92,
-                //       height: height / 17,
-                //       decoration: BoxDecoration(
-                //         borderRadius: BorderRadius.circular(30),
-                //         border: Border.all(color: grey9B9B),
-                //         boxShadow: [
-                //           BoxShadow(
-                //             color: Colors.black.withOpacity(0.1),
-                //             blurRadius: 4,
-                //             offset: const Offset(0, 2),
-                //           ),
-                //           BoxShadow(
-                //             color: Colors.black.withOpacity(0.2),
-                //             blurRadius: 6,
-                //             spreadRadius: -0.25,
-                //             offset: const Offset(0, 4),
-                //           ),
-                //         ],
-                //       ),
-                //       child: TextField(
-                //         controller: provider.activitySearchController,
-                //         decoration: InputDecoration(
-                //           prefixIcon: Icon(Icons.search, color: grey9B9B, size: width / 70),
-                //           hintText: "Search Customer Name, ID",
-                //           hintStyle: TextStyle(color: grey9B9B, fontSize: width / 125),
-                //           filled: true,
-                //           fillColor: Colors.white,
-                //           border: OutlineInputBorder(
-                //             borderRadius: BorderRadius.circular(30),
-                //             borderSide: BorderSide.none,
-                //           ),
-                //         ),
-                //       ),
-                //     ),
-                //     sizedBoxWT5,
-                //     ElevatedButton(
-                //       style: ElevatedButton.styleFrom(
-                //         elevation: 0,
-                //         padding: EdgeInsets.zero,
-                //         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                //       ),
-                //       onPressed: () => provider.selectCusFromDate(context),
-                //       child: Container(
-                //         width: width / 9.3,
-                //         height: height / 17,
-                //         decoration: BoxDecoration(
-                //           color: Colors.white,
-                //           borderRadius: BorderRadius.circular(30),
-                //           border: Border.all(color: Colors.grey),
-                //           boxShadow: [
-                //             BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                //             BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                //           ],
-                //         ),
-                //         child: Row(
-                //           mainAxisAlignment: MainAxisAlignment.center,
-                //           children: [
-                //             Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
-                //             SizedBox(width: 8),
-                //             Text(formatDate(provider.fromDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
-                //           ],
-                //         ),
-                //       ),
-                //     ),
-                //     sizedBoxWT5,
-                //     ElevatedButton(
-                //       style: ElevatedButton.styleFrom(
-                //         elevation: 0,
-                //         padding: EdgeInsets.zero,
-                //         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                //       ),
-                //       onPressed: () => provider.selectCusToDate(context),
-                //       child: Container(
-                //         width: width / 9.3,
-                //         height: height / 17,
-                //         decoration: BoxDecoration(
-                //           color: Colors.white,
-                //           borderRadius: BorderRadius.circular(30),
-                //           border: Border.all(color: Colors.grey),
-                //           boxShadow: [
-                //             BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                //             BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                //           ],
-                //         ),
-                //         child: Row(
-                //           mainAxisAlignment: MainAxisAlignment.center,
-                //           children: [
-                //             Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
-                //             SizedBox(width: 8),
-                //             Text(formatDate(provider.toDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
-                //           ],
-                //         ),
-                //       ),
-                //     ),
-                //     sizedBoxWT5,
-                //     Container(
-                //       width: width / 9.3,
-                //       height: height / 17,
-                //       decoration: BoxDecoration(
-                //         color: Colors.white,
-                //         borderRadius: BorderRadius.circular(30),
-                //         border: Border.all(color: Colors.grey),
-                //         boxShadow: [
-                //           BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                //           BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                //         ],
-                //       ),
-                //       child: Padding(
-                //         padding: const EdgeInsets.symmetric(horizontal: 10),
-                //         child: Center(
-                //           child: DropdownButtonHideUnderline(
-                //             child: DropdownButton2<dynamic>(
-                //               iconStyleData: IconStyleData(
-                //                 icon: Icon(Icons.keyboard_arrow_down_outlined, color: cl000000, size: width / 123.42857),
-                //               ),
-                //               isExpanded: true,
-                //               items: provider.dateRanges.map((item) {
-                //                 return DropdownMenuItem(
-                //                   value: item,
-                //                   child: Column(
-                //                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                //                     crossAxisAlignment: CrossAxisAlignment.start,
-                //                     children: [
-                //                       Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
-                //                       const Divider(color: clF2F2F2, thickness: 1),
-                //                     ],
-                //                   ),
-                //                 );
-                //               }).toList(),
-                //               value: provider.selectedWeek,
-                //               onChanged: (value) {
-                //                 provider.selectCusWeekDate(value);
-                //                 provider.weekClear();
-                //               },
-                //               buttonStyleData: ButtonStyleData(width: width / 8),
-                //               dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
-                //               menuItemStyleData: MenuItemStyleData(height: height / 12),
-                //               selectedItemBuilder: (BuildContext context) {
-                //                 return provider.dateRanges.map((item) {
-                //                   return Container(
-                //                     alignment: Alignment.centerLeft,
-                //                     child: Text(
-                //                       item,
-                //                       style: GoogleFonts.poppins(
-                //                         color: provider.selectedWeek == "Select Week" ? clB4B4B4 : cl000000,
-                //                         fontWeight: FontWeight.w500,
-                //                         fontSize: width / 125,
-                //                       ),
-                //                     ),
-                //                   );
-                //                 }).toList();
-                //               },
-                //               onMenuStateChange: (isOpen) {
-                //                 if (!isOpen) {}
-                //               },
-                //             ),
-                //           ),
-                //         ),
-                //       ),
-                //     ),
-                //     sizedBoxWT5,
-                //     Container(
-                //       width: width / 9.3,
-                //       height: height / 17,
-                //       decoration: BoxDecoration(
-                //         color: Colors.white,
-                //         borderRadius: BorderRadius.circular(30),
-                //         border: Border.all(color: Colors.grey),
-                //         boxShadow: [
-                //           BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                //           BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                //         ],
-                //       ),
-                //       child: Padding(
-                //         padding: const EdgeInsets.symmetric(horizontal: 10),
-                //         child: Center(
-                //           child: DropdownButtonHideUnderline(
-                //             child: DropdownButton2<dynamic>(
-                //               iconStyleData: IconStyleData(
-                //                 icon: Icon(Icons.keyboard_arrow_down_outlined, color: cl000000, size: width / 120),
-                //               ),
-                //               isExpanded: true,
-                //               items: [
-                //                 "Select Month",
-                //                 "January",
-                //                 "February",
-                //                 "March",
-                //                 "April",
-                //                 "May",
-                //                 "June",
-                //                 "July",
-                //                 "August",
-                //                 "September",
-                //                 "October",
-                //                 "November",
-                //                 "December"
-                //               ].map((item) {
-                //                 return DropdownMenuItem(
-                //                   value: item,
-                //                   child: Column(
-                //                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                //                     crossAxisAlignment: CrossAxisAlignment.start,
-                //                     children: [
-                //                       Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
-                //                       const Divider(color: clF2F2F2, thickness: 1),
-                //                     ],
-                //                   ),
-                //                 );
-                //               }).toList(),
-                //               value: provider.selectedActivityMonth,
-                //               onChanged: (value) {
-                //                 provider.selectMonth(value);
-                //                 provider.monthClear();
-                //               },
-                //               buttonStyleData: ButtonStyleData(height: height / 5, width: width / 8),
-                //               dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
-                //               menuItemStyleData: const MenuItemStyleData(),
-                //               selectedItemBuilder: (BuildContext context) {
-                //                 return [
-                //                   "Select Month",
-                //                   "January",
-                //                   "February",
-                //                   "March",
-                //                   "April",
-                //                   "May",
-                //                   "June",
-                //                   "July",
-                //                   "August",
-                //                   "September",
-                //                   "October",
-                //                   "November",
-                //                   "December"
-                //                 ].map((item) {
-                //                   return Container(
-                //                     height: height / 18,
-                //                     alignment: Alignment.centerLeft,
-                //                     child: Text(
-                //                       item,
-                //                       style: GoogleFonts.poppins(
-                //                         color: provider.selectedActivityMonth == "Select Month" ? clB4B4B4 : cl000000,
-                //                         fontWeight: FontWeight.w500,
-                //                         fontSize: width / 125,
-                //                       ),
-                //                     ),
-                //                   );
-                //                 }).toList();
-                //               },
-                //               onMenuStateChange: (isOpen) {
-                //                 if (!isOpen) {}
-                //               },
-                //             ),
-                //           ),
-                //         ),
-                //       ),
-                //     ),
-                //   ],
-                // ),
-                // sizedBoxHT16,
-                // Row(
-                //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                //   children: [
-                //     Row(
-                //       children: [
-                //         buildDropdownField(
-                //           'Category',
-                //           provider.complaintCategoryList.map((e) => e.complaintName).toList(),
-                //           provider.selectedActivityComplaint,
-                //               (value) {
-                //             print("Selected Complaint: $value");
-                //           },
-                //           width / 9.3,
-                //           height / 17,
-                //           baseIconSize,
-                //           baseFontSize,
-                //         ),
-                //         sizedBoxWT5,
-                //         buildDropdownField(
-                //           'Select region',
-                //           provider.activityRegionList.map((e) => e.regionName).toList(),
-                //           provider.selectedActivityRegion,
-                //               (value) {
-                //             provider.selectedActivityRegionn = value;
-                //             WidgetsBinding.instance.addPostFrameCallback((_) {
-                //               provider.fetchRoutesByRegion(value!);
-                //             });
-                //             print("Selected status: $value");
-                //           },
-                //           width / 9.3,
-                //           height / 17,
-                //           baseIconSize,
-                //           baseFontSize,
-                //         ),
-                //         sizedBoxWT5,
-                //         buildDropdownField(
-                //           'Select Route',
-                //           provider.routeList,
-                //           provider.selectedActivityRoute,
-                //               (value) {
-                //             provider.selectedActivityRoutee = value;
-                //             print("Selected status: $value");
-                //           },
-                //           width / 9.3,
-                //           height / 17,
-                //           baseIconSize,
-                //           baseFontSize,
-                //         ),
-                //       ],
-                //     ),
-                //     Row(
-                //       children: [
-                //         sizedBoxWT5,
-                //         ElevatedButton(
-                //           style: ElevatedButton.styleFrom(
-                //             elevation: 0,
-                //             padding: EdgeInsets.zero,
-                //             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                //           ),
-                //           onPressed: () {
-                //             provider.fetchInitalActivitySearch("TICKET");
-                //           },
-                //           child: Container(
-                //             width: width / 10.5,
-                //             height: height / 17,
-                //             decoration: BoxDecoration(
-                //               color: blue3F9D,
-                //               borderRadius: BorderRadius.circular(28),
-                //               boxShadow: [
-                //                 BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                //                 BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                //               ],
-                //             ),
-                //             child: Row(
-                //               mainAxisAlignment: MainAxisAlignment.center,
-                //               children: [
-                //                 Icon(Icons.search, color: whiteFFFF, size: width / 50),
-                //                 sizedBoxWT5,
-                //                 Text_Widget(text: "Search", fontSize: width / 118, fontweight: wt500, color: Colors.white),
-                //               ],
-                //             ),
-                //           ),
-                //         ),
-                //         sizedBoxWT5,
-                //         ElevatedButton(
-                //           style: ElevatedButton.styleFrom(
-                //             elevation: 0,
-                //             padding: EdgeInsets.zero,
-                //             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                //           ),
-                //           onPressed: () {
-                //             provider.resetAndFetchActivities("TICKET");
-                //           },
-                //           child: Container(
-                //             width: width / 38,
-                //             height: height / 17,
-                //             decoration: BoxDecoration(
-                //               shape: BoxShape.circle,
-                //               color: blue3F9D,
-                //               boxShadow: [
-                //                 BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                //                 BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                //               ],
-                //             ),
-                //             child: Icon(Icons.replay, color: whiteFFFF, size: width / 50),
-                //           ),
-                //         ),
-                //       ],
-                //     ),
-                //   ],
-                // ),
-                // sizedBoxHT16,
-                // Consumer<CustomerCareWebMainProvider>(
-                //   builder: (context, val, child) {
-                //     // int verifiedCustomerCount = val.activityList.where((activity) => activity.customerStatus.trim().toLowerCase() == "resolved").length;
-                //     // int pendingCount = val.activityList.length - verifiedCustomerCount;
-                //     return Row(
-                //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                //       children: [
-                //         Container(
-                //           height: height / 12.5,
-                //           width: width / 3.8,
-                //           decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                //           child: Padding(
-                //             padding: const EdgeInsets.all(5),
-                //             child: Column(
-                //               mainAxisAlignment: MainAxisAlignment.center,
-                //               crossAxisAlignment: CrossAxisAlignment.start,
-                //               children: [
-                //                 Text_Widget(text: "Total Tickets Raised", fontSize: width / 138, fontweight: FontWeight.w500),
-                //                 sizedBoxHT5,
-                //                 Text_Widget(text: val.activityDocCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
-                //               ],
-                //             ),
-                //           ),
-                //         ),
-                //         sizedBoxWT5,
-                //         Container(
-                //           height: height / 12.5,
-                //           width: width / 3.8,
-                //           decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                //           child: Padding(
-                //             padding: const EdgeInsets.all(5),
-                //             child: Column(
-                //               mainAxisAlignment: MainAxisAlignment.center,
-                //               crossAxisAlignment: CrossAxisAlignment.start,
-                //               children: [
-                //                 Text_Widget(text: "Resolved", fontSize: width / 138, fontweight: FontWeight.w500),
-                //                 sizedBoxHT5,
-                //                 Text_Widget(text: val.resolvedCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
-                //               ],
-                //             ),
-                //           ),
-                //         ),
-                //         sizedBoxWT5,
-                //         Container(
-                //           height: height / 12.5,
-                //           width: width / 3.8,
-                //           decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                //           child: Padding(
-                //             padding: const EdgeInsets.all(5),
-                //             child: Column(
-                //               mainAxisAlignment: MainAxisAlignment.center,
-                //               crossAxisAlignment: CrossAxisAlignment.start,
-                //               children: [
-                //                 Text_Widget(text: "Pending", fontSize: width / 138, fontweight: FontWeight.w500),
-                //                 sizedBoxHT5,
-                //                 Text_Widget(text: val.pendingCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
-                //               ],
-                //             ),
-                //           ),
-                //         ),
-                //         sizedBoxWT5,
-                //         InkWell(
-                //           onTap: () {
-                //             print("Tapped Ticket");
-                //             val.exportActivityReportToExcel("TICKET");
-                //           },
-                //           child: Container(
-                //             height: height / 12.5,
-                //             width: width / 7.5,
-                //             decoration: BoxDecoration(
-                //               color: blue3F9D,
-                //               borderRadius: BorderRadius.circular(28),
-                //               boxShadow: [
-                //                 BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                //                 BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                //               ],
-                //             ),
-                //             child: Row(
-                //               mainAxisAlignment: MainAxisAlignment.center,
-                //               children: [
-                //                 Image.asset("assets/images/excel icon.png", scale: 4.5),
-                //                 sizedBoxWT5,
-                //                 Text_Widget(text: "Download", fontSize: width / 108, fontweight: wt500, color: Colors.white),
-                //               ],
-                //             ),
-                //           ),
-                //         ),
-                //       ],
-                //     );
-                //   },
-                // ),
                 sizedBoxHT8,
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -633,10 +168,10 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                             width: width / 10,
                                             child: Text("Customer Message", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                           ),
-                                          SizedBox(
-                                            width: width / 10,
-                                            child: Text("Edit", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                          ),
+                                          // SizedBox(
+                                          //   width: width / 10,
+                                          //   child: Text("Edit", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          // ),
                                           SizedBox(
                                             width: width / 9,
                                             child: Row(
@@ -750,56 +285,56 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                                     tableCellText(activity.date, width, height),
                                                     tableCellText(activity.time, width, height),
                                                     tableCellText(activity.mainIssue, width, height),
-                                                    tableCellText(activity.complaintBrief, width, height),
+                                                    tableCellTextToolTip(activity.complaintBrief, width, height),
                                                     tableCellText(activity.assignedTo, width, height),
                                                     tableCellText(activity.customerMessage, width, height),
-                                                    TableCell(
-                                                      child: InkWell(
-                                                        onTap: () {
-                                                          provider.initializeTicketData(
-                                                            mainIssue: activity.mainIssue,
-                                                            subIssue: activity.subIssue,
-                                                            subDetailsIssue: activity.subDetailIssue,
-                                                            briefComplaint: activity.complaintBrief,
-                                                            customerMessage: activity.customerMessage,
-                                                            assignedTo: activity.assignedTo,
-                                                            photo: activity.photo,
-                                                          );
-                                                          showDialog(
-                                                            context: context,
-                                                            builder: (context) {
-
-                                                              return raise_a_ticket(
-                                                                id: activity.id,
-                                                                customerMessage: activity.customerMessage,
-                                                                mainIssue: activity.issue,
-                                                                subIssue: activity.subIssue,
-                                                                subDetailsIssue: activity.subDetailIssue,
-                                                                photo: activity.photo,
-                                                                briefComplaint: activity.complaintBrief,
-                                                                assignedTo: activity.assignedTo,
-                                                                // from: "edit",
-                                                              );
-                                                            },
-                                                          );
-                                                        },
-                                                        child: Container(
-                                                          alignment: Alignment.centerLeft,
-                                                          height: height / 15,
-                                                          child: Container(
-                                                            width: width / 18,
-                                                            height: height / 26,
-                                                            decoration: BoxDecoration(
-                                                              color: Colors.blueAccent,
-                                                              borderRadius: BorderRadius.circular(8),
-                                                            ),
-                                                            child: Center(
-                                                              child: Text_Widget(text: "Edit", fontSize: width / 135, color: Colors.white),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
+                                                    // TableCell(
+                                                    //   child: InkWell(
+                                                    //     onTap: () {
+                                                    //       provider.initializeTicketData(
+                                                    //         mainIssue: activity.mainIssue,
+                                                    //         subIssue: activity.subIssue,
+                                                    //         subDetailsIssue: activity.subDetailIssue,
+                                                    //         briefComplaint: activity.complaintBrief,
+                                                    //         customerMessage: activity.customerMessage,
+                                                    //         assignedTo: activity.assignedTo,
+                                                    //         photo: activity.photo,
+                                                    //       );
+                                                    //       showDialog(
+                                                    //         context: context,
+                                                    //         builder: (context) {
+                                                    //
+                                                    //           return raise_a_ticket(
+                                                    //             id: activity.id,
+                                                    //             customerMessage: activity.customerMessage,
+                                                    //             mainIssue: activity.issue,
+                                                    //             subIssue: activity.subIssue,
+                                                    //             subDetailsIssue: activity.subDetailIssue,
+                                                    //             photo: activity.photo,
+                                                    //             briefComplaint: activity.complaintBrief,
+                                                    //             assignedTo: activity.assignedTo,
+                                                    //             // from: "edit",
+                                                    //           );
+                                                    //         },
+                                                    //       );
+                                                    //     },
+                                                    //     child: Container(
+                                                    //       alignment: Alignment.centerLeft,
+                                                    //       height: height / 15,
+                                                    //       child: Container(
+                                                    //         width: width / 18,
+                                                    //         height: height / 26,
+                                                    //         decoration: BoxDecoration(
+                                                    //           color: Colors.blueAccent,
+                                                    //           borderRadius: BorderRadius.circular(8),
+                                                    //         ),
+                                                    //         child: Center(
+                                                    //           child: Text_Widget(text: "Edit", fontSize: width / 135, color: Colors.white),
+                                                    //         ),
+                                                    //       ),
+                                                    //     ),
+                                                    //   ),
+                                                    // ),
                                                     TableCell(
                                                       child: Container(
                                                         alignment: Alignment.centerLeft,
@@ -876,6 +411,28 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
       ),
     );
   }
+  Widget tableCellTextToolTip(String text, double width, double height, {double? customHeight}) {
+    return TableCell(
+      child: Container(
+        alignment: Alignment.centerLeft,
+        height: customHeight ?? height / 15,
+        child: Tooltip(
+          message: text.isEmpty ? "" : text,
+          preferBelow: false,
+          verticalOffset: -32,
+          child: Text(
+            text,
+            style: GoogleFonts.poppins(
+              color: Colors.black,
+              fontWeight: FontWeight.w500,
+              fontSize: width / 135,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
 }
 
 String formatDate(DateTime? date) {

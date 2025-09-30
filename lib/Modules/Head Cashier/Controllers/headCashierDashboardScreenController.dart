@@ -236,9 +236,10 @@ String customerId="";
     showCouponBookSaleDetailScreenHC = true;
     notifyListeners();
   }
-
-  void showCouponBookSaleScreen() {
+String regionId="";
+  void showCouponBookSaleScreen(String regionIdH) {
     showCouponBookSaleDetailScreen = true;
+    regionId=regionIdH;
     notifyListeners();
   }
 
@@ -304,7 +305,7 @@ String customerId="";
     showPenaltyDetailScreen = false;
     showPaymentHistoryScreen = false;
     showCorporateCustomer2DetailScreen = false;
-
+    showCouponBookSaleDetailScreen = false;
     notifyListeners();
   }
   double _toDouble(dynamic value) {
@@ -404,6 +405,102 @@ String customerId="";
       print("Error fetching route details for region $region.toString(): $e");
     }
   }
+  int totalExecutiveCount = 0;
+  int executiveClosedCount = 0;
+  int executivePendingCount = 0;
+
+  bool isExecutiveLoading = false;
+  Future fetchExecutiveDetailsByRegion() async {
+    isExecutiveLoading = true;
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    String? region = prefs.getString('staffRegion');
+
+    if (region.toString().isEmpty) {
+      isExecutiveLoading = false;
+      notifyListeners();
+      return;
+    }
+
+    try {
+      final executiveQuery = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_REGION", isEqualTo: region.toString())
+          .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
+          .where("STATUS", isEqualTo: "ACTIVE")
+          .get();
+
+      totalExecutiveCount = executiveQuery.docs.length;
+
+      if (totalExecutiveCount == 0) {
+        executiveClosedCount = 0;
+        executivePendingCount = 0;
+        isExecutiveLoading = false;
+        notifyListeners();
+        return;
+      }
+
+      List<String> staffIds = executiveQuery.docs
+          .map((doc) => (doc.data() as Map<String, dynamic>)["STAFF_ID"] as String? ?? "")
+          .where((id) => id.isNotEmpty)
+          .toList();
+      List<Future<QuerySnapshot>> settlementQueries = [];
+
+      for (int i = 0; i < staffIds.length; i += 10) {
+        int end = (i + 10 < staffIds.length) ? i + 10 : staffIds.length;
+        List<String> batch = staffIds.sublist(i, end);
+
+        settlementQueries.add(
+            db.collection("CASHIER_SETTLEMENT")
+                .where("STAFF_ID", whereIn: batch)
+                .where("REGION", isEqualTo: region.toString())
+                .get()
+        );
+      }
+      final settlementResults = await Future.wait(settlementQueries);
+
+      Map<String, Map<String, dynamic>> settlementMap = {};
+      for (var queryResult in settlementResults) {
+        for (var doc in queryResult.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          String staffId = data["STAFF_ID"] ?? "";
+          if (staffId.isNotEmpty) {
+            settlementMap[staffId] = data;
+          }
+        }
+      }
+
+      executiveClosedCount = 0;
+      executivePendingCount = 0;
+
+      for (String staffId in staffIds) {
+        if (settlementMap.containsKey(staffId)) {
+          var settlement = settlementMap[staffId]!;
+          String status = settlement["STATUS"] ?? "";
+          double pendingAmount = _toDouble(settlement["PENDING_AMOUNT"]);
+
+          if (status == "Closed" || pendingAmount == 0) {
+            executiveClosedCount++;
+          } else {
+            executivePendingCount++;
+          }
+        } else {
+          executivePendingCount++;
+        }
+      }
+
+    } catch (e) {
+      print("Error fetching executive details: $e");
+    } finally {
+      isExecutiveLoading = false;
+      notifyListeners();
+    }
+  }
+
+
+
+
   int _completedSettlementCount = 0;
   int _pendingSettlementCount = 0;
   int get completedSettlementCount => _completedSettlementCount;

@@ -13,6 +13,7 @@ import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Admin(web)/models/adminModels.dart';
+import '../../Salesman/controllers/customerDetailScreenController.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 import '../modalClass/Ticket.dart';
 import '../utils/ComplaintForm.dart';
@@ -163,47 +164,69 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                         ),
                       ],
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text_Widget(
-                          text: "Upload Photo",
-                          fontSize: font11,
-                          color: grey5454,
-                          fontweight: wt400,
-                        ),
-                        sizedBoxHT5,
-                        Consumer<CustomerCareWebMainProvider>(
-                          builder: (context, value12, child) {
-                            return value12.selectedServiceImage != null
-                                ? GestureDetector(
-                              onTap: () {
-                                value12.pickTicketImage(context, "service_request","",0);
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 10),
-                                height: height / 4,
-                                width: width/4,
-                                // width: formElementWidth,
-                                decoration: BoxDecoration(
-                                  color: whiteF4F4,
-                                  borderRadius: BorderRadius.circular(12),
+                    Consumer<CustomerCareWebMainProvider>(
+                      builder: (context,value12, child) {
+                        return value12.selectedServiceImage != null
+                            ? Tooltip(
+                          message: "Tap to change image",
+                          preferBelow: false,
+                          verticalOffset: -32,
+                          child: GestureDetector(
+                            onTap: () {
+                              value12.pickTicketImage(context, "service_request", "", 0);
+                            },
+                            child: Stack(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 10),
+                                  height: height / 4,
+                                  width: width / 4,
+                                  decoration: BoxDecoration(
+                                    color: whiteF4F4,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Image.memory(
+                                    value12.selectedServiceImage!,
+                                    fit: BoxFit.contain,
+                                  ),
                                 ),
-                                child: Image.memory(
-                                  value12.selectedServiceImage!,
-                                  fit: BoxFit.contain,
+                                Positioned(
+                                  top: 4,
+                                  right: 4,
+                                  child: InkWell(
+                                    onTap: () {
+                                      value12.clearSelectedImage(); // <-- you need to implement this in your provider
+                                    },
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: Colors.black54,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      padding: const EdgeInsets.all(4),
+                                      child: const Icon(
+                                        Icons.close,
+                                        size: 18,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            )
-                                : InkWell(
-                              onTap: () {
-                                value12.pickTicketImage(context, "service_request","",0);
-                              },
-                              child: Container(
+                              ],
+                            ),
+                          ),
+                        )
+                            : InkWell(
+                          onTap: () {
+                            value12.pickTicketImage(context, "service_request", "", 0);
+                          },
+                          child: Column(
+                            children: [
+                              SizedBox(height: 18,),
+
+                              Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                                 height: height / 15.5,
-                                width: width/4,
-                                // width: formElementWidth,
+                                width: width / 4,
                                 decoration: BoxDecoration(
                                   color: blueDBF3,
                                   borderRadius: BorderRadius.circular(12),
@@ -220,14 +243,14 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                                         color: black1111,
                                       ),
                                     ),
-                                    Icon(Icons.add_photo_alternate_outlined, color: violet3F9D,)
+                                    Icon(Icons.add_photo_alternate_outlined, color: violet3F9D),
                                   ],
                                 ),
                               ),
-                            );
-                          },
-                        ),
-                      ],
+                            ],
+                          ),
+                        );
+                      }
                     )
                   ],
                 ),
@@ -235,33 +258,6 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
 
 
 
-                // Consumer<CustomerCareWebMainProvider>(
-                //   builder: (context, value199, child) {
-                //     return Container(
-                //       decoration: BoxDecoration(
-                //         borderRadius: BorderRadius.circular(14),
-                //         color: whiteFFFF,
-                //       ),
-                //       child: DropDownButton_Widget(
-                //         label: 'Select Complaint',
-                //
-                //         items: value199.complaintCategoryList
-                //             .map((ComplaintModel item) => item.complaintName)
-                //             .toList(), // Ensure items is a List<String>
-                //         onChanged: (String? selectedItem) {
-                //           if (selectedItem != null) {
-                //             // value199.complaintSelection(selectedItem!);
-                //             // Handle dropdown selection
-                //           }
-                //         },
-                //       ),
-                //     );
-                //   },
-                // ),
-                // SizedBox(
-                //   width: width,
-                //   child: ComplaintForm(),
-                // ),
                 sizedBoxHT10,
                 Row(
                   children: [
@@ -335,7 +331,7 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                     ),
                   ],
                 ),
-                Assigncheckboxforcustomer(),
+                Assigncheckboxforcustomer(from: '',),
                 sizedBoxHT5,
                 Consumer<CustomerCareWebMainProvider>(
                     builder: (context1, provider, child) {
@@ -382,13 +378,25 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                       ),
                     ),
                     sizedBoxWT10,
-                    Consumer<CustomerCareWebMainProvider>(
-                      builder: (context1, value34, child) {
+                    Consumer2<CustomerCareWebMainProvider,CustomerDetailsProvider>(
+                      builder: (context1, value34,value35, child) {
                         return value34.submitServiceRequestloader
                             ? const CircularProgressIndicator(color: Colors.blue)
                             : Expanded(
                           child: PrimaryButton_Widget(
                             onPressed: () async {
+
+                              if(value35.inHandProductData["products"].isEmpty){
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("No products in hand"),
+                                    backgroundColor: Colors.red,
+                                    duration: Duration(seconds: 2),
+                                  ),
+                                );
+                                return;
+                              }
+
                               final jobRoleError = value34.jobRollValidation(
                                   selectedAgents: value34.selectedAgents);
 

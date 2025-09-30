@@ -603,11 +603,11 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                                 const Spacer(),
                                 IconButton(
                                   onPressed: () {
-                                    // Navigator.push(
-                                    //   context,
-                                    //   MaterialPageRoute(
-                                    //       builder: (context) => ActivityScreen()),
-                                    // );
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (context) => ActivityScreen()),
+                                    );
                                   },
                                   icon: Icon(
                                     Icons.navigate_next_outlined,

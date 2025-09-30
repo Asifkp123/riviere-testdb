@@ -1483,7 +1483,7 @@ class CashiersDetailsScreen extends StatelessWidget {
                             if (value.staffList.isEmpty) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
-                                  content: Text("No Staff"),
+                                  content: Text("Your staff did not close the account today."),
                                   duration: Duration(seconds: 2),
                                 ),
                               );
@@ -1822,12 +1822,15 @@ class CashiersDetailsScreen extends StatelessWidget {
                     itemBuilder: (BuildContext context58, int index) {
                       return InkWell(
                         onTap: () async {
-                          // Adjust index to map to original indices when filtered
                           int originalIndex = value.isSearchingExecutive
                               ? (index < 4 ? index : index + 1)
                               : index;
+                          DateTime day = value.selectedDateForCashier ?? DateTime.now();
+                          DateTime startDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                          print("Selected date for fetch: $startDate to $endDate");
                           if (originalIndex == 0) {
-                            await cashierPro.fetchTotalProductsFromTotalSales(value.selectedStaffId!);
+                            await cashierPro.fetchTotalProductsFromTotalSales(value.selectedStaffId!,);
                             provider.showHeadCashierTotalSales();
                           } else if (originalIndex == 1) {
                             DateTime day = value.selectedDateForCashier;
@@ -1957,13 +1960,13 @@ class CashiersDetailsScreen extends StatelessWidget {
                                         children: [
                                           Text_Widget(
                                             text: index == 2
-                                                ? "${value.salesByCash?.toStringAsFixed(0) ?? '0'}"
+                                                ? "${value.salesByCash?.toStringAsFixed(1) ?? '0'}"
                                                 : index == 3
-                                                ? "${value.salesByCard?.toStringAsFixed(0) ?? '0'}"
+                                                ? "${value.salesByCard?.toStringAsFixed(1) ?? '0'}"
                                                 : index == 4
-                                                ? "${value.isSearchingExecutive ? (value.corporateCustomerAmount?.toStringAsFixed(0) ?? '0') : (value.penalty?.toStringAsFixed(0) ?? '0')}"
+                                                ? "${value.isSearchingExecutive ? (value.corporateCustomerAmount?.toStringAsFixed(1) ?? '0') : (value.penalty?.toStringAsFixed(0) ?? '0')}"
                                                 : index == 5
-                                                ? "${value.corporateCustomerAmount?.toStringAsFixed(0) ?? '0'}"
+                                                ? "${value.corporateCustomerAmount?.toStringAsFixed(1) ?? '0'}"
                                                 : "0",
                                             fontSize: 24,
                                             fontweight: wt600,

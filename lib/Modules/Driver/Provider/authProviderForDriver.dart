@@ -17,7 +17,9 @@ import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Dr
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../../Salesman/controllers/authProviderForSalesMan.dart';
 import '../../Salesman/controllers/salesManProvider.dart';
+import '../../Salesman/views/loginScreen/loginScreenForSalesMan.dart';
 import 'Driver_provider.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -87,8 +89,8 @@ class AuthProviderForDriver with ChangeNotifier {
   void initConnectivity() {
     _connectivitySubscription =
         _connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
-      _checkConnectivity();
-    });
+          _checkConnectivity();
+        });
 
     // Check connectivity every 30 seconds
     _connectivityTimer = Timer.periodic(const Duration(seconds: 30), (timer) {
@@ -276,8 +278,8 @@ class AuthProviderForDriver with ChangeNotifier {
           context,
           MaterialPageRoute(
               builder: (context) => OtpVerificationScreenDriver(
-                    phoneNumber: _mobileNumber,
-                  )),
+                phoneNumber: _mobileNumber,
+              )),
         );
       } else {
         // Normal OTP flow for regular users
@@ -329,8 +331,8 @@ class AuthProviderForDriver with ChangeNotifier {
             context,
             MaterialPageRoute(
                 builder: (context) => OtpVerificationScreenDriver(
-                      phoneNumber: _mobileNumber,
-                    )),
+                  phoneNumber: _mobileNumber,
+                )),
           );
         } else {
           throw Exception('HTTP Error: ${response.statusCode}');
@@ -489,104 +491,104 @@ class AuthProviderForDriver with ChangeNotifier {
     }
   }
 
-  // Authorize driver and load their data
-    Future<void> userAuthorizedForDriver(String? phoneNumber,String fromWhere, BuildContext context) async {
-      driverId = "";
-      driverName = "";
-      driverPhone = "";
-      driverEmployeeId = "";
-      driverRegion = "";
-      driverRegionId = "";
+
+  Future<void> userAuthorizedForDriver(String? phoneNumber,String fromWhere, BuildContext context) async {
+    driverId = "";
+    driverName = "";
+    driverPhone = "";
+    driverEmployeeId = "";
+    driverRegion = "";
+    driverRegionId = "";
+    driverRouteNumber = "";
+    staffDesignation = "";
+    userRoute = "";
+    driverRouteId = '';
+
+    debugPrint("Authorizing driver with phone: $phoneNumber");
+    final driverProvider = Provider.of<DriverProvider>(context, listen: false);
+
+    final QuerySnapshot driverSnapshot = await db
+        .collection("STAFF_DETAILS")
+        .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
+        .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
+        .get();
+
+    if (driverSnapshot.docs.isNotEmpty) {
+      print("Found driver record");
+      Map<dynamic, dynamic> map = driverSnapshot.docs.first.data() as Map;
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      driverId = map["STAFF_ID"] ?? "";
+      driverName = map["STAFF_NAME"] ?? "";
+      driverPhone = map["STAFF_PHONE_NUMBER"] ?? "";
+      driverRegion = map["STAFF_REGION"] ?? "";
+      driverRegionId = map["STAFF_REGION_ID"] ?? "";
+      driverEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
+      staffDesignation =  map["STAFF_JOB_ROLE"]??"";
+      userRoute = (map["STAFF_ROUTE_ID"] is List && map["STAFF_ROUTE_ID"].isNotEmpty)
+          ? map["STAFF_ROUTE_ID"].first.toString()
+          : "";
       driverRouteNumber = "";
-      staffDesignation = "";
-      userRoute = "";
-      driverRouteId = '';
+      if (map.containsKey('STAFF_ROUTE') && map['STAFF_ROUTE'] is List && map['STAFF_ROUTE'].isNotEmpty) {
+        driverRouteNumber = map['STAFF_ROUTE'].first.toString();
+      }
+      driverRouteId = "";
+      if (map.containsKey('STAFF_ROUTE_ID') && map['STAFF_ROUTE_ID'] is List && map['STAFF_ROUTE_ID'].isNotEmpty) {
+        driverRouteId = map['STAFF_ROUTE_ID'].first.toString();
+      }
 
-      debugPrint("Authorizing driver with phone: $phoneNumber");
-      final driverProvider = Provider.of<DriverProvider>(context, listen: false);
+      print("Loaded driver data:");
+      print("ID: $driverId");
+      print("Name: $driverName");
+      print("Phone: $driverPhone");
+      print("Region: $driverRegion");
+      print("Region ID: $driverRegionId");
+      print("Employee ID: $driverEmployeeId");
+      print("route id : $driverRouteId");
 
-      final QuerySnapshot driverSnapshot = await db
-          .collection("STAFF_DETAILS")
-          .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
-          .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
-          .get();
+      // Save all relevant driver data to SharedPreferences
+      await prefs.setBool('isLoggedIn', true);
+      prefs.setString('driverEmployeeId', driverEmployeeId);
+      prefs.setString('phoneNumber', phoneNumber!);
+      prefs.setString('region', driverRegion);
+      prefs.setString('regionId', driverRegionId);
+      prefs.setString('userId', driverId);
+      prefs.setString('userName', driverName);
+      prefs.setString('staff_phone', driverPhone);
+      prefs.setString('routeId', userRoute);
+      prefs.setString('driverrouteId', driverRouteId);
+      prefs.setString('job_role', map["STAFF_JOB_ROLE"]??"");
+      await prefs.setString('route', driverRouteNumber);
+      staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
+      print("entered tooo droicwer $staffRouteId");
+      print("entered tooo droicwer $userRoute");
+      await prefs.setStringList('routeId', staffRouteId);
+      if (map.containsKey('STAFF_ROUTE')) {
+        List<dynamic> staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
 
-      if (driverSnapshot.docs.isNotEmpty) {
-        print("Found driver record");
-        Map<dynamic, dynamic> map = driverSnapshot.docs.first.data() as Map;
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-        driverId = map["STAFF_ID"] ?? "";
-        driverName = map["STAFF_NAME"] ?? "";
-        driverPhone = map["STAFF_PHONE_NUMBER"] ?? "";
-        driverRegion = map["STAFF_REGION"] ?? "";
-        driverRegionId = map["STAFF_REGION_ID"] ?? "";
-        driverEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
-        staffDesignation =  map["STAFF_JOB_ROLE"]??"";
-        userRoute = (map["STAFF_ROUTE_ID"] is List && map["STAFF_ROUTE_ID"].isNotEmpty)
-            ? map["STAFF_ROUTE_ID"].first.toString()
-            : "";
-        driverRouteNumber = "";
-        if (map.containsKey('STAFF_ROUTE') && map['STAFF_ROUTE'] is List && map['STAFF_ROUTE'].isNotEmpty) {
-          driverRouteNumber = map['STAFF_ROUTE'].first.toString();
+        if (staffRouteList.isNotEmpty) {
+          driverRouteNumber = staffRouteList.first.toString();
         }
-        driverRouteId = "";
-        if (map.containsKey('STAFF_ROUTE_ID') && map['STAFF_ROUTE_ID'] is List && map['STAFF_ROUTE_ID'].isNotEmpty) {
-          driverRouteId = map['STAFF_ROUTE_ID'].first.toString();
+      }
+      prefs.setString('route', driverRouteNumber);
+      Position? position;
+      try {
+        bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+        LocationPermission permission = await Geolocator.checkPermission();
+
+        if (permission == LocationPermission.denied) {
+          permission = await Geolocator.requestPermission();
         }
 
-        print("Loaded driver data:");
-        print("ID: $driverId");
-        print("Name: $driverName");
-        print("Phone: $driverPhone");
-        print("Region: $driverRegion");
-        print("Region ID: $driverRegionId");
-        print("Employee ID: $driverEmployeeId");
-        print("route id : $driverRouteId");
+        if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
+          position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
 
-        // Save all relevant driver data to SharedPreferences
-        await prefs.setBool('isLoggedIn', true);
-        prefs.setString('driverEmployeeId', driverEmployeeId);
-        prefs.setString('phoneNumber', phoneNumber!);
-        prefs.setString('region', driverRegion);
-        prefs.setString('regionId', driverRegionId);
-        prefs.setString('userId', driverId);
-        prefs.setString('userName', driverName);
-        prefs.setString('staff_phone', driverPhone);
-        prefs.setString('routeId', userRoute);
-        prefs.setString('driverrouteId', driverRouteId);
-        prefs.setString('job_role', map["STAFF_JOB_ROLE"]??"");
-        await prefs.setString('route', driverRouteNumber);
-        staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
-        print("entered tooo droicwer $staffRouteId");
-        print("entered tooo droicwer $userRoute");
-        await prefs.setStringList('routeId', staffRouteId);
-        if (map.containsKey('STAFF_ROUTE')) {
-          List<dynamic> staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
-
-          if (staffRouteList.isNotEmpty) {
-            driverRouteNumber = staffRouteList.first.toString();
-          }
-        }
-        prefs.setString('route', driverRouteNumber);
-        Position? position;
-        try {
-          bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-          LocationPermission permission = await Geolocator.checkPermission();
-
-          if (permission == LocationPermission.denied) {
-            permission = await Geolocator.requestPermission();
-          }
-
-          if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
-            position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
-
-            // 🔁 Update Firestore with lat/lng
-            await db.collection("STAFF_DETAILS").doc(driverId).update({
-              "STAFF_LATITUDE": position.latitude,
-              "STAFF_LONGITUDE": position.longitude,
-            });
-          } else {
-            debugPrint("Location permission not granted");
+          // 🔁 Update Firestore with lat/lng
+          await db.collection("STAFF_DETAILS").doc(driverId).update({
+            "STAFF_LATITUDE": position.latitude,
+            "STAFF_LONGITUDE": position.longitude,
+          });
+        } else {
+          debugPrint("Location permission not granted");
         }
       } catch (e) {
         debugPrint("Error getting location: $e");
@@ -595,12 +597,11 @@ class AuthProviderForDriver with ChangeNotifier {
       SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
       SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
       DriverProvider driverProvider=Provider.of<DriverProvider>(context,listen: false);
-print("jcnjnusuvbsuhvbshub ");
-      driverProvider.getDamageDataHome();
-        driverProvider.loadSalesExecutives(driverRouteId);
-        // driverProvider.fetchDailyClosingStatus(driverRouteId);
-        driverProvider. fetchNotifications();
-        driverProvider. fetchDriverStatus(driverRouteId);
+      print("jcnjnusuvbsuhvbshub ");
+      // driverProvider.getDamageDataHome();
+      driverProvider.loadSalesExecutives(driverRegionId);
+      // driverProvider.fetchDailyClosingStatus(driverRouteId);
+      driverProvider. fetchDriverStatus(driverRouteId);
       salesExecutiveProvider.fetchFiveGallonBottlePrice(driverRegion);
       await salesExecutiveProvider.fetchPetBottlesAndAccessories(driverRegion);
       salesManProvider.fetchBuildingsRouteWise(driverRegionId,driverRouteNumber);
@@ -640,6 +641,11 @@ print("jcnjnusuvbsuhvbshub ");
           ),
         );
       }
+    }else{
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      prefs.clear();
+      callNextReplacement(const LoginScreenForDriver(addedById: '', addedByName: '', addedByPhone: '',), context);
+
     }
   }
 
@@ -726,7 +732,7 @@ print("jcnjnusuvbsuhvbshub ");
                 ),
                 child: TextButton(
                     child:
-                        const Text('No', style: TextStyle(color: Colors.black)),
+                    const Text('No', style: TextStyle(color: Colors.black)),
                     onPressed: () async{
                       Navigator.pop(context);
                       final prefs = await SharedPreferences.getInstance();
@@ -747,22 +753,31 @@ print("jcnjnusuvbsuhvbshub ");
                       style: TextStyle(color: Colors.white),
                     ),
                     onPressed: () async {
-                      SharedPreferences prefs =
-                          await SharedPreferences.getInstance();
-                      prefs.clear();
-
+                      SharedPreferences prefs = await SharedPreferences.getInstance();
                       mobileController.clear();
                       otpController.clear();
                       _mobileNumber = '';
                       // You'll need to create or use an existing Login screen for drivers
-                      Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute(
-                              builder: (context) => LoginScreenForDriver(
-                                    addedById: driverId,
-                                    addedByName: driverName,
-                                    addedByPhone: driverPhone,
-                                  )),
-                          (Route<dynamic> route) => false);
+
+                      String? smJobRole = prefs.getString('SM_job_role');
+                      print("jjjjjjjjjjjj $smJobRole");
+                      if(smJobRole=='Salesman'){
+                        AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
+                        authProviderForSalesMan.mobileController.clear();
+                        pushAndRemoveUntil(LoginScreenForSalesMan(), context);
+                        prefs.clear();
+                      }else {
+                        Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(
+                                builder: (context) => LoginScreenForDriver(
+                                  addedById: driverId,
+                                  addedByName: driverName,
+                                  addedByPhone: driverPhone,
+                                )),
+                                (Route<dynamic> route) => false);
+                        prefs.clear();
+                      }
+
                       notifyListeners();
                     }),
               ),

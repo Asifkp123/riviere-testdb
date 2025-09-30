@@ -28,10 +28,7 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     double screenWidth = MediaQuery.of(context).size.width;
-    double screenHeight = MediaQuery.of(context).size.height;
-    double baseFontSize = (screenWidth / 1920) * 14;
-    double baseIconSize = (screenWidth / 1920) * 20;
-    double basePadding = (screenWidth / 1920) * 10;
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -73,6 +70,10 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                         CountCard2(
                           title: "Pending Orders",
                           value: value.phoneOrders_PendingCount.toString(),
+                        ),
+                        CountCard2(
+                          title: "Rescheduled Orders",
+                          value: value.phoneOrders_RecheduledCount.toString(),
                         ),
                         CountCard2(
                           title: "Cancelled Orders",
@@ -357,7 +358,7 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                         SizedBox(
                                           width: width / 10,
                                           child: Text(
-                                            "Edit",
+                                            "Remarks",
                                             style: GoogleFonts.poppins(
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
@@ -445,7 +446,7 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                               19: FixedColumnWidth(width / 10), // Customer Message
                                               20: FixedColumnWidth(width / 10), // Assigned To
                                               21: FixedColumnWidth(width / 10), // Date Of Delivery
-                                              22: FixedColumnWidth(width / 10), // Edit
+                                              22: FixedColumnWidth(width / 9), // Remark
                                               23: FixedColumnWidth(width / 9), // Delivery Status
                                             },
                                             children: List.generate(tValue.activityList.length, (index) {
@@ -496,6 +497,27 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                   });
                                                 }
                                               }
+
+                                              // Coupense
+                                              for (var product in val.couponsListNewForPhoneOrder) {
+                                                var matchedProduct = activity.productModel.firstWhere(
+                                                      (p) => p.productID == product.couponId,
+                                                  orElse: () => SelectedProduct(
+                                                    productID: '',
+                                                    productName: '',
+                                                    productCategory: '',
+                                                    price: '',
+                                                    quantity: 0,
+                                                  ),
+                                                );
+                                                if (matchedProduct.quantity > 0) {
+                                                  productsList.add({
+                                                    'name': product.name,
+                                                    'quantity': matchedProduct.quantity.toString(),
+                                                  });
+                                                }
+                                              }
+
 
                                               return TableRow(
                                                 decoration: BoxDecoration(color: colorRow),
@@ -585,11 +607,11 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                   tableCellText(activity.urgentOrder ? "Yes" : "No", width, height),
                                                   tableCellText(activity.date, width, height),
                                                   tableCellText(activity.time, width, height),
-                                                  tableCellText(activity.customerMessage, width, height),
+                                                tableCellTextToolTip(activity.customerMessage, width, height),
                                                   tableCellText(activity.assignedTo, width, height),
                                                   tableCellText(
                                                         () {
-                                                      if (activity.phoneOrderDeliveryDate == null || activity.phoneOrderDeliveryDate.isEmpty) {
+                                                      if (activity.phoneOrderDeliveryDate == null || activity.phoneOrderDeliveryDate.isEmpty || activity.phoneOrderDeliveryDate == '-') {
                                                         return "N/A";
                                                       }
                                                       try {
@@ -603,49 +625,50 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                     width,
                                                     height,
                                                   ),
-                                                  TableCell(
-                                                    child: InkWell(
-                                                      onTap: () async {
-                                                        val.updatePhoneOrder(activity);
-                                                        value12.selectedCustomerRegion = activity.customerRegion;
-                                                        value12.selectedCustomerID = activity.customerId;
-                                                        value12.selectedCustomerRouteId = activity.customerRoute;
-                                                        value12.selectedCustomerRouteId = activity.dsrBottles;
-                                                        var customers = await val.fetchCustomerDetails(activity.customerMainPhoneNumber);
-                                                        callNext(
-                                                          PhoneOrderPage_CustomerCareWeb(
-                                                            region: activity.customerRegion,
-                                                            cusID: activity.customerId,
-                                                            docID: activity.id,
-                                                            isEdit: true, routeId:activity.customerRoute ,
-
-
-                                                            cusDsrBottles: activity.customerDsrBottles,
-                                                          ),
-                                                          context,
-                                                        );
-                                                      },
-                                                      child: Container(
-                                                        alignment: Alignment.centerLeft,
-                                                        height: height / 15,
-                                                        child: Container(
-                                                          width: width / 18,
-                                                          height: height / 26,
-                                                          decoration: BoxDecoration(
-                                                            color: Colors.blueAccent,
-                                                            borderRadius: BorderRadius.circular(8),
-                                                          ),
-                                                          child: Center(
-                                                            child: Text_Widget(
-                                                              text: "Edit",
-                                                              fontSize: width / 135,
-                                                              color: Colors.white,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
+                                                  tableCellTextToolTip(activity.remarks, width, height),
+                                                  // TableCell(
+                                                  //   child: InkWell(
+                                                  //     onTap: () async {
+                                                  //       val.updatePhoneOrder(activity);
+                                                  //       value12.selectedCustomerRegion = activity.customerRegion;
+                                                  //       value12.selectedCustomerID = activity.customerId;
+                                                  //       value12.selectedCustomerRouteId = activity.customerRoute;
+                                                  //       value12.selectedCustomerDsrBottles =int.parse(activity.dsrBottles) ;
+                                                  //       var customers = await val.fetchCustomerDetails(activity.customerMainPhoneNumber);
+                                                  //       callNext(
+                                                  //         PhoneOrderPage_CustomerCareWeb(
+                                                  //           region: activity.customerRegion,
+                                                  //           cusID: activity.customerId,
+                                                  //           docID: activity.id,
+                                                  //           isEdit: true,
+                                                  //           routeId:activity.customerRoute ,
+                                                  //           cusDsrBottles: activity.customerDsrBottles,
+                                                  //           routeNo:activity.customerRoute ,
+                                                  //         ),
+                                                  //         context,
+                                                  //       );
+                                                  //     },
+                                                  //     child: Container(
+                                                  //       alignment: Alignment.centerLeft,
+                                                  //       height: height / 15,
+                                                  //       child: Container(
+                                                  //         width: width / 18,
+                                                  //         height: height / 26,
+                                                  //         decoration: BoxDecoration(
+                                                  //           color: Colors.blueAccent,
+                                                  //           borderRadius: BorderRadius.circular(8),
+                                                  //         ),
+                                                  //         child: Center(
+                                                  //           child: Text_Widget(
+                                                  //             text: "Edit",
+                                                  //             fontSize: width / 135,
+                                                  //             color: Colors.white,
+                                                  //           ),
+                                                  //         ),
+                                                  //       ),
+                                                  //     ),
+                                                  //   ),
+                                                  // ),
                                                   TableCell(
                                                     child: Container(
                                                       alignment: Alignment.centerLeft,
@@ -654,7 +677,12 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                         width: width / 18,
                                                         height: height / 26,
                                                         decoration: BoxDecoration(
-                                                          color: activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "completed" ? webFC7 : webBC8,
+                                                          color: activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "completed" ? Color(0XFFB4FFC7) :
+                                                          activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "pending" ? Color(0XFFFFC471) :
+                                                          activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "cancelled" ? Color(0XFFFFCBC8):
+                                                          activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "delivered" ?   Color(0XFFB4FFC7) :
+                                                          activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "rescheduled" ? Color(0xffFFAFDDF3) :
+                                                              Color(0xffC3ECFF),
                                                           borderRadius: BorderRadius.circular(12),
                                                         ),
                                                         child: Center(
@@ -682,9 +710,9 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                           },
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: const PaginationWidget(callType: "PHONEORDER"),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 4),
+                        child: PaginationWidget(callType: "PHONEORDER"),
                       ),
                     ],
                   ),
@@ -708,6 +736,27 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
             color: Colors.black,
             fontWeight: FontWeight.w500,
             fontSize: width / 135,
+          ),
+        ),
+      ),
+    );
+  }
+  Widget tableCellTextToolTip(String text, double width, double height, {double? customHeight}) {
+    return TableCell(
+      child: Container(
+        alignment: Alignment.centerLeft,
+        height: customHeight ?? height / 15,
+        child: Tooltip(
+        message: text.isEmpty ? "" : text,
+        preferBelow: false,
+        verticalOffset: -32,
+          child: Text(
+            text,
+            style: GoogleFonts.poppins(
+              color: Colors.black,
+              fontWeight: FontWeight.w500,
+              fontSize: width / 135,
+            ),
           ),
         ),
       ),

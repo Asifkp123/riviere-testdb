@@ -38,12 +38,12 @@ class CustomersSalesman_salesManager extends StatelessWidget {
     this.isSalesMen = false,
     required this.addedById,required this.addedByName,required this.addedByPhone,required this.staffRoute,required this.staffId,required this.staffRegion
   });
-
+  final TextEditingController searchController = TextEditingController();
   @override
   Widget build(BuildContext context) {
     // Get provider reference
     final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
-    final TextEditingController searchController = TextEditingController();
+
 
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -86,29 +86,13 @@ class CustomersSalesman_salesManager extends StatelessWidget {
                               : category == "Sales"
                               ? "SALE"
                               : "FOLLOW_UP";
-                          //  if (executive != null) {
-                          //  provider.getCustomerEnquiry(
-                          // addedById,
-                          //  status,
-                          //    staffRoute,
-                          //  filterByDate: true ,
-                          //  filterDate: DateTime.now(),
-                          //  );
-                          //  } else {
-                          //  // Handle null executive (e.g., use fallback or skip)
-                          //  provider.getCustomerEnquiry(
-                          //  addedById,
-                          //  status,
-                          //    staffRoute,
-                          //  filterByDate: true ,
-                          //  filterDate: DateTime.now(),
-                          //  );}},
+                          provider.onTabChanged(status, staffId, isSalesExecutive, staffRegion);
                         },
           // Optional
 
                         enquiriesCount: provider.enquiriesCount,
                         salesCount: provider.salesCount,
-                        followUpCount: provider.followUpCount, staffId:staffId ,isExecutive: false,regionId: staffRegion,
+                        followUpCount: provider.followUpCount, staffId:staffId ,isExecutive: isSalesExecutive,regionId: staffRegion,
                       );
                     } ),
 
@@ -120,7 +104,7 @@ class CustomersSalesman_salesManager extends StatelessWidget {
                     iconColor: grey5454,
                     controller: searchController,
                     onChanged: (value) {
-                      customerProvider.searchCustomers(value);
+                      customerProvider.searchCustomers(value, currentStatus: provider.currentStatus);
                     },
                     suffixIcon: customerProvider.isSearching
                         ? IconButton(

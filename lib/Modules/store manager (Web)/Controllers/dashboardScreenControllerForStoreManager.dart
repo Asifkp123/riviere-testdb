@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Store Operator/modals/class.dart';
+import '../../Store Operator/modals/staffDetails.dart';
 import '../modal/modalClass.dart';
 
 class DashboardScreenProviderForStoreManager with ChangeNotifier {
@@ -83,7 +84,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   String? selectedExecutiveName;
   String? routeNo;
   String? executiveId;
-  void showRouteBottleStoreWebScreen({bool executive = false, String? executiveName,String? routeNumber,String? exeId}) {
+  String? routeId;
+  void showRouteBottleStoreWebScreen({bool executive = false, String? executiveName,String? routeNumber,String? exeId,String? passRouteId}) {
     showRouteBottleStoreWeb = true;
     isExecutive = executive;
     if (executiveName != null) {
@@ -92,6 +94,9 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       print("Debug: set selectedExecutiveId = $exeId");
     }
     routeNo = routeNumber;
+    routeId =passRouteId;
+    print("Debug: set routeNo = $routeNumber");
+    print("Debug: set routeNoId = $passRouteId");
     executiveId = exeId;
     notifyListeners();
   }
@@ -99,11 +104,12 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
   String? executiveName;
   String? executiveIdForClosing;
-  void showDailyClosingPage({bool executive = false, String? regionId,String? route,String? executiveName,String? executiveId}) {
+  void showDailyClosingPage({bool executive = false, String? regionId,String? route,String? executiveName,String? executiveId,String? passRouteId}) {
     showDailyClosing = true;
     isExecutiveClosing = executive;
     this.regionId = regionId;
     this.route = regionId;
+    routeId =passRouteId;
     this.selectedExecutiveName = executiveName;
     this.executiveIdForClosing = executiveId;
     notifyListeners();
@@ -119,9 +125,25 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   }
 
 
-  void showTransferStatusScreenForRoute({bool executive = false}) {
+  // void showTransferStatusScreenForRoute({bool executive = false}) {
+  //   showTransferStatusForRoute = true;
+  //   routeVisible = executive;
+  //   notifyListeners();
+  // }
+  String? currentRouteNumber;
+  String? currentExecutiveName;
+  void showTransferStatusScreenForRoute({
+    bool executive = false,
+    String? routeNumber,
+    String? executiveName,
+  }) {
     showTransferStatusForRoute = true;
-    routeVisible = executive;
+    routeVisible = true;
+
+
+    this.currentRouteNumber = routeNumber;
+    this.currentExecutiveName = executiveName;
+
     notifyListeners();
   }
 
@@ -526,43 +548,6 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     print('balance = $balance');
     print('=========================');
 
-
-    /// for storeOperator manager add time ......
-    final directLoadedSnapshot = await FirebaseFirestore.instance
-        .collection('STOCK_TRANSFER')
-        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-        .where('REGION_ID', isEqualTo: StoreManagerRegionId)
-        .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-        .where('TRANSFER_STATUS', isEqualTo: "Approved")
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
-        .get();
-
-    for (var doc in directLoadedSnapshot.docs) {
-      final data = doc.data();
-      final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      loaded += filled;
-    }
-
-    /// for driver to driver and executive ....
-
-    final transferToLoadedSnapshot = await FirebaseFirestore.instance
-        .collection('STOCK_TRANSFER')
-        .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
-        .where('REGION_ID', isEqualTo: StoreManagerRegionId)
-        .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-        .where('TRANSFER_STATUS', isEqualTo: "Approved")
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
-        .get();
-
-    for (var doc in transferToLoadedSnapshot.docs) {
-      final data = doc.data();
-      final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      loaded += filled;
-    }
-
-
     final damageSnapshot = await FirebaseFirestore.instance
         .collection('MARK_DAMAGE')
         .where('ROUTE_NUMBER', arrayContains: routeNumber)
@@ -575,7 +560,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
       final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      damaged += filled;
+      final empty = int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+      damaged += filled + empty;
     }
     final shortageOrExcessSnapshot = await FirebaseFirestore.instance
         .collection('SHORTAGE_OR_EXCESS')
@@ -588,14 +574,20 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
     for (var doc in shortageOrExcessSnapshot.docs) {
       final data = doc.data();
-      final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+      final filled = 0;
       final status = data['TYPE']?.toString() ?? '';
+
       int otherProductsCount = 0;
       if (data['OTHER_PRODUCTS'] != null) {
         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>;
         for (var product in otherProducts) {
-          final quantity = int.tryParse(product['quantity'].toString()) ?? 0;
-          otherProductsCount += quantity;
+          final category = product['productCategory']?.toString() ?? '';
+          if (category == "Five Gallon Bottle") {
+            final quantity = (product['quantity'] is num)
+                ? (product['quantity'] as num).toInt()
+                : int.tryParse(product['quantity'].toString()) ?? 0;
+            otherProductsCount += quantity;
+          }
         }
       }
 
@@ -636,6 +628,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
         .where('REGION_ID', isEqualTo: StoreManagerRegionId)
         .where('STATUS', isEqualTo: 'COMPLETED')
+        .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
@@ -650,20 +643,30 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         .collection('SERVICE_AGREEMENTS')
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
         .where('REGION_ID', isEqualTo: StoreManagerRegionId)
+        .where('ADDED_ADMIN_TYPE', whereIn: ["DRIVER","SALESMAN"])
         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
 
     for (var doc in agreementSnapshot.docs) {
       final data = doc.data();
-      final bottleCount = int.tryParse(data['DSR_BOTTLES'].toString()) ?? 0;
       final type = data['AGREEMENT_TYPE']?.toString().toUpperCase() ?? '';
+      final fiveGallonBottle = data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>?;
+      final totalCount = (fiveGallonBottle?['TOTAL_COUNT'] is num)
+          ? (fiveGallonBottle!['TOTAL_COUNT'] as num).toInt()
+          : 0;
 
-      if (type == 'NEW') newAgreement += bottleCount;
-      if (type == 'EXTRA') extraAgreement += bottleCount;
-      if (type == 'RETURN') returnAgreement += bottleCount;
-      if (type == 'CANCEL') cancelAgreement += bottleCount;
-      if (type == 'LOST') lostAgreement += bottleCount;
+      if (type == 'EXTRA') {
+        extraAgreement += totalCount;
+      } else if (type == 'NEW') {
+        newAgreement += totalCount;
+      } else if (type == 'RETURN') {
+        returnAgreement += totalCount;
+      } else if (type == 'CANCEL') {
+        cancelAgreement += totalCount;
+      } else if (type == 'LOST') {
+        lostAgreement += totalCount;
+      }
     }
 
 
@@ -804,6 +807,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       print("Error fetching stock transfer data: $e");
     }
   }
+
   void _calculateAllCounts() {
     totalLoadedCount = 0;
     totalEmptyCount = 0;
@@ -884,11 +888,12 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       final snapshot = await FirebaseFirestore.instance
           .collection('BILLS')
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
           .where('REGION_ID', isEqualTo: operatorRegionId)
           .where('BILL_TYPE', isEqualTo: 'SALE')
           .where('STATUS', isEqualTo: 'COMPLETED')
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
           .get();
 
       Map<String, int> productQuantities = {};
@@ -896,27 +901,41 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       for (var doc in snapshot.docs) {
         final data = doc.data();
 
-        if (data['FIVE_GALLON_BOTTLE'] != null) {
-          final fiveGallonData = data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
-          int totalCount = fiveGallonData['TOTAL_COUNT'] ?? 0;
+        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+          int totalCount = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt();
           if (totalCount > 0) {
             productQuantities["Filled Five Gallon Bottle"] =
                 (productQuantities["Filled Five Gallon Bottle"] ?? 0) + totalCount;
           }
         }
-
         if (data['PRODUCTS'] != null) {
           final products = data['PRODUCTS'] as Map<String, dynamic>;
-
           products.forEach((key, value) {
             if (value is Map<String, dynamic>) {
-              String productName = value['NAME']?.toString().trim() ?? key;
-              int quantity = value['QUANTITY'] ?? 0;
-
-              if (quantity > 0) {
-                productQuantities[productName] =
-                    (productQuantities[productName] ?? 0) + quantity;
+              String? type = value['AGREEMENT_TYPE']?.toString();
+              if (type == 'NEW' || type == 'EXTRA' || type == 'NIL') {
+                String productName = value['NAME']?.toString().trim() ?? key;
+                int quantity = value['QUANTITY'] ?? 0;
+                if (quantity > 0) {
+                  productQuantities[productName] =
+                      (productQuantities[productName] ?? 0) + quantity;
+                }
               }
+            }
+          });
+        }
+
+        if (data['COUPON_DATA'] != null) {
+          final couponData = data['COUPON_DATA'] as Map<String, dynamic>;
+
+          couponData.forEach((couponKey, couponValue) {
+            if (couponValue is Map<String, dynamic>) {
+              int quantity = couponValue['QUANTITY'] ?? 0;
+
+              productQuantities["Fresh Hot & Cool Dispenser"] =
+                  (productQuantities["Fresh Hot & Cool Dispenser"] ?? 0) + quantity;
+              print("COUPON SALE - $couponKey: $quantity added to Fresh Hot & Cool Dispenser");
+
             }
           });
         }
@@ -950,7 +969,9 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
 
   /// executive..
-  Future<void>  fetchDailyFinalClosingCountsExecutive({required String executive,required String routeNumber,}) async {
+  bool _isLoadingStockTransfer = false;
+  bool get isLoadingStockTransfer => _isLoadingStockTransfer;
+  Future<void>  fetchDailyFinalClosingCountsExecutive({required String executive,}) async {
     isLoadingDailyClosingRoute = true;
     SharedPreferences prefs = await SharedPreferences.getInstance();
 
@@ -973,39 +994,6 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     int cancelAgreement = 0;
     int lostAgreement = 0;
 
-    final directLoadedSnapshot = await FirebaseFirestore.instance
-        .collection('STOCK_TRANSFER')
-        .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executive)
-        .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-        .where('TRANSFER_STATUS', isEqualTo: "Approved")
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
-        .get();
-
-    for (var doc in directLoadedSnapshot.docs) {
-      final data = doc.data();
-      final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      loaded += filled;
-    }
-
-    /// for driver to driver and executive ....
-
-    final transferToLoadedSnapshot = await FirebaseFirestore.instance
-        .collection('STOCK_TRANSFER')
-        .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executive)
-        .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-        .where('TRANSFER_STATUS', isEqualTo: "Approved")
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
-        .get();
-
-    for (var doc in transferToLoadedSnapshot.docs) {
-      final data = doc.data();
-      final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      loaded += filled;
-    }
-
-
     final damageSnapshot = await FirebaseFirestore.instance
         .collection('MARK_DAMAGE')
         .where('ADDED_BY', isEqualTo: executive)
@@ -1016,7 +1004,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
       final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      damaged += filled;
+      final empty = int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+      damaged += filled + empty;
     }
     final shortageOrExcessSnapshot = await FirebaseFirestore.instance
         .collection('SHORTAGE_OR_EXCESS')
@@ -1027,15 +1016,20 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
     for (var doc in shortageOrExcessSnapshot.docs) {
       final data = doc.data();
-      final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+      final filled = 0;
       final status = data['TYPE']?.toString() ?? '';
 
       int otherProductsCount = 0;
       if (data['OTHER_PRODUCTS'] != null) {
         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>;
         for (var product in otherProducts) {
-          final quantity = int.tryParse(product['quantity'].toString()) ?? 0;
-          otherProductsCount += quantity;
+          final category = product['productCategory']?.toString() ?? '';
+          if (category == "Five Gallon Bottle") {
+            final quantity = (product['quantity'] is num)
+                ? (product['quantity'] as num).toInt()
+                : int.tryParse(product['quantity'].toString()) ?? 0;
+            otherProductsCount += quantity;
+          }
         }
       }
 
@@ -1048,25 +1042,6 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       if (status == 'Excess') {
         excess += totalCount;
       }
-    }
-
-
-
-    final stockDocs = await FirebaseFirestore.instance
-        .collection('STOCKS')
-        .where('TYPE', isEqualTo: "Sales Executive")
-        .where('TYPE_ID', isEqualTo: executive)
-        .get();
-
-    balance = 0;
-
-    for (var doc in stockDocs.docs) {
-      final data = doc.data();
-      final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE_STOCK'].toString()) ?? 0;
-      balance += filled;
-
-      final emptyBottles = int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE_STOCK'].toString()) ?? 0;
-      emptybottle += emptyBottles;
     }
 
 
@@ -1084,25 +1059,33 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       sales += bottles;
     }
 
-    // final agreementSnapshot = await FirebaseFirestore.instance
-    //     .collection('SERVICE_AGREEMENTS')
-    //     .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-    //     .where('REGION_ID', isEqualTo: operatorRegionId)
-    //     .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-    //     .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
-    //     .get();
-    //
-    // for (var doc in agreementSnapshot.docs) {
-    //   final data = doc.data();
-    //   final bottleCount = int.tryParse(data['DSR_BOTTLES'].toString()) ?? 0;
-    //   final type = data['AGREEMENT_TYPE']?.toString().toUpperCase() ?? '';
-    //
-    //   if (type == 'NEW') newAgreement += bottleCount;
-    //   if (type == 'EXTRA') extraAgreement += bottleCount;
-    //   if (type == 'RETURN') returnAgreement += bottleCount;
-    //   if (type == 'CANCEL') cancelAgreement += bottleCount;
-    //   if (type == 'LOST') lostAgreement += bottleCount;
-    // }
+    final agreementSnapshot = await FirebaseFirestore.instance
+        .collection('SERVICE_AGREEMENTS')
+        .where('ADDED_BY_ID', isEqualTo: executive)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .get();
+
+    for (var doc in agreementSnapshot.docs) {
+      final data = doc.data();
+      final type = data['AGREEMENT_TYPE']?.toString().toUpperCase() ?? '';
+      final fiveGallonBottle = data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>?;
+      final totalCount = (fiveGallonBottle?['TOTAL_COUNT'] is num)
+          ? (fiveGallonBottle!['TOTAL_COUNT'] as num).toInt()
+          : 0;
+
+      if (type == 'EXTRA') {
+        extraAgreement += totalCount;
+      } else if (type == 'NEW') {
+        newAgreement += totalCount;
+      } else if (type == 'RETURN') {
+        returnAgreement += totalCount;
+      } else if (type == 'CANCEL') {
+        cancelAgreement += totalCount;
+      } else if (type == 'LOST') {
+        lostAgreement += totalCount;
+      }
+    }
 
 
 
@@ -1132,13 +1115,54 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     isLoadingDailyClosingRoute = false;
     notifyListeners();
   }
+  Future<void> fetchAllStockTransferDataExe({required String executiveId}) async {
+    _isLoadingStockTransfer = true;
+    notifyListeners();
+    try {
+      allTransferDocuments.clear();
+      loadedTransfers.clear();
+      unloadedTransfers.clear();
+      final now = DateTime.now();
+      final startOfDay = DateTime(now.year, now.month, now.day);
+      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
 
-  Future<void> fetchDailyFinalProductsDetailsExecutive({required String executive,}) async {
+      Query query = FirebaseFirestore.instance.collection('STOCK_TRANSFER');
+
+      query = query.where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId);
+
+      query = query
+          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+
+      final snapshot = await query.get();
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final transferModel = StockTransferClassForReport.fromMap(data);
+
+        allTransferDocuments.add(transferModel);
+        if (transferModel.transferType?.toUpperCase() == 'LOADED') {
+          loadedTransfers.add(transferModel);
+        } else if (transferModel.transferType?.toUpperCase() == 'UNLOADED') {
+          unloadedTransfers.add(transferModel);
+        }
+      }
+      _calculateAllCounts();
+      await fetchDailyFinalProductsDetails(executiveId: executiveId,);
+      await fetchSalesDataExe(executiveId: executiveId);
+
+      _isLoadingStockTransfer = false;
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching stock transfer data executive: $e");
+    }
+  }
+  Future<void> fetchDailyFinalProductsDetails({required String executiveId}) async {
+    print("executiveId" + executiveId);
+
     dailyProductSummaryList.clear();
-    SharedPreferences prefs = await SharedPreferences.getInstance();
 
-    String? staffRegionId = prefs.getString('staffRegionId');
-    print("Starting for  region: $staffRegionId");
     final now = DateTime.now();
     final startOfDay = DateTime(now.year, now.month, now.day);
     final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
@@ -1146,17 +1170,19 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     Map<String, int> productLoadedCountMap = {};
     Map<String, int> productUnloadedCountMap = {};
 
-    final snapshot = await FirebaseFirestore.instance
-        .collection('STOCK_TRANSFER')
-        .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executive)
+    Query query = FirebaseFirestore.instance.collection('STOCK_TRANSFER');
+
+    query = query.where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId);
+
+    query = query
         .where('TRANSFER_STATUS', isEqualTo: "Approved")
-        .where('REGION_ID', isEqualTo: staffRegionId)
         .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
-        .get();
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+
+    final snapshot = await query.get();
 
     for (var doc in snapshot.docs) {
-      final data = doc.data();
+      final data = doc.data() as Map<String, dynamic>;
 
       if (data.containsKey('OTHER_PRODUCTS')) {
         final List<dynamic> products = data['OTHER_PRODUCTS'];
@@ -1197,9 +1223,85 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
     notifyListeners();
   }
+  Future<void> fetchSalesDataExe({required String executiveId}) async {
+    try {
+      print("started..........................");
+      salesDataList.clear();
+      final now = DateTime.now();
+      final startOfDay = DateTime(now.year, now.month, now.day);
+      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+      Query query = FirebaseFirestore.instance.collection('BILLS');
+      query = query.where('ADDED_BY_ID', isEqualTo: executiveId);
+
+      query = query
+          .where('BILL_TYPE', isEqualTo: 'SALE')
+          .where('STATUS', isEqualTo: 'COMPLETED')
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+
+      final snapshot = await query.get();
+
+      Map<String, int> productQuantities = {};
 
 
+      for (var doc in snapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
 
+        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+          int totalCount = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt();
+          if (totalCount > 0) {
+            productQuantities["Filled Five Gallon Bottle"] =
+                (productQuantities["Filled Five Gallon Bottle"] ?? 0) + totalCount;
+          }
+        }
+
+        if (data['PRODUCTS'] != null) {
+          final products = data['PRODUCTS'] as Map<String, dynamic>;
+          products.forEach((key, value) {
+            if (value is Map<String, dynamic>) {
+              String? type = value['AGREEMENT_TYPE']?.toString();
+              if (type == 'NEW' || type == 'EXTRA' || type == 'NIL') {
+                String productName = value['NAME']?.toString().trim() ?? key;
+                int quantity = value['QUANTITY'] ?? 0;
+                if (quantity > 0) {
+                  productQuantities[productName] =
+                      (productQuantities[productName] ?? 0) + quantity;
+                }
+              }
+            }
+          });
+        }
+        if (data['COUPON_DATA'] != null) {
+          final couponData = data['COUPON_DATA'] as Map<String, dynamic>;
+
+          couponData.forEach((couponKey, couponValue) {
+            if (couponValue is Map<String, dynamic>) {
+              int quantity = couponValue['QUANTITY'] ?? 0;
+
+              productQuantities["Fresh Hot & Cool Dispenser"] =
+                  (productQuantities["Fresh Hot & Cool Dispenser"] ?? 0) + quantity;
+              print("COUPON SALE - $couponKey: $quantity added to Fresh Hot & Cool Dispenser");
+
+            }
+          });
+        }
+      }
+
+      salesDataList.clear();
+      productQuantities.forEach((productName, quantity) {
+        salesDataList.add({
+          'productName': productName,
+          'quantity': quantity,
+        });
+      });
+      salesDataList.sort((a, b) => a['productName'].compareTo(b['productName']));
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching sales data: $e");
+    }
+  }
 
 }
 

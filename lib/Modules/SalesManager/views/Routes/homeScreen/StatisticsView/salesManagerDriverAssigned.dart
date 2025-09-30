@@ -40,7 +40,7 @@ class SalesmanAssignedDriverScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     return Scaffold(
       backgroundColor: whiteF4F4,
-      appBar: Appbar_Widget(
+      appBar: const Appbar_Widget(
         title: 'Assigned',
       ),
       body: Padding(
@@ -55,7 +55,7 @@ class SalesmanAssignedDriverScreen extends StatelessWidget {
                       onCategorySelected: (category) {
                         val.setSelectedSalesmanCategory(category);
                         driverPro.clearSharedDataCt();
-                      }, userRouteNumber: userRouteNumber, userRegionId: '',
+                      }, userRouteNumber: userRouteNumber, userRegionId:userRegionId,
                     ),
                     sizedBoxHT15,
                     SizedBox(
@@ -251,6 +251,7 @@ class SalesmanAssignedDriverScreen extends StatelessWidget {
                               building: building,
                               provider: driverPro,
                               addedByPhone: userPhone,addedById: userId,addedByName: userName, userJobRole: userJobRole,
+
                             );
                           },
                         );

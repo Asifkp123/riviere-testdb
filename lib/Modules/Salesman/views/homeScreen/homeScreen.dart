@@ -32,12 +32,10 @@ class HomeScreenForSalesMan extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         child: Consumer2<SalesmenHomescreenProvider,SalesManProvider>(
           builder: (context15,salesHomePro,salesManPro,child) {
-            print("${salesHomePro.selectedMode}testmode");
-
             return Column(
               children: [
                 StreamBuilder<int>(
-                    stream: salesManPro.getNotViewedPendingOrdersStream(route,regionId),
+                    stream: salesManPro.getNotViewedPendingOrdersStreamSalesMan(route,regionId,userId),
                     initialData: 0,
                     builder: (context, snapshot) {
                       int notViewedCount = snapshot.data ?? 0;
@@ -61,15 +59,17 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                           iconColor: blue3F9D,
                                           onDateSelected: (DateTime selectedDate) async {
                                             final prefs = await SharedPreferences.getInstance();
-                                            String? section = prefs.getString('section');
-                                            String? route =  prefs.getString('route');
+                                            String section = prefs.getString('section')??"";
+                                            String route =  prefs.getString('route')??"";
+                                            String regionId =  prefs.getString('regionId')??"";
+                                            String routeId = prefs.getStringList('routeId')?.first ?? '';
                                             DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                             salesManPro.buildingSearchClear();
                                             switch(homeProvider.selectedStatusCategory){
                                               case "Pending":
 
-                                                await salesManPro.fetchPendingSaleBuildings(firstDate, endDate,route!,section!);
+                                                await salesManPro.fetchSaleBuildings('pending',firstDate, endDate,routeId,route,regionId,section);
                                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                                   if (homeProvider.selectedMode != "Expand"){
                                                     salesManPro.collapseAllBuildings();
@@ -82,13 +82,13 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                                 }
                                                 break;
                                               case "Completed":
-                                                await salesManPro.fetchCompletedSaleBuildings(firstDate, endDate,route!,section!);
+                                                await salesManPro.fetchSaleBuildings('completed',firstDate, endDate,routeId,route,regionId,section);
                                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                                   salesManPro.collapseAllBuildings();
                                                 }
                                                 break;
                                               default:
-                                                await salesManPro.fetchCancelledSaleBuilding(firstDate, endDate,route!,section!);
+                                                await salesManPro.fetchSaleBuildings('cancelled',firstDate, endDate,routeId,route,regionId,section);
                                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                                   salesManPro.collapseAllBuildings();
                                                 }
@@ -109,7 +109,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                         child: Row(
                                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                           children: [
-                                            Text(salesManPro.dateController.text.isEmpty?DateFormat('E,dd MMM').format(DateTime.now()):salesManPro.dateController.text),
+                                            Text_Widget(text: salesManPro.dateController.text.isEmpty?DateFormat('E,dd MMM').format(DateTime.now()):salesManPro.dateController.text,fontSize: 14,),
                                             const SizedBox(width: 8),
                                             const Icon(
                                               Icons.calendar_month,
@@ -128,16 +128,20 @@ class HomeScreenForSalesMan extends StatelessWidget {
                               Expanded(
                                 child:Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
                                     builder: (context58, salesManPro, salesHomePro, child) {
-
                                       return InkWell(
                                         onTap: () async {
                                           final prefs = await SharedPreferences.getInstance();
                                           String? region =   prefs.getString('region');
                                           String? regionId = prefs.getString('regionId');
                                           String? routeNumber = prefs.getString('route');
+                                          String? jobRole = prefs.getString('job_role');
+                                          DateTime now = DateTime.now();
+                                          DateTime firstDate = DateTime(now.year, now.month, now.day);
+                                          DateTime endDate =
+                                          firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                                           salesManPro.buildingSearchClear();
-                                          print("Routenumber"+routeNumber!);
-                                          await salesManPro.fetchPhoneOrdersForSalesMan(regionId!,routeNumber, "PENDING");
+                                          salesManPro.updatePhoneOrderDate(now);
+                                          await salesManPro.fetchPhoneOrdersForSalesMan(regionId!,jobRole!,routeNumber??"", "PENDING",firstDate,endDate);
                                           salesHomePro.selectCategoryPhoneOrder('Pending');
                                           callNext(PhoneOrderScreen(
                                             addedByName: userName,
@@ -199,7 +203,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
                 ),
                 sizedBoxHT10,
                 CustomTabBar(onCategorySelected: salesHomePro.selectCategory,
-                  listLength:salesManPro.buildingCustomersCount.toString(),),
+                  listLength:'',),
                 Expanded(
                   child: ListView(
                     shrinkWrap: true,

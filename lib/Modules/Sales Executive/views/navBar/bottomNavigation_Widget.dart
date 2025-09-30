@@ -12,9 +12,13 @@ import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/report
 import 'package:riviere/Modules/Sales%20Executive/views/stockTransferScreen/stockTransfer_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../../Salesman/controllers/ServiceRequestControllers.dart';
+import '../../../Salesman/controllers/salesManProvider.dart';
+import '../../../Salesman/views/serviceRequestScreen/serviceRequestListScreen.dart';
 import '../../controller/salesExecutiveHomeScreenProvider.dart';
 import '../../customers_Screen.dart';
 import '../homeScreen/home_Screen.dart';
+import '../homeScreen/view/TaskScreenForSe/taskScreenForSe.dart';
 import '../notifications/notification_main_screen.dart';
 import '../vehicleStatusScreen/vehicleStatus_Screen.dart';
 
@@ -28,7 +32,7 @@ class BottomNavigation extends StatelessWidget {
     final mainProvider = Provider.of<MainProvider>(context);
     SalesExecutiveHomeScreenProvider salesExHomePro = Provider.of<SalesExecutiveHomeScreenProvider>(context);
     final List<Widget> pages = [
-      HomeScreenForSalesExecutive(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId,),
+      HomeScreenForSalesExecutive(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId, taskId: '',),
       ReportScreen(userId:userId, fromWhere: 'SALES_EXECUTIVE', regionId: regionId,),
       CustomersScreen(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId),
       StockTransferScreen(addedByName: userName,addedById: userId,addedByPhone: userPhone,region: region,regionId: regionId),
@@ -113,8 +117,54 @@ class BottomNavigation extends StatelessWidget {
                       ],
                     ),
                     actions: [
+                      Consumer<Servicerequestcontrollers>(
+                        builder: (context78, provider, child) {
+                          return  IconButton(
+                            onPressed: () {
+
+                              /// old
+                              // SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
+                              // salesmanPro.fetchAssignedPendingTickets(widget.regionId,widget.route);
+                              // provider.fetchPendingServiceRequests(widget.route);
+                              // provider.fetchReturnProductTask(widget.regionId,widget.route);
+                              // callNext(Servicerequestlistscreen(
+                              //   addedById: widget.userId,
+                              //   addedbyName: widget.userName,
+                              //   addedbyPhone: widget.userPhone,
+                              //   addedRoute: widget.route,
+                              // ), context);
+                              /// yasar commented
+                              // sePro.fetchAssignedPendingTicketsForSe(regionId,userId);
+                              // callNext(TaskScreenForSe(), context);
+
+                              SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
+                              salesmanPro.fetchAssignedPendingTasks(regionId,'','SALES_EXECUTIVE',userId);
+                              // provider.fetchPendingServiceRequests(route);
+                              // provider.fetchReturnProductTask(regionId,route);
+                              callNext(PendingTaskScreenForSalesMan(
+                                addedById: userId,
+                                addedbyName: userName,
+                                addedbyPhone: userPhone,
+                                addedRoute: '',region: region,regionId: regionId, taskId: '',
+                              ), context);
+
+                            },
+                            icon: Badge.count(
+                              backgroundColor: Colors.red,
+                              padding: const EdgeInsets.all(1),
+                              isLabelVisible:false,count: 0,
+                              child: const Icon(
+                                Icons.task_outlined,
+                                color: blue3F9D, // Ensure blue3F9D is defined in your project
+                              ),
+                            ),
+
+                          );
+                        },
+                      ),
+
                       StreamBuilder<int>(
-                          stream: provider.getUnreadNotificationsCountForSalesExecutive(regionId,provider.selectedRoute,userId),
+                          stream: provider.getUnreadNotificationsCountForSalesExecutive(regionId,provider.homeSelectedRoute,userId),
                           initialData: 0,
                           builder: (context47, snapshot) {
                             int notViewedCount = snapshot.data ?? 0;
@@ -184,10 +234,10 @@ class BottomNavigation extends StatelessWidget {
                             padding: const EdgeInsets.all(8.0),
                             child: Consumer2<MainProvider,SalesExecutiveProvider>(
                                 builder: (context56, mainPro,value, child) {
-                                  return value.salesExecutiveRouteList.isNotEmpty?
+                                  return value.newRoutesListForSE.isNotEmpty?
                                   ListView.builder(
                                     padding: EdgeInsets.zero,
-                                    itemCount: value.salesExecutiveRouteList.length,
+                                    itemCount: value.newRoutesListForSE.length,
                                     shrinkWrap: true,
                                     scrollDirection: Axis.horizontal,
                                     itemBuilder: (BuildContext context12, int index) {
@@ -201,7 +251,7 @@ class BottomNavigation extends StatelessWidget {
                                             DateTime day = DateTime.now();
                                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                            value.fetchEnquiries(userId,"SAVED",regionId,value.salesExecutiveRouteList[index],firstDate,endDate);
+                                            value.fetchEnquiries(userId,"SAVED",regionId,value.newRoutesListForSE[index],firstDate,endDate);
 
                                           }else{
                                             value.clearCustomerSearch();
@@ -210,7 +260,7 @@ class BottomNavigation extends StatelessWidget {
                                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                             value.clearCalenderVariables();
-                                            value.fetchCustomers(firstDate,endDate,"Referral",userId,value.salesExecutiveRouteList[index]);
+                                            value.fetchCustomers(firstDate,endDate,"Referral",userId,value.newRoutesListForSE[index],regionId);
                                           }
                                         },
                                         child: Container(
@@ -234,7 +284,7 @@ class BottomNavigation extends StatelessWidget {
                                           ),
                                           child: Center(
                                             child: Text(
-                                              value.salesExecutiveRouteList[index],
+                                              value.newRoutesListForSE[index],
                                               style: TextStyle(
                                                   color: isSelected ? whiteFFFF : black0000,
                                                   fontSize: 14),
@@ -282,18 +332,18 @@ class BottomNavigation extends StatelessWidget {
                 builder: (context12,mainPro,saleExPro,saleExHomePro,child) {
                   return BottomNavigationBar(
                     currentIndex: mainPro.selectedIndex,
-                    onTap: (index){
+                    onTap: (index)=>runOnce(() {
                       mainPro.onItemTapped(index);
                       switch(index){
                         case 0:
                           mainPro.updateTabHome('Enquiries');
                           saleExPro.clearCalenderController();
-                          saleExPro.fetchNotificationForSalesExecutive(regionId,saleExPro.selectedRoute);
+                          saleExPro.fetchNotificationForSalesExecutive(regionId,saleExPro.homeSelectedRoute);
                           provider.datePickerController.text= DateFormat('dd-MM-yyyy').format(DateTime.now());
                           DateTime day = DateTime.now();
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                          saleExPro.fetchEnquiries(userId,"SAVED",regionId,saleExPro.salesExecutiveRouteList[saleExPro.selectedHomeRouteIndex],firstDate,endDate);
+                          saleExPro.fetchEnquiries(userId,"SAVED",regionId,saleExPro.newRoutesListForSE[saleExPro.selectedHomeRouteIndex],firstDate,endDate);
 
                           break;
                           case 1:
@@ -309,29 +359,35 @@ class BottomNavigation extends StatelessWidget {
                             saleExPro.fetchDailyClosingStatus(regionID: regionId, id: userId, startOfDay: firstDate, endOfDay: endDate,);
                             salesExHomePro.datePickerDashBoardController.text=DateFormat('dd-MM-yyyy').format(day);
                             saleExPro.fetchSalesReportForSalesExecutive(userId,firstDate,endDate);
+                            saleExPro. getExcessShortageDataForSalesReport();
                           break;
                           case 2:
+                            saleExPro.clearCustomerSearch();
+                            saleExPro.selectRouteHome(0);
                             mainPro.currentCustomersScreenTabItem = 'Customers';
                             saleExPro.searchAllCustomersList.clear();
                             // saleExPro.fetchCustomers("Referral",userId,saleExPro.selectedRoute);
                         case 3:
                           mainPro.updateStockTransferTab('Pending');
+                          saleExPro.checkTodayClosingData();
+                          saleExPro.checkTodayDamageData();
                           saleExPro.fetchStockTransfer();
                           break;
                           case 4:
                           saleExPro.getDamageExe();
-                          saleExPro. getExcessShortageData();
+                          saleExPro. getExcessShortageDataForSalesReport();
                           DateTime day=DateTime.now();
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                           saleExPro.fetchDailyClosingStatus(regionID: regionId, id: userId, startOfDay: firstDate, endOfDay: endDate,);
                           saleExPro.fetchVehicleStatus(userId);
                           saleExPro.fetchUnderExecutives();
+                          saleExPro.checkTodayDamageData();
                           break;
                         default:
                           break;
                       }
-                    },
+                    }),
                     backgroundColor: blue3F9D,
                     selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
                     unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),

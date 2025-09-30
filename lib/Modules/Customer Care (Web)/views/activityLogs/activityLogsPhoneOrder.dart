@@ -698,6 +698,10 @@ class Activitylogsphoneorder extends StatelessWidget {
                                         ),
                                         SizedBox(
                                           width: width / 9,
+                                          child: Text("Remarks", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                        ),
+                                        SizedBox(
+                                          width: width / 9,
                                           child: Row(
                                             mainAxisAlignment: MainAxisAlignment.start,
                                             children: [
@@ -753,6 +757,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                             );
                                           } else {
                                             return Table(
+
                                               columnWidths: {
                                                 0: FixedColumnWidth(width / 19), // SL.No
                                                 // 1: FixedColumnWidth(width / 8), // Region
@@ -786,7 +791,8 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                 8 : FixedColumnWidth(width / 10), // Assigned To
                                                 9 : FixedColumnWidth(width / 10), // Date Of Delivery
                                                 10 : FixedColumnWidth(width / 9), // Customer Message
-                                                11 : FixedColumnWidth(width / 9), // Delivery Status
+                                                11 : FixedColumnWidth(width / 9), // Remarks
+                                                12 : FixedColumnWidth(width / 9), // Delivery Status
                                                 // 14 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Payment Type
                                                 // 15 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Urgent Order
                                                 // 16 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Date Of Order
@@ -859,9 +865,10 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                   }
                                                 }
                                                 return TableRow(
+
                                                   decoration: BoxDecoration(color: colorRow),
                                                   children: [
-                                                    tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 20),
+                                                    tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 15),
                                                     // tableCellText(activity.customerRegion, width, height),
                                                     // tableCellText(activity.customerRoute, width, height),
                                                     tableCellText(activity.agentName, width, height),
@@ -876,34 +883,39 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                     /// Products Column
                                                     TableCell(
                                                       child: Container(
-                                                        width: width / 6,
-                                                        alignment: Alignment.centerLeft,
-                                                        height: productsList.isNotEmpty ? null : height / 15,
-                                                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                        child: productsList.isNotEmpty
-                                                            ? Column(
-                                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                                          children: productsList.map((product) {
-                                                            return Padding(
-                                                              padding: EdgeInsets.symmetric(vertical: 2),
-                                                              child: Text(
-                                                                product['name'],
-                                                                style: GoogleFonts.poppins(
-                                                                  color: Colors.black,
-                                                                  fontWeight: FontWeight.w400,
-                                                                  fontSize: width / 140,
+                                                        // height: height/15,
+                                                        alignment: Alignment.center,
+                                                        child: Container(
+                                                          width: width / 6,
+                                                          alignment: Alignment.centerLeft,
+                                                          height: productsList.isNotEmpty ? null : height / 15,
+                                                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                          child: productsList.isNotEmpty
+                                                              ? Column(
+                                                            mainAxisAlignment: MainAxisAlignment.center,
+                                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                                            children: productsList.map((product) {
+                                                              return Padding(
+                                                                padding: EdgeInsets.symmetric(vertical: 2),
+                                                                child: Text(
+                                                                  product['name'],
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                  overflow: TextOverflow.ellipsis,
                                                                 ),
-                                                                overflow: TextOverflow.ellipsis,
-                                                              ),
-                                                            );
-                                                          }).toList(),
-                                                        )
-                                                            : Text(
-                                                          "No Products",
-                                                          style: GoogleFonts.poppins(
-                                                            color: Colors.grey,
-                                                            fontWeight: FontWeight.w400,
-                                                            fontSize: width / 140,
+                                                              );
+                                                            }).toList(),
+                                                          )
+                                                              : Text(
+                                                            "No Products",
+                                                            style: GoogleFonts.poppins(
+                                                              color: Colors.grey,
+                                                              fontWeight: FontWeight.w400,
+                                                              fontSize: width / 140,
+                                                            ),
                                                           ),
                                                         ),
                                                       ),
@@ -911,34 +923,39 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                     /// Quantity Column
                                                     TableCell(
                                                       child: Container(
-                                                        width: width / 10,
-                                                        alignment: Alignment.centerLeft,
-                                                        height: productsList.isNotEmpty ? null : height / 15,
-                                                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                        child: productsList.isNotEmpty
-                                                            ? Column(
-                                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                                          children: productsList.map((product) {
-                                                            return Padding(
-                                                              padding: EdgeInsets.symmetric(vertical: 2),
-                                                              child: Text(
-                                                                product['quantity'],
-                                                                style: GoogleFonts.poppins(
-                                                                  color: Colors.black,
-                                                                  fontWeight: FontWeight.w400,
-                                                                  fontSize: width / 140,
+                                                        // height: height/15,
+                                                        alignment: Alignment.center,
+                                                        child: Container(
+                                                          width: width / 10,
+                                                          alignment: Alignment.centerLeft,
+                                                          height: productsList.isNotEmpty ? null : height / 15,
+                                                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                          child: productsList.isNotEmpty
+                                                              ? Column(
+                                                            mainAxisAlignment: MainAxisAlignment.center,
+                                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                                            children: productsList.map((product) {
+                                                              return Padding(
+                                                                padding: EdgeInsets.symmetric(vertical: 2),
+                                                                child: Text(
+                                                                  product['quantity'],
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                  textAlign: TextAlign.center,
                                                                 ),
-                                                                textAlign: TextAlign.center,
-                                                              ),
-                                                            );
-                                                          }).toList(),
-                                                        )
-                                                            : Text(
-                                                          "—",
-                                                          style: GoogleFonts.poppins(
-                                                            color: Colors.grey,
-                                                            fontWeight: FontWeight.w400,
-                                                            fontSize: width / 140,
+                                                              );
+                                                            }).toList(),
+                                                          )
+                                                              : Text(
+                                                            "—",
+                                                            style: GoogleFonts.poppins(
+                                                              color: Colors.grey,
+                                                              fontWeight: FontWeight.w400,
+                                                              fontSize: width / 140,
+                                                            ),
                                                           ),
                                                         ),
                                                       ),
@@ -990,10 +1007,11 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                     tableCellText(activity.assignedTo, width, height), // Assigned To
                                                     tableCellText(activity.deliveryDate, width, height), // Date Of Delivery
                                                     tableCellText(activity.customerMessage.isEmpty ? "------" : activity.customerMessage, width, height), // Customer Message
+                                                    tableCellText(activity.remarks.isEmpty ? "---" : activity.remarks, width, height), // Customer Message
                                                     TableCell(
                                                       child: Container(
                                                         alignment: Alignment.centerLeft,
-                                                        height: height / 15,
+                                                        // height: height / 15,
                                                         child: Container(
                                                           width: width / 18,
                                                           height: height / 26,
@@ -1007,7 +1025,9 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                           child: Center(
                                                             child: Text_Widget(
                                                               text: activity.phoneOrderDeliveryStatus=="PENDING"?"Pending":
-                                                              activity.phoneOrderDeliveryStatus=="CANCELLED"?"Cancelled":"Delivered",
+                                                              activity.phoneOrderDeliveryStatus=="CANCELLED"?"Cancelled":
+                                                              activity.phoneOrderDeliveryStatus=="Rescheduled"?"Rescheduled":
+                                                              "Delivered",
                                                               fontSize: width / 135,
                                                               color: Colors.black,
                                                               fontweight: FontWeight.w500,

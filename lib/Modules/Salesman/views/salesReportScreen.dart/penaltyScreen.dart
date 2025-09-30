@@ -222,7 +222,7 @@ class PenaltyScreen extends StatelessWidget {
                                     ),
                                     if (!item.isExpandedList)
                                       Text_Widget(
-                                        text: "${item.totalAmount} AED", fontSize: font12,fontweight: FontWeight.w600,),
+                                        text: "${item.totalPrice} AED", fontSize: font12,fontweight: FontWeight.w600,),
 
                                   ],
                                 ),
@@ -231,28 +231,28 @@ class PenaltyScreen extends StatelessWidget {
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Row(
-                                        children: [
-                                          Text_Widget(
-                                              text: "Bottle count", fontSize: font11),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 8),
-                                            margin: const EdgeInsets.symmetric(
-                                                horizontal: 5),
-                                            constraints:
-                                            BoxConstraints(maxWidth: width / 1.6),
-                                            decoration: BoxDecoration(
-                                              color: greyF3F3,
-                                              borderRadius: BorderRadius.circular(16),
-                                            ),
-                                            child: Text_Widget(
-                                              text:item.bottleCount.toString(),
-                                              fontSize: font12,fontweight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
+                                      // Row(
+                                      //   children: [
+                                      //     Text_Widget(
+                                      //         text: "Water", fontSize: font11),
+                                      //     Container(
+                                      //       padding: const EdgeInsets.symmetric(
+                                      //           horizontal: 8),
+                                      //       margin: const EdgeInsets.symmetric(
+                                      //           horizontal: 5),
+                                      //       constraints:
+                                      //       BoxConstraints(maxWidth: width / 1.6),
+                                      //       decoration: BoxDecoration(
+                                      //         color: greyF3F3,
+                                      //         borderRadius: BorderRadius.circular(16),
+                                      //       ),
+                                      //       child: Text_Widget(
+                                      //         text:item.waterQuantity.toString(),
+                                      //         fontSize: font12,fontweight: FontWeight.w600,
+                                      //       ),
+                                      //     ),
+                                      //   ],
+                                      // ),
                                       if (!item.isExpandedList)
                                         Text_Widget(
                                           text: outputDateTimeFormat.format(item.saleDate),
@@ -400,7 +400,7 @@ class PenaltyScreen extends StatelessWidget {
                                               ],
                                             ),
                                             Text_Widget(
-                                              text: "${item.totalAmount} AED", fontSize: font14,fontweight: FontWeight.w600,),
+                                              text: "${item.totalPrice} AED", fontSize: font14,fontweight: FontWeight.w600,),
                                           ],
                                         ),
                                       ),

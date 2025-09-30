@@ -22,6 +22,8 @@ class Pendingservicerequestlist extends StatefulWidget {
   final String addedByName;
   final String addedByPhone;
   final String addedRoute;
+  final String region;
+  final String regionId;
 
   const Pendingservicerequestlist({
     super.key,
@@ -29,6 +31,8 @@ class Pendingservicerequestlist extends StatefulWidget {
     required this.addedByName,
     required this.addedByPhone,
     required this.addedRoute,
+    required this.region,
+    required this.regionId,
   });
 
   @override
@@ -42,7 +46,7 @@ class _PendingservicerequestlistState extends State<Pendingservicerequestlist> {
     // Schedule fetch after the build phase
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchPendingServiceRequests(widget.addedRoute);
+          .fetchPendingServiceRequests(widget.addedRoute,widget.regionId,);
     });
   }
 
@@ -51,7 +55,7 @@ class _PendingservicerequestlistState extends State<Pendingservicerequestlist> {
     return IssueListScreen(
       addedById: widget.addedById,
       addedByName: widget.addedByName,
-      addedByPhone: widget.addedByPhone,
+      addedByPhone: widget.addedByPhone, region: widget.region, regionId: widget.regionId,
     );
   }
 }
@@ -60,12 +64,16 @@ class IssueListScreen extends StatelessWidget {
   final String addedById;
   final String addedByName;
   final String addedByPhone;
+  final String region;
+  final String regionId;
 
   const IssueListScreen({
     super.key,
     required this.addedById,
     required this.addedByName,
     required this.addedByPhone,
+    required this.region,
+    required this.regionId,
   });
 
   @override
@@ -78,13 +86,6 @@ class IssueListScreen extends StatelessWidget {
 
         if (controller.error != null) {
           return Center(child: Text("Error: ${controller.error}"));
-        }
-
-        if (controller.pendingserviceRequests.isEmpty) {
-          return const Center(child: Padding(
-            padding: EdgeInsets.only(top: 20),
-            child: Text("No Pending Service Requests"),
-          ));
         }
 
         return ListView.builder(
@@ -102,14 +103,15 @@ class IssueListScreen extends StatelessWidget {
                       context,
                       MaterialPageRoute(
                           builder: (context) =>
-                              ServiceScreenForPhoneOrders(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request:request ,)),
+                              ServiceScreenForPhoneOrders(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request:request, region: region, regionId: regionId ,)),
                     );
+
                   }
                   else if (request.requestStatus  == 'SERVICED') {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (context) =>  ServicedForServicedList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request:request)),
+                          builder: (context) =>  ServicedForServicedList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request:request, regionId: regionId,)),
                     );
                   }
                   else if (request.requestStatus == 'RETURNED FROM STORE') {
@@ -249,15 +251,15 @@ class IssueCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(19),
                         image: DecorationImage(
-                          image: request.servicePhoto.isNotEmpty
-                              ? NetworkImage(request.servicePhoto)
-                              : AssetImage('assets/images/water.png') as ImageProvider,
+                          image: request.serviceProductImage!=null
+                              ? MemoryImage(request.serviceProductImage!)
+                              : const AssetImage('assets/images/water.png') as ImageProvider,
                           fit: BoxFit.cover,
-                          onError: (exception, stackTrace) => AssetImage('assets/images/water.png'),
+                          onError: (exception, stackTrace) => const AssetImage('assets/images/water.png'),
                         ),
                       ),
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

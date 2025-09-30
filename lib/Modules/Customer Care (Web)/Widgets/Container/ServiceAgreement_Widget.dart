@@ -177,10 +177,14 @@ class _ServiceAgreementWidgetState extends State<ServiceAgreementWidget> {
                             //     CustomerServiceAgremenScreen(
                             //         customerId: widget.customerId),
                             //     context);
-                              servicePro.fetchInitalPendingTasks("NEW",'',context);
+
+
                               servicePro.resetPendingFilters();
                               servicePro.fetchActivityRegions();
                               servicePro.initializeTabOptions(context, '');
+
+                              servicePro.fetchInitalPendingTasks("NEW",'',context);
+                              servicePro.fetchCountOfTotalAgreements("NEW",'',context);
                               callNext( const ServiceAgremenScreen(fromWhere: '',), context);
 
 
@@ -266,9 +270,12 @@ class _ServiceAgreementWidgetState extends State<ServiceAgreementWidget> {
 
     // Count total agreements
     int total = 0;
-    agreements.forEach((key, list) {
-      total += list.length;
-    });
+    if(agreements.isNotEmpty){
+      agreements.forEach((key, list) {
+        total += list.length;
+      });
+    }
+
 
     // Add summary if there are many agreements
     if (total > 2) {
@@ -286,291 +293,293 @@ class _ServiceAgreementWidgetState extends State<ServiceAgreementWidget> {
     }
 
     // Add each type that has agreements
-    agreements.forEach((type, typeAgreements) {
-      if (typeAgreements.isEmpty) return;
+    if(agreements.isNotEmpty){
+      agreements.forEach((type, typeAgreements) {
+        if (typeAgreements.isEmpty) return;
 
-      // Take only the first agreement per type to keep the widget compact
-      final displayedAgreements = typeAgreements.take(1).toList();
+        // Take only the first agreement per type to keep the widget compact
+        final displayedAgreements = typeAgreements.take(1).toList();
 
-      for (var agreement in displayedAgreements) {
-        sections.add(_buildAgreementCard(agreement));
-      }
-    });
+        for (var agreement in displayedAgreements) {
+          sections.add(AgreementCard(agreement: agreement,));
+        }
+      });
+    }
 
     return sections;
   }
 
-  Widget _buildAgreementCard(ServiceAgreementModel agreement) {
-    final agreementDate =
-        DateTime.fromMicrosecondsSinceEpoch(agreement.addedByDateMillis);
-    // final formattedDate = DateFormat('dd MMM yyyy').format(agreementDate);
-    final formattedDate = DateFormat('dd-MM-yyyy  hh:mm a').format(agreementDate);
-    final formattedTime = DateFormat('hh:mm a').format(agreementDate);
-
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 21, vertical: 13),
-      decoration: BoxDecoration(
-        color: whiteFFFF,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: greyE9E9),
-        boxShadow: [
-          BoxShadow(
-            color: black0000.withOpacity(0.05),
-            spreadRadius: 0,
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          /// Header with agreement type
-          Text_Widget(
-            text: "${agreement.agreementType} Agreement",
-            fontSize: font14,
-            fontweight: wt600,
-            color: black1111,
-          ),
-          sizedBoxHT10,
-          if (agreement.fiveGallonBottle != null)
-          Row(
-            children: [
-              Text_Widget(
-                text: "Five Gallon - ${agreement.derivedSaleType}",
-                fontSize: font14,
-                fontweight: wt500,
-                color: black1111,
-              ),
-              const Spacer(),
-              if (agreement.derivedSaleType.isNotEmpty)
-              Text_Widget(
-                text: agreement.derivedSaleType == "DEPOSIT, FACILITY"
-                ?"${agreement.fiveGallonBottle!['DEPOSIT']} , ${agreement.fiveGallonBottle!['FACILITY']}"
-                :agreement.derivedSaleType == "DEPOSIT"
-                ?"${agreement.fiveGallonBottle!['DEPOSIT']}"
-                :"${agreement.fiveGallonBottle!['FACILITY']}",
-                fontSize: font14,
-                fontweight: wt500,
-                color: black1111,
-              ),
-              sizedBoxWT10,
-              Container(
-                height: 15,
-                width: 1,
-                color: grey5454,
-              ),
-              sizedBoxWT10,
-              Text_Widget(
-                text: "${agreement.totalPrice.toStringAsFixed(2)} AED",
-                fontSize: font14,
-                fontweight: wt500,
-                color: black1111,
-              ),
-
-            ],
-          ),
-          sizedBoxHT10,
-          Text_Widget(
-            text: formattedDate,
-            fontSize: font12,
-            fontweight: wt400,
-            color: grey5454,
-          ),
-          // Container(
-          //   padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-          //   decoration: BoxDecoration(
-          //     color: _getAgreementTypeColor(agreement.agreementType)
-          //         .withOpacity(0.1),
-          //     borderRadius: BorderRadius.only(
-          //       topLeft: Radius.circular(15),
-          //       topRight: Radius.circular(15),
-          //     ),
-          //   ),
-          //   child: Row(
-          //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          //     children: [
-          //       Row(
-          //         children: [
-          //           Container(
-          //             padding: EdgeInsets.all(6),
-          //             decoration: BoxDecoration(
-          //               color: _getAgreementTypeColor(agreement.agreementType)
-          //                   .withOpacity(0.2),
-          //               borderRadius: BorderRadius.circular(8),
-          //             ),
-          //             child: Icon(
-          //               _getAgreementIcon(agreement.agreementType),
-          //               color: _getAgreementTypeColor(agreement.agreementType),
-          //               size: 16,
-          //             ),
-          //           ),
-          //           SizedBox(width: 8),
-          //           Text_Widget(
-          //             text: "${agreement.agreementType} Agreement",
-          //             fontSize: font13,
-          //             fontweight: wt600,
-          //             color: _getAgreementTypeColor(agreement.agreementType),
-          //           ),
-          //         ],
-          //       ),
-          //       Container(
-          //         padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          //         decoration: BoxDecoration(
-          //           color: blue3F9D.withOpacity(0.1),
-          //           borderRadius: BorderRadius.circular(12),
-          //         ),
-          //         child: Text_Widget(
-          //           text: "${agreement.totalPrice.toStringAsFixed(2)} AED",
-          //           fontSize: font12,
-          //           fontweight: wt600,
-          //           color: blue3F9D,
-          //         ),
-          //       ),
-          //     ],
-          //   ),
-          // ),
-
-          // Details
-          // Padding(
-          //   padding: EdgeInsets.all(15),
-          //   child: Column(
-          //     crossAxisAlignment: CrossAxisAlignment.start,
-          //     children: [
-          //       // Location info if available
-          //       if (agreement.floorNumber != null ||
-          //           agreement.roomNumber != null)
-          //         Container(
-          //           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          //           margin: EdgeInsets.only(bottom: 8),
-          //           decoration: BoxDecoration(
-          //             color: greyE9E9.withOpacity(0.3),
-          //             borderRadius: BorderRadius.circular(8),
-          //           ),
-          //           child: Row(
-          //             mainAxisSize: MainAxisSize.min,
-          //             children: [
-          //               Icon(Icons.location_on_outlined,
-          //                   size: 14, color: grey5454),
-          //               SizedBox(width: 4),
-          //               Text_Widget(
-          //                 text: [
-          //                   if (agreement.buildingName.isNotEmpty)
-          //                     agreement.buildingName,
-          //                   if (agreement.floorNumber != null)
-          //                     "Floor: ${agreement.floorNumber}",
-          //                   if (agreement.roomNumber != null)
-          //                     "Room: ${agreement.roomNumber}",
-          //                 ].join(', '),
-          //                 fontSize: font11,
-          //                 fontweight: wt400,
-          //                 color: grey5454,
-          //               ),
-          //             ],
-          //           ),
-          //         ),
-          //
-          //       // Bottle type information
-          //       if (agreement.derivedSaleType.isNotEmpty)
-          //         Row(
-          //           children: [
-          //             Icon(Icons.info_outline, size: 14, color: black1111),
-          //             SizedBox(width: 6),
-          //             Text_Widget(
-          //               text: agreement.derivedSaleType,
-          //               fontSize: font13,
-          //               fontweight: wt500,
-          //               color: black1111,
-          //             ),
-          //           ],
-          //         ),
-          //       sizedBoxHT8,
-          //
-          //       // Bottle details
-          //       if (agreement.fiveGallonBottle != null)
-          //         Container(
-          //           padding: EdgeInsets.all(8),
-          //           decoration: BoxDecoration(
-          //             color: greyE9E9.withOpacity(0.3),
-          //             borderRadius: BorderRadius.circular(8),
-          //           ),
-          //           child: Row(
-          //             mainAxisAlignment: MainAxisAlignment.spaceAround,
-          //             children: _buildBottleItems(agreement.fiveGallonBottle!),
-          //           ),
-          //         ),
-          //
-          //       // Required and DSR bottles
-          //       if (agreement.requiredBottle > 0 || agreement.dsrBottle > 0)
-          //         Container(
-          //           padding: EdgeInsets.all(8),
-          //           margin: EdgeInsets.only(top: 8),
-          //           decoration: BoxDecoration(
-          //             color: greyE9E9.withOpacity(0.3),
-          //             borderRadius: BorderRadius.circular(8),
-          //           ),
-          //           child: Row(
-          //             mainAxisAlignment: MainAxisAlignment.spaceAround,
-          //             children: [
-          //               if (agreement.requiredBottle > 0)
-          //                 _buildInfoItem(
-          //                   "Required",
-          //                   "${agreement.requiredBottle}",
-          //                   Icons.water_drop_outlined,
-          //                 ),
-          //               if (agreement.dsrBottle > 0)
-          //                 _buildInfoItem(
-          //                   "DSR Bottles",
-          //                   "${agreement.dsrBottle}",
-          //                   Icons.inventory_2_outlined,
-          //                 ),
-          //             ],
-          //           ),
-          //         ),
-          //
-          //       sizedBoxHT10,
-          //
-          //       // Date and added by info
-          //       Row(
-          //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          //         children: [
-          //           Row(
-          //             children: [
-          //               Icon(Icons.calendar_today, size: 12, color: grey5454),
-          //               SizedBox(width: 4),
-          //               Text_Widget(
-          //                 text: formattedDate,
-          //                 fontSize: font11,
-          //                 fontweight: wt400,
-          //                 color: grey5454,
-          //               ),
-          //               SizedBox(width: 8),
-          //               Icon(Icons.access_time, size: 12, color: grey5454),
-          //               SizedBox(width: 4),
-          //               Text_Widget(
-          //                 text: formattedTime,
-          //                 fontSize: font11,
-          //                 fontweight: wt400,
-          //                 color: grey5454,
-          //               ),
-          //             ],
-          //           ),
-          //           Text_Widget(
-          //             text: "By: ${agreement.addedByName}",
-          //             fontSize: font11,
-          //             fontweight: wt400,
-          //             color: grey5454,
-          //           ),
-          //         ],
-          //       ),
-          //     ],
-          //   ),
-          // ),
-        ],
-      ),
-    );
-  }
+  // Widget _buildAgreementCard(ServiceAgreementModel agreement) {
+  //   final agreementDate =
+  //       DateTime.fromMicrosecondsSinceEpoch(agreement.addedByDateMillis);
+  //   // final formattedDate = DateFormat('dd MMM yyyy').format(agreementDate);
+  //   final formattedDate = DateFormat('dd-MM-yyyy  hh:mm a').format(agreementDate);
+  //   final formattedTime = DateFormat('hh:mm a').format(agreementDate);
+  //
+  //   return Container(
+  //     margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+  //     padding: const EdgeInsets.symmetric(horizontal: 21, vertical: 13),
+  //     decoration: BoxDecoration(
+  //       color: whiteFFFF,
+  //       borderRadius: BorderRadius.circular(15),
+  //       border: Border.all(color: greyE9E9),
+  //       boxShadow: [
+  //         BoxShadow(
+  //           color: black0000.withOpacity(0.05),
+  //           spreadRadius: 0,
+  //           blurRadius: 6,
+  //           offset: const Offset(0, 2),
+  //         ),
+  //       ],
+  //     ),
+  //     child: Column(
+  //       crossAxisAlignment: CrossAxisAlignment.start,
+  //       children: [
+  //         /// Header with agreement type
+  //         Text_Widget(
+  //           text: "${agreement.agreementType} Agreement",
+  //           fontSize: font14,
+  //           fontweight: wt600,
+  //           color: black1111,
+  //         ),
+  //         sizedBoxHT10,
+  //         if (agreement.fiveGallonBottle != null)
+  //         Row(
+  //           children: [
+  //             Text_Widget(
+  //               text: "Five Gallon - ${agreement.derivedSaleType}",
+  //               fontSize: font14,
+  //               fontweight: wt500,
+  //               color: black1111,
+  //             ),
+  //             const Spacer(),
+  //             if (agreement.derivedSaleType.isNotEmpty)
+  //             Text_Widget(
+  //               text: agreement.derivedSaleType == "DEPOSIT, FACILITY"
+  //               ?"${agreement.fiveGallonBottle!['DEPOSIT']} , ${agreement.fiveGallonBottle!['FACILITY']}"
+  //               :agreement.derivedSaleType == "DEPOSIT"
+  //               ?"${agreement.fiveGallonBottle!['DEPOSIT']}"
+  //               :"${agreement.fiveGallonBottle!['FACILITY']}",
+  //               fontSize: font14,
+  //               fontweight: wt500,
+  //               color: black1111,
+  //             ),
+  //             sizedBoxWT10,
+  //             Container(
+  //               height: 15,
+  //               width: 1,
+  //               color: grey5454,
+  //             ),
+  //             sizedBoxWT10,
+  //             Text_Widget(
+  //               text: "${agreement.totalPrice.toStringAsFixed(2)} AED",
+  //               fontSize: font14,
+  //               fontweight: wt500,
+  //               color: black1111,
+  //             ),
+  //
+  //           ],
+  //         ),
+  //         sizedBoxHT10,
+  //         Text_Widget(
+  //           text: formattedDate,
+  //           fontSize: font12,
+  //           fontweight: wt400,
+  //           color: grey5454,
+  //         ),
+  //         // Container(
+  //         //   padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+  //         //   decoration: BoxDecoration(
+  //         //     color: _getAgreementTypeColor(agreement.agreementType)
+  //         //         .withOpacity(0.1),
+  //         //     borderRadius: BorderRadius.only(
+  //         //       topLeft: Radius.circular(15),
+  //         //       topRight: Radius.circular(15),
+  //         //     ),
+  //         //   ),
+  //         //   child: Row(
+  //         //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //         //     children: [
+  //         //       Row(
+  //         //         children: [
+  //         //           Container(
+  //         //             padding: EdgeInsets.all(6),
+  //         //             decoration: BoxDecoration(
+  //         //               color: _getAgreementTypeColor(agreement.agreementType)
+  //         //                   .withOpacity(0.2),
+  //         //               borderRadius: BorderRadius.circular(8),
+  //         //             ),
+  //         //             child: Icon(
+  //         //               _getAgreementIcon(agreement.agreementType),
+  //         //               color: _getAgreementTypeColor(agreement.agreementType),
+  //         //               size: 16,
+  //         //             ),
+  //         //           ),
+  //         //           SizedBox(width: 8),
+  //         //           Text_Widget(
+  //         //             text: "${agreement.agreementType} Agreement",
+  //         //             fontSize: font13,
+  //         //             fontweight: wt600,
+  //         //             color: _getAgreementTypeColor(agreement.agreementType),
+  //         //           ),
+  //         //         ],
+  //         //       ),
+  //         //       Container(
+  //         //         padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+  //         //         decoration: BoxDecoration(
+  //         //           color: blue3F9D.withOpacity(0.1),
+  //         //           borderRadius: BorderRadius.circular(12),
+  //         //         ),
+  //         //         child: Text_Widget(
+  //         //           text: "${agreement.totalPrice.toStringAsFixed(2)} AED",
+  //         //           fontSize: font12,
+  //         //           fontweight: wt600,
+  //         //           color: blue3F9D,
+  //         //         ),
+  //         //       ),
+  //         //     ],
+  //         //   ),
+  //         // ),
+  //
+  //         // Details
+  //         // Padding(
+  //         //   padding: EdgeInsets.all(15),
+  //         //   child: Column(
+  //         //     crossAxisAlignment: CrossAxisAlignment.start,
+  //         //     children: [
+  //         //       // Location info if available
+  //         //       if (agreement.floorNumber != null ||
+  //         //           agreement.roomNumber != null)
+  //         //         Container(
+  //         //           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+  //         //           margin: EdgeInsets.only(bottom: 8),
+  //         //           decoration: BoxDecoration(
+  //         //             color: greyE9E9.withOpacity(0.3),
+  //         //             borderRadius: BorderRadius.circular(8),
+  //         //           ),
+  //         //           child: Row(
+  //         //             mainAxisSize: MainAxisSize.min,
+  //         //             children: [
+  //         //               Icon(Icons.location_on_outlined,
+  //         //                   size: 14, color: grey5454),
+  //         //               SizedBox(width: 4),
+  //         //               Text_Widget(
+  //         //                 text: [
+  //         //                   if (agreement.buildingName.isNotEmpty)
+  //         //                     agreement.buildingName,
+  //         //                   if (agreement.floorNumber != null)
+  //         //                     "Floor: ${agreement.floorNumber}",
+  //         //                   if (agreement.roomNumber != null)
+  //         //                     "Room: ${agreement.roomNumber}",
+  //         //                 ].join(', '),
+  //         //                 fontSize: font11,
+  //         //                 fontweight: wt400,
+  //         //                 color: grey5454,
+  //         //               ),
+  //         //             ],
+  //         //           ),
+  //         //         ),
+  //         //
+  //         //       // Bottle type information
+  //         //       if (agreement.derivedSaleType.isNotEmpty)
+  //         //         Row(
+  //         //           children: [
+  //         //             Icon(Icons.info_outline, size: 14, color: black1111),
+  //         //             SizedBox(width: 6),
+  //         //             Text_Widget(
+  //         //               text: agreement.derivedSaleType,
+  //         //               fontSize: font13,
+  //         //               fontweight: wt500,
+  //         //               color: black1111,
+  //         //             ),
+  //         //           ],
+  //         //         ),
+  //         //       sizedBoxHT8,
+  //         //
+  //         //       // Bottle details
+  //         //       if (agreement.fiveGallonBottle != null)
+  //         //         Container(
+  //         //           padding: EdgeInsets.all(8),
+  //         //           decoration: BoxDecoration(
+  //         //             color: greyE9E9.withOpacity(0.3),
+  //         //             borderRadius: BorderRadius.circular(8),
+  //         //           ),
+  //         //           child: Row(
+  //         //             mainAxisAlignment: MainAxisAlignment.spaceAround,
+  //         //             children: _buildBottleItems(agreement.fiveGallonBottle!),
+  //         //           ),
+  //         //         ),
+  //         //
+  //         //       // Required and DSR bottles
+  //         //       if (agreement.requiredBottle > 0 || agreement.dsrBottle > 0)
+  //         //         Container(
+  //         //           padding: EdgeInsets.all(8),
+  //         //           margin: EdgeInsets.only(top: 8),
+  //         //           decoration: BoxDecoration(
+  //         //             color: greyE9E9.withOpacity(0.3),
+  //         //             borderRadius: BorderRadius.circular(8),
+  //         //           ),
+  //         //           child: Row(
+  //         //             mainAxisAlignment: MainAxisAlignment.spaceAround,
+  //         //             children: [
+  //         //               if (agreement.requiredBottle > 0)
+  //         //                 _buildInfoItem(
+  //         //                   "Required",
+  //         //                   "${agreement.requiredBottle}",
+  //         //                   Icons.water_drop_outlined,
+  //         //                 ),
+  //         //               if (agreement.dsrBottle > 0)
+  //         //                 _buildInfoItem(
+  //         //                   "DSR Bottles",
+  //         //                   "${agreement.dsrBottle}",
+  //         //                   Icons.inventory_2_outlined,
+  //         //                 ),
+  //         //             ],
+  //         //           ),
+  //         //         ),
+  //         //
+  //         //       sizedBoxHT10,
+  //         //
+  //         //       // Date and added by info
+  //         //       Row(
+  //         //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //         //         children: [
+  //         //           Row(
+  //         //             children: [
+  //         //               Icon(Icons.calendar_today, size: 12, color: grey5454),
+  //         //               SizedBox(width: 4),
+  //         //               Text_Widget(
+  //         //                 text: formattedDate,
+  //         //                 fontSize: font11,
+  //         //                 fontweight: wt400,
+  //         //                 color: grey5454,
+  //         //               ),
+  //         //               SizedBox(width: 8),
+  //         //               Icon(Icons.access_time, size: 12, color: grey5454),
+  //         //               SizedBox(width: 4),
+  //         //               Text_Widget(
+  //         //                 text: formattedTime,
+  //         //                 fontSize: font11,
+  //         //                 fontweight: wt400,
+  //         //                 color: grey5454,
+  //         //               ),
+  //         //             ],
+  //         //           ),
+  //         //           Text_Widget(
+  //         //             text: "By: ${agreement.addedByName}",
+  //         //             fontSize: font11,
+  //         //             fontweight: wt400,
+  //         //             color: grey5454,
+  //         //           ),
+  //         //         ],
+  //         //       ),
+  //         //     ],
+  //         //   ),
+  //         // ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
   Widget _buildAgreementCardOld(ServiceAgreementModel agreement) {
     final agreementDate =
@@ -847,5 +856,235 @@ class _ServiceAgreementWidgetState extends State<ServiceAgreementWidget> {
       default:
         return Icons.description_outlined;
     }
+  }
+}
+
+
+
+class AgreementCard extends StatelessWidget {
+  final ServiceAgreementModel agreement;
+
+  // Show per-line price (right-most value).
+  final bool showLinePrice;
+
+  const AgreementCard({
+    super.key,
+    required this.agreement,
+    this.showLinePrice = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // Keep same behavior as your snippet (microseconds):
+    // final agreementDate = DateTime.fromMicrosecondsSinceEpoch(agreement.addedByDateMillis);
+    final formattedDate = DateFormat('dd-MM-yyyy  hh:mm a')
+        .format(DateTime.fromMillisecondsSinceEpoch(agreement.addedByDateMillis));
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 21, vertical: 13),
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: greyE9E9),
+        boxShadow: [
+          BoxShadow(
+            color: black0000.withOpacity(0.05),
+            spreadRadius: 0,
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header with agreement type
+
+          Text_Widget(
+            text: "${agreement.agreementType} Agreement",
+            fontSize: font14,
+            fontweight: wt600,
+            color: black1111,
+          ),
+          sizedBoxHT10,
+
+          if (agreement.fiveGallonBottle != null) ...[
+            // Two lines: Deposit ... [count | total], Facility ... [count | total]
+            if (_hasDeposit(agreement)) ...[
+              _lineRow(
+
+                // leftLabel: "DEPOSIT",
+                leftLabel: "Five Gallon (DEPOSIT)",//_getFiveGallonName(agreement, "DEPOSIT"),
+                count: _getCount(agreement, "DEPOSIT"),
+                price: showLinePrice
+                    ? _resolveLinePrice(type: "DEPOSIT", agreement: agreement)
+                    : "      0 AED",
+              ),
+              sizedBoxHT6,
+            ],
+            ///SHIB COMMENTED
+            if (_hasFacility(agreement)) ...[
+              _lineRow(
+                // leftLabel: "Facility",
+                leftLabel: "Five Gallon (FACILITY)",
+                count: _getCount(agreement, "FACILITY"),
+                // price: showLinePrice
+                //     ? _resolveLinePrice(type: "FACILITY", agreement: agreement)
+                price  : "      0 AED",
+              ),
+            ],
+          ],
+          //displaying facility products
+          if (agreement.products != null) ..._buildProductRows(agreement),
+
+
+          sizedBoxHT10,
+
+          // Optional: show grand total below lines (remove if not needed)
+          Row(
+            children: [
+              Expanded(
+                child: Text_Widget(
+                  text: "Total",
+                  fontSize: font14,
+                  fontweight: wt500,
+                  color: grey5454,
+                ),
+              ),
+              Text_Widget(
+                text: agreement.totalAmountOFFiveGallonFacility,
+                fontSize: font14,
+                fontweight: wt500,
+                color: black1111,
+              ),
+            ],
+          ),
+
+          sizedBoxHT10,
+
+          // Date text
+          Text_Widget(
+            text: formattedDate,
+            fontSize: font12,
+            fontweight: wt400,
+            color: grey5454,
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Right-aligned "count | total" unit, with a thin divider between them
+  Widget _rightBlock({required int count, required String price}) {
+    print("hghhghiiiiiiii price=$price");
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text_Widget(
+          text: "$count",
+          fontSize: font14,
+          fontweight: wt500,
+          color: black1111,
+        ),
+        if (price != null) ...[
+          sizedBoxWT10,
+          Container(height: 16, width: 1, color: grey5454),
+          sizedBoxWT10,
+          Text_Widget(
+            // text: "${(double.tryParse(price) ?? 0).toStringAsFixed(2)} AED",
+            text: price,
+            fontSize: font14,
+            fontweight: wt500,
+            color: black1111,
+          ),
+        ],
+      ],
+    );
+  }
+
+  // Single line: Left label, right aligned count | total
+  Widget _lineRow({
+    required String leftLabel,
+    required int count,
+    required String price,
+  }) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text_Widget(
+            text: leftLabel,
+            fontSize: font14,
+            fontweight: wt500,
+            color: black1111,
+          ),
+        ),
+        _rightBlock(count: count, price: price),
+      ],
+    );
+  }
+
+  bool _hasDeposit(ServiceAgreementModel a) =>
+      (a.fiveGallonBottle?["DEPOSIT"] ?? 0) is int &&
+          ((a.fiveGallonBottle?["DEPOSIT"] ?? 0) as int) > 0;
+
+  bool _hasFacility(ServiceAgreementModel a) =>
+      (a.fiveGallonBottle?["FACILITY"] ?? 0) is int &&
+          ((a.fiveGallonBottle?["FACILITY"] ?? 0) as int) > 0;
+
+  int _getCount(ServiceAgreementModel a, String key) =>
+      (a.fiveGallonBottle?[key] ?? 0) as int;
+
+  String _getFiveGallonName(ServiceAgreementModel a, String key) =>
+      (a.products?[key] ?? '') as String;
+
+  List<Widget> _buildProductRows(ServiceAgreementModel agreement) {
+    final List<Widget> rows = [];
+
+    // Products is a map: key -> productData
+    final productsMap = agreement.products ?? {};
+
+    productsMap.forEach((key, value) {
+      final agreementType = value["AGREEMENT_TYPE"]?.toString() ?? "";
+      if (agreementType.toLowerCase() == "sales") return; // skip sales
+
+      final name = value["NAME"]?.toString() ?? key;
+      print("gggggggggggggggfdf $name");
+      final count = (value["QUANTITY"] is int) ? value["QUANTITY"] as int : 0;
+      print("fffffffffffggggggggg $count");
+
+      rows.add(
+        _lineRow(
+          leftLabel: "$name ($agreementType)",
+          count: count,
+          price: "      0 AED", // not required as per your format
+        ),
+      );
+      rows.add(sizedBoxHT6);
+    });
+
+    return rows;
+  }
+
+
+
+  // Example price splitter: proportional to counts (adjust to your business rules)
+  String _resolveLinePrice({
+    required String type, // "DEPOSIT" or "FACILITY"
+    required ServiceAgreementModel agreement,
+  }) {
+    final depositCount = _getCount(agreement, "DEPOSIT");
+    final facilityCount = _getCount(agreement, "FACILITY");
+    final totalCount = depositCount + facilityCount;
+
+    print("qqqqqqqqqqq totalCount= $totalCount");
+    if (totalCount == 0) return "0";
+    // if (type == "DEPOSIT" && facilityCount == 0) return agreement.totalPrice.toString();
+    // if (type == "FACILITY" && depositCount == 0) return agreement.totalPrice.toString();
+
+    final share =
+        (type == "DEPOSIT" ? depositCount : facilityCount) / totalCount;
+    // return agreement.totalPrice * share;
+    return agreement.totalAmountOFFiveGallonFacility;
   }
 }

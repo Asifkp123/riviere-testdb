@@ -17,6 +17,8 @@ class CustomerDetailsModel {
   final String isBachelor;
   final String isExistingCustomer;
   final String isCreditCustomer;
+  final String approvedCreditCustomer;
+  final String creditCustomerStatus;
   final double customerPrice;
   final String buildingName;
   final String buildingNumber;
@@ -41,9 +43,10 @@ class CustomerDetailsModel {
   final int requiredBottles;
   final int noOfDispensers;
   final String previousSupplier;
+  final String previousSupplierId;
   final double currentPrice;
   final int weeklyConsumption;
-  final String dndStatus;
+   String dndStatus;
   final String remarks;
   final String authorityName;
   final String designation;
@@ -64,11 +67,12 @@ class CustomerDetailsModel {
   final Map<String, dynamic> coupons;
   double totalAmount;
   int dsrBottles;
+  int approvedFocBottles;
   final DateTime? lastServiceDate;
   final DateTime? inActiveDate;
   final String? section;
   final int? focBottlesCount;
-  final bool? enableDndStatus;
+   bool? enableDndStatus;
 
   CustomerDetailsModel({
     required this.addedByName,
@@ -84,6 +88,8 @@ class CustomerDetailsModel {
     this.isBachelor = 'NO',
     this.isExistingCustomer = 'NO',
     this.isCreditCustomer = 'NO',
+    this.approvedCreditCustomer = 'NO',
+    this.creditCustomerStatus = '',
     this.customerPrice = 0.0,
     this.buildingName = '',
     this.buildingNumber = '',
@@ -108,6 +114,7 @@ class CustomerDetailsModel {
     this.requiredBottles = 0,
     this.noOfDispensers = 0,
     this.previousSupplier = '',
+    this.previousSupplierId = '',
     this.currentPrice = 0,
     this.weeklyConsumption = 0,
     this.dndStatus = '',
@@ -131,6 +138,7 @@ class CustomerDetailsModel {
     this.coupons = const {},
     this.totalAmount = 0,
     this.dsrBottles = 0,
+    this.approvedFocBottles = 0,
     this.lastServiceDate,
     this.inActiveDate,
      this.section,
@@ -184,6 +192,8 @@ class CustomerDetailsModel {
       isBachelor: 'NO',
       isExistingCustomer: 'NO',
         isCreditCustomer: 'NO',
+        approvedCreditCustomer: 'NO',
+        creditCustomerStatus: '',
       customerPrice: 15.5,
       buildingName: 'Al Fattan Tower',
       buildingNumber: 'B-123',
@@ -207,6 +217,7 @@ class CustomerDetailsModel {
       requiredBottles: 8,
       noOfDispensers: 2,
       previousSupplier: 'Aqua Fresh',
+        previousSupplierId: 'Aqua Fresh',
       currentPrice: 16.0,
       weeklyConsumption: 10,
       dndStatus: 'NO',
@@ -263,6 +274,7 @@ class CustomerDetailsModel {
       },
       totalAmount: 124.0,
       dsrBottles: 1,
+        approvedFocBottles: 0,
       regionId: 'R1739871714485000',
       lastServiceDate: DateTime.now(),
       inActiveDate:DateTime.now(),
@@ -285,6 +297,8 @@ class CustomerDetailsModel {
     String? isBachelor,
     String? isExistingCustomer,
     String? isCreditCustomer,
+    String? approvedCreditCustomer,
+    String? creditCustomerStatus,
     double? customerPrice,
     String? buildingName,
     String? buildingNumber,
@@ -309,6 +323,7 @@ class CustomerDetailsModel {
     int? requiredBottles,
     int? noOfDispensers,
     String? previousSupplier,
+    String? previousSupplierId,
     double? currentPrice,
     int? weeklyConsumption,
     String? dndStatus,
@@ -332,11 +347,12 @@ class CustomerDetailsModel {
     Map<String, dynamic>? coupons,
     double? totalAmount,
     int? dsrBottles,
+    int? approvedFocBottles,
     DateTime? lastServiceDate,
     DateTime? inActiveDate,
     final String? section,
     final int? focBottlesCount,
-    final bool? enableDndStatus,
+     bool? enableDndStatus,
   }) {
     return CustomerDetailsModel(
       addedByName: addedByName ?? this.addedByName,
@@ -352,6 +368,8 @@ class CustomerDetailsModel {
       isBachelor: isBachelor ?? this.isBachelor,
       isExistingCustomer: isExistingCustomer ?? this.isExistingCustomer,
         isCreditCustomer: isCreditCustomer ?? this.isCreditCustomer,
+        approvedCreditCustomer: approvedCreditCustomer ?? this.approvedCreditCustomer,
+        creditCustomerStatus: creditCustomerStatus ?? this.creditCustomerStatus,
       customerPrice: customerPrice ?? this.customerPrice,
       buildingName: buildingName ?? this.buildingName,
       buildingNumber: buildingNumber ?? this.buildingNumber,
@@ -376,6 +394,7 @@ class CustomerDetailsModel {
       requiredBottles: requiredBottles ?? this.requiredBottles,
       noOfDispensers: noOfDispensers ?? this.noOfDispensers,
       previousSupplier: previousSupplier ?? this.previousSupplier,
+        previousSupplierId: previousSupplierId ?? this.previousSupplierId,
       currentPrice: currentPrice ?? this.currentPrice,
       weeklyConsumption: weeklyConsumption ?? this.weeklyConsumption,
       dndStatus: dndStatus ?? this.dndStatus,
@@ -399,6 +418,7 @@ class CustomerDetailsModel {
       coupons: coupons != null ? Map.from(coupons) : Map.from(this.coupons),
       totalAmount: totalAmount ?? this.totalAmount,
       dsrBottles: dsrBottles ?? this.dsrBottles,
+        approvedFocBottles: approvedFocBottles ?? this.approvedFocBottles,
       lastServiceDate: lastServiceDate ?? this.lastServiceDate,
       inActiveDate:lastServiceDate ?? this.lastServiceDate,
       section: section?? this.section,
@@ -474,6 +494,8 @@ class CustomerDetailsModel {
       isBachelor: isBachelor,
       isExistingCustomer: isExistingCustomer,
         isCreditCustomer: isCreditCustomer,
+      approvedCreditCustomer: approvedCreditCustomer,
+      creditCustomerStatus: creditCustomerStatus,
       customerPrice: customerPrice,
       buildingName: buildingName,
       buildingNumber: buildingNumber,
@@ -500,6 +522,7 @@ class CustomerDetailsModel {
       requiredBottles: requiredBottles,
       noOfDispensers: noOfDispensers,
       previousSupplier: previousSupplier,
+      previousSupplierId: previousSupplierId,
       currentPrice: currentPrice,
       weeklyConsumption: weeklyConsumption,
       dndStatus: dndStatus,
@@ -531,6 +554,7 @@ class CustomerDetailsModel {
       coupons: clonedCoupons,
       totalAmount: totalAmount,
       dsrBottles: dsrBottles,
+      approvedFocBottles: approvedFocBottles,
       lastServiceDate: lastServiceDate != null
           ? DateTime.fromMillisecondsSinceEpoch(lastServiceDate!.millisecondsSinceEpoch)
           : null,
@@ -539,6 +563,22 @@ class CustomerDetailsModel {
           : null,
       section: section,enableDndStatus: enableDndStatus,
     );
+  }
+  static double _toDoubleSafe(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is String && value.isNotEmpty) {
+      return double.tryParse(value) ?? 0.0;
+    }
+    return 0.0; // fallback for "", null, etc.
+  }
+  static int _toIntSafe(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is double) return value.toInt();
+    if (value is String) return int.tryParse(value) ?? 0;
+    return 0;
   }
 
   // Factory constructor for creating a CustomerModel from a map (Firestore document)
@@ -615,7 +655,9 @@ class CustomerDetailsModel {
       isBachelor: map['CUSTOMER_BACHELOR'] ?? 'NO',
       isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',
         isCreditCustomer: map['CREDIT_CUSTOMER'] ?? 'NO',
-      customerPrice: (map['CUSTOMER_PRICE'] ?? 0.0).toDouble(),
+      approvedCreditCustomer: map['APPROVED_CREDIT_CUSTOMER'] ?? 'NO',
+      creditCustomerStatus: map['CREDIT_CUSTOMER_STATUS'] ?? '',
+      customerPrice:_toDoubleSafe(map['CUSTOMER_PRICE']),
       buildingName: map['BUILDING_NAME'] ?? '',
       buildingNumber: map['BUILDING_NUMBER'] ??'',
       buildingId: map['BUILDING_ID'] ?? '',
@@ -635,13 +677,16 @@ class CustomerDetailsModel {
       mainRoad: map['MAIN_ROAD'] ?? '',
       landMark: map['LAND_MARK'] ?? '',
       serviceDay: map['DELIVERY_DAY'] ?? '',
-      latitude: (map['LATITUDE'] ?? 0).toDouble(),
-      longitude: (map['LONGITUDE'] ?? 0).toDouble(),
-      requiredBottles: (map['REQUIRED_BOTTLES'] ?? 0).toInt(),
-      noOfDispensers: (map['NUMBER_OF_DISPENSER'] ?? 0),
+      latitude:_toDoubleSafe(map['LATITUDE']),
+      longitude:_toDoubleSafe(map['LONGITUDE']),
+      // longitude: (map['LONGITUDE'] ?? 0).toDouble(),
+      requiredBottles: _toIntSafe(map['REQUIRED_BOTTLES']),
+      noOfDispensers: _toIntSafe(map['NUMBER_OF_DISPENSER']),
       previousSupplier: map['CURRENT_SUPPLIER'] ?? '',
-      currentPrice: (map['CURRENT_PRICE'] ?? 0).toDouble(),
-      weeklyConsumption: (map['CURRENT_WEEKLY_CONSUMPTION'] ?? 0).toInt(),
+      previousSupplierId: map['CURRENT_SUPPLIER_ID'] ?? '',
+      currentPrice:_toDoubleSafe(map['CURRENT_PRICE']),
+      // currentPrice: (map['CURRENT_PRICE'] ?? 0).toDouble(),
+      weeklyConsumption: _toIntSafe(map['CURRENT_WEEKLY_CONSUMPTION']),
       dndStatus: map['DND_STATUS'] ?? '',
       remarks: map['REMARKS'] ?? '',
       authorityName: map['AUTHORITY_NAME'] ?? '',
@@ -669,8 +714,10 @@ class CustomerDetailsModel {
       fiveGallonBottle: fiveGallonBottle,
       products: products,
       coupons: coupons,
-      totalAmount:(map["TOTAL_AMOUNT"]??0).toDouble(),
-      dsrBottles:(map["DSR_BOTTLES"]??0).toInt(),
+      totalAmount:_toDoubleSafe(map['TOTAL_AMOUNT']),
+      // totalAmount:(map["TOTAL_AMOUNT"]??0).toDouble(),
+      dsrBottles:_toIntSafe(map["DSR_BOTTLES"]??0),
+      approvedFocBottles:_toIntSafe(map["APPROVED_FOC_BOTTLES"]),
       regionId:  map['REGION_ID'] ?? '',
       lastServiceDate:  map['LAST_SERVICE_DATE'] != null ? (map['LAST_SERVICE_DATE'] as Timestamp).toDate():null,
       inActiveDate:  map['INACTIVE_DATE'] != null ? (map['INACTIVE_DATE'] as Timestamp).toDate():null,
@@ -679,6 +726,7 @@ class CustomerDetailsModel {
       enableDndStatus: (map["DND_STATUS"] ?? "") == "YES" ? true : false,
 
     );
+
   }
 
   // Convert CustomerModel to a map for storing in Firestore
@@ -698,6 +746,8 @@ class CustomerDetailsModel {
       'CUSTOMER_BACHELOR': isBachelor,
       'CUSTOMER_EXISTING_CUSTOMER': isExistingCustomer,
       'CREDIT_CUSTOMER': isCreditCustomer,
+      'APPROVED_CREDIT_CUSTOMER': approvedCreditCustomer,
+      'CREDIT_CUSTOMER_STATUS': creditCustomerStatus,
       'CUSTOMER_PRICE': customerPrice,
       'BUILDING_NAME': buildingName,
       'BUILDING_NUMBER': buildingNumber,
@@ -721,6 +771,7 @@ class CustomerDetailsModel {
       'REQUIRED_BOTTLES': requiredBottles,
       'NUMBER_OF_DISPENSER': noOfDispensers,
       'CURRENT_SUPPLIER': previousSupplier,
+      'CURRENT_SUPPLIER_ID': previousSupplierId,
       'CURRENT_PRICE': currentPrice,
       'CURRENT_WEEKLY_CONSUMPTION': weeklyConsumption,
       'DND_STATUS': dndStatus,
@@ -750,6 +801,7 @@ class CustomerDetailsModel {
       'COUPONS': coupons,
       'TOTAL_AMOUNT': totalAmount,
       'DSR_BOTTLES': dsrBottles,
+      'APPROVED_FOC_BOTTLES': approvedFocBottles,
       'INACTIVE_DATE':  inActiveDate != null
     ? Timestamp.fromDate(inActiveDate!)
         : FieldValue.serverTimestamp(),
@@ -809,7 +861,6 @@ class FiveGallonBottleModel {
     };
   }
 }
-
 class ProductsModel {
   final String productId;
   final String productName;
@@ -819,6 +870,8 @@ class ProductsModel {
   String productImage;
   String productCategory;
   int salesCount;
+  String agreementType;
+  String returnProductId;
 
   ProductsModel({
     required this.productId,
@@ -829,29 +882,22 @@ class ProductsModel {
     this.productImage = '',
     this.productCategory = '',
     this.salesCount = 0,
+    this.agreementType = '',
+    this.returnProductId = '',
   });
 
-  // factory ProductsModel.fromMap(Map<String, dynamic> map) {
-  //   return ProductsModel(
-  //     productId: map['PRODUCT_ID'] ?? '',
-  //     productName: map['NAME'] ?? '',
-  //     price: (map['PRICE'] ?? 0).toDouble(),
-  //     quantity: (map['QUANTITY'] ?? 1).toInt(),
-  //     plans: map['PLAN'] ?? '',
-  //     productCategory: map['CATEGORY'] ?? '',
-  //     salesCount: 0,
-  //   );
-  // }
   factory ProductsModel.fromMap(Map<String, dynamic> map) {
     return ProductsModel(
-      productId:       map['PRODUCT_ID']       as String?  ?? '',
-      productName:     map['NAME']             as String?  ?? '',
-      price:           (map['PRICE']    as num? ?? 0).toDouble(),
-      quantity:        (map['QUANTITY'] as num? ?? 1).toInt(),
-      plans:           map['PLAN']             as String?  ?? '',
-      productImage:       map['IMAGE_URL']             as String?  ?? '',
-      productCategory: map['CATEGORY']         as String?  ?? '',
-      salesCount:      0,
+      productId: map['PRODUCT_ID'] as String? ?? '',
+      productName: map['NAME'] as String? ?? '',
+      price: (map['PRICE'] as num? ?? 0).toDouble(),
+      quantity: (map['QUANTITY'] as num? ?? 1).toInt(),
+      plans: map['PLAN'] as String? ?? '',
+      productImage: map['IMAGE_URL'] as String? ?? '',
+      productCategory: map['CATEGORY'] as String? ?? '',
+      salesCount: 0,
+      agreementType: map['AGREEMENT_TYPE'] as String? ?? '',
+      returnProductId: map['RETURN_PRODUCT_ID'] as String? ?? '',
     );
   }
 
@@ -864,10 +910,12 @@ class ProductsModel {
       'PLAN': plans,
       'CATEGORY': productCategory,
       'SALE_COUNT': salesCount,
+      'AGREEMENT_TYPE': agreementType,
+      'RETURN_PRODUCT_ID': returnProductId,
     };
   }
 
-  // CopyWith method
+  /// Creates a new instance with optional overrides
   ProductsModel copyWith({
     String? productId,
     String? productName,
@@ -877,6 +925,8 @@ class ProductsModel {
     String? productImage,
     String? category,
     int? saleCount,
+    String? agreementType,
+    String? returnProductId,
   }) {
     return ProductsModel(
       productId: productId ?? this.productId,
@@ -887,6 +937,23 @@ class ProductsModel {
       productImage: productImage ?? this.productImage,
       productCategory: category ?? this.productCategory,
       salesCount: saleCount ?? this.salesCount,
+      agreementType: agreementType ?? this.agreementType,
+      returnProductId: returnProductId ?? this.returnProductId,
+    );
+  }
+
+  /// Makes an exact clone (deep copy)
+  ProductsModel copy() {
+    return ProductsModel(
+      productId: productId,
+      productName: productName,
+      price: price,
+      quantity: quantity,
+      plans: plans,
+      productImage: productImage,
+      productCategory: productCategory,
+      salesCount: salesCount,
+      agreementType: agreementType,
     );
   }
 }
@@ -946,5 +1013,14 @@ class PhoneOrderProducts {
           ? (map['TOTAL_PRICE']).toDouble()
           : price * quantity,
     );
+  }
+  Map<String, dynamic> toMap() {
+    return {
+      'CATEGORY': category,
+      'NAME': name,
+      'PRICE': price,
+      'QUANTITY': quantity,
+      'TOTAL_PRICE': totalPrice,
+    };
   }
 }

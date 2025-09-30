@@ -75,9 +75,9 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     lockApp();
     getPackageName();
     getAppVersion();
-    fixedOtpChecking();
+    // fixedOtpChecking();
     otpController = TextEditingController();
-    initConnectivity();
+    // initConnectivity();
   }
 
   // Getters
@@ -106,7 +106,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     });
 
     // Check connectivity every 30 seconds
-    _connectivityTimer = Timer.periodic(const Duration(seconds: 30), (timer) {
+    _connectivityTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
       _checkConnectivity();
     });
   }
@@ -564,8 +564,80 @@ class AuthProviderForStoreOperator with ChangeNotifier {
   }
 
   // Authorize store operator and load their data
-  Future<void> userAuthorizedForStoreOperator(
-      String? phoneNumber, BuildContext context) async {
+  // Future<void> userAuthorizedForStoreOperator(String? phoneNumber, BuildContext context)
+  // async {
+  //   operatorEmployeeId = "";
+  //   operatorId = "";
+  //   operatorName = "";
+  //   operatorPhone = "";
+  //   operatorRegion = "";
+  //   operatorRegionId = "";
+  //   operatorStoreId = "";
+  //   operatorStoreName = "";
+  //
+  //   debugPrint("Authorizing store operator with phone: $phoneNumber");
+  //   DbProviderForStoreOperator storeOperatorProvider =
+  //       Provider.of<DbProviderForStoreOperator>(context, listen: false);
+  //
+  //   final QuerySnapshot operatorSnapshot = await db
+  //       .collection("STAFF_DETAILS")
+  //       .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
+  //       .where("STAFF_JOB_ROLE", isEqualTo: "Store Operator")
+  //       .get();
+  //
+  //   if (operatorSnapshot.docs.isNotEmpty) {
+  //     print("Found store operator record");
+  //     Map<dynamic, dynamic> map = operatorSnapshot.docs.first.data() as Map;
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //
+  //     operatorId = map["STAFF_ID"] ?? "";
+  //     operatorName = map["STAFF_NAME"] ?? "";
+  //     operatorPhone = map["STAFF_PHONE_NUMBER"] ?? "";
+  //     operatorRegion = map["STAFF_REGION"] ?? "";
+  //     operatorRegionId = map["STAFF_REGION_ID"] ?? "";
+  //     operatorEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
+  //     operatorStoreId = map["STAFF_STORE_ID"] ?? "";
+  //     operatorStoreName = map["STAFF_STORE_NAME"] ?? "";
+  //     print("Loaded operator data:");
+  //     print("ID: $operatorId");
+  //     print("Name: $operatorName");
+  //     print("Phone: $operatorPhone");
+  //     print("Region: $operatorRegion");
+  //     print("Region ID: $operatorRegionId");
+  //     print("Employee ID: $operatorEmployeeId");
+  //     print("Store ID: $operatorStoreId");
+  //     print("Store Name: $operatorStoreName");
+  //     // Save all relevant operator data to SharedPreferences
+  //     await prefs.setBool('isLoggedIn', true);
+  //     prefs.setString('operatorEmployeeId', operatorEmployeeId);
+  //     prefs.setString('operatorPhoneNumber', phoneNumber!);
+  //     prefs.setString('operatorRegion', operatorRegion);
+  //     prefs.setString('operatorRegionId', operatorRegionId);
+  //     prefs.setString('operatorId', operatorId);
+  //     prefs.setString('operatorName', operatorName);
+  //     prefs.setString('operatorStoreId', operatorStoreId);
+  //     prefs.setString('operatorStoreName', operatorStoreName);
+  //
+  //     //if (packageName == "com.spine.storeoperator") {
+  //     // Initialize necessary data for the store operator
+  //     storeOperatorProvider.checkStoreOperatorExists(context, operatorPhone);
+  //     storeOperatorProvider.getNotification();
+  //
+  //     Navigator.pushReplacement(
+  //         context,
+  //         MaterialPageRoute(
+  //             builder: (context) => NavBar_storeOparator(
+  //                   addedById: operatorId,
+  //                   addedByName: operatorName,
+  //                   addedByPhone: operatorPhone,
+  //               regionId: operatorRegionId,
+  //                 )));
+  //     // }
+  //   }
+  // }
+
+
+  Future<void> userAuthorizedForStoreOperator(String? phoneNumber, BuildContext context) async {
     operatorEmployeeId = "";
     operatorId = "";
     operatorName = "";
@@ -575,9 +647,13 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     operatorStoreId = "";
     operatorStoreName = "";
 
-    debugPrint("Authorizing store operator with phone: $phoneNumber");
+    // debugPrint("⏳ Authorizing store operator with phone: $phoneNumber at ${DateTime.now()}");
+    //
     DbProviderForStoreOperator storeOperatorProvider =
-        Provider.of<DbProviderForStoreOperator>(context, listen: false);
+    Provider.of<DbProviderForStoreOperator>(context, listen: false);
+
+    final startQuery = DateTime.now();
+    debugPrint("📡 Starting Firestore query at $startQuery");
 
     final QuerySnapshot operatorSnapshot = await db
         .collection("STAFF_DETAILS")
@@ -585,10 +661,17 @@ class AuthProviderForStoreOperator with ChangeNotifier {
         .where("STAFF_JOB_ROLE", isEqualTo: "Store Operator")
         .get();
 
+    final endQuery = DateTime.now();
+    // debugPrint("✅ Firestore query finished at $endQuery , took: ${endQuery.difference(startQuery).inMilliseconds} ms");
+
     if (operatorSnapshot.docs.isNotEmpty) {
-      print("Found store operator record");
+      // debugPrint("📌 Found operator record at ${DateTime.now()}");
+
       Map<dynamic, dynamic> map = operatorSnapshot.docs.first.data() as Map;
       SharedPreferences prefs = await SharedPreferences.getInstance();
+
+      final startPrefs = DateTime.now();
+      // debugPrint("💾 Writing SharedPreferences at $startPrefs");
 
       operatorId = map["STAFF_ID"] ?? "";
       operatorName = map["STAFF_NAME"] ?? "";
@@ -598,16 +681,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
       operatorEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
       operatorStoreId = map["STAFF_STORE_ID"] ?? "";
       operatorStoreName = map["STAFF_STORE_NAME"] ?? "";
-      print("Loaded operator data:");
-      print("ID: $operatorId");
-      print("Name: $operatorName");
-      print("Phone: $operatorPhone");
-      print("Region: $operatorRegion");
-      print("Region ID: $operatorRegionId");
-      print("Employee ID: $operatorEmployeeId");
-      print("Store ID: $operatorStoreId");
-      print("Store Name: $operatorStoreName");
-      // Save all relevant operator data to SharedPreferences
+
       await prefs.setBool('isLoggedIn', true);
       prefs.setString('operatorEmployeeId', operatorEmployeeId);
       prefs.setString('operatorPhoneNumber', phoneNumber!);
@@ -618,25 +692,33 @@ class AuthProviderForStoreOperator with ChangeNotifier {
       prefs.setString('operatorStoreId', operatorStoreId);
       prefs.setString('operatorStoreName', operatorStoreName);
 
-      //if (packageName == "com.spine.storeoperator") {
-      // Initialize necessary data for the store operator
+      final endPrefs = DateTime.now();
+      // debugPrint("✅ SharedPreferences saved at $endPrefs , took: ${endPrefs.difference(startPrefs).inMilliseconds} ms");
+
+      final startProvider = DateTime.now();
+      // debugPrint("📲 Calling provider methods at $startProvider");
+
       storeOperatorProvider.checkStoreOperatorExists(context, operatorPhone);
       storeOperatorProvider.getNotification();
+
+      final endProvider = DateTime.now();
+      // debugPrint("✅ Provider methods done at $endProvider , took: ${endProvider.difference(startProvider).inMilliseconds} ms");
 
       Navigator.pushReplacement(
           context,
           MaterialPageRoute(
               builder: (context) => NavBar_storeOparator(
-                    addedById: operatorId,
-                    addedByName: operatorName,
-                    addedByPhone: operatorPhone,
+                addedById: operatorId,
+                addedByName: operatorName,
+                addedByPhone: operatorPhone,
                 regionId: operatorRegionId,
-                  )));
-      // }
+              )));
+
+      // debugPrint("🚀 Navigation started at ${DateTime.now()}");
     }
   }
 
-  // Show logout confirmation dialog
+
   logOutAlert(BuildContext context) {
     AlertDialog alert = AlertDialog(
       backgroundColor: Colors.white,

@@ -53,21 +53,27 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                 itemBuilder: (context56, index) {
                   var item=provider.filterEnquiriesList[index];
                   return InkWell(
-                      onTap: () {
+                      onTap: ()=>runOnce(() {
                         provider.clearPickUpControllers();
                         mainPro.toggleDismiss();
                         provider.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
                             provider.setFollowupNotRequired(false);
+                            if(item.customerCategory=="Watchman"){
+                              provider.fetchFocRequestStatus(customerDetailsModel.customerId);
+                            }
+                            provider.fetchCouponRegionWise(region);
+                            provider.fetchPetBottlesAndAccessories(region);
                             // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
-                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'UPDATE',), context);
+                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,
+                              fromWhere: 'UPDATE', fromTasks: '', taskId: '',), context);
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(content: Text('Customer details not found'))
                             );
                           }
                         });
-                      },
+                      }),
                       child: FollowUpHomeContainer_Widget(
                         data: item,
                       ),
@@ -97,22 +103,25 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                   itemBuilder: (context56, index) {
                     var item=provider.followedUpEnquiriesList[index];
                     return InkWell(
-                      onTap: () {
+                      onTap: ()=>runOnce(() {
                         provider.clearPickUpControllers();
                         mainPro.toggleDismiss();
                         provider.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
                             provider.setFollowupNotRequired(false);
                             provider.editFollowUpDate(customerDetailsModel.followUpDate!,customerDetailsModel.remarks!);
+                            if(item.customerCategory=="Watchman"){
+                              provider.fetchFocRequestStatus(customerDetailsModel.customerId);
+                            }
                             // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
-                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'EDIT',), context);
+                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'EDIT', fromTasks: '', taskId: '',), context);
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(content: Text('Customer details not found'))
                             );
                           }
                         });
-                      },
+                      }),
                       child: FollowUpHomeContainer_Widget(
                         data: item,
                       ),

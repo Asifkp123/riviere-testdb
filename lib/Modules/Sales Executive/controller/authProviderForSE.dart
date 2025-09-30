@@ -24,6 +24,7 @@ import '../../../Constants/myColors.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../../updateScreen.dart';
 import '../../Admin(web)/controllers/pagination_provider.dart';
+import '../../Salesman/controllers/authProviderForSalesMan.dart';
 import '../../Salesman/controllers/salesmanHomeScreenController.dart';
 import '../../Salesman/controllers/serviceAgreementController.dart';
 import '../loginScreen.dart';
@@ -101,6 +102,8 @@ class AuthProviderForSE with ChangeNotifier {
     _connectivityTimer?.cancel();
     _connectivitySubscription?.cancel();
     otpController.dispose();
+    _otpSub?.cancel();
+    _otpSub = null;
     super.dispose();
   }
 
@@ -187,7 +190,7 @@ class AuthProviderForSE with ChangeNotifier {
       notifyListeners();
       return;
     }
-
+     print("mobail number..........."+mobileNumber);
     final QuerySnapshot adminSnapshot = await db
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: mobileNumber)
@@ -423,22 +426,32 @@ userAuthorizedForSE(phoneNumber, context);
     });
 
   }
+  StreamSubscription<DatabaseEvent>? _otpSub;
+
   void checkValueForKey(String targetKey, String pin, BuildContext context) {
     _isLoading = true;
     notifyListeners();
-    mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
-      if (databaseEvent.snapshot.exists) {
-        Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
 
-        map.forEach((key, value) {
-          String keyControllerValue = key.toString();
-          String valueControllerValue = value.toString();
+    // Cancel any existing subscription before starting a new one
+    _otpSub?.cancel();
+    _otpSub = null;
+
+    _otpSub = mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) async {
+      if (!context.mounted) return; // ✅ prevents crashes if widget unmounted
+
+      if (databaseEvent.snapshot.exists) {
+        final map = Map<String, dynamic>.from(
+          databaseEvent.snapshot.value as Map,
+        );
+
+        for (final entry in map.entries) {
+          final keyControllerValue = entry.key.toString();
+          final valueControllerValue = entry.value.toString();
 
           if (keyControllerValue == targetKey) {
             if (valueControllerValue == pin) {
-
               userAuthorizedForSE(mobileController.text, context);
-            }else{
+            } else {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   backgroundColor: Colors.red,
@@ -449,12 +462,19 @@ userAuthorizedForSE(phoneNumber, context);
               otpController.clear();
               notifyListeners();
             }
+
+            // ✅ Safely cancel the subscription after handling
+            if (_otpSub != null) {
+              await _otpSub!.cancel();
+              _otpSub = null;
+            }
+            break;
           }
-        });
+        }
       }
     });
-
   }
+
 
   String? packageName;
 
@@ -475,6 +495,18 @@ userAuthorizedForSE(phoneNumber, context);
   String staffRegionId= "";
   List<dynamic> salesExecutiveRouteList=[];
   List<String> salesExecutiveAllRouteList=[];
+
+  Future<void> refreshUserDataInBackground(String phoneNumber, BuildContext context) async {
+    try {
+      print("Background refresh started for phone: $phoneNumber");
+
+      await userAuthorizedForSE(phoneNumber, context);
+
+      print("Background refresh completed successfully");
+    } catch (e) {
+      print('Background refresh failed: $e');
+    }
+  }
   Future<void> userAuthorizedForSE(String? phoneNumber, BuildContext context) async {
      staffEmployeeId="";
      staffId= "";
@@ -487,7 +519,7 @@ userAuthorizedForSE(phoneNumber, context);
     debugPrint("ddddddddddd "+phoneNumber!);
     SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
     SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
-
+     AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
     final QuerySnapshot staffSnapshot = await db
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
@@ -510,9 +542,16 @@ userAuthorizedForSE(phoneNumber, context);
             staffEmployeeId= map["STAFF_EMPLOYEE_ID"]??"";
       List<String> staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
       List<String> staffRouteForSt = List<String>.from(map["STAFF_ROUTE"] ?? []);
+      if (map.containsKey('STAFF_ROUTE')) {
+        if (staffRouteForSt.isNotEmpty) {
+         String staffRoute = staffRouteForSt.first.toString();
+          prefs.setString('route', staffRoute);
+        }
+      }
+
       prefs.setString('userName', staffName);
       prefs.setString('userId', staffId);
-      print("id...............$staffId");
+      print("id............... $staffId");
       prefs.setString('employeeId', staffEmployeeId);
       prefs.setString('phoneNumber', phoneNumber);
       prefs.setString('region', staffRegion);
@@ -524,6 +563,7 @@ userAuthorizedForSE(phoneNumber, context);
       await prefs.setStringList('routeString', staffRouteForSt);
       salesExecutiveRouteList = (map['STAFF_ROUTE'] is List)
           ? List<dynamic>.from(map['STAFF_ROUTE']) : [];
+      salesExecutiveProvider.newRoutesListForSE= salesExecutiveRouteList;
       salesExecutiveProvider.underSalesExecutiveIdList = (map['UNDER_SALES_EXECUTIVE_ID'] is List)
           ? List<dynamic>.from(map['UNDER_SALES_EXECUTIVE_ID']) : [];
       salesExecutiveRouteList.sort((a, b) => b.toString().compareTo(a.toString()));
@@ -561,21 +601,26 @@ userAuthorizedForSE(phoneNumber, context);
                      DateTime firstDate = DateTime(day.year, day.month, day.day);
                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                      salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
+                     salesExecutiveProvider.selectRouteHome(0);
                      salesExecutiveProvider.setHomeFromDate(day);
                      salesExecutiveProvider.setHomeToDate(day);
                      salesExecutiveProvider.fetchSalesExecutives();
                      salesExecutiveProvider.fetchStockTransfer();
-      salesManProvider.fetchCoupons(staffRegionId,);
+                     salesExecutiveProvider.couponPlusCoolerInDb();
+                     salesExecutiveProvider.freshCoolerIdInDb();
+                    salesManProvider.fetchCoupons(staffRegionId,);
+      salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion,);
                      salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
-                     salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
+                    await salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
                      salesExecutiveProvider.fetchDeliveryDays();
+                       authProviderForSalesMan.fixedOtpChecking();
                      callNextReplacement(BottomNavigation(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId,), context);
                  //     break;
                  //   default:
                  //     break;
                  // }
 
-
+notifyListeners();
 
     }else{
 ScaffoldMessenger.of(context).showSnackBar(

@@ -288,6 +288,7 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
 
   List<ServiceAgreementModelForSalesman>serviceAgreementsBySalesMan=[];
   fetchServiceAgreementsForSalesMan(String userId,String agreementType,var startDate, var endDate) async {
+    print("scsdjcsdjcsjdcbjsdbcj$userId");
     serviceAgreementsBySalesMan.clear();
     final billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
         .where("ADDED_BY_ID",isEqualTo: userId)
@@ -299,59 +300,9 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
     if(billQuerySnapshot.docs.isNotEmpty){
       serviceAgreementsBySalesMan.clear();
      for(var element in billQuerySnapshot.docs){
-       Map<dynamic,dynamic>map=element.data();
+       Map<String,dynamic>map=element.data();
+       serviceAgreementsBySalesMan.add(ServiceAgreementModelForSalesman.fromMap(map));
 
-       Map<String, ProductsModel> products = {};
-       if (map['PRODUCTS'] != null) {
-         try {
-           final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
-           productsMap.forEach((key, value) {
-             if(value["CATEGORY"]=='Accessories' && value["PLAN"]=='Facility') {
-               products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
-             }
-           });
-         } catch (e) {
-           print('Error parsing PRODUCTS: $e');
-         }
-       }
-       FiveGallonBottleModel fiveGallonBottle=FiveGallonBottleModel(
-         deposit: 0,
-         facility: 0,
-         totalPrice: 0,
-         totalCount: 0,
-         depositPrice: 0,
-         facilityPrice: 0,
-       );
-       if (map['FIVE_GALLON_BOTTLE'] != null) {
-         try {
-           fiveGallonBottle = FiveGallonBottleModel.fromMap(
-               map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
-         } catch (e) {
-           print('Error parsing FIVE_GALLON_BOTTLE: $e');
-         }
-       }
-       serviceAgreementsBySalesMan.add(ServiceAgreementModelForSalesman(
-           billId: map["BILL_ID"]??'',
-           customerId: map["CUSTOMER_ID"]??'',
-           customerName: map["CUSTOMER_NAME"]??'',
-           customerPhone:map["CUSTOMER_PHONE"]??'',
-           agreementType:map["AGREEMENT_TYPE"]??'',
-           buildingName: map["BUILDING_NAME"]??'',
-           buildingNumber:map["BUILDING_NUMBER"]??'',
-         buildingId:map["BUILDING_ID"]??'',
-           region:map["REGION"]??'',
-           landMark: map["LANDMARK"]??"",
-           roomNumber: map["ROOM_NUMBER"]??'',
-           route: map["ROUTE_NUMBER"]??'',
-           floor: map["FLOOR"]??'',
-           addedDate: map["ADDED_BY_DATE"].toDate(),
-           fiveGallonBottle:fiveGallonBottle,
-           products: products,
-         isExpanded: false,
-         totalPrice: map["TOTAL_PRICE"]??0,
-         serviceDay: map["DELIVERY_DAY"]??'',
-         email: map["EMAIL_ID"]??'',
-       ));
      }
      notifyListeners();
     }else{
@@ -372,56 +323,8 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
     if(billQuerySnapshot.docs.isNotEmpty){
       serviceAgreementsForCustomerList.clear();
       for(var element in billQuerySnapshot.docs){
-        Map<dynamic,dynamic>map=element.data();
-        Map<String, ProductsModel> products = {};
-        if (map['PRODUCTS'] != null) {
-          try {
-            final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
-            productsMap.forEach((key, value) {
-              products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
-            });
-          } catch (e) {
-            print('Error parsing PRODUCTS: $e');
-          }
-        }
-        FiveGallonBottleModel fiveGallonBottle=FiveGallonBottleModel(
-          deposit: 0,
-          facility: 0,
-          totalPrice: 0,
-          totalCount: 0,
-          depositPrice: 0,
-          facilityPrice: 0,
-        );
-        if (map['FIVE_GALLON_BOTTLE'] != null) {
-          try {
-            fiveGallonBottle = FiveGallonBottleModel.fromMap(
-                map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
-          } catch (e) {
-            print('Error parsing FIVE_GALLON_BOTTLE: $e');
-          }
-        }
-        serviceAgreementsForCustomerList.add(ServiceAgreementModelForSalesman(
-          billId: map["BILL_ID"]??'',
-          customerId: map["CUSTOMER_ID"]??'',
-          customerName: map["CUSTOMER_NAME"]??'',
-          customerPhone:map["CUSTOMER_PHONE"]??'',
-          agreementType:map["AGREEMENT_TYPE"]??'',
-          buildingName: map["BUILDING_NAME"]??'',
-          buildingNumber:map["BUILDING_NUMBER"]??'',
-          buildingId:map["BUILDING_ID"]??'',
-          region:map["REGION"]??'',
-          landMark: map["LANDMARK"]??"",
-          roomNumber: map["ROOM_NUMBER"]??'',
-          route: map["ROUTE_NUMBER"]??'',
-          floor: map["FLOOR"]??'',
-          addedDate: map["ADDED_BY_DATE"].toDate(),
-          fiveGallonBottle:fiveGallonBottle,
-          products: products,
-          isExpanded: false,
-          totalPrice: map["TOTAL_PRICE"]??0,
-          serviceDay: map["DELIVERY_DAY"]??'',
-          email: map["EMAIL_ID"]??'',
-        ));
+        Map<String,dynamic>map=element.data();
+        serviceAgreementsForCustomerList.add(ServiceAgreementModelForSalesman.fromMap(map));
       }
       notifyListeners();
     }else{
@@ -434,6 +337,15 @@ bool isGeneratePdf=false;
     isGeneratePdf=value;
     notifyListeners();
   }
+
+  bool isGeneratePdfView=false;
+  isLoadingPdfVew(bool value){
+    isGeneratePdfView=value;
+    notifyListeners();
+  }
+
+
+
   bool _isDNDEnabled = false;
 
   bool get isDNDEnabled => _isDNDEnabled;
@@ -445,10 +357,15 @@ bool isGeneratePdf=false;
   // Toggle method with DND_STATUS update
   Future<void> toggleDND(bool value, String customerId,CustomerDetailsModel customerModel,BuildContext context) async {
     _isDNDEnabled = value;
-    customerModel.enableDndStatus!=value;
-
+    // customerModel.enableDndStatus!=value;
+    // customerModel.enableDndStatus! = value;
+    // final provider = Provider.of<CustomerProvider>(context, listen: false);
+    // final updatedCustomer = provider.customer.copyWith(enableDndStatus: value);
+    // provider.updateCustomer(updatedCustomer);
+    customerModel.enableDndStatus = value;
+    customerModel.dndStatus=value ? 'YES' : 'NO';
+    // now allowed
     notifyListeners();
-
     final dndStatus = value ? 'YES' : 'NO';
     print('Toggling DND for $customerId to: $dndStatus');
 

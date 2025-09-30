@@ -188,7 +188,7 @@ class CustomerModel {
   final String streetName;
   final double totalAmount;
   final String whatsappNumber;
-  final String section;
+   String section;
 
   CustomerModel({
     required this.addedAdminType,
@@ -324,14 +324,20 @@ class CustomerModel {
       routeNumber: json['ROUTE_NUMBER'] ?? '',
       saleDate: json['SALE_DATE'] ?? Timestamp.now(),
       saleDateMilli: json['SALE_DATE_MILLI'] != null ? json['SALE_DATE_MILLI'].toInt() : 0,
-      sameAsMobile: json['SAME_AS_MOBILE'] ?? false,
+      sameAsMobile: _toBool(json['SAME_AS_MOBILE']),
       streetName: json['STREET_NAME'] ?? '',
       totalAmount: getDoubleValue(json['TOTAL_AMOUNT'], 0.0),
       whatsappNumber: json['WHATSAPP_NUMBER'] ?? '',
       section: json['SECTION'] ?? '',
     );
   }
+  static bool _toBool(dynamic value) {
+    if (value is bool) return value;
+    if (value is String) return value.toUpperCase() == "YES";
+    return false;
+  }
 }
+
 class FollowupHistoryModel {
   final String remarks;
   final DateTime addedDate;

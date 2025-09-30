@@ -30,7 +30,8 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
       userPhone,
       region,
       regionId,
-      route;
+      route,
+      taskId;
   NewAgreementOtpScreenForSalesScreen({
     super.key,
     required this.phoneNumber,
@@ -43,6 +44,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
     required this.region,
     required this.regionId,
     required this.route,
+    required this.taskId,
   });
 
   @override
@@ -121,7 +123,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                 ),
               ),
               Consumer5<
-                      SalesExecutiveProvider,
+                  SalesExecutiveProvider,
                       SalesManProvider,
                       AuthProviderForSalesMan,
                       MainProvider,
@@ -154,6 +156,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                   showCursor: true,
                   onChanged: (String pin) async {
                     if (pin.length == 6) {
+
                       mainPro.updateTabHome('Enquiries');
                       showCustomBottomSheetAndNavigate(context);
                       // salesmanPro.verifyNewAgreement(context);
@@ -209,12 +212,11 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           final timestampMillis =
                               DateTime.now().microsecondsSinceEpoch;
                           String billId = timestampMillis.toString();
-                          await provider.enquiryToBillsFromContinue(billId, customerDetailsModel,context,);
+                          await provider.enquiryToBillsFromContinue(billId, customerDetailsModel,taskId,context,);
                           List<Map<String, dynamic>> items = [];
                           List<Map<String, dynamic>> agreementItems = [];
 
-                          final totalCount = provider.depositQuantity +
-                              provider.facilityQuantity;
+                          final totalCount = provider.depositQuantity + provider.facilityQuantity;
                           final totalWaterPrice = provider.waterPrice * totalCount;
 
                           items.add({
@@ -222,8 +224,19 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             'type': 'Sale',
                             'quantity': totalCount,
                             'rate': '6.5',
+                            // 'rate': customerDetailsModel.currentPrice.toString(),
                             'amount': totalWaterPrice.toString(),
                           });
+                          /// foc bottles
+                          if(provider.approvedFocBottles>0){
+                            items.add({
+                              'name': 'FOC Water',
+                              'type': 'Facility',
+                              'quantity': provider.approvedFocBottles,
+                              'rate': '0.0',
+                              'amount': '0.0',
+                            });
+                          }
 
 // -- Five Gallon Bottle Deposit --
                           final bottle = customerDetailsModel.fiveGallonBottle;
@@ -259,6 +272,17 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             // items.add(facilityItem);
                             agreementItems
                                 .add(facilityItem); // Add to agreementItems
+                          }
+                          /// foc bottle
+
+                          if(provider.approvedFocBottles>0){
+                            agreementItems.add({
+                              'name': 'FOC Bottle',
+                              'type': 'Facility',
+                              'quantity': provider.approvedFocBottles,
+                              'rate': '0.0',
+                              'amount': '0.0',
+                            });
                           }
 
 // -- Other Products -
@@ -333,17 +357,31 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           );
 
                           await provider.updateFiveGallonStock(
-                            regionId: regionId,
-                            loginUserId: userId,);
+                            loginUserId: userId,billId:"${route}_$billId");
 
+                          if(provider.multiQRSerialData.isNotEmpty){
+                            await provider.addScannedCouponToDb(
+                              customerId: customerDetailsModel.customerId,
+                              customerName: customerDetailsModel.customerName,
+                              customerPhone: customerDetailsModel.customerPhone,
+                              route: route,
+                              routeId: customerDetailsModel.routeId,
+                              region: customerDetailsModel.region,
+                              regionId: customerDetailsModel.regionId,
+                              saleDate: DateTime.now().toString(),
+                              saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+                            );
+                          }
 
-                        } else {
+                        }
+                        else {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                                 content: Text('Customer details not found')),
                           );
                         }
                       });
+                      salesmanPro.isResendOtpLoader(false);
                     }
                   },
                 );
@@ -366,7 +404,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           userPhone,
                           region,
                           regionId,
-                          route)
+                          route,taskId)
                       : null,
                   child: Text(
                     'Resend OTP',

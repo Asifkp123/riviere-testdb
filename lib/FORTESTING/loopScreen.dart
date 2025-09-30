@@ -331,6 +331,29 @@ class _LoopScreenState extends State<LoopScreen> {
     });
   }
 
+  Future<void> addRegionForAllProducts(String newRegionName) async {
+    try {
+      final db = FirebaseFirestore.instance;
+
+      Map<String, dynamic> newRegionData = {
+        "OFFER_PRICE": 9,
+        "OFF_PRICE": 10,
+        "PRICE": 10,
+      };
+
+      final querySnapshot = await db.collection("PRODUCTS").get();
+
+      for (var doc in querySnapshot.docs) {
+        await db.collection("PRODUCTS").doc(doc.id).update({
+          "PRODUCT_PRICE.$newRegionName": newRegionData,
+        });
+      }
+
+      print("✅ Region $newRegionName added for ALL products");
+    } catch (e) {
+      print("❌ Error: $e");
+    }
+  }
 
   Future<void> addDummyRooms(List<String> dubaiBuildings,) async {
     WriteBatch batch = FirebaseFirestore.instance.batch();
@@ -684,6 +707,8 @@ class _LoopScreenState extends State<LoopScreen> {
             final provider = Provider.of<AdminProvider>(context, listen: false);
             // provider.uploadBase64Images();
             // updateCouponId();
+            // addCouponsToDb();
+            // newRegion();
           },
             child: Container(height:
               50,width: 150,
@@ -726,6 +751,52 @@ class _LoopScreenState extends State<LoopScreen> {
                 ),
               );
             }
+          ),
+          SizedBox(height: 20,),
+          Consumer<ForTestProvider>(
+              builder: (context15,testPro,child) {
+                return Center(
+                  child: ElevatedButton(
+                    style: const ButtonStyle(
+                        backgroundColor:WidgetStatePropertyAll(Colors.amber)
+                    ),
+                    onPressed: (){
+                      // resetAllStockValues();
+                      // clearStockById("Route1755322966011");
+                      // clearStockById("1749710106477");
+                      // clearStockById("1749710106477");
+                      deleteProduct("1752650742112");
+                      // deleteBillsByRoute("8181");
+                      // addRegionForAllProducts("Test Region");
+
+                    },
+                    child: const Text('Reset All Stocks',style: TextStyle(
+                        color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
+                    ),),
+                  ),
+                );
+              }
+          ),
+
+          SizedBox(height: 20,),
+          Consumer<ForTestProvider>(
+              builder: (context15,testPro,child) {
+                return Center(
+                  child: ElevatedButton(
+                    style: const ButtonStyle(
+                        backgroundColor:WidgetStatePropertyAll(Color(0xff2C3F9D))
+                    ),
+                    onPressed: (){
+                    testPro.importBulkFixedOtp([
+                "501501501501","502502502502","503503503503","504504504504"
+                    ]);
+                    },
+                    child: const Text('Import Fixed Otp',style: TextStyle(
+                        color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
+                    ),),
+                  ),
+                );
+              }
           ),
 
         ],
@@ -810,6 +881,226 @@ Future<void> handleSubCollectionProducts(DocumentReference parentDoc, WriteBatch
     print('Sub collection error in PRODUCTS of ${parentDoc.id}: $e');
   }
 }
+
+
+Future<void> clearStockById(String documentId) async {
+  try {
+    print("Clearing stock for document ID: $documentId");
+
+    final db = FirebaseFirestore.instance;
+    DocumentReference stockDoc = db.collection('STOCKS').doc(documentId);
+
+    // Check if document exists
+    DocumentSnapshot docSnapshot = await stockDoc.get();
+    if (!docSnapshot.exists) {
+      print("Document with ID $documentId does not exist");
+      return;
+    }
+
+    WriteBatch batch = db.batch();
+
+    print("Clearing STOCK document ID: $documentId");
+
+    Map<String, dynamic> resetData = {
+      'TOTAL_FILLED_STOCK': 0,
+      'EMPTY_FIVE_GALLON_BOTTLE_STOCK': 0,
+      'FILLED_FIVE_GALLON_BOTTLE_STOCK': 0,
+    };
+
+    batch.update(stockDoc, resetData);
+    await handleSubCollectionProductsById(stockDoc, batch);
+
+    await batch.commit();
+
+    print('Stock values reset to 0 successfully for document ID: $documentId');
+
+  } catch (e) {
+    print('Error clearing stock for document $documentId: $e');
+    throw e;
+  }
+}
+
+Future<void> deleteBillsByRoute(String routeNumber) async {
+  try {
+    final querySnapshot = await FirebaseFirestore.instance
+    .collection('BILLS')
+    //     .collection('CUSTOMERS')
+    //     .collection('CREDIT_SETTLEMENT')
+    // .collection('SERVICE_AGREEMENTS')
+    //  .collection('STOCK_TRANSFER')
+    // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+    // .where('SALES_EXECUTIVE_NAME', isEqualTo: routeNumber)
+    // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
+    // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
+        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+    // .where('DELIVERY_DAY', isEqualTo: "Tuesday")
+    // .where('CUSTOMER_NAME', isEqualTo: "Ali")
+        .get();
+
+    for (final doc in querySnapshot.docs) {
+      await FirebaseFirestore.instance
+      .collection('BILLS')
+      //     .collection('CREDIT_SETTLEMENT')
+      // .collection('CUSTOMERS')
+      // .collection('STOCK_TRANSFER')
+      // .collection('SERVICE_AGREEMENTS')
+          .doc(doc.id)
+          .delete();
+
+      debugPrint('Deleted doc ID: ${doc.id}');
+    }
+
+    debugPrint('✅ All matching BILLS documents deleted for route $routeNumber');
+  } catch (e) {
+    debugPrint('❌ Error deleting bills for route $routeNumber: $e');
+  }
+}
+// Future<void> deleteBillsByRoute(String routeNumber) async {
+//   try {
+//     final querySnapshot = await FirebaseFirestore.instance
+//         .collection('CUSTOMERS')
+//         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+//         .get();
+//
+//     if (querySnapshot.docs.isEmpty) {
+//       debugPrint('🔍 No documents found for route $routeNumber');
+//       return;
+//     }
+//
+//     // Method 1: Batch Delete (Most Efficient - up to 500 operations per batch)
+//     WriteBatch batch = FirebaseFirestore.instance.batch();
+//     int operationCount = 0;
+//     int totalDeleted = 0;
+//
+//     for (final doc in querySnapshot.docs) {
+//       batch.delete(doc.reference);
+//       operationCount++;
+//       totalDeleted++;
+//
+//       // Execute batch when it reaches 500 operations (Firestore limit)
+//       if (operationCount == 500) {
+//         await batch.commit();
+//         debugPrint('🗑️ Batch deleted $operationCount documents');
+//
+//         // Create NEW batch for remaining operations
+//         batch = FirebaseFirestore.instance.batch(); // Fixed: assign to same variable
+//         operationCount = 0;
+//       }
+//     }
+//
+//     // Execute remaining operations in the batch
+//     if (operationCount > 0) {
+//       await batch.commit();
+//       debugPrint('🗑️ Final batch deleted $operationCount documents');
+//     }
+//
+//     debugPrint('✅ Successfully deleted $totalDeleted documents for route $routeNumber');
+//
+//   } catch (e) {
+//     debugPrint('❌ Error deleting documents for route $routeNumber: $e');
+//     rethrow; // Re-throw to handle error in calling function if needed
+//   }
+// }
+//
+// // Alternative Method 2: Parallel Delete (Use only for smaller datasets < 100 docs)
+// Future<void> deleteBillsByRouteParallel(String routeNumber) async {
+//   try {
+//     final querySnapshot = await FirebaseFirestore.instance
+//         .collection('CUSTOMERS')
+//         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+//         .get();
+//
+//     if (querySnapshot.docs.isEmpty) {
+//       debugPrint('🔍 No documents found for route $routeNumber');
+//       return;
+//     }
+//
+//     // Create list of delete futures
+//     final deleteFutures = querySnapshot.docs.map((doc) =>
+//         FirebaseFirestore.instance
+//             .collection('CUSTOMERS')
+//             .doc(doc.id)
+//             .delete()
+//     ).toList();
+//
+//     // Execute all deletes in parallel
+//     await Future.wait(deleteFutures);
+//
+//     debugPrint('✅ Parallel deleted ${querySnapshot.docs.length} documents for route $routeNumber');
+//
+//   } catch (e) {
+//     debugPrint('❌ Error in parallel delete for route $routeNumber: $e');
+//     rethrow;
+//   }
+// }
+//
+// // Method 3: Chunked Batch Delete (Best for very large datasets)
+// Future<void> deleteBillsByRouteChunked(String routeNumber, {int chunkSize = 500}) async {
+//   try {
+//     bool hasMore = true;
+//     int totalDeleted = 0;
+//
+//     while (hasMore) {
+//       // Get documents in chunks
+//       final querySnapshot = await FirebaseFirestore.instance
+//           .collection('CUSTOMERS')
+//           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+//           .limit(chunkSize)
+//           .get();
+//
+//       if (querySnapshot.docs.isEmpty) {
+//         hasMore = false;
+//         break;
+//       }
+//
+//       // Batch delete current chunk
+//       final batch = FirebaseFirestore.instance.batch();
+//       for (final doc in querySnapshot.docs) {
+//         batch.delete(doc.reference);
+//       }
+//
+//       await batch.commit();
+//       totalDeleted += querySnapshot.docs.length;
+//
+//       debugPrint('🗑️ Deleted chunk of ${querySnapshot.docs.length} documents');
+//
+//       // If we got less than chunk size, we're done
+//       if (querySnapshot.docs.length < chunkSize) {
+//         hasMore = false;
+//       }
+//     }
+//
+//     debugPrint('✅ Total deleted $totalDeleted documents for route $routeNumber');
+//
+//   } catch (e) {
+//     debugPrint('❌ Error in chunked delete for route $routeNumber: $e');
+//     rethrow;
+//   }
+// }
+
+
+Future<void> handleSubCollectionProductsById(DocumentReference parentDoc, WriteBatch batch) async {
+  try {
+    print("Checking PRODUCTS for document ID: ${parentDoc.id}");
+
+    QuerySnapshot productsSnapshot = await parentDoc.collection('PRODUCTS').get();
+
+    for (QueryDocumentSnapshot productDoc in productsSnapshot.docs) {
+      print("Clearing PRODUCT ID: ${productDoc.id} under STOCK ID: ${parentDoc.id}");
+
+      Map<String, dynamic> productResetData = {
+        'STOCK': 0,
+        'TOTAL_STOCK': 0,
+      };
+
+      batch.update(productDoc.reference, productResetData);
+    }
+  } catch (e) {
+    print('Sub collection error in PRODUCTS of ${parentDoc.id}: $e');
+  }
+}
+
+
 
 Future<void> deleteProduct(String productId) async {
   try {
@@ -918,13 +1209,26 @@ addCouponsToDb(){
       "COUPON_OFFER_PRICE": couponOfferPrices[i],
       "DESCRIPTION": descriptions[i],
       "SYMBOL": "AED",
-      "REGION": "Abu Dhabi",
-      "REGION_ID": "R1739871723728000",
+      "REGION": "Test Region",
+      "REGION_ID": "1756891204994000",
     };
 
     db.collection("COUPONS").add(couponsMap);
   }
 
+}
+
+newRegion() async {
+  final db = FirebaseFirestore.instance;
+  final query=await db.collection("REGIONS").get();
+  if(query.docs.isNotEmpty){
+    for(var ele in query.docs){
+      Map<String,dynamic>map =ele.data();
+      await db.collection("WEB_REGIONS").doc(ele.id).set(map);
+      
+    }
+  }
+  
 }
 
 updateCouponId() async {

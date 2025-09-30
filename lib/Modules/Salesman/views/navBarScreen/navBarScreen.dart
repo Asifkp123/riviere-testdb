@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
@@ -58,8 +59,9 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
   @override
   Widget build(BuildContext context) {
 
-    final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
-    DriverProvider driverProvider = Provider.of<DriverProvider>(context);
+    final homeProvider =Provider.of<SalesmenHomescreenProvider>(context);
+    DriverProvider driverProvider=Provider.of<DriverProvider>(context);
+
     final List<Widget> pages = [
       HomeScreenForSalesMan(
         userName: widget.userName,
@@ -177,11 +179,13 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
 
                   onSelected: (value) async {
                     salesmanPro.setSalesmanSection(value);
+                    final prefs = await SharedPreferences.getInstance();
+                    String route =  prefs.getString('route')??"";
+                    String regionId =  prefs.getString('regionId')??"";
+                    String section = prefs.getString('section')??"";
+                    String routeId = prefs.getStringList('routeId')?.first ?? '';
                     switch(homeProvider.selectedStatusCategory){
                       case "Pending":
-                        final prefs = await SharedPreferences.getInstance();
-                        String? route =  prefs.getString('route');
-                        String? section = prefs.getString('section');
                         salesmanPro.buildingSearchClear();
                         homeProvider.selectCategory("Pending");
                         // onCategorySelected("Pending");
@@ -191,12 +195,10 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                         String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                         salesmanPro.updateHomeDate(formattedDate,day);
-                        salesmanPro.fetchPendingSaleBuildings(firstDate,endDate,route!,section!);
+                        salesmanPro.fetchSaleBuildings('pending',firstDate,endDate,routeId,route,regionId,section);
                         break;
                         case "Completed":
-                          final prefs = await SharedPreferences.getInstance();
-                          String? route =  prefs.getString('route');
-                          String? section = prefs.getString('section');
+
                           salesmanPro.buildingSearchClear();
                           homeProvider.selectCategory("Completed");
                           // onCategorySelected("Completed");
@@ -206,12 +208,9 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                           String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                           salesmanPro.updateHomeDate(formattedDate,day);
-                          salesmanPro.fetchCompletedSaleBuildings(firstDate,endDate,route!,section!);
+                          salesmanPro.fetchSaleBuildings('completed',firstDate,endDate,routeId,route,regionId,section);
                         break;
                         case "Cancelled":
-                          final prefs = await SharedPreferences.getInstance();
-                          String? route =  prefs.getString('route');
-                          String? section = prefs.getString('section');
                           salesmanPro.buildingSearchClear();
                           homeProvider.selectCategory("Cancelled");
                           // onCategorySelected("Cancelled");
@@ -221,7 +220,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                           String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                           salesmanPro.updateHomeDate(formattedDate,day);
-                          await salesmanPro.fetchCancelledSaleBuilding(firstDate, endDate,route!,section!);
+                          await salesmanPro.fetchSaleBuildings('cancelled',firstDate, endDate,routeId,route,regionId,section);
                         break;
 
                     }
@@ -265,14 +264,16 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
               Consumer<Servicerequestcontrollers>(
                 builder: (context78, provider, child) {
                   return  IconButton(
-
                     onPressed: () {
-                      provider.fetchPendingServiceRequests(widget.route);
-                      callNext(Servicerequestlistscreen(
+                      SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
+                      salesmanPro.fetchAssignedPendingTasks(widget.regionId,widget.route,'SALESMAN',widget.userId);
+                      provider.fetchPendingServiceRequests(widget.route,widget.regionId,);
+                      // provider.fetchReturnProductTask(widget.regionId,widget.route);
+                      callNext(PendingTaskScreenForSalesMan(
                         addedById: widget.userId,
                         addedbyName: widget.userName,
                         addedbyPhone: widget.userPhone,
-                        addedRoute: widget.route,
+                        addedRoute: widget.route, region: widget.region, regionId:  widget.regionId, taskId:'',
                       ), context);
                     },
                     icon: Badge.count(
@@ -388,7 +389,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
               ],
             ),
             child: Consumer5<
-                    SalesmenHomescreenProvider,
+                SalesmenHomescreenProvider,
                     SalesExecutiveProvider,
                     SalesManProvider,
                     SaleReportScreenProvider,
@@ -399,7 +400,8 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                 currentIndex: homeProvider.selectedIndex,
                 onTap: (index) async {
                   final prefs = await SharedPreferences.getInstance();
-                  String? section = prefs.getString('section');
+                  String section = prefs.getString('section')??"";
+                  String routeId = prefs.getStringList('routeId')?.first ?? '';
                   homeProvider.onItemTapped(index);
                   switch (index) {
                     case 0:
@@ -415,24 +417,25 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                           const Duration(hours: 23, seconds: 59, minutes: 59));
                       salesManPro.updateHomeDate(
                           DateFormat('E,dd MMM').format(day), day);
-                      salesManPro.fetchPendingSaleBuildings(firstDate, endDate,widget.route,section!);
+                      salesManPro.fetchSaleBuildings('pending',firstDate, endDate,routeId,widget.route,widget.regionId,section);
                       break;
                     case 1:
+
                       DateTime day = DateTime.now();
                       DateTime firstDate =
                           DateTime(day.year, day.month, day.day);
-                      DateTime endDate = firstDate.add(
-                          const Duration(hours: 23, seconds: 59, minutes: 59));
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                       salesReportPro.setSalesDashboardDateDefault();
-                      salesReportPro.fetchDashboardReportForSalesman(
-                          widget.userId, firstDate, endDate);
+                      salesReportPro.fetchDashboardReportForSalesman(widget.userId, firstDate, endDate);
                       salesReportPro.selectCategory('Dashboard');
                       salesManPro.fetchCreditAmount(widget.userId);
+                      salesManPro.fetchTotalPaidCreditAmount();
                       break;
                     case 2:
-                      salesManPro.fetchDailyClosingStatus(widget.regionId,widget.route);
                       driverProvider.getDamageDataHome();
                       driverProvider.fetchDriverStatus(widget.routeId);
+
+                      salesManPro.fetchDailyClosingStatus(widget.regionId,widget.route);
                       break;
                     case 3:
                       DateTime day = DateTime.now();

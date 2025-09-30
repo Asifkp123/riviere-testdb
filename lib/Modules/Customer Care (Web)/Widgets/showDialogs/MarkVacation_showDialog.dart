@@ -98,6 +98,7 @@ class MarkVacation_showDialog extends StatelessWidget {
                         TextFormField(
                           controller: value2.messageController,
                           keyboardType: TextInputType.text,
+                          readOnly: true,
                           decoration: InputDecoration(
                             labelStyle: GoogleFonts.poppins(
                               textStyle: TextStyle(
@@ -265,6 +266,7 @@ class MarkVacation_showDialog extends StatelessWidget {
                                     final success = await provider.markCustomerVacation(
                                       customer,
                                       docId: isEdit ? docId : null,
+                                      customerMessage: provider.messageController.text,
                                       context: context,
                                     );
                                     Navigator.pop(context);
@@ -399,6 +401,7 @@ class EditMarkVacation_showDialog extends StatelessWidget {
                       ),
                     ),
                     TextFormField(
+                      readOnly: true,
 
                       controller: value2.vacationRemarkController,
                       keyboardType: TextInputType.text,

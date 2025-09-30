@@ -46,7 +46,7 @@ class PendingOrderDetailCard extends StatelessWidget {
     return Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
       builder: (context12,salesmanPro,salesmanHomePro,child) {
         return InkWell(
-          onTap: () async {
+          onTap: () => runOnce(()async {
 
             if (salesmanPro.customerDetailsLoading) {
               showCustomSnackBar(context);
@@ -59,30 +59,39 @@ class PendingOrderDetailCard extends StatelessWidget {
               switch (salesmanHomePro.selectedStatusCategory) {
                 case "Pending":
                   salesmanPro.toggleDismiss();
+                  salesmanPro.clearSaleDetailsControllers();
                   salesmanPro.clearExtraAgreementControllers();
                   salesmanPro.clearReturnControllers();
                   salesmanPro.clearLostControllers();
                   salesmanPro.clearCancelAgreement();
-                  salesmanPro.clearSaleDetailsControllers();
                   salesmanPro.notifyAgreementPdf(false);
                   var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                   if (customerDetailsModel != null) {
-                    salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
-                    salesExecutivePro.clearQrControllers();
-                    salesmanPro.showOtherProducts(customerDetailsModel);
-                    salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
-                    salesmanPro.notifySalesShowCount(customerDetailsModel);
-                  if(from!='salesman'&&from!='driver')  {
-                    callNext(
-                      SalesDetailsScreen(
-                        customerData: customerDetailsModel,
-                        addedByPhone: addedByPhone,
-                        addedById: addedById,
-                        addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: '',
-                      ),
-                      context,
-                    );
-                  }}
+                    bool isDeliveryToday = salesmanPro.isDeliveryToday(salesmanPro.dateController.text);
+                    if (isDeliveryToday) {
+                      // salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
+                      salesExecutivePro.clearQrControllers();
+                      salesExecutivePro.clearCouponQRVariables();
+                      salesmanPro.showOtherProducts(customerDetailsModel);
+                      salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+                      salesmanPro.notifySalesShowCount(customerDetailsModel);
+                      if(from!='salesman'&&from!='driver')  {
+                        callNext(
+                          SalesDetailsScreen(
+                            customerData: customerDetailsModel,
+                            addedByPhone: addedByPhone,
+                            addedById: addedById,
+                            addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: '', fromShiftLocation: '',
+                          ),
+                          context,
+                        );
+                      }
+                    } else {
+                      showSnackbar(context, "Sales not allowed today");
+                      print("✘ Sale not allowed today");
+                    }
+
+                  }
                   else {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Customer details not found')),
@@ -101,7 +110,7 @@ class PendingOrderDetailCard extends StatelessWidget {
             } finally {
               salesmanPro.customerDetailsLoader(false); // Ensure loader resets
             }
-          },
+          }),
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
@@ -253,31 +262,34 @@ class PendingOrderDetailForDriver extends StatelessWidget {
               switch (driverPro.currentTabAssigned) {
                 case "Pending":
                   salesmanPro.toggleDismiss();
-                  // final prefs = await SharedPreferences.getInstance();
+                  final prefs = await SharedPreferences.getInstance();
                   // List<String>? staffRouteId = prefs.getStringList('routeId');
+                  salesmanPro.clearSaleDetailsControllers();
                   salesmanPro.clearExtraAgreementControllers();
                   salesmanPro.clearReturnControllers();
                   salesmanPro.clearLostControllers();
                   salesmanPro.clearCancelAgreement();
-                  salesmanPro.clearSaleDetailsControllers();
                   salesmanPro.notifyAgreementPdf(false);
                   var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                   if (customerDetailsModel != null) {
-                    salesmanPro.checkStockAvailable(customerDetailsModel!.route);
+                    // salesmanPro.checkStockAvailable(customerDetailsModel!.route);
+                    salesExecutivePro.clearCouponQRVariables();
                     salesExecutivePro.clearQrControllers();
                     salesmanPro.showOtherProducts(customerDetailsModel);
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                     salesmanPro.notifySalesShowCount(customerDetailsModel);
+                    if(prefs.getString('job_role')!='Sales Manager'){
+                      callNext(
+                        SalesDetailsScreen(
+                          customerData: customerDetailsModel,
+                          addedByPhone: addedByPhone,
+                          addedById: addedById,
+                          addedByName: addedByName, fromWhere: 'DRIVER', phoneOrderId: '', userDesignation: userDesignation, fromShiftLocation: '',
+                        ),
+                        context,
+                      );
+                    }
 
-                    callNext(
-                      SalesDetailsScreen(
-                        customerData: customerDetailsModel,
-                        addedByPhone: addedByPhone,
-                        addedById: addedById,
-                        addedByName: addedByName, fromWhere: 'DRIVER', phoneOrderId: '', userDesignation: userDesignation,
-                      ),
-                      context,
-                    );
                   }
                   else {
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -449,26 +461,31 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
               return;
             }
             salesmanPro.toggleDismiss();
+            salesmanPro.clearSaleDetailsControllers();
             salesmanPro.clearExtraAgreementControllers();
             salesmanPro.clearReturnControllers();
             salesmanPro.clearLostControllers();
             salesmanPro.clearCancelAgreement();
-            salesmanPro.clearSaleDetailsControllers();
             salesmanPro.notifyAgreementPdf(false);
             var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId,);
             if (customerDetailsModel != null) {
               final prefs = await SharedPreferences.getInstance();
               List<String>? staffRouteId = prefs.getStringList('routeId');
-              salesmanPro.checkStockAvailable(staffRouteId!.first);
+              // salesmanPro.checkStockAvailable(staffRouteId!.first);
+              salesExecutivePro.clearCouponQRVariables();
               salesExecutivePro.clearQrControllers();
+              salesmanPro.fetchPetBottlesAndTissue();
+              await salesmanPro.fetchPhoneOrderProducts(customerData.phoneOrderId);
               salesmanPro.showOtherProducts(customerDetailsModel);
               salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
               salesmanPro.notifySalesShowCount(customerDetailsModel);
+
+
               callNext(SalesDetailsScreen(
                 customerData: customerDetailsModel,
                 addedByPhone: addedByPhone,
                 addedById: addedById,
-                addedByName: addedByName, fromWhere: 'PHONE_ORDER', phoneOrderId: customerData.phoneOrderId, userDesignation: userDesignation,), context,
+                addedByName: addedByName, fromWhere: 'PHONE_ORDER', phoneOrderId: customerData.phoneOrderId, userDesignation: userDesignation, fromShiftLocation: '',), context,
               );
             }
             else {
@@ -591,11 +608,11 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                   alignment:Alignment.topLeft,child:
                 customerData.urgentOrder == "Yes"?
                   Text_Widget(
-                  text: "Very urgent: yes",
+                  text: "Very urgent",
                   fontSize: font14,
                   fontweight: wt500,
                   color: Colors.red,
-                ):SizedBox()
+                ):const SizedBox.shrink()
                 ),
               ],
             ),
@@ -626,25 +643,146 @@ class CompleteOrderDetailCard extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    return InkWell(
-      onTap: () {
-        // callNext(CompletedSalesDetailsScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, customerData: null,), context);
-      },
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(15),
-          color: whiteFFFF,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        color: whiteFFFF,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                //  constraints: BoxConstraints(maxWidth: width/1.8,),
+                decoration: BoxDecoration(
+                  color: blueF3FF,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      CupertinoIcons.person,
+                      color: blue3F9D,
+                      size: 13,
+                    ),
+                    Padding(
+                      padding:
+                      const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                      child: Text_Widget(
+                        text: 'Residence Customer',
+                        fontSize: font11,
+                        color: blue3F9D,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Stack(
+                      children: [
+                        SizedBox(
+                          width: 30,
+                          child: Icon(
+                            Icons.circle,
+                            size: 14,
+                            color: greenCF08,
+                          ),
+                        ),
+                        Positioned(
+                          right: 0,
+                          child: Icon(
+                            Icons.remove_circle,
+                            size: 14,
+                            color: red30000,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+            ],
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.corporate_fare_outlined,
+                    color: black0000,
+                    size: 24,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: Text_Widget(
+                      text: 'Demo Building Name',
+                      fontSize: font14,
+                      fontweight: wt500,
+                    ),
+                  )
+                ],
+              ),
+
+            ],
+          ),
+          CustomerCardWidget(
+            // customereName: customerName,
+          )
+        ],
+      ),
+    );
+  }
+}
+
+
+class CancelOrderDetailCard extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   CancelOrderDetailCard(
+      {super.key,
+        this.ordersCount,
+        this.customerName,
+        this.isFromSalesmanRoute = false,required this.addedById,required this.addedByName,required this.addedByPhone});
+  final List<String>? ordersCount;
+  final String? customerName;
+  final bool isFromSalesmanRoute;
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        color: whiteFFFF,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              InkWell(
+                onTap: () {
+
+                },
+                child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   //  constraints: BoxConstraints(maxWidth: width/1.8,),
                   decoration: BoxDecoration(
@@ -670,224 +808,93 @@ class CompleteOrderDetailCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                Expanded(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Stack(
-                        children: [
-                          SizedBox(
-                            width: 30,
-                            child: Icon(
-                              Icons.circle,
-                              size: 14,
-                              color: greenCF08,
-                            ),
-                          ),
-                          Positioned(
-                            right: 0,
-                            child: Icon(
-                              Icons.remove_circle,
-                              size: 14,
-                              color: red30000,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-
-              ],
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
+              ),
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    const Icon(
-                      Icons.corporate_fare_outlined,
-                      color: black0000,
-                      size: 24,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: Text_Widget(
-                        text: 'Demo Building Name',
-                        fontSize: font14,
-                        fontweight: wt500,
-                      ),
-                    )
-                  ],
-                ),
-
-              ],
-            ),
-            CustomerCardWidget(
-              // customereName: customerName,
-            )
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-
-class CancelOrderDetailCard extends StatelessWidget {
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-   CancelOrderDetailCard(
-      {super.key,
-        this.ordersCount,
-        this.customerName,
-        this.isFromSalesmanRoute = false,required this.addedById,required this.addedByName,required this.addedByPhone});
-  final List<String>? ordersCount;
-  final String? customerName;
-  final bool isFromSalesmanRoute;
-
-  @override
-  Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
-
-    return InkWell(
-      onTap: () {
-        // callNext(CancelSalesDetailsScreenForBuilding(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
-      },
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(15),
-          color: whiteFFFF,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                InkWell(
-                  onTap: () {
-
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    //  constraints: BoxConstraints(maxWidth: width/1.8,),
-                    decoration: BoxDecoration(
-                      color: blueF3FF,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
+                    Stack(
                       children: [
-                        Icon(
-                          CupertinoIcons.person,
-                          color: blue3F9D,
-                          size: 13,
+                        SizedBox(
+                          width: 30,
+                          child: Icon(
+                            Icons.circle,
+                            size: 14,
+                            color: greenCF08,
+                          ),
                         ),
-                        Padding(
-                          padding:
-                          const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-                          child: Text_Widget(
-                            text: 'Residence Customer',
-                            fontSize: font11,
-                            color: blue3F9D,
+                        Positioned(
+                          right: 0,
+                          child: Icon(
+                            Icons.remove_circle,
+                            size: 14,
+                            color: red30000,
                           ),
                         ),
                       ],
                     ),
-                  ),
-                ),
-                Expanded(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Stack(
-                        children: [
-                          SizedBox(
-                            width: 30,
-                            child: Icon(
-                              Icons.circle,
-                              size: 14,
-                              color: greenCF08,
-                            ),
-                          ),
-                          Positioned(
-                            right: 0,
-                            child: Icon(
-                              Icons.remove_circle,
-                              size: 14,
-                              color: red30000,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                // Spacer(),
-                // if (isFromSalesmanRoute)
-                //   Container(
-                //     padding: EdgeInsets.symmetric(horizontal: 7),
-                //     height: 30,
-                //     decoration: BoxDecoration(
-                //         color: blueF3FF, borderRadius: BorderRadius.circular(13)),
-                //     child: Row(
-                //       children: [
-                //         Image.asset("assets/icons/updateTimeIcon.png"),
-                //         sizedBoxWT5,
-                //         Center(
-                //           child: Text_Widget(
-                //             text: "12.30",
-                //             fontSize: 10,
-                //             fontweight: FontWeight.w400,
-                //           ),
-                //         )
-                //       ],
-                //     ),
-                //   )
-                // else
-                //   Consumer<SalesmenHomescreenController>(
-                //     builder: (context, ref, child) {
-                //       return ref.isUpdateDeliveryTime == true &&
-                //               customerName == 'Customer Name 1'
-                //           ? EditDeliveryTimeButton()
-                //           : UpdateDeliveryTimeButton();
-                //     },
-                //   ),
-              ],
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.corporate_fare_outlined,
-                      color: black0000,
-                      size: 24,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: Text_Widget(
-                        text: 'Demo Building Name',
-                        fontSize: font14,
-                        fontweight: wt500,
-                      ),
-                    )
                   ],
                 ),
+              ),
+              // Spacer(),
+              // if (isFromSalesmanRoute)
+              //   Container(
+              //     padding: EdgeInsets.symmetric(horizontal: 7),
+              //     height: 30,
+              //     decoration: BoxDecoration(
+              //         color: blueF3FF, borderRadius: BorderRadius.circular(13)),
+              //     child: Row(
+              //       children: [
+              //         Image.asset("assets/icons/updateTimeIcon.png"),
+              //         sizedBoxWT5,
+              //         Center(
+              //           child: Text_Widget(
+              //             text: "12.30",
+              //             fontSize: 10,
+              //             fontweight: FontWeight.w400,
+              //           ),
+              //         )
+              //       ],
+              //     ),
+              //   )
+              // else
+              //   Consumer<SalesmenHomescreenController>(
+              //     builder: (context, ref, child) {
+              //       return ref.isUpdateDeliveryTime == true &&
+              //               customerName == 'Customer Name 1'
+              //           ? EditDeliveryTimeButton()
+              //           : UpdateDeliveryTimeButton();
+              //     },
+              //   ),
+            ],
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.corporate_fare_outlined,
+                    color: black0000,
+                    size: 24,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: Text_Widget(
+                      text: 'Demo Building Name',
+                      fontSize: font14,
+                      fontweight: wt500,
+                    ),
+                  )
+                ],
+              ),
 
-              ],
-            ),
-            CustomerCardWidget(
-              // customereName: customerName,
-            )
-          ],
-        ),
+            ],
+          ),
+          CustomerCardWidget(
+            // customereName: customerName,
+          )
+        ],
       ),
     );
   }
@@ -928,15 +935,16 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
                 switch (salesmanHomePro.selectedStatusCategory) {
                   case "Pending":
                     salesmanPro.toggleDismiss();
+                    salesmanPro.clearSaleDetailsControllers();
                     salesmanPro.clearExtraAgreementControllers();
                     salesmanPro.clearReturnControllers();
                     salesmanPro.clearLostControllers();
                     salesmanPro.clearCancelAgreement();
-                    salesmanPro.clearSaleDetailsControllers();
                     salesmanPro.notifyAgreementPdf(false);
                     var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                     if (customerDetailsModel != null) {
-                      salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
+                      // salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
+                      salesExecutivePro.clearCouponQRVariables();
                       salesExecutivePro.clearQrControllers();
                       salesmanPro.showOtherProducts(customerDetailsModel);
                       salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
@@ -947,7 +955,7 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
                             customerData: customerDetailsModel,
                             addedByPhone: addedByPhone,
                             addedById: addedById,
-                            addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: '',
+                            addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: userJobRole, fromShiftLocation: '',
                           ),
                           context,
                         );

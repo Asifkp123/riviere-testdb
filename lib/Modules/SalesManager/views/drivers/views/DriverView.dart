@@ -25,6 +25,7 @@ import 'driverInventory.dart';
 import 'driver_phone_order.dart';
 
 class Driverview extends StatelessWidget {
+  final String addedById;
   final String staffName;
   final String staffEmpId;
   final String staffPhoneNumber;
@@ -40,6 +41,7 @@ class Driverview extends StatelessWidget {
   final String staffId;
 
   Driverview({super.key,
+  required this.addedById,
   required this.staffName,
   required this.staffEmpId,
   required this.staffPhoneNumber,
@@ -86,6 +88,7 @@ class Driverview extends StatelessWidget {
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
+    final pro = Provider.of<SalesManagerMainProvider>(context, listen: false);
     return Scaffold(
         appBar: Appbar_Widget(title: "Drivers"),
         backgroundColor: whiteF4F4,
@@ -405,18 +408,16 @@ class Driverview extends StatelessWidget {
                                 return InkWell(
                                   onTap:() async {
                                     provider.clearPhoneOrderCount();
-                                    await provider.fetchPhoneOrdersForSalesManagerByRoute(staffRoute,'PENDING',staffEid);
-                                    
-                                    await provider.markOrdersAsViewed(staffEid);
+                                    await provider.fetchPhoneOrdersForSalesMan(staffRoute,'PENDING',staffId);
+                                    await provider.markOrdersAsViewedForSm(addedById);
 
                                     print(provider.filterSaleManagerPhoneOrdersList.length);
-                                    print("werftyuuuuuuuuertyuio");
                                     Navigator.push(
                                         context,
                                         MaterialPageRoute(
                                           builder: (context) =>
                                               PhoneOrdersScreen(userPhone:staffPhoneNumber,userDesignation:staffJobRole ,
-                                                userName:staffName ,userId:staffEid,route:staffRoute,from:staffJobRole,whereFrom: 'route',
+                                                userName:staffName ,userId:staffId,route:staffRoute,from:'Salesman',whereFrom: 'Salesman',
                                               ),
                                         ));
 
@@ -429,23 +430,34 @@ class Driverview extends StatelessWidget {
                                       alignment: Alignment.topRight,
                                       children: [
                                         const Center(child: Icon(Icons.phone, color: Colors.white)),
-                                        provider.unseenNotificationsCount >0
-                                            ?Positioned(
-                                          right: 1,
-                                          top: -3,
-                                          child: Container(
-                                            padding: EdgeInsets.all(3),
-                                            decoration: const BoxDecoration(
-                                              color: Colors.red,
-                                              shape: BoxShape.circle,
-                                            ),
-                                            child: Text(
-                                              provider.unseenNotificationsCount.toString(),
-                                              style: const TextStyle(color: Colors.white, fontSize: 8),
-                                            ),
-                                          ),
-                                        )
-                                            : const SizedBox.shrink(),
+                                        Consumer<SalesManProvider>(
+                                            builder: (context12,salesManPro,child) {
+
+                                              return StreamBuilder<int>(
+                                                  stream: salesManPro.getNotViewedPendingOrdersStreamSalesMan(staffRoute,staffregionId,addedById),
+                                                  initialData: 0,
+                                                  builder: (context, snapshot) {
+                                                    int notViewedCount = snapshot.data ?? 0;
+                                                    return notViewedCount>0?
+                                                    Positioned(
+                                                      right: 2,
+                                                      top: -2,
+                                                      child: Container(
+                                                        padding: const EdgeInsets.all(3),
+                                                        decoration: const BoxDecoration(
+                                                          color: Colors.red,
+                                                          shape: BoxShape.circle,
+                                                        ),
+                                                        child: Text(
+                                                          notViewedCount.toString(),
+                                                          style: const TextStyle(color: Colors.white, fontSize: 8),
+                                                        ),
+                                                      ),
+                                                    ):const SizedBox.shrink();
+                                                  }
+                                              );
+                                            }
+                                        ),
 
                                       ],
                                     ),
@@ -454,6 +466,7 @@ class Driverview extends StatelessWidget {
                                 );
                               }
                           ),
+
                           Consumer<DriverProvider>(
                               builder: (context1,driverPro,child) {
                                 return InkWell(
@@ -521,11 +534,56 @@ class Driverview extends StatelessWidget {
                             crossAxisAlignment:
                             CrossAxisAlignment.start,
                             children: [
+                              sizedBoxHT5,
+                              Container(
+                                padding: EdgeInsets.symmetric(vertical: 15),
+                                decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(8)),
+                                child: Column(
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        const Text_Widget(
+                                          text: " Daily Closing Status: ",
+                                          fontSize: 15,
+                                          color: grey5454,
+                                        ),
+                                        Text_Widget(
+                                          text: pro.dailyClosingStatus,
+                                          // text: "Pending",
+                                          fontSize: 14,
+                                          color: pro.dailyClosingStatus == "CLOSED"
+                                              ? red30000
+                                              : orange9500,
+                                        )
+                                      ],
+                                    ),
+                                    sizedBoxHT5,
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        const Text_Widget(
+                                          text: "Accounts Status: ",
+                                          fontSize: 15,
+                                          color: grey5454,
+                                        ),
+                                        Text_Widget(
+                                          text: pro.accountClosingStatus,//ss
+                                          // text: "Pending",
+                                          fontSize: 14,
+                                          color: pro.accountClosingStatus == "CLOSED"
+                                              ? red30000
+                                              : orange9500,
+                                        )
+                                      ],
+                                    ),
 
-                              const SizedBox(
-                                height: 13,
+                                  ],
+                                ),
                               ),
-
+                              sizedBoxHT5,
                               Container(
                                 height: 108,
                                 width: double.infinity,

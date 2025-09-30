@@ -29,6 +29,7 @@ class CashierSettlement {
   double PenaltyCount;
   double pendingAmount;
   double totalSalesAmount;
+  double receivableAmount;
 
   CashierSettlement({
     required this.docId,
@@ -59,6 +60,7 @@ class CashierSettlement {
     required this.PenaltyCount,
     required this.pendingAmount,
     required this.totalSalesAmount,
+    required this.receivableAmount,
 
   });
 
@@ -79,8 +81,8 @@ class CashierSettlement {
       penalty: (data['PENALTY'] as num?)?.toDouble() ?? 0.0,
       companyAdjustment: (data['COMPANY_ADJUSTMENT'] as num?)?.toDouble() ?? 0.0,
       cashReceived: (data['CASH_RECEIVED'] as num?)?.toDouble() ?? 0.0,
-      credit: (data['CREDIT'] as num?)?.toDouble() ?? 0.0,
-      salesByCredit: (data['SALES_BY_CREDIT'] as num?)?.toDouble() ?? 0.0,
+      credit: (data['PENDING_AMOUNT'] as num?)?.toDouble() ?? 0.0,
+      salesByCredit: (data['CREDIT_CUSTOMER_AMOUNT'] as num?)?.toDouble() ?? 0.0,
       salesByOfflineCoupon: (data['SALES_BY_OFFLINE_COUPON'] as num?)?.toDouble() ?? 0.0,
       salesByOnlineCoupon: (data['SALES_BY_ONLINE_COUPON'] as num?)?.toDouble() ?? 0.0,
       salesByCash: (data['SALES_BY_CASH'] as num?)?.toDouble() ?? 0.0,
@@ -88,10 +90,11 @@ class CashierSettlement {
       documentId: documentId,
       salesByCashCount: (data['SALES_BY_CASH_COUNT'] as num?)?.toDouble() ?? 0.0,
       salesByCardCount: (data['SALES_BY_CARD_COUNT'] as num?)?.toDouble() ?? 0.0,
-      salesByCreditCount: (data['CORPORATE_CUSTOMER_COUNT'] as num?)?.toDouble() ?? 0.0,
+      salesByCreditCount: (data['CREDIT_CUSTOMER_COUNT'] as num?)?.toDouble() ?? 0.0,
       PenaltyCount: (data['PENALTY_COUNT'] as num?)?.toDouble() ?? 0.0,
       pendingAmount: (data['PENDING_AMOUNT'] as num?)?.toDouble() ?? 0.0,
       totalSalesAmount: (data['TOTAL_SALES_AMOUNT'] as num?)?.toDouble() ?? 0.0,
+      receivableAmount: (data['RECEIVABLE_AMOUNT'] as num?)?.toDouble() ?? 0.0,
 
     );
   }

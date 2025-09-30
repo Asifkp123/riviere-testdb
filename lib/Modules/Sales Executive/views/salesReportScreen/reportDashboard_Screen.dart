@@ -22,6 +22,7 @@ import '../../../../Widgets/containerWidgets/dashBoardDatePicker.dart';
 import '../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../Salesman/views/salesReportScreen.dart/corporateCustomersScreen.dart';
 import '../../../Salesman/views/salesReportScreen.dart/creditCustomerDetailed_screen.dart';
+import '../../../Salesman/views/salesReportScreen.dart/penaltyScreen.dart';
 import '../../controller/salesExecutiveHomeScreenProvider.dart';
 import '../../coupon_book_for_executive.dart';
 
@@ -482,6 +483,436 @@ class ReportDashboard_Screen extends StatelessWidget {
           );
         }),
 
+        Consumer<SaleReportScreenProvider>(
+            builder: (context22,reportPro,child) {
+              return InkWell(
+                onTap:(){
+                  DateTime day = DateTime.now();
+                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  reportPro.paymentPenaltyCollapse();
+                  reportPro.setSalesPenaltyDateDefault(day);
+                  reportPro.fetchPenaltyReportForSalesman(userId,firstDate,endDate);
+                  callNext(PenaltyScreen(userId:userId,), context);
+                },
+              child: Consumer<SalesExecutiveProvider>(
+                  builder: (context22, saleExPro, child) {
+                  return  Container_Widget(
+                      backgroundColor: yellowFBFF,
+                  title: 'Penalty',
+                      paymentData: "${reportPro.amountFormat(saleExPro.bottleLossAmount)}AED",
+                      countData: saleExPro.bottleLostCount.toString(),
+                  textColor: yellowB500);
+                }
+              ),
+            );
+          }
+        ),
+
+        // InkWell(
+        //   onTap: () {
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(
+        //           builder: (context) => CorporateCustomersScreen()),
+        //     );
+        //   },
+        //   child: const Container_Widget(
+        //       backgroundColor: violetCCF0,
+        //       title: 'Penalty',
+        //       paymentData: '170 AED',
+        //       countData: '20',
+        //       textColor: violet2E9E),
+        // ),
+
+        // SizedBox(
+        //   width: width / 1.11,
+        //   child: Row(
+        //     children: [
+        //       Expanded(
+        //         child: Container(
+        //           margin: const EdgeInsets.only(right: 10),
+        //           height: 1,
+        //           color: greyB2B2,
+        //         ),
+        //       ),
+        //       Text_Widget(
+        //         text: 'Cash Payments',
+        //         fontSize: font14,
+        //         fontweight: wt600,
+        //         color: black0000,
+        //       ),
+        //       Expanded(
+        //         child: Container(
+        //           margin: const EdgeInsets.only(left: 10),
+        //           height: 1,
+        //           color: greyB2B2,
+        //         ),
+        //       ),
+        //     ],
+        //   ),
+        // ),
+
+        sizedBoxHT10,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Consumer<SalesExecutiveProvider>(
+            builder: (context2,executive,child) {
+              return Column(
+                children: [
+                  executive.shortageItemsForReport.isEmpty?
+                  SizedBox.shrink():
+                  Container(
+                    margin: const EdgeInsets.symmetric(vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.1),
+                          spreadRadius: 1,
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        // Header Section
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.red.withOpacity(0.17),
+                            borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(12),
+                              topRight: Radius.circular(12),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text(
+                                "Shortage",
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.black87,
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: executive.shortageStatus == 'APPROVED' ? Colors.green : Colors.orange,
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
+                                child: Text(
+                                  executive.shortageStatus,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        // Table Header
+                        if (executive.shortageItemsForReport.isNotEmpty)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.grey[100],
+                              border: Border(
+                                bottom: BorderSide(color: Colors.grey[300]!, width: 1),
+                              ),
+                            ),
+                            child: const Row(
+                              children: [
+                                Expanded(
+                                  flex: 3,
+                                  child: Text(
+                                    "Product",
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                ),
+                                Expanded(
+                                  flex: 2,
+                                  child: Text(
+                                    "Quantity",
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                ),
+                                Expanded(
+                                  flex: 2,
+                                  child: Text(
+                                    "Amount",
+                                    textAlign: TextAlign.end,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                        // Data Rows
+                        if (executive.shortageItemsForReport.isEmpty)
+                          Container(
+                            padding: const EdgeInsets.all(20),
+                            child: const Text(
+                              "No shortage items",
+                              style: TextStyle(
+                                color: Colors.grey,
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
+                          )
+                        else
+                          ListView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: executive.shortageItemsForReport.length,
+                            itemBuilder: (context, index) {
+                              final item = executive.shortageItemsForReport[index];
+                              final amount = (item['price'] ?? 0.0) * (item['count'] ?? 0);
+                              final isLastItem = index == executive.shortageItemsForReport.length - 1;
+
+                              return Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                decoration: BoxDecoration(
+                                  border: !isLastItem
+                                      ? Border(bottom: BorderSide(color: Colors.grey[200]!, width: 1))
+                                      : null,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      flex: 3,
+                                      child: Text(
+                                        item['name'] ?? "",
+                                        style: const TextStyle(
+                                          color: Colors.red,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      flex: 2,
+                                      child: Text(
+                                        "${item['count'] ?? 0}",
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          color: Colors.red,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      flex: 2,
+                                      child: Text(
+                                        "${amount.toString()}",
+                                        textAlign: TextAlign.end,
+                                        style: const TextStyle(
+                                          color: Colors.red,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  // executive.excessItemsForReport.isEmpty?
+                  // SizedBox.shrink():
+                  // Container(
+                  //   margin: const EdgeInsets.symmetric(vertical: 8),
+                  //   decoration: BoxDecoration(
+                  //     color: Colors.white,
+                  //     borderRadius: BorderRadius.circular(12),
+                  //     boxShadow: [
+                  //       BoxShadow(
+                  //         color: Colors.grey.withOpacity(0.1),
+                  //         spreadRadius: 1,
+                  //         blurRadius: 4,
+                  //         offset: const Offset(0, 2),
+                  //       ),
+                  //     ],
+                  //   ),
+                  //   child: Column(
+                  //     children: [
+                  //       // Header Section
+                  //       Container(
+                  //         padding: const EdgeInsets.all(16),
+                  //         decoration: BoxDecoration(
+                  //           color: Colors.green.withOpacity(0.17),
+                  //           borderRadius: const BorderRadius.only(
+                  //             topLeft: Radius.circular(12),
+                  //             topRight: Radius.circular(12),
+                  //           ),
+                  //         ),
+                  //         child: Row(
+                  //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //           children: [
+                  //             const Text(
+                  //               "Excess",
+                  //               style: TextStyle(
+                  //                 fontSize: 17,
+                  //                 fontWeight: FontWeight.bold,
+                  //                 color: Colors.black87,
+                  //               ),
+                  //             ),
+                  //           ],
+                  //         ),
+                  //       ),
+                  //
+                  //       // Table Header
+                  //       if (executive.excessItemsForReport.isNotEmpty)
+                  //         Container(
+                  //           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  //           decoration: BoxDecoration(
+                  //             color: Colors.grey[100],
+                  //             border: Border(
+                  //               bottom: BorderSide(color: Colors.grey[300]!, width: 1),
+                  //             ),
+                  //           ),
+                  //           child: const Row(
+                  //             children: [
+                  //               Expanded(
+                  //                 flex: 3,
+                  //                 child: Text(
+                  //                   "Product",
+                  //                   style: TextStyle(
+                  //                     fontWeight: FontWeight.w600,
+                  //                     color: Colors.black87,
+                  //                   ),
+                  //                 ),
+                  //               ),
+                  //               Expanded(
+                  //                 flex: 2,
+                  //                 child: Text(
+                  //                   "Quantity",
+                  //                   textAlign: TextAlign.center,
+                  //                   style: TextStyle(
+                  //                     fontWeight: FontWeight.w600,
+                  //                     color: Colors.black87,
+                  //                   ),
+                  //                 ),
+                  //               ),
+                  //               Expanded(
+                  //                 flex: 2,
+                  //                 child: Text(
+                  //                   "Amount",
+                  //                   textAlign: TextAlign.end,
+                  //                   style: TextStyle(
+                  //                     fontWeight: FontWeight.w600,
+                  //                     color: Colors.black87,
+                  //                   ),
+                  //                 ),
+                  //               ),
+                  //             ],
+                  //           ),
+                  //         ),
+                  //
+                  //       // Data Rows
+                  //       if (executive.excessItemsForReport.isEmpty)
+                  //         Container(
+                  //           padding: const EdgeInsets.all(20),
+                  //           child: const Text(
+                  //             "No excess items",
+                  //             style: TextStyle(
+                  //               color: Colors.grey,
+                  //               fontStyle: FontStyle.italic,
+                  //             ),
+                  //           ),
+                  //         )
+                  //       else
+                  //         ListView.builder(
+                  //           shrinkWrap: true,
+                  //           physics: const NeverScrollableScrollPhysics(),
+                  //           itemCount: executive.excessItemsForReport.length,
+                  //           itemBuilder: (context, index) {
+                  //             final item = executive.excessItemsForReport[index];
+                  //             final amount = (item['price'] ?? 0.0) * (item['count'] ?? 0);
+                  //             final isLastItem = index == executive.excessItemsForReport.length - 1;
+                  //
+                  //             return Container(
+                  //               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  //               decoration: BoxDecoration(
+                  //                 border: !isLastItem
+                  //                     ? Border(bottom: BorderSide(color: Colors.grey[200]!, width: 1))
+                  //                     : null,
+                  //               ),
+                  //               child: Row(
+                  //                 children: [
+                  //                   Expanded(
+                  //                     flex: 3,
+                  //                     child: Text(
+                  //                       item['name'] ?? "",
+                  //                       style: const TextStyle(
+                  //                         color: Colors.green,
+                  //                         fontWeight: FontWeight.w600,
+                  //                         fontSize: 14,
+                  //                       ),
+                  //                     ),
+                  //                   ),
+                  //                   Expanded(
+                  //                     flex: 2,
+                  //                     child: Text(
+                  //                       "${item['count'] ?? 0}",
+                  //                       textAlign: TextAlign.center,
+                  //                       style: const TextStyle(
+                  //                         color: Colors.green,
+                  //                         fontWeight: FontWeight.w600,
+                  //                         fontSize: 14,
+                  //                       ),
+                  //                     ),
+                  //                   ),
+                  //                   Expanded(
+                  //                     flex: 2,
+                  //                     child: Text(
+                  //                       "${amount.toString()}",
+                  //                       textAlign: TextAlign.end,
+                  //                       style: const TextStyle(
+                  //                         color: Colors.green,
+                  //                         fontWeight: FontWeight.w600,
+                  //                         fontSize: 14,
+                  //                       ),
+                  //                     ),
+                  //                   ),
+                  //                 ],
+                  //               ),
+                  //             );
+                  //           },
+                  //         ),
+                  //     ],
+                  //   ),
+                  // ),
+                ],
+              );
+            }
+          ),
+        ),
+
+
         Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           width: width / 1.1,
@@ -492,7 +923,7 @@ class ReportDashboard_Screen extends StatelessWidget {
                 builder: (context58, salesExPro, child) {
               return Text_Widget(
                 text:
-                    'Total Cash Payable ${salesExPro.totalSalesByCashAmount} AED ',
+                    'Total Cash Payable ${salesExPro.adjustedPayableAmount} AED ',
                 fontSize: font14,
                 fontweight: wt700,
                 color: blue3F9D,

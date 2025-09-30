@@ -70,7 +70,12 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProvider
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
+import 'package:riviere/add_customer.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/pendingTaskNewSctructure/pending_tasks_new_dashboard.dart';
+
+import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
 import 'FORTESTING/ProviderForTest/TestProvider.dart';
+import 'FORTESTING/loopScreen.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Branch Manager (web)/views/HomeScreen/homeScreen.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
@@ -84,8 +89,13 @@ import 'Modules/Customer Care (Web)/Controllers/activityLogsProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/callback_alert_provider.dart';
 import 'Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/testPaginationProvider.dart';
+import 'Modules/Customer Care (Web)/views/AdvancedSearch.dart';
 import 'Modules/Customer Care (Web)/views/PendingTasksForCustomerCare/pendingTaskCallBackFor_CC.dart';
+import 'Modules/Customer Care (Web)/views/Pending_task_CC_new_design/callType_description_widgets.dart';
+import 'Modules/Customer Care (Web)/views/activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
 import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
+import 'Modules/Customer Care (Web)/views/pendingTaskNewSctructure/pending_tasks_new_dashboard.dart';
+import 'Modules/Customer Care (Web)/views/serviceAgrementScreen/service_agremen_screen.dart';
 import 'Modules/Driver/views/splashScreen/splashScreenForDriver.dart';
 import 'Modules/Driver/views/loginScreen/loginScreenForDriver.dart';
 
@@ -120,6 +130,7 @@ import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
 import 'Modules/Store Operator/Provider/DbProviderForStoreOperator.dart';
 import 'Modules/Store Operator/Provider/StoreOperator_provider.dart';
+import 'Modules/Store Operator/views/loginScreen/loginScreenForStoreOperator.dart';
 import 'Modules/Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'Modules/Store Operator/views/splashScreen/splashScreenForStoreOperator.dart';
 import 'Modules/store manager (Web)/Controllers/StoreManagerNotificationController.dart';
@@ -132,38 +143,73 @@ import 'Modules/store manager (Web)/views/homeScreen/home_screen.dart';
 import 'Modules/store manager (Web)/views/web_splashscreen.dart';
 import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
-import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
+import 'Modules/store manager (Web)/views/web_splashscreen.dart';
+// import 'dart:html' as html;
 
 // const String moduleName = String.fromEnvironment('MODULE_NAME');
 void main() async {
+  // html.window.history.pushState(null, '', html.window.location.href);
+  // html.window.onPopState.listen((event) {
+  //   html.window.history.pushState(null, '', html.window.location.href);
+  // });
   WidgetsFlutterBinding.ensureInitialized();
 
-  if (kIsWeb) {{
-      await Firebase.initializeApp(
-          options: const FirebaseOptions(
+//   if (kIsWeb) {{
+//       await Firebase.initializeApp(
+//           options: const FirebaseOptions(
+//
+//               /// store manager
+// //               apiKey: "AIzaSyCP0Ip8aeMqlVudRvwtepJJI95AUjj30tY",
+// //               authDomain: "riviere-store-manger.firebaseapp.com",
+// //               projectId: "riviere-store-manger",
+// //               storageBucket: "riviere-store-manger.firebasestorage.app",
+// //               messagingSenderId: "611686621927",
+// //               appId: "1:611686621927:web:ec3647f61dc6f0983eb842",
+// //               measurementId: "G-4936NHLNK7"
+//               //
+//               apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
+//               authDomain: "riviere-a1ff4.firebaseapp.com",
+//               projectId: "riviere-a1ff4",
+//               storageBucket: "riviere-a1ff4.firebasestorage.app",
+//               messagingSenderId: "286707382981",
+//               appId: "1:286707382981:web:7298337c5f310494ffceac",
+//               measurementId: "G-1QNGDN12YY",
+//               databaseURL:
+//                   "https://riviere-a1ff4-default-rtdb.firebaseio.com"));
+//
+//
+//
+//     }
+//   html.window.history.pushState(null, '', html.window.location.href);
+//   html.window.onPopState.listen((event) {
+//     html.window.history.pushState(null, '', html.window.location.href);
+//   });
+//
+//   }
 
-              /// store manager
-//               apiKey: "AIzaSyCP0Ip8aeMqlVudRvwtepJJI95AUjj30tY",
-//               authDomain: "riviere-store-manger.firebaseapp.com",
-//               projectId: "riviere-store-manger",
-//               storageBucket: "riviere-store-manger.firebasestorage.app",
-//               messagingSenderId: "611686621927",
-//               appId: "1:611686621927:web:ec3647f61dc6f0983eb842",
-//               measurementId: "G-4936NHLNK7"
-              //
-              apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
-              authDomain: "riviere-a1ff4.firebaseapp.com",
-              projectId: "riviere-a1ff4",
-              storageBucket: "riviere-a1ff4.firebasestorage.app",
-              messagingSenderId: "286707382981",
-              appId: "1:286707382981:web:7298337c5f310494ffceac",
-              measurementId: "G-1QNGDN12YY",
-              databaseURL:
-                  "https://riviere-a1ff4-default-rtdb.firebaseio.com"));
-    }
+  if (kIsWeb) {
+    await Firebase.initializeApp(
+      options: const FirebaseOptions(
+        apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
+        authDomain: "riviere-a1ff4.firebaseapp.com",
+        projectId: "riviere-a1ff4",
+        storageBucket: "riviere-a1ff4.firebasestorage.app",
+        messagingSenderId: "286707382981",
+        appId: "1:286707382981:web:7298337c5f310494ffceac",
+        measurementId: "G-1QNGDN12YY",
+        databaseURL: "https://riviere-a1ff4-default-rtdb.firebaseio.com",
+      ),
+    );
+
+    // // ✅ Block browser back button
+    // html.window.history.pushState(null, '', html.window.location.href);
+    // html.window.onPopState.listen((event) {
+    //   html.window.history.pushState(null, '', html.window.location.href);
+    // });
   } else {
     await Firebase.initializeApp();
-    FirebaseDatabase.instance.databaseURL = "https://riviere-a1ff4-default-rtdb.firebaseio.com";
+    FirebaseDatabase.instance.databaseURL =
+        "https://riviere-a1ff4-default-rtdb.firebaseio.com";
 
     await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
     bool weWantFatalErrorRecording = true;
@@ -185,11 +231,11 @@ void main() async {
 
     // NotificationService notificationService = NotificationService();
     // await notificationService.initialize();
-    FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: false);
+    FirebaseFirestore.instance.settings =
+        const Settings(persistenceEnabled: false);
   }
 
-  runApp(
-      MultiProvider(providers: [
+  runApp(MultiProvider(providers: [
     ChangeNotifierProvider(
       create: (context) => PaginationProvider(),
     ),
@@ -428,10 +474,13 @@ void main() async {
       update: (context, salesExecutiveProvider, previous) =>
           previous!..update(salesExecutiveProvider),
     ),
-
+    ChangeNotifierProvider(
+      create: (_) => MobileNumberProvider(),
+    ),
     ChangeNotifierProvider(
       create: (context) => DbProviderForStoreOperator(),
-    ), ChangeNotifierProvider(
+    ),
+    ChangeNotifierProvider(
       create: (context) => ActivityLogsProvider(),
     ),
     ChangeNotifierProvider(
@@ -439,30 +488,34 @@ void main() async {
     ),
     ChangeNotifierProvider(
       create: (context) => PendingTasksProvider(),
-    ), ChangeNotifierProvider(
+    ),
+    ChangeNotifierProvider(
       create: (context) => ServiceAgreementProvider(),
     ),
-        ChangeNotifierProvider(
-          create: (context) => HeadCashierMainProvider(),),
-        ChangeNotifierProvider(
-          create: (context) => CashierSettlementProvider(),),
-        ChangeNotifierProvider(
-          create: (context) => AuthProviderForServiceTechnician(),),
-        ChangeNotifierProvider(
-          create: (context) => MapProvider(),),
-        ChangeNotifierProvider(
-          create: (context) => Servicerequestcontrollers(),
-        ),
-        ChangeNotifierProvider(
-          create: (context) => FinanaceManagerMainProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (context) => StoreManagerNotificationProvider(),
-        ),
-        ChangeNotifierProvider(   create: (context) => ServiceTechnicianProvider()),
-        ChangeNotifierProvider(   create: (context) => ForTestProvider()),
-        ChangeNotifierProvider(   create: (context) => CallbackAlertProvider()),
-
+    ChangeNotifierProvider(
+      create: (context) => HeadCashierMainProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => CashierSettlementProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForServiceTechnician(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => MapProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => Servicerequestcontrollers(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => FinanaceManagerMainProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => StoreManagerNotificationProvider(),
+    ),
+    ChangeNotifierProvider(create: (context) => ServiceTechnicianProvider()),
+    ChangeNotifierProvider(create: (context) => ForTestProvider()),
+    ChangeNotifierProvider(create: (context) => CallbackAlertProvider()),
   ], child: const MyApp()));
 }
 
@@ -494,32 +547,42 @@ class MyApp extends StatelessWidget {
             //salesexecutive
             //salesman
             //salesmanager
-
+            //servicetechnician
+            //
             // home:SplashScreenForStoreOperator(),
             // home: SplashScreenForStoreManager(),
+            // home: const SplashScreenForSE(),
             // home: SplashScreenForDriver(),
+            // home: SplashScreenForSalesMan(),
+            // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
             // home: SplashScreenForSalesMan(),
-            // home: SplashScreenForSalesManager(),
-            // home: SplashScreenForCashier(),
+            home: SplashScreenForServiceTechnician(),
+            // home:SplashScreenForCashier(),
+            // home:SplashScreenForSalesManager(),
+            // home:SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
-            // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
+            // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',sa`lesmanRegion: '',),
             // home: const LoopScreen(),
-            home: SplashScreenForAdmin(),
+            // home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home: LoginScreenForCustomerCare(),
             //  home: SplashScreenForAdmin(),
             // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
             // home: LoginScreenForCashier(),
-            // home: SplashScreenForServiceTechnician(),
             // home: LoginScreenForHC(),
-            //  home: SplashScreen(),
+            //  home: const SplashScreen(),
+            //  home:  ResponsiveListDetailApp(),
+            //  home:  const PendingTasksDashboard(),
+            //  home: const HomePageForCustomerCareManager(),
+            //  home: AdvancedSearch(),
+            //  home: HomeScreen_CustomerCare(),
             // home:LoginScreenForStoreManager(),
             // home:SplashScreenForFinanceManager(),
-            // home:SplashScreenForBranchManager(),
+            // home:ActivitiesNewStructure(),
           );
         });
   }
@@ -530,11 +593,12 @@ class NoBouncingScrollBehavior extends ScrollBehavior {
   ScrollPhysics getScrollPhysics(BuildContext context) {
     return const ClampingScrollPhysics();
   }
+
   @override
-  Widget buildViewportChrome(BuildContext context, Widget child, AxisDirection axisDirection) {
+  Widget buildViewportChrome(
+      BuildContext context, Widget child, AxisDirection axisDirection) {
     return child;
   }
-
 }
 
 class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
@@ -545,27 +609,27 @@ class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
 
   @override
   Set<PointerDeviceKind> get dragDevices => {
-    PointerDeviceKind.touch,
-    PointerDeviceKind.mouse,
-    PointerDeviceKind.stylus,
-    PointerDeviceKind.trackpad,
-    PointerDeviceKind.unknown,
-  };
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.stylus,
+        PointerDeviceKind.trackpad,
+        PointerDeviceKind.unknown,
+      };
 
   @override
-  Widget buildOverscrollIndicator(BuildContext context, Widget child, ScrollableDetails details) {
+  Widget buildOverscrollIndicator(
+      BuildContext context, Widget child, ScrollableDetails details) {
     return child;
   }
 
   @override
   bool shouldNotify(ScrollBehavior oldDelegate) {
-
     return true;
   }
 
   @override
-  bool platformNavigation(PointerScrollEvent event, HorizontalDragGestureRecognizer? drag) {
-
+  bool platformNavigation(
+      PointerScrollEvent event, HorizontalDragGestureRecognizer? drag) {
     return false;
   }
 }

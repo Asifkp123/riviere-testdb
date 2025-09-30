@@ -13,8 +13,10 @@ class CustomerFormData {
   final TextEditingController floorController = TextEditingController();
   final TextEditingController roomNumberController = TextEditingController();
   final TextEditingController currentSupplierController = TextEditingController();
+  final TextEditingController currentSupplierNewController = TextEditingController();
   final TextEditingController currentWeeklyConsumptionController = TextEditingController();
   final TextEditingController weeklyConsumptionController = TextEditingController();
+  final TextEditingController previousAmountController = TextEditingController();
   final TextEditingController bottlePrizeController = TextEditingController();
   final TextEditingController numberOfDispenseController = TextEditingController();
   final TextEditingController remarkController = TextEditingController();
@@ -31,6 +33,7 @@ class CustomerFormData {
   final TextEditingController manualPumpFacilityController = TextEditingController();
   final TextEditingController bottleRackSaleController = TextEditingController();
   final TextEditingController bottleRackFacilityController = TextEditingController();
+  final TextEditingController serviceDayController = TextEditingController();
 
   // Existing focus nodes
   final FocusNode customerNameFocus = FocusNode();
@@ -45,8 +48,10 @@ class CustomerFormData {
   final FocusNode roomNumberFocus = FocusNode();
   final FocusNode currentSupplierFocus = FocusNode();
   final FocusNode currentWeeklyConsumptionFocus = FocusNode();
+  final FocusNode currentAmountFocus = FocusNode();
   final FocusNode weeklyConsumptionFocus = FocusNode();
   final FocusNode bottlePrizeFocus = FocusNode();
+  final FocusNode previousPrizeFocus = FocusNode();
   final FocusNode numberofDispenserFocus = FocusNode();
   final FocusNode remarkFocus = FocusNode();
   final FocusNode buildingLocationFocus = FocusNode();
@@ -62,6 +67,7 @@ class CustomerFormData {
   final FocusNode manualPumpFacilityFocusNode = FocusNode();
   final FocusNode bottleRackSaleFocusNode = FocusNode();
   final FocusNode bottleRackFacilityFocusNode = FocusNode();
+  final FocusNode serviceDayFocus = FocusNode();
   final FocusNode customerTypeFocusNode = FocusNode();
   final FocusNode customerfocFocus = FocusNode();
   final FocusNode focFocus = FocusNode();
@@ -70,6 +76,21 @@ class CustomerFormData {
   // New fields for accessory focus nodes
   List<FocusNode> accessorySaleFocusNodes = [];
   List<FocusNode> accessoryFacilityFocusNodes = [];
+
+  // New fields for coupon focus nodes
+  List<FocusNode> couponFocusNodes = [];
+
+// Method to initialize coupon focus nodes
+  void initializeCouponFocusNodes(int count) {
+    // Dispose existing focus nodes to avoid memory leaks
+    for (var node in couponFocusNodes) {
+      node.dispose();
+    }
+    couponFocusNodes.clear();
+
+    // Initialize new focus nodes
+    couponFocusNodes = List.generate(count, (_) => FocusNode());
+  }
 
   // Method to initialize accessory focus nodes
   void initializeAccessoryFocusNodes(int count) {
@@ -119,6 +140,7 @@ class CustomerFormData {
     manualPumpFacilityController.dispose();
     bottleRackSaleController.dispose();
     bottleRackFacilityController.dispose();
+    serviceDayController.dispose();
 
     // Dispose existing focus nodes
     customerNameFocus.dispose();
@@ -150,6 +172,7 @@ class CustomerFormData {
     manualPumpFacilityFocusNode.dispose();
     bottleRackSaleFocusNode.dispose();
     bottleRackFacilityFocusNode.dispose();
+    serviceDayFocus.dispose();
     customerTypeFocusNode.dispose();
 
     // Dispose accessory focus nodes

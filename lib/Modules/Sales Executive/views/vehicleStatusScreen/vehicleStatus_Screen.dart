@@ -74,7 +74,7 @@ class VehicleStatusScreen extends StatelessWidget {
       return Scaffold(
         backgroundColor: whiteF7F7,
         body:Consumer<SalesExecutiveProvider>(
-          builder: (context2, driver, child) {
+          builder: (context2, executive, child) {
         return SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.all(14.55),
@@ -99,9 +99,10 @@ class VehicleStatusScreen extends StatelessWidget {
                             fontweight: FontWeight.w400,
                           ),
                           Text_Widget(
-                            text: driver.dailyClosingStatus,
+                            text: executive.dailyClosingStatus,
                             fontSize: 14,
-                            color: orange9500,
+                            color: executive.dailyClosingStatus == "Closed"?
+                            Colors.green : orange9500,
                             fontweight: FontWeight.w400,
                           ),
                           sizedBoxWT8,
@@ -110,50 +111,352 @@ class VehicleStatusScreen extends StatelessWidget {
                       const SizedBox(
                         height: 13,
                       ),
-
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          Image.asset("assets/icons/shortege_Icon.png",
-                              scale: 2),
-                          const SizedBox(
-                            width: 4,
-                          ),
-                          const Text_Widget(
-                            text: "Shortage",
-                            fontSize: 14,
-                            color: black0000,
-                            fontweight: FontWeight.w500,
-                          )
-                        ],
-                      ),
-                      const SizedBox(
-                        height: 16,
-                      ),
-                      Wrap(
-                        spacing: 5,
-                        runSpacing: 5,
-                        children: Provider.of<SalesExecutiveProvider>(context)
-                            .shortageItems
-                            .map((item) {
-                          return Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 5),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
-                              color: const Color.fromARGB(255, 255, 232, 229),
+                      executive.shortageItemsForReport.isEmpty?
+                      const SizedBox.shrink():
+                      Container(
+                        margin: const EdgeInsets.symmetric(vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.1),
+                              spreadRadius: 1,
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
                             ),
-                            child: Text_Widget(
-                              text:
-                              "${item['name']} : ${item['count']}",
-                              fontSize: 14,
-                              color: Colors.black,
-                              fontweight: FontWeight.w500,
+                          ],
+                        ),
+                        child: Column(
+                          children: [
+                            // Header Section
+                            Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: Colors.red.withOpacity(0.17),
+                                borderRadius: const BorderRadius.only(
+                                  topLeft: Radius.circular(12),
+                                  topRight: Radius.circular(12),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text(
+                                    "Shortage",
+                                    style: TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      color: executive.shortageStatus == 'APPROVED' ? Colors.green : Colors.orange,
+                                      borderRadius: BorderRadius.circular(15),
+                                    ),
+                                    child: Text(
+                                      executive.shortageStatus,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          );
-                        }).toList(),
-                      ),
 
+                            // Table Header
+                            if (executive.shortageItemsForReport.isNotEmpty)
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                decoration: BoxDecoration(
+                                  color: Colors.grey[100],
+                                  border: Border(
+                                    bottom: BorderSide(color: Colors.grey[300]!, width: 1),
+                                  ),
+                                ),
+                                child: const Row(
+                                  children: [
+                                    Expanded(
+                                      flex: 3,
+                                      child: Text(
+                                        "Product",
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.black87,
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      flex: 2,
+                                      child: Text(
+                                        "Quantity",
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.black87,
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      flex: 2,
+                                      child: Text(
+                                        "Amount",
+                                        textAlign: TextAlign.end,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.black87,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                            // Data Rows
+                            if (executive.shortageItemsForReport.isEmpty)
+                              Container(
+                                padding: const EdgeInsets.all(20),
+                                child: const Text(
+                                  "No shortage items",
+                                  style: TextStyle(
+                                    color: Colors.grey,
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                                ),
+                              )
+                            else
+                              ListView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemCount: executive.shortageItemsForReport.length,
+                                itemBuilder: (context, index) {
+                                  final item = executive.shortageItemsForReport[index];
+                                  final amount = (item['price'] ?? 0.0) * (item['count'] ?? 0);
+                                  final isLastItem = index == executive.shortageItemsForReport.length - 1;
+
+                                  return Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                    decoration: BoxDecoration(
+                                      border: !isLastItem
+                                          ? Border(bottom: BorderSide(color: Colors.grey[200]!, width: 1))
+                                          : null,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          flex: 3,
+                                          child: Text(
+                                            item['name'] ?? "",
+                                            style: const TextStyle(
+                                              color: Colors.red,
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ),
+                                        Expanded(
+                                          flex: 2,
+                                          child: Text(
+                                            "${item['count'] ?? 0}",
+                                            textAlign: TextAlign.center,
+                                            style: const TextStyle(
+                                              color: Colors.red,
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ),
+                                        Expanded(
+                                          flex: 2,
+                                          child: Text(
+                                            "${amount.toString()}",
+                                            textAlign: TextAlign.end,
+                                            style: const TextStyle(
+                                              color: Colors.red,
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                          ],
+                        ),
+                      ),
+                      // const SizedBox(height: 16),
+                      // executive.excessItemsForReport.isEmpty?
+                      // SizedBox.shrink():
+                      // Container(
+                      //   margin: const EdgeInsets.symmetric(vertical: 8),
+                      //   decoration: BoxDecoration(
+                      //     color: Colors.white,
+                      //     borderRadius: BorderRadius.circular(12),
+                      //     boxShadow: [
+                      //       BoxShadow(
+                      //         color: Colors.grey.withOpacity(0.1),
+                      //         spreadRadius: 1,
+                      //         blurRadius: 4,
+                      //         offset: const Offset(0, 2),
+                      //       ),
+                      //     ],
+                      //   ),
+                      //   child: Column(
+                      //     children: [
+                      //       // Header Section
+                      //       Container(
+                      //         padding: const EdgeInsets.all(16),
+                      //         decoration: BoxDecoration(
+                      //           color: Colors.green.withOpacity(0.17),
+                      //           borderRadius: const BorderRadius.only(
+                      //             topLeft: Radius.circular(12),
+                      //             topRight: Radius.circular(12),
+                      //           ),
+                      //         ),
+                      //         child: Row(
+                      //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      //           children: [
+                      //             const Text(
+                      //               "Excess",
+                      //               style: TextStyle(
+                      //                 fontSize: 17,
+                      //                 fontWeight: FontWeight.bold,
+                      //                 color: Colors.black87,
+                      //               ),
+                      //             ),
+                      //           ],
+                      //         ),
+                      //       ),
+                      //
+                      //       // Table Header
+                      //       if (executive.excessItemsForReport.isNotEmpty)
+                      //         Container(
+                      //           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      //           decoration: BoxDecoration(
+                      //             color: Colors.grey[100],
+                      //             border: Border(
+                      //               bottom: BorderSide(color: Colors.grey[300]!, width: 1),
+                      //             ),
+                      //           ),
+                      //           child: const Row(
+                      //             children: [
+                      //               Expanded(
+                      //                 flex: 3,
+                      //                 child: Text(
+                      //                   "Product",
+                      //                   style: TextStyle(
+                      //                     fontWeight: FontWeight.w600,
+                      //                     color: Colors.black87,
+                      //                   ),
+                      //                 ),
+                      //               ),
+                      //               Expanded(
+                      //                 flex: 2,
+                      //                 child: Text(
+                      //                   "Quantity",
+                      //                   textAlign: TextAlign.center,
+                      //                   style: TextStyle(
+                      //                     fontWeight: FontWeight.w600,
+                      //                     color: Colors.black87,
+                      //                   ),
+                      //                 ),
+                      //               ),
+                      //               Expanded(
+                      //                 flex: 2,
+                      //                 child: Text(
+                      //                   "Amount",
+                      //                   textAlign: TextAlign.end,
+                      //                   style: TextStyle(
+                      //                     fontWeight: FontWeight.w600,
+                      //                     color: Colors.black87,
+                      //                   ),
+                      //                 ),
+                      //               ),
+                      //             ],
+                      //           ),
+                      //         ),
+                      //
+                      //       // Data Rows
+                      //       if (executive.excessItemsForReport.isEmpty)
+                      //         Container(
+                      //           padding: const EdgeInsets.all(20),
+                      //           child: const Text(
+                      //             "No excess items",
+                      //             style: TextStyle(
+                      //               color: Colors.grey,
+                      //               fontStyle: FontStyle.italic,
+                      //             ),
+                      //           ),
+                      //         )
+                      //       else
+                      //         ListView.builder(
+                      //           shrinkWrap: true,
+                      //           physics: const NeverScrollableScrollPhysics(),
+                      //           itemCount: executive.excessItemsForReport.length,
+                      //           itemBuilder: (context, index) {
+                      //             final item = executive.excessItemsForReport[index];
+                      //             final amount = (item['price'] ?? 0.0) * (item['count'] ?? 0);
+                      //             final isLastItem = index == executive.excessItemsForReport.length - 1;
+                      //
+                      //             return Container(
+                      //               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      //               decoration: BoxDecoration(
+                      //                 border: !isLastItem
+                      //                     ? Border(bottom: BorderSide(color: Colors.grey[200]!, width: 1))
+                      //                     : null,
+                      //               ),
+                      //               child: Row(
+                      //                 children: [
+                      //                   Expanded(
+                      //                     flex: 3,
+                      //                     child: Text(
+                      //                       item['name'] ?? "",
+                      //                       style: const TextStyle(
+                      //                         color: Colors.green,
+                      //                         fontWeight: FontWeight.w600,
+                      //                         fontSize: 14,
+                      //                       ),
+                      //                     ),
+                      //                   ),
+                      //                   Expanded(
+                      //                     flex: 2,
+                      //                     child: Text(
+                      //                       "${item['count'] ?? 0}",
+                      //                       textAlign: TextAlign.center,
+                      //                       style: const TextStyle(
+                      //                         color: Colors.green,
+                      //                         fontWeight: FontWeight.w600,
+                      //                         fontSize: 14,
+                      //                       ),
+                      //                     ),
+                      //                   ),
+                      //                   Expanded(
+                      //                     flex: 2,
+                      //                     child: Text(
+                      //                       "${amount.toString()}",
+                      //                       textAlign: TextAlign.end,
+                      //                       style: const TextStyle(
+                      //                         color: Colors.green,
+                      //                         fontWeight: FontWeight.w600,
+                      //                         fontSize: 14,
+                      //                       ),
+                      //                     ),
+                      //                   ),
+                      //                 ],
+                      //               ),
+                      //             );
+                      //           },
+                      //         ),
+                      //     ],
+                      //   ),
+                      // ),
                     ],
                   ),
                 ),
@@ -163,7 +466,8 @@ class VehicleStatusScreen extends StatelessWidget {
                 Consumer<SalesExecutiveProvider>(
                     builder: (context12,salesExPro,child) {
                       final status = salesExPro.driverCurrentStatus;
-                      if (status == null) {
+
+                      if (status == null||salesExPro.currentStatusLoader) {
                         return const Padding(
                           padding: EdgeInsets.only(top:55),
                           child: Center(
@@ -307,7 +611,7 @@ class VehicleStatusScreen extends StatelessWidget {
                                                   FittedBox(
                                                     child: Text_Widget(
                                                       text:
-                                                      '${salesExPro.totalDamagedCountHome}',
+                                                      '${salesExPro.finalDamagedCount}',
                                                       fontSize: font14,
                                                       fontweight: wt600,
                                                       color: whiteFFFF,
@@ -526,12 +830,25 @@ class VehicleStatusScreen extends StatelessWidget {
                       callNext(const markExess(), context);
                     },
                     child: const ButtonContainer(
-                        ButtonName: 'Mark Shortage or Excess')),
+                        ButtonName: 'Mark Shortage')),
                 const SizedBox(
                   height: 13,
                 ),
                 InkWell(
-                  onTap: () {
+                  onTap: () async {
+                    if (value.hasTodayDamageData) {
+                      final damageData = await Provider.of<SalesExecutiveProvider>(context, listen: false).fetchTodayDamage();
+                      if (damageData != null) {
+                        final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                        provider.loadingFiveGallonBottleController.text = damageData.filledCount.toString();
+                        provider.loadedEmptyFiveGallonBottleController.text = damageData.emptyCount.toString();
+                      }
+                    } else {
+                      final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                      provider.loadingFiveGallonBottleController.clear();
+                      provider.loadedEmptyFiveGallonBottleController.clear();
+                    }
+
                     showDialog(
                       context: context,
                       builder: (BuildContext context) {
@@ -553,7 +870,9 @@ class VehicleStatusScreen extends StatelessWidget {
                       },
                     );
                   },
-                  child: const ButtonContainer(ButtonName: 'Mark Damage'),
+                  child: ButtonContainer(
+                    ButtonName:value.damageButtonText,
+                  ),
                 ),
 
 

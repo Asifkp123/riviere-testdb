@@ -39,100 +39,105 @@ class StockTransferScreen_StoreOprator extends StatelessWidget {
                   color: whiteF7F7,
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: Consumer<StoreOperator_provider>(
-                      builder: (context, tabProvider, child) {
-                        return TabBar(
-                          onTap: (index) {
-                            tabProvider.updateTabIndex(index);
-                            if (index == 1) {
-
-                              value.getPendingData();
-                              value.getApprovedData();
-                              // value.resetAllStockValues();
-                            }
+                    child: Consumer<DbProviderForStoreOperator>(
+                      builder: (context22,value22,child) {
+                        return Consumer<StoreOperator_provider>(
+                          builder: (context, tabProvider, child) {
+                            return
+                              value22.isLoadingApproved?
+                                  Center(child: CircularProgressIndicator()):
+                              TabBar(
+                              onTap: (index) {
+                                tabProvider.updateTabIndex(index);
+                                if (index == 1) {
+                                  value.getApprovedData();
+                                  // value.resetAllStockValues();
+                                }
+                              },
+                              indicatorColor: blue8ED0,
+                              labelColor: black1111,
+                              unselectedLabelColor: black1111,
+                              labelStyle: TextStyle(fontSize: font22, fontWeight: wt500),
+                              unselectedLabelStyle: TextStyle(fontSize: font14, fontWeight: wt400),
+                              dividerColor: Colors.transparent,
+                              isScrollable: true,
+                              tabAlignment: TabAlignment.start,
+                              tabs: [
+                                Tab(
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Text('Pending'),
+                                      const SizedBox(width: 8),
+                                      tabProvider.selectedTabIndex == 0
+                                          ? Container(
+                                              height: 32,
+                                              width: 32,
+                                              decoration: const BoxDecoration(
+                                                color: Colors.white,
+                                                shape: BoxShape.circle,
+                                              ),
+                                              child: Center(
+                                                child: Text(
+                                                  pendingCount.toString(),
+                                                  style: TextStyle(
+                                                    color: black1111,
+                                                    fontSize: 18,
+                                                    fontWeight: wt600,
+                                                  ),
+                                                ),
+                                              ),
+                                            )
+                                          : Text(
+                                        pendingCount.toString(),
+                                              style: TextStyle(
+                                                  color: black1111,
+                                                  fontSize: 14,
+                                                  fontWeight: wt500),
+                                            ),
+                                    ],
+                                  ),
+                                ),
+                                Tab(
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Text('Approved'),
+                                      const SizedBox(width: 8),
+                                      tabProvider.selectedTabIndex == 1
+                                          ? Container(
+                                              height: 32,
+                                              width: 32,
+                                              decoration: const BoxDecoration(
+                                                color: Colors.white,
+                                                shape: BoxShape.circle,
+                                              ),
+                                              child: Center(
+                                                child: Text(
+                                                  approveCount.toString(),
+                                                  style: TextStyle(
+                                                    color: black1111,
+                                                    fontSize: 18,
+                                                    fontWeight: wt600,
+                                                  ),
+                                                ),
+                                              ),
+                                            )
+                                          : Text(
+                                        approveCount.toString(),
+                                              style: TextStyle(
+                                                  color: black1111,
+                                                  fontSize: 14,
+                                                  fontWeight: wt500),
+                                            ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            );
                           },
-                          indicatorColor: blue8ED0,
-                          labelColor: black1111,
-                          unselectedLabelColor: black1111,
-                          labelStyle: TextStyle(fontSize: font22, fontWeight: wt500),
-                          unselectedLabelStyle: TextStyle(fontSize: font14, fontWeight: wt400),
-                          dividerColor: Colors.transparent,
-                          isScrollable: true,
-                          tabAlignment: TabAlignment.start,
-                          tabs: [
-                            Tab(
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Text('Pending'),
-                                  const SizedBox(width: 8),
-                                  tabProvider.selectedTabIndex == 0
-                                      ? Container(
-                                          height: 32,
-                                          width: 32,
-                                          decoration: const BoxDecoration(
-                                            color: Colors.white,
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: Center(
-                                            child: Text(
-                                              pendingCount.toString(),
-                                              style: TextStyle(
-                                                color: black1111,
-                                                fontSize: 18,
-                                                fontWeight: wt600,
-                                              ),
-                                            ),
-                                          ),
-                                        )
-                                      : Text(
-                                    pendingCount.toString(),
-                                          style: TextStyle(
-                                              color: black1111,
-                                              fontSize: 14,
-                                              fontWeight: wt500),
-                                        ),
-                                ],
-                              ),
-                            ),
-                            Tab(
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Text('Approved'),
-                                  const SizedBox(width: 8),
-                                  tabProvider.selectedTabIndex == 1
-                                      ? Container(
-                                          height: 32,
-                                          width: 32,
-                                          decoration: const BoxDecoration(
-                                            color: Colors.white,
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: Center(
-                                            child: Text(
-                                              approveCount.toString(),
-                                              style: TextStyle(
-                                                color: black1111,
-                                                fontSize: 18,
-                                                fontWeight: wt600,
-                                              ),
-                                            ),
-                                          ),
-                                        )
-                                      : Text(
-                                    approveCount.toString(),
-                                          style: TextStyle(
-                                              color: black1111,
-                                              fontSize: 14,
-                                              fontWeight: wt500),
-                                        ),
-                                ],
-                              ),
-                            ),
-                          ],
                         );
-                      },
+                      }
                     ),
                   ),
                 ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -19,12 +20,14 @@ import '../../Controllers/store_manager_web_controller.dart';
 
 class StockTransferPageStoreManagerWeb extends StatelessWidget {
   final String? routeNumber;
+  final String? executiveName;
   // final bool routeVisible;
   final bool executiveVisible;
 
   const StockTransferPageStoreManagerWeb({
     super.key,
     this.routeNumber,
+    this.executiveName,
     //this.routeVisible = false,
     this.executiveVisible = false,
   });
@@ -62,7 +65,8 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
+    print('routeNumber in StockTransferPageStoreManagerWeb: $routeNumber');
+    print('executiveVisible in StockTransferPageStoreManagerWeb: $executiveVisible');
     final dashPro = Provider.of<DashboardScreenProviderForStoreManager>(context);
     final storeManagerProvider = Provider.of<StoreManagerWebProvider>(context);
     final size = MediaQuery.of(context).size;
@@ -128,7 +132,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
 
-                  dashPro.routeVisible == false
+                  (!executiveVisible && routeNumber == null)
                       ? Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
@@ -209,8 +213,8 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                         )
                       : SizedBox(), // Empty widget if routeNumber doesn't exist
                   sizedBoxHT10,
-                  dashPro.routeVisible == false &&
-                          storeManagerProvider.staffType == "Sales Executive"
+                  (!executiveVisible && routeNumber == null &&
+                      storeManagerProvider.staffType == "Sales Executive")
                       ? Container(
                           height: 50,
                           decoration: BoxDecoration(
@@ -226,8 +230,8 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
 
                       // Route Selection
                       sizedBoxHT10,
-                  dashPro.routeVisible == false &&
-                          storeManagerProvider.staffType == 'Route'
+                  (!executiveVisible && routeNumber == null &&
+                      storeManagerProvider.staffType == 'Route')
                       ? Align(
                           alignment: Alignment.topLeft,
                           child: RouteSelectionWidget(width: width),
@@ -820,7 +824,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             children: [
                                               Text(
-                                                "Riviere Tissue",
+                                                "Cup Holder",
                                                 style: TextStyle(
                                                   fontSize: font17,
                                                   fontWeight: wt400,
@@ -829,7 +833,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                               ),
                                               GestureDetector(
                                                 onTap: () {
-                                                  value.toggleItemExpansion("Tissue",sectionType: "loaded");
+                                                  value.toggleItemExpansion("cupholder",sectionType: "loaded");
                                                 },
                                                 child: Container(
                                                   height: 33,
@@ -848,10 +852,10 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       );
                                                     },
                                                     child: Icon(
-                                                      value.isItemExpanded("Tissue",sectionType: "loaded")
+                                                      value.isItemExpanded("cupholder",sectionType: "loaded")
                                                           ? Icons.keyboard_arrow_up
                                                           : Icons.keyboard_arrow_down,
-                                                      key: ValueKey(value.isItemExpanded("Tissue",sectionType: "loaded")),
+                                                      key: ValueKey(value.isItemExpanded("cupholder",sectionType: "loaded")),
                                                       color: black1111,
                                                       size: 20,
                                                     ),
@@ -860,21 +864,21 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                               ),
                                             ],
                                           ),
-                                          if (value.isItemExpanded("Tissue",sectionType: "loaded"))
+                                          if (value.isItemExpanded("cupholder",sectionType: "loaded"))
                                             Padding(
                                               padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
                                               child: ListView.builder(
                                                 shrinkWrap: true,
                                                 physics: NeverScrollableScrollPhysics(),
                                                 itemCount: value.loadingList
-                                                    .where((item) => item.subCategoryName  == "RiviereTissue")
+                                                    .where((item) => item.subCategoryName  == "Cup holder")
                                                     .length,
                                                 itemBuilder: (context, index) {
                                                   final petBottlesLoadingList = value.loadingList
-                                                      .where((item) => item.subCategoryName  == "RiviereTissue")
+                                                      .where((item) => item.subCategoryName  == "Cup holder")
                                                       .toList();
                                                   final item = petBottlesLoadingList[index];
-                                                  final focusIndex = value.getFocusIndexForSection("RiviereTissue", index);
+                                                  final focusIndex = value.getFocusIndexForSection("Cup holder", index);
                                                   return Padding(
                                                     padding: EdgeInsets.only(bottom: 10),
                                                     child: ProductsWidget(
@@ -1009,11 +1013,66 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text_Widget(
-                            text: 'Unloading',
-                            fontSize: font22,
-                            fontweight: wt500,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: 'Unloading',
+                                fontSize: font22,
+                                fontweight: wt500,
+                                color: black1111,
+                              ),
+                              Spacer(),
+                              Expanded(
+                                child: Consumer<StoreManagerWebProvider>(
+                                  builder: (context, provider, child) {
+                                    return GestureDetector(
+                                      onTap: provider.isLoadingStock
+                                          ? null
+                                          : () => provider.onCurrentStockButtonPressedForManager(context),
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                        decoration: BoxDecoration(
+                                          color: provider.isLoadingStock
+                                              ? Colors.grey.shade400
+                                              : Color(0xFF008ED0),
+                                          borderRadius: BorderRadius.circular(6),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.black.withOpacity(0.1),
+                                              blurRadius: 2,
+                                              offset: Offset(0, 1),
+                                            ),
+                                          ],
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            if (provider.isLoadingStock) ...[
+                                              Center(
+                                                  child: CircularProgressIndicator()
+                                              ),
+                                              SizedBox(width: 6),
+                                            ] else ...[
+                                            ],
+                                            Flexible(
+                                              child: Text(
+                                                provider.isLoadingStock ? 'Loading' : 'Current Stock',
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w500,
+                                                  color: Colors.white,
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
                           ),
                           sizedBoxHT10,
                           BottleInputWidget(
@@ -1027,7 +1086,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 : 'loading.....',
                             packageImagePath:
                                 'assets/icons/package-received.png',
-                            bottleType: "FILLED",
+                            // bottleType: "FILLED",
                             focusNode: value1.getFocusNodeUnloading(0),
                             fieldIndex: 0,
                             onSubmitted: (_) {
@@ -1049,7 +1108,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 : 'Loading...',
                             packageImagePath:
                                 'assets/icons/package-received.png',
-                            bottleType: "EMPTY",
+                            // bottleType: "EMPTY",
                             focusNode: value1.getFocusNodeUnloading(1),
                             fieldIndex: 1,
                             onSubmitted: (_) => value1.handleEnterKeyUnloading(fieldIndex: 1),
@@ -1289,7 +1348,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       bottleText: item.productName,
                                                       packageImagePath:
                                                       'assets/icons/package-received.png',
-                                                      productId: item.productId,
+                                                      // productId: item.productId,
                                                       focusNode: value.getFocusNodeUnloading(focusIndex),
                                                       fieldIndex: focusIndex,
                                                       onSubmitted: (_) => value.handleEnterKeyUnloading(fieldIndex: focusIndex),
@@ -1385,7 +1444,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       quantityBoxColor: whiteF7F7,
                                                       bottleText: item.productName,
                                                       packageImagePath: 'assets/icons/package-received.png',
-                                                      productId: item.productId,
+                                                      // productId: item.productId,
                                                       focusNode: value.getFocusNodeUnloading(focusIndex),
                                                       fieldIndex: focusIndex,
                                                       onSubmitted: (_) => value.handleEnterKeyUnloading(fieldIndex: focusIndex),
@@ -1479,7 +1538,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       quantityBoxColor: whiteF7F7,
                                                       bottleText: item.productName,
                                                       packageImagePath: 'assets/icons/package-received.png',
-                                                      productId: item.productId,
+                                                      // productId: item.productId,
                                                       focusNode: value.getFocusNodeUnloading(focusIndex),
                                                       fieldIndex: focusIndex,
                                                       onSubmitted: (_) => value.handleEnterKeyUnloading(fieldIndex: focusIndex),
@@ -1573,7 +1632,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       quantityBoxColor: whiteF7F7,
                                                       bottleText: item.productName,
                                                       packageImagePath: 'assets/icons/package-received.png',
-                                                      productId: item.productId,
+                                                      // productId: item.productId,
                                                       focusNode: value.getFocusNodeUnloading(focusIndex),
                                                       fieldIndex: focusIndex,
                                                       onSubmitted: (_) => value.handleEnterKeyUnloading(fieldIndex: focusIndex),
@@ -1667,7 +1726,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       quantityBoxColor: whiteF7F7,
                                                       bottleText: item.productName,
                                                       packageImagePath: 'assets/icons/package-received.png',
-                                                      productId: item.productId,
+                                                      // productId: item.productId,
                                                       focusNode: value.getFocusNodeUnloading(focusIndex),
                                                       fieldIndex: focusIndex,
                                                       onSubmitted: (_) => value.handleEnterKeyUnloading(fieldIndex: focusIndex),
@@ -1696,7 +1755,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             children: [
                                               Text(
-                                                "Riviere Tissue",
+                                                "Cup Holder",
                                                 style: TextStyle(
                                                   fontSize: font17,
                                                   fontWeight: wt400,
@@ -1705,7 +1764,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                               ),
                                               GestureDetector(
                                                 onTap: () {
-                                                  value.toggleItemExpansion("Tissue",sectionType: "unloaded");
+                                                  value.toggleItemExpansion("cupholder",sectionType: "unloaded");
                                                 },
                                                 child: Container(
                                                   height: 33,
@@ -1724,7 +1783,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       );
                                                     },
                                                     child: Icon(
-                                                      value.isItemExpanded("Tissue",sectionType: "unloaded")
+                                                      value.isItemExpanded("cupholder",sectionType: "unloaded")
                                                           ? Icons.keyboard_arrow_up
                                                           : Icons.keyboard_arrow_down,
                                                       key: ValueKey(value.isItemExpanded("Rack",sectionType: "loaded")),
@@ -1736,21 +1795,21 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                               ),
                                             ],
                                           ),
-                                          if (value.isItemExpanded("Tissue",sectionType: "unloaded"))
+                                          if (value.isItemExpanded("cupholder",sectionType: "unloaded"))
                                             Padding(
                                               padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
                                               child: ListView.builder(
                                                 shrinkWrap: true,
                                                 physics: NeverScrollableScrollPhysics(),
                                                 itemCount: value.unloadedList
-                                                    .where((item) => item.subCategoryName  == "RiviereTissue")
+                                                    .where((item) => item.subCategoryName  == "Cup holder")
                                                     .length,
                                                 itemBuilder: (context, index) {
                                                   final petBottlesLoadingList = value.unloadedList
-                                                      .where((item) => item.subCategoryName  == "RiviereTissue")
+                                                      .where((item) => item.subCategoryName  == "Cup holder")
                                                       .toList();
                                                   final item = petBottlesLoadingList[index];
-                                                  final focusIndex = value.getFocusIndexForSectionUnloading("RiviereTissue", index);
+                                                  final focusIndex = value.getFocusIndexForSectionUnloading("Cup holder", index);
                                                   return Padding(
                                                     padding: EdgeInsets.only(bottom: 10),
                                                     child: ProductsWidget(
@@ -1761,7 +1820,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       quantityBoxColor: whiteF7F7,
                                                       bottleText: item.productName,
                                                       packageImagePath: 'assets/icons/package-received.png',
-                                                      productId: item.productId,
+                                                      // productId: item.productId,
                                                       focusNode: value.getFocusNodeUnloading(focusIndex),
                                                       fieldIndex: focusIndex,
                                                       onSubmitted: (_) => value.handleEnterKeyUnloading(fieldIndex: focusIndex),
@@ -1856,7 +1915,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       quantityBoxColor: whiteF7F7,
                                                       bottleText: item.productName,
                                                       packageImagePath: 'assets/icons/package-received.png',
-                                                      productId: item.productId,
+                                                      // productId: item.productId,
                                                       focusNode: value.getFocusNodeUnloading(focusIndex),
                                                       fieldIndex: focusIndex,
                                                       onSubmitted: (_) => value.handleEnterKeyUnloading(fieldIndex: focusIndex),
@@ -2327,9 +2386,9 @@ class SalesExecutiveDropdown extends StatefulWidget {
   @override
   State<SalesExecutiveDropdown> createState() => _SalesExecutiveDropdownState();
 }
-
 class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
   final TextEditingController controller = TextEditingController();
+  TextEditingController? _fieldController;
 
   @override
   void initState() {
@@ -2359,6 +2418,7 @@ class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
               TextEditingController fieldTextEditingController,
               FocusNode fieldFocusNode,
               VoidCallback onFieldSubmitted) {
+            _fieldController = fieldTextEditingController;
             return TextField(
               textAlign: TextAlign.left,
               focusNode: fieldFocusNode,
@@ -2400,8 +2460,17 @@ class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
               style: const TextStyle(fontWeight: FontWeight.w400, fontSize: 14),
             );
           },
-          onSelected: (String selection) {
+          onSelected: (String selection) async{
             provider.selectExecutive(selection);
+              // bool isClosed = await provider.isExecutiveClosedToday(provider.selectedExecutiveId);
+              // if (isClosed) {
+              //   ScaffoldMessenger.of(context).showSnackBar(
+              //       SnackBar(content: Text("Executive already closed today"),backgroundColor: Colors.red,)
+              //   );
+              //   provider.clearExe();
+              //   _fieldController?.clear();
+              //   return;
+              // }
             FocusScope.of(context).unfocus();
           },
           optionsViewBuilder: (BuildContext context,
@@ -2460,8 +2529,6 @@ class RouteSelectionWidget extends StatefulWidget {
   @override
   State<RouteSelectionWidget> createState() => _RouteSelectionWidgetState();
 }
-
-
 class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
   bool _routesLoaded = false;
   bool isDropdownVisible = false;
@@ -2570,7 +2637,16 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                 style: TextStyle(fontWeight: wt400, fontSize: 16),
               );
             },
-            onSelected: (String selection) {
+            onSelected: (String selection) async {
+              // bool isClosed = await provider.isRouteClosedToday(selection);
+              //
+              // if (isClosed) {
+              //   ScaffoldMessenger.of(context).showSnackBar(
+              //       SnackBar(content: Text("Route already closed today"),backgroundColor: Colors.red,)
+              //   );
+              //   provider.clearSelection();
+              //   return;
+              // }
               provider.selectType(selection);
               FocusScope.of(context).unfocus();
             },

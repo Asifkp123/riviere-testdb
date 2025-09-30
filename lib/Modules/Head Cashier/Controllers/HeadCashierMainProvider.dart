@@ -19,12 +19,13 @@ import 'package:universal_html/js.dart';
 import '../../Admin(web)/models/adminModels.dart';
 
 import '../../Finance Manager(Web)/model/modelClass.dart';
+import '../../Sales Executive/models/salesReportModelForSe.dart';
 import '../model/CorporateRequestModelClass.dart';
 import '../model/CorpurateCustomerListModel.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:path_provider/path_provider.dart';
 import 'dart:typed_data';
-import 'package:universal_html/html.dart' as html;
+// import 'package:universal_html/html.dart' as html;
 
 import '../model/modelClass.dart';
 
@@ -54,7 +55,7 @@ class HeadCashierMainProvider with ChangeNotifier {
           await fetchSettlementForCashier(staffId);
           DateTime firstDate = DateTime(day.year, day.month, day.day);
           DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-          await fetchSeOrRouteSalesReportForHeadCashier(savedRegionId!,firstDate,endDate);
+          // await fetchSeOrRouteSalesReportForHeadCashier(savedRegionId!,firstDate,endDate);
         }
         notifyListeners();
       }
@@ -100,6 +101,7 @@ class HeadCashierMainProvider with ChangeNotifier {
   }
 
   Future<void> getCashiers(String regionId) async {
+    print("clikeddddddddddddddddd");
     try {
       isLoading = true;
       notifyListeners();
@@ -212,10 +214,8 @@ class HeadCashierMainProvider with ChangeNotifier {
               : (settlementData['CASH_RECEIVED'] as double);
         }
 
-        // Add to cashier's total
         totalCashForCashier += cashReceived;
 
-        // Store transaction details
         transactions.add({
           'DOC_ID': settlementData['DOC_ID'] ?? '',
           'DATE': settlementData['DATE'] ?? '',
@@ -1010,21 +1010,21 @@ DateTime selectedDateForCashier=DateTime.now();
 
     try {
       final bytes = excel.save();
-      if (bytes != null) {
-        final blob = html.Blob(
-            [bytes],
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-        );
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download",
-              "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.xlsx")
-          ..style.display = 'none';
-        html.document.body?.children.add(anchor);
-        anchor.click();
-        html.document.body?.children.remove(anchor);
-        html.Url.revokeObjectUrl(url);
-      }
+      // if (bytes != null) {
+      //   final blob = html.Blob(
+      //       [bytes],
+      //       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      //   );
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //   final anchor = html.AnchorElement(href: url)
+      //     ..setAttribute("download",
+      //         "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.xlsx")
+      //     ..style.display = 'none';
+      //   html.document.body?.children.add(anchor);
+      //   anchor.click();
+      //   html.document.body?.children.remove(anchor);
+      //   html.Url.revokeObjectUrl(url);
+      // }
     } catch (e) {
       print('Error downloading Excel: $e');
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1459,39 +1459,39 @@ DateTime selectedDateForCashier=DateTime.now();
 
     try {
       final bytes = await pdf.save();
-      if (kIsWeb) {
-        final blob = html.Blob([bytes], 'application/pdf');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        try {
-          final anchor = html.document.createElement('a') as html.AnchorElement
-            ..href = url
-            ..style.display = 'none'
-            ..download = "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.pdf";
-
-          html.document.body?.append(anchor);
-          anchor.click();
-          anchor.remove();
-        } catch (e) {
-          print('Download approach 1 failed: $e');
-
-          html.window.open(url, "_blank");
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("PDF opened in new tab. Please save it manually."),
-              duration: Duration(seconds: 5),
-            ),
-          );
-        }
-
-        Future.delayed(Duration(seconds: 5), () {
-          html.Url.revokeObjectUrl(url);
-        });
-      } else {
-        // Handle non-web platforms if needed
-        // (Not implementing here as your issue is web-specific)
-      }
+      // if (kIsWeb) {
+      //   final blob = html.Blob([bytes], 'application/pdf');
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //
+      //   try {
+      //     final anchor = html.document.createElement('a') as html.AnchorElement
+      //       ..href = url
+      //       ..style.display = 'none'
+      //       ..download = "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.pdf";
+      //
+      //     html.document.body?.append(anchor);
+      //     anchor.click();
+      //     anchor.remove();
+      //   } catch (e) {
+      //     print('Download approach 1 failed: $e');
+      //
+      //     html.window.open(url, "_blank");
+      //
+      //     ScaffoldMessenger.of(context).showSnackBar(
+      //       SnackBar(
+      //         content: Text("PDF opened in new tab. Please save it manually."),
+      //         duration: Duration(seconds: 5),
+      //       ),
+      //     );
+      //   }
+      //
+      //   Future.delayed(Duration(seconds: 5), () {
+      //     html.Url.revokeObjectUrl(url);
+      //   });
+      // } else {
+      //   // Handle non-web platforms if needed
+      //   // (Not implementing here as your issue is web-specific)
+      // }
     } catch (e) {
       print('Error generating PDF: $e');
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1547,18 +1547,18 @@ DateTime selectedDateForCashier=DateTime.now();
       notifyListeners();
 
       final snapshot = await db
-          .collection("CUSTOMERS")
+          .collection("ENQUIRIES")
           .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
+          .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
           .where('REGION_ID', isEqualTo: savedRegionId)
-          .where('ENQUIRY_STATUS', isEqualTo: 'SALE')
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
-          .where('ADDED_BY_DATE', isLessThan:  end)
-          .orderBy('ADDED_BY_DATE', descending: true)
+          // .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
+          // .where('ADDED_BY_DATE', isLessThan:  end)
+          .orderBy('HEAD_CASHIER_APPROVAL_DATE', descending: true)
           .get();
 
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
-          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          Map<String, dynamic> map = element.data();
           List<String> customerIds = [];
           for (var element in snapshot.docs) {
             Map<String, dynamic> map = element.data() as Map<String, dynamic>;
@@ -1983,14 +1983,14 @@ DateTime selectedDateForCashier=DateTime.now();
       },
     ));
 
-    final bytes = await pdf.save();
-    final blob = html.Blob([bytes], 'application/pdf');
-    final url = html.Url.createObjectUrlFromBlob(blob);
-    final anchor = html.AnchorElement(href: url)
-      ..setAttribute("download",
-          "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf")
-      ..click();
-    html.Url.revokeObjectUrl(url);
+    // final bytes = await pdf.save();
+    // final blob = html.Blob([bytes], 'application/pdf');
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    // final anchor = html.AnchorElement(href: url)
+    //   ..setAttribute("download",
+    //       "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf")
+    //   ..click();
+    // html.Url.revokeObjectUrl(url);
   }
 
   /// excel  corporate customers
@@ -2054,20 +2054,20 @@ DateTime selectedDateForCashier=DateTime.now();
 
     try {
       final bytes = excel.save();
-      if (bytes != null) {
-        final blob = html.Blob(
-            [bytes],
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download",
-              "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-          ..style.display = 'none';
-        html.document.body?.children.add(anchor);
-        anchor.click();
-        html.document.body?.children.remove(anchor);
-        html.Url.revokeObjectUrl(url);
-      }
+      // if (bytes != null) {
+      //   final blob = html.Blob(
+      //       [bytes],
+      //       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //   final anchor = html.AnchorElement(href: url)
+      //     ..setAttribute("download",
+      //         "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
+      //     ..style.display = 'none';
+      //   html.document.body?.children.add(anchor);
+      //   anchor.click();
+      //   html.document.body?.children.remove(anchor);
+      //   html.Url.revokeObjectUrl(url);
+      // }
     } catch (e) {
       print('Error downloading Excel: $e');
     }
@@ -2101,10 +2101,12 @@ DateTime selectedDateForCashier=DateTime.now();
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('ENQUIRIES')
           .where('CUSTOMER_CATEGORY', isEqualTo: 'Corporate Customer')
+          .where('CREDIT_CUSTOMER', isEqualTo: "YES")
           .where('REGION_ID', isEqualTo: savedRegionId)
           .where('HEAD_CASHIER_APPROVAL', isEqualTo: 'PENDING')
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
           .where('ADDED_BY_DATE', isLessThan: end)
+          .orderBy('ADDED_BY_DATE', descending: true)
           .get();
 
       for (var doc in snapshot.docs) {
@@ -2121,7 +2123,7 @@ DateTime selectedDateForCashier=DateTime.now();
       return [];
     } finally {
       requestLoader = false;
-      notifyListeners(); // Notify UI to hide loader
+      notifyListeners();
     }
   }
 
@@ -2557,13 +2559,13 @@ DateTime selectedDateForCashier=DateTime.now();
         rowIndex += 2; // Add space after each row
       }
 
-      final bytes = Uint8List.fromList(excel.encode()!);
-      final blob = html.Blob([bytes]);
-      final url = html.Url.createObjectUrlFromBlob(blob);
-      final anchor = html.AnchorElement(href: url)
-        ..setAttribute('download', 'customer_payments.xlsx')
-        ..click();
-      html.Url.revokeObjectUrl(url);
+      // final bytes = Uint8List.fromList(excel.encode()!);
+      // final blob = html.Blob([bytes]);
+      // final url = html.Url.createObjectUrlFromBlob(blob);
+      // final anchor = html.AnchorElement(href: url)
+      //   ..setAttribute('download', 'customer_payments.xlsx')
+      //   ..click();
+      // html.Url.revokeObjectUrl(url);
     } catch (e) {
       print("Error exporting to Excel (Web): $e");
     }
@@ -2583,22 +2585,29 @@ DateTime selectedDateForCashier=DateTime.now();
   int totalSalesByCorporateCustomersCount = 0;
   double totalPenalty = 0;
   int totalPenaltyCount = 0;
+  double depositReturnedAmount = 0.0;
+  int depositReturnedCount = 0;
+  double shortageAmount = 0;
+  int shortageCount = 0;
+  double excessAmount = 0;
+  int excessCount = 0;
 
   List<double> cashierSalesReportAmountList = [];
   List<int> cashierSalesReportCountList = [];
 
   Future<void> fetchSeOrRouteSalesReportForHeadCashier(
-      String regionId,DateTime startDate, DateTime endDate) async {
-    // Prevent multiple simultaneous executions
+      String regionId,DateTime startDate, DateTime endDate)
+  async {
     if (isFetchingSalesReport) {
       return;
     }
+    print("staring.............");
     try {
       cashierSalesReportAmountList.clear();
       cashierSalesReportCountList.clear();
       isFetchingSalesReport = true;
-      // Initialize variables
       totalSalesAmount = 0;
+      depositReturnedAmount=0;
       totalSalesByCardAmount = 0;
       totalSalesByCashAmount = 0;
       totalSalesByCashAmountCount = 0;
@@ -2608,17 +2617,20 @@ DateTime selectedDateForCashier=DateTime.now();
       totalPenaltyCount = 0;
       totalStaffCount = 0;
       totalCompletedStaffCount = 0;
+      shortageAmount=0;
+      shortageCount=0;
+      excessCount=0;
+      excessAmount=0;
 
-      // Use Future.wait to run queries in parallel
       final results = await Future.wait([
-        // Get total sales amount
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('GRAND_TOTAL'))
+            .aggregate(sum('TOTAL_SALES_AMOUNT'))
             .get(),
+
         db.collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
             .where("PAYMENT_TYPE", arrayContains: "CARD")
@@ -2635,23 +2647,23 @@ DateTime selectedDateForCashier=DateTime.now();
             .count()
             .get(),
 
-        db
-            .collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('CREDIT'))
-            .get(),
         db.collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
+            .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .where("CREDIT", isGreaterThan: 0)
+            .aggregate(sum('GRAND_TOTAL'))
+            .get(),
+
+        db.collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .count()
             .get(),
         db.collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("PAYMENT_TYPE", arrayContains: "CASH")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('CASH'))
@@ -2670,7 +2682,7 @@ DateTime selectedDateForCashier=DateTime.now();
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('TOTAL_PRICE'))
+            .aggregate(sum('LOST_AMOUNT'))
             .get(),
         db.collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
@@ -2691,26 +2703,132 @@ DateTime selectedDateForCashier=DateTime.now();
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
             .count()
             .get(),
-
-
+        db.collection("SERVICE_AGREEMENTS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+            .where("RETURN_AMOUNT", isLessThan: 0)
+            .aggregate(sum('RETURN_AMOUNT'))
+            .get(),
+        db.collection("SERVICE_AGREEMENTS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+            .where("RETURN_AMOUNT", isLessThan: 0)
+            .aggregate(sum('RETURN_AMOUNT'))
+            .count()
+            .get(),
       ]);
 
-      // Process results
-      totalSalesAmount = results[0].getSum('GRAND_TOTAL') ?? 0;
+
+
+
+
+      // QuerySnapshot<Map<String, dynamic>> cashBillsSnapshot = await db
+      //     .collection("BILLS")
+      //     .where("REGION_ID", isEqualTo: regionId)
+      //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+      //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+      //     .get();
+      //
+      // double totalCashAmount = 0;
+      // int cashBillsCount = 0;
+      // List<String> cashDocumentIds = [];
+      //
+      // print("=== ALL BILLS IN REGION ===");
+      // for (var doc in cashBillsSnapshot.docs) {
+      //   final data = doc.data();
+      //   double cashAmount = (data["CASH"] ?? 0.0).toDouble();
+      //
+      //   print("Doc ID: ${doc.id}");
+      //   print("  ADDED_BY_ID: ${data["ADDED_BY_ID"]}");
+      //   print("  CASH: $cashAmount");
+      //   print("  CARD: ${data["CARD"] ?? 0}");
+      //   print("  PAYMENT_TYPE: ${data["PAYMENT_TYPE"]}");
+      //   print("  TOTAL_SALES_AMOUNT: ${data["TOTAL_SALES_AMOUNT"]}");
+      //   print("  ---");
+      //
+      //   if (cashAmount > 0) {
+      //     totalCashAmount += cashAmount;
+      //     cashBillsCount++;
+      //     cashDocumentIds.add(doc.id);
+      //   }
+      // }
+      //
+      // print("\n=== SUMMARY ===");
+      // print("Total Cash Amount: $totalCashAmount");
+      // print("Cash Bills Count: $cashBillsCount");
+      // print("Cash Document IDs: $cashDocumentIds");
+      //
+      //
+      // totalSalesByCashAmount = totalCashAmount;
+      // totalSalesByCashAmountCount = cashBillsCount;
+      //
+
+
+
+
+      QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
+          .collection("SHORTAGE_OR_EXCESS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TYPE", isEqualTo: "Shortage")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      for (var doc in shortageSnapshot.docs) {
+        final data = doc.data();
+        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
+
+        for (var product in otherProducts) {
+          int qty = product["quantity"] ?? 0;
+          double price = (product["PRICE"] ?? 0.0).toDouble();
+          shortageAmount += price * qty;
+          shortageCount += qty;
+        }
+      }
+
+
+      QuerySnapshot<Map<String, dynamic>> excessSnapshot = await db
+          .collection("SHORTAGE_OR_EXCESS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TYPE", isEqualTo: "Excess")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      for (var doc in excessSnapshot.docs) {
+        final data = doc.data();
+        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
+
+        for (var product in otherProducts) {
+          int qty = product["quantity"] ?? 0;
+          double price = (product["PRICE"] ?? 0.0).toDouble();
+          excessAmount += price * qty;
+          excessCount += qty;
+        }
+      }
+
+
+      totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       totalCountByCard = results[2].count ?? 0;
-      totalSalesByCorporateCustomers = results[3].getSum('CREDIT') ?? 0;
+      totalSalesByCorporateCustomers = results[3].getSum('GRAND_TOTAL') ?? 0;
       totalSalesByCorporateCustomersCount = results[4].count ?? 0;
       totalSalesByCashAmount = results[5].getSum('CASH') ?? 0;
       totalSalesByCashAmountCount = results[6].count ?? 0;
-      totalPenalty = results[7].getSum('TOTAL_PRICE') ?? 0;
+      totalPenalty = results[7].getSum('LOST_AMOUNT') ?? 0;
       totalPenaltyCount = results[8].count ?? 0;
       totalStaffCount = results[9].count ?? 0;
       totalCompletedStaffCount = results[10].count ?? 0;
+      depositReturnedAmount = results[11].getSum('RETURN_AMOUNT') ?? 0;
+      depositReturnedCount  = results[12].count ?? 0;
 
       cashierSalesReportAmountList = [
         totalSalesAmount,
-        totalSalesByCashAmount + totalSalesByCardAmount,
+        (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs(),
         totalSalesByCashAmount,
         totalSalesByCardAmount,
         totalPenalty,
@@ -2724,6 +2842,20 @@ DateTime selectedDateForCashier=DateTime.now();
         totalPenaltyCount,
         totalSalesByCorporateCustomersCount,
       ];
+
+
+      double totalReceivedDebug =
+          (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs();
+
+      debugPrint("==== DEBUG RECEIVED AMOUNT CALCULATION ====");
+      debugPrint("totalSalesByCashAmount: $totalSalesAmount");
+      debugPrint("totalSalesByCardAmount: $totalSalesByCardAmount");
+      debugPrint("shortageAmount: $shortageAmount");
+      debugPrint("depositReturnedAmount (abs): ${depositReturnedAmount.abs()}");
+      debugPrint("------------------------------------------");
+      debugPrint("FINAL totalReceivedDebug: $totalReceivedDebug");
+      debugPrint("==========================================");
+
       notifyListeners();
     }catch(e){
       debugPrint("djjjjjjjjjjjj : "+e.toString());
@@ -2731,6 +2863,82 @@ DateTime selectedDateForCashier=DateTime.now();
     finally {
 
       isFetchingSalesReport = false;
+    }
+  }
+
+  Future<void> fetchShortageOrExcessForHeadCashier(String regionId, String type) async {
+    print("Fetching $type for region: $regionId");
+    customersByPaymentTypeList.clear();
+    DateTime day = DateTime.now();
+    DateTime firstDate = DateTime(day.year, day.month, day.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+    try {
+      QuerySnapshot<Map<String, dynamic>> snapshot = await db.collection('SHORTAGE_OR_EXCESS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TYPE", isEqualTo: type)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      print("Total docs fetched: ${snapshot.docs.length}");
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
+        String routeNumbers = (data["ROUTE_NUMBER"] as List<dynamic>?)?.join(', ') ?? '';
+
+        for (var product in otherProducts) {
+          int quantity = product["quantity"] ?? 0;
+          double price = (product["PRICE"] ?? 0.0).toDouble();
+
+          customersByPaymentTypeList.add({
+            'route': routeNumbers,
+            'product_name': product["productName"] ?? "",
+            'quantity': quantity,
+            'price': price,
+          });
+        }
+      }
+    } catch (e, st) {
+      print("Error fetching $type data: $e");
+      print("Stacktrace: $st");
+    }
+
+    print("Final customersByPaymentTypeList length: ${customersByPaymentTypeList.length}");
+    notifyListeners();
+  }
+  int totalSalesCouponCount = 0;
+  double totalSalesCouponAmount = 0;
+  List<SalesReportModelForSe> couponReportListForHC = [];
+
+  Future<void> fetchCouponSalesForHeadCashier(String regionId, DateTime startDate, DateTime endDate) async {
+    try {
+      couponReportListForHC.clear();
+      totalSalesCouponCount = 0;
+      totalSalesCouponAmount = 0;
+
+      final snapshot = await db.collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON", isGreaterThan: 0)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var element in snapshot.docs) {
+          Map<String, dynamic> map = element.data();
+          couponReportListForHC.add(SalesReportModelForSe.fromMap(map));
+          totalSalesCouponAmount += (map['COUPON'] ?? 0.0).toDouble();
+          totalSalesCouponCount++;
+        }
+      }
+
+      notifyListeners();
+      print("Head Cashier Coupon data fetched: Count=$totalSalesCouponCount, Amount=$totalSalesCouponAmount");
+    } catch (e) {
+      debugPrint("Error fetching coupon sales for Head Cashier: $e");
     }
   }
 
@@ -2769,9 +2977,16 @@ DateTime selectedDateForCashier=DateTime.now();
             .get();
         break;
       case "CREDIT":
-        billsSnapshot= await db.collection('BILLS')
+      // billsSnapshot = await db.collection('BILLS')
+      //      .where("REGION_ID", isEqualTo: regionId)
+      //     .where("CREDIT", isGreaterThan: 0)
+      //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+      //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+      //     .get();
+
+        billsSnapshot = await db.collection('BILLS')
             .where("REGION_ID", isEqualTo: regionId)
-            .where("CREDIT", isGreaterThan: 0)
+            .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .get();
@@ -2790,8 +3005,16 @@ DateTime selectedDateForCashier=DateTime.now();
     if(billsSnapshot!=null){
       for (var doc in billsSnapshot.docs) {
         final data = doc.data();
+        // double totalAmount=0;
+        // if(fromWhere=="LOST"){
+        //   totalAmount=data["GRAND_TOTAL"]??0;
+        // }else{
+        //   totalAmount=data[fromWhere]??0;
+        // }
         double totalAmount=0;
         if(fromWhere=="LOST"){
+          totalAmount=data["GRAND_TOTAL"]??0;
+        }else if(fromWhere=="CREDIT"){
           totalAmount=data["GRAND_TOTAL"]??0;
         }else{
           totalAmount=data[fromWhere]??0;
@@ -2836,21 +3059,35 @@ DateTime selectedDateForCashier=DateTime.now();
         notifyListeners();
         throw Exception("Customer record not found");
       }
-
+Map<dynamic,dynamic>map=querySnapshot.docs.first.data() as Map<dynamic,dynamic>;
       // print('Found ${querySnapshot.docs.length} documents with CUSTOMER_ID: $customerId');
       WriteBatch batch = db.batch();
 
-      for (QueryDocumentSnapshot doc in querySnapshot.docs) {
-        print('Updating document with ID: ${doc.id}');
+      DocumentReference docRef = db.collection("ENQUIRIES").doc(querySnapshot.docs.first.id);
 
-        DocumentReference docRef = db.collection("ENQUIRIES").doc(doc.id);
+      batch.set(docRef, {
+        "APPROVED_CREDIT_CUSTOMER": "YES",
+        "CREDIT_CUSTOMER_STATUS": "APPROVED",
+        "CREDIT_CUSTOMER": "YES",
+        "HEAD_CASHIER_APPROVAL": "APPROVED",
+        "HEAD_CASHIER_APPROVAL_TYPE": staffJobRole,
+        "HEAD_CASHIER_APPROVAL_TYPE_ID": staffId,
+        "HEAD_CASHIER_APPROVAL_NAME": staffName,
+        "HEAD_CASHIER_APPROVAL_DATE": DateTime.now(),
+      }, SetOptions(merge: true));
 
-        batch.set(docRef, {
+      final customerQuery=await db.collection("CUSTOMERS").doc(querySnapshot.docs.first.id).get();
+      if(customerQuery.exists){
+
+        batch.set(customerQuery.reference, {
+          "CREDIT_CUSTOMER": "YES",
+          "CREDIT_CUSTOMER_STATUS": "APPROVED",
+          "APPROVED_CREDIT_CUSTOMER": "YES",
           "HEAD_CASHIER_APPROVAL": "APPROVED",
-          "HEAD_CASHIER_APPROVAL_TYPE": staffJobRole,
-          "HEAD_CASHIER_APPROVAL_TYPE_ID": staffId,
-          "HEAD_CASHIER_APPROVAL_NAME": staffName,
-          "HEAD_CASHIER_APPROVAL_DATE": DateTime.now(),
+          "CUSTOMER_CATEGORY": "Corporate Customer",
+          "UPDATED_BY": staffName,
+          "UPDATED_BY_ID": staffId,
+          "UPDATED_DATE": DateTime.now(),
         }, SetOptions(merge: true));
       }
 

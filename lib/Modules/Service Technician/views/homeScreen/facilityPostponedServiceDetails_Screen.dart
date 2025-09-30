@@ -711,11 +711,15 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text_Widget(
-                              text: request.serviceRequestId,
-                              fontSize: font16,
-                              color: blue2C3F,
-                              fontweight: wt600,),
+                            Expanded(
+                              child: Text_Widget(
+                                text: request.serialNumber,
+                                maxLine: 2,
+                                textOverflow: TextOverflow.ellipsis,
+                                fontSize: font16,
+                                color: blue2C3F,
+                                fontweight: wt600,),
+                            ),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
                               decoration: BoxDecoration(
@@ -745,12 +749,12 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(19),
                                 image: DecorationImage(
-                                  image: request.servicePhoto.isNotEmpty
-                                      ? NetworkImage(request.servicePhoto)
-                                      : const AssetImage('assets/images/water.png')
-                                  as ImageProvider,
-                                  fit: BoxFit.cover,
-                                ),
+                              image: request.serviceProductImage!=null
+                              ? MemoryImage(request.serviceProductImage!)
+                                : const AssetImage('assets/images/cooler.jpg')
+                        as ImageProvider,
+                        fit: BoxFit.cover,
+                      ),
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -854,17 +858,18 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              Row(mainAxisAlignment: MainAxisAlignment.start,
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
-                                  SizedBox(
-                                    width:width/5,
-                                    child: Text_Widget(
-                                      text: request.buildingno,
-                                      fontweight: wt400,
-                                      fontSize: font10,
-                                      color: grey5A5A,
-                                    ),
-                                  ),
+                                  // SizedBox(
+                                  //   width:width/5,
+                                  //   child: Text_Widget(
+                                  //     text: request.buildingno,
+                                  //     fontweight: wt400,
+                                  //     fontSize: font10,
+                                  //     color: grey5A5A,
+                                  //   ),
+                                  // ),
                                   SizedBox(
                                     width:width/2,
                                     child: Row(
@@ -890,19 +895,6 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                                             const SizedBox(width: 2,),
                                             Text_Widget(
                                               text: request.routeno,
-                                              fontweight: wt400,
-                                              fontSize: font10,
-                                              color: grey5454,
-                                            ),
-
-                                          ],
-                                        ),
-                                        Row(
-                                          children: [
-                                            Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                            const SizedBox(width: 2,),
-                                            Text_Widget(
-                                              text: 'Rahman Ali',
                                               fontweight: wt400,
                                               fontSize: font10,
                                               color: grey5454,

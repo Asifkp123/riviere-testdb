@@ -389,7 +389,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                       itemCount: summaryData.length,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemBuilder: (context, index) {
+                      itemBuilder: (context55, index) {
                         final summary = summaryData[index];
                         return Column(
                           children: [
@@ -490,8 +490,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                           .toLowerCase()
                                                       : "",
                                                   customerData:
-                                                  ServiceAgreementModelForSalesman
-                                                      .fromCustomerModel(customerData),
+                                                  ServiceAgreementModelForSalesman.fromCustomerModel(customerData),
                                                   serviceProvider: serviceProvider,
                                                   totalAmount: summary.agreementPrice,
                                                   userPhone: addedByPhone,
@@ -500,7 +499,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                 );
                                                 Navigator.push(
                                                   context,
-                                                  MaterialPageRoute(builder: (_) => InvoicePreviewScreen(pdfBytes: pdfBytes)),
+                                                  MaterialPageRoute(builder: (_) => InvoicePreviewScreen(pdfBytes: pdfBytes, fromWhere: 'Agreement',)),
                                                 );
                                                 salesManPro.viewAgreementLoaderAt(index,false);
                                               },
@@ -523,7 +522,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                     : Row(
                                                   mainAxisAlignment: MainAxisAlignment.center,
                                                   children: [
-                                                    Icon(Icons.remove_red_eye,color: blue3F9D,),
+                                                    const Icon(Icons.remove_red_eye,color: blue3F9D,),
                                                     const SizedBox(width: 7),
                                                     Text_Widget(
                                                       text: "View Agreement",
@@ -540,200 +539,204 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                 ],
                               ),
                             ): const SizedBox.shrink(),
-                            Container(
-                              height: 160,
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(24),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  sizedBoxHT8,
-                                  Row(
+                            // Container(
+                            //   height: 160,
+                            //   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+                            //   decoration: BoxDecoration(
+                            //     color: whiteFFFF,
+                            //     borderRadius: BorderRadius.circular(24),
+                            //   ),
+                            //   child: Column(
+                            //     mainAxisAlignment: MainAxisAlignment.start,
+                            //     children: [
+                            //       sizedBoxHT8,
+                            //       Row(
+                            //         children: [
+                            //           Text_Widget(
+                            //             text: 'Orders',
+                            //             fontSize: font16,
+                            //             fontweight: wt500,
+                            //             color: Colors.black,
+                            //           )
+                            //         ],
+                            //       ),
+                            //       SizedBox(height: 8), // Add some spacing
+                            //       Expanded( // This is the key fix
+                            //         child: ListView.builder(
+                            //           padding: EdgeInsets.zero,
+                            //           shrinkWrap: false, // Remove shrinkWrap when using Expanded
+                            //           physics: const BouncingScrollPhysics(), // Add const for performance
+                            //           itemCount: salesmanPro.phoneOrderProductsList.length,
+                            //           itemBuilder: (context, index) {
+                            //             final product = salesmanPro.phoneOrderProductsList[index];
+                            //             return Padding(
+                            //               padding: const EdgeInsets.symmetric(vertical: 4.0), // Reduced padding
+                            //               child: Row(
+                            //                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            //                 children: [
+                            //                   Expanded( // Prevent overflow
+                            //                     flex: 2,
+                            //                     child: Text_Widget(
+                            //                       text: '${product.name} (${product.quantity} item${product.quantity > 1 ? 's' : ''})',
+                            //                       fontSize: font13,
+                            //                       fontweight: wt500,
+                            //                       color: Colors.black,
+                            //                     ),
+                            //                   ),
+                            //                   Text_Widget(
+                            //                     text: '${product.totalPrice.toStringAsFixed(2)} AED',
+                            //                     fontSize: font13,
+                            //                     fontweight: wt500,
+                            //                     color: Colors.black,
+                            //                     textAlign: TextAlign.right,
+                            //                   ),
+                            //                 ],
+                            //               ),
+                            //             );
+                            //           },
+                            //         ),
+                            //       ),
+                            //     ],
+                            //   ),
+                            // ),
+                            // Invoice Section
+                            // shouldShowInvoiceForSaleCompleted(summaryData)
+                            Consumer2<SalesManProvider, ServiceAgreementProviderForSalesMan>(
+                                builder: (context23, salesManPro, serviceProvider, child) {
+                                return salesManPro.shouldShowInvoiceForSaleCompleted(summaryData)?
+                                  Container(
+                                  margin: const EdgeInsets.only(top: 15,bottom: 10),
+                                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 18),
+                                  decoration: BoxDecoration(
+                                      color: whiteFFFF, borderRadius: BorderRadius.circular(24)),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
-                                        text: 'Orders',
-                                        fontSize: font16,
+                                        text: "Tax Invoice",
+                                        fontSize: 15,
+                                        color: blue3F9D,
                                         fontweight: wt500,
-                                        color: Colors.black,
+                                      ),
+                                      sizedBoxHT10,
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          InkWell(
+                                            onTap: (salesManPro.invoiceLoadingStates [index]??false)
+                                                ? null
+                                                : () async {
+                                              salesManPro.invoiceLoaderAt(index,true);
+                                              await ServiceAgreementsPdfExportInDb.downloadInvoiceForCompleteSale(
+                                                agreementType: summary.agreementType.isNotEmpty
+                                                    ? summary.agreementType[0] +
+                                                    summary.agreementType
+                                                        .substring(1)
+                                                        .toLowerCase()
+                                                    : '',
+                                                customerData: customerData,
+                                                totalAmount: summary.grandTotal,
+                                                context: context,
+                                                billId: summary.billId,
+                                                summaryData: summary,
+                                              );
+                                              salesManPro.invoiceLoaderAt(index,false);
+                                            },
+                                            child: Container(
+                                              height: height / 19,
+                                              width: width/2.4,
+                                              alignment: Alignment.center,
+                                              decoration: BoxDecoration(
+                                                color: Colors.white,
+                                                borderRadius: BorderRadius.circular(10),
+                                                border: Border.all(color: Colors.black, width: 0.5),
+                                              ),
+                                              child:(salesManPro.invoiceLoadingStates [index]??false)
+                                              // salesManPro.isLoadingInvoice
+                                                  ? const SizedBox(
+                                                  height: 18,
+                                                  width: 18,
+                                                  child: CircularProgressIndicator(color: blue2C3F))
+                                                  : Row(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Image.asset(
+                                                    "assets/images/export.png",
+                                                    scale: 3,
+                                                  ),
+                                                  const SizedBox(width: 7),
+                                                  Text_Widget(
+                                                    text: "Share Invoice",
+                                                    fontSize: 13,
+                                                    fontweight: wt500,
+                                                  )
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                          InkWell(
+                                            onTap: (salesManPro.view_InvoiceLoadingStates [index]??false)
+                                                ? null
+                                                : () async {
+                                              salesManPro.viewInvoiceLoaderAt(index,true);
+                                              final pdfBytes = await ServiceAgreementsPdfExportInDb.generateInvoicePdfBytes(
+                                                agreementType: summary.agreementType.isNotEmpty
+                                                    ? summary.agreementType[0] +
+                                                    summary.agreementType
+                                                        .substring(1)
+                                                        .toLowerCase()
+                                                    : '',
+                                                customerData: customerData,
+                                                totalAmount: summary.grandTotal,
+                                                context: context,
+                                                billId: summary.billId,
+                                                summaryData: summary,
+                                              );
+
+                                              Navigator.push(
+                                                context,
+                                                MaterialPageRoute(builder: (_) => InvoicePreviewScreen(pdfBytes: pdfBytes, fromWhere: 'Invoice',)),
+                                              );
+                                              salesManPro.viewInvoiceLoaderAt(index,false);
+                                            },
+                                            child: Container(
+                                              height: height / 19,
+                                              width: width/2.4,
+                                              alignment: Alignment.center,
+                                              decoration: BoxDecoration(
+                                                color: Colors.white,
+                                                borderRadius: BorderRadius.circular(10),
+                                                border: Border.all(color: Colors.black, width: 0.5),
+                                              ),
+                                              child:(salesManPro.view_InvoiceLoadingStates [index]??false)
+                                              // salesManPro.isLoadingInvoice
+                                                  ? const SizedBox(
+                                                  height: 18,
+                                                  width: 18,
+                                                  child: CircularProgressIndicator(color: blue2C3F))
+                                                  : Row(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Icon(Icons.remove_red_eye,color: blue3F9D,),
+                                                  const SizedBox(width: 7),
+                                                  Text_Widget(
+                                                    text: "View Invoice",
+                                                    fontSize: 13,
+                                                    fontweight: wt500,
+                                                  )
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       )
                                     ],
                                   ),
-                                  SizedBox(height: 8), // Add some spacing
-                                  Expanded( // This is the key fix
-                                    child: ListView.builder(
-                                      padding: EdgeInsets.zero,
-                                      shrinkWrap: false, // Remove shrinkWrap when using Expanded
-                                      physics: const BouncingScrollPhysics(), // Add const for performance
-                                      itemCount: salesmanPro.phoneOrderProductsList.length,
-                                      itemBuilder: (context, index) {
-                                        final product = salesmanPro.phoneOrderProductsList[index];
-                                        return Padding(
-                                          padding: const EdgeInsets.symmetric(vertical: 4.0), // Reduced padding
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Expanded( // Prevent overflow
-                                                flex: 2,
-                                                child: Text_Widget(
-                                                  text: '${product.name} (${product.quantity} item${product.quantity > 1 ? 's' : ''})',
-                                                  fontSize: font13,
-                                                  fontweight: wt500,
-                                                  color: Colors.black,
-                                                ),
-                                              ),
-                                              Text_Widget(
-                                                text: '${product.totalPrice.toStringAsFixed(2)} AED',
-                                                fontSize: font13,
-                                                fontweight: wt500,
-                                                color: Colors.black,
-                                                textAlign: TextAlign.right,
-                                              ),
-                                            ],
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            // Invoice Section
-                            Container(
-                              margin: const EdgeInsets.only(top: 15),
-                              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 18),
-                              decoration: BoxDecoration(
-                                  color: whiteFFFF, borderRadius: BorderRadius.circular(24)),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text_Widget(
-                                    text: "Tax Invoice",
-                                    fontSize: 15,
-                                    color: blue3F9D,
-                                    fontweight: wt500,
-                                  ),
-                                  sizedBoxHT10,
-                                  Consumer2<SalesManProvider, ServiceAgreementProviderForSalesMan>(
-                                      builder: (context23, salesManPro, serviceProvider, child) {
-                                        return Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            InkWell(
-                                              onTap: (salesManPro.invoiceLoadingStates [index]??false)
-                                                  ? null
-                                                  : () async {
-                                                salesManPro.invoiceLoaderAt(index,true);
-                                                await ServiceAgreementsPdfExportInDb.downloadInvoiceForCompleteSale(
-                                                  agreementType: summary.agreementType.isNotEmpty
-                                                      ? summary.agreementType[0] +
-                                                      summary.agreementType
-                                                          .substring(1)
-                                                          .toLowerCase()
-                                                      : '',
-                                                  customerData: customerData,
-                                                  totalAmount: summary.grandTotal,
-                                                  context: context,
-                                                  billId: summary.billId,
-                                                  summaryData: summary,
-                                                );
-                                                salesManPro.invoiceLoaderAt(index,false);
-                                              },
-                                              child: Container(
-                                                height: height / 19,
-                                                width: width/2.4,
-                                                alignment: Alignment.center,
-                                                decoration: BoxDecoration(
-                                                  color: Colors.white,
-                                                  borderRadius: BorderRadius.circular(10),
-                                                  border: Border.all(color: Colors.black, width: 0.5),
-                                                ),
-                                                child:(salesManPro.invoiceLoadingStates [index]??false)
-                                                // salesManPro.isLoadingInvoice
-                                                    ? const SizedBox(
-                                                    height: 18,
-                                                    width: 18,
-                                                    child: CircularProgressIndicator(color: blue2C3F))
-                                                    : Row(
-                                                  mainAxisAlignment: MainAxisAlignment.center,
-                                                  children: [
-                                                    Image.asset(
-                                                      "assets/images/export.png",
-                                                      scale: 3,
-                                                    ),
-                                                    const SizedBox(width: 7),
-                                                    Text_Widget(
-                                                      text: "Share Invoice",
-                                                      fontSize: 13,
-                                                      fontweight: wt500,
-                                                    )
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                            InkWell(
-                                              onTap: (salesManPro.view_InvoiceLoadingStates [index]??false)
-                                                  ? null
-                                                  : () async {
-                                                salesManPro.viewInvoiceLoaderAt(index,true);
-                                                final pdfBytes = await ServiceAgreementsPdfExportInDb.generateInvoicePdfBytes(
-                                                  agreementType: summary.agreementType.isNotEmpty
-                                                      ? summary.agreementType[0] +
-                                                      summary.agreementType
-                                                          .substring(1)
-                                                          .toLowerCase()
-                                                      : '',
-                                                  customerData: customerData,
-                                                  totalAmount: summary.grandTotal,
-                                                  context: context,
-                                                  billId: summary.billId,
-                                                  summaryData: summary,
-                                                );
-                                                Navigator.push(
-                                                  context,
-                                                  MaterialPageRoute(builder: (_) => InvoicePreviewScreen(pdfBytes: pdfBytes)),
-                                                );
-                                                salesManPro.viewInvoiceLoaderAt(index,false);
-                                              },
-                                              child: Container(
-                                                height: height / 19,
-                                                width: width/2.4,
-                                                alignment: Alignment.center,
-                                                decoration: BoxDecoration(
-                                                  color: Colors.white,
-                                                  borderRadius: BorderRadius.circular(10),
-                                                  border: Border.all(color: Colors.black, width: 0.5),
-                                                ),
-                                                child:(salesManPro.view_InvoiceLoadingStates [index]??false)
-                                                // salesManPro.isLoadingInvoice
-                                                    ? const SizedBox(
-                                                    height: 18,
-                                                    width: 18,
-                                                    child: CircularProgressIndicator(color: blue2C3F))
-                                                    : Row(
-                                                  mainAxisAlignment: MainAxisAlignment.center,
-                                                  children: [
-                                                    Icon(Icons.remove_red_eye,color: blue3F9D,),
-                                                    const SizedBox(width: 7),
-                                                    Text_Widget(
-                                                      text: "View Invoice",
-                                                      fontSize: 13,
-                                                      fontweight: wt500,
-                                                    )
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        );
-                                      })
-                                ],
-                              ),
+                                ):const SizedBox.shrink();
+                              }
                             ),
 
-                            sizedBoxHT10,
+
 
                             // Order Summary Section
                             Container(
@@ -758,8 +761,9 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                   sizedBoxHT5,
 
                                   // Water Section
-                                  (summary.agreementType != "LOST" && summary.agreementType != "CANCEL")
-                                      ?summary.dsrBottles>0?
+                                  // (summary.agreementType != "LOST" && summary.agreementType != "CANCEL")
+                                  //     ?
+                                summary.filledfivegallonbottle>0?
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
@@ -773,13 +777,14 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                       ),
                                     ],
                                   )
-                                      : const SizedBox.shrink()
                                       : const SizedBox.shrink(),
+                                      // : const SizedBox.shrink(),
 
                                   // Pet Bottles Section
                                   summary.products.values
                                       .where((e) => e.productCategory == "Pet Bottles")
                                       .toList()
+                                      .isNotEmpty||summary.couponDataList.values.toList()
                                       .isNotEmpty
                                       ? Padding(
                                     padding: const EdgeInsets.only(top: 5),
@@ -834,6 +839,32 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                         }),
                                   )
                                       : const SizedBox.shrink(),
+                                  summary.couponDataList.values.toList()
+                                      .isNotEmpty
+                                      ? ListView.builder(
+                                      itemCount: summary.couponDataList.values.length,
+                                      physics: const NeverScrollableScrollPhysics(),
+                                      shrinkWrap: true,
+                                      itemBuilder: (BuildContext context5, int index) {
+                                        var item = summary.couponDataList.values.toList()[index];
+                                        return Padding(
+                                          padding: const EdgeInsets.only(top: 5),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text_Widget(
+                                                text: '${item.name}',
+                                                fontSize: font13,
+                                              ),
+                                              Text_Widget(
+                                                text: '${item.price} AED',
+                                                fontSize: font13,
+                                              )
+                                            ],
+                                          ),
+                                        );
+                                      })
+                                      : const SizedBox.shrink(),
 
                                   // Agreement Type Section
                                   summary.agreementType.isNotEmpty
@@ -869,7 +900,10 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                           fontSize: font13,
                                         ),
                                         Text_Widget(
-                                          text: '${summary.fiveGallonBottle.deposit * summary.fiveGallonBottle.depositPrice} AED',
+                                          text: summary.agreementType != "LOST"
+                                              ? (summary.fiveGallonBottle.deposit*summary.fiveGallonBottle.depositPrice).toStringAsFixed(2)
+                                              : "0 AED",
+                                          // '${summary.fiveGallonBottle.deposit * summary.fiveGallonBottle.depositPrice} AED',
                                           fontSize: font13,
                                         )
                                       ],
@@ -890,7 +924,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                         ),
                                         Text_Widget(
                                           text: summary.agreementType == "LOST"
-                                              ? summary.fiveGallonBottle.depositPrice.toString()
+                                              ? (summary.fiveGallonBottle.depositPrice*summary.fiveGallonBottle.facility).toString()
                                               : "0 AED",
                                           fontSize: font13,
                                         )
@@ -924,6 +958,12 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                 text: '${item.productName}(${item.quantity})',
                                                 fontSize: font13,
                                               ),
+                                              summary.agreementType=="LOST"?
+                                              Text_Widget(
+                                                text: summary.agreementType=="LOST"&&item.plans=="Facility"?
+                                                '${item.price * item.quantity} AED':"0 AED",
+                                                fontSize: font13,
+                                              ):
                                               Text_Widget(
                                                 text: item.plans=="Sale"?
                                                 '${item.price * item.quantity} AED':"0 AED",
@@ -934,34 +974,6 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                         );
                                       })
                                       : const SizedBox.shrink(),
-
-                                  summary.couponDataList.values.toList()
-                                      .isNotEmpty
-                                      ? ListView.builder(
-                                      itemCount: summary.couponDataList.values.length,
-                                      physics: const NeverScrollableScrollPhysics(),
-                                      shrinkWrap: true,
-                                      itemBuilder: (BuildContext context5, int index) {
-                                        var item = summary.couponDataList.values.toList()[index];
-                                        return Padding(
-                                          padding: const EdgeInsets.only(top: 5),
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Text_Widget(
-                                                text: '${item.name}',
-                                                fontSize: font13,
-                                              ),
-                                              Text_Widget(
-                                                text: '${item.price} AED',
-                                                fontSize: font13,
-                                              )
-                                            ],
-                                          ),
-                                        );
-                                      })
-                                      : const SizedBox.shrink(),
-
 
                                   const Divider(
                                     color: grey9B9B,
@@ -979,7 +991,8 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                         fontweight: wt600,
                                       ),
                                       Text_Widget(
-                                        text: '${summary.grandTotal} AED',
+                                        // text: '${summary.grandTotal+summary.totalLostAmount} AED',
+                                        text: summary.agreementType=="CANCEL"?'${summary.agreementPrice} AED':'${summary.totalBillAmount} AED',
                                         fontSize: font14,
                                         fontweight: wt600,
                                       ),
@@ -1028,87 +1041,86 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-
-      floatingActionButton: Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
-          builder: (context12,salesmanPro,salesmanHomePro,child) {
-              return from!="Sales Manager"?
-                Container(
-            height: 45,
-            width: width,
-            margin: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
-            decoration: BoxDecoration(
-              borderRadius:BorderRadius.circular(25),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
-                  spreadRadius: 1,
-                  blurRadius: 3,
-                  offset: const Offset(0, 1),
-                ),
-              ],
-            ),
-            child: ElevatedButton(
-              onPressed: () async {
-                salesmanPro.toggleDismiss();
-                salesmanPro.clearExtraAgreementControllers();
-                salesmanPro.clearReturnControllers();
-                salesmanPro.clearLostControllers();
-                salesmanPro.clearCancelAgreement();
-                salesmanPro.clearSaleDetailsControllers();
-                salesmanPro.notifyAgreementPdf(false);
-                var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId);
-                if (customerDetailsModel != null) {
-                  final prefs = await SharedPreferences.getInstance();
-                  List<String>? staffRouteId = prefs.getStringList('routeId');
-                  salesExecutivePro.clearQrControllers();
-                  salesExecutivePro.checkStockAvailable(staffRouteId!.first);
-                  salesmanPro.showOtherProducts(customerDetailsModel);
-                  salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
-                  salesmanPro.notifySalesShowCount(customerDetailsModel);
-                  // print("pssssssssssssssssss : "+from);
-                  if(from!='salesman'&&from!='driver')  {
-
-                    callNext(
-                      SalesDetailsScreen(
-                        customerData: customerDetailsModel,
-                        addedByPhone: addedByPhone,
-                        addedById: addedById,
-                        addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: '',
-                      ),
-                      context,
-                    );
-                  }}
-                else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Customer details not found')),
-                  );
-                }
-
-              },
-              style: ElevatedButton.styleFrom(
-                  side: BorderSide(color: violet3F9D),
-                backgroundColor: Colors.white,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                elevation: 0,
-              ),
-              child: const Text(
-                'Sale Again',
-                style: TextStyle(
-                  fontSize: 16,
-                   color: violet3F9D,
-                  fontFamily: "Poppins",
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ):const SizedBox.shrink();
-
-        }
-      ) ,
+/// commented yasar
+//       floatingActionButton: Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+//           builder: (context12,salesmanPro,salesmanHomePro,child) {
+//               return from!="Sales Manager"?
+//                 Container(
+//             height: 45,
+//             width: width,
+//             margin: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
+//             decoration: BoxDecoration(
+//               borderRadius:BorderRadius.circular(25),
+//               boxShadow: [
+//                 BoxShadow(
+//                   color: Colors.black.withOpacity(0.2),
+//                   spreadRadius: 1,
+//                   blurRadius: 3,
+//                   offset: const Offset(0, 1),
+//                 ),
+//               ],
+//             ),
+//             child: ElevatedButton(
+//               onPressed: () async {
+//                 salesmanPro.toggleDismiss();
+//                 salesmanPro.clearExtraAgreementControllers();
+//                 salesmanPro.clearReturnControllers();
+//                 salesmanPro.clearLostControllers();
+//                 salesmanPro.clearCancelAgreement();
+//                 salesmanPro.clearSaleDetailsControllers();
+//                 salesmanPro.notifyAgreementPdf(false);
+//                 var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId);
+//                 if (customerDetailsModel != null) {
+//                   final prefs = await SharedPreferences.getInstance();
+//                   List<String>? staffRouteId = prefs.getStringList('routeId');
+//                   salesExecutivePro.clearQrControllers();
+//                   salesExecutivePro.checkStockAvailable(staffRouteId!.first);
+//                   salesmanPro.showOtherProducts(customerDetailsModel);
+//                   salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+//                   salesmanPro.notifySalesShowCount(customerDetailsModel);
+//                   // print("pssssssssssssssssss : "+from);
+//                   if(from!='salesman'&&from!='driver')  {
+//
+//                     callNext(
+//                       SalesDetailsScreen(
+//                         customerData: customerDetailsModel,
+//                         addedByPhone: addedByPhone,
+//                         addedById: addedById,
+//                         addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: '',
+//                       ),
+//                       context,
+//                     );
+//                   }}
+//                 else {
+//                   ScaffoldMessenger.of(context).showSnackBar(
+//                     const SnackBar(content: Text('Customer details not found')),
+//                   );
+//                 }
+//
+//               },
+//               style: ElevatedButton.styleFrom(
+//                   side: BorderSide(color: violet3F9D),
+//                 backgroundColor: Colors.white,
+//                 foregroundColor: Colors.white,
+//                 padding: const EdgeInsets.symmetric(vertical: 8),
+//                 shape: RoundedRectangleBorder(
+//                   borderRadius: BorderRadius.circular(20),
+//                 ),
+//                 elevation: 0,
+//               ),
+//               child: const Text(
+//                 'Sale Again',
+//                 style: TextStyle(
+//                   fontSize: 16,
+//                    color: violet3F9D,
+//                   fontFamily: "Poppins",
+//                   fontWeight: FontWeight.w600,
+//                 ),
+//               ),
+//             ),
+//           ):const SizedBox.shrink();
+//         }
+//       ) ,
     );
   }
 

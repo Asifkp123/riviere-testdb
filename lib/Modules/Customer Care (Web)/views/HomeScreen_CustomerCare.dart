@@ -7,6 +7,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/activityLogsProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTasksProvider.dart';
@@ -22,6 +23,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCus
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/active_customers_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/callLoggs/call_loggs.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/loginScreen_CustomerCare.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/pendingTaskNewSctructure/pending_tasks_new_dashboard.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/service_agremen_screen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Inventory%20Transfer/inventory_warehouse_storemanager_web.dart';
@@ -29,13 +31,16 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../../Providers/ServiceAgrementProvider.dart';
+import '../../../add_customer.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Salesman/controllers/customerDetailScreenController.dart';
 import '../Controllers/authProviderForCustomerCare.dart';
 import '../Controllers/callback_alert_provider.dart';
 import '../Controllers/home_screen_provider.dart';
 import '../modalClass/customerSearch.dart';
+import 'Pending_task_CC_new_design/callType_description_widgets.dart';
 import 'activities_custom_tab_care_web.dart';
+import 'activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
 
 class HomeScreen_CustomerCare extends StatefulWidget {
      HomeScreen_CustomerCare({super.key});
@@ -50,11 +55,14 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final dbProvider = Provider.of<PendingTasksProvider>(context, listen: false);
+      // final careProvider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
       dbProvider.getPendingTasksHeaderCount();
+
 
       // Start listening for assigned tasks
       final alertProvider = Provider.of<CallbackAlertProvider>(context, listen: false);
       final homeProvider = Provider.of<HomeScreenProviderForCC>(context, listen: false);
+      final adminProvider = Provider.of<AdminProvider>(context, listen: false);
       print(homeProvider.agentId);
       print("c");
       alertProvider.callbackAssignedListenAlert(homeProvider.agentId, context);
@@ -109,6 +117,226 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                   "assets/riviere.png",
                                   scale: 3,
                                 ),
+                                SizedBox(width: width/3.3,),
+                                InkWell(
+                                  onTap: () {
+                                    showGeneralDialog(
+                                      barrierLabel: "Label",
+                                      barrierDismissible: true,
+                                      barrierColor:
+                                      Colors.black.withOpacity(0.5),
+                                      transitionDuration:
+                                      const Duration(milliseconds: 700),
+                                      context: context,
+                                      pageBuilder: (context, anim1, anim2) {
+                                        return const Align(
+                                          alignment: Alignment.bottomCenter,
+                                          child:
+                                          waterCombinations_TransparentContainer(),
+                                        );
+                                      },
+                                      transitionBuilder:
+                                          (context, anim1, anim2, child) {
+                                        return SlideTransition(
+                                          position: Tween(
+                                              begin: const Offset(0, 1),
+                                              end: const Offset(0, 0))
+                                              .animate(anim1),
+                                          child: child,
+                                        );
+                                      },
+                                    );
+
+                                    // showDialog(
+                                    //   context: context,
+                                    //   builder: (context) {
+                                    //     return Information_TransparentContainer();
+                                    //   },
+                                    // );
+                                  },
+                                  child: Container(
+                                    width: width / 6.6,
+                                    height: height / 16,
+                                    decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius:
+                                        BorderRadius.circular(8),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color:
+                                            Colors.grey.withOpacity(0.5),
+                                            spreadRadius: -4,
+                                            blurRadius: 13,
+                                            offset: const Offset(0, 5),
+                                          ),
+                                        ]),
+                                    // color: whiteFFFF,
+                                    child: Row(
+                                      mainAxisAlignment:
+                                      MainAxisAlignment.center,
+                                      children: [
+                                        const Icon(
+                                          Icons.water_drop,
+                                          color: blue3F9D,
+                                          size: 20,
+                                        ),
+                                        sizedBoxWT5,
+                                        Text_Widget(
+                                          text: "Water Combinations",
+                                          fontSize: font14,
+                                          fontweight: wt700,
+                                          color: black0000,
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                InkWell(
+                                  onTap: () {
+                                    carePro.getOffersForCC();
+                                    showGeneralDialog(
+                                      barrierLabel: "Label",
+                                      barrierDismissible: true,
+                                      barrierColor:
+                                      Colors.black.withOpacity(0.5),
+                                      transitionDuration:
+                                      const Duration(milliseconds: 700),
+                                      context: context,
+                                      pageBuilder: (context, anim1, anim2) {
+                                        return const Align(
+                                          alignment: Alignment.bottomCenter,
+                                          child:
+                                          Offers_TransparentContainer(),
+                                        );
+                                      },
+                                      transitionBuilder:
+                                          (context, anim1, anim2, child) {
+                                        return SlideTransition(
+                                          position: Tween(
+                                              begin: const Offset(0, 1),
+                                              end: const Offset(0, 0))
+                                              .animate(anim1),
+                                          child: child,
+                                        );
+                                      },
+                                    );
+
+                                    // showDialog(
+                                    //   context: context,
+                                    //   builder: (context) {
+                                    //     return Information_TransparentContainer();
+                                    //   },
+                                    // );
+                                  },
+                                  child: Container(
+                                    width: width / 6.6,
+                                    height: height / 16,
+                                    decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius:
+                                        BorderRadius.circular(8),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color:
+                                            Colors.grey.withOpacity(0.5),
+                                            spreadRadius: -4,
+                                            blurRadius: 13,
+                                            offset: const Offset(0, 5),
+                                          ),
+                                        ]),
+                                    // color: whiteFFFF,
+                                    child: Row(
+                                      mainAxisAlignment:
+                                      MainAxisAlignment.center,
+                                      children: [
+                                        Image.asset(
+                                          "assets/icons/offers.png",
+                                          scale: 5.5,
+                                        ),
+                                        sizedBoxWT5,
+                                        Text_Widget(
+                                          text: "Offers",
+                                          fontSize: font14,
+                                          fontweight: wt700,
+                                          color: black0000,
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                sizedBoxWT10,
+                                Consumer<CustomerCareWebMainProvider>(
+                                    builder: (context,custCarePro,_) {
+                                      return InkWell(
+                                        onTap: () async{
+                                          await custCarePro.fetchNotifications();
+                                          showGeneralDialog(
+                                            barrierLabel: "Label",
+                                            barrierDismissible: true,
+                                            barrierColor:
+                                            Colors.black.withOpacity(0.5),
+                                            transitionDuration:
+                                            const Duration(milliseconds: 700),
+                                            context: context,
+                                            pageBuilder: (context, anim1, anim2) {
+                                              return const Align(
+                                                alignment: Alignment.bottomCenter,
+                                                child:
+                                                Information_TransparentContainer(),
+                                              );
+                                            },
+                                            transitionBuilder:
+                                                (context, anim1, anim2, child) {
+                                              return SlideTransition(
+                                                position: Tween(
+                                                    begin: const Offset(0, 1),
+                                                    end: const Offset(0, 0))
+                                                    .animate(anim1),
+                                                child: child,
+                                              );
+                                            },
+                                          );
+
+                                        },
+                                        child: Container(
+                                          width: width / 6.6,
+                                          height: height / 16,
+                                          decoration: BoxDecoration(
+                                              color: whiteFFFF,
+                                              borderRadius:
+                                              BorderRadius.circular(8),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color:
+                                                  Colors.grey.withOpacity(0.5),
+                                                  spreadRadius: -4,
+                                                  blurRadius: 13,
+                                                  offset: const Offset(0, 5),
+                                                ),
+                                              ]),
+                                          // color: whiteFFFF,
+                                          child: Row(
+                                            mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                            children: [
+                                              const Icon(
+                                                Icons.info,
+                                                color: blue3F9D,
+                                                size: 20,
+                                              ),
+                                              sizedBoxWT5,
+                                              Text_Widget(
+                                                text: "Notifications",
+                                                fontSize: font14,
+                                                fontweight: wt700,
+                                                color: black0000,
+                                              )
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                ),
                                 Row(
                                   children: [
                                     Column(
@@ -117,7 +345,6 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                       children: [
                                         Text_Widget(
                                           text: val. agentName.length > 20 ? "${val.agentName.substring(0, 20)}..." : val.agentName,
-                                          // text: "Muhammed Naushad Para...",
                                           fontSize: font11,
                                           fontweight: wt600,
                                           color: blue3F9D,
@@ -155,14 +382,14 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                     Container(
                       width: width / 1,
                       height: height / 10,
-                      decoration: BoxDecoration(
-                          borderRadius: const BorderRadius.only(
+                      decoration: const BoxDecoration(
+                          borderRadius: BorderRadius.only(
                               bottomLeft: Radius.circular(30),
                               bottomRight: Radius.circular(30)),
                           // color: blue3F9D,
-                          color: const Color(0xFF122CB1),
-                          image: new DecorationImage(
-                            image: new AssetImage("assets/waterImageAppBar.png"),
+                          // color: const Color(0xFF2C3F9D),
+                          image:  DecorationImage(
+                            image:  AssetImage("assets/homescreen_asset.png"),
                             fit: BoxFit.fill,
                           )),
                       child: Center(
@@ -192,7 +419,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                   children: [
                                     Container(
                                       height: height / 12,
-                                      width: width / 2.27,
+                                      width: width / 2.13,
                                       decoration: BoxDecoration(
                                           color: whiteFFFF,
                                           borderRadius: BorderRadius.circular(12)),
@@ -239,8 +466,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                               sizedBoxWT8,
                                               Text_Widget(
                                                 text: "Advanced Search",
-                                                fontSize: font12,
-                                                fontweight: wt600,
+                                                fontSize: font14,
+                                                fontweight: wt700,
                                                 color: blue3F9D,
                                               ),
                                             ],
@@ -257,15 +484,17 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                     InkWell(
                                       onTap: () async {
                                         carePro.fetchActivityRegions();
-                                        carePro.fetchInitalActivities("TICKET");
+                                        // carePro.fetchInitalActivities("TICKET");
+                                        carePro.fetchInitalActivities("PHONEORDER");
                                         carePro.fetchTicketCounts();
                                         carePro.fetchAllActivitiesTicketRaisedCount();
                                         carePro. selectedTabIndex = 0;
                                         carePro.isActivityFilterActive = false;
-                                        callNext(const ActivitiesCustomTabCareWeb(), context);
+                                        // callNext(const ActivitiesCustomTabCareWeb(), context);
+                                        callNext(const ActivitiesNewStructure(), context);
                                       },
                                       child: Container(
-                                        width: width / 5.8,
+                                        width: width / 6.8,
                                         height: height / 16,
                                         decoration: BoxDecoration(
                                             color: whiteFFFF,
@@ -291,8 +520,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                             sizedBoxWT5,
                                             Text_Widget(
                                               text: "Activities",
-                                              fontSize: font11,
-                                              fontweight: wt600,
+                                              fontSize: font14,
+                                              fontweight: wt700,
                                               color: black0000,
                                             )
                                           ],
@@ -303,24 +532,24 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                     Consumer2<MainProvider,PendingTasksProvider>(
                                         builder: (context1,mainPro,pendingTaskPro,child) {
                                           return InkWell(
-                                              onTap: () {
+                                              onTap: () async {
 
                                                 mainPro.setSelectedCategory('Call Back');
-                                                pendingTaskPro. getPendingTasksHeaderCount();
+                                                await pendingTaskPro. getPendingTasksHeaderCount();
                                                 pendingTaskPro.fetchInitalPendingTasks("CALL_BACK",context);
                                                 mainPro.setSecondFilter("Tickets Raised",0);
                                                 pendingTaskPro.setCallBackAsselectedCallTypeNotifier();
                                                 mainPro.selectFirstIndex(0,"Call Back");
                                                 pendingTaskPro.isPendingTskFilterActive = false;
-                                                // print( pendingTaskPro.isPendingTskFilterActive);
-                                                // print("fhbghjbfvhj");
-                                                callNext(const PendingTasksHomeForCustomerCare(), context);
+
+                                                // callNext(const PendingTasksHomeForCustomerCare(), context);
+                                                callNext(const PendingTasksDashboard(), context);
                                               },
                                               child: Stack(
                                                 clipBehavior: Clip.none,
                                                 children: [
                                                   Container(
-                                                    width: width / 5.8,
+                                                    width: width / 6.8,
                                                     height: height / 16,
                                                     decoration: BoxDecoration(
                                                       color: whiteFFFF,
@@ -344,8 +573,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                         sizedBoxWT5,
                                                         Text_Widget(
                                                           text: "Pending Task",
-                                                          fontSize: font11,
-                                                          fontweight: wt600,
+                                                          fontSize: font14,
+                                                          fontweight: wt700,
                                                           color: black0000,
                                                         ),
                                                       ],
@@ -387,17 +616,22 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                         builder: (context1, val,child) {
                                           return InkWell(
                                             onTap: () {
+                                              // val.getCustomerStatusCounts();
                                               val.resetFilters();
                                               val.clearDateFilters();
                                               val.resetActiveCusFilter();
                                               val.refreshCustomers();
+
                                               val.isActiveCustomerFilterBool= false;
                                               // val.fetchInitialCustomers();
+
                                               callNext(
                                                   ActiveCustomersScreen(), context);
+
+
                                             },
                                             child: Container(
-                                              width: width / 5.8,
+                                              width: width / 6.8,
                                               height: height / 16,
                                               decoration: BoxDecoration(
                                                   color: whiteFFFF,
@@ -424,8 +658,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                   sizedBoxWT5,
                                                   Text_Widget(
                                                     text: "Customers",
-                                                    fontSize: font11,
-                                                    fontweight: wt600,
+                                                    fontSize: font14,
+                                                    fontweight: wt700,
                                                     color: black0000,
                                                   )
                                                 ],
@@ -443,10 +677,15 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                               if(carePro.regionList.isNotEmpty) {
 
                                                 salesProvider.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
+                                                carePro.getCoupenProducts(carePro.regionList[0].regionName);
+
                                               }
+                                              final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
+                                              final adminPro = Provider.of<AdminProvider>(context, listen: false);
+                                              mobPro.clearAll();
                                               carePro.fetchAllProducts();
                                               carePro.fetchCoupons();
-                                              carePro.changeTab(0, context);
+                                              carePro.changeTab(0);
                                               carePro.cleardata();
                                               carePro.jobrollSelectionFalse();
                                               // carePro.selectedCustomerType = '';
@@ -454,12 +693,17 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                               carePro.fetchRoutes(context,carePro.regionList.first.regionName);
                                               carePro. fetchFiveGallonBottlePrice(carePro.regionList.first.regionName);
                                               carePro. fetchBottlePriceCalculation("0");
+                                              carePro. fetchJobRolesForNewConnection();
+                                              adminPro.getSuppliers();
+                                              mobPro.setIsPrimaryWhatsapp(false);
+                                              carePro.getCoupenProducts(carePro.regionList.first.regionName);
+
 
 
                                               callNext(const AddNewCustomerScreen(), context);
                                             },
                                             child: Container(
-                                              width: width / 5.8,
+                                              width: width / 6.8,
                                               height: height / 16,
                                               decoration: BoxDecoration(
                                                   color: whiteFFFF,
@@ -486,8 +730,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                   sizedBoxWT5,
                                                   Text_Widget(
                                                     text: "Add Customer",
-                                                    fontSize: font11,
-                                                    fontweight: wt600,
+                                                    fontSize: font14,
+                                                    fontweight: wt700,
                                                     color: black0000,
                                                   )
                                                 ],
@@ -498,16 +742,21 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                     ),
                                     sizedBoxWT10,
                                     InkWell(
-                                      onTap: () {
-                                        servicePro.fetchInitalPendingTasks("NEW",'home',context);
+                                      onTap: () async {
+                                        // print("calledsdfw2222");
+
+
                                         servicePro.resetPendingFilters();
                                         servicePro.fetchActivityRegions();
                                         servicePro.initializeTabOptions(context, 'home');
+                                        servicePro.fetchCountOfTotalAgreements("NEW",'home',context);
+                                      servicePro.fetchInitalPendingTasks("NEW",'home',context);
                                         servicePro.isAgreementFilterBool = false;
+
                                         callNext( const ServiceAgremenScreen(fromWhere: 'home',), context);
                                       },
                                       child: Container(
-                                        width: width / 5.8,
+                                        width: width / 6.8,
                                         height: height / 16,
                                         decoration: BoxDecoration(
                                             color: whiteFFFF,
@@ -534,26 +783,22 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                             sizedBoxWT5,
                                             Text_Widget(
                                               text: "Agreements",
-                                              fontSize: font11,
-                                              fontweight: wt600,
+                                              fontSize: font14,
+                                              fontweight: wt700,
                                               color: black0000,
                                             )
                                           ],
                                         ),
                                       ),
                                     ),
-                                  ],
-                                ),
-                                sizedBoxHT25,
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
+                                    sizedBoxWT10,
+
                                     InkWell(
                                       onTap: () {
                                         callNext( CallLoggs(fromWhere: 'home',), context);
                                       },
                                       child: Container(
-                                        width: width / 4.6,
+                                        width: width / 6.8,
                                         height: height / 16,
                                         decoration: BoxDecoration(
                                             color: whiteFFFF,
@@ -580,334 +825,210 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                             sizedBoxWT5,
                                             Text_Widget(
                                               text: "Call Logs",
-                                              fontSize: font11,
-                                              fontweight: wt600,
+                                              fontSize: font14,
+                                              fontweight: wt700,
                                               color: black0000,
                                             )
                                           ],
                                         ),
                                       ),
                                     ),
-                                    sizedBoxWT10,
-                                    InkWell(
-                                      onTap: () {
-                                        carePro.getOffersForCC();
-                                        showGeneralDialog(
-                                          barrierLabel: "Label",
-                                          barrierDismissible: true,
-                                          barrierColor:
-                                          Colors.black.withOpacity(0.5),
-                                          transitionDuration:
-                                          const Duration(milliseconds: 700),
-                                          context: context,
-                                          pageBuilder: (context, anim1, anim2) {
-                                            return const Align(
-                                              alignment: Alignment.bottomCenter,
-                                              child:
-                                              Offers_TransparentContainer(),
-                                            );
-                                          },
-                                          transitionBuilder:
-                                              (context, anim1, anim2, child) {
-                                            return SlideTransition(
-                                              position: Tween(
-                                                  begin: const Offset(0, 1),
-                                                  end: const Offset(0, 0))
-                                                  .animate(anim1),
-                                              child: child,
-                                            );
-                                          },
-                                        );
 
-                                        // showDialog(
-                                        //   context: context,
-                                        //   builder: (context) {
-                                        //     return Information_TransparentContainer();
-                                        //   },
-                                        // );
-                                      },
-                                      child: Container(
-                                        width: width / 4.6,
-                                        height: height / 16,
-                                        decoration: BoxDecoration(
-                                            color: whiteFFFF,
-                                            borderRadius:
-                                            BorderRadius.circular(8),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color:
-                                                Colors.grey.withOpacity(0.5),
-                                                spreadRadius: -4,
-                                                blurRadius: 13,
-                                                offset: const Offset(0, 5),
-                                              ),
-                                            ]),
-                                        // color: whiteFFFF,
-                                        child: Row(
-                                          mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                          children: [
-                                            Image.asset(
-                                              "assets/icons/offers.png",
-                                              scale: 5.5,
-                                            ),
-                                            sizedBoxWT5,
-                                            Text_Widget(
-                                              text: "Offers",
-                                              fontSize: font11,
-                                              fontweight: wt600,
-                                              color: black0000,
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    sizedBoxWT10,
-                                    Consumer<CustomerCareWebMainProvider>(
-                                        builder: (context,custCarePro,_) {
-                                          return InkWell(
-                                            onTap: () async{
-                                              await custCarePro.fetchNotifications();
-                                              showGeneralDialog(
-                                                barrierLabel: "Label",
-                                                barrierDismissible: true,
-                                                barrierColor:
-                                                Colors.black.withOpacity(0.5),
-                                                transitionDuration:
-                                                const Duration(milliseconds: 700),
-                                                context: context,
-                                                pageBuilder: (context, anim1, anim2) {
-                                                  return const Align(
-                                                    alignment: Alignment.bottomCenter,
-                                                    child:
-                                                    Information_TransparentContainer(),
-                                                  );
-                                                },
-                                                transitionBuilder:
-                                                    (context, anim1, anim2, child) {
-                                                  return SlideTransition(
-                                                    position: Tween(
-                                                        begin: const Offset(0, 1),
-                                                        end: const Offset(0, 0))
-                                                        .animate(anim1),
-                                                    child: child,
-                                                  );
-                                                },
-                                              );
-                                              // showDialog(
-                                              //   context: context,
-                                              //   builder: (context) {
-                                              //     return Information_TransparentContainer();
-                                              //   },
-                                              // );
-                                            },
-                                            child: Container(
-                                              width: width / 4.6,
-                                              height: height / 16,
-                                              decoration: BoxDecoration(
-                                                  color: whiteFFFF,
-                                                  borderRadius:
-                                                  BorderRadius.circular(8),
-                                                  boxShadow: [
-                                                    BoxShadow(
-                                                      color:
-                                                      Colors.grey.withOpacity(0.5),
-                                                      spreadRadius: -4,
-                                                      blurRadius: 13,
-                                                      offset: const Offset(0, 5),
-                                                    ),
-                                                  ]),
-                                              // color: whiteFFFF,
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                                children: [
-                                                  const Icon(
-                                                    Icons.info,
-                                                    color: blue3F9D,
-                                                    size: 20,
-                                                  ),
-                                                  sizedBoxWT5,
-                                                  Text_Widget(
-                                                    text: "Notification",
-                                                    fontSize: font11,
-                                                    fontweight: wt600,
-                                                    color: black0000,
-                                                  )
-                                                ],
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                    ),
-                                    sizedBoxWT10,
-                                    InkWell(
-                                      onTap: () {
-                                        showGeneralDialog(
-                                          barrierLabel: "Label",
-                                          barrierDismissible: true,
-                                          barrierColor:
-                                          Colors.black.withOpacity(0.5),
-                                          transitionDuration:
-                                          const Duration(milliseconds: 700),
-                                          context: context,
-                                          pageBuilder: (context, anim1, anim2) {
-                                            return const Align(
-                                              alignment: Alignment.bottomCenter,
-                                              child:
-                                              waterCombinations_TransparentContainer(),
-                                            );
-                                          },
-                                          transitionBuilder:
-                                              (context, anim1, anim2, child) {
-                                            return SlideTransition(
-                                              position: Tween(
-                                                  begin: const Offset(0, 1),
-                                                  end: const Offset(0, 0))
-                                                  .animate(anim1),
-                                              child: child,
-                                            );
-                                          },
-                                        );
-
-                                        // showDialog(
-                                        //   context: context,
-                                        //   builder: (context) {
-                                        //     return Information_TransparentContainer();
-                                        //   },
-                                        // );
-                                      },
-                                      child: Container(
-                                        width: width / 4.6,
-                                        height: height / 16,
-                                        decoration: BoxDecoration(
-                                            color: whiteFFFF,
-                                            borderRadius:
-                                            BorderRadius.circular(8),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color:
-                                                Colors.grey.withOpacity(0.5),
-                                                spreadRadius: -4,
-                                                blurRadius: 13,
-                                                offset: const Offset(0, 5),
-                                              ),
-                                            ]),
-                                        // color: whiteFFFF,
-                                        child: Row(
-                                          mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                          children: [
-                                            const Icon(
-                                              Icons.water_drop,
-                                              color: blue3F9D,
-                                              size: 20,
-                                            ),
-                                            sizedBoxWT5,
-                                            Text_Widget(
-                                              text: "Water Combinations",
-                                              fontSize: font11,
-                                              fontweight: wt600,
-                                              color: black0000,
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                    ),
                                   ],
                                 ),
+
+                                sizedBoxHT25,
+
                               ],
                             )
                           ),
                           const SizedBox(height: 67,),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: carePro.recentSearches.asMap().entries.map((entry) {
-                              int index = entry.key;
-                              CustomerSearch customer = entry.value;
+                          // Row(
+                          //   mainAxisAlignment: MainAxisAlignment.center,
+                          //   children: carePro.recentSearches.asMap().entries.map((entry) {
+                          //     int index = entry.key;
+                          //     CustomerSearch customer = entry.value;
+                          //
+                          //     return InkWell(
+                          //       onTap: () async {
+                          //
+                          //         handleSearch(context, customer.customerPhone, carePro, activityLogPro, custDetailPro, salesExePro);
+                          //       },
+                          //       child: Padding(
+                          //         padding: const EdgeInsets.only(right: 20, top: 20),
+                          //         child: Stack(
+                          //           children: [
+                          //             Container(
+                          //               width: width / 4.6,
+                          //               height: height / 11,
+                          //               decoration: BoxDecoration(
+                          //                 color: whiteFFFF,
+                          //                 borderRadius: BorderRadius.circular(8),
+                          //                 boxShadow: [
+                          //                   BoxShadow(
+                          //                     color: Colors.grey.withOpacity(0.5),
+                          //                     spreadRadius: -4,
+                          //                     blurRadius: 13,
+                          //                     offset: const Offset(0, 5),
+                          //                   ),
+                          //                 ],
+                          //               ),
+                          //               child: Row(
+                          //                 mainAxisAlignment: MainAxisAlignment.start,
+                          //                 children: [
+                          //                   const Padding(
+                          //                     padding: EdgeInsets.all(8.0),
+                          //                     child: CircleAvatar(
+                          //                       backgroundColor: blue3F9D,
+                          //                       radius: 15,
+                          //                       child: Icon(
+                          //                         Icons.person_2_outlined,
+                          //                         color: whiteFFFF,
+                          //                         size: 20,
+                          //                       ),
+                          //                     ),
+                          //                   ),
+                          //                   sizedBoxWT5,
+                          //                   Column(
+                          //                     mainAxisAlignment: MainAxisAlignment.center,
+                          //                     crossAxisAlignment: CrossAxisAlignment.start,
+                          //                     children: [
+                          //                       Text_Widget(
+                          //                         text: customer.custId,
+                          //                         fontSize: font12,
+                          //                         fontweight: wt500,
+                          //                         color: blue3F9D,
+                          //                       ),
+                          //                       Text_Widget(
+                          //                         text: customer.customerName,
+                          //                         fontSize: font10,
+                          //                         fontweight: wt500,
+                          //                         color: blue3F9D,
+                          //                       ),
+                          //                     ],
+                          //                   )
+                          //                 ],
+                          //               ),
+                          //             ),
+                          //             Positioned(
+                          //               right: 8,
+                          //               top: 8,
+                          //               child: GestureDetector(
+                          //                 onTap: () {
+                          //                   carePro.removeRecentSearch(index);
+                          //                 },
+                          //                 child: const Icon(
+                          //                   Icons.cancel,
+                          //                   color: blue8ED0,
+                          //                 ),
+                          //               ),
+                          //             ),
+                          //           ],
+                          //         ),
+                          //       ),
+                          //     );
+                          //   }).toList(),
+                          // )
 
-                              return InkWell(
-                                onTap: () async {
-
-                                  handleSearch(context, customer.customerPhone, carePro, activityLogPro, custDetailPro, salesExePro);
-                                },
-                                child: Padding(
-                                  padding: const EdgeInsets.only(right: 20, top: 20),
-                                  child: Stack(
-                                    children: [
-                                      Container(
-                                        width: width / 4.6,
-                                        height: height / 11,
-                                        decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius: BorderRadius.circular(8),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.grey.withOpacity(0.5),
-                                              spreadRadius: -4,
-                                              blurRadius: 13,
-                                              offset: const Offset(0, 5),
-                                            ),
-                                          ],
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.start,
-                                          children: [
-                                            const Padding(
-                                              padding: EdgeInsets.all(8.0),
-                                              child: CircleAvatar(
-                                                backgroundColor: blue3F9D,
-                                                child: Icon(
-                                                  Icons.person_2_outlined,
-                                                  color: whiteFFFF,
-                                                  size: 20,
-                                                ),
-                                                radius: 15,
-                                              ),
-                                            ),
-                                            sizedBoxWT5,
-                                            Column(
-                                              mainAxisAlignment: MainAxisAlignment.center,
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Text_Widget(
-                                                  text: customer.custId,
-                                                  fontSize: font12,
-                                                  fontweight: wt500,
-                                                  color: blue3F9D,
-                                                ),
-                                                Text_Widget(
-                                                  text: customer.customerName,
-                                                  fontSize: font10,
-                                                  fontweight: wt500,
-                                                  color: blue3F9D,
+                          Container(
+                            // color: Colors.red,
+                            height: 220, // Fixed height for 2 rows with smaller items
+                            child: GridView.count(
+                              crossAxisCount: 5, // 5 items per row
+                              crossAxisSpacing: 20, // Spacing between items horizontally
+                              mainAxisSpacing: 10, // Reduced spacing between items vertically
+                           childAspectRatio: 5,
+                              shrinkWrap: true, // Ensure the GridView takes only the space it needs
+                              physics: const NeverScrollableScrollPhysics(), // Disable scrolling if you want it to fit within a parent
+                              children: carePro.recentSearches.take(10).toList().asMap().entries.map((entry) {
+                                int index = entry.key;
+                                CustomerSearch customer = entry.value;
+                                // print("Index: $index, Total: ${carePro.recentSearches.length}, Customer: ${customer.customerName}");
+                                // print( width / 4.6);
+                                // print( height / 20);
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                                  child: InkWell(
+                                    onTap: () async {
+                                      handleSearch(context, customer.customerPhone, carePro, activityLogPro, custDetailPro, salesExePro);
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 10), // Adjust padding if needed
+                                      child: Stack(
+                                        children: [
+                                          Container(
+                                            width: width / 4.6, // Adjust width to fit 5 items
+                                            height: height / 10, // Even smaller height for each item
+                                            decoration: BoxDecoration(
+                                              color: whiteFFFF,
+                                              borderRadius: BorderRadius.circular(8),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.grey.withOpacity(0.5),
+                                                  spreadRadius: -4,
+                                                  blurRadius: 13,
+                                                  offset: const Offset(0, 5),
                                                 ),
                                               ],
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                      Positioned(
-                                        right: 8,
-                                        top: 8,
-                                        child: GestureDetector(
-                                          onTap: () {
-                                            carePro.removeRecentSearch(index);
-                                          },
-                                          child: const Icon(
-                                            Icons.cancel,
-                                            color: blue8ED0,
+                                            ),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.start,
+                                              children: [
+                                                const Padding(
+                                                  padding: EdgeInsets.all(8.0),
+                                                  child: CircleAvatar(
+                                                    backgroundColor: blue3F9D,
+                                                    radius: 15,
+                                                    child: Icon(
+                                                      Icons.person_2_outlined,
+                                                      color: whiteFFFF,
+                                                      size: 20,
+                                                    ),
+                                                  ),
+                                                ),
+                                                sizedBoxWT5,
+                                                Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text_Widget(
+                                                      text: customer.custId,
+                                                      fontSize: font12,
+                                                      fontweight: wt500,
+                                                      color: blue3F9D,
+                                                    ),
+                                                    Text_Widget(
+                                                      text: customer.customerName,
+                                                      fontSize: font10,
+                                                      fontweight: wt500,
+                                                      color: blue3F9D,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
                                           ),
-                                        ),
+                                          Positioned(
+                                            right: 8,
+                                            top: 8,
+                                            child: GestureDetector(
+                                              onTap: () {
+                                                carePro.removeRecentSearch(index);
+                                              },
+                                              child: const Icon(
+                                                Icons.cancel,
+                                                color: blue8ED0,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ],
+                                    ),
                                   ),
-                                ),
-                              );
-                            }).toList(),
+                                );
+                              }).toList(),
+                            ),
                           )
-
-
                         ],
                       ),
                     ),
@@ -1002,42 +1123,50 @@ Future<void> handleSearch(
   if (searchText.isNotEmpty) {
     print("Starting search process");
     carePro.tempCustomerMessageController.clear();
+    carePro.messageSavedBool= false;
     carePro.messageController.clear();
     carePro.notifyListeners();
 
     try {
       var customers = await carePro.fetchCustomerDetailsNewStructure(searchText, context);
       print(customers);
-      // print("Customers fetched: $customers");
+      print("Customers fetched: $customers");
       if (customers != null && customers.isNotEmpty) {
+        String? customerStatus = customers.first['CUSTOMER_STATUS']?.toString() ?? '-';
         String? region = customers.first['REGION']?.toString() ?? '-';
         String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
         String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
         String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
         String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '-';
+
+
+        // String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '0';
         int? customerDsrBottles = customers.first['DSR_BOTTLES'] ?? 0;
         // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
-print(customerDsrBottles);
-print("customerDsrBottles");
 
         await carePro.setCustomerID(
+          customerStatus,
           cusID,
           context,
           region.isNotEmpty ? region : '-', // Simplified ternary
           routID.isNotEmpty ? routID : '-', // Simplified ternary
           routNumber.isNotEmpty ? routNumber : '-', // Simplified ternary
-          customerPrice.isNotEmpty ? customerPrice : '-', // Simplified ternary
+          customerPrice.isNotEmpty ? customerPrice : '0', // Simplified ternary
           (customerDsrBottles != null ?customerDsrBottles ?? 0 : 0),
         );
 
         print("Customer ID set: ${activityLogPro.selectedCustomerID}");
-        carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
+        print("Customer ID set: ${activityLogPro.selectedCustomerRouteId}");
+        // carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
+        carePro.fetchLast3ConsumptionHistory(activityLogPro.selectedCustomerID);
+        carePro.fetchAllConsumptionHistory(activityLogPro.selectedCustomerID);
         carePro.getGreetingMessage();
         carePro.getAllProducts(region,customerPrice);
         activityLogPro.applyInitalActivityLogs("");
         activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
         activityLogPro.getUserName();
         salesProvider.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
+        salesProvider.weeklyAverageConsumption(activityLogPro.selectedCustomerID);
 
         await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
         print("Navigating to ExistingCustomer_Details");

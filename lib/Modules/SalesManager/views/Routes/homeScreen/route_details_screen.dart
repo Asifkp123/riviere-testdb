@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -23,6 +25,7 @@ import '../../../../../Constants/progressBarWithLabel_screen.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
+import '../../../../Salesman/controllers/salesmanHomeScreenController.dart';
 import '../../../../Salesman/views/homeScreen/widgets/orderCardLIst.dart';
 // import '../../../../Salesman/views/homeScreen/widgets/salesmanSalesBuildings.dart';
 import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
@@ -32,6 +35,7 @@ import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../../modalClass/deliveryOrdelModel.dart';
 import '../../SalesManScreen/Views/SalesmanWithThreeTab.dart';
 import '../../SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
+import '../../salesExecutiveScreen/sale_executive_screen_info.dart';
 import '../../serviceAgreement/serviceAgreementForSalesManager.dart';
 import '../add_sales_executive.dart';
 import '../Addsalesman_FoRoute.dart';
@@ -132,10 +136,9 @@ class RouteDetailsScreen extends StatelessWidget {
                               // homePro.updateSelectedDate(date);
                               final first = DateTime(date.year, date.month, date.day);
                               final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-
                               try {
                                 await Future.wait<void>([
-                                managerProviderServive.fetchServiceAgreementsForSalesMan(first, routeNumber),
+                                managerProviderServive.fetchServiceAgreementsForSalesMan(first,'route', routeNumber),
                                 managerProvider.fetchTodayDeliveriesCount(regionId,routeNumber, first, last),
                                 managerProvider.getBuildingsAndFloorsByRoute(routeNumber,today),
 
@@ -303,6 +306,20 @@ class RouteDetailsScreen extends StatelessWidget {
                             pending:   provider.pendingProgressItems[index],
                           ),
                         ];
+                        // Dynamic border radius conditions for current row
+                        final currentDelivered = provider.deliveredProgressItems[index];
+                        final currentCancelled = provider.cancelledProgressItems[index];
+                        final currentPending = provider.pendingProgressItems[index];
+
+                        // Check which segments exist for this specific row
+                        bool hasDelivered = currentDelivered > 0;
+                        bool hasCancelled = currentCancelled > 0;
+                        bool hasPending = currentPending > 0;
+
+                        // Determine if only one segment exists
+                        bool onlyDelivered = hasDelivered && !hasCancelled && !hasPending;
+                        bool onlyCancelled = !hasDelivered && hasCancelled && !hasPending;
+                        bool onlyPending = !hasDelivered && !hasCancelled && hasPending;
 
                         return Container(
                           width: width,
@@ -350,8 +367,9 @@ class RouteDetailsScreen extends StatelessWidget {
                                       xValueMapper: (ChartData d, _) => '',
                                       yValueMapper: (ChartData d, _) => d.delivered,
                                       pointColorMapper: (_, __) => green34C7,
-                                      borderRadius: const BorderRadius.horizontal(
-                                          left: Radius.circular(4)),
+                                      borderRadius: onlyDelivered
+                                          ? BorderRadius.circular(4)  // All corners when only delivered
+                                          : const BorderRadius.horizontal(left: Radius.circular(4)), // Left only when mixed
                                       dataLabelSettings: DataLabelSettings(
                                         isVisible: true,
                                         showZeroValue: false,
@@ -369,6 +387,9 @@ class RouteDetailsScreen extends StatelessWidget {
                                       xValueMapper: (ChartData d, _) => '',
                                       yValueMapper: (ChartData d, _) => d.cancelled,
                                       pointColorMapper: (_, __) => Colors.red.shade400,
+                                      borderRadius: onlyCancelled
+                                          ? BorderRadius.circular(4)  // All corners when only cancelled
+                                          : BorderRadius.zero,
                                       dataLabelSettings: DataLabelSettings(
                                         isVisible: true,
                                         showZeroValue: false,
@@ -386,8 +407,9 @@ class RouteDetailsScreen extends StatelessWidget {
                                       xValueMapper: (ChartData d, _) => '',
                                       yValueMapper: (ChartData d, _) => d.pending,
                                       pointColorMapper: (_, __) => blue32AD,
-                                      borderRadius: const BorderRadius.horizontal(
-                                          right: Radius.circular(4)),
+                                      borderRadius: onlyPending
+                                          ? BorderRadius.circular(4)  // All corners when only pending
+                                          : const BorderRadius.horizontal(right: Radius.circular(4)), // Right only when mixed
                                       dataLabelSettings: DataLabelSettings(
                                         isVisible: true,
                                         showZeroValue: false,
@@ -439,14 +461,14 @@ class RouteDetailsScreen extends StatelessWidget {
                     final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
                     // managerProviderServive.CheckServiceAgreementsForSalesMan(route: "8181",selectedDate: DateTime.now(),);
                     await managerProviderServive.fetchServiceAgreementsForSalesMan(
-                        DateTime.now(),
+                        DateTime.now(),'route',
                         routeNumber,
                         agreementType: "NEW"
                     );
 
                     print("Data count: ${managerProviderServive.serviceAgreementsBySalesMan.length}");
                     callNext(ServiceAgreementScreenForSalesManager(route:routeNumber,
-                      userId: addedById,userName: addedByName,userPhone: addedByPhone,staffId: '',), context);
+                      userId: addedById,userName: addedByName,userPhone: addedByPhone,staffId: '',from: "route",), context);
                   },
                   child: Container(
                     width: double.infinity,
@@ -503,21 +525,24 @@ class RouteDetailsScreen extends StatelessWidget {
                 // SizedBox():
                 _buildSectionWithHeader(
                   title: 'Sales Executives',
-                  onAddTap: () => callNext(AddSalesExecutive(), context),
-                  child: _buildSalesExecutiveContent(context),
+                  onAddTap: (){},
+                  // onAddTap: () => callNext(AddSalesExecutive(), context),
+                  child: _buildSalesExecutiveContent(context,addedById),
                 ),
                 // managerProvider.salesMenForRoute.isEmpty?
                 // SizedBox():
                 _buildSectionWithHeader(
                   title: 'Salesman',
-                  onAddTap: () => callNext(AddSalesmanScreen(), context),
+                  onAddTap: (){},
+                  // onAddTap: () => callNext(AddSalesmanScreen(), context),
                   child: _buildSalesmanContent(context),
                 ),
                 // managerProvider.driverForRoute.isEmpty?
                 //     SizedBox():
                 _buildSectionWithHeader(
                   title: 'Driver',
-                  onAddTap: () => callNext(AddDriverForRoute(), context),
+                  onAddTap: (){},
+                  // onAddTap: () => callNext(AddDriverForRoute(), context),
                   child: _buildDriverContent(context,),
                 ),
                 sizedBoxHT10,
@@ -528,12 +553,11 @@ class RouteDetailsScreen extends StatelessWidget {
                         onTap: () {
                           final today = DateFormat('EEEE').format(managerProvider.routeSelectedDate);
                           managerProvider.getBuildingSettings(routeNumber,today);
-                          callNext( BuildingSettings(), context); }
-                    );
+                          callNext( BuildingSettings(), context); });
                   }
                 ),
                 sizedBoxHT20,
-                BuildingWithFloorsCardList(addedByPhone: '',addedById: '',addedByName: '',region: addedRegion,regionId: '',),
+                BuildingWithFloorsCardList(addedByPhone: '',addedById: '',addedByName: '',region: addedRegion,regionId: regionId,),
                 sizedBoxHT10,
               ]),
             ),
@@ -593,53 +617,88 @@ class RouteDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSalesExecutiveContent(BuildContext context) {
+  Widget _buildSalesExecutiveContent(BuildContext context,String addedById) {
     final managerProvider = Provider.of<SalesManagerMainProvider>(context);
     final salesExecutivePro = Provider.of<SalesExecutiveScreenProvider>(context);
 
 
     if (managerProvider.filteredExecutivesForRoute.isEmpty) {
-      return Center(child: Text('No Sales Executives found for this route'));
+      return const Center(child: Text('No Sales Executives found for this route'));
     }
 
     return _buildOptimizedSection(
       child:
-          ListView.builder(
-            itemCount: managerProvider.filteredExecutivesForRoute.length,
-            shrinkWrap: true,
-            physics: ScrollPhysics(),
-            itemBuilder: (context, index) {
-              final executive = managerProvider.filteredExecutivesForRoute[index];
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 5),
+      Consumer<SalesManagerMainProvider>(
+          builder: (context1,admin,child) {
+              return ListView.builder(
+                itemCount: managerProvider.filteredExecutivesForRoute.length,
+                shrinkWrap: true,
+                physics: const ScrollPhysics(),
+                itemBuilder: (context2, index) {
+                  final executive = managerProvider.filteredExecutivesForRoute[index];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 5),
 
-                child: InkWell(
-                  onTap: ()async {
-                    managerProvider.getRouteNumbersForChange(regionId);
-                    managerProvider.getDriverEnquiry(addedById,'SAVED',addedRegion,filterByDate: true,
-                      filterDate: DateTime.now(),);
-                    salesExecutivePro.onCategorySelected("Enquiries");
-                    managerProvider.listenToUnseenNotificationCount(routeNumber,regionId,executive!.staffId);
-                    callNext(SaleExecutiveForRoute(executive: executive,isSalesExecutive: true,route: routeNumber,regionId: regionId,), context);
-                  },
-                  child: Container(
-                    child:  _buildContainersCard(
-                      context,
-                      staffData: executive,
-                      personImage: executive.staffImage.isNotEmpty ?
-                      executive.staffImage : 'assets/images/personimg.png',
-                      personName: executive.staffName,
-                    ),
-                  ),
-                ));
+                    child: InkWell(
+                      onTap: () {
+                        final todayMidnight = DateTime(
+                          DateTime.now().year,
+                          DateTime.now().month,
+                          DateTime.now().day,
+                        );
+                        admin.getSalesExecutiveEnquiry(
+                          executive.staffId,
+                          'SAVED',executive.staffRegionId,
+                          filterByDate: true, filterDate:todayMidnight,
+                        );
+                        admin.getPhoneOrdersCount(addedById);
+                        callNext(SaleExecutiveScreenInfo(
+                          userId: addedById,
+                          staffName: executive.staffName,
+                          staffImage: executive.settingsimage,
+                          staffPhoneNumber: executive.staffPhoneNumber,
+                          staffRoutes: executive.staffRoute.join(", "),
+                          staffEID: executive.staffEmiratesId,
+                          staffEMPID: executive.staffEmployeeId,
+                          staffId: executive.staffId,
+                          status: executive.staffId,
+                          staffLatitude:executive.stafflatitude,
+                          staffLongitude:executive.stafflongitude,
+                          staffRegion: executive.staffRegion,
+                          staffRegionId: executive.staffRegionId,
 
-          },),
+                        ), context);
+                      },
+
+                      // onTap: ()async {
+                      //   managerProvider.getRouteNumbersForChange(regionId);
+                      //   managerProvider.getDriverEnquiry(addedById,'SAVED',regionId,filterByDate: true,
+                      //     filterDate: DateTime.now(),);
+                      //   salesExecutivePro.onCategorySelected("Enquiries");
+                      //   managerProvider.listenToUnseenNotificationCount(routeNumber,regionId,executive!.staffId);
+                      //   callNext(SaleExecutiveForRoute(executive: executive,isSalesExecutive: true,route: routeNumber,regionId: regionId,), context);
+                      //
+                      // },
+                      child: Container(
+                        child: _buildContainersCard(
+                          context,
+                          staffData: executive,
+                          executiveMemoryImage: executive.settingsimage,
+                          personName: executive.staffName,
+                        ),
+                      ),
+                    ));
+
+              },);
+            }
+          ),
 
     );
   }
 
   Widget _buildSalesmanContent(BuildContext context) {
     final managerProvider = Provider.of<SalesManagerMainProvider>(context);
+    final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
 
 
     if (managerProvider.salesExecutives.isEmpty) {
@@ -652,7 +711,7 @@ class RouteDetailsScreen extends StatelessWidget {
         itemCount: managerProvider.salesMenForRoute.length,
         shrinkWrap: true,
         physics: ScrollPhysics(),
-        itemBuilder: (context, index) {
+        itemBuilder: (context2, index) {
           // DateTime date = DateTime.now();
           final executive = managerProvider.salesMenForRoute[index];
           return Padding(
@@ -660,24 +719,44 @@ class RouteDetailsScreen extends StatelessWidget {
 
               child: InkWell(
                 onTap: () async {
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (BuildContext context) {
+                      return Center(
+                        child: CircularProgressIndicator(),
+                      );
+                    },
+                  );
+                  final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+                  final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context,listen: false);
+                  categoryProvider.selectCategory("Pending");
                   managerProvider.getRouteNumbersForChange(regionId);
                   print("1111111111111111");
-                  managerProvider.getDriverEnquiry(addedById,'SAVED',addedRegion,filterByDate: true,
+                  managerProvider.getDriverEnquiry(addedById,'SAVED',regionId,filterByDate: true,
                     filterDate: DateTime.now(),);
                   // final today = DateFormat('EEEE').format(date);
                   DateTime date=DateTime.now();
                   final first = DateTime(date.year, date.month, date.day);
                   final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                  await managerProvider.fetchTodayDeliveriesCount(regionId,routeNumber, first, last);
-                  print("222222222222222");
 
 
-                  print("werftgh");
+                  await managerProviderServive.fetchServiceAgreementsForSalesMan(
+                    DateTime.now(),'salesman',
+                    executive.staffRoute.first,
+                    agreementType: "NEW",
+                    staffId: executive.staffId,
+                  );
+                  await managerProvider.fetchTodayDeliveriesCountSalesMen(regionId,routeNumber, first, last,form: "salesMen",userId:executive.staffId );
+                  print("222222222222222"+executive.staffId);
+
+                  Navigator.of(context).pop();
+                  print("werftgh"+executive.staffRegionId);
                   callNext(SalesmanDetailsWithThreeTab(
                     staffEMPID: executive.staffEmployeeId ?? '',
                     staffEID: executive.staffEmiratesId??'',
                     staffPhoneNumber: executive.staffPhoneNumber??'',
-                    staffImage: executive.staffImage??'',
+                    staffImage: executive.settingsimage,
                     staffName: executive.staffName??'',
                     staffRoutes: executive.staffRoute.join(",")??"",
                     staffId: executive.staffId??'',
@@ -687,8 +766,9 @@ class RouteDetailsScreen extends StatelessWidget {
                     addedByPhone: addedByPhone,
                     addedByName: addedByName,
                     addedById: addedById,addedRegion: addedRegion,
-                    routeId: routeId, staffRegionId: executive.staffRegionId,staffSection: executive.section,
+                    routeId: routeId, staffRegionId: executive.staffRegionId,staffSection: executive.section,from: "route",
                   ), context);
+
                 },
 
 
@@ -698,8 +778,7 @@ class RouteDetailsScreen extends StatelessWidget {
                   child:  _buildContainersCard(
                     context,
                     staffData: executive,
-                    personImage: executive.staffImage.isNotEmpty ?
-                    executive.staffImage : 'assets/images/personimg.png',
+                    executiveMemoryImage: executive.settingsimage,
                     personName: executive.staffName,
                   ),
                 ),
@@ -725,7 +804,7 @@ class RouteDetailsScreen extends StatelessWidget {
       ListView.builder(
         itemCount: managerProvider.driverForRoute.length,
         shrinkWrap: true,
-        physics: ScrollPhysics(),
+        physics: const ScrollPhysics(),
         itemBuilder: (context, index) {
           final executive = managerProvider.driverForRoute[index];
           return Padding(
@@ -733,6 +812,10 @@ class RouteDetailsScreen extends StatelessWidget {
 
               child: InkWell(
                 onTap: () async{
+                  final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+                  provider.fetchDailyClosingStatus(executive.staffRouteId.first,executive.staffRegionId);
+                  provider.fetchAccountClosingStatusSalesMen(executive.staffId);
+
                   driver.fetchDriverStatus(executive.staffRouteId.first);
                   driver.getDamageDataForSalesManager(executive.staffRouteId.first);
                   String routeStr = "";
@@ -742,8 +825,9 @@ class RouteDetailsScreen extends StatelessWidget {
                     routeStr = executive.staffRoute[0];
                   }
                   print("Selected route: " + routeStr);
-                  managerProvider.listenToUnseenNotificationCount(routeNumber,regionId,executive!.staffId);
+                  // managerProvider.listenToUnseenNotificationCount(routeNumber,regionId,executive!.staffId);
                   callNext(SaleExecutiveForRoute(
+                    userId: addedById,
                     executive: executive,
                     isDriver: true,
                     route: routeStr,
@@ -758,8 +842,7 @@ class RouteDetailsScreen extends StatelessWidget {
                   child:  _buildContainersCard(
                     context,
                     staffData: executive,
-                    personImage: executive.staffImage.isNotEmpty ?
-                    executive.staffImage : 'assets/images/personimg.png',
+                    executiveMemoryImage: executive.settingsimage,
                     personName: executive.staffName,
                   ),
                 ),
@@ -909,8 +992,8 @@ class RouteDetailsScreen extends StatelessWidget {
 
   Widget _buildContainersCard(BuildContext context,{
     required StaffDetailsClass staffData,
-        required String personImage,
-        required String personName,
+    required MemoryImage? executiveMemoryImage,
+    required String personName,
       }) {
     final width = MediaQuery.of(context).size.width;
 
@@ -925,18 +1008,27 @@ class RouteDetailsScreen extends StatelessWidget {
           Row(
             children: [
               Container(
-                height: 70,
+                height: 80,
                 width: width / 4.9,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(17),
-                  image: DecorationImage(
-                    image: personImage.startsWith('http')
-                        ? NetworkImage(personImage)
-                        : AssetImage(personImage) as ImageProvider,
-                    fit: BoxFit.cover,
-                  ),
+                  color: Colors.grey[300], // Background color
                 ),
+          child: executiveMemoryImage != null
+              ? Image(
+            image: executiveMemoryImage,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              print("MemoryImage error: $error");
+              return _buildDefaultImage();
+            },
 
+                )
+                    : const Icon(
+                  Icons.account_circle,
+                  size: 50,
+                  color: Colors.grey,
+                ),
               ),
               sizedBoxWT5,
               Expanded(
@@ -2392,4 +2484,17 @@ class SegmentLinearIndicatorCustom {
         originalCount: originalCount ?? this.originalCount,
         color: color ?? this.color,
       );
+}
+Widget _buildDefaultImage() {
+  return Image.asset(
+    'assets/images/personimg.png',
+    fit: BoxFit.cover,
+    errorBuilder: (context, error, stackTrace) {
+      return const Icon(
+        Icons.account_circle,
+        size: 50,
+        color: Colors.grey,
+      );
+    },
+  );
 }

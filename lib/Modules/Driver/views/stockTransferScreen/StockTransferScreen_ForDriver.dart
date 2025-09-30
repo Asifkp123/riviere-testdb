@@ -62,118 +62,117 @@ class stockTransferScreenForDriver extends StatelessWidget {
           builder: (context1, value1, child) {
             return Scaffold(
               backgroundColor: whiteF7F7,
-              body: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-
-                      SizedBox(
-                        height: 45,
-                        child: Row(
-                          children: [
-                            SearchBar_Widget(
-                              length: width / 1.63,
-                              label: "Search",
-                              onChanged: (value) {
-                                value1.searchStockTransfers(value);
-                              },
-                            ),
-                            sizedBoxWT5,
-                            Expanded(
-                              flex: 1,
-                              child: FittedBox(
-                                child: InkWell(
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                          builder: (context) => Transfer(
-                                            addedByPhone: addedByPhone,
-                                            addedById: addedById,
-                                            addedByName: addedByName,
-                                            userRoute: userRoute, userRegionId: '', userRegion: '', userRouteId: '',
-                                          )
-                                      ),
-                                    );
-                                  },
-                                  child: PrimaryButtonWithIcon_Widget(
-                                    onPressed: () {},
-                                    text: 'Transfer',
-                                  ),
+              body: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      height: 45,
+                      child: Row(
+                        children: [
+                          SearchBar_Widget(
+                            length: width / 1.63,
+                            label: "Search",
+                            onChanged: (value) {
+                              value1.searchStockTransfers(value);
+                            },
+                          ),
+                          sizedBoxWT5,
+                          Expanded(
+                            flex: 1,
+                            child: FittedBox(
+                              child: InkWell(
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (context) => Transfer(
+                                          addedByPhone: addedByPhone,
+                                          addedById: addedById,
+                                          addedByName: addedByName,
+                                          userRoute: userRoute, userRegionId: '', userRegion: '', userRouteId: '',
+                                        )
+                                    ),
+                                  );
+                                },
+                                child: PrimaryButtonWithIcon_Widget(
+                                  onPressed: () {},
+                                  text: 'Transfer',
                                 ),
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                      // TabBar Section
-                      Consumer<DriverProvider>(
-                        builder: (context, provider, _) {
-                          return Container(
-                            width: 250,
-                            alignment: Alignment.topLeft,
-                            child: TabBar(
-                              onTap: (index) async{
-                                provider.setTabIndex(index);
+                    ),
+                    // TabBar Section
+                    Consumer<DriverProvider>(
+                      builder: (context, provider, _) {
+                        return Container(
+                          width: 250,
+                          alignment: Alignment.topLeft,
+                          child: TabBar(
+                            onTap: (index) async{
+                              provider.setTabIndex(index);
 
-                                if (index == 0) {
-                               await   provider.getStockTransferPending();
-                                } else if (index == 1) {
-                                  await provider.getStockTransferApproved();
-                                }
-                              },
-                              isScrollable: false,
-                              labelColor: Colors.black,
-                              unselectedLabelColor: Colors.grey,
-                              labelStyle: TextStyle(
-                                fontSize: font22,
-                                fontWeight: FontWeight.w500,
-                              ),
-                              unselectedLabelStyle: TextStyle(
-                                fontSize: font14,
-                                fontWeight: FontWeight.w400,
-                              ),
-                              indicator: const BoxDecoration(
-                                border: Border(
-                                  bottom: BorderSide(
-                                    color: blue8ED0,
-                                    width: 3,
-                                  ),
+                              if (index == 0) {
+                             // await   provider.getStockTransferPending();
+                              } else if (index == 1) {
+                                await provider.getStockTransferApproved();
+                              }
+                            },
+                            isScrollable: false,
+                            labelColor: Colors.black,
+                            unselectedLabelColor: Colors.grey,
+                            labelStyle: TextStyle(
+                              fontSize: font22,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            unselectedLabelStyle: TextStyle(
+                              fontSize: font14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                            indicator: const BoxDecoration(
+                              border: Border(
+                                bottom: BorderSide(
+                                  color: blue8ED0,
+                                  width: 3,
                                 ),
                               ),
-                              dividerColor: transparent,
-                              tabs: const [
-                                Tab(text: 'Pending'),
-                                Tab(text: 'Approved'),
-                              ],
                             ),
-                          );
-                        },
-                      ),
-                      sizedBoxHT20,
-                      // value1.isFetching
-                      //     ? Center(
-                      //   child: Image.asset(
-                      //     'assets/loading.gif',
-                      //     scale: 5,
-                      //   ),
-                      // )
-                      //     :
-                      Consumer<DriverProvider>(
-                        builder: (context, provider, _) {
+                            dividerColor: transparent,
+                            tabs: const [
+                              Tab(text: 'Pending'),
+                              Tab(text: 'Approved'),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                    sizedBoxHT20,
+                    // value1.isFetching
+                    //     ? Center(
+                    //   child: Image.asset(
+                    //     'assets/loading.gif',
+                    //     scale: 5,
+                    //   ),
+                    // )
+                    //     :
+                    Expanded(
+                      child: Consumer<DriverProvider>(
+                        builder: (context5, provider, _) {
                           return IndexedStack(
                             index: provider.currentTabIndex,
-                            children: [
+                            children: const [
                               StockTransferPendingScreenForDriver(),
                               StockTransferApprovedScreenForDriver(),
                             ],
                           );
                         },
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             );

@@ -73,27 +73,23 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
             children: [
               _buildTopSection(context),
               // sizedBoxHT10,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Image.asset(
-                    'assets/finantialManager/phone.png',
-                    scale: 4,
-                  ),
-                  sizedBoxWT10,
-                  Image.asset(
-                    'assets/finantialManager/whatsapp.png',
-                    scale: 4,
-                  ),
-                ],
-              ),
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.end,
+              //   children: [
+              //     Image.asset(
+              //       'assets/finantialManager/phone.png',
+              //       scale: 4,
+              //     ),
+              //     sizedBoxWT10,
+              //     Image.asset(
+              //       'assets/finantialManager/whatsapp.png',
+              //       scale: 4,
+              //     ),
+              //   ],
+              // ),
               _buildCustomerInfoGrid(controller.isExpanded),
               sizedBoxHT10,
-              _buildInfoItem(
-                label: 'Remarks',
-                value:
-                corporateCustomerRequest!.remarks,
-              ),
+
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
@@ -104,7 +100,7 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
                       }),
                   sizedBoxWT10,
                   value.copUpdating
-                      ? const CircularProgressIndicator() // Show loading indicator
+                      ? const CircularProgressIndicator()
                       : PrimaryButton_Widget(
                     text: 'Accept',
                     onPressed: () async {
@@ -326,8 +322,23 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
       ),
       _buildInfoItem(
         label: 'Previous Supplier',
-        value: 'N/A',
+        value:corporateCustomerRequest!.currentSupplier,
       ),
+      _buildInfoItem(
+        label: 'Current Price',
+        value:
+        corporateCustomerRequest!.currentPrize.toString(),
+      ),
+      _buildInfoItem(
+        label: 'Remarks',
+        value:
+        corporateCustomerRequest!.remarks,
+      ),
+      if(corporateCustomerRequest!.customerCategory=="Corporate Customer")
+        _buildInfoItem(
+          label: 'Payment Mode',
+          value: corporateCustomerRequest!.paymentMode.toString(),
+        ),
     ]);
   }
 
@@ -376,8 +387,19 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
       ),
       _buildInfoItem(
         label: 'Previous Weekly Consumption',
-        value: 'N/A',
+        value: corporateCustomerRequest!.currentWeeklyConsumption.toString(),
       ),
+      if(corporateCustomerRequest!.customerCategory=="Corporate Customer")
+      _buildInfoItem(
+        label: 'Credit Limit',
+        value: corporateCustomerRequest!.creditLimit.toString(),
+      ),
+      if(corporateCustomerRequest!.customerCategory=="Corporate Customer")
+        _buildInfoItem(
+          label: 'Payment Mode',
+          value: corporateCustomerRequest!.paymentMode.toString(),
+        ),
+
     ]);
   }
 
@@ -410,7 +432,7 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
       ),
       _buildInfoItem(
         label: 'Location',
-        value: double.parse(corporateCustomerRequest!.latitude .toString()).toString()+","+double.parse(corporateCustomerRequest!.longitude .toString()).toString(),
+        value: "${double.parse(corporateCustomerRequest!.latitude .toString())},${double.parse(corporateCustomerRequest!.longitude .toString())}",
         valueColor: blue8ED0,
       ),
       _buildInfoItem(
@@ -428,7 +450,15 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
       _buildInfoItem(
         label: 'Route',
         value: corporateCustomerRequest!.routeNumber,
+      ), _buildInfoItem(
+        label: 'Required Bottles',
+        value: corporateCustomerRequest!.requiredBottles.toString(),
       ),
+      if(corporateCustomerRequest!.customerCategory=="Corporate Customer")
+        _buildInfoItem(
+          label: 'Payment Term',
+          value: corporateCustomerRequest!.paymentTerm,
+        ),
     ]);
   }
 

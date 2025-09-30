@@ -18,7 +18,7 @@ class StockTransferTabStoreweb extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider =
         Provider.of<DashboardScreenProviderForStoreManager>(context);
-    // Extract dimensions once
+
     final size = MediaQuery.of(context).size;
 
     return Scaffold(

@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/EditCustomerProfileScreen/editCustomerDetails.dart';
+import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/salesScreen_ForSalesman.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -21,9 +24,11 @@ import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Sales Executive/Dialogs/showShiftLocationDialog.dart';
 import '../../../../../Sales Executive/models/customerDetailsModel.dart';
-import '../../../../Dialogs/deactiveCustomer_ForSM.dart';
+import '../../../../../SalesManager/views/Customers/views/Customer HomeScreen/Customer Details/CustomerDetails_Activity.dart';
+import '../../../../Dialogs/serviceRequest_ForSM.dart';
 import '../../../../Dialogs/markVacation.dart';
 import '../../../../Dialogs/shiftCustomerLocation.dart';
+import '../../../../controllers/ServiceRequestControllers.dart';
 import '../../../../controllers/customerDetailScreenController.dart';
 import '../../../../controllers/salesmanHomeScreenController.dart';
 import '../../../../controllers/serviceAgreementController.dart';
@@ -44,37 +49,44 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    var container = Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        color: whiteFFFF,
-      ),
-      child: Row(
-        children: [
-          const CircleAvatar(
-            backgroundColor: yellowFBE6,
-            child: ImageIcon(AssetImage('assets/icons/markVacation_Img.png'),
-                color: yellowD300, size: 20),
-          ),
-          sizedBoxWT10,
-          Text_Widget(
-            text: "Mark Vacation",
-            fontSize: font14,
-          ),
-          const Spacer(),
-          IconButton(
-            onPressed: () {
-              showMarkVacationDialog(context);
-            }
-            //  => showMarkVacationDialog(context)
-            ,
-            icon: const Icon(
-              Icons.navigate_next_outlined,
+    var container = WillPopScope(
+      onWillPop: () async {
+        Navigator.pop(context, customerData); // return updated data
+        return false; // prevent default pop (since we already popped)
+      },
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          color: whiteFFFF,
+        ),
+        child: Row(
+          children: [
+            const CircleAvatar(
+              backgroundColor: yellowFBE6,
+              child: ImageIcon(AssetImage('assets/icons/markVacation_Img.png'),
+                  color: yellowD300, size: 20),
             ),
-          ),
-        ],
+            sizedBoxWT10,
+            Text_Widget(
+              text: "Mark Vacation",
+              fontSize: font14,
+            ),
+            const Spacer(),
+            IconButton(
+              onPressed: () {
+                showMarkVacationDialog(context);
+
+              }
+              //  => showMarkVacationDialog(context)
+              ,
+              icon: const Icon(
+                Icons.navigate_next_outlined,
+              ),
+            ),
+          ],
+        ),
       ),
     );
     return Scaffold(
@@ -82,7 +94,9 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
       appBar: Appbar_Widget(
         title: 'Customer Details',
         onBackPressed: () {
-          Navigator.pop(context);
+          // Navigator.pop(context);
+          Navigator.pop(context, customerData);
+          print("dmksdmvomsdovm ${customerData.enableDndStatus}");
         },
         height: height / 12.7,
       ),
@@ -225,12 +239,16 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                     text: 'Weekly Average Consumption',
                                     fontSize: font10),
                                 sizedBoxHT3,
-                                Text_Widget(
-                                  text:
-                                      customerData.weeklyConsumption.toString(),
-                                  fontSize: font16,
-                                  fontweight: wt700,
-                                  color: blue8ED0,
+                                Consumer<SalesExecutiveProvider>(
+                                  builder: (context3,sxP,child) {
+                                    return Text_Widget(
+                                      text:
+                                      sxP.customerAverageConsumption.toString(),
+                                      fontSize: font16,
+                                      fontweight: wt700,
+                                      color: blue8ED0,
+                                    );
+                                  }
                                 ),
                               ],
                             ),
@@ -464,13 +482,14 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: "  -", fontSize: font14),
+                                        text: customerData.lastServiceDate != null
+                                            ? DateFormat('dd MMM yyyy').format(customerData.lastServiceDate!.add(const Duration(days: 7)))
+                                            : '', fontSize: font14),
                                   ],
                                 ),
                               )
                             ],
                           ),
-
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Email ID",
@@ -603,8 +622,91 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
               );
             }),
 
-            Consumer3<ServiceAgreementProviderForSalesMan,SalesManProvider,SalesmenHomescreenProvider>(
-                builder: (context55,serviceProvider,salesManPro,homeProvider, child) {
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15),
+              child: Row(
+                children: [
+                  Expanded(
+                      child: Consumer<CustomerDetailsProvider>(
+                          builder: (context25,customerPro,child) {
+                            return InkWell(
+                              onTap: () {
+                                print("testttt");
+                                customerPro.fetchCustomerActivities(customerData!.customerId);
+                                callNext( CustomerDetailsActivity(), context);
+
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 10),
+                                decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(14)),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Activity',
+                                      fontSize: 14,
+                                      fontweight: wt400,
+                                    ),
+                                    const Icon(
+                                      Icons.arrow_forward_ios_sharp,
+                                      size: 18,
+                                      color: black454F,
+                                    )
+                                  ],
+                                ),
+                              ),
+                            );
+                          }
+                      )),
+                  sizedBoxWT10,
+                  Expanded(
+                      child: Consumer<CustomerDetailsProvider>(
+                          builder: (context25,customerPro,child) {
+                            return InkWell(
+                              onTap: () {
+                                DateTime day = DateTime.now();
+                                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                                // CT1745991290047
+                                customerPro.defaultSalesDate(day);
+                                customerPro.fetchSalesForCustomer(customerData!.customerId,firstDate,endDate);
+                                callNext(SalesScreenForSalesman(customerId: customerData!.customerId,), context);
+                              },
+                              // callNext(const CustomerDetailsSales(), context);
+
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 10),
+                                decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(14)),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Sales',
+                                      fontSize: 14,
+                                      fontweight: wt400,
+                                    ),
+                                    const Icon(
+                                      Icons.arrow_forward_ios_sharp,
+                                      size: 18,
+                                      color: black454F,
+                                    )
+                                  ],
+                                ),
+                              ),
+                            );
+                          }
+                      ))
+                ],
+              ),
+            ),
+            Consumer2<ServiceAgreementProviderForSalesMan,SalesmenHomescreenProvider>(
+                builder: (context55,serviceProvider,homeProvider, child) {
                   return Container(
                     margin:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -639,8 +741,10 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           // value: customerData.enableDndStatus!,
                           onChanged: (val) async {
                             final prefs = await SharedPreferences.getInstance();
-                            String? route =  prefs.getString('route');
-                            String? section = prefs.getString('section');
+                            String route =  prefs.getString('route')??"";
+                            String regionId =  prefs.getString('regionId')??"";
+                            String section = prefs.getString('section')??"";
+                            String routeId = prefs.getStringList('routeId')?.first ?? '';
                             // If the switch is about to turn ON the DND flag
                             if (val) {
                               final confirmed = await showDialog<bool>(
@@ -681,15 +785,16 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               if (confirmed != true) return;
                             }
 
+                            SalesManProvider salesManPro= Provider.of<SalesManProvider>(context,listen: false);
                             await serviceProvider.toggleDND(val, customerData.customerId,customerData,context);
-                            finish(context);
-                            finish(context);
+
+                            // finish(context);
+                            // finish(context);
                             DateTime firstDate = DateTime(salesManPro.salesManHomeDateTime.year, salesManPro.salesManHomeDateTime.month,salesManPro.salesManHomeDateTime.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                             switch(homeProvider.selectedStatusCategory){
                               case "Pending":
-
-                                await salesManPro.fetchPendingSaleBuildings(firstDate, endDate,route!,section!);
+                                await salesManPro.fetchSaleBuildings('pending',firstDate, endDate,routeId,route,regionId,section);
                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                   if (homeProvider.selectedMode != "Expand"){
                                     salesManPro.collapseAllBuildings();
@@ -702,13 +807,13 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                 }
                                 break;
                               case "Completed":
-                                await salesManPro.fetchCompletedSaleBuildings(firstDate, endDate,route!,section!);
+                                await salesManPro.fetchSaleBuildings('completed',firstDate, endDate,routeId,route,regionId,section);
                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                   salesManPro.collapseAllBuildings();
                                 }
                                 break;
                               default:
-                                await salesManPro.fetchCancelledSaleBuilding(firstDate, endDate,route!,section!);
+                                await salesManPro.fetchSaleBuildings('cancelled',firstDate, endDate,routeId,route,regionId,section);
                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                   salesManPro.collapseAllBuildings();
                                 }
@@ -716,7 +821,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
 
                             }
 
-                            print("popopopoppooop dndStatus ${customerData.dndStatus}   val=$val");
                           },
                           activeColor: Colors.red,
                         ),
@@ -811,96 +915,105 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 );
               }
             ),
-            InkWell(
-              onTap: () => showServiceRequestForSMDialog(context,customerData!.customerId,customerData!.customerName,customerData!.customerPhone,customerData!.designation,customerData!.route,addedByName),
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF,
-                ),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      backgroundColor: Color(0xFFFFF5EC),
-                      child: ImageIcon(
-                          AssetImage('assets/icons/power-service.png'),
-                          color: red70000,
-                          size: 20),
+            Consumer<Servicerequestcontrollers>(
+                builder: (context8, pro, child) {
+                return InkWell(
+                  onTap: () {
+                    pro.setSubmittingRequest(false);
+                    showServiceRequestForSMDialog(context,customerData!.customerId,customerData!.customerName,
+                        customerData!.customerPhone,customerData!.designation,customerData!.route,addedByName);
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: whiteFFFF,
                     ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: "Service Request",
-                      fontSize: font14,
+                    child: Row(
+                      children: [
+                        const CircleAvatar(
+                          backgroundColor: Color(0xFFFFF5EC),
+                          child: ImageIcon(
+                              AssetImage('assets/icons/power-service.png'),
+                              color: red70000,
+                              size: 20),
+                        ),
+                        sizedBoxWT10,
+                        Text_Widget(
+                          text: "Service Request",
+                          fontSize: font14,
+                        ),
+                        const Spacer(),
+                        const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Icon(
+                            Icons.navigate_next_outlined,
+                          ),
+                        )
+                      ],
                     ),
-                    const Spacer(),
-                    const Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: Icon(
-                        Icons.navigate_next_outlined,
-                      ),
-                    )
-                  ],
-                ),
-              ),
+                  ),
+                );
+              }
             ),
             InkWell(
                 onTap: () {
                   showMarkVacationForSMDialog(context, customerData);
                 },
                 child: container),
-            Consumer<CustomerDetailsProvider>(
-                builder: (context, value, child) {
-              return InkWell(
-                onTap: () {
-                  // showShiftLocationForSMDialog(context);
-                  // value.initCustomerData(customerData, context);
-                  callNext(
-                      ShiftLocationForSalesMan(
-                        customerId: customerData.customerId,
-                        regionId: customerData.regionId,
-                        addedById: addedById,
-                        addedByName: addedByName,
-                        addedByPhone:addedByPhone,
-                        addedByType: "SALESMAN",
-                      ),
-                      context);
-                },
-                child: Container(
-                  margin:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    color: whiteFFFF,
-                  ),
-                  child: Row(
-                    children: [
-                      const CircleAvatar(
-                        backgroundColor: blueFAFC,
-                        child: ImageIcon(
-                            AssetImage('assets/icons/shiftCustomer_Icon.png'),
-                            color: blueC6E1,
-                            size: 20),
-                      ),
-                      sizedBoxWT10,
-                      Text_Widget(
-                        text: "Shift Location",
-                        fontSize: font14,
-                      ),
-                      const Spacer(),
-                      const Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: Icon(
-                          Icons.navigate_next_outlined,
-                        ),
-                      )
-                    ],
-                  ),
-                ),
-              );
-            }),
+            /// yasar commented
+            // Consumer<CustomerDetailsProvider>(
+            //     builder: (context, value, child) {
+            //   return InkWell(
+            //     onTap: () {
+            //       // showShiftLocationForSMDialog(context);
+            //       // value.initCustomerData(customerData, context);
+            //       callNext(
+            //           ShiftLocationForSalesMan(
+            //             customerId: customerData.customerId,
+            //             regionId: customerData.regionId,
+            //             addedById: addedById,
+            //             addedByName: addedByName,
+            //             addedByPhone:addedByPhone,
+            //             addedByType: "SALESMAN",
+            //           ),
+            //           context);
+            //     },
+            //     child: Container(
+            //       margin:
+            //           const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            //       padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+            //       decoration: BoxDecoration(
+            //         borderRadius: BorderRadius.circular(8),
+            //         color: whiteFFFF,
+            //       ),
+            //       child: Row(
+            //         children: [
+            //           const CircleAvatar(
+            //             backgroundColor: blueFAFC,
+            //             child: ImageIcon(
+            //                 AssetImage('assets/icons/shiftCustomer_Icon.png'),
+            //                 color: blueC6E1,
+            //                 size: 20),
+            //           ),
+            //           sizedBoxWT10,
+            //           Text_Widget(
+            //             text: "Shift Location",
+            //             fontSize: font14,
+            //           ),
+            //           const Spacer(),
+            //           const Padding(
+            //             padding: EdgeInsets.all(8.0),
+            //             child: Icon(
+            //               Icons.navigate_next_outlined,
+            //             ),
+            //           )
+            //         ],
+            //       ),
+            //     ),
+            //   );
+            // }),
             Consumer<CustomerDetailsProvider>(
                 builder: (context25,customerPro,child) {
                 return InkWell(

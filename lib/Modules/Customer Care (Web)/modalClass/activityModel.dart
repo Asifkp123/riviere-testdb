@@ -175,6 +175,7 @@ class ActivityModel {
   String customerRoomNo;
   String vacationFromDate;
   String vacationToDate;
+  DateTime? vacationToDate_dateTime;
   String assignedTo;
   String deliveryDay;
   String dsrShift;
@@ -239,6 +240,15 @@ class ActivityModel {
   String cancelledOrderStatus;
 
   String assignedRoute;
+  String returnStatus;
+  final Map<String, dynamic>? productReturnData; // {fiveGallonBottle: {quantity: X}, products: {productId: {quantity: Y}}}
+  String otherCallStatus;
+  Uint8List? transactionImage;
+  DateTime? returnDate;
+  String remarks;
+
+
+
 
 
   ActivityModel(
@@ -266,6 +276,7 @@ class ActivityModel {
       this.customerRoomNo,
       this.vacationFromDate,
       this.vacationToDate,
+      this.vacationToDate_dateTime,
       this.assignedTo,
       this.deliveryDay,
       this.dsrShift,
@@ -329,14 +340,16 @@ class ActivityModel {
       this.attentingBy,
       this.cancelledOrderStatus,
       this.assignedRoute,
-
-
-
-
+      this.returnStatus,
+      this.productReturnData,
+      this.otherCallStatus,
+      this.transactionImage,
+      this.returnDate,
+      this.remarks,
 
       );
 
-  factory ActivityModel.fromMap(Map<String, dynamic> map, {int sl = 1}) {
+  factory ActivityModel.fromMap(Map<String, dynamic> map, {int sl = 1, String? docId}) {
     // Debug logging for all fields
     print("Firestore document data: $map");
     print("ID: ${map["ID"]}");
@@ -390,6 +403,9 @@ class ActivityModel {
     print("CALLED_STATUS: ${map["CALLED_STATUS"]}");
     print("COMPLAINT_STATUS: ${map["COMPLAINT_STATUS"]}");
 
+    //doc id
+    String idValue = map["ID"]?.toString() ?? docId ?? "-";
+
     // Handle CREATED_AT
     String createdAt = "-";
     DateTime createdAtDateTime = DateTime.now();
@@ -424,6 +440,17 @@ class ActivityModel {
       }
     }
 
+    DateTime? returnDate;
+    if (map["RETURN_DATE"] != null && map["RETURN_DATE"] is Timestamp) {
+      returnDate = (map["RETURN_DATE"] as Timestamp).toDate();
+    } else if (map["RETURN_DATE"] != null && map["RETURN_DATE"] is String) {
+      try {
+        returnDate = DateTime.parse(map["RETURN_DATE"]);
+      } catch (e) {
+        print("Error parsing RETURN_DATE: $e");
+      }
+    }
+
     // Handle VACATION_FROM
     String formattedVacationFromDate = "-";
     if (map["VACATION_FROM"] != null) {
@@ -442,13 +469,16 @@ class ActivityModel {
 
     // Handle VACATION_TO
     String formattedVacationToDate = "-";
+    DateTime? vacationTo;
     if (map["VACATION_TO"] != null) {
       if (map["VACATION_TO"] is Timestamp) {
+        vacationTo = (map["VACATION_TO"] as Timestamp).toDate();
         formattedVacationToDate =
             DateFormat('dd-MM-yyyy').format((map["VACATION_TO"] as Timestamp).toDate());
       } else if (map["VACATION_TO"] is String) {
         try {
           DateTime parsedDate = DateTime.parse(map["VACATION_TO"]);
+          vacationTo = parsedDate;
           formattedVacationToDate = DateFormat('dd-MM-yyyy').format(parsedDate);
         } catch (e) {
           formattedVacationToDate = map["VACATION_TO"];
@@ -487,7 +517,7 @@ class ActivityModel {
       }
     }
     // Handle SCHEDULED DATE
-    String scheduledDate = "-";
+    String scheduledDate = "";
     if (map["PHONE_ORDER_RESCHEDULED_DATE"] != null && map["PHONE_ORDER_RESCHEDULED_DATE"] != null) {
       if (map["PHONE_ORDER_RESCHEDULED_DATE"] is Timestamp) {
         scheduledDate = DateFormat('dd-MM-yyyy')
@@ -556,10 +586,44 @@ class ActivityModel {
       }
     }
 
+    // Handle image
+    Uint8List? transactionBytes;
+    if (map["TRANSACTION_IMAGE"] != null) {
+      try {
+        if (map["TRANSACTION_IMAGE"] is Blob) {
+          transactionBytes = (map["TRANSACTION_IMAGE"] as Blob).bytes;
+        }
+      } catch (e) {
+        print("Error handling image data: $e");
+      }
+    }
+
+    Uint8List? transactionImage;
+    if (map["TRANSACTION_IMAGE"] != null) {
+      try {
+        if (map["TRANSACTION_IMAGE"] is Blob) {
+          transactionImage = (map["TRANSACTION_IMAGE"] as Blob).bytes;
+        }
+      } catch (e) {
+        print("Error handling image data: $e");
+      }
+    }
     // Handle PHONE_ORDER_DELIVERY_DATE
     String phoneOrderDeliveryDate = "-";
     if (map["PHONE_ORDER_DELIVERY_DATE"] != null && map["PHONE_ORDER_DELIVERY_DATE"] is Timestamp) {
       phoneOrderDeliveryDate = (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate().toString();
+    }
+
+    Map<String, dynamic>? productReturnData;
+    if (map["PRODUCT_RETURN_DATA"] != null && map["PRODUCT_RETURN_DATA"] is Map) {
+      productReturnData = Map<String, dynamic>.from(map["PRODUCT_RETURN_DATA"]);
+      // Ensure nested structure is preserved
+      if (productReturnData!['fiveGallonBottle'] != null && productReturnData!['fiveGallonBottle'] is Map) {
+        productReturnData!['fiveGallonBottle'] = Map<String, dynamic>.from(productReturnData!['fiveGallonBottle']);
+      }
+      if (productReturnData!['products'] != null && productReturnData!['products'] is Map) {
+        productReturnData!['products'] = Map<String, dynamic>.from(productReturnData!['products']);
+      }
     }
 
     // Handle other fields with null safety
@@ -585,10 +649,15 @@ class ActivityModel {
     String cancelledOrderStatus = map["CANCELLED_ORDER_STATUS"]?.toString() ?? "-";
 
     print(phoneOrderTransactionStatus+"asdadwdq2e1q2e12e12");
+    print(calledStatus);
+    print("calledStatus12131323123");
+    print(idValue);
+    print(addedByRoute);
+
 
     return ActivityModel(
       sl,
-      map["ID"]?.toString() ?? "-",
+        idValue,
       map["CALL_TYPE"]?.toString() ?? "-",
       map["COMPLAINT_BRIEF"]?.toString() ?? "-",
       createdAt,
@@ -611,6 +680,7 @@ class ActivityModel {
       map["ROOM_NUMBER"]?.toString() ?? "-",
       formattedVacationFromDate,
       formattedVacationToDate,
+        vacationTo!,
       map["ASSIGNED_TO"]?.toString() ?? "-",
       map["DELIVERY_DAY"]?.toString() ?? "-",
       map["DSR_IN_SHIFT"]?.toString() ?? "-",
@@ -633,7 +703,6 @@ class ActivityModel {
       bottleRack.toString(),
       hotcoolDispenser.toString(),
       deliveryDate,
-
       map["CUSTOMER_STATUS"]?.toString() ?? "-",
       formattedNextDeliveryDate,
       imageBytes,
@@ -672,11 +741,16 @@ class ActivityModel {
       map["COMPLAINT_STATUS"]?.toString() ??"-",
       scheduledDate,
       map["DSR_BOTTLES"] ??0,
-      map["ATTENDED_BY_NAME"]??"",
+      map["ATTENDED_BY"]??"",
         cancelledOrderStatus,
 
       map["ASSIGNED_ROUTE"]?.toString() ??"-",
-
+      map["RETURN_STATUS"]?.toString() ??"PENDING",
+        productReturnData,
+      map['CALL_TYPE_STATUS'] ?? "PENDING",
+        transactionBytes,
+      returnDate,
+      map["remark"]?.toString() ??"-",
     );
   }
 }

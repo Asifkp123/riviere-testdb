@@ -6,6 +6,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/AssignCheckBoxForCustomer.dart';
+import '../Controllers/pendingTasksProvider.dart';
 import '../utils/ComplaintForm.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 
@@ -123,6 +124,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
                         value12.pickTicketImage(context, "ticket","",0);
                       },
                       child: Container(
+
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         height: height / 4,
                         width: formElementWidth,
@@ -142,20 +144,32 @@ class RaiseATicketForCustomer extends StatelessWidget {
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                        height: height / 23,
-                        width: formElementWidth,
+                        height: height / 15.5,
+                        width: width/4,
+                        // width: formElementWidth,
                         decoration: BoxDecoration(
-                          color: whiteFFFF,
+                          color: blueDBF3,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Align(
                           alignment: Alignment.centerLeft,
-                          child: Text_Widget(
-                            text: "Upload Photo",
-                            fontSize: font11,
-                            fontweight: wt400,
-                            color: black1111,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                text: "Upload Photo",
+                                fontSize: font11,
+                                fontweight: wt500,
+                                color: violet3F9D,
+                              ),
+                              Icon(
+                                Icons.add_photo_alternate_outlined,
+                                color: blue3F9D,
+                                size: 18,
+                              ),
+                            ],
                           ),
+
                         ),
                       ),
                     );
@@ -215,7 +229,11 @@ class RaiseATicketForCustomer extends StatelessWidget {
                   fontweight: wt400,
                 ),
                 sizedBoxHT5,
-                const Assigncheckboxforcustomer(),
+                Consumer<CustomerCareWebMainProvider>(
+                    builder: (context11, provider, child) {
+                    return AssignCheckBoxForRaiseTicket(from: '',selectedComplaint : provider.chosenComplaint);
+                  }
+                ),
                 Consumer<CustomerCareWebMainProvider>(
                     builder: (context1, provider, child) {
                       return Align(
@@ -274,6 +292,11 @@ class RaiseATicketForCustomer extends StatelessWidget {
                                   customerMessage: value10.messageController.text,
                                   context: context,
                                 );
+
+                                if(result.success){
+                                  // fetchAllPendingTaskTicketRaisedCount();
+                                  Provider.of<PendingTasksProvider>(context, listen: false).fetchAllPendingTaskTicketRaisedCount();
+                                }
 
                                 Navigator.pop(context);
                                 ScaffoldMessenger.of(context).showSnackBar(

@@ -17,9 +17,11 @@ import '../../Controllers/pendingTasksProvider.dart';
 import '../activity_serviceRequest_tab_screen_for-care.dart';
 import 'activityLogLocationShiftScreen.dart';
 import 'activityLogOnVacation.dart';
+import 'activityLogsCallBackScreen.dart';
 import 'activityLogsNewConnectionScreen.dart';
 import 'activityLogsOtherCallScreen.dart';
 import 'activityLogsPhoneOrder.dart';
+import 'activityLogsProductReturn.dart';
 import 'activityLogsServiceRequestsScreen.dart';
 import 'activyLogsTicketRised.dart';
 
@@ -81,57 +83,6 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                           color: black1111,
                         ),
                           const SizedBox(width: 10),
-                          // const Column(
-                          //   children: [
-                          //     Text_Widget(
-                          //       text: "Name",
-                          //       fontSize: 14,
-                          //       fontweight: FontWeight.w500,
-                          //       color: Colors.black26,
-                          //     ),Text_Widget(
-                          //       text: "Customer",
-                          //       fontSize: 14,
-                          //       fontweight: FontWeight.w400,
-                          //       color: black1111,
-                          //     ),
-                          //
-                          //   ],
-                          // ),
-                          // const SizedBox(width: 10),
-                          // const Column(
-                          //   children: [
-                          //     Text_Widget(
-                          //       text: "Region",
-                          //       fontSize: 14,
-                          //       fontweight: FontWeight.w500,
-                          //       color: Colors.grey,
-                          //     ),Text_Widget(
-                          //       text: "Customer",
-                          //       fontSize: 14,
-                          //       fontweight: FontWeight.w400,
-                          //       color: Colors.black26,
-                          //     )
-                          //
-                          //   ],
-                          // ),
-                          // const SizedBox(width: 10),
-                          // Column(
-                          //   children: [
-                          //     Text_Widget(
-                          //       text: "Route",
-                          //       fontSize: 14,
-                          //       fontweight: FontWeight.w500,
-                          //       color: Colors.grey,
-                          //     ),Text_Widget(
-                          //       text: "Customer",
-                          //       fontSize: 14,
-                          //       fontweight: FontWeight.w400,
-                          //       color: Colors.black45,
-                          //     ),
-                          //
-                          //   ],
-                          // ),
-                          // const SizedBox(width: 10,),
                           IconDropDown(),
                           const SizedBox(width: 10,),
                           Consumer<ActivityLogsProvider>(
@@ -556,13 +507,15 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                     index: carePro.selectedTabIndex,
                     children:
                     [
+                      TabContent(tabName: "Call Back"), // Index 0
                       TabContent(tabName: "Tickets Raised"), // Index 0
                       TabContent(tabName: "Phone Orders"),   // Index 1
                       TabContent(tabName: "Location Shifted"), // Index 2
                       TabContent(tabName: "On vacation"),    // Index 3
-                      TabContent(tabName: "Other"),          // Index 4
-                      TabContent(tabName: "New Connection"), // Index 5
-                      TabContent(tabName: "Service Request"), // Index 6
+                      TabContent(tabName: "Return Product"),    // Index 4
+                      TabContent(tabName: "Other"),          // Index 5
+                      TabContent(tabName: "New Connection"), // Index 6
+                      TabContent(tabName: "Service Request"), // Index 7
                     ]
                   ),
                 ),
@@ -639,6 +592,8 @@ class TabContent extends StatelessWidget {
   ScrollController verticalScrollCT = ScrollController();
   @override
   Widget build(BuildContext context) {
+    print(tabName);
+    print("tabNametabName");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -646,6 +601,8 @@ class TabContent extends StatelessWidget {
     switch (tabName) {
       case "Tickets Raised":
         return ActivityLogsTicketRisedScreen();
+        case "Call Back":
+        return Activitylogscallbackscreen();
       case "Phone Orders":
         return Activitylogsphoneorder();
       case "Location Shifted":
@@ -658,6 +615,8 @@ class TabContent extends StatelessWidget {
         return ActivitylogsServiceRequestsScreen();
       case "New Connection":
         return ActivityLogsNewConnectionScreen();
+      case "Return Product":
+        return ActivityLogsProductReturn();
       default:
         print("No matching tab for: $tabName");
         return SizedBox();

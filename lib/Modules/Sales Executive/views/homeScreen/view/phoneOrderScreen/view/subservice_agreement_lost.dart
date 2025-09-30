@@ -89,7 +89,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Text_Widget(
-                          text: 'Facility ${customerData.fiveGallonBottle!.facility}',
+                          text: 'Facility ${customerData.fiveGallonBottle!.facility+customerData.approvedFocBottles}',
                           fontSize: font12,
                           color: Colors.black,
                         ),
@@ -140,7 +140,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                           children: [
                             InkWell(
                               onTap: (){
-                                salesmanPro.decrementLostQuantity(customerData);
+                                salesmanPro.decrementLostAgreement(customerData);
                                 salesmanPro.lostGrandTotal();
                               },
                               child: const CircleAvatar(
@@ -160,7 +160,8 @@ class SubserviceAgreementLost extends StatelessWidget {
                             ),
                             InkWell(
                               onTap:(){
-                                salesmanPro.incrementLostQuantity(customerData.fiveGallonBottle!.deposit,customerData.fiveGallonBottle!.facility,customerData);
+                                salesmanPro.incrementLostAgreement(customerData.fiveGallonBottle!.deposit,customerData.fiveGallonBottle!.facility,customerData.approvedFocBottles
+                                    ,customerData);
                                 salesmanPro.lostGrandTotal();
                               },
                               child: const CircleAvatar(
@@ -231,11 +232,11 @@ class SubserviceAgreementLost extends StatelessWidget {
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: salesmanPro.lostAccessoriesList
-                      .where((e) => e.productName != "Fresh RiviereTissue")
+                      .where((e) => e.productName != "Tissue (5pcs)")
                       .length,
                   itemBuilder: (BuildContext context23,int index){
                     var item = salesmanPro.lostAccessoriesList
-                        .where((e) => e.productName != "Fresh RiviereTissue")
+                        .where((e) => e.productName != "Tissue (5pcs)")
                         .toList()[index];
                     return Container(
                       margin:  const EdgeInsets.symmetric(vertical: 7),
@@ -346,7 +347,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                                               builder: (context32,salesManPro,child) {
                                                 return InkWell(
                                                   onTap: (){
-                                                    salesManPro.lostIncrementAccessoriesSale(item.productId,customerData,"Lost");
+                                                    salesManPro.incrementAccessoriesForLostAgreement(item.productId,customerData,"Lost");
                                                     salesManPro.lostGrandTotal();
                                                   },
                                                   child: const CircleAvatar(
@@ -429,9 +430,11 @@ class SubserviceAgreementLost extends StatelessWidget {
                           return  Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text_Widget(
-                                text: '${item.productName} - Facility(${item.salesCount})',
-                                fontSize: font13,
+                              Expanded(
+                                child: Text_Widget(
+                                  text: '${item.productName} - Facility(${item.salesCount})',
+                                  fontSize: font13,
+                                ),
                               ),
                               Text_Widget(
                                 text: '${item.price*item.salesCount} AED',

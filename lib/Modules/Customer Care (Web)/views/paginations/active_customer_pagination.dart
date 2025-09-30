@@ -22,6 +22,7 @@ class PaginationForActiveCustomerTaskWidget extends StatelessWidget {
             children: [
               InkWell(
                 onTap: () {
+
                   if (val.customerCurrentPageIndex > 0) {
                     val.fetchCustomersAtPage(val.customerCurrentPageIndex - 1, context);
                   }
@@ -35,6 +36,7 @@ class PaginationForActiveCustomerTaskWidget extends StatelessWidget {
               const SizedBox(width: 20),
               InkWell(
                 onTap: () {
+
                   if (val.customerCurrentPageIndex < totalPages - 1) {
                     val.fetchCustomersAtPage(val.customerCurrentPageIndex + 1, context);
                   }
@@ -69,26 +71,32 @@ class PaginationForActiveCustomerTaskWidget extends StatelessWidget {
     }
 
     if (startPage > 1) {
-      widgets.add(_pageNumber(1, currentPage, val, context));
+      widgets.add(_pageNumber(1, currentPage, totalPages, val, context));
       if (startPage > 2) widgets.add(_dots());
     }
 
     for (int i = startPage; i <= endPage; i++) {
-      widgets.add(_pageNumber(i, currentPage, val, context));
+      widgets.add(_pageNumber(i, currentPage, totalPages, val, context));
     }
 
     if (endPage < totalPages) {
       if (endPage < totalPages - 1) widgets.add(_dots());
-      widgets.add(_pageNumber(totalPages, currentPage, val, context));
+      widgets.add(_pageNumber(totalPages, currentPage, totalPages, val, context));
     }
 
     return widgets;
   }
 
-  Widget _pageNumber(int page, int currentPage, CustomerCareWebMainProvider val, BuildContext context) {
+  Widget _pageNumber(int page, int currentPage, int totalPages, CustomerCareWebMainProvider val, BuildContext context) {
     return GestureDetector(
       onTap: () {
-        if (page != currentPage) {
+        print("mmmmmmmmmmmmmmmmmmm val.customerCurrentPageIndex ${val.customerCurrentPageIndex} page=$page currentPage=$currentPage ");
+        if(totalPages <=5){
+          if (page != currentPage && page <= totalPages) {
+            val.fetchCustomersAtPage(page - 1, context); // convert to 0-based index
+          }
+        }
+        else if (page != currentPage && page != totalPages) {
           val.fetchCustomersAtPage(page - 1, context); // convert to 0-based index
         }
       },

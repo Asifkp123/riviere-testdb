@@ -619,7 +619,7 @@ class FacilityCompletedServiceDetailsScreen extends StatelessWidget {
                             ),
                             child: Row(mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Text_Widget(text: "Completed", fontSize: 12,fontweight: FontWeight.w400,
+                                 Text_Widget(text: request.requestStatus, fontSize: 12,fontweight: FontWeight.w400,
                                     color: greenA140),
                                 sizedBoxWT3,
                                 Image.asset("assets/images/tick.png",scale: 3.5,)

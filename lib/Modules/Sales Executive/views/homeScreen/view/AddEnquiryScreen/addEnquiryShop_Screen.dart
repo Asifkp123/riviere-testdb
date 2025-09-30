@@ -33,10 +33,11 @@ import '../../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 
 class AddEnquiryShop_Screen extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,loginUserType,route,from;
+  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,loginUserType,route,from,taskId;
   final GlobalKey<FormState> formKey;
    AddEnquiryShop_Screen({super.key,required this.formKey,required this.userId,required this.userName,
-     required this.userPhone,required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,required this.loginUserType,required this.route,required this.from});
+     required this.userPhone,required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,
+     required this.loginUserType,required this.route,required this.from,required this.taskId});
   final GlobalKey<FormState> formKeyBottomSheet = GlobalKey<FormState>();
 
   @override
@@ -268,13 +269,11 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                     enabled: !provider.isSameAsMobile, // Disable when checkbox is checked
                     inputFormatters: [
                       FilteringTextInputFormatter.digitsOnly,
-                      LengthLimitingTextInputFormatter(10),
+
                     ],
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'Please enter your phone number';
-                      } else if (value.length != 10) {
-                        return 'Phone number must be 10 digits long';
                       }
                       return null;
                     },
@@ -354,9 +353,10 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Please enter your phone number';
-                    } else if (value.length != 10) {
-                      return 'Phone number must be 10 digits long';
                     }
+                    // else if (value.length != 10) {
+                    //   return 'Phone number must be 10 digits long';
+                    // }
                     return null;
                   },
                 );
@@ -371,7 +371,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                 return TextFormField_Widget(
                   onPressed: (){
                     provider.setSelectedLocation();
-                    showLocationBottomSheet(context,provider.enquiryCustomerLocationCt.text,route,region,formKeyBottomSheet);
+                    showLocationBottomSheet(context,provider.enquiryCustomerLocationCt.text,provider.selectedRoute,region,formKeyBottomSheet);
                   },
                   readOnly: true,
                   controller:provider.enquiryCustomerLocationCt,
@@ -393,7 +393,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                 return TextFormField_Widget(
                   onPressed: (){
                     provider.setSelectedBuildingName();
-                    showBuildingNameBottomSheet(context,"106","1",provider.enquiryCustomerBuildingNameCt.text,formKeyBottomSheet);
+                    showBuildingNameBottomSheet(context,provider.selectedRoute,region,provider.enquiryCustomerBuildingNameCt.text,formKeyBottomSheet);
                   },
                   readOnly: true,
                   controller:provider.enquiryCustomerBuildingNameCt,
@@ -474,6 +474,9 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                         showMandatoryIcon: true,
                         inputFormatters: [ LengthLimitingTextInputFormatter(5),],
                         title: "Floor",
+                        onChanged: (value) async {
+                          value3.enquiryCustomerRoomNumberCt.clear();
+                        },
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Please enter your Floor';
@@ -492,7 +495,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                           title: "Room Number",
                           inputFormatters: [ LengthLimitingTextInputFormatter(4),],
                           onChanged: (value) async {
-                            final existing = await value3.getExistingRoom(value3.enquiryCustomerLocationCt.text, route, value3.enquiryCustomerBuildingNameCt.text, value3.enquiryCustomerFloorCt.text, value);
+                            final existing = await value3.getExistingRoom(value3.enquiryCustomerLocationCt.text, value3.selectedRoute, value3.enquiryCustomerBuildingNameCt.text, value3.enquiryCustomerFloorCt.text, value);
                             if (existing != null) {
                               showRoomAlreadyEnquiredAlert(context,);
                             } else {
@@ -549,8 +552,9 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                   readOnly: true,
                   onPressed:() {
                     callNext(  DetailedMapScreen (
-                      onLocationPicked: (LatLng location, String address) {
+                      onLocationPicked: (LatLng location, String address,String streetName) {
                         provider.pickLocationLatAndLong(location,address);
+                        provider.enquiryCustomerStreetCt.text = streetName;
                         Navigator.pop(context);
                       },
                     ), context);
@@ -569,12 +573,12 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               builder: (context586,provider,child) {
                 return TextFormField_Widget(
                   controller: provider.enquiryCustomerStreetCt,
-                  showMandatoryIcon: true,
+                  showMandatoryIcon: false,
                   title: "Street Name ",
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Street name';
-                    }
+                    // if (value == null || value.isEmpty) {
+                    //   return 'Please enter your Street name';
+                    // }
                     return null;
                   },
                 );
@@ -586,11 +590,11 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                 return TextFormField_Widget(
                   controller: provider.enquiryCustomerMainRoadCt,
                   title: "Main Road",
-                  showMandatoryIcon: true,
+                  showMandatoryIcon: false,
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Main Road name';
-                    }
+                    // if (value == null || value.isEmpty) {
+                    //   return 'Please enter your Main Road name';
+                    // }
                     return null;
                   },
                 );
@@ -602,11 +606,11 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                 return TextFormField_Widget(
                   controller:provider.enquiryCustomerLandmarkCt,
                   title: "Landmark",
-                  showMandatoryIcon: true,
+                  showMandatoryIcon: false,
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Landmark';
-                    }
+                    // if (value == null || value.isEmpty) {
+                    //   return 'Please enter your Landmark';
+                    // }
                     return null;
                   },
                 );
@@ -783,7 +787,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                 return TextFormField_Widget(
                                   onPressed: (){
                                     provider.setSelectedCurrentSupplier();
-                                    showCurrentSupplierBottomSheet(context,route,region,provider.enquiryCustomerCurrentSupplierCt.text,formKeyBottomSheet);
+                                    showCurrentSupplierBottomSheet(context,provider.selectedRoute,region,provider.enquiryCustomerCurrentSupplierCt.text,formKeyBottomSheet);
                                   },
                                   readOnly: true,
                                   controller:provider.enquiryCustomerCurrentSupplierCt,
@@ -1020,88 +1024,147 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                           height: 28,
                           width: 28,
                           child: CircularProgressIndicator(color:blue0DED,)):
+                      // SizedBox(
+                      //   width: width,
+                      //   child: SecondaryButton_Widget(
+                      //       text: 'Save',
+                      //       onPressed: () {
+                      //         if (formKey.currentState!.validate()) {
+                      //           String key;
+                      //           String customerId;
+                      //           if(fromWhere=="NEW"){
+                      //             key="EN${DateTime.now().millisecondsSinceEpoch}";
+                      //             customerId="CT${DateTime.now().millisecondsSinceEpoch}";
+                      //
+                      //           }else{
+                      //             key=enquiryId;
+                      //             String newCode=enquiryId.replaceFirst("EN", "");
+                      //             customerId= "CT$newCode";
+                      //           }
+                      //           if (loginUserType == "SALESMAN") {
+                      //             if (value3.selectedCustomerCategory.isNotEmpty) {
+                      //
+                      //               value3.isEnquiryLoaderOn();
+                      //               if (value3.isEnquiryLoading) {
+                      //                 value3.addEnquiryForExistingCustomer(
+                      //                   context,
+                      //                   value3.selectedRoute,
+                      //                   region,
+                      //                   regionId,
+                      //                   userName,
+                      //                   userId,
+                      //                   userPhone,
+                      //                   key,
+                      //                   'Continue',
+                      //                   fromWhere,
+                      //                 );
+                      //                 value3.addExistingCustomerProducts(key,customerId,context);
+                      //
+                      //               }
+                      //             } else {
+                      //               value3.showSnackbar(context, "Please select customer category");
+                      //             }
+                      //           }
+                      //           else {
+                      //             if (value3.selectedRoute.isNotEmpty) {
+                      //               if (value3.selectedCustomerCategory.isNotEmpty) {
+                      //                 mainPro.updateTabHome('Enquiries');
+                      //                 value3.isEnquiryLoaderOn();
+                      //                 if (value3.isEnquiryLoading) {
+                      //                   value3.addEnquiryForExistingCustomer(
+                      //                     context,
+                      //                     value3.selectedRoute,
+                      //                     region,
+                      //                     regionId,
+                      //                     userName,
+                      //                     userId,
+                      //                     userPhone,
+                      //                     key,
+                      //                     'Continue',
+                      //                     fromWhere,
+                      //                   );
+                      //                   value3.addExistingCustomerProducts(key,customerId,context);
+                      //
+                      //                 }
+                      //               } else {
+                      //                 value3.showSnackbar(context, "Please select customer category");
+                      //               }
+                      //             } else {
+                      //               value3.showSnackbar(context, "Please select route");
+                      //             }
+                      //           }
+                      //
+                      //         }
+                      //         else {
+                      //           // Show snackbar if any field is invalid
+                      //           ScaffoldMessenger.of(context).showSnackBar(
+                      //             const SnackBar(
+                      //               content: Text('Please fill all required fields'),
+                      //               behavior: SnackBarBehavior.floating,
+                      //               backgroundColor: Colors.red,
+                      //             ),
+                      //           );
+                      //         }
+                      //       }
+                      //   ),
+                      // );
                       SizedBox(
                         width: width,
                         child: SecondaryButton_Widget(
-                            text: 'Save',
-                            onPressed: () {
-                              if (formKey.currentState!.validate()) {
-                                String key;
-                                String customerId;
-                                if(fromWhere=="NEW"){
-                                  key="EN${DateTime.now().millisecondsSinceEpoch}";
-                                  customerId="CT${DateTime.now().millisecondsSinceEpoch}";
-
-                                }else{
-                                  key=enquiryId;
-                                  String newCode=enquiryId.replaceFirst("EN", "");
-                                  customerId= "CT$newCode";
-                                }
-                                if (loginUserType == "SALESMAN") {
-                                  if (value3.selectedCustomerCategory.isNotEmpty) {
-
-                                    value3.isEnquiryLoaderOn();
-                                    if (value3.isEnquiryLoading) {
-                                      value3.addEnquiryForExistingCustomer(
-                                        context,
-                                        route,
-                                        region,
-                                        regionId,
-                                        userName,
-                                        userId,
-                                        userPhone,
-                                        key,
-                                        'Continue',
-                                        fromWhere,
-                                      );
-                                      value3.addExistingCustomerProducts(key,customerId,context);
-
-                                    }
-                                  } else {
-                                    value3.showSnackbar(context, "Please select customer category");
-                                  }
-                                }
-                                else {
-                                  if (value3.selectedRoute.isNotEmpty) {
-                                    if (value3.selectedCustomerCategory.isNotEmpty) {
-                                      mainPro.updateTabHome('Enquiries');
-                                      value3.isEnquiryLoaderOn();
-                                      if (value3.isEnquiryLoading) {
-                                        value3.addEnquiryForExistingCustomer(
-                                          context,
-                                          route,
-                                          region,
-                                          regionId,
-                                          userName,
-                                          userId,
-                                          userPhone,
-                                          key,
-                                          'Continue',
-                                          fromWhere,
-                                        );
-                                        value3.addExistingCustomerProducts(key,customerId,context);
-
-                                      }
-                                    } else {
-                                      value3.showSnackbar(context, "Please select customer category");
-                                    }
-                                  } else {
-                                    value3.showSnackbar(context, "Please select route");
-                                  }
-                                }
-
-                              }
-                              else {
-                                // Show snackbar if any field is invalid
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Please fill all required fields'),
-                                    behavior: SnackBarBehavior.floating,
-                                    backgroundColor: Colors.red,
+                          text: 'Save',
+                          onPressed: () {
+                            if (formKey.currentState!.validate()) {
+                              if (fromWhere == "NEW") {
+                                showDialog(
+                                  context: context,
+                                  builder: (context56) => AlertDialog(
+                                    backgroundColor: Colors.white,
+                                    content:  Text(
+                                      "Are you sure you want to add this as an existing customer?",
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.pop(context); // Use Navigator.pop instead of back(context)
+                                        },
+                                        child: Text_Widget(
+                                          text: 'Cancel',
+                                          fontSize: font14,
+                                          color: Colors.blue,
+                                          fontweight: wt500,
+                                        ),
+                                      ),
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.pop(context); // Close dialog
+                                          processSave(fromWhere,loginUserType,enquiryId,value3,mainPro,region,regionId,userName,userId,userPhone,context); // Continue save
+                                        },
+                                        child:  Text("Yes",style:GoogleFonts.poppins(
+                                            textStyle: TextStyle(
+                                                fontSize: font15,
+                                                fontWeight: wt500,
+                                                color: Colors.red))),
+                                      ),
+                                    ],
                                   ),
                                 );
+                              } else {
+                                processSave(fromWhere,loginUserType,enquiryId,value3,mainPro,region,regionId,userName,userId,userPhone,context);
                               }
+                            } else {
+                              // Invalid form — show snackbar
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Please fill all required fields'),
+                                  behavior: SnackBarBehavior.floating,
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
                             }
+                          },
                         ),
                       );
                     }
@@ -1132,11 +1195,11 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                      }
                                      value3.isEnquiryLoaderOn();
                                      if(value3.isEnquiryLoading){
-                                       value3.addEnquiry(context,route,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
+                                       value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
                                      }
                                    }
                                    else{
-                                     value3.showSnackbar(context, "Please select customer category");
+                                     showSnackbar(context, "Please select customer category");
                                    }
                                  }else{
                                    if (value3.selectedRoute.isNotEmpty) {
@@ -1150,13 +1213,13 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                        }
                                        value3.isEnquiryLoaderOn();
                                        if(value3.isEnquiryLoading){
-                                         value3.addEnquiry(context,route,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
+                                         value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
                                        }
                                      } else{
-                                       value3.showSnackbar(context, "Please select customer category");
+                                      showSnackbar(context, "Please select customer category");
                                      }
                                    } else{
-                                     value3.showSnackbar(context, "Please select route");
+                                     showSnackbar(context, "Please select route");
                                    }
                                  }
                                 }
@@ -1197,10 +1260,12 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                     String newCode=enquiryId.replaceFirst("EN", "");
                                     customerId= "CT$newCode";
                                   }
-                                  callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '',), context);
+                                  value3.clearCouponQRVariables();
+                                  callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute, fromWhere: fromWhere,
+                                    loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '', taskId: taskId,), context);
 
                                 }else{
-                                  value3.showSnackbar(context, "Please select customer category");
+                                  showSnackbar(context, "Please select customer category");
                                 }
                               }
                               else{
@@ -1217,12 +1282,14 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                       String newCode=enquiryId.replaceFirst("EN", "");
                                       customerId= "CT$newCode";
                                     }
-                                    callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId, fromAddedEnquiry: '',), context);
+                                    value3.clearCouponQRVariables();
+                                    callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone,
+                                      region: region, regionId: regionId,route: value3.selectedRoute,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId, fromAddedEnquiry: '', taskId:taskId,), context);
                                   }else{
-                                    value3.showSnackbar(context, "Please select customer category");
+                                    showSnackbar(context, "Please select customer category");
                                   }
                                 }else{
-                                  value3.showSnackbar(context, "Please select route");
+                                  showSnackbar(context, "Please select route");
                                 }
                               }
 
@@ -1250,5 +1317,68 @@ class AddEnquiryShop_Screen extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+void processSave(String fromWhere,String loginUserType,String enquiryId,SalesExecutiveProvider value3,MainProvider mainPro,region,
+    regionId,userName,userId,userPhone,BuildContext context) {
+  String key;
+  String customerId;
+
+  if (fromWhere == "NEW") {
+    key = "EN${DateTime.now().millisecondsSinceEpoch}";
+    customerId = "CT${DateTime.now().millisecondsSinceEpoch}";
+  } else {
+    key = enquiryId;
+    String newCode = enquiryId.replaceFirst("EN", "");
+    customerId = "CT$newCode";
+  }
+
+  if (loginUserType == "SALESMAN") {
+    if (value3.selectedCustomerCategory.isNotEmpty) {
+      value3.isEnquiryLoaderOn();
+      if (value3.isEnquiryLoading) {
+        value3.addEnquiryForExistingCustomer(
+          context,
+          value3.selectedRoute,
+          region,
+          regionId,
+          userName,
+          userId,
+          userPhone,
+          key,
+          'Continue',
+          fromWhere,
+        );
+        value3.addExistingCustomerProducts(key, customerId, context);
+      }
+    } else {
+      showSnackbar(context, "Please select customer category");
+    }
+  } else {
+    if (value3.selectedRoute.isNotEmpty) {
+      if (value3.selectedCustomerCategory.isNotEmpty) {
+        mainPro.updateTabHome('Enquiries');
+        value3.isEnquiryLoaderOn();
+        if (value3.isEnquiryLoading) {
+          value3.addEnquiryForExistingCustomer(
+            context,
+            value3.selectedRoute,
+            region,
+            regionId,
+            userName,
+            userId,
+            userPhone,
+            key,
+            'Continue',
+            fromWhere,
+          );
+          value3.addExistingCustomerProducts(key, customerId, context);
+        }
+      } else {
+       showSnackbar(context, "Please select customer category");
+      }
+    } else {
+      showSnackbar(context, "Please select route");
+    }
   }
 }

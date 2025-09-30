@@ -55,7 +55,7 @@ class CustomerDetailsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: 'Customer Details',
+        title: 'Customer Details ',
         onBackPressed: () {
           Navigator.pop(context);
         },
@@ -312,7 +312,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                               ),
                               SizedBox(
                                 child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
                                     sizedBoxHT10,
                                     Text_Widget(
@@ -321,7 +321,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: data!.customerPhone,
+                                        text: data!.customerId??"Nil",
                                         fontSize: font14),
                                   ],
                                 ),
@@ -349,7 +349,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                               ),
                               SizedBox(
                                 child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
                                     sizedBoxHT10,
                                     Text_Widget(
@@ -621,7 +621,6 @@ class CustomerDetailsScreen extends StatelessWidget {
                         builder: (context25,customerPro,child) {
                           return InkWell(
                             onTap: () {
-                              print("testttt");
                               customerPro.fetchCustomerActivities(data!.customerId);
                               callNext( CustomerDetailsActivity(), context);
 
@@ -644,12 +643,10 @@ class CustomerDetailsScreen extends StatelessWidget {
                                   fontSize: font14,
                                 ),
                                 const Spacer(),
-                                IconButton(
-                                  onPressed: () {},
-                                  icon: const Icon(
-                                    Icons.navigate_next_outlined,
-                                  ),
-                                ),
+                                const Padding(
+                                  padding: EdgeInsets.all(10),
+                                  child: Icon(Icons.navigate_next_outlined,),
+                                )
                               ],
                             ),
                           ),
@@ -657,7 +654,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                       }
                     ),
                   ),
-                  sizedBoxWT5,
+                  sizedBoxWT8,
                   Expanded(
                     child:Consumer<CustomerDetailsProvider>(
                         builder: (context25,customerPro,child) {
@@ -685,14 +682,10 @@ class CustomerDetailsScreen extends StatelessWidget {
                                   fontSize: font14,
                                 ),
                                 const Spacer(),
-                                IconButton(
-                                  onPressed: () {
-
-                                  },
-                                  icon: Icon(
-                                    Icons.navigate_next_outlined,
-                                  ),
-                                ),
+                                const Padding(
+                                  padding: EdgeInsets.all(10),
+                                  child: Icon(Icons.navigate_next_outlined,),
+                                )
                               ],
                             ),
                           ),
@@ -703,6 +696,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                 ],
               ),
             ),
+            sizedBoxHT8,
             Consumer<CustomerDetailsProvider>(
                 builder: (context25,customerPro,child) {
                   return InkWell(
@@ -740,80 +734,75 @@ class CustomerDetailsScreen extends StatelessWidget {
                           fontSize: font14,
                         ),
                         const Spacer(),
-                        IconButton(
-                          onPressed: () {
-                            // Navigator.push(
-                            //   context,
-                            //   MaterialPageRoute(
-                            //       builder: (context) => PhoneOrderScreen()),
-                            // );
-                          },
-                          icon: Icon(
-                            Icons.navigate_next_outlined,
-                          ),
-                        ),
+                     const Padding(
+                       padding: EdgeInsets.all(8.0),
+                       child: Icon(Icons.navigate_next_outlined,),
+                     )
                       ],
                     ),
                   ),
                 );
               }
             ),
-            Consumer<CustomerDetailsProvider>(
-              builder: (context21,customerPro,child) {
-                return InkWell(
-                  onTap: () async {
-                    customerPro.clearLocationFormFields(context);
-                      final prefs = await SharedPreferences.getInstance();
-                      String? loginUserId = prefs.getString('userId');
-                      String? loginUserName = prefs.getString('userName');
-                      String?loginPhoneNumber = prefs.getString('phoneNumber');
-                      callNext(
-                          ShiftLocationForSalesMan(
-                            customerId: data!.customerId,
-                            regionId: data!.regionId,
-                            addedById: loginUserId!,
-                            addedByName: loginUserName!,
-                            addedByPhone:loginPhoneNumber!,
-                            addedByType: "SALES_EXECUTIVE",
-                          ),
-                          context);
-                      // showShiftLocationDialog(context);
-                    // showShiftLocationDialog(context);
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      color: whiteFFFF,
-                    ),
-                    child: Row(
-                      children: [
-                        const CircleAvatar(
-                          backgroundColor: blueFAFC,
-                          child: ImageIcon(
-                              AssetImage('assets/icons/shiftCustomer_Icon.png'),
-                              color: blueC6E1,
-                              size: 20),
-                        ),
-                        sizedBoxWT10,
-                        Text_Widget(
-                          text: "Shift Customer",
-                          fontSize: font14,
-                        ),
-                        const Spacer(),
-                        IconButton(
-                          onPressed: (){},
-                          icon: const Icon(
-                            Icons.navigate_next_outlined,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }
-            ),
+
+            /// yasar commented
+            // Consumer<CustomerDetailsProvider>(
+            //   builder: (context21,customerPro,child) {
+            //     return InkWell(
+            //       onTap: () async {
+            //         customerPro.clearLocationFormFields(context);
+            //           final prefs = await SharedPreferences.getInstance();
+            //           String? loginUserId = prefs.getString('userId');
+            //           String? loginUserName = prefs.getString('userName');
+            //           String?loginPhoneNumber = prefs.getString('phoneNumber');
+            //           callNext(
+            //               ShiftLocationForSalesMan(
+            //                 customerId: data!.customerId,
+            //                 regionId: data!.regionId,
+            //                 addedById: loginUserId!,
+            //                 addedByName: loginUserName!,
+            //                 addedByPhone:loginPhoneNumber!,
+            //                 addedByType: "SALES_EXECUTIVE",
+            //               ),
+            //               context);
+            //           // showShiftLocationDialog(context);
+            //         // showShiftLocationDialog(context);
+            //       },
+            //       child: Container(
+            //         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            //         padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+            //         decoration: BoxDecoration(
+            //           borderRadius: BorderRadius.circular(8),
+            //           color: whiteFFFF,
+            //         ),
+            //         child: Row(
+            //           children: [
+            //             const CircleAvatar(
+            //               backgroundColor: blueFAFC,
+            //               child: ImageIcon(
+            //                   AssetImage('assets/icons/shiftCustomer_Icon.png'),
+            //                   color: blueC6E1,
+            //                   size: 20),
+            //             ),
+            //             sizedBoxWT10,
+            //             Text_Widget(
+            //               text: "Shift Customer",
+            //               fontSize: font14,
+            //             ),
+            //             const Spacer(),
+            //             IconButton(
+            //               onPressed: (){},
+            //               icon: const Icon(
+            //                 Icons.navigate_next_outlined,
+            //               ),
+            //             ),
+            //           ],
+            //         ),
+            //       ),
+            //     );
+            //   }
+            // ),
+
             // InkWell(
             //   onTap: () {
             //     showDeactivateCustomersDialog(context);
@@ -879,13 +868,10 @@ class CustomerDetailsScreen extends StatelessWidget {
                       fontSize: font14,
                     ),
                     const Spacer(),
-                    IconButton(
-                      // onPressed: () => showMarkVacationDialog(context),
-                      onPressed: () {},
-                      icon: Icon(
-                        Icons.navigate_next_outlined,
-                      ),
-                    ),
+                    const Padding(
+                      padding: EdgeInsets.all(8.0),
+                      child: Icon(Icons.navigate_next_outlined,),
+                    )
                   ],
                 ),
               ),
@@ -921,14 +907,10 @@ class CustomerDetailsScreen extends StatelessWidget {
                           fontSize: font14,
                         ),
                         const Spacer(),
-                        IconButton(
-                          onPressed: () {
-
-                          },
-                          icon: Icon(
-                            Icons.navigate_next_outlined,
-                          ),
-                        ),
+                        const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Icon(Icons.navigate_next_outlined,),
+                        )
                       ],
                     ),
                   ),
@@ -965,14 +947,10 @@ class CustomerDetailsScreen extends StatelessWidget {
                           fontSize: font14,
                         ),
                         const Spacer(),
-                        IconButton(
-                          onPressed: () {
-                            // showShiftLocationDialog(context);
-                          },
-                          icon: const Icon(
-                            Icons.navigate_next_outlined,
-                          ),
-                        ),
+                        const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Icon(Icons.navigate_next_outlined,),
+                        )
                       ],
                     ),
                   ),
@@ -1006,15 +984,10 @@ class CustomerDetailsScreen extends StatelessWidget {
                       fontSize: font14,
                     ),
                     const Spacer(),
-                    IconButton(
-                      onPressed: () {
-                        showRegisterComplaintDialog(context);
-                        // showShiftLocationDialog(context);
-                      },
-                      icon: Icon(
-                        Icons.navigate_next_outlined,
-                      ),
-                    ),
+                    const Padding(
+                      padding: EdgeInsets.all(8.0),
+                      child: Icon(Icons.navigate_next_outlined,),
+                    )
                   ],
                 ),
               ),

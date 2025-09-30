@@ -146,7 +146,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
                             salesManPro.deliveryTimeSelection(newValue);
                           },
                           itemBuilder: (BuildContext context) {
-                            return salesManPro.timeOptions.map((String time) {
+                            return salesManPro.getAvailableSlots().map((String time) {
                               return PopupMenuItem<String>(
                                 value: time,
                                 child: Text(
@@ -236,7 +236,9 @@ class PhoneOrderScreen2 extends StatelessWidget {
                                   fontweight: wt500,
                                 ),
                                 InkWell(
-                                  onTap: salesmanPro.incrementPhoneOrderSale,
+                                  onTap: (){
+                                    salesmanPro.incrementPhoneOrderSale(customerData.dsrBottles);
+                                  },
                                   child: const CircleAvatar(
                                     radius: 15,
                                     backgroundColor: blueF3FF,
@@ -318,7 +320,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
                 builder: (context23,salesManPro,authPro,child) {
                   return PrimaryButton_Widget(
                     text: "Create Order",
-                    onPressed: () {
+                    onPressed: ()=>runOnce(() {
                       if (salesManPro.phoneOrderSelectDatetime != null) {
                         if (salesManPro.selectedDeliveryTime.isNotEmpty) {
                           if (salesManPro.phoneOrderDsrSaleCount > 0) {
@@ -334,7 +336,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
                       } else {
                         showSnackbar(context, "Please select date");
                       }
-                    },
+                    }),
 
                   );
                 }

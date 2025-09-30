@@ -153,7 +153,7 @@ class DriverAppbar_WidgetNew extends StatelessWidget
                 children: [
                   InkWell(
                     onTap: () async{
-                    await  value4.fetchNotifications();
+                    // await  value4.fetchNotifications();
                       Navigator.push(
                           context,
                           MaterialPageRoute(

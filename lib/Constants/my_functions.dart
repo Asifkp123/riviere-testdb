@@ -75,12 +75,24 @@ void showSuccessSnackbar(BuildContext context, String message) {
 
 }
 bool isBusy = false;
-Future<void> runOnce(Function action) async {
+
+Future<void> runOnce(Function() action) async {
   if (isBusy) return;
   isBusy = true;
-  await action();
-  isBusy = false;
-}
+
+  try {
+    await action();
+  } catch (error) {
+    // Handle specific errors if needed
+    print('Navigation error: $error');
+    // Could show user-friendly error message
+    rethrow; // Re-throw so caller can handle it too
+  } finally {
+    // Always runs - ensures button works again
+    await Future.delayed(const Duration(milliseconds: 200));
+    isBusy = false;
+  }
+  }
 
 void showGreenSnackbar(BuildContext context, String message) {
   final messenger = ScaffoldMessenger.of(context);
@@ -221,21 +233,23 @@ Widget buildHorizontalCalendar({
   // Generate the list of days for the given month
   List<DateTime> dateList = generateDateList(currentMonth);
 
-  // Scroll to the selected date after build
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    int currentIndex = dateList.indexWhere((date) => isSameDate(date, selectedDate));
-    if (currentIndex != -1 && scrollController.hasClients) {
+  void scrollToSelectedDate() {
+    final selectedIndex = dateList.indexWhere((d) => isSameDate(d, selectedDate));
+    if (selectedIndex != -1 && scrollController.hasClients) {
       try {
-        double scrollTo = (currentIndex * 60.0) - (MediaQuery.of(context).size.width / 2) + 30;
+        double itemWidth = 60.0 + 10.0; // width + horizontal margin (5 + 5)
+        double screenWidth = MediaQuery.of(context).size.width;
+        double scrollTo = (selectedIndex * itemWidth) - (screenWidth / 2) + (itemWidth / 2);
         scrollController.jumpTo(
           scrollTo.clamp(0, scrollController.position.maxScrollExtent),
         );
       } catch (e) {
-        // ignore or log
+        // Ignore or log if needed
       }
     }
+  }
 
-  });
+  WidgetsBinding.instance.addPostFrameCallback((_) => scrollToSelectedDate());
 
   return Column(
     children: [
@@ -282,8 +296,7 @@ Widget buildHorizontalCalendar({
             bool isPastOrToday = !isFuture;
 
             return GestureDetector(
-              onTap:
-              isPastOrToday ? () => onDateSelected(date) : null,
+              onTap: isPastOrToday ? () => onDateSelected(date) : null,
               child: Container(
                 width: 60,
                 margin: const EdgeInsets.symmetric(horizontal: 5),
@@ -446,4 +459,54 @@ void showRoomAlreadyEnquiredAlert(BuildContext context,) {
       contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
     ),
   );
+}
+void showOverlayNotification(BuildContext context, String message,Color color) {
+  final overlay = Overlay.of(context);
+  final overlayEntry = OverlayEntry(
+    builder: (ctx) => Positioned(
+      top: 50, // distance from top of screen
+      left: 20,
+      right: 20,
+      child: Material(
+        elevation: 8,
+        borderRadius: BorderRadius.circular(12),
+        color: color,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Text(
+            message,
+            style: const TextStyle(color: Colors.white, fontSize: 14),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  // Insert into overlay
+  overlay.insert(overlayEntry);
+
+  // Remove after 3 seconds
+  Future.delayed(const Duration(seconds: 3), () {
+    overlayEntry.remove();
+  });
+}
+
+String categoryToRequestStatus(String category) {
+
+  const statusMap = {
+    'Picked Up': "PICKED_UP",
+    'Pending': "SERVICE_PENDING",
+    'In Progress': "IN_PROGRESS",
+    'Postponed': "POSTPONED",
+    'Serviced': "SERVICED",
+    'Return': "RETURN",
+    'All': "All",
+  };
+
+  return statusMap[category] ?? "";
+}
+
+extension MediaQueryValues on BuildContext {
+  double get width => MediaQuery.of(this).size.width;
+  double get height => MediaQuery.of(this).size.height;
 }

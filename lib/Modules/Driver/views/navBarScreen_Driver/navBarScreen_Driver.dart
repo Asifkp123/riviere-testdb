@@ -65,9 +65,9 @@ class NavBarScreen_Driver extends StatelessWidget {
         userPhone: userPhone,
         userName: userName, userRouteNumber: userRouteNumber, userRegionId: userRegionId,
       ),
-      ServiceAgreementScreenForSalesMan(
+      ServiceAgreementScreenForSalesManDriver(
         userName: userName,route:userRouteNumber,userPhone: userPhone,userId: userId,),
-      InventoryReport_driver(),
+      InventoryReport_driver(staffId: userId,routeId: userRouteId,),
     ];
     final driverProvider = Provider.of<DriverProvider>(context, listen: false);
     final salesManPro = Provider.of<SalesManProvider>(context, listen: false);
@@ -75,11 +75,11 @@ class NavBarScreen_Driver extends StatelessWidget {
       return WillPopScope(
           onWillPop: () async {
             final smData = await salesManPro.fetchSMSharedPrefs();
-            print("uuuuuuuuuuuu : ${smData['SM_userId']}");
+            print("C : ${smData['SM_userId']}");
             if(smData['SM_userId']!=null){
-              salesManPro.switchToSalesman();
+              // salesManPro.switchToSalesman();
               print("entered to :");
-              return true;
+              return false;
             }else{
               return showExitPopup(context);
             }
@@ -395,9 +395,11 @@ class NavBarScreen_Driver extends StatelessWidget {
                     switch (index) {
                       case 0:
                         value.fetchDailyClosingStatus();
+                        value.getExcessShortageDataForSalesReport();
                         value.checkTodayClosingData();
                         value.checkTodayDamageData();
-                        value. startNotificationListener();
+                        value.getDamageDataHome();
+                        // value. startNotificationListener();
                         value.fetchDriverStatus(userRouteId);
                         value.setSelectedIndex(index);
                         break;
@@ -416,7 +418,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                         DateTime day = DateTime.now();
                         DateTime firstDate = DateTime(day.year, day.month, day.day);
                         DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                        serviceProvider.fetchServiceAgreementsForSalesMan(userId, "NEW", firstDate, endDate);
+                        serviceProvider.fetchServiceAgreementsForSalesMan(userId, "EXTRA", firstDate, endDate);
                         serviceProvider.updateSelectDateExtra(day);
                         break;
                       case 4:
@@ -459,7 +461,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                       icon: Consumer<DriverProvider>(builder: (context1, value, child) {
                         int totalCount = (value.loadedOnlyList.length +
                             value.unloadedOnlyList.length +
-                            value.loadedAndUnloadedList.length);
+                            (value.loadedAndUnloadedList.length ~/ 2));
                         return Stack(
                           clipBehavior: Clip.none,
                           children: [

@@ -1,0 +1,145 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/activityLogsProvider.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+class CancelVacationShowDialog extends StatelessWidget {
+  String id;
+  String customerId;
+  int index;
+  CancelVacationShowDialog({super.key, required this.id,required this.index,required this.customerId});
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return AlertDialog(
+      backgroundColor: whiteF7F7,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      content: Consumer<ActivityLogsProvider>(
+        builder: (context1, value10, child) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text_Widget(
+                text: "Cancel Vacation",
+                fontSize: font12,
+                fontweight: wt600,
+                color: black1111,
+              ),
+              sizedBoxHT10,
+              Padding(
+                padding: const EdgeInsets.only(right: 130),
+                child: Text_Widget(
+                  text: "Cancellation Reason",
+                  fontSize: font10,
+                  fontweight: wt400,
+                  color: grey5454,
+                ),
+              ),
+              Container(
+                height: height / 18,
+                width: width / 5,
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.only(left: 12),
+                  child: TextField(
+                    controller: value10.vacationCancellationReasonCt,
+                    decoration: InputDecoration(
+                      hintText: "Reason",
+                      hintStyle: TextStyle(fontSize: font10, color: grey5454),
+                      border: InputBorder.none,
+                    ),
+                    style: TextStyle(fontSize: font10, color: grey5454),
+                  ),
+                ),
+              ),
+              sizedBoxHT10,
+              sizedBoxHT20,
+              Row(
+                children: [
+                  InkWell(
+                    onTap: () {
+                      back(context);
+                    },
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 5),
+                      width: width / 10,
+                      height: height / 25,
+                      decoration: BoxDecoration(
+                          border: Border.all(color: black1111),
+                          borderRadius: BorderRadius.circular(15)),
+                      child: Center(
+                        child: Text_Widget(
+                          text: "Close",
+                          fontSize: font12,
+                          fontweight: wt500,
+                          color: black1111,
+                        ),
+                      ),
+                    ),
+                  ),
+                  sizedBoxWT10,
+                  Consumer<ActivityLogsProvider>(
+                    builder: (context1, value10, child) {
+                      return InkWell(
+                        onTap: () {
+                          if (value10.vacationCancellationReasonCt.text.trim().isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text_Widget(
+                                  text: "Please enter a cancellation reason",
+                                  fontSize: font12,
+                                  fontweight: wt400,
+                                  color: whiteFFFF,
+                                ),
+                                backgroundColor: red30000,
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+                          } else {
+                            print(id);
+                            print("idid");
+                            value10.cancelVacationByCustomerCare(id,index, context,customerId);
+                          }
+                        },
+                        child: Container(
+                          padding: EdgeInsets.symmetric(horizontal: 5),
+                          width: width / 10,
+                          height: height / 25,
+                          decoration: BoxDecoration(
+                              border: Border.all(color: red30000),
+                              borderRadius: BorderRadius.circular(15),
+                              color: red30000),
+                          child: Center(
+                            child: Text_Widget(
+                              text: "Cancel Vacation",
+                              fontSize: font12,
+                              fontweight: wt500,
+                              color: whiteFFFF,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              )
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

@@ -21,7 +21,11 @@ Widget activeExecutive(BuildContext context,String addedid,String addedName,Stri
     builder: (context1,admin,child) {
       return Column(
         children: [
-          admin.salesExecutiveListAcitve.isNotEmpty?
+          admin.isLoadingStaff
+              ? Center(
+                  child:Image.asset('assets/loading.gif', scale: 4.5),
+                )
+              :admin.salesExecutiveListAcitve.isNotEmpty?
           ListView.builder(
             shrinkWrap: true,
             itemCount: admin.salesExecutiveListAcitve.length,
@@ -42,8 +46,9 @@ Widget activeExecutive(BuildContext context,String addedid,String addedName,Stri
                   );
                   admin.getPhoneOrdersCount(addedid);
                   callNext(SaleExecutiveScreenInfo(
+                    userId: addedid,
                     staffName: item.staffName,
-                    staffImage: item.staffImage,
+                    staffImage: item.settingsimage,
                     staffPhoneNumber: item.staffPhoneNumber,
                     staffRoutes: item.staffRoute.join(", "),
                     staffEID: item.staffEmiratesId,
@@ -75,11 +80,11 @@ Widget activeExecutive(BuildContext context,String addedid,String addedName,Stri
                               borderRadius: BorderRadius.circular(17),
                               color: Colors.grey[300], // Background color
                             ),
-                            child: item.staffImage != null && item.staffImage!.isNotEmpty
+                            child: item.settingsimage != null
                                 ? ClipRRect(
                               borderRadius: BorderRadius.circular(17),
-                              child: Image.network(
-                               item.staffImage,
+                              child: Image(
+                                  image: item.settingsimage!,
                                 fit: BoxFit.cover,
                                 errorBuilder: (context, error, stackTrace) {
                                   return const Icon(
@@ -243,7 +248,22 @@ Widget activeExecutive(BuildContext context,String addedid,String addedName,Stri
 
             },
           ):const Text_Widget(text: "No Executive..",fontSize: 15,),
+          if(admin.hasMore && admin.salesExecutiveListAcitve.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: blue3598,
+                ),
+                onPressed: admin.isLoadingStaff ? null : () {
+                  admin.getAllStaffActive(addedRegion, "Sales Executive", loadMore: true);
+                },
+                child:
+                Text_Widget(text: "Load More", fontSize: 14, fontweight: FontWeight.w500, color: whiteFFFF),
+              ),
+            ),
         ],
+
       );
     }
   );

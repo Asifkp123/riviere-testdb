@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 
+import '../../../Constants/fontSize.dart';
+import '../../../Constants/fontWeights.dart';
+import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Salesman/controllers/customerDetailScreenController.dart';
@@ -66,37 +69,48 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
     if (searchText.isNotEmpty) {
       print("Starting search process");
       carePro.tempCustomerMessageController.clear();
+      carePro.messageSavedBool= false;
+
       carePro.messageController.clear();
       carePro.notifyListeners();
 
       try {
+
         var customers = await carePro.fetchCustomerDetailsNewStructure(searchText, context);
+        salesProvider.weeklyAverageConsumption(customers!.first['CUSTOMER_ID'].toString());
+
+        print("ddddddddddddddddddd ${carePro.recentSearches.length}");
         print(customers);
         // print("Customers fetched: $customers");
         if (customers != null && customers.isNotEmpty) {
+          String? customerStatus = customers.first['CUSTOMER_STATUS']?.toString() ?? '-';
+
           String? region = customers.first['REGION']?.toString() ?? '-';
           String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
           String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
           String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
           String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '-';
-          int? dstBottles = customers.first['DSR_BOTTLES'] ?? '0';
+          int? dstBottles = customers.first['DSR_BOTTLES'] ?? 0;
           // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
           print("Regionsss: $routID, Customer ID: $cusID");
           print("ROUTE_NUMBEReeeeeeeeeeeeeeee: $routID, Customer ID: $routNumber");
           print(dstBottles);
 
         await  carePro.setCustomerID(
+          customerStatus,
             cusID,
             context,
-            (region.isNotEmpty ? region ?? '-' : '-'),
-            (routID.isNotEmpty ? routID ?? '-' : '-'),
-            (routNumber.isNotEmpty ?routNumber ?? '-' : '-'),
-            (customerPrice.isNotEmpty ?customerPrice ?? '-' : '-'),
+            (region.isNotEmpty ? region : '-'),
+            (routID.isNotEmpty ? routID : '-'),
+            (routNumber.isNotEmpty ?routNumber  : '-'),
+            (customerPrice.isNotEmpty ?customerPrice : '-'),
             (dstBottles != null ?dstBottles ?? 0 : 0),
           );
 
           print("Customer ID set: ${activityLogPro.selectedCustomerID}");
-          carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
+          // carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
+          carePro.fetchLast3ConsumptionHistory(activityLogPro.selectedCustomerID);
+          carePro.fetchAllConsumptionHistory(activityLogPro.selectedCustomerID);
           carePro.getGreetingMessage();
           carePro.getAllProducts(region,customerPrice);
           activityLogPro.applyInitalActivityLogs("");
@@ -191,9 +205,9 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
                     decoration: InputDecoration(
                       contentPadding: const EdgeInsets.symmetric(horizontal: 5),
                       hintText: carePro.isTyping ? "" : "Mobile Number or CustomerID",
-                      hintStyle: const TextStyle(
-                        fontSize: font12,
-                        fontWeight: wt400,
+                      hintStyle: TextStyle(
+                        fontSize: font14,
+                        fontWeight: wt500,
                         color: grey5454,
                         fontFamily: 'Poppins',
                       ),
@@ -213,23 +227,22 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
                           ? const CircularProgressIndicator(color: Colors.black)
                           : Container(
                         width: width / 12,
-                        height: height / 22,
-                        margin: const EdgeInsets.only(right: 5),
+                        height: height / 18,
                         decoration: BoxDecoration(
-                          color: blue3F9D,
+                          color: blue7BD9,
                           borderRadius: BorderRadius.circular(15),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text_Widget(
                               text: "Search",
-                              fontSize: font12,
-                              fontweight: wt500,
+                              fontSize: font14,
+                              fontweight: wt700,
                               color: whiteFFFF,
                             ),
                             sizedBoxWT3,
-                            Icon(
+                            const Icon(
                               Icons.search,
                               color: whiteFFFF,
                               size: 15,

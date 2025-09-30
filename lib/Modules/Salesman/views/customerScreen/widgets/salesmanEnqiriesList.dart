@@ -206,7 +206,10 @@ class SalesmanEnquiriesList extends StatelessWidget {
                       if(item.enquiryStatus!="SALE"){
                         salesExPro.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
-                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY',), context);
+                            if(item.customerCategory=="Watchman"){
+                              salesExPro.fetchFocRequestStatus(customerDetailsModel.customerId);
+                            }
+                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY', fromTasks: '', taskId: '',), context);
 
                           }else{
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -218,6 +221,12 @@ class SalesmanEnquiriesList extends StatelessWidget {
                       }else{
                         salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
+                            if(item.customerCategory=="Watchman"){
+                              salesExPro.fetchFocRequestStatus(customerDetailsModel.customerId);
+                            }
+                            salesExPro.weeklyAverageConsumption(customerDetailsModel.customerId);
+                            salesExPro.isViewInvoice(false);
+                            salesExPro.isViewAgreement(false);
                             callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
                             salesExPro.downloadLoaderOff();
                           }else{

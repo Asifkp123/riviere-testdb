@@ -80,7 +80,9 @@ class SalesmanCustomersList extends StatelessWidget {
                           saleExProvider.showSearchFilters();
                         },
                         onChanged: (text) {
-                          saleExProvider.fetchAllCustomers(saleExProvider.selectedContainer,userId,regionId,route,text);
+
+                          saleExProvider.searchCustomers(
+                              saleExProvider.selectedContainer,userId,regionId,route,text);
                         },
                         suffixIcon: saleExProvider.isSearching
                             ? IconButton(
@@ -179,6 +181,7 @@ class SalesmanCustomersList extends StatelessWidget {
                             salesExPro.getCustomerDetailsFromCustomers(salesExPro.searchAllCustomersList[index].customerId).then((customerDetailsModel) {
                               if (customerDetailsModel != null) {
                                 final dateProvider =Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
+                                salesExPro.weeklyAverageConsumption(customerDetailsModel.customerId);
                                 dateProvider.setDndStatusForCustomer(customerDetailsModel.enableDndStatus!);
                                 callNext(CustomerDetailsScreenForSalesman(customerData: customerDetailsModel,addedById: userId,addedByPhone: userPhone,addedByName: userName,), context);
 

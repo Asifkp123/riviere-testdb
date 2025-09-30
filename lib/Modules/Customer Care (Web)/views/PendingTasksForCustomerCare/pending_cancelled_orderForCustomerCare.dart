@@ -56,10 +56,7 @@ class _PendingCancelledOrderforcustomercareState extends State<PendingCancelledO
 
     final height = MediaQuery.of(context).size.height;
     double screenWidth = MediaQuery.of(context).size.width;
-    double screenHeight = MediaQuery.of(context).size.height;
-    double baseFontSize = (screenWidth / 1920) * 14;
-    double baseIconSize = (screenWidth / 1920) * 20;
-    double basePadding = (screenWidth / 1920) * 10;
+
 
     return Expanded(
       child: Padding(
@@ -371,27 +368,6 @@ class _PendingCancelledOrderforcustomercareState extends State<PendingCancelledO
                                   ),
                                 ),
                               ),
-                              // SizedBox(
-                              //   width: width / 9,
-                              //   child: Row(
-                              //     mainAxisAlignment: MainAxisAlignment.start,
-                              //     children: [
-                              //       Text(
-                              //         "Delivery Status",
-                              //         style: GoogleFonts.poppins(
-                              //           color: Colors.black,
-                              //           fontWeight: FontWeight.w500,
-                              //           fontSize: width / 120,
-                              //         ),
-                              //       ),
-                              //       SizedBox(width: 8),
-                              //       Image.asset(
-                              //         "assets/images/sort icon.png",
-                              //         scale: height / 125,
-                              //       ),
-                              //     ],
-                              //   ),
-                              // ),
                             ],
                           ),
                         ),
@@ -676,7 +652,7 @@ class _PendingCancelledOrderforcustomercareState extends State<PendingCancelledO
   Widget _buildStatusCell(dynamic activity, double width, double height, BuildContext context, Color colorRow) {
     // Ensure value is one of the allowed statuses, default to "IPENDING" if invalid
     String currentStatus = activity.cancelledOrderStatus.toUpperCase();
-    if (!["PENDING", "ATTENTING", "CALLED"].contains(currentStatus)) {
+    if (!["PENDING", "ATTENDING", "CALLED"].contains(currentStatus)) {
       currentStatus = "PENDING"; // Default value
     }
 
@@ -700,7 +676,7 @@ class _PendingCancelledOrderforcustomercareState extends State<PendingCancelledO
     ),
     dropdownColor: Colors.white,
     isExpanded: true,
-    items: <String>["PENDING", "ATTENTING", "CALLED"].map<DropdownMenuItem<String>>((String value) {
+    items: <String>["PENDING", "ATTENDING", "CALLED"].map<DropdownMenuItem<String>>((String value) {
     return DropdownMenuItem<String>(
     value: value,
     child: Container(
@@ -708,8 +684,8 @@ class _PendingCancelledOrderforcustomercareState extends State<PendingCancelledO
     decoration: BoxDecoration(
     color: value == "PENDING"
     ? Colors.red.shade100
-        : value == "ATTENTING"
-    ? Colors.yellow.shade100 // Adjusted color for ATTENTING
+        : value == "ATTENDING"
+    ? Colors.yellow.shade100 // Adjusted color for ATTENDING
         : value == "CALLED"
     ? Colors.green.shade100
         : Colors.grey.shade100,
@@ -820,14 +796,14 @@ class _PendingCancelledOrderforcustomercareState extends State<PendingCancelledO
     }
     },
     selectedItemBuilder: (BuildContext context) {
-    return <String>["PENDING", "ATTENTING", "CALLED"].map<Widget>((String value) {
+    return <String>["PENDING", "ATTENDING", "CALLED"].map<Widget>((String value) {
     return Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
     decoration: BoxDecoration(
     color: value == "PENDING"
     ? Colors.red.shade100
-        : value == "ATTENTING"
-    ? Colors.yellow.shade100 // Adjusted color for ATTENTING
+        : value == "ATTENDING"
+    ? Colors.yellow.shade100 // Adjusted color for ATTENDING
         : value == "CALLED"
     ? Colors.green.shade100
         : Colors.grey.shade100,

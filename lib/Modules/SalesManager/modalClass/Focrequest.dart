@@ -76,8 +76,6 @@ class FOCCombinedModel {
           focData?['ROUTE_NUMBER'] as String?,
       customerId: focData['CUSTOMER_ID'] as String?,
       status: focData['STATUS'] as String?,
-
-      // From ENQUIRIES collection
       buildingName: focData?['BUILDING_NAME'] as String?,
       roomNumber: focData?['ROOM_NUMBER'] as String?,
       customerName: focData?['CUSTOMER_NAME'] as String?,

@@ -1,28 +1,50 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/ServiceRequestControllers.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 
 import 'package:riviere/Modules/Salesman/views/serviceRequestScreen/ApprovedServiceRequestList.dart';
 import 'package:riviere/Modules/Salesman/views/serviceRequestScreen/PendingServiceRequestList.dart';
 import 'package:riviere/Modules/Salesman/views/serviceRequestScreen/serviceRequestTabbar.dart';
 
-import '../../../../Widgets/appbarWidgets/appbar_Widget.dart'; // Assuming this exists
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Providers/MainProvider.dart';
+import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../Widgets/customerCardWidget.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
+import '../../../Sales Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
+import '../../models/serviceRequestSalesman.dart';
+import '../../models/ticketPendingModel.dart';
+import '../serviceAgreementScreen/views/ServiceAgreementForRetrun.dart'; // Assuming this exists
 
 
-class Servicerequestlistscreen extends StatelessWidget {
+class PendingTaskScreenForSalesMan extends StatelessWidget {
   final String addedById;
   final String addedbyName;
   final String addedbyPhone;
   final String addedRoute;
+  final String region;
+  final String regionId;
+  final String taskId;
 
-  const Servicerequestlistscreen({
+  const PendingTaskScreenForSalesMan({
     super.key,
     required this.addedById,
     required this.addedbyName,
     required this.addedbyPhone,
     required this.addedRoute,
+    required this.region,
+    required this.regionId,
+    required this.taskId,
   });
 
   @override
@@ -40,11 +62,24 @@ class Servicerequestlistscreen extends StatelessWidget {
               padding: const EdgeInsets.all(15.0),
               child: Column(
                 children: [
-                  Servicerequesttabbar(
-                    onCategorySelected: (category) {
-                      Provider.of<Servicerequestcontrollers>(context, listen: false).setCategory(category);
+                  // Servicerequesttabbar(
+                  //   onCategorySelected: (category) {
+                  //     Provider.of<Servicerequestcontrollers>(context, listen: false).setCategory(category);
+                  //   },
+                  // ),
+                  Consumer<Servicerequestcontrollers>(
+                    builder: (context8, controller, _) {
+                      return ReusableTabBar(
+                        categories: const ["Pending", "Completed"],
+                        selectedCategory: controller.selectedCategory,
+                        onCategorySelected: (value) {
+                          controller.setCategory(value); // provider logic
+                          // you can add more screen-specific logic here if needed
+                        },
+                      );
                     },
                   ),
+
                   sizedBoxHT10,
                 ],
               ),
@@ -52,8 +87,8 @@ class Servicerequestlistscreen extends StatelessWidget {
           ),
           SliverToBoxAdapter(
             child: Consumer<Servicerequestcontrollers>(
-              builder: (context, controller, child) {
-                return getContentForSelectedCategory(controller.selectedCategory);
+              builder: (context48, controller, child) {
+                return getContentForSelectedCategory(controller.selectedCategory,context);
               },
             ),
           ),
@@ -62,14 +97,151 @@ class Servicerequestlistscreen extends StatelessWidget {
     );
   }
 
-  Widget getContentForSelectedCategory(String category) {
+  Widget getContentForSelectedCategory(String category,BuildContext context) {
     switch (category) {
       case "Pending":
-        return Pendingservicerequestlist(
-          addedByName: addedbyName,
-          addedByPhone: addedbyPhone,
-          addedById: addedById,
-          addedRoute: addedRoute,
+        return Consumer2<SalesManProvider,Servicerequestcontrollers>(
+          builder: (context34,salesmanPro,servicePro,child) {
+            if (servicePro.pendingserviceRequests.isEmpty&&salesmanPro.ticketPendingTasks.isEmpty) {
+              return const Center(child: Padding(
+                padding: EdgeInsets.only(top: 20),
+                child: Text("No Pending Requests"),
+              ));
+            }
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: Pendingservicerequestlist(
+                    addedByName: addedbyName,
+                    addedByPhone: addedbyPhone,
+                    addedById: addedById,
+                    addedRoute: addedRoute, region: region, regionId: regionId,
+                  ),
+                ),
+
+                sizedBoxHT10,
+                // Consumer<Servicerequestcontrollers>(
+                //   builder: (context3,servicePro,child,) {
+                //     return servicePro.returnProductTaskList.isEmpty?const SizedBox.shrink():
+                //       Padding(
+                //         padding: const EdgeInsets.only(top: 15),
+                //         child: ListView.builder(
+                //         shrinkWrap: true,
+                //         padding: const EdgeInsets.only(left: 10,right: 10,bottom: 15),
+                //         itemCount:servicePro.returnProductTaskList.length,
+                //         physics: const NeverScrollableScrollPhysics(),
+                //         itemBuilder: (BuildContext context52,int index) {
+                //           var item =servicePro.returnProductTaskList[index];
+                //           return ReturnProductTaskCard(
+                //             returnTask: item,
+                //           );
+                //         }
+                //                             ),
+                //       );
+                //   }
+                // ),
+
+                Consumer<SalesManProvider>(
+                    builder: (context3,sPro,child,) {
+                    return sPro.ticketPendingTasks.isNotEmpty?
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: ListView.builder(
+                          shrinkWrap: true,
+                          padding: const EdgeInsets.only(left: 10,right: 10,bottom: 15),
+                          itemCount:sPro.ticketPendingTasks.length,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemBuilder: (BuildContext context52,int index) {
+                            var myTicketModelSm =sPro.ticketPendingTasks[index];
+                          return InkWell(
+                            onTap: () async {
+                              switch(myTicketModelSm.callType){
+                                case "NEW_CONNECTION"||"NEW CUSTOMER":
+                                  SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
+                                  MainProvider mainPro=Provider.of<MainProvider>(context,listen: false);
+                                  provider.clearPickUpControllers();
+                                  mainPro.toggleDismiss();
+                                  print("documentid..... ${myTicketModelSm.docId}");
+                                  print("ckmvmdvmidvmdm ${myTicketModelSm.customerId}");
+                                  provider.getCustomerDetailsFromEnquiries(myTicketModelSm.docId).then((customerDetailsModel) {
+                                    if (customerDetailsModel != null) {
+                                      provider.setFollowupNotRequired(false);
+                                      if(myTicketModelSm.customerCategory=="Watchman"){
+                                        provider.fetchFocRequestStatus(customerDetailsModel.customerId);
+                                      }
+                                      provider.fetchCouponRegionWise(region);
+                                      provider.fetchPetBottlesAndAccessories(region);
+                                      // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
+                                      callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: addedById,
+                                        userName: addedbyName, userPhone: addedbyPhone, region: region, regionId: regionId, fromWhere: 'UPDATE', fromTasks: 'YES', taskId: taskId,), context);
+                                    } else {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(content: Text('Customer details not found'))
+                                      );
+                                    }
+                                  });
+                                  break;
+                                case "SHIFT_LOCATION":
+                            var customerDetailsModel = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
+                       if (customerDetailsModel != null) {
+                         SalesExecutiveProvider salesExPro=Provider.of<SalesExecutiveProvider>(context,listen: false);
+                         salesmanPro.toggleDismiss();
+                         salesmanPro.clearSaleDetailsControllers();
+                         salesmanPro.clearExtraAgreementControllers();
+                         salesmanPro.clearReturnControllers();
+                         salesmanPro.clearLostControllers();
+                         salesmanPro.clearCancelAgreement();
+                         salesmanPro.notifyAgreementPdf(false);
+                         salesExPro.clearQrControllers();
+                         salesExPro.clearCouponQRVariables();
+                         salesmanPro.showOtherProducts(customerDetailsModel);
+                         salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+                         salesmanPro.notifySalesShowCount(customerDetailsModel);
+                         callNext(
+                           SalesDetailsScreen(
+                             customerData: customerDetailsModel,
+                             addedByPhone: addedbyPhone,
+                             addedById: addedById,
+                             addedByName: addedbyName, fromWhere: 'SALES', phoneOrderId: myTicketModelSm.docId, userDesignation: '', fromShiftLocation: 'YES',
+                           ),
+                           context,
+                         );
+                       }
+                       break;
+                          case "PRODUCT RETURN":
+                            salesmanPro.clearReturnControllers();
+                            salesmanPro.clearSaleDetailsControllers();
+                       var customerDetailsModel = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
+                      if (customerDetailsModel != null) {
+                        print("customer id ........... ${customerDetailsModel.customerId}");
+                        salesmanPro.fetchReturnProducts(myTicketModelSm.docId);
+                        salesmanPro.notifyAgreementPdf(false);
+                        callNext(ServiceAgreementForReturnProduct(addedById:addedById, addedByName:addedbyName,
+                          addedByPhone:addedbyPhone, customerData: customerDetailsModel, taskId:myTicketModelSm.docId,), context);
+                        }
+                         break;
+                                default:
+                                  salesmanPro.otherCallRemarkCt.clear();
+                                showOtherCallCompletedDialog(context,myTicketModelSm.docId);
+                                break;
+
+                              }
+                            },
+                            child: TicketCard(
+                              ticket: myTicketModelSm,
+                              width: MediaQuery.of(context).size.width,
+                            ),
+                          );
+                        }
+                                            ),
+                      ):const SizedBox.shrink();
+                  }
+                ),
+
+              ],
+            );
+          }
         );
       case "Completed":
         return Approvedservicerequestlist(
@@ -82,4 +254,1381 @@ class Servicerequestlistscreen extends StatelessWidget {
         return const Center(child: Text("No Orders Available"));
     }
   }
+}
+
+
+
+
+
+
+class ReturnProductTaskCard extends StatelessWidget {
+  ReturnProductTaskModel? returnTask;
+
+  ReturnProductTaskCard({super.key, this.returnTask});
+
+  @override
+  Widget build(BuildContext context) {
+    final customerData = returnTask ?? ReturnProductTaskModel.dummy();
+
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return Container(
+      // height: height / 3.6,
+      width: width / 1.08,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        color: whiteFFFF,
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                //  constraints: BoxConstraints(maxWidth: width/1.8,),
+                decoration: BoxDecoration(
+                  color: blueF3FF,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  children: [
+                    Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 3),
+                        child: customerData.customerCategory == "Residence Customer"
+                            ? const Icon(
+                          CupertinoIcons.person,
+                          color: Colors
+                              .blue, // Replace with your blue3F9D color
+                          size: 13,
+                        )
+                            : customerData.customerCategory == "Corporate Customer"
+                            ? Image.asset(
+                          "assets/icons/corporate.png",
+                          scale: 2.5,
+                          color: blue3F9D,
+                        )
+                            : customerData.customerCategory == "Shop"
+                            ? Image.asset(
+                          "assets/icons/shop.png",
+                          scale: 2.5,
+                          color: blue3F9D,
+                        )
+                            : Image.asset(
+                          "assets/icons/watchman.png",
+                          scale: 2.5,
+                          color: blue3F9D,
+                        )),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                      child: Text_Widget(
+                        text: customerData.customerCategory,
+                        fontSize: font11,
+                        color: blue3F9D,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Spacer(),
+
+              // const SizedBox(width: 8),
+              // Visibility(
+              //   visible:
+              //   child: const Stack(
+              //     children: [
+              //       SizedBox(
+              //         width: 30,
+              //         child: Icon(
+              //           Icons.circle,
+              //           size: 14,
+              //           color: greenCF08,
+              //         ),
+              //       ),
+              //       Positioned(
+              //         right: 0,
+              //         child: Icon(
+              //           Icons.remove_circle,
+              //           size: 14,
+              //           color: red30000,
+              //         ),
+              //       ),
+              //     ],
+              //   ),
+              // ),
+            ],
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.corporate_fare_outlined,
+                    color: black0000,
+                    size: 24,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: SizedBox(
+                      width: width/1.5,
+                      child: Text_Widget(
+                        text: customerData.buildingName,
+                        fontSize: font14,
+                        fontweight: wt500,
+                      ),
+                    ),
+                  )
+                ],
+              ),
+              Container()
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 10.0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Column(
+                  children: [
+                    Stack(
+                      children: [
+                        Container(
+                          height: 60,
+                          width: width / 5.5,
+                          decoration: const BoxDecoration(
+                            borderRadius: BorderRadius.only(
+                              topLeft: Radius.circular(10),
+                              topRight: Radius.circular(10),
+                            ),
+                            color: blue8ED0,
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text_Widget(
+                                text: customerData.roomNo.isNotEmpty
+                                    ? 'Room'
+                                    : 'Floor',
+                                fontSize: font14,
+                                color: whiteFFFF,
+                                fontweight: wt500,
+                              ),
+                              Builder(builder: (_) {
+                                final displayText = customerData.roomNo.isNotEmpty
+                                    ? customerData.roomNo.toString()
+                                    : customerData.floor.toString();
+                                final shortText = displayText.substring(
+                                    0, displayText.length.clamp(0, 6));
+                                return  Text_Widget(
+                                  text: shortText,
+                                  fontSize: 20,
+                                  fontweight: wt700,
+                                  color: whiteFFFF,
+                                );
+                              }),
+                            ],
+                          ),
+                        ),
+                        Positioned(
+                          top: -2,
+                          left: 20,
+                          right: 20,
+                          child: ClipRRect(
+                            borderRadius: const BorderRadius.only(
+                                bottomLeft: Radius.circular(2),
+                                bottomRight: Radius.circular(2)),
+                            child: Container(
+                              height: 4,
+                              width: 15,
+                              decoration: const BoxDecoration(
+                                color: whiteFFFF,
+                              ),
+                            ),
+                          ),
+                        )
+                      ],
+                    ),
+                    const SizedBox(
+                      height: 10,
+                    ),
+                    Stack(
+                      children: [
+                        Container(
+                          height: 28,
+                          width: width / 5.5,
+                          decoration: const BoxDecoration(
+                            borderRadius: BorderRadius.only(
+                              bottomLeft: Radius.circular(10),
+                              bottomRight: Radius.circular(10),
+                            ),
+                            color: blue8ED0,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                "assets/icons/water_bottle.png",
+                                scale: 3.5,
+                              ),
+                              sizedBoxWT5,
+                              Text_Widget(
+                                // text:  customerData.dsrBottles.toString(),
+                                text:  '5',
+                                fontSize: font16,
+                                color: whiteFFFF,
+                                fontweight: wt600,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Positioned(
+                          bottom: -2,
+                          left: 15,
+                          right: 15,
+                          child: ClipRRect(
+                            borderRadius: const BorderRadius.only(
+                                topLeft: Radius.circular(2),
+                                topRight: Radius.circular(2)),
+                            child: Container(
+                              height: 4,
+                              width: 20,
+                              decoration: const BoxDecoration(
+                                color: whiteFFFF,
+                              ),
+                            ),
+                          ),
+                        )
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(
+                  width: 14,
+                ),
+                Expanded(
+                  child: Column(
+                    children: [
+                      Container(
+                        // width: width / 1.44,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          color: const Color.fromARGB(125, 244, 244, 245),
+                        ),
+                        padding:
+                        const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                                text: customerData.customerName,
+                                color: black0000,
+                                fontweight: wt500,
+                                fontSize: font13),
+                            sizedBoxHT5,
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Flexible(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                        text: customerData.customerPhone,
+                                        fontSize: font13,
+                                        color: grey5A5A,
+                                        textOverflow: TextOverflow
+                                            .ellipsis, // Truncate with ellipsis if too long
+                                      ),
+                                      Text_Widget(
+                                        text: customerData.customerId,
+                                        fontSize: font13,
+                                        color: grey5A5A,
+                                        textOverflow: TextOverflow
+                                            .ellipsis, // Truncate with ellipsis
+                                      ),
+                                    ],
+                                  ),
+                                ),
+
+
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 13,
+                      ),
+                      FittedBox(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 5, horizontal: 8),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                color: const Color.fromARGB(125, 244, 244, 245),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.corporate_fare_outlined,
+                                    color: black0000,
+                                    size: 14,
+                                  ),
+                                  const SizedBox(
+                                    width: 2,
+                                  ),
+                                  Text_Widget(
+                                    text: customerData.buildingNo,
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            customerData.floor.isNotEmpty
+                                ? Container(
+                              margin: const EdgeInsets.only(left: 10),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 5, horizontal: 8),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                color:
+                                const Color.fromARGB(125, 244, 244, 245),
+                              ),
+                              child: Row(
+                                children: [
+                                  Image.asset(
+                                    "assets/icons/stacks.png",
+                                    scale: 4,
+                                  ),
+                                  const SizedBox(
+                                    width: 2,
+                                  ),
+                                  Text_Widget(
+                                    text: customerData.floor.toString(),
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                  ),
+                                ],
+                              ),
+                            )
+                                : const SizedBox.shrink(),
+                            const SizedBox(
+                              width: 10,
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 4, horizontal: 8),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                color: const Color.fromARGB(125, 244, 244, 245),
+                              ),
+                              child: Row(
+                                children: [
+                                  Text_Widget(
+                                    text: 'Route',
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                  ),
+                                  const SizedBox(
+                                    width: 2,
+                                  ),
+                                  Text_Widget(
+                                    text: customerData.route,
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          )
+        ],
+      ),
+    );
+  }
+
+  // Helper method to format date
+}
+
+
+
+// class ReturnProductTaskCard extends StatelessWidget {
+//   ReturnProductTaskModel? returnTask;
+//
+//   ReturnProductTaskCard({super.key, this.returnTask});
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     final taskData = returnTask ?? ReturnProductTaskModel.dummy();
+//
+//     var height = MediaQuery.of(context).size.height;
+//     var width = MediaQuery.of(context).size.width;
+//
+//     return Container(
+//       width: width / 1.08,
+//       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+//       decoration: BoxDecoration(
+//         borderRadius: BorderRadius.circular(15),
+//         color: whiteFFFF,
+//       ),
+//       child: Column(
+//         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//         children: [
+//           // Top Row - Customer Category and Status
+//           Row(
+//             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//             children: [
+//               Container(
+//                 padding: const EdgeInsets.symmetric(horizontal: 8),
+//                 decoration: BoxDecoration(
+//                   color: blueF3FF,
+//                   borderRadius: BorderRadius.circular(16),
+//                 ),
+//                 child: Row(
+//                   children: [
+//                     Padding(
+//                       padding: const EdgeInsets.symmetric(vertical: 3),
+//                       child: taskData.customerCategory == "Residence Customer"
+//                           ? const Icon(
+//                         CupertinoIcons.person,
+//                         color: Colors.blue,
+//                         size: 13,
+//                       )
+//                           : taskData.customerCategory == "Corporate Customer"
+//                           ? Image.asset(
+//                         "assets/icons/corporate.png",
+//                         scale: 2.5,
+//                         color: blue3F9D,
+//                       )
+//                           : taskData.customerCategory == "Shop"
+//                           ? Image.asset(
+//                         "assets/icons/shop.png",
+//                         scale: 2.5,
+//                         color: blue3F9D,
+//                       )
+//                           : Image.asset(
+//                         "assets/icons/watchman.png",
+//                         scale: 2.5,
+//                         color: blue3F9D,
+//                       ),
+//                     ),
+//                     Padding(
+//                       padding: const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+//                       child: Text_Widget(
+//                         text: taskData.customerCategory,
+//                         fontSize: font11,
+//                         color: blue3F9D,
+//                       ),
+//                     ),
+//                   ],
+//                 ),
+//               ),
+//               const Spacer(),
+//
+//               // Return Status Badge
+//               Container(
+//                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+//                 decoration: BoxDecoration(
+//                   color: _getStatusColor(taskData.status),
+//                   borderRadius: BorderRadius.circular(12),
+//                 ),
+//                 child: Text_Widget(
+//                   text: taskData.status,
+//                   fontSize: font10,
+//                   color: Colors.white,
+//                   fontweight: wt500,
+//                 ),
+//               ),
+//             ],
+//           ),
+//
+//           const SizedBox(height: 10),
+//
+//           // Customer Name Row
+//           Row(
+//             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//             children: [
+//               Row(
+//                 children: [
+//                   const Icon(
+//                     Icons.person_outline,
+//                     color: black0000,
+//                     size: 20,
+//                   ),
+//                   Padding(
+//                     padding: const EdgeInsets.only(left: 8),
+//                     child: SizedBox(
+//                       width: width / 1.8,
+//                       child: Text_Widget(
+//                         text: taskData.customerName,
+//                         fontSize: font14,
+//                         fontweight: wt500,
+//                       ),
+//                     ),
+//                   ),
+//                 ],
+//               ),
+//               Container(),
+//             ],
+//           ),
+//
+//           const SizedBox(height: 8),
+//
+//           // Phone Number Row
+//           Row(
+//             children: [
+//               const Icon(
+//                 Icons.phone_outlined,
+//                 color: black0000,
+//                 size: 18,
+//               ),
+//               Padding(
+//                 padding: const EdgeInsets.only(left: 8),
+//                 child: Text_Widget(
+//                   text: taskData.customerPhone,
+//                   fontSize: font12,
+//                   color: Colors.grey[600],
+//                 ),
+//               ),
+//             ],
+//           ),
+//
+//           const SizedBox(height: 8),
+//
+//           // Location Row
+//           Row(
+//             children: [
+//               const Icon(
+//                 Icons.location_on_outlined,
+//                 color: black0000,
+//                 size: 18,
+//               ),
+//               Expanded(
+//                 child: Padding(
+//                   padding: const EdgeInsets.only(left: 8),
+//                   child: Text_Widget(
+//                     text: _buildLocationText(taskData),
+//                     fontSize: font12,
+//                     color: Colors.grey[600],
+//                   ),
+//                 ),
+//               ),
+//             ],
+//           ),
+//
+//           const SizedBox(height: 8),
+//
+//           // Route and Region Row
+//           Row(
+//             children: [
+//               const Icon(
+//                 Icons.route_outlined,
+//                 color: black0000,
+//                 size: 18,
+//               ),
+//               Expanded(
+//                 child: Padding(
+//                   padding: const EdgeInsets.only(left: 8),
+//                   child: Text_Widget(
+//                     text: "Route: ${taskData.route} • Region: ${taskData.region}",
+//                     fontSize: font12,
+//                     color: Colors.grey[600],
+//                   ),
+//                 ),
+//               ),
+//             ],
+//           ),
+//
+//           const SizedBox(height: 12),
+//
+//           // Created Date Row
+//           Row(
+//             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//             children: [
+//               Row(
+//                 children: [
+//                   const Icon(
+//                     Icons.access_time,
+//                     color: Colors.grey,
+//                     size: 16,
+//                   ),
+//                   Padding(
+//                     padding: const EdgeInsets.only(left: 6),
+//                     child: Text_Widget(
+//                       text: _formatDate(taskData.createdDate,context),
+//                       fontSize: font11,
+//                       color: Colors.grey[500],
+//                     ),
+//                   ),
+//                 ],
+//               ),
+//
+//               // Task ID
+//               Text_Widget(
+//                 text: "ID: ${taskData.taskId.substring(taskData.taskId.length - 6)}",
+//                 fontSize: font11,
+//                 color: Colors.grey[500],
+//                 fontweight: wt400,
+//               ),
+//             ],
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+//
+//   // Helper method to get status color
+//   Color _getStatusColor(String status) {
+//     switch (status.toUpperCase()) {
+//       case 'PENDING':
+//         return Colors.orange;
+//       case 'IN_PROGRESS':
+//       case 'PROCESSING':
+//         return Colors.blue;
+//       case 'COMPLETED':
+//       case 'RESOLVED':
+//         return Colors.green;
+//       case 'CANCELLED':
+//       case 'REJECTED':
+//         return Colors.red;
+//       default:
+//         return Colors.grey;
+//     }
+//   }
+//
+//   // Helper method to build location text
+//   String _buildLocationText(ReturnProductTaskModel taskData) {
+//     List<String> locationParts = [];
+//
+//     if (taskData.floor.isNotEmpty) {
+//       locationParts.add("Floor: ${taskData.floor}");
+//     }
+//     if (taskData.roomNo.isNotEmpty) {
+//       locationParts.add("Room: ${taskData.roomNo}");
+//     }
+//
+//     return locationParts.isNotEmpty ? locationParts.join(", ") : "Location not specified";
+//   }
+//
+//   // Helper method to format date
+//   String _formatDate(Timestamp timestamp,BuildContext context) {
+//     final DateTime dateTime = timestamp.toDate();
+//     final DateTime now = DateTime.now();
+//     final Duration difference = now.difference(dateTime);
+//
+//     if (difference.inDays == 0) {
+//       return "Today ${TimeOfDay.fromDateTime(dateTime).format(context)}";
+//     } else if (difference.inDays == 1) {
+//       return "Yesterday";
+//     } else if (difference.inDays < 7) {
+//       return "${difference.inDays} days ago";
+//     } else {
+//       return "${dateTime.day}/${dateTime.month}/${dateTime.year}";
+//     }
+//   }
+// }
+
+class TicketCard extends StatelessWidget {
+  final TicketModelSm ticket;
+  final double width;
+  final bool showContactButtons;
+
+  const TicketCard({
+    super.key,
+    required this.ticket,
+    required this.width,
+    this.showContactButtons = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+      margin: const EdgeInsets.symmetric(vertical: 7),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        color: whiteFFFF,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+
+          buildCallTypeWidget(ticket,width),
+
+          const SizedBox(height: 8,),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // Left Section: Customer Category
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                decoration: BoxDecoration(
+                  color: blueF3FF,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      CupertinoIcons.person,
+                      color: blue3F9D,
+                      size: 13,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                      child: Text_Widget(
+                        text: ticket.customerCategory,
+                        fontSize: font11,
+                        color: blue3F9D,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.corporate_fare_outlined,
+                    color: black0000,
+                    size: 24,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: SizedBox(
+                      width: width*.74,
+                      child: Text_Widget(
+                        text: ticket.buildingName,
+                        fontSize: font14,
+                        fontweight: wt500,
+                      ),
+                    ),
+                  )
+                ],
+              ),
+
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 10.0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Column(
+                  children: [
+                    Stack(
+                      children: [
+                        Container(
+                          height: 60,
+                          width: width / 5.5,
+                          decoration: const BoxDecoration(
+                            borderRadius: BorderRadius.only(
+                              topLeft: Radius.circular(10),
+                              topRight: Radius.circular(10),
+                            ),
+                            color: blue8ED0,
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text_Widget(
+                                text: ticket.roomNumber.isNotEmpty
+                                    ? 'Room'
+                                    : 'Floor',
+                                fontSize: font14,
+                                color: whiteFFFF,
+                                fontweight: wt500,
+                              ),
+                              Builder(builder: (_) {
+                                final displayText = ticket.roomNumber.isNotEmpty
+                                    ? ticket.roomNumber.toString()
+                                    : ticket.floor.toString();
+                                final shortText = displayText.substring(
+                                    0, displayText.length.clamp(0, 6));
+                                return  Text_Widget(
+                                  text: shortText,
+                                  fontSize: 20,
+                                  fontweight: wt700,
+                                  color: whiteFFFF,
+                                );
+                              }),
+                            ],
+                          ),
+                        ),
+                        Positioned(
+                          top: -2,
+                          left: 20,
+                          right: 20,
+                          child: ClipRRect(
+                            borderRadius: const BorderRadius.only(
+                                bottomLeft: Radius.circular(2),
+                                bottomRight: Radius.circular(2)),
+                            child: Container(
+                              height: 4,
+                              width: 15,
+                              decoration: const BoxDecoration(
+                                color: whiteFFFF,
+                              ),
+                            ),
+                          ),
+                        )
+                      ],
+                    ),
+                    const SizedBox(
+                      height: 10,
+                    ),
+                    Stack(
+                      children: [
+                        Container(
+                          height: 28,
+                          width: width / 5.5,
+                          decoration: const BoxDecoration(
+                            borderRadius: BorderRadius.only(
+                              bottomLeft: Radius.circular(10),
+                              bottomRight: Radius.circular(10),
+                            ),
+                            color: blue8ED0,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                "assets/icons/water_bottle.png",
+                                scale: 3.5,
+                              ),
+                              sizedBoxWT5,
+                              Text_Widget(
+                                text:ticket.dsrBottles.toString(),
+                                fontSize: font16,
+                                color: whiteFFFF,
+                                fontweight: wt600,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Positioned(
+                          bottom: -2,
+                          left: 15,
+                          right: 15,
+                          child: ClipRRect(
+                            borderRadius: const BorderRadius.only(
+                                topLeft: Radius.circular(2),
+                                topRight: Radius.circular(2)),
+                            child: Container(
+                              height: 4,
+                              width: 20,
+                              decoration: const BoxDecoration(
+                                color: whiteFFFF,
+                              ),
+                            ),
+                          ),
+                        )
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(
+                  width: 14,
+                ),
+                Expanded(
+                  child: Column(
+                    children: [
+                      Container(
+                        // width: width / 1.44,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          color: const Color.fromARGB(125, 244, 244, 245),
+                        ),
+                        padding:
+                        const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                                text: ticket.customerName,
+                                color: black0000,
+                                fontweight: wt500,
+                                fontSize: font13),
+                            sizedBoxHT5,
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Flexible(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                        text: ticket.customerPhone,
+                                        fontSize: font13,
+                                        color: grey5A5A,
+                                        textOverflow: TextOverflow
+                                            .ellipsis, // Truncate with ellipsis if too long
+                                      ),
+                                      Text_Widget(
+                                        text: ticket.customerId,
+                                        fontSize: font13,
+                                        color: grey5A5A,
+                                        textOverflow: TextOverflow
+                                            .ellipsis, // Truncate with ellipsis
+                                      )
+                                    ],
+                                  ),
+                                ),
+                                Text_Widget(
+                                  text:
+                                  "${ticket.customerPrice.toStringAsFixed(1)} AED",
+                                  fontSize: 13.5,
+                                  fontweight: wt600,
+                                  color: blue3F9D,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 13,
+                      ),
+                      FittedBox(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 5, horizontal: 8),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                color: const Color.fromARGB(125, 244, 244, 245),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.corporate_fare_outlined,
+                                    color: black0000,
+                                    size: 14,
+                                  ),
+                                  const SizedBox(
+                                    width: 2,
+                                  ),
+                                  Text_Widget(
+                                    text: ticket.buildingNumber,
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            ticket.floor.isNotEmpty
+                                ? Container(
+                              margin: const EdgeInsets.only(left: 10),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 5, horizontal: 8),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                color:
+                                const Color.fromARGB(125, 244, 244, 245),
+                              ),
+                              child: Row(
+                                children: [
+                                  Image.asset(
+                                    "assets/icons/stacks.png",
+                                    scale: 4,
+                                  ),
+                                  const SizedBox(
+                                    width: 2,
+                                  ),
+                                  Text_Widget(
+                                    text: ticket.floor.toString(),
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                  ),
+                                ],
+                              ),
+                            )
+                                : const SizedBox.shrink(),
+                            const SizedBox(
+                              width: 10,
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 4, horizontal: 8),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                color: const Color.fromARGB(125, 244, 244, 245),
+                              ),
+                              child: Row(
+                                children: [
+                                  Text_Widget(
+                                    text: 'Route',
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                  ),
+                                  const SizedBox(
+                                    width: 2,
+                                  ),
+                                  Text_Widget(
+                                    text: ticket.routeNumber,
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          sizedBoxHT10,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Text_Widget(
+                text:outputDateTimeFormat.format(ticket.createdAt.toDate()),
+                fontSize: 13,
+                color: grey8585,
+                fontweight: wt500,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // small helper for chips
+  Widget _buildChip({Widget? icon, required String text, EdgeInsets? margin}) {
+    return Container(
+      margin: margin,
+      padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: const Color.fromARGB(125, 244, 244, 245),
+      ),
+      child: Row(
+        children: [
+          if (icon != null) ...[
+            icon,
+            const SizedBox(width: 2),
+          ],
+          Text_Widget(
+            text: text,
+            fontSize: font14,
+            fontweight: wt500,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget buildCallTypeWidget(TicketModelSm ticket, double width) {
+    switch (ticket.callType) {
+      case "SHIFT_LOCATION":
+        return _buildRowWithIcon(
+          icon: Image.asset('assets/icons/shiftLocation.png', scale: 3),
+          text: "Shift customer",
+          fontSize: font15,
+          color: Colors.black87,
+          fontWeight: wt500,
+        );
+      case "NEW CUSTOMER":
+        return _buildRowWithIcon(
+          icon: Image.asset('assets/icons/newCustomerBlkColor.png', scale: 3),
+          text: "New Enquiry",
+          fontSize: font15,
+          color: Colors.black87,
+          fontWeight: wt500,
+        );
+      case "NEW_CONNECTION":
+        return _buildRowWithIcon(
+          icon: Image.asset('assets/icons/newCustomerBlkColor.png', scale: 3),
+          text: "New connection",
+          fontSize: font15,
+          color: Colors.black87,
+          fontWeight: wt500,
+        );
+
+      case "OTHERCALL":
+        return Column(
+          children: [
+            Row(
+              children: [
+                const CircleAvatar(
+                  radius: 15,
+                  backgroundColor: greyE8E8,
+                  child: Icon(Icons.call, size: 18),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text_Widget(
+                    text: "Other call",
+                    fontSize: font14,
+                    color: Colors.black87,
+                    fontweight: wt500,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 5),
+            Row(
+              children: [
+                SizedBox(width: width * .085),
+                Expanded(
+                  child: Text_Widget(
+                    text: ticket.complaintBrief,
+                    fontSize: font12,
+                    color: Colors.black87,
+                    fontweight: wt400,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+
+      case "PRODUCT RETURN":
+        return Column(
+          children: [
+            Row(
+              children: [
+                Image.asset('assets/icons/return_product_img.png', scale: 5),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text_Widget(
+                    text: "Return Product",
+                    fontSize: font15,
+                    color: Colors.black87,
+                    fontweight: wt500,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 5),
+            Row(
+              children: [
+                SizedBox(width: width * .085),
+                Expanded(
+                  child: Text_Widget(
+                    text: ticket.complaintBrief,
+                    fontSize: font12,
+                    color: Colors.black87,
+                    fontweight: wt400,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+
+      default:
+        return Column(
+          children: [
+            Row(
+              children: [
+                Image.asset('assets/leakage.png', scale: 3),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text_Widget(
+                    text: ticket.mainIssue,
+                    fontSize: font14,
+                    color: Colors.red,
+                    fontweight: wt500,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 5),
+            Row(
+              children: [
+                SizedBox(width: width * .085),
+                Expanded(
+                  child: Text_Widget(
+                    text: ticket.subIssue,
+                    fontSize: font12,
+                    color: Colors.black87,
+                    fontweight: wt400,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+    }
+  }
+
+  /// helper method for reusable rows
+  Widget _buildRowWithIcon({
+    required Widget icon,
+    required String text,
+    required double fontSize,
+    required Color color,
+    required FontWeight fontWeight,
+  }) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            icon,
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text_Widget(
+                text: text,
+                fontSize: fontSize,
+                color: color,
+                fontweight: fontWeight,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 5),
+      ],
+    );
+  }
+
+}
+void showOtherCallCompletedDialog(BuildContext context,String taskId) {
+  showDialog(
+    context: context,
+    builder: (BuildContext dialogContext) {
+      return AlertDialog(
+        backgroundColor: Colors.white,
+        title: Text(
+          'Success!',
+          style: GoogleFonts.poppins(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Date Picker Section
+                 const Text_Widget(text:'Task has been completed and submitted successfully.', fontSize: 14),
+
+              const SizedBox(height: 17),
+
+              // Remark Text Field Section
+              Consumer<SalesManProvider>(
+                  builder: (context45, salesmanPro, child) {
+                    return TextFormField(
+                      controller: salesmanPro.otherCallRemarkCt,
+                      keyboardType: TextInputType.multiline,
+                      minLines: 2,
+                      decoration: InputDecoration(
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                        fillColor: whiteFFFF,
+                        filled: true,
+                        border: OutlineInputBorder(
+                          borderSide: BorderSide(color: Colors.grey.shade300),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderSide: BorderSide(color: Colors.grey.shade300),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderSide: const BorderSide(color: blue3F9D),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        hintText: 'Enter remarks...',
+                        hintStyle: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 14,
+                        ),
+                      ),
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                      ),
+                      maxLines: 4,
+                    );
+                  }
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          // Cancel Button
+          Container(
+            margin: const EdgeInsets.only(right: 8),
+            height: 40,
+            width: 95,
+            decoration: BoxDecoration(
+              border: Border.all(color: blue3F9D),
+              borderRadius: BorderRadius.circular(
+                10,
+              ),
+            ),
+            child: TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(
+                'Cancel',
+                style: GoogleFonts.poppins(
+                  color: blue3F9D,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+          // Save Button
+          Consumer<SalesManProvider>(
+              builder: (context, salesmanPro, child) {
+                return Container(
+                  height: 40,
+                  width: 100,
+                  decoration: BoxDecoration(
+                    color: blue3F9D,
+                    border: Border.all(color: blue3F9D),
+                    borderRadius: BorderRadius.circular(
+                      10,
+                    ),
+                  ),
+                  child: TextButton(
+                    onPressed: () {
+                      salesmanPro.addOtherCallCompletedStatus(taskId);
+                      finish(context);
+                    },
+                    child: Text(
+                      'Submit',
+                      style: GoogleFonts.poppins(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                );
+              }
+          ),
+        ],
+      );
+    },
+  );
 }

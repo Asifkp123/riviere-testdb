@@ -124,6 +124,7 @@ void showLocationBottomSheet(BuildContext context,String locationController,Stri
                       return  provider.filteredLocationList.isNotEmpty?
                         ListView.separated(
                         itemCount: provider.filteredLocationList.length,
+                          padding: const EdgeInsets.only(bottom: 15),
                         separatorBuilder: (_, index) => const Divider(height: 1),
                         itemBuilder: (_, index) {
                           bool isSelected = selectedIndex == index;
@@ -133,6 +134,10 @@ void showLocationBottomSheet(BuildContext context,String locationController,Stri
                               setState(() {
                                 selectedIndex = index;
                                 provider.setLocation(item.locationName);
+                                provider.enquiryCustomerBuildingNameCt.clear();
+                                provider.enquiryCustomerBuildingSectionCt.clear();
+                                provider.enquiryCustomerBuildingNumberCt.clear();
+                                provider.enquiryCustomerBuildingIdCt.clear();
                                  provider.fetchBuildings(region,route,item.locationName);
                               });
                               finish(context);
@@ -510,6 +515,7 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
                       return  provider.filteredBuildingsList.isNotEmpty?
                         ListView.separated(
                         itemCount: provider.filteredBuildingsList.length,
+                          padding: const EdgeInsets.only(bottom: 15),
                         separatorBuilder: (_, index) => const Divider(height: 1),
                         itemBuilder: (_, index) {
                           bool isSelected = selectedIndex == index;
@@ -685,13 +691,12 @@ void addNewBuildingBottomSheet(BuildContext context,String route,String region,G
                               },
 
                               ),
-
                               const SizedBox(
                                 height: 15,
                               ),
+
                               DropdownButtonFormField<String>(
                                 dropdownColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(horizontal: 15),
                                 decoration: InputDecoration(
                                   contentPadding: const EdgeInsets.symmetric(vertical: 1, horizontal: 10),
                                   hintText: "Building Section",
@@ -888,6 +893,7 @@ void showCurrentSupplierBottomSheet(BuildContext context,String route,String reg
                           onPressed: () {
                             setState(() {
                               searchController.clear();
+                              provider.enquiryCustomerCurrentSupplierIdCt.clear();
                               provider.enquiryCustomerCurrentSupplierCt.clear();
                               provider.filteredCurrentSupplierList = List.from(provider.currentSupplierList);
                             });
@@ -929,16 +935,19 @@ void showCurrentSupplierBottomSheet(BuildContext context,String route,String reg
                       builder: (context125,provider,child) {
                       return  provider.filteredCurrentSupplierList.isNotEmpty?
                         ListView.separated(
-                        itemCount: provider.filteredCurrentSupplierList.length,
+                        itemCount: provider.filteredCurrentSupplierList.where((supplier) => supplier.supplierName.trim().isNotEmpty)
+                            .toList().length,
+                        padding: const EdgeInsets.only(bottom: 15),
                         separatorBuilder: (_, index) => const Divider(height: 1),
                         itemBuilder: (_, index) {
-                          var item=provider.filteredCurrentSupplierList[index];
+                          var item=provider.filteredCurrentSupplierList.where((supplier) => supplier.supplierName.trim().isNotEmpty)
+                              .toList()[index];
                           bool isSelected = selectedIndex == index;
                           return InkWell(
                             onTap: () {
                               setState(() {
                                 selectedIndex = index;
-                                provider.setCurrentSupplier(item.supplierName);
+                                provider.setCurrentSupplier(item.supplierName,item.supplierId);
                               });
                               finish(context);
                             },
@@ -1140,7 +1149,7 @@ void addNewSupplierBottomSheet(BuildContext context,String route,String region,G
                                 child: InkWell(
                                   onTap: () {
                                     if (formKey.currentState!.validate()) {
-                                      provider.setCurrentSupplier(searchController.text);
+                                      provider.setCurrentSupplier(searchController.text,'');
                                       finish(context);
                                       // finish(context);
                                     }
@@ -1343,6 +1352,7 @@ void showWeekBottomSheet(BuildContext context, String weekController) {
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: provider.deliveryDayList.length,
+                          padding: const EdgeInsets.only(bottom: 15),
                           separatorBuilder: (_, index) => const Divider(height: 1),
                           itemBuilder: (_, index) {
                             bool isSelected = selectedIndex == index;

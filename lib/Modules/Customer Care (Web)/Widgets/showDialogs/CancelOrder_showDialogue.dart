@@ -11,7 +11,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 class CancelOrder_showDialogue extends StatelessWidget {
   String id;
   int index;
-   CancelOrder_showDialogue({super.key,required this.id,required this.index});
+  CancelOrder_showDialogue({super.key, required this.id, required this.index});
 
   @override
   Widget build(BuildContext context) {
@@ -22,8 +22,8 @@ class CancelOrder_showDialogue extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
-      content:   Consumer<ActivityLogsProvider>(
-          builder: (context1,value10,child) {
+      content: Consumer<ActivityLogsProvider>(
+        builder: (context1, value10, child) {
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -53,7 +53,7 @@ class CancelOrder_showDialogue extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.only(left: 12),
                   child: TextField(
-                    controller:value10.cancellationReasonCt ,
+                    controller: value10.cancellationReasonCt,
                     decoration: InputDecoration(
                       hintText: "Reason",
                       hintStyle: TextStyle(fontSize: font10, color: grey5454),
@@ -64,27 +64,6 @@ class CancelOrder_showDialogue extends StatelessWidget {
                 ),
               ),
               sizedBoxHT10,
-              Container(
-                height: height / 15,
-                width: width / 5,
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric( horizontal: 5),
-                  child: TextField(
-                    controller:value10.customerMessageCt ,
-                    decoration: InputDecoration(
-                      hintText: "Customer Message",
-                      hintStyle: TextStyle(fontSize: font10, color: grey5454),
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.only(left: 8),
-                    ),
-                    style: TextStyle(fontSize: font10, color: grey5454),
-                  ),
-                ),
-              ),
               sizedBoxHT20,
               Row(
                 children: [
@@ -111,11 +90,27 @@ class CancelOrder_showDialogue extends StatelessWidget {
                   ),
                   sizedBoxWT10,
                   Consumer<ActivityLogsProvider>(
-                    builder: (context1,value10,child) {
+                    builder: (context1, value10, child) {
                       return InkWell(
                         onTap: () {
-                          value10.cancelPhoneOrderByCustomerCare(id,index,context);
-
+                          if (value10.cancellationReasonCt.text.trim().isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text_Widget(
+                                  text: "Please enter a cancellation reason",
+                                  fontSize: font12,
+                                  fontweight: wt400,
+                                  color: whiteFFFF,
+                                ),
+                                backgroundColor: red30000,
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+                          } else {
+                            print(id);
+                            print("idid");
+                            value10.cancelPhoneOrderByCustomerCare(id, index, context);
+                          }
                         },
                         child: Container(
                           padding: EdgeInsets.symmetric(horizontal: 5),
@@ -135,13 +130,13 @@ class CancelOrder_showDialogue extends StatelessWidget {
                           ),
                         ),
                       );
-                    }
+                    },
                   ),
                 ],
               )
             ],
           );
-        }
+        },
       ),
     );
   }

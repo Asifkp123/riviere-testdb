@@ -5,7 +5,7 @@ import 'package:geocoding/geocoding.dart';
 import '../Constants/myColors.dart';
 
 class DetailedMapScreen extends StatefulWidget {
-  final Function(LatLng location, String address)? onLocationPicked;
+  final Function(LatLng location, String address,String streetName)? onLocationPicked;
 
   const DetailedMapScreen({
     Key? key,
@@ -21,6 +21,7 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
   final TextEditingController _searchController = TextEditingController();
   LatLng? _selectedLocation;
   String _address = '';
+  String streetName = '';
   Set<Marker> _markers = {};
   bool _isLoading = false;
 
@@ -92,6 +93,8 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
           if (place.postalCode?.isNotEmpty ?? false) place.postalCode,
           if (place.country?.isNotEmpty ?? false) place.country,
         ].where((e) => e != null).join(', ');
+        streetName = place.subLocality!.isNotEmpty? place.subLocality! : place.locality ?? '';
+
       }
 
       setState(() {
@@ -263,7 +266,7 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
                         ),
                         onPressed: () {
                           Navigator.pop(context);
-                          widget.onLocationPicked?.call(_selectedLocation!, _address);
+                          widget.onLocationPicked?.call(_selectedLocation!, _address,streetName);
                           _showSnackBar('Location picked successfully',context);
                         },
                         child: const Text(

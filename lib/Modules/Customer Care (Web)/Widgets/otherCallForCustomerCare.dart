@@ -7,12 +7,13 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../Controllers/CustomerCareWebMainProvider.dart';
+import '../modalClass/jobRoles.dart';
 import 'AssignCheckBoxForCustomer.dart';
 
 class OtherCallForCustomerCare extends StatelessWidget {
-  final String cusId;
+  final String cusId,route,routeId;
 
-  const OtherCallForCustomerCare({super.key, required this.cusId});
+  const OtherCallForCustomerCare({super.key, required this.cusId,required this.route,required this.routeId});
 
   @override
 
@@ -70,7 +71,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
                       ),
                       TextFormField(
                         controller: value14.messageController,
-                        readOnly: true,
+                        // readOnly: true,
 
                         decoration: InputDecoration(
                           border: OutlineInputBorder(
@@ -98,7 +99,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 10),
-                    height: 50,
+                    height: height /3,
                     width: 500,
                     decoration: BoxDecoration(
                       color: Colors.white,
@@ -115,13 +116,21 @@ class OtherCallForCustomerCare extends StatelessWidget {
                     value12.pickTicketImage(context,"othercall","",0);
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    height:50,
-                    width: 500,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    height: height / 15.5,
+                    width: width/4,
+                    // width: formElementWidth,
                     decoration: BoxDecoration(
-                      color: whiteFFFF,
+                      color: blueDBF3,
                       borderRadius: BorderRadius.circular(12),
                     ),
+                    // padding: const EdgeInsets.symmetric(horizontal: 10),
+                    // height:50,
+                    // width: 500,
+                    // decoration: BoxDecoration(
+                    //   color: whiteFFFF,
+                    //   borderRadius: BorderRadius.circular(12),
+                    // ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -129,7 +138,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
                           text: "Upload Photo",
                           fontSize: font11,
                           fontweight: wt500,
-                          color: black1111,
+                          color: violet3F9D,
                         ),
                         const Icon(
                           Icons.add_photo_alternate_outlined,
@@ -181,7 +190,8 @@ class OtherCallForCustomerCare extends StatelessWidget {
                 ),
               ],
             ),
-            const Assigncheckboxforcustomer(),
+             // Assigncheckboxforcustomer(from: '',),
+            AssignCheckBoxForOtherCall(from: '', routeId: routeId, routeNo: route,),
             sizedBoxHT5,
             Consumer<CustomerCareWebMainProvider>(
                 builder: (context1, provider, child) {
@@ -237,12 +247,30 @@ class OtherCallForCustomerCare extends StatelessWidget {
                       onTap: () async {
                         final jobRoleError = value19.jobRollValidation(selectedAgents: value19.selectedAgents);
 
-                        if (jobRoleError == null) {
+                        final selectedJobRoll = value19.fetchOtherCallJobRolesList.firstWhere(
+                              (role) => role.isJobRollSelected == true,
+                          orElse: () => JobRolls(
+                            isJobRollSelected: false,
+                            jobRollID: "",
+                            jobRollName: 'No Role',
+                          ),
+                        );
+
+                        print("jxhvgadasdsdmmmmmmmmmmmmmmmmmmmm ${value19.radioVal}");
+                        if (!selectedJobRoll.isJobRollSelected) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text("Please select a job role"),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        }
+                        // if (jobRoleError == null) {
                           if (value19.messageController.text.isNotEmpty) {
                             final result = await value19.addOtherCallToFirestore(
                               customerId: cusId,
                               remark: value19.remarkForCallOtherCT.text,
-                              customerMessage: value19.messageController.text,
+                              customerMessage: value19.messageController.text,routeNumber: route,
                               context: context,
                             );
 
@@ -258,6 +286,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
 
                             if (result.success) {
                               value19.clearCallOtherFormData();
+                              value19.clearCustomerMessage();
                             }
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -268,15 +297,15 @@ class OtherCallForCustomerCare extends StatelessWidget {
                               ),
                             );
                           }
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(jobRoleError),
-                              backgroundColor: Colors.red,
-                              duration: const Duration(seconds: 2),
-                            ),
-                          );
-                        }
+                        // } else {
+                        //   ScaffoldMessenger.of(context).showSnackBar(
+                        //     SnackBar(
+                        //       content: Text(jobRoleError),
+                        //       backgroundColor: Colors.red,
+                        //       duration: const Duration(seconds: 2),
+                        //     ),
+                        //   );
+                        // }
 
       },
                       child: Container(

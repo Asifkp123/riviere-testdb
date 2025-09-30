@@ -15,6 +15,8 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
@@ -55,7 +57,7 @@ class AssignedToMeScreen extends StatelessWidget {
                 value.selectedRouteCategoryForAssignedToMe;
             return Column(
               children: [
-                CustomCustomerTabBar(
+                CustomCustomerTabBarSm(
                   categories:  const ["Pending", "Assigned"],
                   selectedCategory: selectedCategoryForAssignedToMe,
                   onCategorySelected: (category) {
@@ -193,12 +195,15 @@ Widget pending(BuildContext context, String addedById,
                                 ),
                               ),
                               // Complaint Brief
-                              Text(
-                                task.complaintBrief ?? '-',
-                                style: GoogleFonts.inter(
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 12,
+                              SizedBox(
+                                width: width*.82,
+                                child: Text(
+                                  task.complaintBrief ?? '-',
+                                  style: GoogleFonts.inter(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 12,
+                                  ),
                                 ),
                               ),
                               // Customer Message
@@ -447,11 +452,107 @@ Widget pending(BuildContext context, String addedById,
                       ),
                     ),
 
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        children: [
+                          Image.asset(
+                            "assets/icons/routeIcon.png",
+                            width: 20,
+                            height: 20,
+                            color:Colors.black,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              task.routeNumber,
+                              style: GoogleFonts.inter(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w400,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // const SizedBox(height: 16),
+                    // task.callTypeStatus == "REQUESTED"
+                    //     ? SizedBox()
+                    //     : isThisTaskUpdating
+                    //     ? CircularProgressIndicator()
+                    //     : Container(
+                    //   width: double.infinity,
+                    //   padding: const EdgeInsets.symmetric(vertical: 10),
+                    //   decoration: BoxDecoration(
+                    //     color: blue008E,
+                    //     borderRadius: BorderRadius.circular(18),
+                    //   ),
+                    //   child: InkWell(
+                    //     onTap: () {
+                    //       showDialog(
+                    //         context: context,
+                    //         builder: (context) => AlertDialog(
+                    //           title: Text("Confirm Assignment"),
+                    //           content: Text("Do you want to assign this task to the route?"),
+                    //           actions: [
+                    //             TextButton(
+                    //               onPressed: () {
+                    //                 Navigator.of(context).pop();
+                    //               },
+                    //               child: Text("Cancel"),
+                    //             ),
+                    //             TextButton(
+                    //               onPressed: () {
+                    //                 Navigator.of(context).pop();
+                    //                 provider.updateTaskOnAssign(
+                    //                   regionId: regionId,
+                    //                   addedById: addedById,
+                    //                   addedByName: addedByName,
+                    //                   docId: task.id,
+                    //                   context: context,
+                    //                 );
+                    //               },
+                    //               child: Text("OK"),
+                    //             ),
+                    //           ],
+                    //         ),
+                    //       );
+                    //     },
+                    //     borderRadius: BorderRadius.circular(8),
+                    //     child: Row(
+                    //       mainAxisAlignment: MainAxisAlignment.center,
+                    //       children: [
+                    //         Image.asset(
+                    //           "assets/images/assignIcon.png",
+                    //           scale: 3.5,
+                    //           color: Colors.white,
+                    //         ),
+                    //         const SizedBox(width: 8),
+                    //         Text(
+                    //           "Assign to Route",
+                    //           style: GoogleFonts.poppins(
+                    //             color: Colors.white,
+                    //             fontWeight: FontWeight.w500,
+                    //             fontSize: 14,
+                    //           ),
+                    //         ),
+                    //       ],
+                    //     ),
+                    //   ),
+                    // ),
+
                     const SizedBox(height: 16),
                     task.callTypeStatus=="REQUESTED"?
-                    SizedBox():
+                    const SizedBox():
                     isThisTaskUpdating ?
-                       CircularProgressIndicator():
+                    const CircularProgressIndicator():
+                    /// Case handled by sales manager
+                    task.callType == "TICKET" &&
+                        task.mainIssue != "Replacement" &&
+                        task.mainIssue != "Other" &&
+                        task.mainIssue != "Equipment Issue"?
+                    const SizedBox():
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -466,6 +567,7 @@ Widget pending(BuildContext context, String addedById,
                            addedById: addedById,
                            addedByName: addedByName,
                            docId: task.id,
+                           cutomerRoute: task.routeNumber,
                            context: context
                          );
                         },
@@ -480,7 +582,7 @@ Widget pending(BuildContext context, String addedById,
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              "Assign to Route",
+                              "Assign Task ",
                               style: GoogleFonts.poppins(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w500,
@@ -541,203 +643,329 @@ IconData _getIconForCallType(String callType) {
   }
 }
 
-//
-// return ListView.separated(
-// separatorBuilder: (BuildContext context, int index) {
-// return const SizedBox(height: 10);
-// },
-// itemCount: items.length,
-// itemBuilder: (BuildContext context, int index) {
-// final item = items[index];
-//
-// // String requestType = 'Shift Customer';
-// String requestType = 'Phone Order';
-//
-// Map<String, String> locationIcons = {
-// 'region': "assets/images/globeSearch.png",
-// 'location': "assets/images/location.png",
-// 'mainRoad': "assets/images/road.png",
-// 'streetName': "assets/images/streetBoard.png",
-// 'buildingName': "assets/images/buildings.png",
-// };
-//
-// // Get location details to display
-// List<Map<String, String>> locationDetails = [
-// {'key': 'region', 'value': item.region, 'icon': locationIcons['region']!},
-// {'key': 'location', 'value': item.location, 'icon': locationIcons['location']!},
-// {'key': 'mainRoad', 'value': item.mainRoad, 'icon': locationIcons['mainRoad']!},
-// {'key': 'streetName', 'value': item.streetName, 'icon': locationIcons['streetName']!},
-// {'key': 'buildingName', 'value': "${item.buildingName} - ${item.buildingNumber}", 'icon': locationIcons['buildingName']!},
-// ];
-//
-// return InkWell(
-// onTap: () {
-// // provider.toggle(index);
-// },
-// child: AnimatedContainer(
-// duration: const Duration(milliseconds: 300),
-// padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-// decoration: BoxDecoration(
-// color: whiteFFFF,
-// borderRadius: BorderRadius.circular(8)
-// ),
-// child: Column(
-// mainAxisAlignment: MainAxisAlignment.spaceBetween,
-// crossAxisAlignment: CrossAxisAlignment.start,
-// children: [
-// // Header row with requestType and addedByType
-// Row(
-// mainAxisAlignment: MainAxisAlignment.spaceBetween,
-// children: [
-// Container(
-// padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-// decoration: BoxDecoration(
-// color: blueFAFC,
-// borderRadius: BorderRadius.circular(18)
-// ),
-// child: Row(
-// mainAxisSize: MainAxisSize.min,
-// mainAxisAlignment: MainAxisAlignment.spaceBetween,
-// children: [
-// const Icon(
-// Icons.call_outlined,
-// color: blue2C3F,
-// size: 18,
-// ),
-// sizedBoxWT5,
-// Text(
-// requestType,
-// style: GoogleFonts.inter(
-// color: blue2C3F,
-// fontWeight: FontWeight.w500,
-// fontSize: 12,
-// )
-// )
-// ],
-// ),
-// ),
-//
-// // Added By Type indicator on the right
-// Text(
-// addedByType,
-// style: GoogleFonts.inter(
-// color: blue2C3F,
-// fontWeight: FontWeight.w500,
-// fontSize: 12,
-// )
-// ),
-// ],
-// ),
-// const SizedBox(height: 15),
-//
-// ListView.separated(
-// shrinkWrap: true,
-// physics: const NeverScrollableScrollPhysics(),
-// itemBuilder: (context, detailIndex) {
-// final detail = locationDetails[detailIndex];
-// return Row(
-// children: [
-// Image.asset(
-// detail['icon']!,
-// scale: detail['icon'] == "assets/images/buildings.png" ? 4.5 : 2.9,
-// color: Colors.black,
-// ),
-// sizedBoxWT15,
-// Text(
-// detail['value']!,
-// style: GoogleFonts.poppins(
-// color: detail['key'] == 'location' ? blue8ED0 : black0000,
-// fontWeight: FontWeight.w400,
-// fontSize: 14,
-// )
-// ),
-// ],
-// );
-// },
-// separatorBuilder: (context, index) => sizedBoxHT10,
-// itemCount: locationDetails.length
-// ),
-//
-// const SizedBox(height: 16),
-//
-// InkWell(
-// onTap: () {
-// final NavigatorState navigator = Navigator.of(context);
-//
-// print(addedByType +" kkkkkkkkkkkk "+ item.docId);
-//
-// // if (addedByType == "Customer Care") {
-//
-// provider.assignPendingRequest(
-// context,
-// item.docId,
-// addedById,
-// addedByName,
-// addedByPhone
-// );
-//
-// // Use a safer approach for delayed navigation
-// Timer(const Duration(seconds: 2), () {
-// // Check if navigator is still mounted before using it
-// if (navigator.mounted) {
-// navigator.pushAndRemoveUntil(
-// MaterialPageRoute(
-// builder: (context) => AssignedToMeScreen(
-// addedById: addedById,
-// addedByName: addedByName,
-// addedByPhone: addedByPhone,regionId: addedRegion,addedRegion: addedRegion,
-// ),
-// ),
-// (route) => false, // Clear the stack
-// );
-// }
-// });
-// } else {
-//   // Navigate with the current request ID as before
-//   print("Pressed assign to route");
-//   callNext(
-//       AssignToRouteScreen(
-//         requestId: item.docId,
-//         addedById: addedById,
-//         addedByName: addedByName,
-//         addedByPhone: addedByPhone,
-//       ),
-//       context
-//   );
-// }
-// },
-// child: Container(
-// width: width,
-// padding: const EdgeInsets.symmetric(vertical: 10),
-// decoration: BoxDecoration(
-// color: blue008E,
-// borderRadius: BorderRadius.circular(18)
-// ),
-// child: Center(
-// child: Row(
-// mainAxisAlignment: MainAxisAlignment.center,
-// children: [
-// Image.asset(
-// "assets/images/assignIcon.png",
-// scale: 3.5,
-// ),
-// const SizedBox(width: 5),
-// Text(
-// "Assign to Route",
-// style: GoogleFonts.poppins(
-// color: whiteFFFF,
-// fontWeight: FontWeight.w500,
-// fontSize: 14,
-// )
-// ),
-// ],
-// ),
-// ),
-// ),
-// ),
-// ],
-// ),
-// ),
-// );
-// }
-// );
+class RouteSelectionScreen extends StatelessWidget {
+  final String taskId;
+  final String callType;
+  final String shiftedRegionId;
+  final String addedById;
+  final String addedByName;
+
+  const RouteSelectionScreen({
+    super.key,
+    required this.taskId,
+    required this.callType,
+    required this.shiftedRegionId,
+    required this.addedById,
+    required this.addedByName,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: whiteF7F7,
+      appBar: Appbar_Widget(
+        title: "Assign Task",
+        fontSize: 16,
+        fontWeight: wt500,
+        onBackPressed: () {
+          finish(context);
+        },
+      ),
+      body: Consumer<SalesManagerHomeScreenProvider>(
+        builder: (context5, provider, child) {
+
+          return Column(
+            children: [
+           sizedBoxHT12,
+              if(provider.needTaskCheckBox)
+              CheckBoxList(
+                items: provider.taskAssignList,
+                onChanged: provider.updateItem,
+              ),
+              // Routes List
+              Align(
+                  alignment:const Alignment(-.9, 0),
+                  child: Text_Widget(text:provider.isAssignedToSalesEx?
+                  "Sales Executives":"Routes",fontSize: 14,fontweight: FontWeight.w500,)),
+              if(!provider.isAssignedToSalesEx)
+              Expanded(
+                child: provider.routesLoading
+                    ? Center(child: Image.asset('assets/loading.gif', scale: 5))
+                    : provider.routesList.isEmpty
+                    ? Center(
+                  child: Text(
+                    'No routes found for this region',
+                    style: GoogleFonts.inter(fontSize: 16, color: Colors.grey[600]),
+                  ),
+                )
+                    : ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: provider.routesList.length,
+                  itemBuilder: (context, index) {
+                    final route = provider.routesList[index];
+                    bool isSelected = provider.selectedRouteId == route.routeId;
+
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(
+                        color: isSelected ? Colors.blue.withOpacity(0.1) : Colors.white,
+                        border: Border.all(
+                          color: isSelected ? Colors.blue : Colors.grey.withOpacity(0.3),
+                          width: isSelected ? 2 : 1,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.1),
+                            spreadRadius: 1,
+                            blurRadius: 4,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () {
+                          provider.selectRoute(route.routeId, route.routeNo);
+                        },
+                        child: _buildRouteHeader(route.routeNo, isSelected),
+                      ),
+                    );
+
+                  },
+                ),
+              ),
+             if(provider.isAssignedToSalesEx)
+              Expanded(
+                child: provider.loadingExecutives
+                    ? Center(child: Image.asset('assets/loading.gif', scale: 5))
+                    : provider.salesExecutivesList.isEmpty
+                    ? Center(
+                  child: Text(
+                    'No sales executives found for this region',
+                    style: GoogleFonts.inter(fontSize: 16, color: Colors.grey[600]),
+                  ),
+                ) : ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: provider.salesExecutivesList.length,
+                  itemBuilder: (context, index) {
+                    final executive = provider.salesExecutivesList[index];
+                    bool isSelected = provider.selectedExecutiveId == executive.userId;
+
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(
+                        color: isSelected ? Colors.blue.withOpacity(0.1) : Colors.white,
+                        border: Border.all(
+                          color: isSelected ? Colors.blue : Colors.grey.withOpacity(0.3),
+                          width: isSelected ? 2 : 1,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.1),
+                            spreadRadius: 1,
+                            blurRadius: 4,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () {
+                          provider.selectExecutive(executive.userId, executive.userName);
+                        },
+                        child: _buildExecutiveHeader(executive.userName, isSelected),
+                      ),
+                    );
+
+                  },
+                ),
+              ),
+              // Bottom Buttons
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: const BoxDecoration(
+                  color: whiteF7F7,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: SecondaryButton_Widget(
+                        text: 'Cancel',
+                        fontSize: font12,
+                        onPressed: () {
+                          provider.clearRouteSelection();
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: "Assign",
+                        onPressed: provider.isAssigningRoute ? null : () {
+                          if(provider.selectedRouteId==null&&provider.selectedExecutiveId==null){
+                            showSnackbar(context, "Please select at least one");
+                          }else{
+                            provider.assignRouteToTask(context: context, taskId: taskId, callType: callType);
+                          }
+
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+Widget _buildRouteHeader(String routeNumber, bool isSelected) {
+  return Padding(
+    padding: const EdgeInsets.all(16),
+    child: Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(5),
+          width: 35,
+          height: 30,
+          decoration: BoxDecoration(
+            color: isSelected
+                ? Colors.blue.withOpacity(0.2)
+                : Color(0x26008ED0),
+            shape: BoxShape.circle,
+          ),
+          child: Image.asset(
+            'assets/icons/route-03New.png',
+            fit: BoxFit.contain,
+            color: isSelected ? Colors.blue : Color(0xFF008ED0),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Route $routeNumber',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: isSelected ? Colors.blue : Colors.black,
+              ),
+            ),
+          ],
+        ),
+        // Spacer(),
+        // Icon(
+        //   isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
+        //   color: isSelected ? Colors.blue : Colors.grey,
+        // ),
+      ],
+    ),
+  );
+}
+Widget _buildExecutiveHeader(String executiveName, bool isSelected) {
+  return Padding(
+    padding: const EdgeInsets.all(16),
+    child: Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(5),
+          width: 35,
+          height: 30,
+          decoration: BoxDecoration(
+            color: isSelected
+                ? Colors.blue.withOpacity(0.2)
+                : Color(0x26008ED0),
+            shape: BoxShape.circle,
+          ),
+          // child: Image.asset(
+          //   'assets/icons/route-03New.png',
+          //   fit: BoxFit.contain,
+          //   color: isSelected ? Colors.blue : Color(0xFF008ED0),
+          // ),
+          child: Icon(Icons.person,color: isSelected ? Colors.blue : const Color(0xFF008ED0),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              executiveName,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: isSelected ? Colors.blue : Colors.black,
+              ),
+            ),
+          ],
+        ),
+        // Spacer(),
+        // Icon(
+        //   isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
+        //   color: isSelected ? Colors.blue : Colors.grey,
+        // ),
+      ],
+    ),
+  );
+}
+
+
+class CheckBoxModel {
+  final String title;
+  final bool value;
+
+  CheckBoxModel({required this.title, required this.value});
+
+  CheckBoxModel copyWith({String? title, bool? value}) {
+    return CheckBoxModel(
+      title: title ?? this.title,
+      value: value ?? this.value,
+    );
+  }
+}
+
+class CheckBoxList extends StatelessWidget {
+  final List<CheckBoxModel> items;
+  final Function(CheckBoxModel) onChanged;
+
+  const CheckBoxList({super.key, required this.items, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start, // or spaceEvenly / center
+        children: items.map((item) {
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Checkbox(
+                value: item.value,
+                onChanged: (val) {
+                  onChanged(item.copyWith(value: val ?? false));
+                },
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(4.0),
+                ),
+                activeColor: const Color(0xFF3F9DE0),
+                checkColor: Colors.white,
+                side: const BorderSide(color: Color(0xFF9F9F9F)),
+              ),
+              Text_Widget(text:item.title,fontSize: 14,),
+              const SizedBox(width: 20), // spacing between checkboxes
+            ],
+          );
+        }).toList(),
+      ),
+    );
+
+  }
+}

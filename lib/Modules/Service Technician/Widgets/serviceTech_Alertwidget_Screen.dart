@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
+import '../../../Models/productModel.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../../Salesman/models/serviceRequestSalesman.dart';
@@ -23,14 +24,22 @@ import '../../Salesman/views/serviceAgreementScreen/views/Service Agreement For 
 import '../views/homeScreen/facilityPickedUpServiceDetails_Screen.dart';
 import '../views/homeScreen/salesPending_ServiceDetailsInvoice_Screen.dart';
 
-void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId) {
+void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId,String serialNo) {
   Future<void> _selectDate(BuildContext context) async {
     final homeProvider = Provider.of<ServiceTechProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: homeProvider.selectedDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
+      lastDate: DateTime(2200),
+      firstDate: DateTime.now(),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme:  const ColorScheme.light(primary: blue3F9D)
+          ),
+          child: child!,
+        );
+      },
     );
 
     if (picked != null && picked != homeProvider.selectedDate) {
@@ -73,11 +82,11 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Text_Widget(
-                    text:from=="IN_PROGRESS"? "Add Estimate Date & Time":"Edit Estimate Date & Time", fontSize: 14,
+                    text:from=="IN_PROGRESS"? "Edit Estimate Date & Time":"Add Estimate Date & Time", fontSize: 14,
                     fontweight: FontWeight.w600,color: black1111,),
-                  SizedBox(height: 20,),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 2),
+                  const SizedBox(height: 20,),
+                  const Padding(
+                    padding: EdgeInsets.only(left: 2),
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: Text_Widget(
@@ -88,7 +97,8 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId
                       ),
                     ),
                   ),
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
                         height: 45,
@@ -129,12 +139,12 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId
                         onTap: () => _selectDate(context),
                         child: Container(
                           padding:
-                          EdgeInsets.symmetric(vertical: 10.5, horizontal: 12),
+                          const EdgeInsets.symmetric(vertical: 10.5, horizontal: 12),
                           decoration: BoxDecoration(
                             color: greyEBEB,
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child:  Center(
+                          child:  const Center(
                               child: Icon(
                                 Icons.calendar_month_outlined,
                                 color: black1111,
@@ -145,9 +155,9 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId
 
                     ],
                   ),
-                  SizedBox(height: 10,),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 2),
+                  const SizedBox(height: 10,),
+                  const Padding(
+                    padding: EdgeInsets.only(left: 2),
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: Text_Widget(
@@ -158,7 +168,8 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId
                       ),
                     ),
                   ),
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
                         height: 45,
@@ -216,9 +227,10 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId
                     ],
                   ),
                   sizedBoxHT15,
-                  Container(
+                  SizedBox(
                     height: 37,
-                    child: Row(mainAxisSize: MainAxisSize.max,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.max,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         InkWell(
@@ -246,31 +258,10 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId
 
               InkWell(
                 onTap: () async {
-                  SharedPreferences prefs = await SharedPreferences
-                      .getInstance();
-                  String staffEmployeeId = '';
-                  String staffPhone = '';
-                  String staffRegion = '';
-                  String staffRegionId = '';
-                  String staffId = '';
-                  String staffName = '';
-                  String staffRouteNumber = ''; // if required
-                  String staffDesignation = '';
-                  String userPhoto = '';
-                  // Save staff details to SharedPreferences
-                  await prefs.setString(
-                      'serviceTechnicianEmployeeId', staffEmployeeId);
-                  await prefs.setString(
-                      'serviceTechnicianphoneNumber', staffPhone);
-                  await prefs.setString('region', staffRegion);
-                  await prefs.setString('regionId', staffRegionId);
-                  await prefs.setString('userId', staffId);
-                  await prefs.setString('userName', staffName);
-                  await prefs.setString('staff_phone', staffPhone);
-                  await prefs.setString('job_role', staffDesignation);
-                  await prefs.setString('userimage', userPhoto);
                   final updatedDate = SerTechPro.selectedDate;
                   final updatedTime = SerTechPro.selectedTime;
+                  Servicerequestcontrollers servReq =
+                  Provider.of<Servicerequestcontrollers>(context, listen: false);
 
                   if (updatedDate != null && updatedTime != null) {
                     final updatedDateTime = DateTime(
@@ -280,53 +271,19 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId
                       updatedTime.hour,
                       updatedTime.minute
                     );
-           print("catchhhhh");
+
                   print(updatedDateTime.toString);
-                    await FirebaseFirestore.instance
-                        .collection(
-                        'SERVICE_REQUEST') // Adjust the collection name as per your Firestore structure
-                        .doc(
-                        requestId) // Use the CUSTOMER_ID from the complaint details
-                        .update({
-                      'ESTIMATED_SERVICE_TIME': updatedDateTime,
-                    });
-                  }
-                  if (from == "POSTPONED") {
-                    mainPro.setServiceTechCategory("Postponed");
-                  } else {
-                    mainPro.setServiceTechCategory("In Progress");
-                  }
-                    // Call navigation
-                    callNextReplacement(
-                      from == "POSTPONED"
+               print("fggggggggggggggggggg $requestId");
+                    SerTechPro.updateServicePendingDate(from,serialNo,requestId,updatedDateTime, servReq);
+                    finish(context);
 
-                          ? ServiceTechnicianHomeScreen(
-                          selectedServiceCategory: "POSTPONED",
-                          userPhone: staffPhone,
-                          userId: staffId,
-                          userName: staffName,
-                          userRouteNumber: staffRouteNumber,
-                          // ensure this variable is defined
-                          userRegionId: staffRegionId,
-                          userRegion: staffRegion,
-                          userDesignation: staffDesignation,
-                          userPhoto: userPhoto
+                  }
+                  // if (from == "POSTPONED") {
+                  //   mainPro.setServiceTechCategory("Postponed");
+                  // } else {
+                  //   mainPro.setServiceTechCategory("In Progress");
+                  // }
 
-                      )
-                          : ServiceTechnicianHomeScreen(
-                          selectedServiceCategory: "IN_PROGRESS",
-                          userPhone: staffPhone,
-                          userId: staffId,
-                          userName: staffName,
-                          userRouteNumber: staffRouteNumber,
-                          // ensure this variable is defined
-                          userRegionId: staffRegionId,
-                          userRegion: staffRegion,
-                          userDesignation: staffDesignation,
-                          userPhoto: userPhoto
-                      ),
-                      context,
-                    );
                   },
                 child: Container(
                   width: width / 2.6,
@@ -358,6 +315,7 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId
     },
   );
 }
+
 void servicedSuccessAlertDialog(BuildContext context,  String userId,
      String userName,
      String userPhone,
@@ -595,7 +553,7 @@ String userPhoto, ServiceRequestSalesMan request,String from
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-               Text_Widget(
+               const Text_Widget(
                    text: "Product Serial Number",
                    fontSize: 12,
                  fontweight: FontWeight.w400,
@@ -622,7 +580,7 @@ String userPhoto, ServiceRequestSalesMan request,String from
                                 Navigator.of(context).pop();
                                 from=='Standby'?
 
-                                callNextReplacement(ServiceScreenForPhoneOrders(addedByPhone: userPhone,addedById: userId,addedByName:userName,request: request,), context):
+                                callNextReplacement(ServiceScreenForPhoneOrders(addedByPhone: userPhone,addedById: userId,addedByName:userName,request: request, region: userRegion,regionId: userRegionId,), context):
                                callNextReplacement(ServiceTechnicianHomeScreen(
                                  selectedServiceCategory: 'Postponed',
                                  userId: userId,
@@ -664,7 +622,8 @@ String userPhoto, ServiceRequestSalesMan request,String from
                                 Navigator.of(context).pop();
                                 from=='Standby'?
 
-                                callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: userPhone,addedById: userId,addedByName: userName,requestId:request.serviceRequestId,from: 'Standby',request: request,), context):
+                                callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: userPhone,addedById: userId,addedByName: userName,
+                                  requestId:request.serviceRequestId,from: 'Standby',request: request, region: userRegion,regionId: userDesignation, serialNumber: '', products: ServiceProductModel.empty(),), context):
 
                                 callNextReplacement(ServiceDetailsScreen2(userId: userId,
                                   userName: userName,
@@ -879,7 +838,15 @@ void alertDialogForPostponed(
       context: context,
       initialDate: homeProvider.selectedDate ?? DateTime.now(),
       firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 365)), // Allow future dates
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme:const ColorScheme.light(primary: blue3F9D),
+          ),
+          child: child!,
+        );
+      },
     );
 
     if (picked != null && picked != homeProvider.selectedDate) {
@@ -914,7 +881,7 @@ void alertDialogForPostponed(
           borderRadius: BorderRadius.circular(20),
         ),
         content: Consumer<ServiceTechProvider>(
-          builder: (context, serTechPro, _) {
+          builder: (context5, serTechPro, _) {
             return Container(
               width: width,
               decoration: BoxDecoration(
@@ -1095,24 +1062,34 @@ void alertDialogForPostponed(
                     ),
                     child: Autocomplete<String>(
                       optionsBuilder: (TextEditingValue textEditingValue) {
-                        return generateReasons().where((String place) => place
+                        return generateReasons()
+                            .where((String place) => place
                             .toLowerCase()
-                            .contains(textEditingValue.text.toLowerCase())).toList();
+                            .contains(textEditingValue.text.toLowerCase()))
+                            .toList();
                       },
                       displayStringForOption: (String option) => option,
                       fieldViewBuilder: (BuildContext context,
                           TextEditingController fieldTextEditingController,
                           FocusNode fieldFocusNode,
                           VoidCallback onFieldSubmitted) {
-                        // Initialize the controller with the current reason if any
+                        // Initialize once with your external controller's value
                         fieldTextEditingController.text = reasonController.text;
+
+                        // Keep both controllers in sync safely
+                        fieldTextEditingController.addListener(() {
+                          if (reasonController.text != fieldTextEditingController.text) {
+                            reasonController.text = fieldTextEditingController.text;
+                          }
+                        });
+
                         return TextField(
                           textAlign: TextAlign.left,
                           focusNode: fieldFocusNode,
                           controller: fieldTextEditingController,
                           decoration: InputDecoration(
-                            contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 20, vertical: 12),
+                            contentPadding:
+                            const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                             border: const OutlineInputBorder(
                               borderRadius: BorderRadius.all(Radius.circular(8)),
                               borderSide: BorderSide.none,
@@ -1136,20 +1113,15 @@ void alertDialogForPostponed(
                               onTap: () {
                                 fieldFocusNode.requestFocus();
                               },
-                              child: const Icon(
-                                  Icons.keyboard_arrow_down,
-                                  size: 17,
-                                  color: black0000),
+                              child: const Icon(Icons.keyboard_arrow_down,
+                                  size: 17, color: black0000),
                             ),
                           ),
-                          style:  TextStyle(fontWeight: wt400, fontSize: 14),
-                          onChanged: (value) {
-                            reasonController.text = value; // Update reason
-                          },
+                          style: TextStyle(fontWeight: wt400, fontSize: 14),
                         );
                       },
                       onSelected: (String selection) {
-                        reasonController.text = selection; // Store selected reason
+                        reasonController.text = selection; // Safe update
                       },
                       optionsViewBuilder: (BuildContext context,
                           AutocompleteOnSelected<String> onSelected,
@@ -1177,11 +1149,9 @@ void alertDialogForPostponed(
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Text(
-                                            option,
-                                            style:  TextStyle(
-                                                fontWeight: wt500, color: grey5454),
-                                          ),
+                                          Text(option,
+                                              style: TextStyle(
+                                                  fontWeight: wt500, color: grey5454)),
                                           const SizedBox(height: 10),
                                         ],
                                       ),
@@ -1194,9 +1164,10 @@ void alertDialogForPostponed(
                         );
                       },
                     ),
+
                   ),
                   sizedBoxHT15,
-                  Container(
+                  SizedBox(
                     height: 37,
                     child: Row(
                       mainAxisSize: MainAxisSize.max,
@@ -1228,61 +1199,41 @@ void alertDialogForPostponed(
                           onTap: () async {
                             final dateStr = serTechPro.selectedDateController.text.trim();
                             final timeStr = serTechPro.selectedTimeController.text.trim();
-                            final reason = reasonController.text.trim();
+                            final reason  = reasonController.text.trim();
 
-                            if (dateStr.isEmpty || timeStr.isEmpty || reason.isEmpty) {
+                            // Validate required inputs in one go
+                            if ([dateStr, timeStr, reason].any((e) => e.isEmpty)) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                    content: Text('Please select date, time, and reason')),
+                                const SnackBar(content: Text('Please select date, time, and reason')),
                               );
                               return;
                             }
 
-                            DateTime eta;
+                            // Parse DateTime safely
+                            late DateTime eta;
                             try {
-                              eta = DateFormat('dd/MM/yyyy hh:mm a').parse(
-                                "$dateStr $timeStr",
-                              );
-                            } on FormatException {
+                              eta = DateFormat('dd/MM/yyyy hh:mm a').parse('$dateStr $timeStr');
+                            } catch (_) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(content: Text('Invalid date/time format')),
                               );
                               return;
                             }
 
-                            // Call postponedRequest with the selected reason
+                            // Debug log
+                            debugPrint("Postponed requestId: ${request.serviceRequestId}");
+
+                            // API call
                             await serviceReqPro.postponedRequest(
                               request.serviceRequestId,
                               eta,
-                              reason, // Use the selected reason
+                              reason,
+                              request.serialNumber,
                             );
 
-                            // Save staff details to SharedPreferences using input parameters
-                            SharedPreferences prefs = await SharedPreferences.getInstance();
-                            await prefs.setString('serviceTechnicianEmployeeId', userId);
-                            await prefs.setString('serviceTechnicianphoneNumber', userPhone);
-                            await prefs.setString('region', userRegion);
-                            await prefs.setString('regionId', userRegionId);
-                            await prefs.setString('userId', userId);
-                            await prefs.setString('userName', userName);
-                            await prefs.setString('staff_phone', userPhone);
-                            await prefs.setString('job_role', userDesignation);
-
-                            // Navigate to ServiceTechnicianHomeScreen
-                            callNextReplacement(
-                              ServiceTechnicianHomeScreen(
-                                selectedServiceCategory: "Postponed",
-                                userId: userId,
-                                userName: userName,
-                                userPhone: userPhone,
-                                userRouteNumber: userRouteNumber,
-                                userRegionId: userRegionId,
-                                userRegion: userRegion,
-                                userDesignation: userDesignation,
-                                userPhoto: userPhoto,
-                              ),
-                              context,
-                            );
+                            // Close current screen(s)
+                            Navigator.pop(context);
+                            Navigator.pop(context);
                           },
                           child: Container(
                             width: width / 2.6,
@@ -1314,5 +1265,5 @@ void alertDialogForPostponed(
   );
 
   // Dispose of the reasonController to prevent memory leaks
-  reasonController.dispose();
+  // reasonController.dispose();
 }

@@ -164,8 +164,7 @@ class CustomTabBarHome extends StatelessWidget {
                           DateTime day = DateTime.now();
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
-                          driverPro.fetchSharedToDriverCompletedBuilding(firstDate, endDate, userRouteNumber);
+                          driverPro.fetchSharedToDriverCompletedBuilding(firstDate, endDate, userRouteNumber,userRegionId);
                         },
                         backgroundColor: selectedCategory == "Completed"
                             ? blue3F9D
@@ -188,7 +187,7 @@ class CustomTabBarHome extends StatelessWidget {
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-                          driverPro.fetchSharedToDriverCancelledBuilding(firstDate, endDate, userRouteNumber);
+                          driverPro.fetchSharedToDriverCancelledBuilding(firstDate, endDate, userRouteNumber,userRegionId);
                         },
                         backgroundColor: selectedCategory == "Cancelled"
                             ? blue3F9D

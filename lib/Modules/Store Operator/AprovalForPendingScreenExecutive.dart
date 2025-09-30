@@ -31,36 +31,8 @@ class AprovalForPendingSalesExecutive extends StatelessWidget {
     final executiveName = salesExecutiveName ??
         ModalRoute.of(context)?.settings.arguments as String?;
 
-    // Force data reload on page build
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (executiveName != null) {
-        final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-        // provider.getStockTransferForExecutive(executiveName);
-      }
-    });
-
-    // Initialize these lists
     List<Map<String, dynamic>> fiveGallonLoadingList = [];
     List<Map<String, dynamic>> fiveGallonUnloadingList = [];
-
-    final List<String> gallonBottleImg = [
-      'assets/bottleFilled_Img.png',
-      'assets/bottleEmpty_Img.png'
-    ];
-    final List<String> gallonBottleName = [
-      "Five Gallon Bottle",
-
-      'Empty Five Gallon',
-    ];
-
-
-
-    final List<String> petBottleImg = [
-      "assets/petBottles/220ml.png",
-      "assets/petBottles/b330ml.png",
-      "assets/petBottles/b500ml.png",
-      'assets/petBottles/petBottle.png'
-    ];
 
 
     var height = MediaQuery.of(context).size.height;
@@ -88,19 +60,6 @@ class AprovalForPendingSalesExecutive extends StatelessWidget {
             return productNames.toList();
           }
 
-          // Get all unique pet bottle product names
-          List<String> allPetBottleProducts = getAllUniqueProductNames(
-              value.petBottlesLoadingList,
-              value.petBottlesUnloadingList
-          );
-
-          // Get all unique accessory product names
-          List<String> allAccessoryProducts = getAllUniqueProductNames(
-              value.accessoriesLoadingList,
-              value.accessoriesUnloadingList
-          );
-
-
                 return Scaffold(
                     backgroundColor: whiteF7F7,
                     appBar: Appbar_Widget(
@@ -118,7 +77,7 @@ class AprovalForPendingSalesExecutive extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            BottleTrackerTable(),
+                            BottleTrackerTableExecutive(),
                           ],
                         ),
                       ),

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Widgets/buttonWidgets/basicButton_Widget.dart';
@@ -20,6 +21,7 @@ class CustomTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    SalesManProvider salesmanPro=Provider.of<SalesManProvider>(context,listen: false);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
@@ -28,24 +30,25 @@ class CustomTabBar extends StatelessWidget {
         borderRadius: BorderRadius.circular(10.91),
         color: whiteFFFF,
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
-                builder: (context3,salesmanPro,homeProvider,child) {
-                return SalesManHomeButton(
+      child: Row(
+        children: [
+          Consumer<SalesmenHomescreenProvider>(
+              builder: (context3,homeProvider,child) {
+              return Expanded(
+                child: SalesManHomeButton(
                   currentItem: homeProvider.selectedStatusCategory,
                   text: "Pending",
                   fontSize: font12,
                   fontweight: FontWeight.w400,
-                  text1: listLength,
-                  onPressed: () async {
+                  text1: salesmanPro.pendingBuildingCustomersCount.toString(),
+                  onPressed: ()=>runOnce(() async {
                     salesmanPro.searchController.clear();
                     salesmanPro.searchCustomerOrBuildings('');
                     final prefs = await SharedPreferences.getInstance();
                     String? route =  prefs.getString('route');
+                    String? regionId =  prefs.getString('regionId');
                     String? section = prefs.getString('section');
+                    String routeId = prefs.getStringList('routeId')?.first ?? '';
                     salesmanPro.buildingSearchClear();
                     homeProvider.selectCategory("Pending");
                     onCategorySelected("Pending");
@@ -55,39 +58,44 @@ class CustomTabBar extends StatelessWidget {
                     String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                     if (homeProvider.selectedMode != "Expand") {
                       homeProvider.toggleModeBuildingList();
-                      await salesmanPro.fetchPendingSaleBuildings(firstDate, endDate, route!, section!);
+                      salesmanPro.fetchSaleBuildings("pending",firstDate, endDate, routeId,route!,regionId!, section!);
+                
                       // salesmanPro.expandAllBuildings();
                     } else {
-                      await salesmanPro.fetchPendingSaleBuildings(firstDate, endDate, route!, section!);
+                      salesmanPro.fetchSaleBuildings("pending",firstDate, endDate,routeId, route!,regionId!, section!);
                       salesmanPro.expandAllBuildings();
                     }
                     // homeProvider.toggleModeBuildingList();
-
+                
                     salesmanPro.updateHomeDate(formattedDate,day);
                     // salesmanPro.fetchPendingSaleBuildings(firstDate,endDate,route!,section!);
-                  },
+                  }),
                   backgroundColor: homeProvider.selectedStatusCategory == "Pending"
                       ? blue3F9D
                       : const Color.fromRGBO(243, 243, 243, 1),
                   textColor:
                   homeProvider.selectedStatusCategory == "Pending" ? Colors.white : Colors.black,
-                );
-              }
-            ),
-            sizedBoxWT10,
-            Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
-              builder: (context3,salesmanPro,homeProvider,child) {
-                return SalesManHomeButton(
+                ),
+              );
+            }
+          ),
+          sizedBoxWT8,
+          Consumer<SalesmenHomescreenProvider>(
+            builder: (context3,homeProvider,child) {
+              return Expanded(
+                child: SalesManHomeButton(
                   currentItem: homeProvider.selectedStatusCategory,
                   text: "Completed",
                   fontSize: font12,
-                  text1: listLength,
-                  onPressed: () async {
+                  text1: salesmanPro.completedBuildingCustomersCount.toString(),
+                  onPressed: ()=>runOnce(() async {
                     salesmanPro.searchController.clear();
                     salesmanPro.searchCustomerOrBuildings('');
                     final prefs = await SharedPreferences.getInstance();
                     String? route =  prefs.getString('route');
                     String? section = prefs.getString('section');
+                    String? regionId =  prefs.getString('regionId');
+                    String routeId = prefs.getStringList('routeId')?.first ?? '';
                     salesmanPro.buildingSearchClear();
                     homeProvider.selectCategory("Completed");
                     onCategorySelected("Completed");
@@ -97,37 +105,41 @@ class CustomTabBar extends StatelessWidget {
                     String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                     if (homeProvider.selectedMode != "Expand") {
                       homeProvider.toggleModeBuildingList();
-                      await salesmanPro.fetchCompletedSaleBuildings(firstDate, endDate, route!, section!);
+                      salesmanPro.fetchSaleBuildings("completed",firstDate, endDate, routeId,route!,regionId!, section!);
                       // salesmanPro.expandAllBuildings();
                     } else {
-                      await salesmanPro.fetchCompletedSaleBuildings(firstDate, endDate, route!, section!);
+                      salesmanPro.fetchSaleBuildings("completed",firstDate, endDate, routeId,route!,regionId!, section!);
                       salesmanPro.expandAllBuildings();
                     }
                     salesmanPro.updateHomeDate(formattedDate,day);
                     // salesmanPro.fetchCompletedSaleBuildings(firstDate,endDate,route!,section!);
-                  },
+                  }),
                   backgroundColor: homeProvider.selectedStatusCategory == "Completed"
                       ? blue3F9D
                       : const Color.fromRGBO(243, 243, 243, 1),
                   textColor:
                   homeProvider.selectedStatusCategory == "Completed" ? Colors.white : Colors.black,
-                );
-              }
-            ),
-            sizedBoxWT10,
-            Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
-                builder: (context3,salesmanPro,homeProvider,child) {
-                return SalesManHomeButton(
+                ),
+              );
+            }
+          ),
+          sizedBoxWT8,
+          Consumer<SalesmenHomescreenProvider>(
+              builder: (context3,homeProvider,child) {
+              return Expanded(
+                child: SalesManHomeButton(
                   currentItem: homeProvider.selectedStatusCategory,
                   text: "Cancelled",
                   fontSize: font12,
-                  text1: listLength,
-                  onPressed: () async {
+                  text1: salesmanPro.cancelledBuildingCustomersCount.toString(),
+                  onPressed: ()=>runOnce(() async {
                     salesmanPro.searchController.clear();
                     salesmanPro.searchCustomerOrBuildings('');
                     final prefs = await SharedPreferences.getInstance();
                     String? route =  prefs.getString('route');
                     String? section = prefs.getString('section');
+                    String? regionId =  prefs.getString('regionId');
+                    String routeId = prefs.getStringList('routeId')?.first ?? '';
                     salesmanPro.buildingSearchClear();
                     homeProvider.selectCategory("Cancelled");
                     onCategorySelected("Cancelled");
@@ -137,25 +149,25 @@ class CustomTabBar extends StatelessWidget {
                     String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                     if (homeProvider.selectedMode != "Expand") {
                       homeProvider.toggleModeBuildingList();
-                      await salesmanPro.fetchCancelledSaleBuilding(firstDate, endDate, route!, section!);
+                      salesmanPro.fetchSaleBuildings("cancelled",firstDate, endDate,routeId, route!,regionId!, section!);
                       // salesmanPro.expandAllBuildings();
                     } else {
-                      await salesmanPro.fetchCancelledSaleBuilding(firstDate, endDate, route!, section!);
+                      salesmanPro.fetchSaleBuildings("cancelled",firstDate, endDate,routeId, route!,regionId!, section!);
                       salesmanPro.expandAllBuildings();
                     }
                     salesmanPro.updateHomeDate(formattedDate,day);
                     // await salesmanPro.fetchCancelledSaleBuilding(firstDate, endDate,route!,section!);
-
-                  },
+                
+                  }),
                   backgroundColor: homeProvider.selectedStatusCategory == "Cancelled"
                       ? blue3F9D
                       : const Color.fromRGBO(243, 243, 243, 1),
                   textColor: homeProvider.selectedStatusCategory == "Cancelled" ? Colors.white : Colors.black,
-                );
-              }
-            ),
-          ],
-        ),
+                ),
+              );
+            }
+          ),
+        ],
       ),
     );
   }
@@ -165,7 +177,7 @@ class CustomTabBar extends StatelessWidget {
 class CustomTabBarPhoneOrder extends StatelessWidget {
   final Function(String) onCategorySelected;
   final bool? showServiceTab;
-  CustomTabBarPhoneOrder(
+  const CustomTabBarPhoneOrder(
       {super.key, required this.onCategorySelected, this.showServiceTab});
 
   @override
@@ -217,6 +229,24 @@ class CustomTabBarPhoneOrder extends StatelessWidget {
                   textColor: salesHomePro.currentTabPhoneOrder == "Completed" ? Colors.white : Colors.black,
                 );
               }
+            ),
+
+            sizedBoxWT10,
+            Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+                builder: (context33,salesmanPro,salesHomePro,child) {
+                  return BasicButton_Widget_PhoneOrder(
+                    text: "Rescheduled",
+                    text1:salesmanPro.saleManPhoneOrdersList.length.toString(),
+                    onPressed: () {
+                      salesHomePro.selectCategoryPhoneOrder("Rescheduled");
+                      onCategorySelected("Rescheduled");
+                    },
+                    backgroundColor:salesHomePro.currentTabPhoneOrder == "Rescheduled"
+                        ? blue3F9D
+                        : const Color.fromRGBO(243, 243, 243, 1),
+                    textColor: salesHomePro.currentTabPhoneOrder == "Rescheduled" ? Colors.white : Colors.black,
+                  );
+                }
             ),
             sizedBoxWT10,
             Consumer2<SalesManProvider,SalesmenHomescreenProvider>(

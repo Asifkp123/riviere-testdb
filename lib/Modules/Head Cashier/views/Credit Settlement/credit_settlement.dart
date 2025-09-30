@@ -322,9 +322,13 @@ Widget CreditSettlementReport(BuildContext context) {
                                     child: Consumer2<HeadCashierProvider, PaginationProvider>(
                                       builder: (context, provider, paginationProvider, _) {
                                         if (provider.isLoadingSettlements) {
-                                          return Center(
-                                            child: CircularProgressIndicator(
-                                              color: blue3F9D,
+                                          return SizedBox(
+                                            height: height/2,
+                                            width: width/1.5,
+                                            child: const Center(
+                                              child: CircularProgressIndicator(
+                                                color: blue3F9D,
+                                              ),
                                             ),
                                           );
                                         }
@@ -557,9 +561,12 @@ Widget _buildPagination(int totalPages, PaginationProvider provider) {
         // Previous page button
         IconButton(
           icon: const Icon(Icons.chevron_left),
-          onPressed: provider.currentPage > 1 ? () => provider.previousPage() : null,
+          onPressed: provider.currentPage > 1
+              ? () => provider.setPage(provider.currentPage - 1) // Same logic as numbers!
+              : null,
           color: provider.currentPage > 1 ? const Color(0xFF3F9DE0) : Colors.grey,
         ),
+
         // First page
         _buildPageButton(1, provider),
         // Ellipsis if needed
@@ -584,7 +591,9 @@ Widget _buildPagination(int totalPages, PaginationProvider provider) {
         // Next page button
         IconButton(
           icon: const Icon(Icons.chevron_right),
-          onPressed: provider.currentPage < totalPages ? () => provider.nextPage(totalPages) : null,
+          onPressed: provider.currentPage < totalPages
+              ? () => provider.setPage(provider.currentPage + 1) // Same logic as numbers!
+              : null,
           color: provider.currentPage < totalPages ? const Color(0xFF3F9DE0) : Colors.grey,
         ),
       ],

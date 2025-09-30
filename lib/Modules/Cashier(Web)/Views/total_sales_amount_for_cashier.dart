@@ -351,6 +351,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
   TotalSalesAmountForCashier({super.key,required this.fromWhere});
   @override
   Widget build(BuildContext context) {
+    print("frome where "+fromWhere);
     return LayoutBuilder(
         builder: (context,BoxConstraints constraints) {
           return Scaffold(
@@ -536,11 +537,12 @@ class TotalSalesAmountForCashier extends StatelessWidget {
       padding: const EdgeInsets.only(top: 12,bottom: 12,left: 14,right: 14),
       child: Column(
         children: [
-          fromWhere == "HC"
+          fromWhere == "DASHBOARD"
               ? Consumer<HeadCashierMainProvider>(
             builder: (context, hcProvider, child) {
+              print("total amount"+hcProvider.totalSalesAmount.toString());
               return Text_Widget(
-                text: "${hcProvider.totalSaleAmount} AED",
+                text: "${hcProvider.totalSalesAmount} AED",
                 fontSize: 32,
                 fontweight: wt800,
                 color: blue3F9D,

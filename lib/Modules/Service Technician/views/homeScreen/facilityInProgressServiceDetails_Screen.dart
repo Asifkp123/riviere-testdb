@@ -50,7 +50,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
         ),
         body: SingleChildScrollView(
           child: Padding(
-            padding:  EdgeInsets.all(16.0),
+            padding:  const EdgeInsets.all(16.0),
             child: Column(
               children: [
                 Consumer<ServiceTechProvider>(
@@ -60,8 +60,8 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                       provider.toggle(0);
                     },
                     child: AnimatedContainer(
-                      duration:  Duration(milliseconds: 300),
-                      padding:  EdgeInsets.symmetric(
+                      duration:  const Duration(milliseconds: 300),
+                      padding:  const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 16),
                       decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(16),
@@ -275,7 +275,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                     height: 3,
                                   ),
                                   Text_Widget(
-                                    text: userRegion,
+                                    text: request.region,
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
                                     color: black1111,
@@ -373,27 +373,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              if (provider.isExpanded(0))
-                                 Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text_Widget(
-                                      text: "Customer ID",
-                                      fontSize: 12,
-                                      fontweight: FontWeight.w400,
-                                      color: grey9B9B,
-                                    ),
-                                    SizedBox(
-                                      height: 3,
-                                    ),
-                                    Text_Widget(
-                                      text: request.customerId,
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w400,
-                                      color: black1111,
-                                    ),
-                                  ],
-                                ),
+
                               const SizedBox()
                             ],
                           ),
@@ -727,11 +707,15 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text_Widget(
-                              text: request.serviceRequestId,
-                              fontSize: font16,
-                              color: blue2C3F,
-                              fontweight: wt600,
+                            Expanded(
+                              child: Text_Widget(
+                                text: request.serialNumber,
+                                textOverflow: TextOverflow.ellipsis,
+                                maxLine: 2,
+                                fontSize: font16,
+                                color: blue2C3F,
+                                fontweight: wt600,
+                              ),
                             ),
                             Container(
                               padding: const EdgeInsets.symmetric(
@@ -770,9 +754,9 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(19),
                                 image: DecorationImage(
-                                  image: request.servicePhoto.isNotEmpty
-                                      ? NetworkImage(request.servicePhoto)
-                                      : const AssetImage('assets/images/water.png')
+                                  image: request.serviceProductImage!=null
+                                      ? MemoryImage(request.serviceProductImage!)
+                                      : const AssetImage('assets/images/cooler.jpg')
                                   as ImageProvider,
                                   fit: BoxFit.cover,
                                 ),
@@ -879,17 +863,19 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
+                              sizedBoxHT3,
                               Row(mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
-                                  SizedBox(
-                                    width:width/5,
-                                    child: Text_Widget(
-                                      text: request.buildingno,
-                                      fontweight: wt400,
-                                      fontSize: font10,
-                                      color: grey5A5A,
-                                    ),
-                                  ),
+                                  // SizedBox(
+                                  //   width:width/5,
+                                  //   child: Text_Widget(
+                                  //     text: request.buildingno,
+                                  //     fontweight: wt400,
+                                  //     fontSize: font10,
+                                  //     color: grey5A5A,
+                                  //   ),
+                                  // ),
+
                                   SizedBox(
                                     width:width/2,
                                     child: Row(
@@ -900,7 +886,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                             Image.asset("assets/images/location.png",scale: 4.5,color: grey5454,),
                                             const SizedBox(width: 2,),
                                             Text_Widget(
-                                              text: request.floorno,
+                                              text: request.region,
                                               fontweight: wt400,
                                               fontSize: font10,
                                               color: grey5454,
@@ -922,19 +908,19 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
 
                                           ],
                                         ),
-                                        Row(
-                                          children: [
-                                            Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                            const SizedBox(width: 2,),
-                                            Text_Widget(
-                                              text: 'Rahman Ali',
-                                              fontweight: wt400,
-                                              fontSize: font10,
-                                              color: grey5454,
-                                            ),
-
-                                          ],
-                                        ),
+                                        // Row(
+                                        //   children: [
+                                        //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                                        //     const SizedBox(width: 2,),
+                                        //     Text_Widget(
+                                        //       text: 'Rahman Ali',
+                                        //       fontweight: wt400,
+                                        //       fontSize: font10,
+                                        //       color: grey5454,
+                                        //     ),
+                                        //
+                                        //   ],
+                                        // ),
 
                                       ],
                                     ),
@@ -950,133 +936,133 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                SizedBox(
+                const SizedBox(
                   height: 10,
                 ),
-                const Padding(
-                  padding: EdgeInsets.only(left: 2),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text_Widget(
-                      text: "Remark",
-                      fontSize: 14,
-                      fontweight: FontWeight.w400,
-                      color: grey9B9B,
-                    ),
-                  ),
-                ),
-                Consumer<Servicerequestcontrollers>(
-                    builder: (context, provider, child) {
-                    return Container(
-                      height: 43,
-                      width: width,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: whiteFFFF,
-                      ),
-                      child: TextFormField(
-                        controller: provider.remarkController,
-                        decoration: InputDecoration(
-                          hintText: "Type Here",
-                          hintStyle: GoogleFonts.poppins(
-                            fontWeight: FontWeight.w400,
-                            fontSize: 14,
-                            color: grey9B9B,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                                color: Colors.transparent), // Remove border here
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                                color: Colors.transparent), // Remove border here
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                                color: Colors.transparent), // Remove border here
-                          ),
-                          disabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                                color: Colors.transparent), // Remove border here
-                          ),
-                        ),
-                      ),
-                    );
-                  }
-                ),
-                SizedBox(
-                  height: 23,
-                ),
-                InkWell(
-                  onTap: () {
-                    print("choose image to upload");
-                    showBottomSheet(context, request);
-                  },
-                  child: DottedBorder(
-                    borderType: BorderType.RRect,
-                    radius: const Radius.circular(12),
-                    strokeWidth: 1,
-                    color: blue8ED0,
-                    child: Consumer<Servicerequestcontrollers>(
-                      builder: (context, provider, child) {
-                        return Container(
-                          height: height / 5.5,
-                          width: width,
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: provider.serviceRequestPhotoFile != null
-                              ? Image.file(
-                            provider.serviceRequestPhotoFile!,
-                            fit: BoxFit.fill,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Image.asset(
-                                    "assets/icons/uploadImage.png",
-                                    scale: 5,
-                                  ),
-                                  sizedBoxHT10,
-                                  const Text_Widget(
-                                    text: "Error Loading Image",
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w400,
-                                    textAlign: TextAlign.center,
-                                    color: black1111,
-                                  ),
-                                ],
-                              );
-                            },
-                          )
-                              : Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                "assets/icons/uploadImage.png",
-                                scale: 5,
-                              ),
-                              sizedBoxHT10,
-                              const Text_Widget(
-                                text: "Upload Product\nImage ",
-                                fontSize: 14,
-                                fontweight: FontWeight.w400,
-                                textAlign: TextAlign.center,
-                                color: black1111,
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                SizedBox(
+                // const Padding(
+                //   padding: EdgeInsets.only(left: 2),
+                //   child: Align(
+                //     alignment: Alignment.centerLeft,
+                //     child: Text_Widget(
+                //       text: "Remark",
+                //       fontSize: 14,
+                //       fontweight: FontWeight.w400,
+                //       color: grey9B9B,
+                //     ),
+                //   ),
+                // ),
+                // Consumer<Servicerequestcontrollers>(
+                //     builder: (context, provider, child) {
+                //     return Container(
+                //       height: 45,
+                //       width: width,
+                //       decoration: BoxDecoration(
+                //         borderRadius: BorderRadius.circular(12),
+                //         color: whiteFFFF,
+                //       ),
+                //       child: TextFormField(
+                //         controller: provider.remarkController,
+                //         decoration: InputDecoration(
+                //           hintText: "Type Here",
+                //           hintStyle: GoogleFonts.poppins(
+                //             fontWeight: FontWeight.w400,
+                //             fontSize: 14,
+                //             color: grey9B9B,
+                //           ),
+                //           border: OutlineInputBorder(
+                //             borderRadius: BorderRadius.circular(12),
+                //             borderSide: const BorderSide(
+                //                 color: Colors.transparent), // Remove border here
+                //           ),
+                //           enabledBorder: OutlineInputBorder(
+                //             borderRadius: BorderRadius.circular(12),
+                //             borderSide: const BorderSide(
+                //                 color: Colors.transparent), // Remove border here
+                //           ),
+                //           focusedBorder: OutlineInputBorder(
+                //             borderRadius: BorderRadius.circular(12),
+                //             borderSide: const BorderSide(
+                //                 color: Colors.transparent), // Remove border here
+                //           ),
+                //           disabledBorder: OutlineInputBorder(
+                //             borderRadius: BorderRadius.circular(12),
+                //             borderSide: const BorderSide(
+                //                 color: Colors.transparent), // Remove border here
+                //           ),
+                //         ),
+                //       ),
+                //     );
+                //   }
+                // ),
+                // const SizedBox(
+                //   height: 23,
+                // ),
+                // InkWell(
+                //   onTap: () {
+                //     print("choose image to upload");
+                //     showBottomSheet(context, request);
+                //   },
+                //   child: DottedBorder(
+                //     borderType: BorderType.RRect,
+                //     radius: const Radius.circular(12),
+                //     strokeWidth: 1,
+                //     color: blue8ED0,
+                //     child: Consumer<Servicerequestcontrollers>(
+                //       builder: (context, provider, child) {
+                //         return Container(
+                //           height: height / 5.5,
+                //           width: width,
+                //           decoration: BoxDecoration(
+                //             color: whiteFFFF,
+                //             borderRadius: BorderRadius.circular(12),
+                //           ),
+                //           child: provider.serviceRequestPhotoFile != null
+                //               ? Image.file(
+                //             provider.serviceRequestPhotoFile!,
+                //             fit: BoxFit.fill,
+                //             errorBuilder: (context, error, stackTrace) {
+                //               return Column(
+                //                 mainAxisAlignment: MainAxisAlignment.center,
+                //                 children: [
+                //                   Image.asset(
+                //                     "assets/icons/uploadImage.png",
+                //                     scale: 5,
+                //                   ),
+                //                   sizedBoxHT10,
+                //                   const Text_Widget(
+                //                     text: "Error Loading Image",
+                //                     fontSize: 14,
+                //                     fontweight: FontWeight.w400,
+                //                     textAlign: TextAlign.center,
+                //                     color: black1111,
+                //                   ),
+                //                 ],
+                //               );
+                //             },
+                //           )
+                //               : Column(
+                //             mainAxisAlignment: MainAxisAlignment.center,
+                //             children: [
+                //               Image.asset(
+                //                 "assets/icons/uploadImage.png",
+                //                 scale: 5,
+                //               ),
+                //               sizedBoxHT10,
+                //               const Text_Widget(
+                //                 text: "Upload Product\nImage ",
+                //                 fontSize: 14,
+                //                 fontweight: FontWeight.w400,
+                //                 textAlign: TextAlign.center,
+                //                 color: black1111,
+                //               ),
+                //             ],
+                //           ),
+                //         );
+                //       },
+                //     ),
+                //   ),
+                // ),
+                const SizedBox(
                   height: 60,
                 ),
               ],
@@ -1086,7 +1072,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
         resizeToAvoidBottomInset: false,
         floatingActionButton:Consumer<Servicerequestcontrollers>(
-            builder: (context, provider, child) {
+            builder: (context28, provider, child) {
             return Container(
               margin: const EdgeInsets.symmetric(horizontal: 16),
               height: 43,
@@ -1095,8 +1081,11 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                 children: [
                   InkWell(
                     onTap: () {
-            
-                      alertDialogForPostponed(context, userId,
+                      final serviceTechPro = Provider.of<ServiceTechProvider>(context, listen: false);
+                      serviceTechPro.clearEstimateDateTime();
+                      alertDialogForPostponed(
+                          context,
+                          userId,
                          userName,
                          userPhone,
                          userRouteNumber,

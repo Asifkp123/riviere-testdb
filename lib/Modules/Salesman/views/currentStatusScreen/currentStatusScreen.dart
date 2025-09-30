@@ -87,14 +87,11 @@ class CurrentStatusScreen extends StatelessWidget {
                   Consumer<DriverProvider>(
                       builder: (context12,driverPro,child) {
                         final status = driverPro.driverCurrentStatus;
-                        if (status == null) {
-                          return const Center(
+                        if (status == null||driverPro.istockLoading) {
+                          return  Center(
                             child: Padding(
-                              padding: EdgeInsets.only(top: 110),
-                              child: SizedBox(
-                                  width: 30,
-                                  height: 30,
-                                  child: CircularProgressIndicator(color: blue2C3F,)),
+                              padding: const EdgeInsets.only(top: 110),
+                              child: Image.asset('assets/loading.gif', scale: 4.5,),
                             ),
                           ); // or a placeholder widget
                         }
@@ -231,7 +228,7 @@ class CurrentStatusScreen extends StatelessWidget {
                                                   FittedBox(
                                                     child: Text_Widget(
                                                       text:
-                                                      '${driverPro.totalDamagedCountHome}',
+                                                      '${driverPro.finalDamagedCount}',
                                                       fontSize: font14,
                                                       fontweight: wt600,
                                                       color: whiteFFFF,
@@ -329,10 +326,10 @@ class CurrentStatusScreen extends StatelessWidget {
                             height: 13,
                           ),
                           ListView.builder(
-                            physics: NeverScrollableScrollPhysics(),
+                            physics: const NeverScrollableScrollPhysics(),
                             itemCount: driverPro.driverCurrentStatus!.accessories.length,
                             shrinkWrap: true,
-                            itemBuilder: (BuildContext context, int index) {
+                            itemBuilder: (BuildContext context58, int index) {
                               final accessory = driverPro.driverCurrentStatus!.accessories[index];
                               return Container(
                                 padding: const EdgeInsets.symmetric(
@@ -395,7 +392,7 @@ class CurrentStatusScreen extends StatelessWidget {
                             height: 13,
                           ),
                           ListView.builder(
-                            physics: NeverScrollableScrollPhysics(),
+                            physics: const NeverScrollableScrollPhysics(),
                             itemCount: driverPro.driverCurrentStatus!.others.length,
                             shrinkWrap: true,
                             itemBuilder: (BuildContext context, int index) {

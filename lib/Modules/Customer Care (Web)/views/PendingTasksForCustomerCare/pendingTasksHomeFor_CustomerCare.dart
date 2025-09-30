@@ -11,8 +11,11 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCus
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_new_connection.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_new_customer.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_new_phone_order_cancelled_screen.dart' hide wt500, whiteFFFF;
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_new_phone_order_recheduled_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_onvacations.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_other_calls.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_return_prouct.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -34,6 +37,16 @@ class PendingTasksHomeForCustomerCare extends StatefulWidget {
 }
 
 class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCustomerCare> {
+
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     final dbProvider = Provider.of<PendingTasksProvider>(context, listen: false);
+  //     dbProvider.getPendingTasksHeaderCount();
+  //   });
+  // }
+
   @override
   Widget build(BuildContext context) {
 
@@ -48,6 +61,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
     tabWidth = tabWidth.clamp(150.0, 288.0);
 
     final mProvider = Provider.of<MainProvider>(context);
+    final pprovider = Provider.of<PendingTasksProvider>(context);
     final selectedCategory = mProvider.selectedPTCategory;
     double baseFontSize = (screenWidth / 1920) * 14;
     double baseIconSize = (screenWidth / 1920) * 20;
@@ -156,87 +170,8 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                             child: Row(
                               children: [
                                 const CallBackIconAlert(),
-                                // Consumer<MainProvider>(
-                                //   builder: (context, mProvider, child) {
-                                //     return Container(
-                                //       height: 40,
-                                //       padding: const EdgeInsets.symmetric(horizontal: 10),
-                                //       decoration: BoxDecoration(
-                                //         color: Colors.white,
-                                //         borderRadius: BorderRadius.circular(30),
-                                //         border: Border.all(color: Colors.grey.shade400),
-                                //       ),
-                                //       child: DropdownButton<int>(
-                                //         value: mProvider.selectedFirstTabIndex,
-                                //         underline: const SizedBox(),
-                                //         icon: const Icon(Icons.keyboard_arrow_down, color: myColors.cl000000),
-                                //         items: mProvider.firstDropDownList.asMap().entries.map((entry) {
-                                //           int index = entry.key;
-                                //           String label = entry.value;
-                                //           return DropdownMenuItem<int>(
-                                //             value: index,
-                                //             child: Text(
-                                //               label,
-                                //               style: GoogleFonts.poppins(
-                                //                 fontSize: 14,
-                                //                 color: Colors.black,
-                                //               ),
-                                //             ),
-                                //           );
-                                //         }).toList(),
-                                //         onChanged: (int? newIndex) {
-                                //           if (newIndex != null) {
-                                //             mProvider.selectedFirstTabIndex = newIndex;
-                                //             mProvider.setFirstFilter(mProvider.firstDropDownList[newIndex]);
-                                //             carePro.callTypeSelection(mProvider.firstDropDownList[newIndex]);
-                                //           }
-                                //         },
-                                //       ),
-                                //     );
-                                //   },
-                                // ),
                                 const SizedBox(width: 5,),
                                 mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" ?
-                                // Container(
-                                //   height: 40,
-                                //   padding: const EdgeInsets.symmetric(horizontal: 10),
-                                //   decoration: BoxDecoration(
-                                //     color: Colors.white,
-                                //     borderRadius: BorderRadius.circular(30),
-                                //     border: Border.all(color: Colors.grey.shade400),
-                                //   ),
-                                //   child: DropdownButton<int>(
-                                //     value: mProvider.selectedTabIndex,
-                                //     underline: const SizedBox(),
-                                //     icon: Icon(Icons.keyboard_arrow_down, color: myColors.cl000000),
-                                //     items: tabOptions.asMap().entries.map((entry) {
-                                //       int index = entry.key;
-                                //       String label = entry.value['label'];
-                                //       return DropdownMenuItem<int>(
-                                //         value: index,
-                                //         child: Text(
-                                //           label,
-                                //           style: GoogleFonts.poppins(
-                                //             fontSize: 14,
-                                //             color: Colors.black,
-                                //           ),
-                                //         ),
-                                //       );
-                                //     }).toList(),
-                                //     onChanged: (int? newIndex) {
-                                //       if (newIndex != null) {
-                                //         setState(() {
-                                //
-                                //           // mProvider.selectedTabIndex = newIndex;
-                                //           print("selectedTabIndex");
-                                //           tabOptions[newIndex]['label'];
-                                //           mProvider.setSecondFilter(tabOptions[newIndex]['label'],newIndex);
-                                //
-                                //         });
-                                //       }
-                                //     },
-                                //   ),
-                                // )
                                 IconDropDown()
                                     :const SizedBox(),
                                 const SizedBox(width: 10,),
@@ -244,28 +179,11 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                     builder: (context,provider,child) {
                                       return Row(
                                         children: [
+                                          mProvider.selectedCategoryNotifier.value == "Cancelled & Rescheduled\n Phone Orders"
+                                              ?
 
-                                          mProvider.selectedCategoryNotifier.value == "Cancelled Orders"?
-                                          Consumer<CustomerCareWebMainProvider>(
-                                            builder: (context, value100, child) {
-                                              return buildDropdownField(
-                                                  'Type',
-                                                  value100.availableCancelledStatuses,
-                                                  value100.selectedCancelledStatusName,
-                                                      (value) {
-                                                    value100.  setStatusFilter(value);
-                                                    // value100.selectedCancelledStatusName.value = value;
-                                                    // value100.fetchRoutesByRegion(value!);
-                                                    // print("Selected status: $value");
-                                                  },
-                                                  160,
-                                                  40,
-                                                  baseFontSize,
-                                                  20//baseIconSize,
-                                              );
-                                            },
-                                          ):SizedBox(),
-                                          SizedBox(width: 10,),
+                                          buildButtons(context):const SizedBox(),
+                                          const SizedBox(width: 10,),
                                           Container(
                                             // width: width / 6.99,
                                             width: width / 7.4,
@@ -314,6 +232,8 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                                               height: 300,
                                                               width: 300,
                                                               child: SfDateRangePicker(
+
+                                                                // maxDate: mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" && mProvider.selectedSecondNotifier.value=="New Customer"?DateTime.now():DateTime(2100),
                                                                 selectionMode: DateRangePickerSelectionMode.range,
                                                                 onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
                                                                   if (args.value is PickerDateRange) {
@@ -321,6 +241,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                                                   }
                                                                 },
                                                                 initialSelectedRange: PickerDateRange(pendPro.fromDate, pendPro.toDate),
+                                                                maxDate: DateTime.now(),
                                                               ),
                                                             ),
                                                             actions: [
@@ -415,8 +336,6 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                                               return
                                                                 mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" &&
                                                                     mProvider.selectedSecondNotifier.value == "Phone Orders" ?
-
-
                                                                 Row(
                                                                   children: [
                                                                     const SizedBox(width: 10),
@@ -438,36 +357,6 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                                             }
                                                         )
 
-                                                        // :const SizedBox(),
-
-                                                        // tabOptions[selectedTabIndex]['label']=="Phone Orders"?
-                                                        // buildProductDropdownField(
-                                                        //   'Products',
-                                                        //   carePro.allProductNames, // List of categories
-                                                        //   carePro.selectedProductName, // ValueNotifier for selected category
-                                                        //       (value) {
-                                                        //     carePro.selectedProductName.value = value; // Update selected category
-                                                        //   },
-                                                        //   110, // Width
-                                                        //   height / 17, // Height
-                                                        //   baseFontSize, // Font size
-                                                        //   baseIconSize, // Icon size
-                                                        // ):const SizedBox(),
-                                                        //
-                                                        // tabOptions[selectedTabIndex]['label']=="Tickets Raised"?
-                                                        // // Call the widget
-                                                        // buildComplaintTypeDropdownField(
-                                                        //   'Complaint',
-                                                        //   carePro.complaintTypes, // List of ComplaintType objects
-                                                        //   carePro.selectedComplaintType, // ValueNotifier for selected complaint type
-                                                        //       (value) {
-                                                        //     carePro.selectedComplaintType.value = value; // Update selected complaint type
-                                                        //   },
-                                                        //   110, // Width
-                                                        //   height / 17, // Height
-                                                        //   baseFontSize, // Font size
-                                                        //   baseIconSize, // Icon size
-                                                        // ):SizedBox(),
                                                       ],
                                                     ),
 
@@ -476,245 +365,6 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                               }
                                           ),
                                           const SizedBox(width: 10),
-                                          // Consumer<PendingTasksProvider>(
-                                          //     builder: (context, cu, _) {
-                                          //       return Consumer<PendingTasksProvider>(
-                                          //           builder: (context, val, child) {
-                                          //             return  Container(
-                                          //                 width: width / 12,
-                                          //                 height: height / 17,
-                                          //                 decoration: BoxDecoration(
-                                          //                   color: Colors.white,
-                                          //                   borderRadius: BorderRadius.circular(30),
-                                          //                   border: Border.all(color: Colors.grey),
-                                          //                   boxShadow: [
-                                          //                     BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                          //                     BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                          //                   ],
-                                          //                 ),
-                                          //                 child:  Padding(
-                                          //                   padding: const EdgeInsets.symmetric(horizontal: 10),
-                                          //                   child: Center(
-                                          //                     child:Consumer<PendingTasksProvider>(
-                                          //                       builder:
-                                          //                           (context, dropdownState, child) {
-                                          //                         List<String> months = [
-                                          //                           "Select Month",
-                                          //                           "January",
-                                          //                           "February",
-                                          //                           "March",
-                                          //                           "April",
-                                          //                           "May",
-                                          //                           "June",
-                                          //                           "July",
-                                          //                           "August",
-                                          //                           "September",
-                                          //                           "October",
-                                          //                           "November",
-                                          //                           "December"
-                                          //                         ];
-                                          //                         if (months.isNotEmpty &&
-                                          //                             !months.contains(dropdownState
-                                          //                                 .selectedMonth)) {
-                                          //                           dropdownState
-                                          //                               .selectMonth(months.first);
-                                          //                         }
-                                          //                         return DropdownButtonHideUnderline(
-                                          //                           child: DropdownButton2<dynamic>(
-                                          //                             iconStyleData: IconStyleData(
-                                          //                               icon: Icon(
-                                          //                                 Icons
-                                          //                                     .keyboard_arrow_down_outlined,
-                                          //                                 color: myColors.cl000000,
-                                          //                                 size: width / 120,
-                                          //                               ),
-                                          //                             ),
-                                          //                             isExpanded: true,
-                                          //                             items: months.map((item) {
-                                          //                               return DropdownMenuItem(
-                                          //                                 value: item,
-                                          //                                 child: Column(
-                                          //                                   mainAxisAlignment:
-                                          //                                   MainAxisAlignment
-                                          //                                       .spaceBetween,
-                                          //                                   crossAxisAlignment:
-                                          //                                   CrossAxisAlignment
-                                          //                                       .start,
-                                          //                                   children: [
-                                          //                                     Text(
-                                          //                                       item,
-                                          //                                       style: TextStyle(
-                                          //                                         fontSize: width / 125,
-                                          //                                         color: myColors.cl000000,
-                                          //                                       ),
-                                          //                                     ),
-                                          //                                     Divider(
-                                          //                                       color: myColors.clF2F2F2,
-                                          //                                       thickness: 1,
-                                          //                                     ),
-                                          //                                   ],
-                                          //                                 ),
-                                          //                               );
-                                          //                             }).toList(),
-                                          //                             value:
-                                          //                             dropdownState.selectedMonth,
-                                          //                             onChanged: (value) {
-                                          //                               dropdownState
-                                          //                                   .selectMonth(value);
-                                          //                               dropdownState.monthClear();
-                                          //                             },
-                                          //                             buttonStyleData: ButtonStyleData(
-                                          //                               height: height / 5,
-                                          //                               width: width / 8,
-                                          //                             ),
-                                          //                             dropdownStyleData:
-                                          //                             DropdownStyleData(
-                                          //                               maxHeight: height / 3,
-                                          //                             ),
-                                          //                             menuItemStyleData:
-                                          //                             const MenuItemStyleData(
-                                          //                               // height: height / 18,
-                                          //                             ),
-                                          //                             selectedItemBuilder:
-                                          //                                 (BuildContext context) {
-                                          //                               return months.map((item) {
-                                          //                                 return Container(
-                                          //                                   height: height /
-                                          //                                       18, // Ensuring the selected item text height matches
-                                          //                                   alignment:
-                                          //                                   Alignment.centerLeft,
-                                          //                                   child: Text(
-                                          //                                     item,
-                                          //                                     style:
-                                          //                                     GoogleFonts.poppins(
-                                          //                                       color: dropdownState
-                                          //                                           .selectedMonth == "Select Month"
-                                          //                                           ? myColors.clB4B4B4
-                                          //                                           : myColors.cl000000,
-                                          //                                       fontWeight: FontWeight.w500,
-                                          //                                       fontSize: width / 125,
-                                          //                                     ),
-                                          //                                   ),
-                                          //                                 );
-                                          //                               }).toList();
-                                          //                             },
-                                          //                             onMenuStateChange: (isOpen) {
-                                          //                               if (!isOpen) {}
-                                          //                             },
-                                          //                           ),
-                                          //                         );
-                                          //                       },
-                                          //                     ),
-                                          //                   ),
-                                          //                 ));
-                                          //           });
-                                          //     }),
-
-                                          // sizedBoxWT5,
-                                          // sizedBoxWT5,
-                                          // Consumer<PendingTasksProvider>(
-                                          //   builder: (context, value100, child) {
-                                          //     return buildDropdownField(
-                                          //       'Select region',
-                                          //       value100.regionModelList.map((e) => e.regionName).toList(),
-                                          //       value100.selectedPendingTaskRegion,
-                                          //           (value) {
-                                          //         value100.selectedPendingTaskRegion.value = value;
-                                          //         value100.fetchRoutesByRegion(value!);
-                                          //         print("Selected status: $value");
-                                          //       },
-                                          //       width / 9.3,
-                                          //       height / 17,
-                                          //       baseIconSize,
-                                          //       baseFontSize,
-                                          //     );
-                                          //   },
-                                          // ),
-                                          // sizedBoxWT5,
-                                          // Consumer<PendingTasksProvider>(
-                                          //   builder: (context, value123, child) {
-                                          //     return buildDropdownField(
-                                          //       'Select Route',
-                                          //       value123.routeList,
-                                          //       value123.selectedPendingTaskRoute, (value) {
-                                          //       value123.selectedPendingTaskRoute.value = value;
-                                          //       print("Selected status: $value");
-                                          //     },
-                                          //       width / 9.3,
-                                          //       height / 17,
-                                          //       baseIconSize,
-                                          //       baseFontSize,
-                                          //     );
-                                          //   },
-                                          // ),
-                                          // sizedBoxWT5,
-                                          // const SizedBox(width: 5),
-                                          // Consumer<PendingTasksProvider>(
-                                          //     builder: (context,value100,child) {
-                                          //       return ElevatedButton(
-                                          //         style: ElevatedButton.styleFrom(
-                                          //           elevation: 0,
-                                          //           padding: EdgeInsets.zero,
-                                          //           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                                          //         ),
-                                          //         onPressed: () {
-                                          //           value100.fetchInitalPendingTasks("TICKET");
-                                          //
-                                          //           // Implement search logic here using the filter values
-                                          //         },
-                                          //         child: Container(
-                                          //           width: width / 12.7,
-                                          //           height: height / 17,
-                                          //           decoration: BoxDecoration(
-                                          //             color: Colors.blue, // Replace with `blue3F9D`
-                                          //             borderRadius: BorderRadius.circular(28),
-                                          //             boxShadow: [
-                                          //               BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                          //               BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                          //             ],
-                                          //           ),
-                                          //           child: Row(
-                                          //             mainAxisAlignment: MainAxisAlignment.center,
-                                          //             children: [
-                                          //               Icon(Icons.search, color: Colors.white, size: width / 50),
-                                          //               const SizedBox(width: 5),
-                                          //               Text("Search", style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500, color: Colors.white)),
-                                          //             ],
-                                          //           ),
-                                          //         ),
-                                          //       );
-                                          //     }
-                                          // ),
-                                          // const SizedBox(width: 5),
-                                          // Consumer<PendingTasksProvider>(
-                                          //     builder: (context,value10,child) {
-                                          //       return ElevatedButton(
-                                          //         style: ElevatedButton.styleFrom(
-                                          //           elevation: 0,
-                                          //           padding: EdgeInsets.zero,
-                                          //           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                                          //         ),
-                                          //         onPressed: () {
-                                          //
-                                          //           value10.resetAndFetchPendingTaskProvider("TICKET");
-                                          //           // Reset filters or reload data
-                                          //         },
-                                          //         child: Container(
-                                          //           width: width / 38,
-                                          //           height: height / 17,
-                                          //           decoration: BoxDecoration(
-                                          //             shape: BoxShape.circle,
-                                          //             color: Colors.blue, // Replace with `blue3F9D`
-                                          //             boxShadow: [
-                                          //               BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                          //               BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                          //             ],
-                                          //           ),
-                                          //           child: Icon(Icons.replay, color: Colors.white, size: width / 50),
-                                          //         ),
-                                          //       );
-                                          //     }
-                                          // ),
                                         ],
                                       );
                                     }
@@ -760,41 +410,8 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                     );
                                   },
                                 ):
-
-
-
-
                               const SizedBox(),
-
-
-
-
-                                // Consumer<CustomerCareWebMainProvider>(
-                                //   builder: (context, provider, child) {
-                                //     print( mProvider.selectedCategoryNotifier.value.toString()+"sdfsdfsdfsdfsd");
-                                //     final selectedValueNotifier = ValueNotifier<String>(
-                                //       provider.selectedCancelledFilter ?? 'Cancelled',
-                                //     );
-                                //
-                                //     return buildDropdownFieldService(
-                                //       label: 'Cancelled',
-                                //       items: provider.availableCancelledStatuses,
-                                //       selectedValueNotifier: selectedValueNotifier,
-                                //       onChanged: (String? value) {
-                                //         selectedValueNotifier.value = value!;
-                                //         provider.setCancelledFilter(value == 'Cancelled' ? null : value);
-                                //       },
-                                //       width: 200,
-                                //       height: 40,
-                                //       fontSize: 14,
-                                //       iconSize: 20,
-                                //     );
-                                //   },
-                                // ):SizedBox(),
-
-
                                 const SizedBox(width: 10,),
-
                                 Row(
                                   children: [
                                     // sizedBoxWT5,
@@ -869,29 +486,46 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                   ),
                   // sizedBoxHT20,
 
-
-
-
-
-                  mProvider.selectedCategoryNotifier.value != "Assigned to Call Center" ?
-                  ValueListenableBuilder<String?>(
+                  mProvider.selectedCategoryNotifier.value != "Assigned to Call Center" &&
+                      mProvider.selectedCategoryNotifier.value != "Cancelled & Rescheduled\n Phone Orders"
+                      ? ValueListenableBuilder<String?>(
                     valueListenable: mProvider.selectedCategoryNotifier,
                     builder: (context, category, child) {
                       return _getContentForSelectedCategory(category ?? "Call Back", mProvider);
                     },
-                  ):const SizedBox(),
+                  )
+                      : const SizedBox(),
 
-            //
+// This block stays the same
+                  mProvider.selectedCategoryNotifier.value == "Assigned to Call Center"
+                      ? ValueListenableBuilder<String?>(
+                    valueListenable: mProvider.selectedSecondNotifier,
+                    builder: (context, category, child) {
+                      print(category);
+                      return getContentForTab(
+                          mProvider.selectedSecondNotifier.value, context);
+                    },
+                  )
+                      : const SizedBox(),
 
-                  mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" ?
-                 ValueListenableBuilder<String?>(
-              valueListenable: mProvider.selectedSecondNotifier,
-              builder: (context, category, child) {
-                print(category);
-                return getContentForTab(mProvider.selectedSecondNotifier.value, context); // Pass the label to the content function
+// This block stays the same
+                  Consumer3<MainProvider, PendingTasksProvider, CustomerCareWebMainProvider>(
+                    builder: (context, mProvider1, care2, val4, child) {
+                      const categoryTitle = "Cancelled & Rescheduled\n Phone Orders";
 
-              },
-            ): const SizedBox(),
+                      if (mProvider1.selectedCategoryNotifier.value == categoryTitle) {
+                        final status =
+                            care2.selectedPhoneOrderCancelledScheduledNotifier.value;
+
+                        if (status == "Rescheduled") {
+                          return const PendingTaskNewPhoneOrderRecheduledScreen();
+                        } else if (status == "Cancelled") {
+                          return const PendingTaskNewPhoneOrderCancelledScreen();
+                        }
+                      }
+                      return const SizedBox();
+                    },
+                  )
 
 
 
@@ -922,8 +556,11 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
         return PhoneordersForAssignedtabs();
       case 'Location Shifted':
         return PendingTaskLocationTaskWidget();
-      case 'On vacation':
-        return PendingTaskOnvacations();
+      // case 'On vacation':
+      //   return PendingTaskOnvacations();
+    //
+    case 'Return Product':
+        return PendingTaskReturnProuct();
       // case 'Existing Customer':
       //   return PendingTaskExistingCustomer();
            case 'New Customer':
@@ -1233,12 +870,14 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
       case "Assigned to Call Center":
         // return const Expanded(child: CustomTabsForAssignedToCallCenter());
         return Expanded(child: TicketsraisedForAssignedtabs());
-      case "Cancelled Orders":
+      case "Cancelled & Rescheduled\n Phone Orders":
         return const PendingCancelledOrderforcustomercare();
       default:
         return const Center(child: Text("No Orders Available"));
     }
   }
+
+
 
   Widget buildSearchField(
       double height, double borderRadius, double iconSize, double fontSize) {
@@ -1396,15 +1035,15 @@ class _IconDropDownState extends State<IconDropDown> {
         // carePro.fetchInitalActivities("SHIFT_LOCATION");
       },
     },
-    {
-      'label': 'On vacation',
-      'Image': 'assets/icons/onVactionBlkColor.jpg',
-      'tab': 'MARK VACATION',
-      'action': (CustomerCareWebMainProvider carePro) {
-        // carePro.fetchActivityRegions();
-        // carePro.fetchInitalActivities("MARK VACATION");
-      },
-    },
+    // {
+    //   'label': 'On vacation',
+    //   'Image': 'assets/icons/onVactionBlkColor.jpg',
+    //   'tab': 'MARK VACATION',
+    //   'action': (CustomerCareWebMainProvider carePro) {
+    //     // carePro.fetchActivityRegions();
+    //     // carePro.fetchInitalActivities("MARK VACATION");
+    //   },
+    // },
     {
       'label': 'Other',
       'Image': 'assets/icons/otherIconBlkColor.png',
@@ -1418,6 +1057,15 @@ class _IconDropDownState extends State<IconDropDown> {
       'label': 'New Customer',
       'Image': 'assets/icons/newCusBlkColor.jpg',
       'tab': 'NEW CUSTOMER',
+      'action': (CustomerCareWebMainProvider carePro) {
+        // carePro.fetchActivityRegions();
+        // carePro.fetchInitalActivities("NEW CUSTOMER");
+      },
+    },
+    {
+      'label': 'Return Product',
+      'Image': 'assets/icons/newCusBlkColor.jpg',
+      'tab': 'PRODUCT RETURN',
       'action': (CustomerCareWebMainProvider carePro) {
         // carePro.fetchActivityRegions();
         // carePro.fetchInitalActivities("NEW CUSTOMER");
@@ -1454,13 +1102,15 @@ class _IconDropDownState extends State<IconDropDown> {
   ];
   int selectedTabIndex = 0;
 
+
   @override
   Widget build(BuildContext context) {
     final mProvider = Provider.of<MainProvider>(context);
     final carepro = Provider.of<PendingTasksProvider>(context);
 
+
     return Container(
-      height: 40,
+      height: 43,
       width: 180,
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
@@ -1502,6 +1152,7 @@ class _IconDropDownState extends State<IconDropDown> {
             ),
             // Actual Dropdown Items
             ...tabOptions.asMap().entries.map((entry) {
+
               int index = entry.key;
               Map<String, dynamic> option = entry.value;
               return DropdownMenuItem<int>(
@@ -1524,6 +1175,20 @@ class _IconDropDownState extends State<IconDropDown> {
                         color: Colors.black,
                       ),
                     ),
+                    const Spacer(),
+                    CircleAvatar(
+                      backgroundColor: const Color(0xffEB0004),
+                      radius: 13,
+                      child: Text(
+                        '${carepro.getCountForCallType(option['tab'] as String)}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w400,
+                          fontFamily: 'Poppins',
+                        ),
+                      ),
+                    )
                   ],
                 ),
               );
@@ -1581,11 +1246,12 @@ class _CallBackIconAlertState extends State<CallBackIconAlert> {
 
     return Container(
       height: 40,
-      width: 220,
+      width: 250,
       padding: const EdgeInsets.all(5),
 
       decoration: BoxDecoration(
-        border: Border.all(color: const Color(0xfff9B9B9B)),
+        border: Border.all(
+            color: const Color(0xfff9B9B9B)),
         borderRadius: BorderRadius.circular(30),
       ),
       child: DropdownButtonHideUnderline(
@@ -1648,6 +1314,22 @@ class _CallBackIconAlertState extends State<CallBackIconAlert> {
                         fontFamily: 'Poppins',
                       ),
                     ),
+                    const Spacer(),
+                     CircleAvatar(
+                      backgroundColor: const Color(0xffEB0004),
+                      radius: 13,
+                       child: Text(
+                         label == "Call Back" ? '${pro.getCountForCallType('CALL_BACK')}'
+                         : label == "Assigned to Call Center" ? pro.totalAssignToCallCenterCount.toString()
+                         : '${pro.getCountForCallType('Cancelled & Rescheduled Phone Orders')}',
+                         style: const TextStyle(
+                           fontSize: 12,
+                           color: Colors.white,
+                           fontWeight: FontWeight.w400,
+                           fontFamily: 'Poppins',
+                         ),
+                       ),
+                    )
                   ],
                 ),
               );
@@ -1656,7 +1338,7 @@ class _CallBackIconAlertState extends State<CallBackIconAlert> {
           onChanged: (int? newIndex) {
             if (newIndex != null && newIndex != -1) {
               mProvider.selectedFirstTabIndex = newIndex;
-              mProvider.setFirstFilter(mProvider.firstDropDownList[newIndex]);
+              mProvider.setFirstFilter(mProvider.firstDropDownList[newIndex],context);
 
               // Optional callback
               pro.callTypeSelection(mProvider.firstDropDownList[newIndex]);
@@ -1667,5 +1349,54 @@ class _CallBackIconAlertState extends State<CallBackIconAlert> {
       ),
     );
   }
+
+}
+Widget buildButtons(BuildContext context) {
+  return Consumer<PendingTasksProvider>(
+    builder: (context, value1, child) {
+      print(value1.phoneOrderStatusSelectionForTable);
+      print("value1.phoneOrderStatusSelectionForTable");
+      // Determine if each button is selected
+      bool isCancelledSelected = value1.phoneOrderStatusSelectionForTable == "Cancelled";
+      bool isRescheduledSelected = value1.phoneOrderStatusSelectionForTable == "Rescheduled";
+
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          OutlinedButton(
+            onPressed: () => value1.setStatusFilterForPhoneOrder("Cancelled"),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: isCancelledSelected ? Colors.white : Colors.black87,
+              side: const BorderSide(color: Color(0xFFCCCCCC), width: 1.2),
+              backgroundColor: isCancelledSelected ? Colors.blue : Colors.white,
+              shape: const StadiumBorder(),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+              textStyle: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            child: const Text('Cancelled'),
+          ),
+          const SizedBox(width: 12),
+          ElevatedButton(
+            onPressed: () => value1.setStatusFilterForPhoneOrder("Rescheduled"),
+            style: ElevatedButton.styleFrom(
+              foregroundColor: isRescheduledSelected ? Colors.white : Colors.black87,
+              backgroundColor: isRescheduledSelected ? Colors.blue : Colors.white,
+              elevation: 0,
+              shape: const StadiumBorder(),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+              textStyle: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            child: const Text('Rescheduled'),
+          ),
+        ],
+      );
+    },
+  );
 
 }

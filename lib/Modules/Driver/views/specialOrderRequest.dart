@@ -58,7 +58,7 @@ class markExess extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: 'Mark Shortage or Excess',
+        title: 'Mark Shortage',
         onBackPressed: () {
           Navigator.pop(context);
         },
@@ -71,66 +71,66 @@ class markExess extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 15),
               child: Row(
                 children: [
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        Provider.of<DriverProvider>(context, listen: false).setExcessShortageTab("Shortage");
-                      },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(vertical: 11),
-                        decoration: BoxDecoration(
-                          color: Provider.of<DriverProvider>(context).selectedExcessShortageTab == "Shortage"
-                              ?Color(0xff008ED0)
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Center(
-                          child: Text(
-                            "Shortage",
-                            style: TextStyle(
-                              color: Provider.of<DriverProvider>(context).selectedExcessShortageTab == "Shortage"
-                                  ? Colors.white
-                                  : Colors.black,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-
-                        Provider.of<DriverProvider>(context, listen: false).setExcessShortageTab("Excess");
-                        Provider.of<DriverProvider>(context, listen: false).clearShortageAndExcessValue();
-
-                        },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(vertical: 11),
-                        decoration: BoxDecoration(
-                          color: Provider.of<DriverProvider>(context).selectedExcessShortageTab == "Excess"
-                              ? Color(0xff008ED0)
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Center(
-                          child: Text(
-                            "Excess",
-                            style: TextStyle(
-                              color: Provider.of<DriverProvider>(context).selectedExcessShortageTab == "Excess"
-                                  ? Colors.white
-                                  : Colors.black,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  // Expanded(
+                  //   child: InkWell(
+                  //     onTap: () {
+                  //       Provider.of<DriverProvider>(context, listen: false).setExcessShortageTab("Shortage");
+                  //     },
+                  //     child: Container(
+                  //       padding: EdgeInsets.symmetric(vertical: 11),
+                  //       decoration: BoxDecoration(
+                  //         color: Provider.of<DriverProvider>(context).selectedExcessShortageTab == "Shortage"
+                  //             ?Color(0xff008ED0)
+                  //             : Colors.white,
+                  //         borderRadius: BorderRadius.circular(8),
+                  //       ),
+                  //       child: Center(
+                  //         child: Text(
+                  //           "Shortage",
+                  //           style: TextStyle(
+                  //             color: Provider.of<DriverProvider>(context).selectedExcessShortageTab == "Shortage"
+                  //                 ? Colors.white
+                  //                 : Colors.black,
+                  //             fontSize: 16,
+                  //             fontWeight: FontWeight.w400,
+                  //           ),
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
+                  // SizedBox(width: 10),
+                  // Expanded(
+                  //   child: InkWell(
+                  //     onTap: () {
+                  //
+                  //       Provider.of<DriverProvider>(context, listen: false).setExcessShortageTab("Excess");
+                  //       Provider.of<DriverProvider>(context, listen: false).clearShortageAndExcessValue();
+                  //
+                  //       },
+                  //     child: Container(
+                  //       padding: EdgeInsets.symmetric(vertical: 11),
+                  //       decoration: BoxDecoration(
+                  //         color: Provider.of<DriverProvider>(context).selectedExcessShortageTab == "Excess"
+                  //             ? Color(0xff008ED0)
+                  //             : Colors.white,
+                  //         borderRadius: BorderRadius.circular(8),
+                  //       ),
+                  //       child: Center(
+                  //         child: Text(
+                  //           "Excess",
+                  //           style: TextStyle(
+                  //             color: Provider.of<DriverProvider>(context).selectedExcessShortageTab == "Excess"
+                  //                 ? Colors.white
+                  //                 : Colors.black,
+                  //             fontSize: 16,
+                  //             fontWeight: FontWeight.w400,
+                  //           ),
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
                 ],
               ),
             ),
@@ -557,11 +557,6 @@ class shortageOrExcess extends StatelessWidget {
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: petBottlesLoadingList.length,
                   itemBuilder: (context, index) {
-                    List<LoadedClass> petBottlesLoadingList = value
-                        .loadingList
-                        .where((item) =>
-                    item.productCategory == "Pet Bottles")
-                        .toList();
                     final item = petBottlesLoadingList[index];
 
                     return Padding(
@@ -933,10 +928,55 @@ sizedBoxHT15,
                     ),
                   ),
                   sizedBoxWT10,
+                  // Expanded(
+                  //   child: PrimaryButton_Widget(
+                  //     text: "Submit",
+                  //     onPressed: () {
+                  //       bool hasValue = false;
+                  //
+                  //       if (value.loadingFiveGallonBottleController.text.isNotEmpty ||
+                  //           (value.loadedEmptyFiveGallonBottleController.text.isNotEmpty &&
+                  //               value.loadedEmptyFiveGallonBottleController.text != '0')) {
+                  //         hasValue = true;
+                  //       }
+                  //
+                  //
+                  //       for (var item in value.loadingList) {
+                  //         if (item.controller.text.isNotEmpty &&
+                  //             item.controller.text != '0') {
+                  //           hasValue = true;
+                  //           break;
+                  //         }
+                  //       }
+                  //
+                  //       if (hasValue) {
+                  //
+                  //         onSubmit();
+                  //         value.addDamage();
+                  //         value.checkTodayDamageData();
+                  //
+                  //       } else {
+                  //
+                  //         ScaffoldMessenger.of(context).showSnackBar(
+                  //           SnackBar(
+                  //             content: Text("Please enter at least one product quantity"),
+                  //             backgroundColor: Colors.red,
+                  //             behavior: SnackBarBehavior.floating,
+                  //             duration: Duration(seconds: 2),
+                  //           ),
+                  //         );
+                  //       }
+                  //     },
+                  //     textColor: whiteFFFF,
+                  //     backgroundColor: blue3F9D,
+                  //     fontSize: 13,
+                  //     fontweight: FontWeight.w600,
+                  //   ),
+                  // )
                   Expanded(
                     child: PrimaryButton_Widget(
                       text: "Submit",
-                      onPressed: () {
+                      onPressed: () async {
                         bool hasValue = false;
 
                         if (value.loadingFiveGallonBottleController.text.isNotEmpty ||
@@ -944,7 +984,6 @@ sizedBoxHT15,
                                 value.loadedEmptyFiveGallonBottleController.text != '0')) {
                           hasValue = true;
                         }
-
 
                         for (var item in value.loadingList) {
                           if (item.controller.text.isNotEmpty &&
@@ -955,13 +994,19 @@ sizedBoxHT15,
                         }
 
                         if (hasValue) {
-
                           onSubmit();
-                          value.addDamage();
+
+                          if (value.hasTodayDamageData) {
+                            final damageData = await value.fetchTodayDamage();
+                            if (damageData != null) {
+                              await value.updateDamage(damageData.id);
+                            }
+                          } else {
+                            await value.addDamage();
+                          }
+
                           value.checkTodayDamageData();
-
                         } else {
-
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text("Please enter at least one product quantity"),
@@ -977,7 +1022,8 @@ sizedBoxHT15,
                       fontSize: 13,
                       fontweight: FontWeight.w600,
                     ),
-                  )
+                  ),
+
                 ],
               ),
             ],

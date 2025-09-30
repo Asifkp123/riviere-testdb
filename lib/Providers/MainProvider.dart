@@ -5,6 +5,7 @@ import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:provider/provider.dart';
 
 import '../Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import '../Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import '../Modules/Sales Executive/models/customerDetailsModel.dart';
 import '../Modules/SalesManager/modalClass/serviceAgreementModelForSalesManager.dart';
 import '../Modules/SalesManager/modelsScreen/percentage_Model.dart';
@@ -2577,6 +2578,7 @@ class MainProvider with ChangeNotifier {
     print('Filtered List Length: ${filterserviceAgreementsBySalesManager.length}'); // Debug
     notifyListeners();
   }
+  bool isLoadingService = false;
   Future<void> fetchServiceAgreementsForSalesManager(
       String addedByRegionId,
       String agreementType,
@@ -2585,6 +2587,8 @@ class MainProvider with ChangeNotifier {
       ) async {
     try {
       // Clear previous data
+      isLoadingService = true;
+      notifyListeners();
       serviceAgreementsBySalesManager.clear();
       filterserviceAgreementsBySalesManager.clear();
 
@@ -2668,7 +2672,7 @@ class MainProvider with ChangeNotifier {
       regionRoutes = ['Error Fetching Routes'];
       selectedRoute = null;
     } finally {
-      // Always notify listeners
+      isLoadingService = false;
       notifyListeners();
     }
   }
@@ -2813,7 +2817,9 @@ class MainProvider with ChangeNotifier {
           region:productData['REGION'] ?? '' ,
           customerPrice: (productData['CUSTOMER_PRICE'] as double?) ?? 0.0,
           deliveryDay: productData['DELIVERY_DAY'] ?? "",
+          serialNumber: productData['SERIAL_NUMBER'] ?? "",
           charges: chargesList,
+            postponedReason:productData['POSTPONED_REASON'] ?? "",
 
 
         );
@@ -2866,7 +2872,7 @@ class MainProvider with ChangeNotifier {
   ValueNotifier<String?> selectedCategoryNotifier = ValueNotifier<String?>( null);
   ValueNotifier<String?> selectedSecondNotifier = ValueNotifier<String?>( null);
 
-  List<String> firstDropDownList = ["Call Back","Assigned to Call Center","Cancelled Orders"];
+  List<String> firstDropDownList = ["Call Back","Assigned to Call Center","Cancelled & Rescheduled\n Phone Orders"];
   List<IconData> firstDropDownListImage = [
     Icons.call_outlined,
     Icons.headset_mic_outlined,
@@ -2884,8 +2890,17 @@ class MainProvider with ChangeNotifier {
   int selectedTabIndex = 0;
 
 
-  setFirstFilter(String category){
+  setFirstFilter(String category, BuildContext context){
+    final pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
     selectedCategoryNotifier.value = category;
+    print(category);
+    print("categorycategory");
+    if(category == "Cancelled & Rescheduled\n Phone Orders"){
+      print("eksdmkamksdklasssaqwasasqwqwsadasdasdas");
+      pendingTasksProvider. phoneOrderStatusSelectionForTable == "Cancelled";
+      pendingTasksProvider.selectedPhoneOrderCancelledScheduledNotifier.value = "Cancelled";
+      pendingTasksProvider.selectedCallTypeNotifier.value = "Cancelled";
+    }
     notifyListeners();
 
   }
@@ -2900,5 +2915,6 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
 
   }
+
 
 }

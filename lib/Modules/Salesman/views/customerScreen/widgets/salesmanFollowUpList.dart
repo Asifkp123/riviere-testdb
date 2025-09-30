@@ -15,8 +15,9 @@ import '../../../widgets/CustomerDetailCardForEnquiries.dart';
 import 'FollowUpListCustomer.dart';
 
 class SalesmanFollowupList extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId;
-  SalesmanFollowupList({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId});
+  String userId,userName,userPhone,region,regionId,route;
+  SalesmanFollowupList({super.key,required this.userId,required this.userName,
+    required this.userPhone,required this.region,required this.regionId,required this.route,});
 
   @override
   Widget build(BuildContext context) {
@@ -129,47 +130,114 @@ class SalesmanFollowupList extends StatelessWidget {
                 ),
               );
             }),
+
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            Expanded(
-              flex: 1,
-              child: Consumer<SalesExecutiveProvider>(
-                  builder: (context32,salesExProvider,child) {
-                    return  Padding(
-                      padding: const EdgeInsets.only(right: 0,left: 3),
-                      child: CalendarDateTextFieldWidget(
-                        controller:salesExProvider.customerFromDateCt,
-                        label:salesExProvider.customerFromDateCt.text.isEmpty?'From Date':'',
-                        iconColor: black0000,
-                        onPressed: () {
-                          salesExProvider.customerFilterDateWise(context,"FROM_DATE","FOLLOWUP",userId,salesExProvider.selectedRoute,regionId,'salesMan');
-                        },
-                      ),
-                    );
-                  }
-              ),
-            ),
-            Expanded(
-              flex: 1,
-              child: Consumer<SalesExecutiveProvider>(
-                  builder: (context02,salesExProv,child) {
-                    return Padding(
-                      padding: const EdgeInsets.only(left: 5,right: 3),
-                      child: CalendarDateTextFieldWidget(
-                        controller:salesExProv.customerToDateCt,
-                        label:salesExProv.customerToDateCt.text.isEmpty?'To Date':"",
-                        iconColor: black0000, onPressed: () {
-                        salesExProv.customerFilterDateWise(context,"TO_DATE","FOLLOWUP",userId,salesExProv.selectedRoute,regionId,'salesMan');
+            Consumer<SalesExecutiveProvider>(
+                builder: (context32,salesExProvider,child) {
+                  return Expanded(
+                    flex: 1,
+                    child: InkWell(
+                      onTap: (){
+                        print("clicked first culndedd");
+                        selectDateDialogue(
+                          context: context,
+                          lastDate: DateTime.now(),
+                          firstDate: DateTime(2015),
+                          initialDate:DateTime.now() ,
+                          iconColor: blue3F9D,
+                          onDateSelected: (DateTime selectedDate) async {
+                            salesExProvider.setSmHomeFromDate(selectedDate);
+                            DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                            DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
+                            salesExProvider.fetchEnquiries(userId, 'FOLLOW_UP', regionId,route, firstDate, endDate);
+
+                          },
+                        );
                       },
+                      child: Container(
+                        height:height/17.5,
+                        // width: width/2.2,/
+                        padding: const EdgeInsets.symmetric(horizontal: 15),
+                        // margin: const EdgeInsets.symmetric(horizontal: 15),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color:whiteFFFF,
+                        ),
+
+                        child:Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text_Widget(text:salesExProvider.customerFromDateCt.text.isNotEmpty?salesExProvider.customerFromDateCt.text:"From Date", fontSize: font13),
+                            const SizedBox(width: 7,),
+                            const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                          ],
+                        ),
+
                       ),
-                    );
-                  }
-              ),
+                    ),
+                  );
+                }
+            ),
+            sizedBoxWT15,
+            Consumer<SalesExecutiveProvider>(
+                builder: (context32,salesExProv,child) {
+                  return Expanded(
+                    flex: 1,
+                    child: InkWell(
+                      onTap: (){
+                        selectDateDialogue(
+                          context: context,
+                          lastDate:  DateTime(2100),
+                          firstDate: DateTime(2015),
+                          initialDate:DateTime.now() ,
+                          iconColor: blue3F9D,
+                          onDateSelected: (DateTime selectedDate) async {
+                            print("vnhjfvuduvbuyd ${salesExProv.smHomeFromDateTime}");
+                            if(salesExProv.smHomeFromDateTime!=null){
+                              // if (!selectedDate.isBefore(salesExProv.smHomeFromDateTime!)) {
+                                DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                salesExProv.setSmHomeToDate(selectedDate);
+                                salesExProv.fetchEnquiries(userId,"FOLLOW_UP",regionId,route,salesExProv.smHomeFromDateTime,endDate);
+                              // }else{
+                              //   showSnackbar(context,"Please select a To Date that is after the From Date");
+                              // }
+                            }else{
+                              showSnackbar(context,"Please select from Date");
+                            }
+
+                          },
+                        );
+                      },
+                      child: Container(
+                        height:height/17.5,
+                        // width: width/2.2,/
+                        padding: const EdgeInsets.symmetric(horizontal: 15),
+                        // margin: const EdgeInsets.symmetric(horizontal: 15),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color:whiteFFFF,
+                        ),
+
+                        child:Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text_Widget(text:salesExProv.customerToDateCt.text.isNotEmpty?salesExProv.customerToDateCt.text:"To Date", fontSize: font13),
+                            const SizedBox(width: 7,),
+                            const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                          ],
+                        ),
+
+                      ),
+                    ),
+                  );
+                }
             ),
           ],
         ),
-        const SizedBox(height: 6,),
+        const SizedBox(height: 8,),
         Consumer2<SalesExecutiveProvider,MainProvider>(
             builder: (context23,salesExPro,mainPro,child) {
               return salesExPro.isHomeListLoading?
@@ -203,7 +271,10 @@ class SalesmanFollowupList extends StatelessWidget {
                       mainPro.toggleDismiss();
                       salesExPro.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                         if (customerDetailsModel != null) {
-                          callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'UPDATE',), context);
+                          if(item.customerCategory=="Watchman"){
+                            salesExPro.fetchFocRequestStatus(customerDetailsModel.customerId);
+                          }
+                          callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'UPDATE', fromTasks: '', taskId: '',), context);
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(content: Text('Customer details not found'))
@@ -245,7 +316,10 @@ class SalesmanFollowupList extends StatelessWidget {
                         mainPro.toggleDismiss();
                         provider.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
-                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'EDIT',), context);
+                            if(item.customerCategory=="Watchman"){
+                              provider.fetchFocRequestStatus(customerDetailsModel.customerId);
+                            }
+                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'EDIT', fromTasks: '', taskId: '',), context);
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(content: Text('Customer details not found'))

@@ -20,6 +20,7 @@ import 'package:riviere/Modules/Service%20Technician/views/loginScreen/otpVerifi
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/my_functions.dart';
+import '../../../Providers/MainProvider.dart';
 import '../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../Providers/serviceTechnicianProvider.dart';
 
@@ -644,23 +645,134 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
       notifyListeners();
     }
   }
+  //
+  // Future<void> userAuthorizedForServiceTechnician(
+  //     String? phoneNumber, BuildContext context) async {
+  //   final serviceTechnicianProvider = Provider.of<ServiceTechnicianProvider>(context, listen: false);
+  //   final servicerequestController = Provider.of<Servicerequestcontrollers>(context, listen: false);
+  //   serviceTechinicianId = "";
+  //   serviceTechinicianName = "";
+  //   serviceTechinicianPhone = "";
+  //   serviceTechinicianEmployeeId = "";
+  //   serviceTechinicianRegion = "";
+  //   serviceTechinicianRegionId = "";
+  //   serviceTechinicianRouteNumber = "";
+  //   serviceTechinicianDesignation = "";
+  //   serviceTechinicianPhoto = "";
+  //
+  //   debugPrint("Authorizing servicet with phone: $phoneNumber");
+  //
+  //
+  //   final QuerySnapshot serviceTechnicianSnapshot = await db
+  //       .collection("STAFF_DETAILS")
+  //       .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
+  //       .where("STAFF_JOB_ROLE", isEqualTo: "Service Technician")
+  //       .get();
+  //
+  //   if (serviceTechnicianSnapshot.docs.isNotEmpty) {
+  //     print("Found servicetechnican record");
+  //     Map<dynamic, dynamic> map = serviceTechnicianSnapshot.docs.first.data() as Map;
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //
+  //     serviceTechinicianId = map["STAFF_ID"] ?? "";
+  //     serviceTechinicianName = map["STAFF_NAME"] ?? "";
+  //     serviceTechinicianPhone = map["STAFF_PHONE_NUMBER"] ?? "";
+  //     serviceTechinicianRegion = map["STAFF_REGION"] ?? "";
+  //     serviceTechinicianRegionId = map["STAFF_REGION_ID"] ?? "";
+  //     serviceTechinicianEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
+  //     serviceTechinicianDesignation =  map["STAFF_JOB_ROLE"]??"";
+  //     serviceTechinicianPhoto =  map["STAFF_IMAGE"]??"";
+  //
+  //     print("Loaded driver data:");
+  //     print("ID: $serviceTechinicianId");
+  //     print("Name: $serviceTechinicianName");
+  //     print("Phone: $serviceTechinicianPhone");
+  //     print("Region: $serviceTechinicianRegion");
+  //     print("serviceTechinicianRegionId $serviceTechinicianRegionId");
+  //     print("Employee ID: $serviceTechinicianEmployeeId");
+  //     print("userimage $serviceTechinicianPhoto");
+  //
+  //     // Save all relevant driver data to SharedPreferences
+  //     await prefs.setBool('isLoggedIn', true);
+  //     prefs.setString('serviceTechnicianEmployeeId', serviceTechinicianEmployeeId);
+  //     prefs.setString('serviceTechnicianphoneNumber', phoneNumber!);
+  //     prefs.setString('region', serviceTechinicianRegion);
+  //     prefs.setString('regionId', serviceTechinicianRegionId);
+  //     prefs.setString('userId', serviceTechinicianId);
+  //     prefs.setString('userName', serviceTechinicianName);
+  //     prefs.setString('staff_phone', serviceTechinicianPhone);
+  //     prefs.setString('job_role', map["STAFF_JOB_ROLE"]??"");
+  //     prefs.setString('userimage', serviceTechinicianPhoto);
+  //
+  //     if (map.containsKey('STAFF_ROUTE')) {
+  //       List<dynamic> staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
+  //       if (staffRouteList.isNotEmpty) {
+  //         serviceTechinicianRouteNumber = staffRouteList.first.toString();
+  //       }
+  //     }
+  //     prefs.setString('route', serviceTechinicianRouteNumber);
+  //     Position? position;
+  //     try {
+  //       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+  //       LocationPermission permission = await Geolocator.checkPermission();
+  //
+  //       if (permission == LocationPermission.denied) {
+  //         permission = await Geolocator.requestPermission();
+  //       }
+  //
+  //       if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
+  //         position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+  //
+  //         // 🔁 Update Firestore with lat/lng
+  //         await db.collection("STAFF_DETAILS").doc(serviceTechinicianId).update({
+  //           "STAFF_LATITUDE": position.latitude,
+  //           "STAFF_LONGITUDE": position.longitude,
+  //         });
+  //       } else {
+  //         debugPrint("Location permission not granted");
+  //       }
+  //     } catch (e) {
+  //       debugPrint("Error getting location: $e");
+  //     }
+  //     final mainPro = Provider.of<MainProvider>(context, listen: false);
+  //     final now = DateTime.now();
+  //     final firstDate = DateTime(now.year, now.month, now.day);
+  //     final endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+  //     await servicerequestController.fetchAllServiceRequests(serviceTechinicianRegionId,'All','Facility',firstDate,endDate);
+  //     mainPro.setServiceTechCategory('All');
+  //     servicerequestController.toggleDateRowVisibilityHomeScreen();
+  //     // bool loginSuccess = await serviceTechnicianProvider.checkServiceTechnicianLogin(context, serviceTechinicianPhone);
+  //
+  //     // if (loginSuccess) {
+  //     servicerequestController.fetchServiceRequestCount(serviceTechinicianRouteNumber,serviceTechinicianRegionId);
+  //     servicerequestController.fetchAndSetNotifications(serviceTechinicianRouteNumber,serviceTechinicianRegion);
+  //       callNextReplacement(ServiceTechnicianHomeScreen(
+  //         userPhone: serviceTechinicianPhone,
+  //         userId: serviceTechinicianId,
+  //         userName: serviceTechinicianName, userRouteNumber:serviceTechinicianRouteNumber, userRegionId: serviceTechinicianRegionId, userRegion: serviceTechinicianRegion, userDesignation: serviceTechinicianDesignation,userPhoto:serviceTechinicianPhoto
+  //       ), context);
+  //     // } else {
+  //     //   ScaffoldMessenger.of(context).showSnackBar(
+  //     //     const SnackBar(
+  //     //       content: Text("Service Technician details not found!"),
+  //     //       backgroundColor: Colors.red,
+  //     //     ),
+  //     //   );
+  //     // }
+  //   }
+  // }
 
   Future<void> userAuthorizedForServiceTechnician(
       String? phoneNumber, BuildContext context) async {
-    final serviceTechnicianProvider = Provider.of<ServiceTechnicianProvider>(context, listen: false);
-    final servicerequestController = Provider.of<Servicerequestcontrollers>(context, listen: false);
-    serviceTechinicianId = "";
-    serviceTechinicianName = "";
-    serviceTechinicianPhone = "";
-    serviceTechinicianEmployeeId = "";
-    serviceTechinicianRegion = "";
-    serviceTechinicianRegionId = "";
-    serviceTechinicianRouteNumber = "";
-    serviceTechinicianDesignation = "";
-    serviceTechinicianPhoto = "";
+    if (phoneNumber == null || phoneNumber.isEmpty) return;
 
-    debugPrint("Authorizing servicet with phone: $phoneNumber");
+    final serviceTechnicianProvider =
+    Provider.of<ServiceTechnicianProvider>(context, listen: false);
+    final serviceRequestController =
+    Provider.of<Servicerequestcontrollers>(context, listen: false);
+    final mainPro = Provider.of<MainProvider>(context, listen: false);
 
+    debugPrint("Authorizing service technician with phone: $phoneNumber");
 
     final QuerySnapshot serviceTechnicianSnapshot = await db
         .collection("STAFF_DETAILS")
@@ -668,61 +780,63 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
         .where("STAFF_JOB_ROLE", isEqualTo: "Service Technician")
         .get();
 
-    if (serviceTechnicianSnapshot.docs.isNotEmpty) {
-      print("Found servicetechnican record");
-      Map<dynamic, dynamic> map = serviceTechnicianSnapshot.docs.first.data() as Map;
-      SharedPreferences prefs = await SharedPreferences.getInstance();
+    if (serviceTechnicianSnapshot.docs.isEmpty) {
+      debugPrint("No service technician found for $phoneNumber");
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Service Technician details not found!"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
 
-      serviceTechinicianId = map["STAFF_ID"] ?? "";
-      serviceTechinicianName = map["STAFF_NAME"] ?? "";
-      serviceTechinicianPhone = map["STAFF_PHONE_NUMBER"] ?? "";
-      serviceTechinicianRegion = map["STAFF_REGION"] ?? "";
-      serviceTechinicianRegionId = map["STAFF_REGION_ID"] ?? "";
-      serviceTechinicianEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
-      serviceTechinicianDesignation =  map["STAFF_JOB_ROLE"]??"";
-      serviceTechinicianPhoto =  map["STAFF_IMAGE"]??"";
+    final Map<String, dynamic> data =
+    serviceTechnicianSnapshot.docs.first.data() as Map<String, dynamic>;
 
-      print("Loaded driver data:");
-      print("ID: $serviceTechinicianId");
-      print("Name: $serviceTechinicianName");
-      print("Phone: $serviceTechinicianPhone");
-      print("Region: $serviceTechinicianRegion");
-      print("Region ID: $serviceTechinicianRegionId");
-      print("Employee ID: $serviceTechinicianEmployeeId");
-      print("userimage $serviceTechinicianPhoto");
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
 
-      // Save all relevant driver data to SharedPreferences
-      await prefs.setBool('isLoggedIn', true);
-      prefs.setString('serviceTechnicianEmployeeId', serviceTechinicianEmployeeId);
-      prefs.setString('serviceTechnicianphoneNumber', phoneNumber!);
-      prefs.setString('region', serviceTechinicianRegion);
-      prefs.setString('regionId', serviceTechinicianRegionId);
-      prefs.setString('userId', serviceTechinicianId);
-      prefs.setString('userName', serviceTechinicianName);
-      prefs.setString('staff_phone', serviceTechinicianPhone);
-      prefs.setString('job_role', map["STAFF_JOB_ROLE"]??"");
-      prefs.setString('userimage', serviceTechinicianPhoto);
+    // Extract technician info
+    final String serviceTechinicianId = data["STAFF_ID"] ?? "";
+    final String serviceTechinicianName = data["STAFF_NAME"] ?? "";
+    final String serviceTechinicianPhone = data["STAFF_PHONE_NUMBER"] ?? "";
+    final String serviceTechinicianRegion = data["STAFF_REGION"] ?? "";
+    final String serviceTechinicianRegionId = data["STAFF_REGION_ID"] ?? "";
+    final String serviceTechinicianEmployeeId = data["STAFF_EMPLOYEE_ID"] ?? "";
+    final String serviceTechinicianDesignation = data["STAFF_JOB_ROLE"] ?? "";
+    final String serviceTechinicianPhoto = data["STAFF_IMAGE"] ?? "";
+    final List<dynamic> staffRouteList = data['STAFF_ROUTE'] as List<dynamic>? ?? [];
+    final String serviceTechinicianRouteNumber =
+    staffRouteList.isNotEmpty ? staffRouteList.first.toString() : "";
 
-      if (map.containsKey('STAFF_ROUTE')) {
-        List<dynamic> staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
-        if (staffRouteList.isNotEmpty) {
-          serviceTechinicianRouteNumber = staffRouteList.first.toString();
-        }
-      }
-      prefs.setString('route', serviceTechinicianRouteNumber);
-      Position? position;
-      try {
-        bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    debugPrint("Loaded technician: $serviceTechinicianName ($serviceTechinicianId)");
+
+    // Save to SharedPreferences in batch
+    await Future.wait([
+      prefs.setBool('isLoggedIn', true),
+      prefs.setString('serviceTechnicianEmployeeId', serviceTechinicianEmployeeId),
+      prefs.setString('serviceTechnicianphoneNumber', phoneNumber),
+      prefs.setString('region', serviceTechinicianRegion),
+      prefs.setString('regionId', serviceTechinicianRegionId),
+      prefs.setString('userId', serviceTechinicianId),
+      prefs.setString('userName', serviceTechinicianName),
+      prefs.setString('staff_phone', serviceTechinicianPhone),
+      prefs.setString('job_role', serviceTechinicianDesignation),
+      prefs.setString('userimage', serviceTechinicianPhoto),
+      prefs.setString('route', serviceTechinicianRouteNumber),
+    ]);
+
+    // Get current location and update Firestore
+    try {
+      if (await Geolocator.isLocationServiceEnabled()) {
         LocationPermission permission = await Geolocator.checkPermission();
-
         if (permission == LocationPermission.denied) {
           permission = await Geolocator.requestPermission();
         }
-
-        if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
-          position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
-
-          // 🔁 Update Firestore with lat/lng
+        if (permission == LocationPermission.whileInUse ||
+            permission == LocationPermission.always) {
+          final position =
+          await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
           await db.collection("STAFF_DETAILS").doc(serviceTechinicianId).update({
             "STAFF_LATITUDE": position.latitude,
             "STAFF_LONGITUDE": position.longitude,
@@ -730,31 +844,44 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
         } else {
           debugPrint("Location permission not granted");
         }
-      } catch (e) {
-        debugPrint("Error getting location: $e");
-      }
-
-
-
-      bool loginSuccess = await serviceTechnicianProvider.checkServiceTechnicianLogin(context, serviceTechinicianPhone);
-
-      if (loginSuccess) {
-        servicerequestController.fetchServiceRequestCount(serviceTechinicianRouteNumber,serviceTechinicianRegion);
-        callNextReplacement(ServiceTechnicianHomeScreen(
-          userPhone: serviceTechinicianPhone,
-          userId: serviceTechinicianId,
-          userName: serviceTechinicianName, userRouteNumber:serviceTechinicianRouteNumber, userRegionId: serviceTechinicianRegionId, userRegion: serviceTechinicianRegion, userDesignation: serviceTechinicianDesignation,userPhoto:serviceTechinicianPhoto
-        ), context);
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Service Technician details not found!"),
-            backgroundColor: Colors.red,
-          ),
-        );
+        debugPrint("Location services are disabled");
       }
+    } catch (e) {
+      debugPrint("Error getting location: $e");
     }
+
+    // Fetch service requests
+    final now = DateTime.now();
+    final firstDate = DateTime(now.year, now.month, now.day);
+    final endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+    serviceRequestController.hideDateFilter();
+    await serviceRequestController.fetchAllServiceRequests(
+        serviceTechinicianRegionId, 'All', 'Facility', firstDate, endDate);
+
+    mainPro.setServiceTechCategory('All');
+    // serviceRequestController.toggleDateRowVisibilityHomeScreen();
+    serviceRequestController.fetchServiceRequestCount(
+        serviceTechinicianRouteNumber, serviceTechinicianRegionId);
+    serviceRequestController.fetchAndSetNotifications(
+        serviceTechinicianRouteNumber, serviceTechinicianRegion);
+
+    callNextReplacement(
+      ServiceTechnicianHomeScreen(
+        userPhone: serviceTechinicianPhone,
+        userId: serviceTechinicianId,
+        userName: serviceTechinicianName,
+        userRouteNumber: serviceTechinicianRouteNumber,
+        userRegionId: serviceTechinicianRegionId,
+        userRegion: serviceTechinicianRegion,
+        userDesignation: serviceTechinicianDesignation,
+        userPhoto: serviceTechinicianPhoto,
+      ),
+      context,
+    );
   }
+
+
   void startSmsListener() async {
     final permission = await Permission.sms.request();
     if (permission.isGranted) {

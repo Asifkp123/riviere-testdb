@@ -35,6 +35,7 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                 padding: const EdgeInsets.only(bottom: 12),
                 child: InkWell(
                   onTap: () async {
+                    final managerProvider = Provider.of<SalesManagerMainProvider>(context,listen: false);
                     DateTime now = DateTime.now();
                     DateTime start = DateTime(now.year, now.month, now.day);
                     DateTime end = start.add(const Duration(hours: 23, minutes: 59, seconds: 59));
@@ -48,8 +49,10 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
 
                     try {
                       await Future.wait([
-                        salesmanBySmPro.fetchTodayDeliveriesCount(item.staffRegionId, item.staffRoute.first, start, end),
-                        managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), item.staffRoute.first,),
+                        // salesmanBySmPro.fetchTodayDeliveriesCount(item.staffRegionId, item.staffRoute.first, start, end,),
+                        managerProvider.fetchTodayDeliveriesCountSalesMen(item.staffRegionId, item.staffRoute.first, start, end,form: "salesMen",userId:item.staffId ),
+
+                        managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), 'salesman',item.staffRoute.first,staffId: item.staffId),
                       ]);
 
                       Navigator.of(context).pop();
@@ -57,11 +60,11 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                       // print(salesmanBySmPro.cancelledProgressItems.length);
                       // print(salesmanBySmPro.deliveredProgressItems.length);
 
-print("wer4t56y7u8i90");
+               print("wer4t56y7u8i90");
                       callNext(
                         SalesmanDetailsWithThreeTab(
                           staffName: item.staffName,
-                          staffImage: item.staffImage,
+                          staffImage: item.settingsimage,
                           staffPhoneNumber: item.staffPhoneNumber,
                           staffRoutes: item.staffRoute.join(", "),
                           staffEID: item.staffEmiratesId,
@@ -77,6 +80,7 @@ print("wer4t56y7u8i90");
                           staffRegionId: item.staffRegionId,
                           routeId: item.staffRouteId.first,
                           staffSection: item.section,
+                          from: "salesMen",
                         ),
                         context,
                       );
@@ -107,11 +111,11 @@ print("wer4t56y7u8i90");
                                   borderRadius: BorderRadius.circular(17),
                                   color: Colors.grey[300], // Background color
                                 ),
-                                child: item.staffImage != null && item.staffImage!.isNotEmpty
+                                child: item.settingsimage != null
                                     ? ClipRRect(
                                   borderRadius: BorderRadius.circular(17),
-                                  child: Image.network(
-                                    item.staffImage,
+                                  child: Image(
+                                    image: item.settingsimage!,
                                     fit: BoxFit.cover,
                                     errorBuilder: (context, error, stackTrace) {
                                       return const Icon(
@@ -288,6 +292,20 @@ print("wer4t56y7u8i90");
               ],
             ),
           ),
+          if(sales.hasMore && sales.filterSalesExecutiveListActive.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: blue3598,
+                ),
+                onPressed: sales.isLoadingStaff ? null : () {
+                  sales.getAllStaffActive(addedRegion, "Salesman", loadMore: true);
+                },
+                child:
+                Text_Widget(text: "Load More", fontSize: 14, fontweight: FontWeight.w500, color: whiteFFFF),
+              ),
+            ),
         ],
       );
     }

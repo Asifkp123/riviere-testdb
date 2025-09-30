@@ -59,9 +59,11 @@ class appbarWithblue extends StatelessWidget {
                 sizedBoxWT15,
                 Consumer4<CustomerCareWebMainProvider, ActivityLogsProvider, CustomerDetailsProvider,SalesExecutiveProvider>(
                     builder: (context1, carePro, activityLogPro, customerPro,salesExePro, value) {
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: carePro.recentSearches.asMap().entries.map((entry) {
+                    return Expanded(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: carePro.recentSearches.asMap().entries.map((entry) {
                         int index = entry.key;
                         CustomerSearch customer = entry.value;
 
@@ -70,8 +72,9 @@ class appbarWithblue extends StatelessWidget {
                           child: Container(
                             width: width / 5,
                             height: height / 15,
-                            decoration: const BoxDecoration(
-                                color: blue8ED0,
+                            decoration:  BoxDecoration(
+                                // color: blue8ED0,
+                                color: index == 0 ? Color(0xffDBF3FF):clFFFFFF,
                                 borderRadius: BorderRadius.only(
                                     bottomRight: Radius.circular(15),
                                     topLeft: Radius.circular(15)
@@ -84,6 +87,7 @@ class appbarWithblue extends StatelessWidget {
                                   print(' KEMKRNFRJRNF ');
 
                                 var  customers  = (await carePro.fetchCustomerDetailsNewStructure(customer.customerPhone,context))!;
+                                  salesExePro.weeklyAverageConsumption(customers.first['CUSTOMER_ID'].toString());
                                   // if (carePro.customers  != null) {
                                   //   String? region = carePro.customers .first['REGION']; // Use first customer's region
                                   //   String? cusID = carePro.customers .first['CUSTOMER_ID'];
@@ -105,6 +109,8 @@ class appbarWithblue extends StatelessWidget {
                                   //   );
                                   // }
                                   if (carePro.customers != null) {
+                                    String? customerStatus = customers.first['CUSTOMER_STATUS']?.toString() ?? '-';
+
                                     String? region = customers.first['REGION']?.toString() ?? '-';
                                     String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
                                     String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
@@ -117,6 +123,7 @@ class appbarWithblue extends StatelessWidget {
                                     // showLoadingDialog(context);
 
                                     await  carePro.setCustomerID(
+                                      customerStatus,
                                       cusID,
                                       context,
                                       (region.isNotEmpty ? region ?? '-' : '-'),
@@ -126,9 +133,13 @@ class appbarWithblue extends StatelessWidget {
                                       (dstBottles != null ?dstBottles ?? 0 : 0),
 
                                     );
+                                    carePro.messageSavedBool= false;
+
 
                                     print("Customer ID set: ${activityLogPro.selectedCustomerID}");
-                                    carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
+                                    // carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
+                                    carePro.fetchLast3ConsumptionHistory(activityLogPro.selectedCustomerID);
+                                    carePro.fetchAllConsumptionHistory(activityLogPro.selectedCustomerID);
                                     carePro.getAllProducts(region,customerPrice);
                                     activityLogPro.applyInitalActivityLogs("");
                                     activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
@@ -189,13 +200,13 @@ class appbarWithblue extends StatelessWidget {
                                                     text: customer.customerPhone,
                                                     fontSize: font12,
                                                     fontweight: wt500,
-                                                    color: whiteFFFF,
+                                                    color: cl000000,
                                                   ),
                                                   Text_Widget(
                                                     text: customer.customerName,
                                                     fontSize: font8,
                                                     fontweight: wt400,
-                                                    color: whiteFFFF,
+                                                    color: cl000000,
                                                     textOverflow: TextOverflow.ellipsis,
                                                   ),
                                                 ],
@@ -228,6 +239,8 @@ class appbarWithblue extends StatelessWidget {
                           ),
                         );
                       }).toList(),
+                        ),
+                      ),
                     );
                   }
                 ),

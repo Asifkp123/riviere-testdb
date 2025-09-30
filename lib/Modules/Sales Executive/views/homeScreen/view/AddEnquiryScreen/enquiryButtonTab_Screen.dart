@@ -16,9 +16,9 @@ import 'addEnquiryShop_Screen.dart';
 import 'addEnquiryWatchman_Screen.dart';
 
 class EnquiryButtonTabScreen extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId;
+  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,userJobRole,taskId;
   EnquiryButtonTabScreen({super.key,required this.userId,required this.userName,required this.userPhone,
-    required this.region,required this.regionId,required this.fromWhere,required this.enquiryId});
+    required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,required this.userJobRole,required this.taskId,});
 
   final formKey = GlobalKey<FormState>();
   final List<String> customerCategoryList = [
@@ -62,62 +62,72 @@ class EnquiryButtonTabScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text_Widget(
-                  text: 'Select Route',
-                  fontSize: font13,
-                  color: grey5454,
+                userJobRole=="Salesman"?const SizedBox.shrink():
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text_Widget(
+                      text: 'Select Route',
+                      fontSize: font13,
+                      color: grey5454,
+                    ),
+                    const SizedBox(height: 7),
+                    Container(
+                      height: 32,
+                      color: whiteF7F7,
+                      child: Consumer<SalesExecutiveProvider>(
+                          builder: (context56, value, child) {
+                            return value.newRoutesListForSE.isNotEmpty?
+                            ListView.builder(
+                              padding: EdgeInsets.zero,
+                              itemCount: value.newRoutesListForSE.length,
+                              shrinkWrap: true,
+                              scrollDirection: Axis.horizontal,
+                              itemBuilder: (BuildContext context12, int index) {
+                                var item=value.newRoutesListForSE[index];
+                                return GestureDetector(
+                                  onTap: () {
+                                    value.selectRouteFromAddEnquiry(index);
+                                    value.fetchLocation(item,region);
+                                  },
+                                  child: Container(
+                                    margin: const EdgeInsets.symmetric(horizontal: 6),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 15, vertical: 5),
+                                    decoration: BoxDecoration(
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          offset: Offset(0, 0),
+                                          color: grey0D0D,
+                                          blurRadius: 1,
+                                          spreadRadius: 1,
+                                        ),
+                                      ],
+                                      borderRadius: BorderRadius.circular(16),
+                                      color: value.selectedRoute==item
+                                          ? blue8ED0
+                                          : Colors
+                                          .white, // Change color based on selection
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        value.newRoutesListForSE[index],
+                                        style: TextStyle(
+                                            color: value.selectedRoute==item ? whiteFFFF : black0000,
+                                            fontSize: 14),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ):const SizedBox.shrink();
+                          }),
+                    ),
+
+                  ],
                 ),
-                const SizedBox(height: 7),
-                Container(
-                  height: 32,
-                  color: whiteF7F7,
-                  child: Consumer<SalesExecutiveProvider>(
-                      builder: (context56, value, child) {
-                    return value.addEnquiryRouteList.isNotEmpty?
-                      ListView.builder(
-                      padding: EdgeInsets.zero,
-                      itemCount: value.addEnquiryRouteList.length,
-                      shrinkWrap: true,
-                      scrollDirection: Axis.horizontal,
-                      itemBuilder: (BuildContext context12, int index) {
-                        var item=value.addEnquiryRouteList[index];
-                        return GestureDetector(
-                          onTap: () {
-                            value.selectRoute(index);
-                          },
-                          child: Container(
-                            margin: const EdgeInsets.symmetric(horizontal: 6),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 15, vertical: 5),
-                            decoration: BoxDecoration(
-                              boxShadow: const [
-                                BoxShadow(
-                                  offset: Offset(0, 0),
-                                  color: grey0D0D,
-                                  blurRadius: 1,
-                                  spreadRadius: 1,
-                                ),
-                              ],
-                              borderRadius: BorderRadius.circular(16),
-                              color: value.selectedRoute==item
-                                  ? blue8ED0
-                                  : Colors
-                                      .white, // Change color based on selection
-                            ),
-                            child: Center(
-                              child: Text(
-                                value.salesExecutiveRouteList[index],
-                                style: TextStyle(
-                                    color: value.selectedRoute==item ? whiteFFFF : black0000,
-                                    fontSize: 14),
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ):const SizedBox.shrink();
-                  }),
-                ),
+
                 const SizedBox(
                   height: 15,
                 ),
@@ -203,7 +213,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                 flex: 3,
                                 child: GestureDetector(
                                   onTap: () {
-                                    value.isCreditCustomer=true;
+                                    value.isCreditCustomer=false;
                                     print("credit customer is ${value.isCreditCustomer}");
                                     value.updateIndex(customerCategoryList[2]);
                                     value.setSelectedCategory(customerCategoryList[2]);
@@ -256,12 +266,14 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                 Consumer<SalesExecutiveProvider>(
                   builder: (context89, value, child) {
                     return value.currentIndexName == "Residence Customer"
-                        ? AddEnquiryResidence_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId,loginUserType: 'SALES_EXECUTIVE', route: value.selectedRoute,from:fromWhere)
+                        ? AddEnquiryResidence_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId,loginUserType: 'SALES_EXECUTIVE', route: value.selectedRoute,from:fromWhere, taskId: taskId,)
                         : value.currentIndexName == "Watchman"
-                        ? AddEnquiryWatchman_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId,loginUserType: 'SALES_EXECUTIVE',route: value.selectedRoute,from:fromWhere)
+                        ? AddEnquiryWatchman_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId,loginUserType: 'SALES_EXECUTIVE',
+                      route: value.selectedRoute,from:fromWhere, taskId: taskId,)
                         : value.currentIndexName == "Corporate Customer"
-                        ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId,loginUserType: 'SALES_EXECUTIVE',route: value.selectedRoute,from:fromWhere)
-                        : AddEnquiryShop_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId,loginUserType: 'SALES_EXECUTIVE',route: value.selectedRoute,from:fromWhere);
+                        ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId,loginUserType: 'SALES_EXECUTIVE',route: value.selectedRoute,from:fromWhere, taskId: taskId,)
+                        : AddEnquiryShop_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId,loginUserType: 'SALES_EXECUTIVE',
+                      route: value.selectedRoute,from:fromWhere, taskId: taskId,);
                   },
                 ),
               ],

@@ -8,6 +8,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../Models/ComplaintTypeModel.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
+import '../Controllers/activityLogsProvider.dart';
 
 class ComplaintForm extends StatefulWidget {
   @override
@@ -49,7 +50,10 @@ class _ComplaintFormState extends State<ComplaintForm> {
               ...provider.complaintTypes
                   .where((type) => type.name == provider.chosenComplaint) // Updated field name
                   .map((type) {
+                    print("....................");
                     print(type.name);
+                    print(type.subOptions);
+                    print(type.subOptionDetails);
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -65,7 +69,13 @@ class _ComplaintFormState extends State<ComplaintForm> {
                       sizedBoxHT10,
 
                       ...type.subOptions.map((subOption) {
+                        //  Skip "Cooler Problems"
+                        if (subOption == 'Cooler Problems') {
+                          return const SizedBox.shrink();
+                        }
+
                         final isSelected = provider.selectedSubOption == subOption;
+
 
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,7 +90,7 @@ class _ComplaintFormState extends State<ComplaintForm> {
                                 type.subOptionDetails[subOption]!.isNotEmpty) ...[
                               sizedBoxHT10,
                               Text_Widget(
-                                text: 'Select ${subOption} Issues',
+                                text: 'Select $subOption Issues',
                                 fontSize: font11,
                                 fontweight: wt400,
                                 color: grey5454,
@@ -97,7 +107,6 @@ class _ComplaintFormState extends State<ComplaintForm> {
                                   );
                                 }).toList(),
                               ),
-                              // ✅ Add spacing below the issue block
                               SizedBox(height: 20),
                             ],
                           ],
@@ -105,12 +114,55 @@ class _ComplaintFormState extends State<ComplaintForm> {
                       }),
 
 
+                      // ...type.subOptions.map((subOption) {
+                      //   final isSelected = provider.selectedSubOption == subOption;
+                      //   print("subOption subOption $subOption");
+                      //   return Column(
+                      //     crossAxisAlignment: CrossAxisAlignment.start,
+                      //     children: [
+                      //       Padding(
+                      //         padding: const EdgeInsets.only(bottom: 10),
+                      //         child: _buildSubOption(context, subOption, type.name),
+                      //       ),
+                      //
+                      //       if (isSelected &&
+                      //           type.subOptionDetails.containsKey(subOption) &&
+                      //           type.subOptionDetails[subOption]!.isNotEmpty) ...[
+                      //         sizedBoxHT10,
+                      //         Text_Widget(
+                      //           text: 'Select ${subOption} Issues',
+                      //           fontSize: font11,
+                      //           fontweight: wt400,
+                      //           color: grey5454,
+                      //         ),
+                      //         sizedBoxHT10,
+                      //         Wrap(
+                      //           spacing: 10,
+                      //           runSpacing: 10,
+                      //           children: type.subOptionDetails[subOption]!.map((detail) {
+                      //             return _buildSubOptionDetail(
+                      //               context,
+                      //               provider.selectedSubOptionDetails[type.name] ?? [],
+                      //               detail,
+                      //             );
+                      //           }).toList(),
+                      //         ),
+                      //         // ✅ Add spacing below the issue block
+                      //         SizedBox(height: 20),
+                      //       ],
+                      //     ],
+                      //   );
+                      // }),
+
+
                       // ✅ Add spacing after entire type block
-                      SizedBox(height: 20),
+                      ///
+                      // SizedBox(height: 20),
                     ],
 
                     // Render bottle count if required
-                    if (type.requiresBottleCount) ...[
+                    // if (type.requiresBottleCount) ...[
+                    if (provider.selectedSubOption == '5 Gallon Bottle') ...[
                       sizedBoxHT10,
                       _buildBottleCountWidget(context),
                     ],
@@ -149,6 +201,7 @@ Widget _buildSelectableComplaintType(BuildContext context, String complaint,Stri
 
   return InkWell(
     onTap: () {
+      print("complaint complaint $complaint");
         provider.updateComplaintSelection(complaint, !isSelected,complaintID);
     },
     child: Container(
@@ -276,7 +329,9 @@ Widget _buildSubOptionDetail(BuildContext context, List<String> selectedDetails,
 Widget _buildBottleCountWidget(BuildContext context) {
   final provider = context.watch<CustomerCareWebMainProvider>();
 
+
   return Container(
+    width: MediaQuery.of(context).size.width/4,
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
     decoration: BoxDecoration(
       color: whiteFFFF,
@@ -285,7 +340,7 @@ Widget _buildBottleCountWidget(BuildContext context) {
     child: Row(
       children: [
         Text_Widget(
-          text: 'Bottle Quantity', // Updated label for clarity
+          text: 'Bottle Count', // Updated label for clarity
           fontSize: font14,
           fontweight: wt400,
           color: black1111,
@@ -293,7 +348,9 @@ Widget _buildBottleCountWidget(BuildContext context) {
         const Spacer(),
         GestureDetector(
           onTap: () {
-              provider.updateBottleQuantity(provider.bottleQuantity - 1); // Updated method and getter
+            if(provider.bottleQuantity>0) {
+              provider.updateBottleQuantity(provider.bottleQuantity - 1);
+            } // Updated method and getter
           },
           child: Container(
             height: 30,
@@ -313,19 +370,26 @@ Widget _buildBottleCountWidget(BuildContext context) {
           color: black1111,
         ),
         const SizedBox(width: 8),
-        GestureDetector(
-          onTap: () {
-              provider.updateBottleQuantity(provider.bottleQuantity + 1); // Updated method and getter
-          },
-          child: Container(
-            height: 30,
-            width: 30,
-            decoration: const BoxDecoration(
-              color: blueF3FF,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.add),
-          ),
+        Consumer<ActivityLogsProvider>(
+            builder: (context, value12, child) {
+            return GestureDetector(
+              onTap: () {
+                print("value12.selectedCustomerDsrBottles ${value12.selectedCustomerDsrBottles}   provider.bottleQuantity ${provider.bottleQuantity}");
+                if(value12.selectedCustomerDsrBottles > provider.bottleQuantity) {
+                  provider.updateBottleQuantity(provider.bottleQuantity + 1); // Updated method and getter
+                }
+              },
+              child: Container(
+                height: 30,
+                width: 30,
+                decoration: const BoxDecoration(
+                  color: blueF3FF,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.add),
+              ),
+            );
+          }
         ),
       ],
     ),

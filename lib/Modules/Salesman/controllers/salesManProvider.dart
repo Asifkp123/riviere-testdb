@@ -1,6 +1,10 @@
 import 'dart:async';
 import 'dart:collection';
+import 'dart:convert';
 import 'dart:math';
+import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter/foundation.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -11,9 +15,11 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Constants/NewAgreementOtpScreenForSales_screen.dart';
+import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Models/couponModel.dart';
 import '../../../Models/productModel.dart';
+import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
@@ -21,13 +27,19 @@ import '../models/InformationModel.dart';
 import '../models/SalesManPhoneOrderModel.dart';
 import '../models/advanceSearchModel.dart';
 import '../models/buildingDataModel.dart';
+import '../models/multiAgreement_Model.dart';
 import '../models/salesDetailsModel.dart';
+import '../models/ticketPendingModel.dart';
+import '../views/homeScreen/views/InvoiceScreen.dart';
 import '../views/homeScreen/views/cancelAndLostInvoice_Screen.dart';
 import '../views/homeScreen/widgets/sale Cancel Page.dart';
+import '../views/serviceAgreementScreen/views/otpPageStandBySecond.dart';
 import '../widgets/completedSalesDetails.dart';
-
+import 'authProviderForSalesMan.dart';
+enum AgreementType { extra, returnAgreement, lost }
 class SalesManProvider extends ChangeNotifier{
-   SalesExecutiveProvider salesExecutiveProvider;
+
+   late SalesExecutiveProvider salesExecutiveProvider;
   SalesManProvider(this.salesExecutiveProvider);
 
   void update(SalesExecutiveProvider newProvider) {
@@ -61,7 +73,7 @@ class SalesManProvider extends ChangeNotifier{
      };
    }
 
-
+   final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
    final FirebaseFirestore db = FirebaseFirestore.instance;
 
   BuildingsData? salesBuildingsData;
@@ -81,7 +93,7 @@ class SalesManProvider extends ChangeNotifier{
    Timer? _debounce;
    String? searchQuery;
 
-
+   TextEditingController  searchPhoneOrderCt = TextEditingController();
    void searchCustomerOrBuildings(String searchQuery) {
      _debounce?.cancel();
      _debounce = Timer(const Duration(milliseconds: 200), () {
@@ -246,7 +258,8 @@ class SalesManProvider extends ChangeNotifier{
       'ADDED_BY_NAME':userData["userName"]??"",
       'ADDED_BY_ID':userData["userId"]??"",
       'ADDED_BY_PHONE':userData["phoneNumber"]??"",
-      'ADDED_BY_DESIGNATION':userData["job_role"]??"",
+      'ADDED_BY_DESIGNATION':(userData["job_role"]??"").toUpperCase(),
+      'CANCELLED_BY_DESIGNATION':(userData["job_role"]??"").toUpperCase(),
       'PHONE_ORDER_STATUS':"CANCELLED",
 
       'SEARCHABLE_FIELD': [
@@ -267,14 +280,14 @@ class SalesManProvider extends ChangeNotifier{
         "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
         "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
         "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
-        "SM_ADDED_BY_DESIGNATION": smData["SM_job_role"]??"".toUpperCase(),
+        "SM_ADDED_BY_DESIGNATION": (smData["SM_job_role"]??"").toUpperCase(),
         "SM_SECTION": smData["SM_section"]??"",
       });
       phoneOrderMap.addAll({
         "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
         "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
         "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
-        "SM_ADDED_BY_DESIGNATION": smData["SM_job_role"]??"".toUpperCase(),
+        "SM_ADDED_BY_DESIGNATION":( smData["SM_job_role"]??"").toUpperCase(),
         "SM_SECTION": smData["SM_section"]??"",
       });
 
@@ -284,7 +297,7 @@ class SalesManProvider extends ChangeNotifier{
     cancelMap["ADDED_BY_ID"]=userData["userId"]??"";
     cancelMap["ADDED_BY_NAME"]=userData["userName"]??"";
     cancelMap["ADDED_BY_PHONE"]=userData["phoneNumber"]??"";
-    cancelMap["ADDED_BY_DESIGNATION"]=userData["job_role"]??"".toUpperCase();
+    cancelMap["ADDED_BY_DESIGNATION"]=(userData["job_role"]??"").toUpperCase();
     cancelMap["STATUS"]="CANCELLED";
     cancelMap["PHONE_ORDER_STATUS"]="CANCELLED";
     cancelMap["CANCELLATION_TYPE"]=cancellationTye;
@@ -292,7 +305,7 @@ class SalesManProvider extends ChangeNotifier{
     phoneOrderMap["CANCELLED_BY_ID"]=userData["userId"]??"";
     phoneOrderMap["CANCELLED_BY_NAME"]=userData["userName"]??"";
     phoneOrderMap["CANCELLED_BY_PHONE"]=userData["phoneNumber"]??"";
-    phoneOrderMap["CANCELLED_BY_DESIGNATION"]=userData["job_role"]??"".toUpperCase();
+    phoneOrderMap["CANCELLED_BY_DESIGNATION"]=(userData["job_role"]??"").toUpperCase();
     phoneOrderMap["STATUS"]="CANCELLED";
     phoneOrderMap["PHONE_ORDER_STATUS"]="CANCELLED";
     phoneOrderMap["CANCELLATION_TYPE"]=cancellationTye;
@@ -339,6 +352,7 @@ class SalesManProvider extends ChangeNotifier{
       db.collection("PHONE_ORDERS").doc(phoneOrderId).set(phoneOrderMap,SetOptions(merge: true));
       db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set(cancelMapForCustomerCare,SetOptions(merge: true));
       db.collection("CUSTOMER_LOGS").doc(phoneOrderId).set(cancelMapForCustomerCare,SetOptions(merge: true));
+      db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).set(cancelMapForCustomerCare,SetOptions(merge: true));
     }else{
       print("herere11111");
 
@@ -358,7 +372,10 @@ class SalesManProvider extends ChangeNotifier{
       final prefs = await SharedPreferences.getInstance();
       String? route = prefs.getString('route');
       String? section = prefs.getString('section');
-      fetchPendingSaleBuildings(firstDate,endDate,route!,section!);
+      String? regionId = prefs.getString('regionId');
+      String routeId = prefs.getStringList('routeId')?.first ?? '';
+
+      fetchSaleBuildings('pending',firstDate,endDate,routeId,route!,regionId!,section!);
     }
 
 
@@ -391,6 +408,7 @@ notifyListeners();
 
    // Optional: Method to initialize or refresh the section
    Future<void> initializeSection() async {
+     print("fkmmmmmmmmmmmmmmmmmm $_cachedSection ");
      if (_cachedSection == null) {
        await salesmanSection();
      }
@@ -402,147 +420,284 @@ notifyListeners();
      notifyListeners();
    }
    bool isBuildingLoad = false;
-  int buildingCustomersCount=0;
-  Future<void> fetchPendingSaleBuildings (var startDate,var endDate,String routeNumber,String section) async {
-    buildingCustomersCount=0;
-    salesBuildingsData = await fetchPendingSaleCustomers(startDate,endDate,routeNumber,section);
-    filterSalesBuildingsData=salesBuildingsData;
-     buildingCustomersCount=salesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
-      return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
-        return floorTotal + floor.enquiries.length;});})?? 0;
-     notifyListeners();
-    debugPrint("buildingCustomersCount : $buildingCustomersCount");
+   int pendingBuildingCustomersCount = 0;
+   int completedBuildingCustomersCount = 0;
+   int cancelledBuildingCustomersCount = 0;
 
-  }
-  
-   Future<BuildingsData> fetchPendingSaleCustomers(var startDate, var endDate,String routeNumber,String section) async {
-     isBuildingLoad = true;
-     notifyListeners();
-     String today = DateFormat('EEEE').format(startDate);
-     final querySnapshot = await db.collection('CUSTOMERS')
-         .where("DELIVERY_DAY", isEqualTo: today)
-         .where("SECTION", isEqualTo: section)
-         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-         .get();
-     List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
-       Map<String, dynamic> data = doc.data();
-       data['id'] = doc.id;
-       return data;
-     }).toList();
-     final billQuerySnapshot = await db.collection("BILLS")
-         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-         .get();
-     List<String> billCustomerIds = billQuerySnapshot.docs
-         .map((doc) => ((doc.data())["CUSTOMER_ID"] ?? "").toString())
-         .where((id) => id.isNotEmpty)
-         .toList();
 
-     List<Map<String, dynamic>> filteredCustomers = rawData
-         .where((customerData) => !billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString())).toList();
+   Future<void> fetchSaleBuildings(
+       String type, // "cancelled", "completed", "pending"
+       var startDate,
+       var endDate,
+       String routeId,
+       String routeNumber,
+       String regionId,
+       String section,
+       ) async {
 
-     final driverSalesSnapshot = await db.collection("DRIVER_SALES")
-         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-         .get();
+     isBuildingLoad=true;
+     clearHomeCts();
 
-     List<String> buildingIds = driverSalesSnapshot.docs
-         .map((doc) => ((doc.data())["BUILDING_ID"] ?? "").toString())
-         .where((id) => id.isNotEmpty)
-         .toList();
+     if (type == "cancelled") {
+       salesBuildingsData = await fetchCancelledSaleCustomers(startDate, endDate,routeId, routeNumber, regionId, section);
+     } else if (type == "completed") {
+       salesBuildingsData = await fetchCompletedSaleCustomers(startDate, endDate,routeId,routeNumber, regionId, section);
+     } else if (type == "pending") {
+       salesBuildingsData = await fetchPendingSaleCustomers(startDate, endDate,routeId,routeNumber, regionId, section);
+     }
 
-     isBuildingLoad = false;
-     notifyListeners();
-     return BuildingsData.fromEnquiries(filteredCustomers,buildingIds);
-   }
+     // If another request started after this one, ignore the result
+     // if (requestId != _currentRequestId) return;
 
-   Future<void> fetchCompletedSaleBuildings (var startDate,var endDate,String routeNumber,String section) async {
-     buildingCustomersCount=0;
-     filterSalesBuildingsData = await fetchCompletedSaleCustomers(startDate,endDate,routeNumber,section);
-     buildingCustomersCount=filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
+     filterSalesBuildingsData = salesBuildingsData;
+
+     int count = filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
        return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
-         return floorTotal + floor.enquiries.length;});})?? 0;
+         return floorTotal + floor.enquiries.length;
+       });
+     }) ?? 0;
+
+     if (type == "cancelled") {
+       cancelledBuildingCustomersCount = count;
+     } else if (type == "completed") {
+       completedBuildingCustomersCount = count;
+     } else if (type == "pending") {
+       pendingBuildingCustomersCount = count;
+     }
+     isBuildingLoad=false;
      notifyListeners();
-     debugPrint("buildingCustomersCount : $buildingCustomersCount");
    }
 
+   bool isDeliveryToday(String selectedDate) {
+     try {
+       // Input format: "Thu,07 Aug"
+       // We'll parse only the "07 Aug" part
+       String datePart = selectedDate.split(',')[1].trim();
+
+       // Add current year to make a full date string
+       int currentYear = DateTime.now().year;
+       String fullDateStr = "$datePart $currentYear"; // "07 Aug 2025"
+
+       // Parse the selected date
+       DateTime selected = DateFormat("dd MMM yyyy").parse(fullDateStr);
+
+       // Get today's date without time
+       DateTime today = DateTime.now();
+       DateTime todayOnlyDate = DateTime(today.year, today.month, today.day);
+
+       // Compare only the date (ignore time)
+       return selected == todayOnlyDate;
+     } catch (e) {
+       print("Invalid selectedDate format: $e");
+       return false;
+     }
+   }
+
+
+   Future<BuildingsData> fetchPendingSaleCustomers(
+       var startDate,
+       var endDate,
+       String routeId,
+       String routeNumber,
+       String regionId,
+       String section
+       )
+   async {
+     isBuildingLoad = true;
+     filterSalesBuildingsData = null;
+     salesBuildingsData = null;
+     notifyListeners();
+
+     String today = DateFormat('EEEE').format(startDate);
+
+     try {
+       // Execute all three queries in parallel instead of sequentially
+       final results = await Future.wait([
+         // Query 1: Get customers
+         db.collection('CUSTOMERS')
+             .where("DELIVERY_DAY", isEqualTo: today)
+             .where("SECTION", isEqualTo: section)
+             .where("REGION_ID", isEqualTo: regionId)
+             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+             .get(),
+
+         // Query 2: Get bills
+         db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
+             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+             .where("REGION_ID", isEqualTo: regionId)
+             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+             .get(),
+
+         // Query 3: Get driver sales
+         db.collection("DRIVER_SALES")
+             .where("REGION_ID", isEqualTo: regionId)
+             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+             .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+             .get(),
+       ]);
+
+       final customersSnapshot = results[0];
+       final billQuerySnapshot = results[1];
+       final driverSalesSnapshot = results[2];
+
+       // Process customers data efficiently
+       List<Map<String, dynamic>> rawData = customersSnapshot.docs.map((doc) {
+         Map<String, dynamic> data = doc.data();
+         data['id'] = doc.id;
+         return data;
+       }).toList();
+
+       // Create a Set for O(1) lookup instead of List for O(n) lookup
+       Set<String> billCustomerIds = billQuerySnapshot.docs
+           .map((doc) => (doc.data()["CUSTOMER_ID"] ?? "").toString())
+           .where((id) => id.isNotEmpty)
+           .toSet(); // Convert to Set for faster lookup
+
+       // Filter customers using Set.contains (O(1)) instead of List.contains (O(n))
+       List<Map<String, dynamic>> filteredCustomers = rawData
+           .where((customerData) =>
+       !billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
+           .toList();
+
+       // Process building IDs efficiently
+       List<String> buildingIds = driverSalesSnapshot.docs
+           .map((doc) => (doc.data()["BUILDING_ID"] ?? "").toString())
+           .where((id) => id.isNotEmpty)
+           .toList();
+
+       return BuildingsData.fromEnquiries(filteredCustomers, buildingIds);
+
+     } catch (e) {
+       // Handle errors appropriately
+       print('Error fetching pending sale customers: $e');
+       rethrow;
+     } finally {
+       isBuildingLoad = false;
+       notifyListeners();
+     }
+   }
+
+   // OPTIMIZED VERSION FOR COMPLETED SALES
    Future<BuildingsData> fetchCompletedSaleCustomers(
-       var startDate, var endDate, String routeNumber, String section) async {
+       var startDate,
+       var endDate,
+       String routeId,
+       String routeNumber,
+       String regionId,
+       String section
+       ) async {
      isBuildingLoad = true;
+     filterSalesBuildingsData = null;
+     salesBuildingsData = null;
      notifyListeners();
 
      String today = DateFormat('EEEE').format(startDate);
 
-     // Step 1: Get customer data
-     final querySnapshot = await db
-         .collection('CUSTOMERS')
-         .where("DELIVERY_DAY", isEqualTo: today)
-         .where("SECTION", isEqualTo: section)
-         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-         .get();
+     try {
+       // Execute all three queries in parallel for maximum speed
+       final results = await Future.wait([
+         // Query 1: Get customers - only fetch required fields
+         db.collection('CUSTOMERS')
+             .where("DELIVERY_DAY", isEqualTo: today)
+             .where("SECTION", isEqualTo: section)
+             .where("REGION_ID", isEqualTo: regionId)
+             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+             .get(),
 
-     List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
-       Map<String, dynamic> data = doc.data();
-       data['id'] = doc.id;
-       return data;
-     }).toList();
+         // Query 2: Get completed bills with sorting at database level
+         db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
+             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+             .where("REGION_ID", isEqualTo: regionId)
+             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+             .where("ADDED_TYPE", isEqualTo: "DSR")
+             .where("STATUS", isEqualTo: "COMPLETED")
+             .orderBy('ADDED_BY_DATE', descending: true)
+             .get(),
 
-     // Step 2: Get BILLS data
-     final billQuerySnapshot = await db
-         .collection("BILLS")
-         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-     .where("STATUS", isEqualTo: "COMPLETED")
-         .orderBy('ADDED_BY_DATE', descending: true)
-         .get();
+         // Query 3: Get driver sales
+         db.collection("DRIVER_SALES")
+             .where("REGION_ID", isEqualTo: regionId)
+             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+             .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+             .get(),
+       ]);
 
-     // Step 3: Build CUSTOMER_ID -> ADDED_BY_DATE map
-     Map<String, Timestamp> customerBillDates = {
-       for (var doc in billQuerySnapshot.docs)
-         (doc.data()["CUSTOMER_ID"] ?? "").toString(): doc.data()["ADDED_BY_DATE"] as Timestamp
-     };
+       final customersSnapshot = results[0];
+       final billQuerySnapshot = results[1];
+       final driverSalesSnapshot = results[2];
 
-     // Step 4: Filter customers with matching bills
-     List<Map<String, dynamic>> filteredCustomers = rawData
-         .where((customerData) =>
-         customerBillDates.containsKey((customerData["CUSTOMER_ID"] ?? "").toString()))
-         .toList();
+       // Build customer map for O(1) lookups
+       Map<String, Map<String, dynamic>> customerMap = {};
+       for (var doc in customersSnapshot.docs) {
+         Map<String, dynamic> data = doc.data();
+         data['id'] = doc.id;
+         String customerId = (data["CUSTOMER_ID"] ?? "").toString();
+         if (customerId.isNotEmpty) {
+           customerMap[customerId] = data;
+         }
+       }
 
-     // Step 5: Sort customers by ADDED_BY_DATE (descending)
-     filteredCustomers.sort((a, b) {
-       final dateA = customerBillDates[a["CUSTOMER_ID"]] ?? Timestamp(0, 0);
-       final dateB = customerBillDates[b["CUSTOMER_ID"]] ?? Timestamp(0, 0);
-       return dateB.compareTo(dateA);
-     });
+       // Build optimized customer-bill mapping with dates
+       Map<String, Timestamp> customerBillDates = {};
+       for (var doc in billQuerySnapshot.docs) {
+         String customerId = (doc.data()["CUSTOMER_ID"] ?? "").toString();
+         if (customerId.isNotEmpty && customerMap.containsKey(customerId)) {
+           // Only store if we haven't seen this customer yet (since bills are already sorted)
+           customerBillDates.putIfAbsent(
+               customerId,
+                   () => doc.data()["ADDED_BY_DATE"] as Timestamp
+           );
+         }
+       }
 
-     // Step 6: Get DRIVER_SALES building IDs
-     final driverSalesSnapshot = await db
-         .collection("DRIVER_SALES")
-         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-         .get();
+       // Create filtered and sorted customers list
+       List<Map<String, dynamic>> filteredCustomers = customerBillDates.keys
+           .map((customerId) {
+         Map<String, dynamic> customerData = Map.from(customerMap[customerId]!);
+         customerData['BILL_DATE'] = customerBillDates[customerId];
+         return customerData;
+       })
+           .toList();
 
-     List<String> buildingIds = driverSalesSnapshot.docs
-         .map((doc) => ((doc.data())["BUILDING_ID"] ?? "").toString())
-         .where((id) => id.isNotEmpty)
-         .toList();
+       // Sort by bill date (already sorted from database, but ensuring consistency)
+       filteredCustomers.sort((a, b) {
+         final dateA = a['BILL_DATE'] as Timestamp? ?? Timestamp(0, 0);
+         final dateB = b['BILL_DATE'] as Timestamp? ?? Timestamp(0, 0);
+         return dateB.compareTo(dateA);
+       });
 
-     isBuildingLoad = false;
-     notifyListeners();
+       // Process building IDs efficiently
+       Set<String> buildingIdsSet = driverSalesSnapshot.docs
+           .map((doc) => (doc.data()["BUILDING_ID"] ?? "").toString())
+           .where((id) => id.isNotEmpty)
+           .toSet();
 
-     return BuildingsData.fromEnquiries(filteredCustomers, buildingIds);
+       List<String> buildingIds = buildingIdsSet.toList();
+
+       return BuildingsData.fromEnquiries(filteredCustomers, buildingIds);
+
+     } catch (e) {
+       print('Error fetching completed sale customers: $e');
+       rethrow;
+     } finally {
+       isBuildingLoad = false;
+       notifyListeners();
+     }
    }
 
-
-
-   Future<void> fetchCancelledSaleBuilding (var startDate,var endDate,String routeNumber,String section) async {
-     buildingCustomersCount=0;
-     filterSalesBuildingsData = await fetchCancelledSaleCustomers(startDate,endDate,routeNumber,section);
-     buildingCustomersCount=filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
-       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
-         return floorTotal + floor.enquiries.length;});})?? 0;
+   clearHomeCts(){
+     cancelledBuildingCustomersCount=0;
+     filterSalesBuildingsData = null;
+     salesBuildingsData = null;
+     completedBuildingCustomersCount=0;
+     pendingBuildingCustomersCount=0;
      notifyListeners();
    }
+
 
    // Future<BuildingsData> fetchCancelledSaleCustomers(
    //     DateTime startDate,
@@ -593,68 +748,87 @@ notifyListeners();
    //
    //   return BuildingsData.fromEnquiries(filteredData, []);
    // }
-   Future<BuildingsData> fetchCancelledSaleCustomers(
-       DateTime startDate,
-       DateTime endDate,
-       String routeNumber,
-       String section,
-       ) async {
-     isBuildingLoad = true;
-     notifyListeners();
 
-     // Step 1: Fetch CANCELLED bills
-     final cancelledSnapshot = await db
-         .collection('BILLS')
-         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-         .where("SECTION", isEqualTo: section)
-         .where("STATUS", isEqualTo: "CANCELLED")
-         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-         .orderBy("ADDED_BY_DATE", descending: true)
-         .get();
 
-     List<Map<String, dynamic>> cancelledData = [];
-     Set<String> customerIds = {};
+// OPTIMIZED VERSION FOR CANCELLED SALES
+  Future<BuildingsData> fetchCancelledSaleCustomers(
+      DateTime startDate,
+      DateTime endDate,
+      String routeId,
+      String routeNumber,
+      String regionId,
+      String section,
+      ) async {
+    isBuildingLoad = true;
+    filterSalesBuildingsData = null;
+    salesBuildingsData = null;
+    notifyListeners();
 
-     for (var doc in cancelledSnapshot.docs) {
-       final data = doc.data();
-       data['id'] = doc.id;
-       cancelledData.add(data);
-       customerIds.add(data["CUSTOMER_ID"]);
-     }
+    try {
+      // Execute both queries in parallel instead of sequentially
+      final results = await Future.wait([
+        // Query 1: Get cancelled bills with sorting at database level
+        db.collection('BILLS')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("SECTION", isEqualTo: section)
+            .where("STATUS", isEqualTo: "CANCELLED")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("ADDED_BY_DATE", descending: true)
+            .get(),
 
-     // Step 2: Fetch COMPLETED bills for all customer IDs in batch
-     Set<String> completedCustomerIds = {};
+        // Query 2: Get ALL completed bills in one query (no batching needed)
+        db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("SECTION", isEqualTo: section)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .get(),
+      ]);
 
-     final customerIdList = customerIds.toList();
-     const batchSize = 10;
-     for (int i = 0; i < customerIdList.length; i += batchSize) {
-       final batch = customerIdList.skip(i).take(batchSize).toList();
+      final cancelledSnapshot = results[0];
+      final completedSnapshot = results[1];
 
-       final completedSnapshot = await db
-           .collection('BILLS')
-           .where("CUSTOMER_ID", whereIn: batch)
-           .where("STATUS", isEqualTo: "COMPLETED")
-           .where("SECTION", isEqualTo: section)
-           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-           .get();
+      // Build cancelled bills data with efficient processing
+      List<Map<String, dynamic>> cancelledData = [];
+      Set<String> cancelledCustomerIds = {};
 
-       for (var doc in completedSnapshot.docs) {
-         completedCustomerIds.add(doc.data()["CUSTOMER_ID"]);
-       }
-     }
+      for (var doc in cancelledSnapshot.docs) {
+        final data = doc.data();
+        data['id'] = doc.id;
+        cancelledData.add(data);
 
-     // Step 3: Filter CANCELLED bills that don't have a COMPLETED counterpart
-     final filteredData = cancelledData
-         .where((data) => !completedCustomerIds.contains(data["CUSTOMER_ID"]))
-         .toList();
+        String customerId = (data["CUSTOMER_ID"] ?? "").toString();
+        if (customerId.isNotEmpty) {
+          cancelledCustomerIds.add(customerId);
+        }
+      }
 
-     isBuildingLoad = false;
-     notifyListeners();
+      // Build Set of completed customer IDs for O(1) lookup
+      Set<String> completedCustomerIds = completedSnapshot.docs
+          .map((doc) => (doc.data()["CUSTOMER_ID"] ?? "").toString())
+          .where((id) => id.isNotEmpty)
+          .toSet();
 
-     return BuildingsData.fromEnquiries(filteredData, []);
-   }
+      // Filter cancelled bills that don't have completed counterparts
+      // Since cancelledData is already sorted from database, maintain that order
+      final filteredData = cancelledData
+          .where((data) => !completedCustomerIds.contains(data["CUSTOMER_ID"]))
+          .toList();
+
+      return BuildingsData.fromEnquiries(filteredData, []);
+
+    } catch (e) {
+      print('Error fetching cancelled sale customers: $e');
+      rethrow;
+    } finally {
+      isBuildingLoad = false;
+      notifyListeners();
+    }
+  }
 
 
    shareToDriverSalesBuildings(String buildingId,String buildingName,String section) async {
@@ -666,7 +840,7 @@ notifyListeners();
      shareMap["ADDED_BY_ID"]=userData["userId"] ?? "";
      shareMap["ADDED_BY_NAME"]=userData["userName"] ?? "";
      shareMap["ADDED_BY_PHONE"]=userData["phoneNumber"] ?? "";
-     shareMap["ADDED_BY_DESIGNATION"]=userData["job_role"]??"".toUpperCase();
+     shareMap["ADDED_BY_DESIGNATION"]=(userData["job_role"]??"").toUpperCase();
      shareMap["ROUTE_NUMBER"]=userData["route"]??"";
      shareMap["REGION"]=userData["region"]??"";
      shareMap["REGION_ID"]=userData["regionId"]??"";
@@ -791,6 +965,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      }
    }
    List<EnquiryModel>advancedSearchList=[];
+
    advancedSearchForCustomer(String route,String regionId,String floor,String roomNumber,String buildingName) async {
     try {
       print("region id : "+regionId);
@@ -823,6 +998,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
           Map<String, dynamic> map = element.data() as Map<String, dynamic>;
           DateTime enquiryDate=DateTime.now();
           DateTime followUpDate=DateTime.now();
+          DateTime followedUpDate=DateTime.now();
           if (map['ENQUIRY_DATE'] != null) {
             Timestamp timestamp = map['ENQUIRY_DATE'];
             enquiryDate= timestamp.toDate();
@@ -830,6 +1006,10 @@ updateHomeDate(String formattedDate,DateTime dateTime){
           if (map['FOLLOW_UP_DATE'] != null) {
             Timestamp timestamp = map['FOLLOW_UP_DATE'];
             followUpDate= timestamp.toDate();
+          }
+          if (map['FOLLOWUP_STATUS_DATE'] != null) {
+            Timestamp timestamp = map['FOLLOWUP_STATUS_DATE'];
+            followedUpDate= timestamp.toDate();
           }
           advancedSearchList.add(EnquiryModel(
               map["ENQUIRY_ID"] ?? "",
@@ -853,7 +1033,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
               map["REQUIRED_BOTTLES"] ?? 0,
               map["DSR_BOTTLES"] ?? 0,
               map["CUSTOMER_PRICE"] ?? 0,
-            enquiryDate,followUpDate,
+            enquiryDate,followUpDate,followedUpDate,
             map["WHATSAPP_NUMBER"]??"",
             map["DELIVERY_DAY"]??"",
             map["EMAIL_ID"]??"",
@@ -886,6 +1066,8 @@ updateHomeDate(String formattedDate,DateTime dateTime){
   int showDSRSaleCount=0;
   int dsrSaleCount=0;
   int dsrReturnCount=0;
+
+
   //  void incrementSale(int activeDsr) {
   //    numberOfCoupons=0;
   //    int netReturnQty = 0;
@@ -937,6 +1119,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
   //    notifyListeners();
   //  }
   //
+
   // void decrementSale(int activeDsr) {
   //   numberOfCoupons=0;
   //   int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
@@ -998,106 +1181,301 @@ updateHomeDate(String formattedDate,DateTime dateTime){
   //    notifyListeners();
   //  }
 
+
+/// multi agreement new code
+
    /// new dsr sales count
-   void incrementSale(int activeDsr) {
+   List<AgreementType> selectedSaleAgreements = [];
+
+   void setReturnCount2(int activeDsr) {
      numberOfCoupons = 0;
-     int netReturnQty = 0;
 
-     if (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0) {
-       netReturnQty = lostDepositQuantity;
-     } else {
-       netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
-     }
+     final int count = int.tryParse(returnDsrCt.text) ?? 0;
 
-     int salesDsr = (activeDsr + extraFiveGallonDepositQty + extraFiveGallonFacilityQty) - netReturnQty;
-     int returnDsr = activeDsr - netReturnQty;
+     int netReturnQty = (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0)
+         ? lostDepositQuantity
+         : fiveGallonReturnQuantity - lostDepositQuantity;
 
-     if (dsrSaleCount < salesDsr) {
-       dsrSaleCount++;
-     }
+     // int maxReturnable = activeDsr - netReturnQty;
+     int maxCount = (extraFiveGallonDepositQty + extraFiveGallonFacilityQty) - netReturnQty;
 
-     if (dsrReturnCount < returnDsr) {
-       int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
-       currentValue++;
-       returnDsrCt.text = currentValue.toString();
-       dsrReturnCount++;
-     }
+     // Clamp count to valid return range
+     // dsrReturnCount = count.clamp(0, maxReturnable);
+     dsrReturnCount = count;
 
-     if (fiveGallonReturnQuantity < 0) {
-       int returnDsrBottle = (int.tryParse(returnDsrCt.text) ?? 0) + fiveGallonReturnQuantity;
-       if (returnDsrBottle < activeDsr) {
-         returnDsrCt.text = activeDsr.toString();
-       } else {
-         returnDsrCt.text = returnDsrBottle.toString();
-       }
-     } else {
-       if (lostDepositQuantity > 0) {
-         returnDsrCt.text = dsrSaleCount.toString();
-       }
-     }
+     dsrSaleCount=maxCount+count;
 
      selectedPaymentTypes.clear();
      notifyListeners();
    }
-   void setSalesAndReturnCount(int activeDsr) {
-     int netReturnQty = 0;
 
-     if (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0) {
-       netReturnQty = lostDepositQuantity;
-     } else {
-       netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
+   void incrementSale(int activeDsr,int focBottles, dynamic agreementInput) {
+     numberOfCoupons = 0;
+
+     final List<AgreementType> agreements = agreementInput is AgreementType
+         ? [agreementInput]
+         : (agreementInput as List<AgreementType>);
+
+     int extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+     int lostQty = lostDepositQuantity;
+     int returnQty = fiveGallonReturnQuantity;
+     int enteredDsrQty = int.tryParse(returnDsrCt.text) ??0;
+
+     int maxSale = (activeDsr+focBottles + extraQty) - (lostQty + returnQty);
+     if (agreements.contains(AgreementType.extra)) {
+       if (enteredDsrQty <maxSale-extraQty){
+         if(enteredDsrQty>=activeDsr){
+           soldFocBottles++;
+         }
+         else{
+           dsrSaleCount++;
+         }
+         if (enteredDsrQty < activeDsr+focBottles) {
+           dsrReturnCount++;
+         }
+
+       }
+
      }
-
-     int salesDsr = (dsrSaleCount + extraFiveGallonDepositQty + extraFiveGallonFacilityQty) - netReturnQty;
-     dsrSaleCount = salesDsr.clamp(0, double.infinity).toInt();
-
-     if (fiveGallonReturnQuantity > 0) {
-       int returnDsrBottle = (int.tryParse(returnDsrCt.text) ?? 0) + fiveGallonReturnQuantity;
-       if (returnDsrBottle > activeDsr) {
-         returnDsrCt.text = activeDsr.toString();
-       } else {
-         returnDsrCt.text = returnDsrBottle.toString();
+     else if(agreements.contains(AgreementType.lost)) {
+       if (dsrSaleCount < maxSale) {
+         dsrSaleCount++;
+       }
+       if (enteredDsrQty < activeDsr - lostQty) {
+         dsrReturnCount++;
        }
      }
+     else if(agreements.contains(AgreementType.returnAgreement)) {
+       if (dsrSaleCount < maxSale) {
+         dsrSaleCount++;
+       }
+       if (enteredDsrQty <activeDsr) {
+         dsrReturnCount++;
+       }
+     }
+     else if(agreements.isEmpty) {
+       print("dsr sales ccount $dsrSaleCount");
+       print("max sale $maxSale");
+       print("foc bottles $focBottles");
+        if (dsrSaleCount+soldFocBottles < maxSale) {
+          if(dsrSaleCount==activeDsr){
+            print("entered to  foc");
+            soldFocBottles++;
+            dsrReturnCount++;
+          }else{
+            print("entered to non foc");
+            dsrSaleCount++;
+            dsrReturnCount++;
 
-     if (lostDepositQuantity > 0) {
-       returnDsrCt.text = dsrSaleCount.toString();
+          }
+
+          print("foc dsrReturnCount $dsrReturnCount");
+
+        }
      }
 
+     returnDsrCt.text = dsrReturnCount.toString();
+     selectedPaymentTypes.clear();
      notifyListeners();
    }
-   void decrementSale(int activeDsr) {
-     numberOfCoupons=0;
-     int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
 
-     if(fiveGallonReturnQuantity>0){
-       int returnDsrBottle=int.tryParse(returnDsrCt.text)??0+fiveGallonReturnQuantity;
-       if (returnDsrBottle > fiveGallonReturnQuantity) {
-         dsrSaleCount--;
-         dsrReturnCount--;
-         currentValue--;
-         returnDsrCt.text = currentValue.toString();
-         selectedPaymentTypes.clear();
-       }
-     }
-     else{
-       if (currentValue > 0) {
-         dsrSaleCount--;
-         dsrReturnCount--;
-         currentValue--;
-         returnDsrCt.text = currentValue.toString();
-         selectedPaymentTypes.clear();
-       }
-
-     }
+   clearAgreements(){
+    if(selectedSaleAgreements.isNotEmpty){
+      dsrReturnCount=0;
+      dsrSaleCount=0;
+      soldFocBottles=0;
+      returnDsrCt.text='0';
+      selectedSaleAgreements.clear();
+    }
      notifyListeners();
-
    }
+
+   int soldFocBottles=0;
+   void decrementSale(int activeDsr, int focBottles, dynamic agreementInput) {
+     numberOfCoupons = 0;
+
+     int extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+     int lostQty = lostDepositQuantity;
+     int returnQty = fiveGallonReturnQuantity;
+     int maxSale = extraQty - (lostQty + returnQty);
+
+if(extraQty!=0){
+  if (dsrSaleCount+soldFocBottles>extraQty) {
+    if(soldFocBottles>0){
+      soldFocBottles--;
+    }else{
+      dsrSaleCount--;
+    }
+  }
+}else{
+  if (dsrSaleCount+soldFocBottles >0) {
+    if(soldFocBottles>0){
+      soldFocBottles--;
+    }else{
+      dsrSaleCount--;
+    }
+  }
+}
+
+     int maxReturn = fiveGallonReturnQuantity;
+
+     if (dsrReturnCount+soldFocBottles>maxReturn) {
+       dsrReturnCount--;
+     }
+     returnDsrCt.text = dsrReturnCount.toString();
+     selectedPaymentTypes.clear();
+     notifyListeners();
+   }
+
+   void setAgreements(int activeDsr, dynamic agreementInput) {
+     numberOfCoupons = 0;
+
+     final List<AgreementType> agreements = agreementInput is AgreementType
+         ? [agreementInput]
+         : (agreementInput as List<AgreementType>);
+
+     final int userInputCount = int.tryParse(returnDsrCt.text) ?? 0;
+
+     int extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+     int lostQty = lostDepositQuantity;
+     int returnQty = fiveGallonReturnQuantity;
+
+     if (agreements.contains(AgreementType.extra)) {
+       dsrSaleCount += extraQty;
+     }
+     else if(agreements.contains(AgreementType.returnAgreement)) {
+       if(userInputCount==activeDsr){
+         dsrSaleCount -= returnQty;
+       }else if(userInputCount>0&&activeDsr >= userInputCount + returnQty){
+         dsrReturnCount += returnQty;
+       }else if(userInputCount>0&&activeDsr <= userInputCount + returnQty){
+         if(activeDsr-userInputCount + returnQty > 0){
+           dsrReturnCount = activeDsr-userInputCount + returnQty;
+           dsrSaleCount = activeDsr-returnQty;
+         }else{
+           dsrReturnCount = activeDsr-returnQty;
+         }
+       }
+       else{
+         dsrReturnCount = returnQty;
+
+       }
+     }
+     else  if (agreements.contains(AgreementType.lost)) {
+       if(userInputCount>0){
+         // if(activeDsr-(userInputCount+lostQty)<=0){
+         if(userInputCount==activeDsr){
+           dsrReturnCount -= lostQty;
+           dsrSaleCount -= lostQty;
+         }else if(userInputCount>0&&activeDsr >= userInputCount + lostQty){
+           print("eeeeeeeerrtttttt");
+           if(userInputCount-lostQty>0){
+             print("wwwwwwwwwwwww");
+             dsrReturnCount -= lostQty;
+             dsrSaleCount -= lostQty;
+           }else{
+             print("yyyyyyyyyyyyyyy");
+             dsrReturnCount = 0;
+             dsrSaleCount = 0;
+           }
+
+         }
+         else if(userInputCount>0&&activeDsr <= userInputCount + lostQty){
+           if(userInputCount-lostQty>0){
+             dsrReturnCount -= lostQty;
+             dsrSaleCount -= lostQty;
+           }else{
+             dsrReturnCount = 0;
+             dsrSaleCount = 0;
+           }
+         }
+         else{
+           dsrReturnCount -= lostQty;
+           dsrSaleCount -= lostQty;
+         }
+
+       }
+
+     }
+
+     returnDsrCt.text = dsrReturnCount.toString();
+     selectedPaymentTypes.clear();
+     notifyListeners();
+   }
+
+
+   void setReturnCount(int activeDsr,int focBottles, dynamic agreementInput) {
+     numberOfCoupons = 0;
+
+     final List<AgreementType> agreements = agreementInput is AgreementType
+         ? [agreementInput]
+         : (agreementInput as List<AgreementType>);
+
+     final int enteredReturnCount = int.tryParse(returnDsrCt.text) ?? 0;
+
+     int extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+     int lostQty = lostDepositQuantity;
+     int returnQty = fiveGallonReturnQuantity;
+
+     // Calculate maxSale similar to incrementSale()
+     int maxSale = activeDsr+focBottles + extraQty - (lostQty + returnQty);
+
+     if (agreements.contains(AgreementType.lost)) {
+       // In lost case: dsrSaleCount = dsrReturnCount
+       dsrReturnCount = enteredReturnCount.clamp(0, activeDsr - lostQty);
+       dsrSaleCount = dsrReturnCount;
+     }
+     else if (agreements.contains(AgreementType.extra)) {
+       if (enteredReturnCount <= activeDsr + extraQty + focBottles) {
+         dsrReturnCount = enteredReturnCount.clamp(0, activeDsr + focBottles);
+         if (enteredReturnCount > activeDsr) {
+           soldFocBottles =enteredReturnCount-activeDsr;
+           dsrSaleCount = ((enteredReturnCount-soldFocBottles)+extraQty).clamp(0, maxSale);
+         } else {
+           soldFocBottles = 0;
+           dsrSaleCount = (enteredReturnCount + extraQty).clamp(0, maxSale);
+         }
+
+
+
+         print("Final dsrReturnCount: $dsrReturnCount");
+         print("Final dsrSaleCount: $dsrSaleCount");
+         print("soldFocBottles: $soldFocBottles");
+       }
+     }
+     else if (agreements.contains(AgreementType.returnAgreement)) {
+       dsrReturnCount = enteredReturnCount.clamp(0, activeDsr);
+       dsrSaleCount = (dsrReturnCount + extraQty).clamp(0, maxSale);
+     }
+     else if (agreements.isEmpty) {
+       print("enennnnnnnnnnnnnnnnn ");
+       dsrReturnCount = enteredReturnCount.clamp(0, activeDsr+focBottles);
+       if(dsrReturnCount + extraQty>activeDsr){
+         soldFocBottles=dsrReturnCount + (extraQty-activeDsr);
+         dsrSaleCount=dsrReturnCount-soldFocBottles;
+       }else{
+         dsrSaleCount = dsrReturnCount + extraQty;
+         soldFocBottles=0;
+       }
+
+       // normal case
+     }
+     returnDsrCt.text = dsrReturnCount.toString();
+     selectedPaymentTypes.clear();
+     notifyListeners();
+   }
+
+
+
+   ///
 
 
    int phoneOrderDsrSaleCount=0;
-   void incrementPhoneOrderSale() {
-     phoneOrderDsrSaleCount++;
+   void incrementPhoneOrderSale(int activeDsr) {
+     if(activeDsr>phoneOrderDsrSaleCount){
+       phoneOrderDsrSaleCount++;
+     }
+
      notifyListeners();
    }
    void decrementPhoneOrderSale() {
@@ -1116,8 +1494,42 @@ updateHomeDate(String formattedDate,DateTime dateTime){
     '9:00 AM - 11:00 AM',
     '11:00 AM - 1:00 PM',
     '2:00 PM - 4:00 PM',
-    '4:00 PM - 6:00 PM'
+    '4:00 PM - 6:00 PM',
   ];
+  List<String> getAvailableSlots() {
+    final now = DateTime.now();
+
+    final slotTimes = <Map<String, dynamic>>[
+      {
+        'label': '9:00 AM - 11:00 AM',
+        'start': DateTime(now.year, now.month, now.day, 9, 0),
+        'end': DateTime(now.year, now.month, now.day, 11, 0),
+      },
+      {
+        'label': '11:00 AM - 1:00 PM',
+        'start': DateTime(now.year, now.month, now.day, 11, 0),
+        'end': DateTime(now.year, now.month, now.day, 13, 0),
+      },
+      {
+        'label': '2:00 PM - 4:00 PM',
+        'start': DateTime(now.year, now.month, now.day, 14, 0),
+        'end': DateTime(now.year, now.month, now.day, 16, 0),
+      },
+      {
+        'label': '4:00 PM - 6:00 PM',
+        'start': DateTime(now.year, now.month, now.day, 16, 0),
+        'end': DateTime(now.year, now.month, now.day, 18, 0),
+      },
+    ];
+
+    // Cast slot['end'] to DateTime before calling isAfter
+    return slotTimes
+        .where((slot) => (slot['end'] as DateTime).isAfter(now))
+        .map((slot) => slot['label'] as String)
+        .toList();
+  }
+
+
   String phoneOrderSelectDate="";
   DateTime? phoneOrderSelectDatetime;
   TextEditingController phoneOrderRemarkCt = TextEditingController();
@@ -1135,6 +1547,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
     selectedDeliveryTime="";
     phoneOrderSelectDatetime=null;
     phoneOrderRemarkCt.clear();
+    searchPhoneOrderCt.clear();
     searchController.clear();
     isExpandedCustomerDetails =false;
     phoneOrderDsrSaleCount=0;
@@ -1154,30 +1567,66 @@ bool customerDetailsLoading=false;
    List<PhoneOrderProducts> get phoneOrderProductsList => _phoneOrderProductsList;
    bool _phoneOrderProductsLoading = false;
    bool get phoneOrderProductsLoading => _phoneOrderProductsLoading;
-   Future<void> fetchPhoneOrderProducts(String phoneOrderId) async {
-     try {
-       _phoneOrderProductsLoading = true;
-       notifyListeners();
+   int orderedFiveGallonBottles=0;
+   String phoneOrderPaymentStatus='';
+   double bankTransferAmount=0;
+  Future<void> fetchPhoneOrderProducts(String phoneOrderId) async {
+    try {
+      phoneOrderPaymentStatus = '';
+      _phoneOrderProductsList.clear();
+      orderedFiveGallonBottles = 0;
+      bankTransferAmount = 0;
+      _phoneOrderProductsLoading = true;
+      notifyListeners();
 
-       final docSnapshot = await db.collection('PHONE_ORDERS').doc(phoneOrderId).get();
+      print("phoneOrderId: $phoneOrderId");
 
-       if (docSnapshot.exists) {
-         final data = docSnapshot.data()!;
-         final productsMap = data['PRODUCTS'] as Map<String, dynamic>? ?? {};
+      final docSnapshot =
+      await db.collection('PHONE_ORDERS').doc(phoneOrderId).get();
 
-         _phoneOrderProductsList = productsMap.values
-             .map((productData) => PhoneOrderProducts.fromMap(productData as Map<String, dynamic>))
-             .toList();
-       } else {
-         _phoneOrderProductsList = [];
-       }
-     } catch (e) {
-       _phoneOrderProductsList = [];
-     } finally {
-       _phoneOrderProductsLoading = false;
-       notifyListeners();
-     }
-   }
+      if (docSnapshot.exists) {
+        final data = docSnapshot.data() ?? {};
+
+        bankTransferAmount = (data["BANK_TRANSFER_AMOUNT"] ?? 0).toDouble();
+        phoneOrderPaymentStatus = data["PHONE_ORDER_PAYMENT_STATUS"] ?? "";
+        orderedFiveGallonBottles = data["FIVE_GALLON_BOTTLE"] ?? 0;
+
+        final productsMap =
+            (data['PRODUCTS'] as Map<String, dynamic>?) ?? {};
+
+        print("orderedFiveGallonBottles: $orderedFiveGallonBottles");
+
+        _phoneOrderProductsList = productsMap.values
+            .map((productData) =>
+            PhoneOrderProducts.fromMap(productData as Map<String, dynamic>))
+            .toList();
+
+        // Sort: Five Gallon Bottle first
+        _phoneOrderProductsList.sort((a, b) {
+          if (a.category == "Five Gallon Bottle" &&
+              b.category != "Five Gallon Bottle") {
+            return -1; // a comes first
+          } else if (a.category != "Five Gallon Bottle" &&
+              b.category == "Five Gallon Bottle") {
+            return 1; // b comes first
+          } else {
+            return 0; // keep relative order
+          }
+        });
+        notifyListeners();
+      } else {
+        _phoneOrderProductsList = [];
+      }
+    } catch (e, stackTrace) {
+      print("Error fetching phone order products: $e");
+      print(stackTrace);
+      _phoneOrderProductsList = [];
+    } finally {
+      _phoneOrderProductsLoading = false;
+      notifyListeners();
+    }
+  }
+
 
    Future<CustomerDetailsModel?> getCustomerDetails(String customerId,) async {
      try {
@@ -1202,7 +1651,7 @@ bool customerDetailsLoading=false;
      }
    }
 
-   Future<List<SummaryDetailsModel>> fetchBillsForCustomer({
+   Future<List<SummaryDetailsModel>> fetchBillsForCustomerOld({
      required String customerId,
      required DateTime startDate,
      required DateTime endDate,
@@ -1215,10 +1664,44 @@ bool customerDetailsLoading=false;
            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
            .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
            .get();
-       print("kjhiuyiufg snapshot.docs ${snapshot.docs.length}  startDate $startDate $endDate");
-       List<SummaryDetailsModel> bills = snapshot.docs
-           .map((doc) => SummaryDetailsModel.fromMap(doc.data(),doc.id))
-           .toList();
+
+       print("snapshot.docs ${snapshot.docs.length}  startDate $startDate $endDate");
+
+       if (snapshot.docs.isEmpty) {
+         print("No bills found for customer $customerId between $startDate and $endDate");
+         return [];
+       }
+
+       List<SummaryDetailsModel> bills = [];
+
+       for (var doc in snapshot.docs) {
+         final billData = doc.data();
+         final billId = doc.id;
+         final agreementType = billData["AGREEMENT_TYPE"] ?? "";
+
+         // Fetch SERVICE_AGREEMENTS for this bill
+         final serviceAgreementsSnapshot = await db
+             .collection("SERVICE_AGREEMENTS")
+             .where("BILL_ID", isEqualTo: billId)
+             .where("AGREEMENT_TYPE", isEqualTo: agreementType)
+             .get();
+
+         if (serviceAgreementsSnapshot.docs.isNotEmpty) {
+           final serviceAgreementData = serviceAgreementsSnapshot.docs.first.data();
+
+           // Replace PRODUCTS in billData with the one from SERVICE_AGREEMENTS
+           if (serviceAgreementData.containsKey('PRODUCTS')) {
+             billData['PRODUCTS'] = serviceAgreementData['PRODUCTS'];
+           }
+
+           print("Fetched PRODUCTS from SERVICE_AGREEMENTS for bill $billId");
+         } else {
+           print("No service agreement found for bill $billId");
+         }
+
+         bills.add(SummaryDetailsModel.fromMap(billData, billId));
+       }
+
        bills.sort((b, a) => a.addedDate.compareTo(b.addedDate));
        return bills;
      } catch (e) {
@@ -1227,8 +1710,67 @@ bool customerDetailsLoading=false;
      }
    }
 
+  Future<List<SummaryDetailsModel>> fetchBillsForCustomer({
+    required String customerId,
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    try {
+      final snapshot = await db
+          .collection("BILLS")
+          .where('CUSTOMER_ID', isEqualTo: customerId)
+          .where('STATUS', isEqualTo: "COMPLETED")
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+          .get();
+
+      if (snapshot.docs.isEmpty) {
+        return [];
+      }
+
+      List<SummaryDetailsModel> bills = [];
+
+      for (var doc in snapshot.docs) {
+        final billData = doc.data();
+        final billId = doc.id;
+
+        // Ensure agreements is a List<String>
+        final agreements = List<String>.from(billData["AGREEMENTS"] ?? []);
+        if (agreements.contains("CANCELLED")) {
+        // if (agreements.contains("CANCELLED") || agreements.contains("LOST")) {
+          // Fetch from SERVICE_AGREEMENTS instead
+          final agreementsSnap = await db
+              .collection("SERVICE_AGREEMENTS")
+              .where('CUSTOMER_ID', isEqualTo: customerId)
+              .where('BILL_ID', isEqualTo: billId)
+              .get();
+
+          if (agreementsSnap.docs.isNotEmpty) {
+            for (var agrDoc in agreementsSnap.docs) {
+              final agreementData = agrDoc.data();
+              final agreementId = agrDoc.id;
+              bills.add(SummaryDetailsModel.fromMap(agreementData, agreementId));
+            }
+          }
+        } else {
+          print("kmdvdmvdm ");
+          bills.add(SummaryDetailsModel.fromMap(billData, billId));
+        }
+      }
+
+      bills.sort((b, a) => a.addedDate.compareTo(b.addedDate));
+      return bills;
+    } catch (e) {
+      print("Error: $e");
+      return [];
+    }
+  }
+
+
+
 
    Future<void> fetchSalesCompletedDetails(BuildContext context, String customerId, String addedByPhone, String addedById, String addedByName) async {
+     clearAgreementLoadingStates();
      try {
        print("jhguyuf $customerId salesManHomeDateTime=$salesManHomeDateTime");
        invoiceLoader(false);
@@ -1319,63 +1861,122 @@ bool customerDetailsLoading=false;
      }
    }
 
-   createPhoneOrderBySalesManOrDriver(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone,String fromWhere) async {
-  HashMap<String, Object> phoneMap = HashMap();
-  String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
-  phoneMap["PHONE_ORDER_ID"]=key;
-  phoneMap["ADDED_DATE"]=DateTime.now();
-  phoneMap["ADDED_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
-  phoneMap["CUSTOMER_NAME"]=customerData.customerName;
-  phoneMap["CUSTOMER_PHONE"]=customerData.customerPhone;
-  phoneMap["CUSTOMER_ID"]=customerData.customerId;
-  phoneMap["CUSTOMER_PRICE"]=customerData.customerPrice;
-  phoneMap["CUSTOMER_CATEGORY"]=customerData.classification;
-  phoneMap["DSR_BOTTLES"]=customerData.dsrBottles;
-  phoneMap["BUILDING_NAME"]=customerData.buildingName;
-  phoneMap["BUILDING_NUMBER"]=customerData.buildingNumber;
-  phoneMap["FLOOR"]=customerData.floor;
-  phoneMap["ROOM_NUMBER"]=customerData.roomNumber;
-  phoneMap["REGION"]=customerData.region;
-  phoneMap["REGION_ID"]=customerData.regionId;
-  phoneMap["ROUTE_NUMBER"]=customerData.route;
-  phoneMap["DELIVERED_TIME_CREATED"]="YES";
-  phoneMap["DELIVERY_TIME"]=selectedDeliveryTime;
-  phoneMap["ORDER_BY_DATE"]=phoneOrderSelectDatetime!;
-  phoneMap["ORDER_BY_DATE_MILLI"]=phoneOrderSelectDatetime!.millisecondsSinceEpoch;
-  phoneMap["ORDER_BY_NAME"]=addedByName;
-  phoneMap["ORDER_BY_ID"]=addedById;
-  phoneMap["ORDER_BY_PHONE"]=addedByPhone;
-  phoneMap["ORDER_BY_DESIGNATION"]=fromWhere;
-  phoneMap["FIVE_GALLON_BOTTLE"]=phoneOrderDsrSaleCount;
-  phoneMap["CUSTOMER_LATITUDE"]=customerData.latitude;
-  phoneMap["CUSTOMER_LONGITUDE"]=customerData.longitude;
-  phoneMap["PHONE_ORDER_STATUS"]="PENDING";
-  phoneMap["DND_STATUS"]=customerData.dndStatus;
-  phoneMap["CUSTOMER_STATUS"]=customerData.customerStatus;
-  phoneMap["CALLED_STATUS"]="Pending";
-  phoneMap['CALL_TYPE']= 'PHONEORDER';
-  phoneMap['CREATED_AT']=  FieldValue.serverTimestamp();
-  phoneMap['PHONE_ORDER_DELIVERY_DATE']= phoneOrderSelectDatetime!;
-  final smData = await fetchSMSharedPrefs();
-  if( smData['SM_userId']!=null){
-    phoneMap.addAll({
-      "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
-      "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
-      "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
-      "SM_ADDED_BY_DESIGNATION": smData["SM_job_role"]??"".toUpperCase(),
-      "SM_SECTION": smData["SM_section"]??"",
-    });
+  createPhoneOrderBySalesManOrDriver(
+      CustomerDetailsModel customerData,
+      String addedById,
+      String addedByName,
+      String addedByPhone,
+      String fromWhere,
+      ) async {
+    HashMap<String, Object> phoneMap = HashMap();
+    String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
+
+    // 🔹 Fetch Product (Five Gallon Bottle -> Filled Five Gallon Bottle)
+    final querySnapshot = await db
+        .collection("PRODUCTS")
+        .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
+        .where("PRODUCT_NAME", isEqualTo: "Filled Five Gallon Bottle")
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      Map<String, dynamic> map = querySnapshot.docs.first.data();
+
+      Map<String, dynamic> fiveGallonMap = {};
+      fiveGallonMap["PRODUCT_ID"] = map["PRODUCT_ID"] ?? "";
+      fiveGallonMap["NAME"] = "Five Gallon Bottle";
+      fiveGallonMap["CATEGORY_ID"] = map["PRODUCT_CATEGORY_ID"] ?? "";
+      fiveGallonMap["CATEGORY"] = map["PRODUCT_CATEGORY_NAME"] ?? "";
+      fiveGallonMap["QUANTITY"] = phoneOrderDsrSaleCount;
+      fiveGallonMap["PRICE"] = customerData.customerPrice;
+      fiveGallonMap["TOTAL_PRICE"] = customerData.customerPrice * phoneOrderDsrSaleCount;
+      Map<String, dynamic> productsMap = {};
+      productsMap[map["PRODUCT_ID"] ?? ""] = fiveGallonMap;
+      phoneMap["PRODUCTS"] = productsMap;
+    }
+
+    // 🔹 Order Basic Info
+    phoneMap["PHONE_ORDER_ID"] = key;
+    phoneMap["ADDED_DATE"] = DateTime.now();
+    phoneMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
+
+    // 🔹 Customer Details
+    phoneMap["CUSTOMER_NAME"] = customerData.customerName;
+    phoneMap["CUSTOMER_PHONE"] = customerData.customerPhone;
+    phoneMap["CUSTOMER_ID"] = customerData.customerId;
+    phoneMap["CUSTOMER_PRICE"] = customerData.customerPrice;
+    phoneMap["CUSTOMER_CATEGORY"] = customerData.classification;
+    phoneMap["DSR_BOTTLES"] = customerData.dsrBottles;
+    phoneMap["BUILDING_NAME"] = customerData.buildingName;
+    phoneMap["BUILDING_NUMBER"] = customerData.buildingNumber;
+    phoneMap["FLOOR"] = customerData.floor;
+    phoneMap["ROOM_NUMBER"] = customerData.roomNumber;
+    phoneMap["REGION"] = customerData.region;
+    phoneMap["REGION_ID"] = customerData.regionId;
+    phoneMap["ROUTE_NUMBER"] = customerData.route;
+    phoneMap["ASSIGNED_ROUTE"] = customerData.route;
+
+    // 🔹 Delivery / Order Info
+    phoneMap["remark"] = phoneOrderRemarkCt.text;
+    phoneMap["DELIVERED_TIME_CREATED"] = "YES";
+    phoneMap["DELIVERY_TIME"] = selectedDeliveryTime;
+    phoneMap["ORDER_BY_DATE"] = phoneOrderSelectDatetime!;
+    phoneMap["ORDER_BY_DATE_MILLI"] =
+        phoneOrderSelectDatetime!.millisecondsSinceEpoch;
+    phoneMap["ORDER_BY_NAME"] = addedByName;
+    phoneMap["ORDER_BY_ID"] = addedById;
+    phoneMap["ORDER_BY_PHONE"] = addedByPhone;
+    phoneMap["ORDER_BY_DESIGNATION"] = fromWhere;
+    phoneMap["FIVE_GALLON_BOTTLE"] = phoneOrderDsrSaleCount;
+
+    // 🔹 Geo Location
+    phoneMap["CUSTOMER_LATITUDE"] = customerData.latitude;
+    phoneMap["CUSTOMER_LONGITUDE"] = customerData.longitude;
+
+    // 🔹 Status Fields
+    phoneMap["PHONE_ORDER_STATUS"] = "PENDING";
+    phoneMap["DND_STATUS"] = customerData.dndStatus;
+    phoneMap["CUSTOMER_STATUS"] = customerData.customerStatus;
+    phoneMap["CALLED_STATUS"] = "Pending";
+    phoneMap["CALL_TYPE"] = "PHONEORDER";
+
+    // 🔹 Server Timestamp
+    phoneMap["CREATED_AT"] = FieldValue.serverTimestamp();
+
+    // 🔹 Delivery Date
+    phoneMap["PHONE_ORDER_DELIVERY_DATE"] = phoneOrderSelectDatetime!;
+
+    // 🔹 Sales Manager Data
+    final smData = await fetchSMSharedPrefs();
+    if (smData["SM_userId"] != null) {
+      phoneMap.addAll({
+        "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
+        "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
+        "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
+        "SM_ADDED_BY_DESIGNATION": (smData["SM_job_role"] ?? "").toUpperCase(),
+        "SM_SECTION": smData["SM_section"] ?? "",
+      });
+    }
+
+    // 🔹 Save into Collections
+    await db
+        .collection("PHONE_ORDERS")
+        .doc(key)
+        .set({...phoneMap, "VIEWED_BY": null});
+
+    await db
+        .collection("CUSTOMER_LOGS")
+        .doc(key)
+        .set(phoneMap, SetOptions(merge: true));
+
+    // Uncomment if needed
+    // await db.collection("CUSTOMER_CARE_LOGS").doc(key).set(phoneMap, SetOptions(merge: true));
+    // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap, SetOptions(merge: true));
+    // await db.collection("CUSTOMER_ACTIVITY_LOGS").doc(key).set(phoneMap, SetOptions(merge: true));
+
+    notifyListeners();
   }
 
-     await db.collection("PHONE_ORDERS").doc(key).set({...phoneMap, "VIEWED_BY": null,});
-  await db.collection("CUSTOMER_LOGS").doc(key).set(phoneMap,SetOptions(merge: true));
-  // await db.collection("CUSTOMER_CARE_LOGS").doc(key).set(phoneMap,SetOptions(merge: true));
-  // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap,SetOptions(merge: true));
-  // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap,SetOptions(merge: true));
-  // await db.collection("CUSTOMER_ACTIVITY_LOGS").doc(key).set(phoneMap,SetOptions(merge: true));
-notifyListeners();
-}
-   Future<SummaryDetailsModel?> getCompletedPhoneOrderSummaryDetails(String phoneOrderId,var startDate,var endDate) async {
+  Future<SummaryDetailsModel?> getCompletedPhoneOrderSummaryDetails(String phoneOrderId,var startDate,var endDate) async {
      try {
        debugPrint('Fetching details for Customer ID: $phoneOrderId');
        final querySnapshot = await db
@@ -1418,6 +2019,13 @@ bool isLoadingInvoice=false;
    Map<int, bool> invoiceLoadingStates = {};
    Map<int, bool> view_InvoiceLoadingStates = {};
 
+   clearAgreementLoadingStates() {
+     agreementLoadingStates.clear();
+     view_InvoiceLoadingStates.clear();
+     view_AgreementLoadingStates.clear();
+     invoiceLoadingStates.clear();
+     notifyListeners();
+   }
    void agreementLoaderAt(int index, bool loading) {
      agreementLoadingStates[index] = loading;
      notifyListeners();
@@ -1439,8 +2047,8 @@ bool isLoadingInvoice=false;
      try {
        ServiceAgreementProviderForSalesMan serviceProvider=Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
        serviceProvider.isLoadingPdf(false);
-        print("njcfncnsnfncdnu : "+phoneOrderId);
-       DateTime firstDate = DateTime(salesManHomeDateTime.year, salesManHomeDateTime.month,salesManHomeDateTime.day);
+       DateTime day=DateTime.now();
+       DateTime firstDate = DateTime(day.year, day.month,day.day);
        DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
        final customerDetailsModel = await getCustomerDetails(customerId,);
        if (customerDetailsModel == null) {
@@ -1501,7 +2109,7 @@ editDeliveryTime(String customerId,String phoneOrderId,BuildContext context){
 
 editDeliveryVariableSet(String deliveryTime){
   rescheduledDeliveryTime=deliveryTime;
-  int index=timeOptions.indexWhere((e)=>e==deliveryTime);
+  int index=getAvailableSlots().indexWhere((e)=>e==deliveryTime);
   selectedScheduleIndex=index;
   notifyListeners();
 }
@@ -1543,117 +2151,181 @@ reschedulePhoneOrderDelivery(String phoneOrderId,) async {
 
 List<SalesManPhoneOrderModel>saleManPhoneOrdersList=[];
 List<SalesManPhoneOrderModel>filterSaleManPhoneOrdersList=[];
-fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatus) async {
-  saleManPhoneOrdersList.clear();
-  filterSaleManPhoneOrdersList.clear();
-  DateTime now =DateTime.now();
-  DateTime firstDate = DateTime(now.year, now.month,now.day);
-  DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-  print("Search Parameters:");
-  print("regionId: $regionId");
-  print("routeNumber: $routeNumber");
-  // print("orderStatus: $orderStatus");
-  print("firstDate: $firstDate");
-  print("endDate: $endDate");
-  print("Current time: $now");
-  final querySnapshot;
-  switch(orderStatus){
-    case "PENDING":
-      querySnapshot= await db.collection("PHONE_ORDERS")
-          .where("REGION_ID",isEqualTo:regionId)
-          .where("ROUTE_NUMBER",isEqualTo:routeNumber)
-          .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
-      .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-      .where('ADDED_DATE', isLessThanOrEqualTo: endDate).orderBy("ADDED_DATE",descending: true).get();
-      break;
-    case "COMPLETED":
-      querySnapshot= await db.collection("PHONE_ORDERS")
-          .where("REGION_ID",isEqualTo:regionId)
-          .where("ROUTE_NUMBER",isEqualTo:routeNumber)
-          .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
-          .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate).orderBy("COMPLETED_BY_DATE",descending: true).get();
-      break;
-    default:
-      querySnapshot= await db.collection("PHONE_ORDERS")
-          .where("ROUTE_NUMBER",isEqualTo:routeNumber)
-          .where("REGION_ID",isEqualTo:regionId)
-          .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
-          .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate).orderBy("CANCELLED_DATE",descending: true).get();
-      break;
-  }
-  print("Query Results:");
-  print("Documents found: ${querySnapshot.docs.length}");
-  if(querySnapshot.docs.isNotEmpty){
-    saleManPhoneOrdersList.clear();
-    filterSaleManPhoneOrdersList.clear();
-    for(var element in querySnapshot.docs){
-      Map<dynamic,dynamic>map=element.data();
-      DateTime orderDate = DateTime.now();
-      if (map['ORDER_BY_DATE'] != null) {
-        Timestamp timestamp = map['ORDER_BY_DATE'];
-        orderDate = timestamp.toDate();
-      }
-      DateTime dateTime = DateTime.now();
-      String dateTimeString = "";
-      switch (orderStatus) {
-        case "PENDING":
-          dateTimeString = "ADDED_DATE";
-          break;
-        case "COMPLETED":
-          dateTimeString = "COMPLETED_BY_DATE";
-          break;
-        default:
-          dateTimeString = "CANCELLED_DATE";
-          break;
-      }
-      if (map.containsKey(dateTimeString) && map[dateTimeString] is Timestamp) {
-        dateTime = (map[dateTimeString] as Timestamp).toDate();
-      }
+bool phoneOrderLoader=false;
+notifyPhoneOrderLoader(bool value){
+  phoneOrderLoader=value;
+  notifyListeners();
+}
 
-      saleManPhoneOrdersList.add(SalesManPhoneOrderModel(
-        map["PHONE_ORDER_ID"]??"",
-        map["CUSTOMER_ID"]??"",
-        map["CUSTOMER_NAME"]??"",
-        map["CUSTOMER_CATEGORY"]??"",
-        map["CUSTOMER_PHONE"]??"",
-        map["PHONE_ORDER_STATUS"]??"",
-        map["REGION"]??"",
-        map["REGION_ID"]??"",
-        map["BUILDING_NAME"]??"",
-        map["BUILDING_NUMBER"]??"",
-        map["BUILDING_ID"]??"",
-        map["ROOM_NUMBER"]??"",
-        map["ROUTE_NUMBER"]??"",
-        map["FLOOR"]??"",
-        map["DELIVERY_TIME"]??"",
-        map["CUSTOMER_STATUS"]??"",
-        map["DND_STATUS"]??"",
-        orderDate,
-        map['FIVE_GALLON_BOTTLE']??0,
-        map['DSR_BOTTLES']??0,
-        map["CUSTOMER_PRICE"]??0,
-        map["REASON"]??'',
-        map["CANCELLATION_TYPE"]??'',dateTime,
-        map["WHATSAPP_NUMBER"]??"",
-        map["DELIVERY_DAY"]??"",
-        map["EMAIL_ID"]??"",
-        map["LOCATION"]??"",
-        map["STREET_NAME"]??"",
-        map["MAIN_ROAD"]??"",
-        map["ADDED_BY_NAME"]??"",
-        "",
-        map["LATITUDE"]??"",
-        map["LONGITUDE"]??"",
-        map["URGENT_ORDER"]??"",
-      ));
-    }
-    filterSaleManPhoneOrdersList=saleManPhoneOrdersList;
+String phoneOrderDate="";
+  void updatePhoneOrderDate(DateTime date) {
+    phoneOrderDate = DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
   }
-    
-}
+  fetchPhoneOrdersForSalesMan(
+      String regionId,
+      String jobRole,
+      String routeNumber,
+      String orderStatus,DateTime firstDate,DateTime endDate,
+      ) async {
+    notifyPhoneOrderLoader(true);
+    saleManPhoneOrdersList.clear();
+    filterSaleManPhoneOrdersList.clear();
+
+    final prefs = await SharedPreferences.getInstance();
+    String? userId = prefs.getString('userId');
+
+    // Keep everything as a List<QueryDocumentSnapshot>
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> queryDocs = [];
+
+    switch (orderStatus) {
+      case "PENDING":
+        if (jobRole == "Sales Executive") {
+          // If you actually need BOTH Pending + Rescheduled
+          final pendingQuery = await db
+              .collection("PHONE_ORDERS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+              .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("ADDED_DATE", descending: true)
+              .get();
+
+          final rescheduledQuery = await db
+              .collection("PHONE_ORDERS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+              .where("PHONE_ORDER_STATUS", isEqualTo: "Rescheduled")
+              .where('PHONE_ORDER_DELIVERY_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('PHONE_ORDER_DELIVERY_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("PHONE_ORDER_DELIVERY_DATE", descending: true)
+              .get();
+
+          queryDocs = [
+            ...pendingQuery.docs,
+            ...rescheduledQuery.docs,
+          ];
+        }
+        else {
+          final snapshot = await db
+              .collection("PHONE_ORDERS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+              .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("ADDED_DATE", descending: true)
+              .get();
+          final rescheduleSnapshot = await db
+              .collection("PHONE_ORDERS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+              .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
+              .where('PHONE_ORDER_RESCHEDULED_DATE_TIME', isGreaterThanOrEqualTo: firstDate)
+              .where('PHONE_ORDER_RESCHEDULED_DATE_TIME', isLessThanOrEqualTo: endDate)
+              .orderBy("PHONE_ORDER_RESCHEDULED_DATE_TIME", descending: true)
+              .get();
+
+          queryDocs = [...rescheduleSnapshot.docs, ...snapshot.docs];
+
+        }
+        break;
+      case "COMPLETED":
+        if (jobRole == "Sales Executive") {
+          final snapshot = await db
+              .collection("PHONE_ORDERS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+              .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+              .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("COMPLETED_BY_DATE", descending: true)
+              .get();
+          queryDocs = snapshot.docs;
+        } else {
+          final snapshot = await db
+              .collection("PHONE_ORDERS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+              .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+              .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("COMPLETED_BY_DATE", descending: true)
+              .get();
+          queryDocs = snapshot.docs;
+        }
+        break;
+        case "RESCHEDULED":
+      if (jobRole == "Sales Executive") {
+
+        final snapshot = await db
+            .collection("PHONE_ORDERS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+            .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy("ADDED_DATE", descending: true)
+            .get();
+        queryDocs = snapshot.docs;
+      }
+      else {
+        final snapshot = await db
+            .collection("PHONE_ORDERS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+            .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy("ADDED_DATE", descending: true)
+            .get();
+        queryDocs = snapshot.docs;
+      }
+      break;
+      default:
+        if (jobRole == "Sales Executive") {
+          final snapshot = await db
+              .collection("PHONE_ORDERS")
+              .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+              .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("CANCELLED_DATE", descending: true)
+              .get();
+          queryDocs = snapshot.docs;
+        } else {
+          final snapshot = await db
+              .collection("PHONE_ORDERS")
+              .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+              .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("CANCELLED_DATE", descending: true)
+              .get();
+          queryDocs = snapshot.docs;
+        }
+        break;
+    }
+    if (queryDocs.isNotEmpty) {
+      saleManPhoneOrdersList.clear();
+      filterSaleManPhoneOrdersList.clear();
+
+      for (var element in queryDocs) {
+        Map<String, dynamic> map = element.data();
+        saleManPhoneOrdersList.add(SalesManPhoneOrderModel.fromMap(map, orderStatus));
+      }
+
+      filterSaleManPhoneOrdersList = saleManPhoneOrdersList;
+      notifyListeners();
+      notifyPhoneOrderLoader(false);
+    }else{
+      notifyPhoneOrderLoader(false);
+    }
+  }
+
 
    Stream<int> getNotViewedPendingOrdersStream(String routeNumber,String regionId) {
      DateTime now = DateTime.now();
@@ -1673,7 +2345,85 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
        return snapshot.size;
      });
    }
+  Stream<int> getNotViewedPendingOrdersStreamSalesExecutive(String routeNumber, String regionId, String currentUserId) {
+    DateTime now = DateTime.now();
+    DateTime firstDate = DateTime(now.year, now.month, now.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+print("ndjsfnindsiufuids $currentUserId");
+    return db
+        .collection("PHONE_ORDERS")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ASSIGNED_STAFF_ID", arrayContains: currentUserId)
+        .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .snapshots()
+        .map((snapshot) {
 
+      int notViewedCount = 0;
+
+      for (int i = 0; i < snapshot.docs.length; i++) {
+        var doc = snapshot.docs[i];
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        List<dynamic> viewedBy = data['VIEWED_BY'] ?? [];
+
+        bool foundCurrentUser = false;
+
+        for (int j = 0; j < viewedBy.length; j++) {
+          if (viewedBy[j].toString() == currentUserId) {
+            foundCurrentUser = true;
+            break;
+          }
+        }
+
+        if (!foundCurrentUser) {
+          notViewedCount++;
+        }
+      }
+
+      return notViewedCount;
+    });
+  }
+
+   Stream<int> getNotViewedPendingOrdersStreamSalesMan(String routeNumber, String regionId, String currentUserId) {
+     DateTime now = DateTime.now();
+     DateTime firstDate = DateTime(now.year, now.month, now.day);
+     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+     return db
+         .collection("PHONE_ORDERS")
+         .where("REGION_ID", isEqualTo: regionId)
+         .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+         .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
+         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+         .snapshots()
+         .map((snapshot) {
+
+       int notViewedCount = 0;
+
+       for (int i = 0; i < snapshot.docs.length; i++) {
+         var doc = snapshot.docs[i];
+         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+         List<dynamic> viewedBy = data['VIEWED_BY'] ?? [];
+
+         bool foundCurrentUser = false;
+
+         for (int j = 0; j < viewedBy.length; j++) {
+           if (viewedBy[j].toString() == currentUserId) {
+             foundCurrentUser = true;
+             break;
+           }
+         }
+
+         if (!foundCurrentUser) {
+           notViewedCount++;
+         }
+       }
+
+       return notViewedCount;
+     });
+   }
 
    Future<void> markOrdersAsViewed(String userId) async {
 
@@ -1727,10 +2477,10 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
    List<ProductModel>petBottlesWithTissueList=[];
    fetchPetBottlesAndTissue(){
      petBottlesWithTissueList.clear();
+     print("dddddddddddddddd ${salesExecutiveProvider.productsList.length}");
      petBottlesWithTissueList= salesExecutiveProvider.productsList
          .where((item) => item.productCategory == "Pet Bottles" ||
-         // item.productName == "Fresh Riviere Tissue")
-         item.productName == "Fresh RiviereTissue")
+         item.productName == "Tissue (5pcs)")
          .toList();
 
      petBottlesWithTissueList.sort((a, b) =>
@@ -1768,10 +2518,12 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
    bool checkGrandAmountEqual=false;
    int numberOfCoupons=0;
 
-   void checkGrandTotalAmount(BuildContext context, String field, CustomerDetailsModel customerData) {
+   void checkGrandTotalAmount(BuildContext context, String field, CustomerDetailsModel customerData,String fromWhere) {
      final double cashAmount = double.tryParse(paymentControllers["Cash"]?.text ?? '') ?? 0.0;
      final double cardAmount = double.tryParse(paymentControllers["Card"]?.text ?? '') ?? 0.0;
      final int couponCount = int.tryParse(paymentControllers["Coupon"]?.text ?? '') ?? 0;
+     print("cccccccccccc $field");
+     print("ssssssssssssssss : $cashAmount  :$cardAmount : $couponCount");
      numberOfCoupons=couponCount;
      final double couponAmount = couponCount * customerData.customerPrice;
      final double totalEntered = cashAmount + cardAmount + couponAmount;
@@ -1780,48 +2532,104 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
      salesDetailsGrandTotalSum(customerData);
 
      // Reset all errors
-     errorText1 = null;
-     errorText2 = null;
-     errorText3 = null;
+     // errorText1 = null;
+     // errorText2 = null;
+     // errorText3 = null;
      checkGrandAmountEqual = false;
+if(fromWhere=="PHONE_ORDER"){
+  double grandTotal = salesDetailsGrandTotal-(returnAgreementGrandTotal+bankTransferAmount);
+  if (couponCount > dsrSaleCount) {
+    errorText3 = "Coupon count cannot exceed $dsrSaleCount";
+    paymentControllers["Coupon"]?.clear();
+    checkGrandAmountEqual = true;
+  }
+  else if (totalEntered != grandTotal) {
+    if (field == "Cash") {
+      errorText1 = "Amount must equal Total";
+    } else if (field == "Card") {
+      errorText2 = "Amount must equal Total";
+    } else if (field == "Coupon") {
+      errorText3 = "Amount must equal Total";
+    }
+    checkGrandAmountEqual = true;
+  }
+  print("totalEntered $totalEntered ");
+  print("grandTotal $grandTotal ");
+  if(totalEntered==grandTotal){
+    print(" jcnsjncisniusvvnij ");
+    errorText1 = null;
+    errorText2 = null;
+    errorText3 = null;
+    checkGrandAmountEqual = false;
+  }else{
+    checkGrandAmountEqual = true;
+  }
+}else{
+  // double grandTotal = salesDetailsGrandTotal-returnAgreementGrandTotal;
+  double grandTotal = salesDetailsGrandTotal;
+  if (couponCount > dsrSaleCount) {
+    errorText3 = "Coupon count cannot exceed $dsrSaleCount";
+    paymentControllers["Coupon"]?.clear();
+    checkGrandAmountEqual = true;
+  }
+  else if (totalEntered != grandTotal) {
+    if (field == "Cash") {
+      errorText1 = "Amount must equal Total";
+    } else if (field == "Card") {
+      errorText2 = "Amount must equal Total";
+    } else if (field == "Coupon") {
+      print("couponAmount $couponAmount");
+      if(couponAmount!=grandTotal){
+        print("ffffffffffffffff ");
+        errorText3 = "Amount must equal Total";
+      }
 
-     if (couponCount > dsrSaleCount) {
-       errorText3 = "Coupon count cannot exceed $dsrSaleCount";
-       paymentControllers["Coupon"]?.clear();
-       checkGrandAmountEqual = true;
-     } else if (totalEntered != (salesDetailsGrandTotal-returnAgreementGrandTotal)) {
-       if (field == "Cash") {
-         errorText1 = "Amount must equal Total";
-       } else if (field == "Card") {
-         errorText2 = "Amount must equal Total";
-       } else if (field == "Coupon") {
-         errorText3 = "Amount must equal Total";
-       }
-       checkGrandAmountEqual = true;
-     }
+    }
+    checkGrandAmountEqual = true;
+  }
+  print("totalEntered $totalEntered ");
+  print("grandTotal $grandTotal ");
+  if(totalEntered==grandTotal){
+    print(" jcnsjncisniusvvnij ");
+    errorText1 = null;
+    errorText2 = null;
+    errorText3 = null;
+    checkGrandAmountEqual = false;
+  }else{
+    checkGrandAmountEqual = true;
+  }
+}
 
      notifyListeners();
    }
 
 
+
    clearSaleDetailsControllers(){
+     phoneOrderPaymentStatus='';
+     bankTransferAmount=0;
      returnDsrCt.text="0";
   selectedPaymentTypes = [];
+     selectedSaleAgreements = [];
   selectedSalePaymentType = '';
   isCancelAgreement="";
-  errorText2='';
-  errorText3='';
-  errorText1='';
+     errorText1 = null;
+     errorText2 = null;
+     errorText3 = null;
   salesDetailsGrandTotal=0;
   extraAgreementGrandTotal=0;
   returnAgreementGrandTotal=0;
   lostAgreementGrandTotal=0;
   cancelAgreementGrandTotal=0;
+     cancelAgreementTotalAmount=0;
+     cancelAgreementLostGrandTotal=0;
+     cancelAgreementDepositReturnAmount=0;
   extraFiveGallonDepositQty=0;
   extraFiveGallonFacilityQty=0;
   fiveGallonReturnQuantity=0;
   lostDepositQuantity=0;
   dsrSaleCount=0;
+  soldFocBottles=0;
   numberOfCoupons=0;
   dsrReturnCount=0;
   isAgreementGenerated=false;
@@ -1850,43 +2658,23 @@ notifySalesShowCount(CustomerDetailsModel customerData){
 
    TextEditingController returnDsrCt = TextEditingController();
 
-   void setReturnCount(int activeDsr) {
-     numberOfCoupons = 0;
-
-     final int count = int.tryParse(returnDsrCt.text) ?? 0;
-
-     int netReturnQty = (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0)
-         ? lostDepositQuantity
-         : fiveGallonReturnQuantity - lostDepositQuantity;
-
-     // int maxReturnable = activeDsr - netReturnQty;
-     int maxCount = (extraFiveGallonDepositQty + extraFiveGallonFacilityQty) - netReturnQty;
-
-     // Clamp count to valid return range
-     // dsrReturnCount = count.clamp(0, maxReturnable);
-     dsrReturnCount = count;
-
-     dsrSaleCount=maxCount+count;
-
-     selectedPaymentTypes.clear();
-     notifyListeners();
-   }
-
-
+   double salesGrandTotal=0.0;
+   double totalSalesAmount=0.0;
    void salesDetailsGrandTotalSum(CustomerDetailsModel customerData) {
-     salesDetailsGrandTotal = 0; // Ensure it's a double
+     salesDetailsGrandTotal = 0;
+     salesGrandTotal=0.0;
+     totalSalesAmount=0.0;
      double productTotal = petBottlesWithTissueList.where((e) => e.isSelected)
          .fold(0.0, (total, product) => total + (product.price * product.salesCount));
      double couponAmount = couponsDataList.where((e) => e.isSelected)
          .fold(0.0, (total, product) => total + (product.couponPrice));
-     salesDetailsGrandTotal = (customerData.customerPrice *dsrSaleCount) +
-         // (dsrSaleCount + extraFiveGallonFacilityQty + extraFiveGallonDepositQty)) +
-         productTotal +couponAmount+
-         extraAgreementGrandTotal +
-         returnAgreementGrandTotal +
-         cancelAgreementGrandTotal +
-         lostAgreementGrandTotal;
+     salesDetailsGrandTotal = (customerData.customerPrice *dsrSaleCount)+
+       // (productTotal +couponAmount+ extraAgreementGrandTotal+lostAgreementGrandTotal)-(returnAgreementGrandTotal+cancelAgreementGrandTotal);
+       (productTotal +couponAmount+ extraAgreementGrandTotal+lostAgreementGrandTotal)-(returnAgreementGrandTotal);
+     salesGrandTotal=(customerData.customerPrice *dsrSaleCount)+(productTotal +couponAmount+ extraAgreementGrandTotal+lostAgreementGrandTotal);
+     totalSalesAmount=(customerData.customerPrice *dsrSaleCount)+(productTotal +couponAmount+ extraAgreementGrandTotal);
      notifyListeners();
+
    }
 
 
@@ -1968,27 +2756,76 @@ notifyAgreementPdf(bool value){
    List<String> selectedPaymentTypes = [];
    Map<String, TextEditingController> paymentControllers = {};
 
+   // void togglePaymentSelection(String value) {
+   //   if (selectedPaymentTypes.contains(value)) {
+   //     selectedPaymentTypes.remove(value);
+   //     paymentControllers.remove(value);
+   //   } else {
+   //     paymentControllers[value] = TextEditingController();
+   //     selectedPaymentTypes.add(value);
+   //   }
+   //   if(selectedPaymentTypes.length>1){
+   //     checkGrandAmountEqual=true;
+   //
+   //   }else{
+   //
+   //     checkGrandAmountEqual=false;
+   //     if(selectedPaymentTypes.isEmpty){
+   //       selectedPaymentTypes.clear();
+   //     }
+   //   }
+   //
+   //   notifyListeners();
+   // }
+
    void togglePaymentSelection(String value) {
-     print(value+"jhbvjhbvhjf");
      if (selectedPaymentTypes.contains(value)) {
        selectedPaymentTypes.remove(value);
-       paymentControllers.remove(value);
-     } else {
-       selectedPaymentTypes.add(value);
-       paymentControllers[value] = TextEditingController();
-     }
-     if(selectedPaymentTypes.length>1){
-       checkGrandAmountEqual=true;
 
-     }else{
-       checkGrandAmountEqual=false;
+       if (paymentControllers.containsKey(value)) {
+         paymentControllers[value]?.clear();
+         paymentControllers[value]?.dispose();
+         paymentControllers.remove(value);
+       }
+     } else {
+       paymentControllers[value] = TextEditingController();
+       selectedPaymentTypes.add(value);
+     }
+
+     if(selectedPaymentTypes.length > 1) {
+       print("nhdvbudbvubuv ");
+       checkGrandAmountEqual = true;
+     } else {
+       checkGrandAmountEqual = false;
+       if(selectedPaymentTypes.isEmpty) {
+         selectedPaymentTypes.clear();
+       }
      }
 
      notifyListeners();
    }
 
-   Future<void> addDailySales(CustomerDetailsModel customerData, String key,String fromWhere,String phoneOrderId) async {
+  bool itemSelectedOrNot() {
+    if (dsrSaleCount == 0 &&
+        !petBottlesWithTissueList.any((element) => element.isSelected) &&
+        !couponsDataList.any((element) => element.isSelected) &&
+        !getSelectedExtraAgreementItems().any((element) => element.isSelected) &&
+        extraFiveGallonFacilityQty == 0 &&
+        extraFiveGallonDepositQty == 0) {
+      print("fkkkkkkkkkkkk");
+      return true; // Nothing selected
+    } else {
+      print("rrrrrrrrrrrrrr");
+      return false; // Something selected
+    }
+  }
+
+
+  Map<String, dynamic> productsMapToBills = {};
+   Future<void> addDailySales(CustomerDetailsModel customerData, String key,String fromWhere,
+       String phoneOrderId,String fromShiftLocation) async {
      try {
+       productsMapToBills = {};
        final userData = await getUserData();
        Map<String, dynamic> salesMap = {};
        Map<String, dynamic> extraAgreementMap = {};
@@ -2002,7 +2839,8 @@ notifyAgreementPdf(bool value){
          returnAgreementMap["PHONE_ORDER_ID"] = phoneOrderId;
          lostAgreementMap["PHONE_ORDER_ID"] = phoneOrderId;
          cancelAgreementMap["PHONE_ORDER_ID"] = phoneOrderId;
-         double grandTotalAmount = salesDetailsGrandTotal - (lostAgreementGrandTotal + returnAgreementGrandTotal);
+         // double grandTotalAmount = salesDetailsGrandTotal - (lostAgreementGrandTotal + returnAgreementGrandTotal+ cancelAgreementGrandTotal);
+         double grandTotalAmount = salesDetailsGrandTotal;
          await db.collection("PHONE_ORDERS").doc(phoneOrderId).set({
            "PHONE_ORDER_STATUS":"COMPLETED",
            "COMPLETED_BY_DATE":DateTime.now(),
@@ -2044,59 +2882,87 @@ notifyAgreementPdf(bool value){
          //   "COMPLETED_BY_NAME":userData["userName"] ?? "",
          //   "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",},SetOptions(merge: true));
        }
+       if(fromShiftLocation=="YES"){
+         addOtherCallCompletedStatus(phoneOrderId);
+       }
 
        salesMap["CASH"] = 0.0;
        salesMap["CREDIT"] = 0.0;
        salesMap["CARD"] = 0.0;
        salesMap["COUPON"] = 0.0;
+       salesMap["TOTAL_SALES_AMOUNT"] = totalSalesAmount;
+       salesMap["LOST_AMOUNT"] = lostAgreementGrandTotal;
+       int totalReturnBottles =fiveGallonReturnDeposit+ fiveGallonReturnFacility;
+       int totalLostBottles =fiveGallonLostDeposit+ fiveGallonLostFacility;
+       salesMap['DSR_BOTTLES']= customerData.dsrBottles+extraFiveGallonFacilityQty+extraFiveGallonDepositQty-(totalReturnBottles+totalLostBottles);
        List<String> paymentTypeListNew = [];
        // if(customerData.classification=="Corporate Customer"){
-       if(customerData.isCreditCustomer=="YES"){
-         if(isCancelAgreement != "YES"){
+       if(isCancelAgreement != "YES"){
+
+         if(customerData.approvedCreditCustomer=="YES"){
            salesMap["CREDIT"] = salesDetailsGrandTotal;
            paymentTypeListNew.add("CREDIT");
          }
-       }
-       else{
-         if(selectedPaymentTypes.length > 1){
-           if(isCancelAgreement != "YES"){
-             for (var paymentType in selectedPaymentTypes) {
-               String textValue = paymentControllers[paymentType]?.text ?? '0';
-               double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
-               if(paymentType.toUpperCase()=="COUPON"){
-                 salesMap[paymentType.toUpperCase()] = parsedValue*customerData.customerPrice;
-               }
-               else{
-                 salesMap[paymentType.toUpperCase()] = parsedValue;
-               }
-               if (parsedValue > 0 && !paymentTypeList.contains(paymentType.toUpperCase())) {
-                 // paymentTypeList.add(paymentType.toUpperCase());
-                 if(paymentType=="Cash"){
-                   salesMap["RECEIVABLE_AMOUNT"]=parsedValue;
+         else{
+           if(salesDetailsGrandTotal >0){
+             if(selectedPaymentTypes.length > 1){
+               for (var paymentType in selectedPaymentTypes) {
+                 String textValue = paymentControllers[paymentType]?.text ?? '0';
+                 double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
+                 if(paymentType.toUpperCase()=="COUPON"){
+                   salesMap[paymentType.toUpperCase()] = parsedValue*customerData.customerPrice;
                  }
-                 paymentTypeListNew.add(paymentType.toUpperCase());
+                 else{
+                   salesMap[paymentType.toUpperCase()] = parsedValue;
+                 }
+                 if (parsedValue > 0 && !paymentTypeList.contains(paymentType.toUpperCase())) {
+                   // paymentTypeList.add(paymentType.toUpperCase());
+                   if(paymentType=="Cash"){
+                     salesMap["RECEIVABLE_AMOUNT"]=parsedValue;
+                   }
+                   paymentTypeListNew.add(paymentType.toUpperCase());
+                 }
                }
              }
-           }
-         }else{
+             else{
+               String selectedType = selectedPaymentTypes.first.toUpperCase();
 
-           if(isCancelAgreement != "YES"){
-             String selectedType = selectedPaymentTypes.first.toUpperCase();
-
-             for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
-               salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal-(lostAgreementGrandTotal + returnAgreementGrandTotal) : 0;
-               if(type=="CASH"){
-                 salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal-(lostAgreementGrandTotal + returnAgreementGrandTotal);
+               for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
+                 // salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal-(lostAgreementGrandTotal + returnAgreementGrandTotal) : 0;
+                 if(fromWhere=="PHONE_ORDER"&&salesDetailsGrandTotal-bankTransferAmount>0){
+                   salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal-bankTransferAmount: 0;
+                   if(type=="CASH"){
+                     // salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal-(lostAgreementGrandTotal + returnAgreementGrandTotal);
+                     salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal;
+                   }
+                 }else{
+                   salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal: 0;
+                   if(type=="CASH"){
+                     // salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal-(lostAgreementGrandTotal + returnAgreementGrandTotal);
+                     salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal;
+                   }
+                 }
                }
+               // paymentTypeList.add(selectedType);
+               paymentTypeListNew.add(selectedType);
              }
-             // paymentTypeList.add(selectedType);
-             paymentTypeListNew.add(selectedType);
            }
 
          }
-
+       }else{
+         // if(cancelAgreementGrandTotal<0){
+         //   salesMap["CASH"] = cancelAgreementGrandTotal.abs();
+         //   paymentTypeListNew.add("CASH");
+         // }
        }
        salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
+       if(fromWhere=="SALES"||fromWhere=="DRIVER"){
+         salesMap["ADDED_TYPE"] = 'DSR';
+       }
+       else{
+         salesMap["ADDED_TYPE"] = 'NIL';
+       }
+
        extraAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
        returnAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
        lostAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
@@ -2104,9 +2970,10 @@ notifyAgreementPdf(bool value){
        // Base sales data
 
        populateBaseSalesData(salesMap, userData, customerData,key);
+       await processPetBottles(salesMap, customerData, key,fromWhere,phoneOrderId);
        await processExtraAgreement(salesMap, extraAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
        await processReturnAgreement(salesMap, returnAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
-       await processPetBottles(salesMap, customerData, key,fromWhere,phoneOrderId);
+
        Map<String, dynamic> couponMap = {};
        for (var coupon in couponsDataList.where((item) => item.isSelected)) {
          couponMap[coupon.couponName] = createCouponMap(coupon, customerData.route, key);
@@ -2116,34 +2983,38 @@ notifyAgreementPdf(bool value){
          // Check if there are any lost items
          bool hasLostItems = getSelectedLostAgreementItems().any((item) => item.salesCount > 0) || lostDepositQuantity != 0;
          if (hasLostItems) {
-           print("hasssssssss lost agreement   ");
-           // await processCancelWithLostAgreement(db, salesMap, lostAgreementMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
-           String duelKey=DateTime.now().microsecondsSinceEpoch.toString();
-           await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
-           await processLostAgreement(salesMap, lostAgreementMap, customerData, duelKey, userData,fromWhere,phoneOrderId,"CANCEL");
-
-           // await db.collection("BILLS").doc("${customerData.route}_$duelKey").set({...salesMap,"AGREEMENT_TYPE": "LOST"});
-           // await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$duelKey").set({...salesMap,"AGREEMENT_TYPE": "LOST"});
-           // await db.collection("TRANSACTIONS").doc("${customerData.route}_$duelKey").set({...salesMap,"AGREEMENT_TYPE": "LOST"});
-           // await db.collection("BILLS").doc("${customerData.route}_$duelKey").set({"AGREEMENT_TYPE": "LOST"},SetOptions(merge: true));
-           // await db.collection("TRANSACTIONS").doc("${customerData.route}_$duelKey").set({"AGREEMENT_TYPE": "LOST"},SetOptions(merge: true));
-           // await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$duelKey").set({"AGREEMENT_TYPE": "LOST"},SetOptions(merge: true));
+           print("entered totttttttttttt $cancelAgreementGrandTotal");
+           if(cancelAgreementGrandTotal>0){
+             salesMap['CASH']=cancelAgreementGrandTotal;
+           }
+           await processCancelWithLostAgreement(db, salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
+           // await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
+           await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData,fromWhere,phoneOrderId,"LOST_AND_CANCEL","LOST_WITH_CANCEL");
 
          } else {
+           salesMap["AGREEMENTS"]=["CANCELLED",];
+           salesMap["AGREEMENTS_ID"]=["Cl$key",];
+           cancelAgreementMap['RETURN_AMOUNT']=cancelAgreementDepositReturnAmount;
+           salesMap['RETURN_AMOUNT']=cancelAgreementDepositReturnAmount;
+           salesMap['TOTAL_BILL_AMOUNT']=cancelAgreementGrandTotal;
+           cancelAgreementMap['GRAND_TOTAL']=0;
+           salesMap['GRAND_TOTAL']=0;
            await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
+           salesMap["PRODUCTS"]=productsMapToBills;
+
          }
        }
        else {
-         await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData,fromWhere,phoneOrderId,"LOST");
+         await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData,fromWhere,phoneOrderId,"LOST","LOST_ONLY");
        }
 
        await db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
        await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
        await db.collection("TRANSACTIONS").doc("${customerData.route}_$key").set(salesMap,SetOptions(merge: true));
        await db.collection("CUSTOMERS").doc(customerData.customerId).update({
-         'DSR_BOTTLES': showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
+         'DSR_BOTTLES': customerData.dsrBottles+extraFiveGallonFacilityQty+extraFiveGallonDepositQty-(totalReturnBottles+totalLostBottles),
          'LAST_SERVICE_DATE': DateTime.now(),
-         "LAST_SERVICE_QUANTITY": dsrSaleCount,
+         "LAST_SERVICE_QUANTITY": customerData.dsrBottles+extraFiveGallonFacilityQty+extraFiveGallonDepositQty-(totalReturnBottles+totalLostBottles),
        });
        buildingSearchClear();
 
@@ -2152,9 +3023,18 @@ notifyAgreementPdf(bool value){
        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
        updateHomeDate(DateFormat('E,dd MMM').format(day),day);
         String routeIdString = userData["routeId"]?? "";
+        String loginUserId = userData["userId"] ?? "";
         print("route id   : $routeIdString");
-      await decrementInStocks(routeIdString,userData["regionId"]?? "",customerData.route);
-       fetchPendingSaleBuildings(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
+       // await processStockOperations("${customerData.route}_$key", routeIdString, userData["regionId"] ?? "", customerData.route);
+       fetchSaleBuildings("pending",firstDate,endDate,routeIdString,userData["route"] ?? "",userData["regionId"] ?? "",userData["section"] ?? "",);
+       if(userData["job_role"]=="Sales Executive"){
+         await db.collection("STOCKS").doc(loginUserId).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
+         await salesExecutiveProvider.updateFiveGallonStock(loginUserId: loginUserId, billId:"${customerData.route}_$key");
+       }else{
+         await db.collection("STOCKS").doc(routeIdString).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
+         await decrementInStocks(routeIdString, userData["regionId"] ?? "", customerData.route,"${customerData.route}_$key");
+       }
+
        // fetchCancelledForBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
        // fetchRequiredBottlesForCompleteBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "");
        debugPrint("Sales added successfully for customer: ${customerData.customerId}");
@@ -2172,34 +3052,34 @@ notifyAgreementPdf(bool value){
 
    Future<void> populateBaseSalesData(Map<String, dynamic> salesMap, Map<String, dynamic> userData,
        CustomerDetailsModel customerData, String key) async {
-     print("salesDetailsGrandTotal: $salesDetailsGrandTotal");
-     print("lostAgreementGrandTotal: $lostAgreementGrandTotal");
-     print("returnAgreementGrandTotal: $returnAgreementGrandTotal");
 
-     double grandTotalAmount = salesDetailsGrandTotal - (lostAgreementGrandTotal + returnAgreementGrandTotal);
-     if(dsrSaleCount>0){
+     double grandTotalAmount = salesDetailsGrandTotal;
+     if(dsrSaleCount+soldFocBottles>0){
+
        salesMap.addAll({
-         "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
          // "FILLED_FIVE_GALLON_BOTTLE": dsrSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
          "FILLED_FIVE_GALLON_BOTTLE": dsrSaleCount,
+         "FOC_BOTTLES": soldFocBottles,
        });
 
      }else{
        salesMap.addAll({
          "DSR_BOTTLES":0,
          "FILLED_FIVE_GALLON_BOTTLE": 0,
+         "FOC_BOTTLES": 0,
        });
      }
-
+     print("jobrole.........."+userData["job_role"]);
      salesMap.addAll({
        "ADDED_BY_ID": userData["userId"] ?? "",
        "ADDED_BY_NAME": userData["userName"] ?? "",
        "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-       "ADDED_BY_DESIGNATION": userData["job_role"]??"".toUpperCase(),
+       "ADDED_BY_DESIGNATION": (userData["job_role"]??"").toUpperCase(),
+       // "ADDED_BY_DESIGNATION":"SALESMAN",
        "STATUS": "COMPLETED",
        "BILL_ID": "${customerData.route}_$key",
        "LAST_SERVICE_QUANTITY": dsrSaleCount,
-       "RETURN_BOTTLES": dsrSaleCount,
+       "RETURN_BOTTLES": int.tryParse(returnDsrCt.text) ?? 0,
        "NUMBER_OF_COUPONS":numberOfCoupons,
        "TOTAL_FIVE_GALLON_BOTTLE_PRICE": customerData.customerPrice * dsrSaleCount,
        "CUSTOMER_ID": customerData.customerId,
@@ -2217,6 +3097,8 @@ notifyAgreementPdf(bool value){
        "ROOM_NUMBER": customerData.roomNumber,
        "SECTION": customerData.section,
        "FLOOR": customerData.floor,
+       "CREDIT_CUSTOMER": customerData.isCreditCustomer,
+       "APPROVED_CREDIT_CUSTOMER": customerData.approvedCreditCustomer,
        "ADDED_BY_DATE": FieldValue.serverTimestamp(),
        "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
        "GRAND_TOTAL": grandTotalAmount,
@@ -2230,7 +3112,7 @@ notifyAgreementPdf(bool value){
        "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
        "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
        "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
-       "SM_ADDED_BY_DESIGNATION": smData["SM_job_role"]??"".toUpperCase(),
+       "SM_ADDED_BY_DESIGNATION": (smData["SM_job_role"]??"").toUpperCase(),
        "SM_SECTION": smData["SM_section"]??"",
      });
    }
@@ -2242,43 +3124,73 @@ notifyAgreementPdf(bool value){
        String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
      Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
      Map<String, dynamic> extraProductsMap = {};
+     if(selectedSaleAgreements.contains(AgreementType.extra)){
+       print("sdffffffffffffffff ");
+       salesMap["AGREEMENTS"]=["EXTRA"];
+       salesMap["AGREEMENTS_ID"]=["Ex$key"];
+       int index = 0;
+       int baseTime = DateTime.now().millisecondsSinceEpoch;
+       for (var accessory in getSelectedExtraAgreementItems().where((item) => item.isSelected)) {
+         String productKey = "${baseTime}_$index";
+         extraProductsMap[productKey] = createProductMap("EXTRA",accessory, customerData.route, key);
+         index++;
+       }
 
+       updateFiveGallonBottle(updateExtraFiveGallonBottleMap, extraFiveGallonDepositQty, extraFiveGallonFacilityQty, extraFiveGallonTotalPrice, true);
 
-     for (var accessory in getSelectedExtraAgreementItems().where((item) => item.isSelected)) {
-       extraProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
-     }
-
-     if(fromWhere=="PHONE_ORDER"&&extraProductsMap.isNotEmpty){
-       await db.collection("PHONE_ORDERS").doc(phoneOrderId).update({"PRODUCTS":extraProductsMap});
-     }
-
-     updateFiveGallonBottle(updateExtraFiveGallonBottleMap, extraFiveGallonDepositQty,
-         extraFiveGallonFacilityQty, extraFiveGallonTotalPrice, true);
-
-     if ((updateExtraFiveGallonBottleMap.isNotEmpty || extraProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
        await createAgreement(salesMap, extraAgreementMap, updateExtraFiveGallonBottleMap,
            extraProductsMap, customerData, key, userData, "EXTRA", "Ex",fromWhere, phoneOrderId,extraAgreementGrandTotal);
+
+       // if ((updateExtraFiveGallonBottleMap.isNotEmpty || extraProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
+       //
+       // }
      }
+     if(fromWhere=="PHONE_ORDER"&&extraProductsMap.isNotEmpty){
+       await db.collection("PHONE_ORDERS").doc(phoneOrderId).update({"PRODUCTS":extraProductsMap});
+       updateFiveGallonBottle(updateExtraFiveGallonBottleMap, extraFiveGallonDepositQty,
+           extraFiveGallonFacilityQty, extraFiveGallonTotalPrice, true);
+       if ((updateExtraFiveGallonBottleMap.isNotEmpty || extraProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
+         await createAgreement(salesMap, extraAgreementMap, updateExtraFiveGallonBottleMap,
+             extraProductsMap, customerData, key, userData, "EXTRA", "Ex",fromWhere, phoneOrderId,extraAgreementGrandTotal);
+       }
+     }
+     productsMapToBills.addAll(extraProductsMap);
    }
+
+
 
    Future<void> processReturnAgreement(Map<String, dynamic> salesMap,
        Map<String, dynamic> returnAgreementMap, CustomerDetailsModel customerData,
        String key, Map<String,dynamic> userData,String fromWhere,String phoneOrderId) async {
      Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
      Map<String, dynamic> returnProductsMap = {};
+     if(selectedSaleAgreements.contains(AgreementType.returnAgreement)){
 
-     for (var accessory in getSelectedReturnAgreementItems().where((item) => item.salesCount > 0)) {
-       returnProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key, isReturn: true);
-     }
+       salesMap["AGREEMENTS"]=["RETURN"];
+       salesMap["AGREEMENTS_ID"]=["Rt$key"];
+       int index = 0;
+       int baseTime = DateTime.now().millisecondsSinceEpoch;
+       for (var accessory in getSelectedReturnAgreementItems().where((item) => item.salesCount > 0)) {
+         String productKey = "${baseTime}_$index";
+         returnProductsMap[productKey] = createProductMap("RETURN",accessory, customerData.route, key, isReturn: true);
+         index++;
+       }
 
 
-     updateFiveGallonBottle(updateReturnFiveGallonBottleMap, fiveGallonReturnDeposit,
-         fiveGallonReturnFacility, returnFiveGallonTotalPrice, false);
+       updateFiveGallonBottle(updateReturnFiveGallonBottleMap, fiveGallonReturnDeposit,
+           fiveGallonReturnFacility, returnFiveGallonTotalPrice, false);
 
-     if ((updateReturnFiveGallonBottleMap.isNotEmpty || returnProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
+       // salesMap["PRODUCTS"]=returnProductsMap;
        await createAgreement(salesMap, returnAgreementMap, updateReturnFiveGallonBottleMap,
            returnProductsMap, customerData, key, userData, "RETURN", "Rt", fromWhere,phoneOrderId,returnAgreementGrandTotal);
+       // if ((updateReturnFiveGallonBottleMap.isNotEmpty || returnProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
+       //
+       // }
+
+       productsMapToBills.addAll(returnProductsMap);
      }
+
+
    }
 
    Future<void> processPetBottles(Map<String, dynamic> salesMap,
@@ -2288,61 +3200,111 @@ notifyAgreementPdf(bool value){
          .where((e) => e.isSelected && e.salesCount > 0)
          .toSet()
          .toList();
-
+     int index = 0;
+     int baseTime = DateTime.now().millisecondsSinceEpoch;
      for (var product in selectedPetBottles) {
-       productsMap[product.productName] = createProductMap(product, customerData.route, key);
+       String productKey = "${baseTime}_$index";
+       productsMap[productKey] = createProductMap("NIL",product, customerData.route, key);
+       index++;
      }
 
-     for (var accessory in getSelectedExtraAgreementItems().where((item) => item.isSelected)) {
-       productsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
-     }
+     // for (var accessory in getSelectedExtraAgreementItems().where((item) => item.isSelected)) {
+     //   productsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
+     // }
 
      if (productsMap.isNotEmpty) {
-       salesMap["PRODUCTS"] = productsMap;
+       // salesMap["PRODUCTS"] = productsMap;
        if(fromWhere=="PHONE_ORDER"){
          await db.collection("PHONE_ORDERS").doc(phoneOrderId).update({"PRODUCTS":productsMap});
        }
        await db.collection("CUSTOMERS").doc(customerData.customerId).update({"PRODUCTS": productsMap});
 
      }
+      salesMap["PRODUCTS"] = productsMap;
+     productsMapToBills.addAll(productsMap);
    }
 
-   Future<void> processCancelWithLostAgreement(FirebaseFirestore db, Map<String, dynamic> salesMap,
-       Map<String, dynamic> lostAgreementMap, Map<String, dynamic> cancelAgreementMap,
+   Future<void> processCancelWithLostAgreement(FirebaseFirestore db, Map<String, dynamic> salesMap,Map<String, dynamic> cancelAgreementMap,
        CustomerDetailsModel customerData, String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
-     salesMap["STATUS"] = "LOST";
+     salesMap["STATUS"] = "COMPLETED";
+     // salesMap["RETURN_BOTTLES"] = customerData.dsrBottles-lostDepositQuantity;
+     salesMap["RETURN_BOTTLES"] = cancelledDepositFiveGallon+cancelledFacilityFiveGallon;
 
-     // Process lost agreement
-     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
-     Map<String, dynamic> lostProductsMap = {};
      Map<String, dynamic> cancelProductsMap = {};
 
-     for (var accessory in getSelectedLostAgreementItems().where((item) => item.salesCount > 0)) {
-       lostProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
+     int index = 0;
+     int baseTime = DateTime.now().millisecondsSinceEpoch;
+     for (var accessory in cancelledAccessoriesList) {
+       print("dfjfnifudnuivndiun ${accessory.productName}");
+       String productKey = "${baseTime}_$index";
+       cancelProductsMap[productKey] = createProductMap(
+           "CANCEL",
+           accessory,
+           customerData.route,
+           key,isCancel: true
+       );
+       index++;
      }
+     productsMapToBills.addAll(cancelProductsMap);
+     final fiveGallonData = {
+       "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
+       "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
+       "DEPOSIT": cancelledDepositFiveGallon,
+       "FACILITY": cancelledFacilityFiveGallon,
+       "TOTAL_PRICE":cancelledFacilityFiveGallon*customerData.fiveGallonBottle.depositPrice,
+       "TOTAL_COUNT":cancelledDepositFiveGallon + cancelledFacilityFiveGallon,
+     };
 
-     updateFiveGallonBottle(updateLostFiveGallonBottleMap, fiveGallonLostDeposit,
-         fiveGallonLostFacility, lostFiveGallonTotalPrice, false);
+     cancelAgreementMap.addAll({
+     "PRODUCTS": cancelProductsMap,
+     "FIVE_GALLON_BOTTLE": fiveGallonData,
+     "BILL_ID": "${customerData.route}_$key",
+     "AGREEMENT_TYPE": "CANCEL",
+     "DSR_BOTTLES": customerData.dsrBottles,
+     "REQUIRED_BOTTLES": customerData.dsrBottles,
+     "CUSTOMER_CATEGORY": customerData.classification,
+     "CUSTOMER_ID": customerData.customerId,
+     "CUSTOMER_NAME": customerData.customerName,
+     "CUSTOMER_PHONE": customerData.customerPhone,
+     "STREET": customerData.streetName,
+     "BUILDING_NAME": customerData.buildingName,
+     "BUILDING_NUMBER": customerData.buildingNumber,
+     "BUILDING_ID": customerData.buildingId,
+     "LANDMARK": customerData.landMark,
+     "REGION_ID": customerData.regionId,
+     "REGION": customerData.region,
+       "FLOOR": customerData.floor,
+       "ROOM_NUMBER": customerData.roomNumber,
+     "ROUTE_NUMBER": customerData.route,
+       "RETURN_AMOUNT": cancelAgreementDepositReturnAmount,
+       "AGREEMENT_ID": "Cl$key",
+     "ADDED_BY_ID": userData["userId"] ?? "",
+     "ADDED_BY_NAME": userData["userName"] ?? "",
+     "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
+     "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+     "ADDED_ADMIN_TYPE": (userData["job_role"]??"").toUpperCase(),
+     "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+     "TOTAL_PRICE": cancelAgreementTotalAmount,
+     "TOTAL_BILL_AMOUNT": cancelAgreementGrandTotal,
+     "CANCELLED_REMARKS": cancelRemarkController.text,
+     'SEARCHABLE_FIELD': [
+     customerData.customerName.toLowerCase() ?? '',
+     customerData.customerPhone,
+     customerData.customerId.toLowerCase(),
+     ],
+     });
+     print("cancel total amount $cancelAgreementGrandTotal");
+     await db.collection("CUSTOMERS")
+         .doc(customerData.customerId)
+         .update({
+       "STATUS": "CANCEL",
+       "CANCELLED_REMARKS": cancelRemarkController.text,
+       "ACTIVE_ACCESSORIES": cancelProductsMap,
+     });
+     await db.collection("SERVICE_AGREEMENTS")
+         .doc("Cl$key")
+         .set(cancelAgreementMap);
 
-     if ((updateLostFiveGallonBottleMap.isNotEmpty || lostProductsMap.isNotEmpty) &&
-         customerData.customerId.isNotEmpty) {
-       await createAgreement(salesMap, lostAgreementMap, updateLostFiveGallonBottleMap,
-           lostProductsMap, customerData, key, userData, "LOST", "Lt", fromWhere,phoneOrderId,lostAgreementGrandTotal,
-           extraFields: {"CANCELLED_REMARKS": cancelRemarkController.text});
-     }
-
-     // Process cancel agreement
-     // for (var product in getSelectedCancelAgreementItems(customerData).where((item) => item.salesCount > 0)) {
-     for (var product in cancelledAccessoriesList.where((item) => item.salesCount > 0)) {
-       cancelProductsMap[product.productName] = createProductMap(product, customerData.route, key);
-     }
-
-     if ((updateLostFiveGallonBottleMap.isNotEmpty || cancelProductsMap.isNotEmpty) &&
-         customerData.customerId.isNotEmpty) {
-       await createAgreement(salesMap, cancelAgreementMap, {}, cancelProductsMap,
-           customerData, key, userData, "CANCEL", "Cl", fromWhere,phoneOrderId,cancelAgreementGrandTotal,
-           extraFields: {"CANCELLED_REMARKS": cancelRemarkController.text});
-     }
    }
 
    Future<void> processCancelWithoutLostAgreement(
@@ -2350,40 +3312,62 @@ notifyAgreementPdf(bool value){
        Map<String, dynamic> cancelAgreementMap,
        CustomerDetailsModel customerData,
        String key,
-       Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
+       Map<String, dynamic> userData,String fromWhere,String phoneOrderId,) async {
      try {
        salesMap["STATUS"] = "COMPLETED";
        Map<String, dynamic> activeProductsMap = {};
        // for (var accessory in getSelectedCancelAgreementItems(customerData)) {
+       int index = 0;
+       int baseTime = DateTime.now().millisecondsSinceEpoch;
        for (var accessory in cancelledAccessoriesList) {
-         activeProductsMap[accessory.productName] = createProductMap(
+         print("dfjfnifudnuivndiun ${accessory.productName}");
+         String productKey = "${baseTime}_$index";
+         activeProductsMap[productKey] = createProductMap(
+           "CANCEL",
            accessory,
            customerData.route,
-           key,
+           key,isCancel: true
          );
+         index++;
        }
+       productsMapToBills.addAll(activeProductsMap);
+       print("dfjfnifudnuivndiun $productsMapToBills");
        Map<String, dynamic> fiveGallonData = {
          "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
          "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
-         "DEPOSIT": customerData.fiveGallonBottle.deposit,
-         "FACILITY": customerData.fiveGallonBottle.facility,
-         "TOTAL_PRICE": customerData.fiveGallonBottle.totalPrice,
-         "TOTAL_COUNT": customerData.fiveGallonBottle.totalCount,
+         "DEPOSIT": cancelledDepositFiveGallon,
+         "FACILITY": cancelledFacilityFiveGallon,
+         "TOTAL_PRICE":cancelledFacilityFiveGallon*customerData.fiveGallonBottle.depositPrice,
+         "TOTAL_COUNT":cancelledDepositFiveGallon + cancelledFacilityFiveGallon,
+         // "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
+         // "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
+         // "DEPOSIT": customerData.fiveGallonBottle.deposit,
+         // "FACILITY": customerData.fiveGallonBottle.facility,
+         // "TOTAL_PRICE": customerData.fiveGallonBottle.totalPrice,
+         // "TOTAL_COUNT": customerData.fiveGallonBottle.totalCount,
        };
 
        salesMap.addAll({
-         "PRODUCTS": activeProductsMap,
+         // "PRODUCTS": activeProductsMap,
          "FIVE_GALLON_BOTTLE": fiveGallonData,
          "BILL_ID": "${customerData.route}_$key",
+         "CANCELLED_AMOUNT": cancelAgreementGrandTotal,
          "TOTAL_PRICE": cancelAgreementGrandTotal,
+         "TOTAL_BILL_AMOUNT": cancelAgreementGrandTotal,
          "AGREEMENT_TYPE": "CANCEL",
-         "DSR_BOTTLES": customerData.dsrBottles,
+         // "DSR_BOTTLES": customerData.dsrBottles,
+         "DSR_BOTTLES": 0,
+         // "RETURN_BOTTLES": customerData.dsrBottles-lostDepositQuantity,
+         "RETURN_BOTTLES": cancelledDepositFiveGallon + cancelledFacilityFiveGallon,
+         "FILLED_FIVE_GALLON_BOTTLE": 0,
+         "FOC_BOTTLES": soldFocBottles,
          "CANCELLED_REMARKS": cancelRemarkController.text,
        });
 
        cancelAgreementMap.addAll({
          "PRODUCTS": activeProductsMap,
          "FIVE_GALLON_BOTTLE": fiveGallonData,
+         "BILL_ID": "${customerData.route}_$key",
          "AGREEMENT_TYPE": "CANCEL",
          "DSR_BOTTLES": customerData.dsrBottles,
          "REQUIRED_BOTTLES": customerData.dsrBottles,
@@ -2396,16 +3380,22 @@ notifyAgreementPdf(bool value){
          "BUILDING_NUMBER": customerData.buildingNumber,
          "BUILDING_ID": customerData.buildingId,
          "LANDMARK": customerData.landMark,
+         "REGION_ID": customerData.regionId,
          "REGION": customerData.region,
+         "FLOOR": customerData.floor,
+         "ROOM_NUMBER": customerData.roomNumber,
          "ROUTE_NUMBER": customerData.route,
+         "RETURN_AMOUNT": cancelAgreementGrandTotal,
          "AGREEMENT_ID": "Cl$key",
          "ADDED_BY_ID": userData["userId"] ?? "",
          "ADDED_BY_NAME": userData["userName"] ?? "",
          "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
          "ADDED_BY_DATE": FieldValue.serverTimestamp(),
-         "ADDED_ADMIN_TYPE": "SALESMAN",
+         "ADDED_ADMIN_TYPE": (userData["job_role"]??"").toUpperCase(),
          "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
-         "TOTAL_PRICE": cancelAgreementGrandTotal,
+         "TOTAL_PRICE": cancelAgreementTotalAmount,
+         "TOTAL_BILL_AMOUNT": cancelAgreementGrandTotal,
+         "CANCELLED_AMOUNT": cancelAgreementGrandTotal,
          "CANCELLED_REMARKS": cancelRemarkController.text,
          'SEARCHABLE_FIELD': [
            customerData.customerName.toLowerCase() ?? '',
@@ -2433,35 +3423,58 @@ notifyAgreementPdf(bool value){
 
    Future<void> processLostAgreement(Map<String, dynamic> salesMap,
        Map<String, dynamic> lostAgreementMap, CustomerDetailsModel customerData,
-       String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId,String agreementType) async {
+       String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId,String agreementType,String agreements) async {
      Map<String, dynamic> updateLostFiveGallonBottleMap = {};
      Map<String, dynamic> lostProductsMap = {};
 
-     for (var accessory in getSelectedLostAgreementItems().where((item) => item.salesCount > 0)) {
-       lostProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
-     }
+     if(selectedSaleAgreements.contains(AgreementType.lost)){
+       int index = 0;
+       int baseTime = DateTime.now().millisecondsSinceEpoch;
+       if(agreements=="LOST_ONLY"){
+         salesMap["AGREEMENTS"]=["LOST"];
+         salesMap["AGREEMENTS_ID"]=["Lt$key"];
+       }else{
+         salesMap["AGREEMENTS"]=["CANCELLED","LOST"];
+         lostAgreementMap["AGREEMENTS"]=["CANCELLED","LOST"];
+         salesMap["AGREEMENTS_ID"]=["Cl$key","Lt$key"];
+         lostAgreementMap["AGREEMENTS_ID"]=["Cl$key","Lt$key"];
+       }
 
-     updateFiveGallonBottle(updateLostFiveGallonBottleMap, fiveGallonLostDeposit,
-         fiveGallonLostFacility, lostFiveGallonTotalPrice, false);
+       for (var accessory in getSelectedLostAgreementItems().where((item) => item.salesCount > 0)) {
+         String productKey = "${baseTime}_$index";
+         // lostProductsMap[accessory.productName] = createProductMap("LOST",accessory, customerData.route, key);
+         lostProductsMap[productKey] = createProductMap("LOST",accessory, customerData.route, key);
+         index++;
+       }
 
-     if ((updateLostFiveGallonBottleMap.isNotEmpty || lostProductsMap.isNotEmpty) &&
-         customerData.customerId.isNotEmpty) {
+       updateFiveGallonBottle(updateLostFiveGallonBottleMap, fiveGallonLostDeposit,
+           fiveGallonLostFacility, lostFiveGallonTotalPrice, false);
+       productsMapToBills.addAll(lostProductsMap);
        await createAgreement(salesMap, lostAgreementMap, updateLostFiveGallonBottleMap,
            lostProductsMap, customerData, key, userData, agreementType, "Lt", fromWhere,phoneOrderId,lostAgreementGrandTotal);
+       // if ((updateLostFiveGallonBottleMap.isNotEmpty || lostProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
+       //
+       // }
      }
+
    }
 
-   Map<String, dynamic> createProductMap(dynamic item, String route, String key, {bool isReturn = false}) {
+   Map<String, dynamic> createProductMap(String agreementType,dynamic item, String route, String key, {bool isReturn = false,bool isCancel = false}) {
+     print("isCancel : ${isCancel}");
+     print("item.productId,,,,,,,,,,,,,,,, : ${item.returnProductId}");
      return {
+       'AGREEMENT_TYPE': agreementType,
        'BILL_ID': "${route}_$key",
        'PRODUCT_ID': item.productId,
        'NAME': item.productName,
        'IMAGE_URL': item.productImage,
        'PRICE': isReturn ? 0 : item.price,
        if (isReturn) 'ORIGINAL_PRICE': item.price,
-       'QUANTITY': item.salesCount ?? item.salesCount,
+       // 'QUANTITY': isCancel? item.quantity:item.salesCount,
+       'QUANTITY':item.salesCount,
        'PLAN': item.plans,
        'CATEGORY': item.productCategory ?? item.productCategory,
+       'RETURN_PRODUCT_ID': item.returnProductId,
      };
    }
 
@@ -2470,6 +3483,7 @@ notifyAgreementPdf(bool value){
      return {
        'BILL_ID': "${route}_$key",
        'COUPON_ID': item.couponId,
+       'PRODUCT_ID': item.couponId,
        'NAME': item.couponName,
        'PRICE': item.couponPrice,
        'OFFER_PRICE': item.couponOfferPrice,
@@ -2479,6 +3493,7 @@ notifyAgreementPdf(bool value){
        'SYMBOL': item.symbol,
        'NUMBER_OF_BOTTLES': item.numberOfBottles,
        'OFFER': item.couponOfferPrice,
+       'QUANTITY': 1,
      };
    }
 
@@ -2506,31 +3521,118 @@ notifyAgreementPdf(bool value){
        Map<String, dynamic> productsMap, CustomerDetailsModel customerData, String key,
        Map<String, dynamic> userData, String agreementType, String prefix, String fromWhere,String phoneOrderId, double totalPrice,
        {Map<String, dynamic>? extraFields}) async {
+     print("nckjdsncisnui $fromWhere");
+     print("agreementType $agreementType");
      for (var paymentType in selectedPaymentTypes) {
        agreementMap[paymentType] = paymentControllers[paymentType]?.text ?? '0';
      }
+     int deposit=0;
+     int facility=0;
+     double totalPrice=0;
+     double totalBillAmount=0;
+     int totalCount;
+     // double grandTotalAmount = salesDetailsGrandTotal - (lostAgreementGrandTotal + returnAgreementGrandTotal+ cancelAgreementGrandTotal);
+     switch (agreementType) {
+       case "EXTRA":
+         deposit = extraFiveGallonDepositQty;
+         facility = extraFiveGallonFacilityQty;
+         totalPrice = extraAgreementGrandTotal;
+         totalBillAmount = salesDetailsGrandTotal;
+         agreementMap['RETURN_AMOUNT']=0;
+         salesMap['RETURN_AMOUNT']=0;
+         agreementMap['GRAND_TOTAL']=salesDetailsGrandTotal;
+         salesMap['GRAND_TOTAL']=salesDetailsGrandTotal;
+         break;
+
+       case "RETURN":
+         deposit = fiveGallonReturnDeposit;
+         facility = fiveGallonReturnFacility;
+         totalPrice = returnAgreementGrandTotal;
+         totalBillAmount = salesDetailsGrandTotal;
+         if(fromWhere=="PRODUCT_RETURN"){
+           print("entered to PRODUCT_RETURN  $salesDetailsGrandTotal");
+           agreementMap['GRAND_TOTAL']=salesDetailsGrandTotal;
+           salesMap['GRAND_TOTAL']=salesDetailsGrandTotal;
+           agreementMap['RETURN_AMOUNT']=salesDetailsGrandTotal;
+           salesMap['RETURN_AMOUNT']=salesDetailsGrandTotal;
+         }else{
+           if(salesDetailsGrandTotal >0){
+             agreementMap['GRAND_TOTAL']=salesDetailsGrandTotal;
+             salesMap['GRAND_TOTAL']=salesDetailsGrandTotal;
+             agreementMap['RETURN_AMOUNT']=0;
+             salesMap['RETURN_AMOUNT']=0;
+           }else{
+             agreementMap['GRAND_TOTAL']=0;
+             salesMap['GRAND_TOTAL']=0;
+             agreementMap['RETURN_AMOUNT']=salesGrandTotal-returnAgreementGrandTotal;
+             salesMap['RETURN_AMOUNT']=salesGrandTotal-returnAgreementGrandTotal;
+           }
+         }
+         break;
+
+       case "LOST":
+         deposit = fiveGallonLostDeposit;
+         facility = fiveGallonLostFacility;
+         totalPrice = lostAgreementGrandTotal;
+         totalBillAmount = salesDetailsGrandTotal;
+         agreementMap['RETURN_AMOUNT']=0;
+         salesMap['RETURN_AMOUNT']=0;
+         agreementMap['GRAND_TOTAL']=salesGrandTotal-lostAgreementGrandTotal;
+         salesMap['GRAND_TOTAL']=salesGrandTotal-lostAgreementGrandTotal;
+         break;
+
+       case "LOST_AND_CANCEL":
+         // deposit = cancelledDepositFiveGallon;
+         // facility = cancelledFacilityFiveGallon;
+         // totalPrice = cancelledFacilityFiveGallon * customerData.fiveGallonBottle.depositPrice;
+print("entered to lost and cancel $cancelAgreementGrandTotal");
+print("cancelAgreementGrandTotal lost and cancel $cancelAgreementGrandTotal");
+print("entered to cancelAgreementGrandTotal $cancelAgreementLostGrandTotal");
+         deposit = fiveGallonLostDeposit;
+         facility = fiveGallonLostFacility;
+         totalPrice = cancelAgreementLostGrandTotal;
+         totalBillAmount = cancelAgreementGrandTotal;
+         // agreementMap['RETURN_AMOUNT']=cancelAgreementLostGrandTotal;
+         // salesMap['RETURN_AMOUNT']=cancelAgreementLostGrandTotal;
+         agreementMap['RETURN_AMOUNT']=cancelAgreementDepositReturnAmount;
+         salesMap['RETURN_AMOUNT']=cancelAgreementDepositReturnAmount;
+         agreementMap['GRAND_TOTAL']=0;
+         salesMap['GRAND_TOTAL']=0;
+         break;
+
+       default:
+         deposit = cancelledDepositFiveGallon;
+         facility = cancelledFacilityFiveGallon;
+         totalPrice =cancelAgreementGrandTotal;
+         totalBillAmount = cancelAgreementGrandTotal;
+         agreementMap['RETURN_AMOUNT']=cancelAgreementGrandTotal;
+         salesMap['RETURN_AMOUNT']=cancelAgreementGrandTotal;
+         agreementMap['GRAND_TOTAL']=0;
+         salesMap['GRAND_TOTAL']=0;
+     }
+
+     totalCount = deposit + facility;
+
      final fiveGallonData = {
        "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
        "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
-       "DEPOSIT": agreementType == "EXTRA" ? extraFiveGallonDepositQty :agreementType == "RETURN" ?
-       fiveGallonReturnDeposit:agreementType == "LOST" ?fiveGallonLostDeposit:cancelledDepositFiveGallon,
-       "FACILITY": agreementType == "EXTRA" ? extraFiveGallonFacilityQty :agreementType == "RETURN" ?
-       fiveGallonReturnFacility:agreementType == "LOST"? fiveGallonLostFacility:cancelledFacilityFiveGallon,
-       "TOTAL_PRICE": agreementType == "EXTRA" ? extraFiveGallonTotalPrice :agreementType == "RETURN" ?
-       returnFiveGallonTotalPrice:agreementType == "LOST"?
-       lostFiveGallonTotalPrice:cancelledFacilityFiveGallon*customerData.fiveGallonBottle.depositPrice,
-       "TOTAL_COUNT": (agreementType == "EXTRA" ? extraFiveGallonDepositQty + extraFiveGallonFacilityQty :
-       agreementType == "RETURN" ?fiveGallonReturnDeposit+fiveGallonReturnFacility:agreementType == "LOST"?
-       fiveGallonLostDeposit+fiveGallonLostFacility:
-       cancelledDepositFiveGallon + cancelledFacilityFiveGallon),
+       "DEPOSIT": deposit,
+       "FACILITY": facility,
+       "TOTAL_PRICE": deposit*customerData.fiveGallonBottle.depositPrice,
+       "TOTAL_COUNT": totalCount,
      };
 
+
      salesMap.addAll({
-       "PRODUCTS": productsMap,
-       "FIVE_GALLON_BOTTLE": fiveGallonData,
+       // "PRODUCTS": productsMap,
+       "PRODUCTS": productsMapToBills,
+/// this need for sales report
+       if(agreementType=="EXTRA"||agreementType=="NEW"||agreementType=="RETURN"||agreementType=="LOST")
+      "FIVE_GALLON_BOTTLE": fiveGallonData,
        "BILL_ID": "${customerData.route}_$key",
        "TOTAL_PRICE": totalPrice,
-       "AGREEMENT_TYPE": agreementType,
+       "TOTAL_BILL_AMOUNT": totalBillAmount,
+       "AGREEMENT_TYPE": agreementType=="LOST_AND_CANCEL"?"CANCEL":agreementType,
        if (extraFields != null) ...extraFields,
      });
 
@@ -2538,7 +3640,7 @@ notifyAgreementPdf(bool value){
        "BILL_ID": "${customerData.route}_$key",
        "PRODUCTS": productsMap,
        "FIVE_GALLON_BOTTLE": fiveGallonData,
-       "AGREEMENT_TYPE": agreementType,
+       "AGREEMENT_TYPE": agreementType=="LOST_AND_CANCEL"?"LOST":agreementType,
        "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
        "REQUIRED_BOTTLES": customerData.dsrBottles,
        "CUSTOMER_CATEGORY": customerData.classification,
@@ -2562,7 +3664,7 @@ notifyAgreementPdf(bool value){
        "ADDED_BY_NAME": userData["userName"] ?? "",
        "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
        "ADDED_BY_DATE": FieldValue.serverTimestamp(),
-       "ADDED_ADMIN_TYPE": "SALESMAN",
+       "ADDED_ADMIN_TYPE": (userData["job_role"]??"").toUpperCase(),
        "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
        'SEARCHABLE_FIELD': [
          customerData.customerName.toLowerCase() ?? '',
@@ -2570,10 +3672,10 @@ notifyAgreementPdf(bool value){
          customerData.customerId.toLowerCase(),
        ],
        "TOTAL_PRICE": totalPrice,
-       "GRAND_TOTAL": totalPrice,
+       "TOTAL_BILL_AMOUNT": totalBillAmount,
+
        if (extraFields != null) ...extraFields,
      });
-
 
      await db.collection("CUSTOMERS").doc(customerData.customerId).update({...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap});
      await db.collection("SERVICE_AGREEMENTS").doc("$prefix$key").set(agreementMap);
@@ -2586,39 +3688,16 @@ notifyAgreementPdf(bool value){
    double lostAgreementGrandTotal=0;
    double lostFiveGallonTotalPrice=0;
    List<ProductsModel>lostAccessoriesList=[];
-   void incrementLostQuantity(int deposit, int facility,CustomerDetailsModel customerData) {
-     double depositPrice=customerData.fiveGallonBottle.depositPrice;
-     int totalQuantity = facility+deposit;
-     if (lostDepositQuantity < totalQuantity) {
-       lostDepositQuantity++;
-       showDSRSaleCount--;
-       if (facility > fiveGallonLostFacility) {
-         fiveGallonLostFacility++;
-         lostFiveGallonTotalPrice=fiveGallonLostFacility*depositPrice;
-         lostGrandTotal();
-       } else {
-         fiveGallonLostDeposit++;
-       }
-       if(lostDepositQuantity>customerData.fiveGallonBottle.facility){
-         print("depost doubleee  $lostDepositQuantity");
-         cancelledDepositFiveGallon--;
-         lostDepositFiveGallon++;
-       }else{
-         print("elseeeeeeee doubleee $lostDepositQuantity ");
-         cancelledFacilityFiveGallon--;
-         lostFacilityFiveGallon++;
-       }
-     }
-     notifyListeners();
-   }
-   void decrementLostQuantity(CustomerDetailsModel customerData) {
+
+   void decrementLostAgreement(CustomerDetailsModel customerData) {
      double depositPrice=customerData.fiveGallonBottle.depositPrice;
      if (lostDepositQuantity > 0) {
        lostDepositQuantity--;
        showDSRSaleCount++;
        if (fiveGallonLostDeposit > 0) {
          fiveGallonLostDeposit--;
-       } else if (fiveGallonLostFacility > 0) {
+       }
+       else if (fiveGallonLostFacility > 0) {
          fiveGallonLostFacility--;
          lostFiveGallonTotalPrice=fiveGallonLostFacility*depositPrice;
          lostGrandTotal();
@@ -2626,65 +3705,105 @@ notifyAgreementPdf(bool value){
        if(lostDepositQuantity>customerData.fiveGallonBottle.facility){
 
          print("decrement deposit $lostDepositQuantity ");
-         cancelledDepositFiveGallon++;
          lostDepositFiveGallon--;
-       }else{
+       }
+       else{
          print("decrement facility $lostDepositQuantity ");
-         cancelledFacilityFiveGallon++;
+
          lostFacilityFiveGallon--;
        }
      }
      notifyListeners();
    }
-   void lostIncrementAccessoriesSale(String productId, CustomerDetailsModel customerData, String agreementType) {
+  void incrementLostAgreement(int deposit, int facility,int focBottles,CustomerDetailsModel customerData) {
+    double depositPrice=customerData.fiveGallonBottle.depositPrice;
+    int totalQuantity = (facility+focBottles+deposit);
+    if (lostDepositQuantity < totalQuantity) {
+      lostDepositQuantity++;
+      showDSRSaleCount--;
+      if (facility+focBottles > fiveGallonLostFacility) {
+        fiveGallonLostFacility++;
+        lostFiveGallonTotalPrice=fiveGallonLostFacility*depositPrice;
+        lostGrandTotal();
+      } else {
+        fiveGallonLostDeposit++;
+      }
+      if(lostDepositQuantity>customerData.fiveGallonBottle.facility){
+        print("depost doubleee  $lostDepositQuantity");
+        lostDepositFiveGallon++;
+      }else{
+        print("elseeeeeeee doubleee $lostDepositQuantity ");
+        lostFacilityFiveGallon++;
+      }
+    }
+    notifyListeners();
+  }
+
+  void incrementAccessoriesForLostAgreement(
+      String productId,
+      CustomerDetailsModel customerData,
+      String agreementType,
+      ) {
+    if (lostAccessoriesList.isEmpty) return;
+
+    final index = lostAccessoriesList.indexWhere((item) => item.productId == productId);
+
+    if (index != -1) {
+      final lostItem = lostAccessoriesList[index];
+
+      if (lostItem.quantity >lostItem.salesCount) {
+        lostAccessoriesList[index].salesCount++;
+      }
+    }
+
+    notifyListeners();
+  }
+
+  void lostIncrementAccessoriesSale(
+      String productId,
+      CustomerDetailsModel customerData,
+      String agreementType,
+      ) {
+    if (lostAccessoriesList.isEmpty) return;
+
+    final index = lostAccessoriesList.indexWhere((item) => item.productId == productId);
+    final index2 = cancelledAccessoriesList.indexWhere((item) => item.productId == productId);
+
+    if (index != -1) {
+      final lostItem = lostAccessoriesList[index];
+      final cancelledCount = (index2 != -1) ? cancelledAccessoriesList[index2].salesCount : 0;
+
+      if (lostItem.quantity >lostItem.salesCount + cancelledCount) {
+        lostAccessoriesList[index].salesCount++;
+      }
+    }
+
+    notifyListeners();
+  }
+
+
+  void lostDecrementAccessoriesSale(String productId, CustomerDetailsModel customerData, String agreementType) {
      if (lostAccessoriesList == null) return;
 
      int index = lostAccessoriesList.indexWhere((item) => item.productId == productId);
-     if (index != -1 && lostAccessoriesList[index].quantity > lostAccessoriesList[index].salesCount) {
-       lostAccessoriesList[index] = lostAccessoriesList[index].copyWith(
-         saleCount: lostAccessoriesList[index].salesCount + 1,
-       );
-
-       if (agreementType == "Cancel") {
-         final List<ProductsModel> facilityAccessories = getFacilityAccessories(customerData);
-
-         for (var accessory in facilityAccessories) {
-           final matchingLostItems = lostAccessoriesList.where((item) => item.productId == accessory.productId);
-
-           if (matchingLostItems.isNotEmpty && accessory.productId == productId) {
-             accessory.quantity = (accessory.quantity - 1);
-           }
-         }
-
-         cancelledAccessoriesList = facilityAccessories.toSet().toList();
-       }
-     }
-
-     notifyListeners();
-   }
-
-   void lostDecrementAccessoriesSale(String productId, CustomerDetailsModel customerData, String agreementType) {
-     if (lostAccessoriesList == null) return;
-
-     int index = lostAccessoriesList.indexWhere((item) => item.productId == productId);
-     if (index != -1 && lostAccessoriesList[index].salesCount > 0) {
+     if (index != -1 && lostAccessoriesList[index].salesCount >0) {
        lostAccessoriesList[index] = lostAccessoriesList[index].copyWith(
          saleCount: lostAccessoriesList[index].salesCount - 1,
        );
 
-       if (agreementType == "Cancel") {
-         final List<ProductsModel> facilityAccessories = getFacilityAccessories(customerData);
-
-         for (var accessory in facilityAccessories) {
-           final matchingLostItems = lostAccessoriesList.where((item) => item.productId == accessory.productId);
-
-           if (matchingLostItems.isNotEmpty && accessory.productId == productId) {
-             accessory.quantity = (accessory.quantity + 1);
-           }
-         }
-
-         cancelledAccessoriesList = facilityAccessories.toSet().toList();
-       }
+       // if (agreementType == "Cancel") {
+       //   final List<ProductsModel> facilityAccessories = getFacilityAccessories(customerData);
+       //
+       //   for (var accessory in facilityAccessories) {
+       //     final matchingLostItems = lostAccessoriesList.where((item) => item.productId == accessory.productId);
+       //
+       //     if (matchingLostItems.isNotEmpty && accessory.productId == productId) {
+       //       accessory.quantity = (accessory.quantity + 1);
+       //     }
+       //   }
+       //
+       //   cancelledAccessoriesList = facilityAccessories.toSet().toList();
+       // }
      }
 
      notifyListeners();
@@ -2720,11 +3839,18 @@ notifyAgreementPdf(bool value){
    void setLostAccessoriesList(CustomerDetailsModel customerData) {
      lostAccessoriesList.clear();
 
+     // lostAccessoriesList.addAll(
+     //   customerData.products.values
+     //       .where((e) => e.productCategory == "Accessories" && e.plans == "Facility")
+     //       .cast<ProductsModel>(), // Safe type casting
+     // );
+
      lostAccessoriesList.addAll(
-       customerData.products.values
-           .where((e) => e.productCategory == "Accessories" && e.plans == "Facility")
-           .cast<ProductsModel>(), // Safe type casting
-     );
+         customerData.products.values
+             .where((e) =>
+         e.productCategory == "Accessories" &&
+             e.plans == "Facility")
+             .map((e) => e.copyWith()));
 
      // Reset saleCount for each item
      for (var element in lostAccessoriesList) {
@@ -2736,7 +3862,7 @@ notifyAgreementPdf(bool value){
 
    List<ProductsModel> getSelectedLostAgreementItems() {
      return lostAccessoriesList
-         .where((e) => e.productName != "Fresh RiviereTissue" && e.salesCount != 0)
+         .where((e) => e.productName != "Tissue (5pcs)" && e.salesCount != 0)
          .toList();
    }
 
@@ -2747,6 +3873,7 @@ notifyAgreementPdf(bool value){
          .where((product) => product.salesCount != 0)
          .fold(0.0, (total, product) => total + (product.price * product.salesCount));
      lostAgreementGrandTotal = totalAccessoriesAmount + lostFiveGallonTotalPrice;
+     print("ddhfbuvdbuyvbd $lostAgreementGrandTotal");
      notifyListeners();
    }
 
@@ -2757,12 +3884,13 @@ List<ProductsModel>returnAccessoriesList=[];
    int fiveGallonReturnFacility=0;
    double returnAgreementGrandTotal=0;
    double returnFiveGallonTotalPrice=0;
-   void incrementReturnQuantity(int deposit, int facility,double depositPrice) {
-     int totalQuantity = deposit + facility;
+
+   void incrementReturnQuantity(int deposit, int facility,int focBottle,double depositPrice) {
+     int totalQuantity = deposit + facility+focBottle;
      if (fiveGallonReturnQuantity < totalQuantity) {
        fiveGallonReturnQuantity++;
        showDSRSaleCount--;
-       if (facility > fiveGallonReturnFacility) {
+       if (facility+focBottle > fiveGallonReturnFacility) {
          fiveGallonReturnFacility++;
        } else {
          fiveGallonReturnDeposit++;
@@ -2786,6 +3914,433 @@ List<ProductsModel>returnAccessoriesList=[];
      }
      notifyListeners();
    }
+   /// cancel agreement
+
+
+  int fiveGallonCancelQuantity=0;
+  double cancelFiveGallonTotalPrice=0;
+
+/// old cancel with lost agreement
+  // void incrementLostQuantity(int deposit, int facility,int focBottles,CustomerDetailsModel customerData) {
+  //   double depositPrice=customerData.fiveGallonBottle.depositPrice;
+  //   int totalCancelCount=fiveGallonCancelQuantity;
+  //   int totalQuantity = (facility+focBottles+deposit)-totalCancelCount;
+  //
+  //   if (lostDepositQuantity < totalQuantity) {
+  //     print("entered to 1");
+  //     lostDepositQuantity++;
+  //     showDSRSaleCount--;
+  //     if (facility+focBottles > fiveGallonLostFacility) {
+  //       print("entered to 2");
+  //       fiveGallonLostFacility++;
+  //       lostFiveGallonTotalPrice=fiveGallonLostFacility*depositPrice;
+  //     }
+  //     else {
+  //       print("entered to 3");
+  //       fiveGallonLostDeposit++;
+  //     }
+  //     if(lostDepositQuantity>customerData.fiveGallonBottle.facility){
+  //       print("entered to 4");
+  //       print("depost doubleee  $lostDepositQuantity");
+  //       // cancelledDepositFiveGallon--;
+  //       lostDepositFiveGallon++;
+  //     }else{
+  //       print("entered to 5");
+  //       print("elseeeeeeee doubleee $lostDepositQuantity ");
+  //       // cancelledFacilityFiveGallon--;
+  //       lostFacilityFiveGallon++;
+  //     }
+  //   }
+  //   lostGrandTotal();
+  //   notifyListeners();
+  // }
+  // void decrementLostQuantity(CustomerDetailsModel customerData) {
+  //   double depositPrice = customerData.fiveGallonBottle.depositPrice;
+  //
+  //   if (lostDepositQuantity <= 0) {
+  //     print("No lost bottles to decrement");
+  //     return;
+  //   }
+  //
+  //   // Decrement total lost quantity
+  //   lostDepositQuantity--;
+  //   showDSRSaleCount++;
+  //
+  //   print("Decremented lostDepositQuantity to: $lostDepositQuantity");
+  //   print("Current deposit bottles: ${customerData.fiveGallonBottle.deposit}");
+  //   print("Current facility bottles: ${customerData.fiveGallonBottle.facility}");
+  //
+  //   // Decrement logic: Deposit bottles first, then facility bottles
+  //   if (lostDepositFiveGallon > 0) {
+  //     // Decrement deposit bottle first
+  //     print("Decrementing deposit bottle");
+  //     lostDepositFiveGallon--;
+  //     // cancelledDepositFiveGallon++;
+  //
+  //     // Update deposit lost tracking
+  //     if (fiveGallonLostDeposit > 0) {
+  //       fiveGallonLostDeposit--;
+  //     }
+  //
+  //   } else if (lostFacilityFiveGallon > 0) {
+  //     // Then decrement facility bottle
+  //     print("Decrementing facility bottle");
+  //     lostFacilityFiveGallon--;
+  //     // cancelledFacilityFiveGallon++;
+  //
+  //     // Update facility lost tracking
+  //     if (fiveGallonLostFacility > 0) {
+  //       fiveGallonLostFacility--;
+  //     }
+  //   }
+  //
+  //   // Recalculate total price for all lost bottles
+  //   // lostFiveGallonTotalPrice = (fiveGallonLostFacility + fiveGallonLostDeposit) * depositPrice;
+  //   lostFiveGallonTotalPrice = fiveGallonLostFacility * depositPrice;
+  //
+  //   print("Updated lostDepositFiveGallon: $lostDepositFiveGallon");
+  //   print("Updated lostFacilityFiveGallon: $lostFacilityFiveGallon");
+  //   print("Updated lostFiveGallonTotalPrice: $lostFiveGallonTotalPrice");
+  //
+  //   // Recalculate grand total
+  //   lostGrandTotal();
+  //
+  //   notifyListeners();
+  // }
+  // void incrementCancelQuantity(int deposit, int facility,int focBottle,double depositPrice) {
+  //   // int totalLostCount=lostDepositFiveGallon;
+  //   // int totalLostCount=lostDepositFiveGallon+lostFacilityFiveGallon;
+  //   int totalLostCount=lostDepositQuantity;
+  //   int totalQuantity = (deposit + facility+focBottle)-totalLostCount;
+  //   if (fiveGallonCancelQuantity < totalQuantity) {
+  //     fiveGallonCancelQuantity++;
+  //     // showDSRSaleCount--;
+  //     if (facility+focBottle > cancelledFacilityFiveGallon) {
+  //       cancelledFacilityFiveGallon++;
+  //     } else {
+  //       cancelledDepositFiveGallon++;
+  //       cancelFiveGallonTotalPrice=cancelledDepositFiveGallon*depositPrice;
+  //     }
+  //     returnGrandTotal();
+  //   }
+  //   notifyListeners();
+  // }
+  // void decrementCancelQuantity(double depositPrice) {
+  //   if (fiveGallonCancelQuantity > 0) {
+  //     fiveGallonCancelQuantity--;
+  //     if (cancelledDepositFiveGallon > 0) {
+  //       cancelledDepositFiveGallon--;
+  //       cancelFiveGallonTotalPrice=cancelledDepositFiveGallon*depositPrice;
+  //       returnGrandTotal();
+  //     } else if (cancelledFacilityFiveGallon > 0) {
+  //       cancelledFacilityFiveGallon--;
+  //     }
+  //   }
+  //   notifyListeners();
+  // }
+  // void cancelGrandTotal(CustomerDetailsModel customerData) {
+  //   // Calculate total amount for lost accessories
+  //   cancelAgreementLostGrandTotal=0;
+  //   cancelAgreementDepositReturnAmount=0;
+  //   double totalLostAccessoriesAmount = lostAccessoriesList
+  //       .where((product) => product.salesCount != 0)
+  //       .fold(0.0, (total, product) => total + (product.price * product.salesCount));
+  //
+  //   // Get bottle data
+  //   // int initialDepositBottles = customerData.fiveGallonBottle.deposit;
+  //   double totalDepositAmount = customerData.fiveGallonBottle.deposit*customerData.fiveGallonBottle.depositPrice;
+  //   int initialDepositBottles = cancelledDepositFiveGallon;
+  //   double depositPrice = customerData.fiveGallonBottle.depositPrice ?? 0.0;
+  //
+  //   // Calculate remaining deposit bottles (subtract any lost deposit bottles)
+  //   int remainingDepositBottles=0;
+  //   print("dlmcksmcmsociom $initialDepositBottles");
+  //   print("lostDepositFiveGallon $lostDepositFiveGallon");
+  //   print("lostFacilityFiveGallon $lostFacilityFiveGallon");
+  //
+  //   if (lostDepositFiveGallon == 0 && lostFacilityFiveGallon == 0) {
+  //     // No bottles lost
+  //     remainingDepositBottles = initialDepositBottles;
+  //   } else {
+  //     // Some bottles lost - subtract lost deposit bottles from initial deposit bottles
+  //     // remainingDepositBottles = (initialDepositBottles - lostDepositFiveGallon).clamp(0, initialDepositBottles);
+  //
+  //     if (initialDepositBottles > 0) {
+  //       // remainingDepositBottles = (initialDepositBottles - lostDepositFiveGallon).clamp(0, initialDepositBottles);
+  //       print("uuuuuuuuuuuuuuuuuu $lostDepositFiveGallon");
+  //       print("sdddddddddddddddd $initialDepositBottles");
+  //       // remainingDepositBottles = initialDepositBottles - lostDepositFiveGallon;
+  //       remainingDepositBottles = lostDepositFiveGallon;
+  //       print("remainingDepositBottles $remainingDepositBottles");
+  //       print("lostDepositFiveGallon $lostDepositFiveGallon");
+  //     } else {
+  //       print("kmxxxxxxxxxxxxxxxx ");
+  //       remainingDepositBottles = 0;
+  //     }
+  //   }
+  //   print("remainingDepositBottles $remainingDepositBottles");
+  //
+  //   // Calculate deposit refund for remaining bottles
+  //   double depositRefund = cancelledDepositFiveGallon * depositPrice;
+  //   // Use your existing lost bottle charges (this already includes all lost bottles * 20)
+  //   // double totalCharges = lostFiveGallonTotalPrice + totalLostAccessoriesAmount;
+  //   double totalCharges = (lostFacilityFiveGallon*depositPrice) + totalLostAccessoriesAmount;
+  //
+  //   print("Initial deposit bottles: $initialDepositBottles");
+  //   print("Lost deposit bottles: $lostDepositFiveGallon");
+  //   print("Lost facility bottles: $lostFacilityFiveGallon");
+  //   print("Remaining deposit bottles for refund: $remainingDepositBottles");
+  //   print("Deposit price per bottle: $depositPrice");
+  //   print("Deposit refund amount: $depositRefund");
+  //   print("Lost bottles total charge: $lostFiveGallonTotalPrice");
+  //   print("Lost accessories charges: $totalLostAccessoriesAmount");
+  //   print("Total charges: $totalCharges");
+  //
+  //   // Calculate net amount (refund - charges)
+  //
+  //   // double netAmount = totalCharges-totalDepositAmount;
+  //   double netAmount =(totalCharges-totalDepositAmount);
+  //
+  //   // Set final values
+  //   // cancelAgreementGrandTotal = netAmount > 0 ? netAmount :netAmount.abs();
+  //   cancelAgreementGrandTotal = netAmount;
+  //   // cancelAgreementTotalAmount = netAmount > 0 ? netAmount : 0.0;
+  //   cancelAgreementTotalAmount =depositRefund;
+  //   // cancelAgreementLostGrandTotal = netAmount < 0 ? netAmount.abs() : 0.0;
+  //   cancelAgreementLostGrandTotal =totalCharges;
+  //   if(depositRefund>totalCharges){
+  //     cancelAgreementDepositReturnAmount =totalCharges-totalDepositAmount;
+  //   }else{
+  //     cancelAgreementDepositReturnAmount=0;
+  //   }
+  //
+  //
+  //   print("Net amount: $netAmount");
+  //   print("cancelAgreementDepositReturnAmount: $cancelAgreementDepositReturnAmount");
+  //   print("Final refund amount: $cancelAgreementGrandTotal");
+  //   print("Final amount owed: $cancelAgreementLostGrandTotal");
+  //
+  //   notifyListeners();
+  // }
+
+  /// new cancel with lost agreement
+  void incrementLostQuantity(int deposit, int facility, int focBottles, CustomerDetailsModel customerData) {
+    double depositPrice = customerData.fiveGallonBottle.depositPrice;
+    int totalCancelCount = fiveGallonCancelQuantity;
+    int totalQuantity = (facility + focBottles + deposit) - totalCancelCount;
+
+    if (lostDepositQuantity < totalQuantity) {
+      print("entered to 1");
+      lostDepositQuantity++;
+      showDSRSaleCount--;
+
+      // Check available bottles for lost - FACILITY FIRST LOGIC
+      int totalFacilityUsed = lostFacilityFiveGallon + cancelledFacilityFiveGallon;
+      int totalDepositUsed = lostDepositFiveGallon + cancelledDepositFiveGallon;
+      int availableFacility = (facility + focBottles) - totalFacilityUsed;
+      int availableDeposit = deposit - totalDepositUsed;
+
+      if (availableFacility > 0) {
+        print("entered to facility lost - available facility: $availableFacility");
+        lostFacilityFiveGallon++;
+        fiveGallonLostFacility++;
+        // Facility lost = 20 per bottle
+        lostFiveGallonTotalPrice = fiveGallonLostFacility * depositPrice;
+      } else if (availableDeposit > 0) {
+        print("entered to deposit lost - available deposit: $availableDeposit");
+        lostDepositFiveGallon++;
+        fiveGallonLostDeposit++;
+        // Deposit lost = 0 (no charge)
+        // Total price remains same as only facility bottles are charged
+      } else {
+        // Rollback if no bottles available
+        lostDepositQuantity--;
+        showDSRSaleCount++;
+        print("No bottles available for lost");
+        return;
+      }
+    }
+    lostGrandTotal();
+    notifyListeners();
+  }
+
+  void decrementLostQuantity(CustomerDetailsModel customerData) {
+    double depositPrice = customerData.fiveGallonBottle.depositPrice;
+
+    if (lostDepositQuantity <= 0) {
+      print("No lost bottles to decrement");
+      return;
+    }
+
+    lostDepositQuantity--;
+    showDSRSaleCount++;
+
+    print("Decremented lostDepositQuantity to: $lostDepositQuantity");
+
+    // DECREMENT LOGIC: Last incremented first (LIFO)
+    // Since we increment facility first, we decrement deposit first
+    if (lostDepositFiveGallon > 0) {
+      print("Decrementing deposit bottle (last added)");
+      lostDepositFiveGallon--;
+      if (fiveGallonLostDeposit > 0) {
+        fiveGallonLostDeposit--;
+      }
+    } else if (lostFacilityFiveGallon > 0) {
+      print("Decrementing facility bottle");
+      lostFacilityFiveGallon--;
+      if (fiveGallonLostFacility > 0) {
+        fiveGallonLostFacility--;
+      }
+    }
+
+    // Recalculate: Only facility bottles are charged (20 each)
+    lostFiveGallonTotalPrice = fiveGallonLostFacility * depositPrice;
+
+    print("Updated lostDepositFiveGallon: $lostDepositFiveGallon");
+    print("Updated lostFacilityFiveGallon: $lostFacilityFiveGallon");
+    print("Updated lostFiveGallonTotalPrice: $lostFiveGallonTotalPrice");
+
+    lostGrandTotal();
+    notifyListeners();
+  }
+
+  void cancelGrandTotal(CustomerDetailsModel customerData) {
+    cancelAgreementLostGrandTotal = 0;
+    cancelAgreementDepositReturnAmount = 0;
+
+    // Calculate total lost accessories amount
+    double totalLostAccessoriesAmount = lostAccessoriesList
+        .where((product) => product.salesCount != 0)
+        .fold(0.0, (total, product) => total + (product.price * product.salesCount));
+
+    double totalDepositAmount = customerData.fiveGallonBottle.deposit * customerData.fiveGallonBottle.depositPrice;
+    double depositPrice = customerData.fiveGallonBottle.depositPrice ?? 0.0;
+
+    print("Initial deposit bottles: ${customerData.fiveGallonBottle.deposit}");
+    print("Lost deposit bottles: $lostDepositFiveGallon");
+    print("Lost facility bottles: $lostFacilityFiveGallon");
+    print("Cancelled deposit bottles: $cancelledDepositFiveGallon");
+    print("Cancelled facility bottles: $cancelledFacilityFiveGallon");
+
+    // Calculate charges and refunds
+    // Lost charges: Only facility bottles charged at 20 each, deposit bottles = 0 charge
+    double lostFacilityCharges = lostFacilityFiveGallon * depositPrice; // 20 per facility bottle
+    double lostDepositCharges = 0; // Deposit lost bottles = 0 charge
+
+    // Cancel refunds: Only deposit bottles refunded at 20 each, facility bottles = 0 refund
+    double cancelDepositRefund = cancelledDepositFiveGallon * depositPrice; // 20 per deposit bottle
+    double cancelFacilityRefund = 0; // Facility cancel bottles = 0 refund
+
+    double totalCharges = lostFacilityCharges + totalLostAccessoriesAmount;
+    double totalRefunds = cancelDepositRefund;
+
+    print("Lost facility charges (20 each): $lostFacilityCharges");
+    print("Lost deposit charges (0 each): $lostDepositCharges");
+    print("Cancel deposit refund (20 each): $cancelDepositRefund");
+    print("Cancel facility refund (0 each): $cancelFacilityRefund");
+    print("Total accessories charges: $totalLostAccessoriesAmount");
+    print("Total charges: $totalCharges");
+    print("Total refunds: $totalRefunds");
+
+    // Net calculation: charges - refunds
+    double netAmount = totalCharges - totalRefunds;
+
+    // Set values based on requirement
+    cancelAgreementGrandTotal = netAmount; // Positive = customer pays, Negative = customer receives
+    cancelAgreementTotalAmount = totalRefunds;
+    cancelAgreementLostGrandTotal = totalCharges;
+
+    // Deposit return amount calculation
+    if (totalRefunds > totalCharges) {
+      cancelAgreementDepositReturnAmount = totalCharges-totalRefunds; // Customer receives
+    } else {
+      cancelAgreementDepositReturnAmount = 0;
+    }
+
+    print("Net amount (+ customer pays, - customer receives): $netAmount");
+    print("cancelAgreementDepositReturnAmount: $cancelAgreementDepositReturnAmount");
+    print("Final charges: $cancelAgreementLostGrandTotal");
+    print("Final refunds: $cancelAgreementTotalAmount");
+
+    notifyListeners();
+  }
+
+  void incrementCancelQuantity(int deposit, int facility, int focBottle, double depositPrice) {
+    int totalLostCount = lostDepositQuantity;
+    int totalQuantity = (deposit + facility + focBottle) - totalLostCount;
+
+    if (fiveGallonCancelQuantity < totalQuantity) {
+
+      // Check available bottles for cancel - FACILITY FIRST LOGIC
+      int totalFacilityUsed = lostFacilityFiveGallon + cancelledFacilityFiveGallon;
+      int totalDepositUsed = lostDepositFiveGallon + cancelledDepositFiveGallon;
+      int availableFacility = (facility + focBottle) - totalFacilityUsed;
+      int availableDeposit = deposit - totalDepositUsed;
+
+      if (availableFacility > 0) {
+        print("Cancelling facility bottle (0 refund) - available facility: $availableFacility");
+        fiveGallonCancelQuantity++;
+        cancelledFacilityFiveGallon++;
+        // Facility cancel = 0 refund
+      } else if (availableDeposit > 0) {
+        print("Cancelling deposit bottle (20 refund) - available deposit: $availableDeposit");
+        fiveGallonCancelQuantity++;
+        cancelledDepositFiveGallon++;
+        // Deposit cancel = 20 refund per bottle
+        cancelFiveGallonTotalPrice = cancelledDepositFiveGallon * depositPrice;
+      } else {
+        print("No bottles available for cancel");
+        return;
+      }
+      returnGrandTotal();
+    }
+    notifyListeners();
+  }
+
+  void decrementCancelQuantity(double depositPrice) {
+    if (fiveGallonCancelQuantity > 0) {
+      fiveGallonCancelQuantity--;
+
+      // DECREMENT LOGIC: Last incremented first (LIFO)
+      // Since we increment facility first, we decrement deposit first
+      if (cancelledDepositFiveGallon > 0) {
+        print("Decrementing cancelled deposit bottle");
+        cancelledDepositFiveGallon--;
+        cancelFiveGallonTotalPrice = cancelledDepositFiveGallon * depositPrice;
+        returnGrandTotal();
+      } else if (cancelledFacilityFiveGallon > 0) {
+        print("Decrementing cancelled facility bottle");
+        cancelledFacilityFiveGallon--;
+      }
+    }
+    notifyListeners();
+  }
+
+  void incrementCancelledAccessory(ProductsModel product,) {
+    final index = cancelledAccessoriesList.indexWhere((e) => e.productId == product.productId);
+    final index2 = lostAccessoriesList.indexWhere((item) => item.productId == product.productId);
+    if (index != -1) {
+      final cancelItem = cancelledAccessoriesList[index];
+      final lostCount = (index2 != -1) ? lostAccessoriesList[index2].salesCount : 0;
+
+      if (cancelItem.quantity > cancelItem.salesCount + lostCount) {
+        cancelledAccessoriesList[index] =
+            cancelledAccessoriesList[index].copyWith(saleCount: cancelledAccessoriesList[index].salesCount + 1);
+      }
+
+      notifyListeners();
+    }
+  }
+
+  void decrementCancelledAccessory(ProductsModel product) {
+    final index = cancelledAccessoriesList.indexWhere((e) => e.productId == product.productId);
+    if (index != -1 && cancelledAccessoriesList[index].salesCount > 0) {
+      cancelledAccessoriesList[index] =
+          cancelledAccessoriesList[index].copyWith(saleCount: cancelledAccessoriesList[index].salesCount - 1);
+      notifyListeners();
+    }
+  }
+
    void setReturnAccessoriesList(CustomerDetailsModel customerData) {
      returnAccessoriesList.clear();
      var clonedCustomerData = customerData.copyWith();
@@ -2800,7 +4355,7 @@ List<ProductsModel>returnAccessoriesList=[];
      for (var element in returnAccessoriesList) {
        element.salesCount = 0;
      }
-
+print("sjncsuncusbuvbeubvu ");
      notifyListeners();
    }
 
@@ -2890,6 +4445,7 @@ double extraFiveGallonTotalPrice=0;
     notifyListeners();
   }
 clearExtraAgreementControllers(){
+
   for(var element in salesExecutiveProvider.extraAgreementAccessoriesList){
     element.isSelected=false;
     element.plans='Sale';
@@ -2937,7 +4493,10 @@ clearExtraAgreementControllers(){
      notifyListeners();
    }
 /// cancel agreement
+   double cancelAgreementTotalAmount=0;
    double cancelAgreementGrandTotal=0;
+   double cancelAgreementLostGrandTotal=0;
+   double cancelAgreementDepositReturnAmount=0;
    TextEditingController cancelRemarkController = TextEditingController();
 
    clearCancelAgreement(){
@@ -2945,6 +4504,9 @@ clearExtraAgreementControllers(){
     lostDepositQuantity=0;
     cancelRemarkController.clear();
     cancelAgreementGrandTotal=0;
+     cancelAgreementTotalAmount=0;
+     cancelAgreementLostGrandTotal=0;
+     cancelAgreementDepositReturnAmount=0;
     for(var element in lostAccessoriesList){
       element.salesCount=0;
     }
@@ -2954,27 +4516,129 @@ clearExtraAgreementControllers(){
   setCancelledFiveGallon(CustomerDetailsModel customerData){
     lostDepositFiveGallon=0;
     lostFacilityFiveGallon=0;
-    cancelledDepositFiveGallon=customerData.fiveGallonBottle.deposit;
-    cancelledFacilityFiveGallon=customerData.fiveGallonBottle.facility;
+    cancelFiveGallonTotalPrice=0;
+    final fiveGallon=customerData.fiveGallonBottle;
+    int totalQuantity = fiveGallon.deposit + fiveGallon.facility+customerData.approvedFocBottles;
+    fiveGallonCancelQuantity=totalQuantity;
+    cancelledDepositFiveGallon=fiveGallon.deposit;
+    cancelledFacilityFiveGallon=fiveGallon.facility;
+    cancelFiveGallonTotalPrice=cancelledDepositFiveGallon*fiveGallon.depositPrice;
     notifyListeners();
   }
 
-   void cancelGrandTotal(CustomerDetailsModel customerData) {
-     cancelAgreementGrandTotal = 0.0;
-     double totalLostAccessoriesAmount = lostAccessoriesList
-         .where((product) => product.salesCount != 0)
-         .fold(0.0, (total, product) => total + (product.price * product.salesCount));
+//   void cancelGrandTotal(CustomerDetailsModel customerData) {
+//     double totalLostAccessoriesAmount = lostAccessoriesList
+//         .where((product) => product.salesCount != 0)
+//         .fold(0.0, (total, product) => total + (product.price * product.salesCount));
+//     int balanceBottle=0;
+// if(lostDepositFiveGallon==0&&lostFacilityFiveGallon==0){
+//   print("ddddddddddddddddddd");
+//   balanceBottle=customerData.fiveGallonBottle.deposit;
+//     }else{
+//   print("yyyyyyyyyyyyyyyyyy $lostDepositFiveGallon");
+//
+//   balanceBottle =customerData.fiveGallonBottle.deposit-lostDepositFiveGallon;
+//
+// }
+//     print("qqqqqqqqqqqqq $lostFiveGallonTotalPrice");
+//     print("balanceBottle  $balanceBottle");
+//     double depositPrice = customerData.fiveGallonBottle.depositPrice ?? 0.0;
+// double depositTotal=balanceBottle*depositPrice;
+//     print("depositTotal $depositTotal");
+//     double cancelGrandTotal = depositTotal - (lostFiveGallonTotalPrice + totalLostAccessoriesAmount);
+//
+//     cancelAgreementGrandTotal = cancelGrandTotal;
+//     cancelAgreementGrandTotal = cancelGrandTotal > 0 ? cancelGrandTotal : 0.0;
+//     // cancelAgreementLostGrandTotal = cancelGrandTotal < 0 ? cancelGrandTotal.abs() : 0.0;
+//     cancelAgreementLostGrandTotal = lostFiveGallonTotalPrice + totalLostAccessoriesAmount;
+//     notifyListeners();
+//   }
 
-     double deposit = customerData.fiveGallonBottle.deposit?.toDouble() ?? 0.0;
-     double depositPrice = customerData.fiveGallonBottle.depositPrice ?? 0.0;
+  void cancelGrandTotal2(CustomerDetailsModel customerData) {
+    // Calculate total amount for lost accessories
+    cancelAgreementLostGrandTotal=0;
+    cancelAgreementDepositReturnAmount=0;
+    double totalLostAccessoriesAmount = lostAccessoriesList
+        .where((product) => product.salesCount != 0)
+        .fold(0.0, (total, product) => total + (product.price * product.salesCount));
 
-     cancelAgreementGrandTotal =
-         (deposit * depositPrice) - (lostFiveGallonTotalPrice + totalLostAccessoriesAmount);
-     notifyListeners();
-   }
+    // Get bottle data
+    // int initialDepositBottles = customerData.fiveGallonBottle.deposit;
+    int initialDepositBottles = cancelledDepositFiveGallon;
+    double depositPrice = customerData.fiveGallonBottle.depositPrice ?? 0.0;
+
+    // Calculate remaining deposit bottles (subtract any lost deposit bottles)
+    int remainingDepositBottles=0;
+    print("dlmcksmcmsociom $initialDepositBottles");
+    print("lostDepositFiveGallon $lostDepositFiveGallon");
+    print("lostFacilityFiveGallon $lostFacilityFiveGallon");
+
+    if (lostDepositFiveGallon == 0 && lostFacilityFiveGallon == 0) {
+      // No bottles lost
+      remainingDepositBottles = initialDepositBottles;
+    } else {
+      // Some bottles lost - subtract lost deposit bottles from initial deposit bottles
+      // remainingDepositBottles = (initialDepositBottles - lostDepositFiveGallon).clamp(0, initialDepositBottles);
+
+      if (initialDepositBottles > 0) {
+        // remainingDepositBottles = (initialDepositBottles - lostDepositFiveGallon).clamp(0, initialDepositBottles);
+        print("uuuuuuuuuuuuuuuuuu $lostDepositFiveGallon");
+        print("sdddddddddddddddd $initialDepositBottles");
+        // remainingDepositBottles = initialDepositBottles - lostDepositFiveGallon;
+        remainingDepositBottles = lostDepositFiveGallon;
+        print("remainingDepositBottles $remainingDepositBottles");
+        print("lostDepositFiveGallon $lostDepositFiveGallon");
+      } else {
+        print("kmxxxxxxxxxxxxxxxx ");
+        remainingDepositBottles = 0;
+      }
+    }
+    print("remainingDepositBottles $remainingDepositBottles");
 
 
-int cancelledDepositFiveGallon=0;
+    // Calculate deposit refund for remaining bottles
+    double depositRefund = remainingDepositBottles * depositPrice;
+    // Use your existing lost bottle charges (this already includes all lost bottles * 20)
+    // double totalCharges = lostFiveGallonTotalPrice + totalLostAccessoriesAmount;
+    double totalCharges = (lostFacilityFiveGallon*depositPrice) + totalLostAccessoriesAmount;
+
+    print("Initial deposit bottles: $initialDepositBottles");
+    print("Lost deposit bottles: $lostDepositFiveGallon");
+    print("Lost facility bottles: $lostFacilityFiveGallon");
+    print("Remaining deposit bottles for refund: $remainingDepositBottles");
+    print("Deposit price per bottle: $depositPrice");
+    print("Deposit refund amount: $depositRefund");
+    print("Lost bottles total charge: $lostFiveGallonTotalPrice");
+    print("Lost accessories charges: $totalLostAccessoriesAmount");
+    print("Total charges: $totalCharges");
+
+    // Calculate net amount (refund - charges)
+    double netAmount = totalCharges-depositRefund;
+
+    // Set final values
+    // cancelAgreementGrandTotal = netAmount > 0 ? netAmount :netAmount.abs();
+    cancelAgreementGrandTotal = netAmount;
+    // cancelAgreementTotalAmount = netAmount > 0 ? netAmount : 0.0;
+    cancelAgreementTotalAmount =depositRefund;
+    // cancelAgreementLostGrandTotal = netAmount < 0 ? netAmount.abs() : 0.0;
+    cancelAgreementLostGrandTotal =totalCharges;
+    if(depositRefund>totalCharges){
+      cancelAgreementDepositReturnAmount =totalCharges-depositRefund;
+    }else{
+      cancelAgreementDepositReturnAmount=0;
+    }
+
+
+    print("Net amount: $netAmount");
+    print("cancelAgreementDepositReturnAmount: $cancelAgreementDepositReturnAmount");
+    print("Final refund amount: $cancelAgreementGrandTotal");
+    print("Final amount owed: $cancelAgreementLostGrandTotal");
+
+    notifyListeners();
+  }
+
+
+  int cancelledDepositFiveGallon=0;
 int cancelledFacilityFiveGallon=0;
 
 int lostDepositFiveGallon=0;
@@ -2983,13 +4647,23 @@ int lostFacilityFiveGallon=0;
    List<ProductsModel> cancelledAccessoriesList = [];
 
    void setCancelAgreementItems(CustomerDetailsModel customerData) {
+     // final List<ProductsModel> facilityAccessories =
+     // customerData.products.values.cast<ProductsModel>().where((e) =>
+     // e.productCategory == "Accessories" &&
+     //     e.plans == "Facility"
+     //     && !lostAccessoriesList.any((item) =>
+     //     item.productId == e.productId && e.salesCount!=0)).toList();
+
      final List<ProductsModel> facilityAccessories =
      customerData.products.values.cast<ProductsModel>().where((e) =>
      e.productCategory == "Accessories" &&
-         e.plans == "Facility" &&
-         !lostAccessoriesList.any((item) =>
-         item.productId == e.productId && e.salesCount!=0)).toList();
+         e.plans == "Facility").map((e) =>
+         e.copyWith(saleCount: e.quantity) // create a copy with updated salesCount
+     ).toList();
 
+     for(var product in facilityAccessories){
+       product.salesCount=product.quantity;
+     }
      cancelledAccessoriesList = facilityAccessories.toSet().toList();
      notifyListeners();
    }
@@ -3078,7 +4752,7 @@ int lostFacilityFiveGallon=0;
        }
      });
    }
-   Future<void> sendOTPForAgreement(BuildContext context, String phoneNumber,String fromResendOtp, CustomerDetailsModel customerData,String fromWhere,String phoneOrderId) async {
+   Future<void> sendOTPForAgreement(BuildContext context, String phoneNumber,String fromResendOtp, CustomerDetailsModel customerData,String fromWhere,String phoneOrderId,String fromShiftLocation) async {
      otpLoader(true);
      if (canResendOtp) {
        ScaffoldMessenger.of(context).showSnackBar(
@@ -3119,9 +4793,9 @@ int lostFacilityFiveGallon=0;
            ),
          );
          if(fromResendOtp!="ResendOtp"){
-           callNext(AgreementOtpVerificationSalesManScreen(category: selectedCategory, phoneNumber:phoneNumber, customerDetailsModel: customerData, fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
+           callNext(AgreementOtpVerificationSalesManScreen(category: selectedCategory, phoneNumber:phoneNumber, customerDetailsModel: customerData, fromWhere: fromWhere, phoneOrderId: phoneOrderId, fromShiftLocation: fromShiftLocation,), context);
          }else{
-           callNextReplacement(AgreementOtpVerificationSalesManScreen(category: selectedCategory, phoneNumber:phoneNumber, customerDetailsModel: customerData,fromWhere: fromWhere, phoneOrderId: phoneOrderId), context);
+           callNextReplacement(AgreementOtpVerificationSalesManScreen(category: selectedCategory, phoneNumber:phoneNumber, customerDetailsModel: customerData,fromWhere: fromWhere, phoneOrderId: phoneOrderId, fromShiftLocation: fromShiftLocation,), context);
          }
        } else {
          throw Exception('HTTP Error: ${response.statusCode}');
@@ -3145,27 +4819,34 @@ int lostFacilityFiveGallon=0;
      notifyListeners();
    }
 
-   verifyAgreementOtp(BuildContext context,String enteredOtp,String agreementType,CustomerDetailsModel customerData,String fromWhere,String phoneOrderId, ){
+   verifyAgreementOtp(BuildContext context,String enteredOtp,String agreementType,
+       String phone,CustomerDetailsModel customerData,String fromWhere,String phoneOrderId,String fromShiftLocation){
     if(otpNumber==enteredOtp){
       String key = DateTime.now().microsecondsSinceEpoch.toString();
       notifyAgreementPdf(true);
-      salesDetailsGrandTotalSum(customerData);
       print("entered to verifyAgreementFixedOtp");
       switch(agreementType){
         case "Cancel":
-          String key = DateTime.now().microsecondsSinceEpoch.toString();
-          addDailySales(customerData,key,fromWhere,phoneOrderId);
           notifyCancelAgreement();
-          cancelGrandTotal(customerData);
+          String key = DateTime.now().microsecondsSinceEpoch.toString();
+          if(fiveGallonLostDeposit!=0||fiveGallonLostFacility!=0||getSelectedLostAgreementItems().any((e)=>e.salesCount>0)){
+            selectedSaleAgreements.add(AgreementType.lost,);
+          }
+          addDailySales(customerData,key,fromWhere,phoneOrderId,fromShiftLocation);
+
+          // cancelGrandTotal(customerData);
           break;
         case "Extra":
+          selectedSaleAgreements.add(AgreementType.extra,);
           extraGrandTotal();
           break;
         case "Return":
         // dsrSaleCount=returnFiveGallonDepositQty+extraFiveGallonFacilityQty;
+          selectedSaleAgreements.add(AgreementType.returnAgreement,);
           returnGrandTotal();
           break;
         case "Lost":
+          selectedSaleAgreements.add(AgreementType.lost,);
           lostGrandTotal();
           break;
         default:
@@ -3173,14 +4854,16 @@ int lostFacilityFiveGallon=0;
       }
 
       Future.delayed(const Duration(seconds: 2), () {
+        setAgreements(customerData.dsrBottles, selectedSaleAgreements);
+        salesDetailsGrandTotalSum(customerData);
         back(context);
         back(context);
         if(agreementType=="Cancel"){
-          back(context);
-          // updateAgreementSelection(1);
-          // callNextReplacement(CancelAndLostInvoiceScreen(customerData: customerData,
-          //   billId: key, userPhone:userPhone, totalAmount: salesDetailsGrandTotal,
-          //   fromWhere:fromWhere, userDesignation: '',), context);
+          // back(context);
+          updateAgreementSelection(1);
+          callNextReplacement(CancelAndLostInvoiceScreen(customerData: customerData,
+            billId: key, userPhone:phone, totalAmount: salesDetailsGrandTotal,
+            fromWhere:fromWhere, userDesignation: '',), context);
         }
 
       });
@@ -3188,26 +4871,31 @@ int lostFacilityFiveGallon=0;
     }
      notifyListeners();
    }
-   verifyAgreementFixedOtp(BuildContext context,String agreementType,CustomerDetailsModel customerData,String fromWhere,String phoneOrderId,String userPhone ){
+   verifyAgreementFixedOtp(BuildContext context,String agreementType,CustomerDetailsModel customerData,
+       String fromWhere,String phoneOrderId,String userPhone,String fromShiftLocation ){
      notifyAgreementPdf(true);
-     salesDetailsGrandTotalSum(customerData);
      print("entered to verifyAgreementFixedOtp");
      String key = DateTime.now().microsecondsSinceEpoch.toString();
      switch(agreementType){
        case "Cancel":
-
-         addDailySales(customerData,key,fromWhere,phoneOrderId);
+         if(fiveGallonLostDeposit!=0||fiveGallonLostFacility!=0||getSelectedLostAgreementItems().any((e)=>e.salesCount>0)){
+           selectedSaleAgreements.add(AgreementType.lost,);
+         }
+         addDailySales(customerData,key,fromWhere,phoneOrderId,fromShiftLocation);
          notifyCancelAgreement();
-         cancelGrandTotal(customerData);
+         // cancelGrandTotal(customerData);
          break;
        case "Extra":
+         selectedSaleAgreements.add(AgreementType.extra,);
         extraGrandTotal();
          break;
        case "Return":
+         selectedSaleAgreements.add(AgreementType.returnAgreement,);
          // dsrSaleCount=returnFiveGallonDepositQty+extraFiveGallonFacilityQty;
          returnGrandTotal();
          break;
        case "Lost":
+         selectedSaleAgreements.add(AgreementType.lost,);
          lostGrandTotal();
          break;
        default:
@@ -3215,7 +4903,8 @@ int lostFacilityFiveGallon=0;
      }
 
       Future.delayed(const Duration(seconds: 2), () {
-
+        setAgreements(customerData.dsrBottles, selectedSaleAgreements);
+        salesDetailsGrandTotalSum(customerData);
         back(context);
         back(context);
         if(agreementType=="Cancel"){
@@ -3236,7 +4925,8 @@ int lostFacilityFiveGallon=0;
      showSubmitButton=value;
      notifyListeners();
    }
-   Future<void> sendOTPForNewAgreement(BuildContext context, String phoneNumber,String fromResendOtp,String docId,String customerId,String fromWhere,String userId,String userName,String userPhone,String region,String regionId,String route) async {
+   Future<void> sendOTPForNewAgreement(BuildContext context, String phoneNumber,String fromResendOtp,String docId,String customerId,
+       String fromWhere,String userId,String userName,String userPhone,String region,String regionId,String route,String taskId) async {
      otpLoader(true);
      if (canResendOtp) {
        ScaffoldMessenger.of(context).showSnackBar(
@@ -3277,9 +4967,11 @@ int lostFacilityFiveGallon=0;
            ),
          );
          if(fromResendOtp!="ResendOtp"){
-           callNext(NewAgreementOtpScreenForSalesScreen(phoneNumber:phoneNumber, docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
+           callNext(NewAgreementOtpScreenForSalesScreen(phoneNumber:phoneNumber, docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId,
+             userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route, taskId: taskId,), context);
          }else{
-           callNext(NewAgreementOtpScreenForSalesScreen(phoneNumber:phoneNumber, docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
+           callNext(NewAgreementOtpScreenForSalesScreen(phoneNumber:phoneNumber, docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone,
+             region: region, regionId: regionId, route: route, taskId: taskId,), context);
       }
        } else {
          throw Exception('HTTP Error: ${response.statusCode}');
@@ -3347,7 +5039,7 @@ int lostFacilityFiveGallon=0;
          'VACATION_TO': Timestamp.fromDate(vacationToDate!),
          'VACATION_REMARKS': vacationRemarkController.text.trim(),
          'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
-         'VACATION_UPDATED_BY': userData["job_role"]??"".toUpperCase(),
+         'VACATION_UPDATED_BY': (userData["job_role"]??"").toUpperCase(),
        });
 
        DocumentSnapshot customerDoc =
@@ -3375,7 +5067,7 @@ int lostFacilityFiveGallon=0;
          "ADDED_BY_ID": userData["userId"] ?? "",
          "ADDED_BY_NAME": userData["userName"] ?? "",
          "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-         "ADDED_BY_DESIGNATION": userData["job_role"]??"".toUpperCase(),
+         "ADDED_BY_DESIGNATION": (userData["job_role"]??"").toUpperCase(),
          'SEARCHABLE_FIELD': [
            customerData['CUSTOMER_NAME']?.toLowerCase(),
            customerData['CUSTOMER_PHONE'],
@@ -3465,6 +5157,7 @@ int lostFacilityFiveGallon=0;
      print("Clearing controllers...");
      try {
        buildingSearchCt.clear();
+       searchPhoneOrderCt.clear();
        floorSearchCt.clear();
        roomSearchCt.clear();
        advancedSearchList.clear();
@@ -3761,202 +5454,1056 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
      return true;
    }
 
-   Future<void> decrementInStocks(String routeId, String regionId, String routeNumber) async {
-     print("Route ID: $routeId");
+   // Future<void> decrementInStocks(String routeId, String regionId, String routeNumber) async {
+   //   print("Route ID: $routeId");
+   //   final now = DateTime.now();
+   //   final startOfToday = DateTime(now.year, now.month, now.day);
+   //   final startOfTomorrow = startOfToday.add(const Duration(days: 1));
+   //
+   //   try {
+   //     // Filter selected products
+   //     var selectedProducts = petBottlesWithTissueList
+   //         .where((e) => e.isSelected && e.salesCount > 0)
+   //         .toList();
+   //
+   //     // Get route stock document
+   //     var stockSnapshot = await db.collection('STOCKS').doc(routeId).get();
+   //     final stockData = stockSnapshot.data();
+   //
+   //     final int filledGallonStock = stockData!['TOTAL_FILLED_STOCK'] ?? 0;
+   //     final String filledFiveGallonId = stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
+   //     final String emptyFiveGallonId = stockData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? "";
+   //
+   //     // Update FILLED_GALLON stock if DSR sale exists
+   //     if (dsrSaleCount > 0) {
+   //       try {
+   //         print("Processing filled gallon bottle sales...");
+   //
+   //         var filledBottleQuery = await db
+   //             .collection('BILLS')
+   //             .where('REGION_ID', isEqualTo: regionId)
+   //             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+   //             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+   //             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+   //             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+   //             .get();
+   //
+   //         int filledSoldCount = filledBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+   //         int updatedFilledStock = filledGallonStock - filledSoldCount;
+   //
+   //         // Update in PRODUCTS subcollection
+   //         await db
+   //             .collection("STOCKS")
+   //             .doc(routeId)
+   //             .collection("PRODUCTS")
+   //             .doc(filledFiveGallonId)
+   //             .set({"STOCK": updatedFilledStock}, SetOptions(merge: true));
+   //
+   //         // Update in main STOCKS doc
+   //         await db
+   //             .collection("STOCKS")
+   //             .doc(routeId)
+   //             .set({"FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedFilledStock}, SetOptions(merge: true));
+   //
+   //       } catch (e) {
+   //         print("Error updating filled bottle stock: $e");
+   //       }
+   //     }
+   //
+   //     // Update RETURNED bottles if any
+   //     print("Processing dsrReturnCount $dsrReturnCount");
+   //     if (dsrReturnCount > 0) {
+   //       try {
+   //         print("Processing returned bottles...");
+   //
+   //         var returnQuery = await db
+   //             .collection('BILLS')
+   //             .where('REGION_ID', isEqualTo: regionId)
+   //             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+   //             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+   //             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+   //             .aggregate(sum('RETURN_BOTTLES'))
+   //             .get();
+   //
+   //         int returnBottleCount = returnQuery.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
+   //
+   //         print("Returned bottles today: $returnBottleCount");
+   //
+   //         // Update in PRODUCTS subcollection
+   //         await db
+   //             .collection("STOCKS")
+   //             .doc(routeId)
+   //             .collection("PRODUCTS")
+   //             .doc(emptyFiveGallonId)
+   //             .set({"STOCK": returnBottleCount}, SetOptions(merge: true));
+   //
+   //         // Update in main STOCKS doc
+   //         await db
+   //             .collection("STOCKS")
+   //             .doc(routeId)
+   //             .set({"EMPTY_FIVE_GALLON_BOTTLE_STOCK": returnBottleCount}, SetOptions(merge: true));
+   //
+   //         notifyListeners(); // Only if UI listens
+   //
+   //       } catch (e) {
+   //         print("Error updating return bottle stock: $e");
+   //       }
+   //     }
+   //
+   //     // Update each selected product
+   //     for (var product in selectedProducts) {
+   //       int totalQuantity = 0;
+   //
+   //       final querySnapshot = await db
+   //           .collection('BILLS')
+   //           .where('REGION_ID', isEqualTo: regionId)
+   //           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+   //           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+   //           .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+   //           .get();
+   //
+   //       for (var doc in querySnapshot.docs) {
+   //         final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
+   //
+   //         if (productsMap != null) {
+   //           for (var entry in productsMap.entries) {
+   //             final productData = entry.value as Map<String, dynamic>;
+   //             if (productData['PRODUCT_ID'] == product.productId) {
+   //               final quantity = productData['QUANTITY'];
+   //               if (quantity is int) totalQuantity += quantity;
+   //             }
+   //           }
+   //         }
+   //       }
+   //
+   //       print('Total quantity for ${product.productId}: $totalQuantity');
+   //
+   //       final productSnapshot = await db
+   //           .collection("STOCKS")
+   //           .doc(routeId)
+   //           .collection("PRODUCTS")
+   //           .doc(product.productId)
+   //           .get();
+   //
+   //       final productData = productSnapshot.data();
+   //       int currentStock = productData?['TOTAL_STOCK'] ?? 0;
+   //
+   //       int remainingStock = currentStock - totalQuantity;
+   //       print('Total quantity for ${product.productId}: $totalQuantity');
+   //       // Update product stock
+   //       await db
+   //           .collection("STOCKS")
+   //           .doc(routeId)
+   //           .collection("PRODUCTS")
+   //           .doc(product.productId)
+   //           .set({"STOCK": remainingStock}, SetOptions(merge: true));
+   //     }
+   //
+   //
+   //     for (var accessories in getSelectedExtraAgreementItems()) {
+   //       int totalQuantity = 0;
+   //
+   //       final querySnapshot = await db
+   //           .collection('BILLS')
+   //           .where('REGION_ID', isEqualTo: regionId)
+   //           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+   //           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+   //           .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+   //           .get();
+   //
+   //       for (var doc in querySnapshot.docs) {
+   //         final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
+   //
+   //         if (productsMap != null) {
+   //           for (var entry in productsMap.entries) {
+   //             final productData = entry.value as Map<String, dynamic>;
+   //             if (productData['PRODUCT_ID'] == accessories.productId) {
+   //               final quantity = productData['QUANTITY'];
+   //               if (quantity is int) totalQuantity += quantity;
+   //             }
+   //           }
+   //         }
+   //       }
+   //
+   //       final productSnapshot = await db
+   //           .collection("STOCKS")
+   //           .doc(routeId)
+   //           .collection("PRODUCTS")
+   //           .doc(accessories.productId)
+   //           .get();
+   //
+   //       final productData = productSnapshot.data();
+   //       int currentStock = productData?['TOTAL_STOCK'] ?? 0;
+   //
+   //       int remainingStock = currentStock - totalQuantity;
+   //       // Update product stock
+   //       await db
+   //           .collection("STOCKS")
+   //           .doc(routeId)
+   //           .collection("PRODUCTS")
+   //           .doc(accessories.productId)
+   //           .set({"STOCK": remainingStock}, SetOptions(merge: true));
+   //     }
+   //
+   //   } catch (e) {
+   //     print("Error while decrementing stock: $e");
+   //   }
+   // }
+
+
+   Future<void> decrementInStocksOld(String routeId, String regionId, String routeNumber,String billId) async {
+     if (kDebugMode) {
+       print("Route ID: $routeId");
+       print("regionId: $regionId");
+     }
      final now = DateTime.now();
      final startOfToday = DateTime(now.year, now.month, now.day);
      final startOfTomorrow = startOfToday.add(const Duration(days: 1));
 
      try {
-       // Filter selected products
-       var selectedProducts = petBottlesWithTissueList
-           .where((e) => e.isSelected && e.salesCount > 0)
-           .toList();
+       final stockDoc = await db.collection("STOCKS").doc(routeId).get();
 
-       // Get route stock document
-       var stockSnapshot = await db.collection('STOCKS').doc(routeId).get();
-       final stockData = stockSnapshot.data();
+       if (!stockDoc.exists) {
+         print("Stock document not found for route: $routeId");
+         return;
+       }
 
-       final int filledGallonStock = stockData!['TOTAL_FILLED_STOCK'] ?? 0;
-       final String filledFiveGallonId = stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
-       final String emptyFiveGallonId = stockData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? "";
+       final stockData = stockDoc.data()!;
+       String filledFiveGallonId = stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
+       String emptyFiveGallonId = stockData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? "";
 
-       // Update FILLED_GALLON stock if DSR sale exists
-       if (dsrSaleCount > 0) {
-         try {
-           print("Processing filled gallon bottle sales...");
+       if (filledFiveGallonId.isEmpty || emptyFiveGallonId.isEmpty) {
+         print("Filled ID: $filledFiveGallonId, Empty ID: $emptyFiveGallonId");
+         return;
+       }
 
-           var filledBottleQuery = await db
-               .collection('BILLS')
-               .where('REGION_ID', isEqualTo: regionId)
-               .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-               .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-               .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
-               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
-               .get();
+       final transferQuery = await db
+           .collection('STOCK_TRANSFER')
+           .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+           .where('REGION_ID', isEqualTo: regionId)
+           .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+           .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+           .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+           .get();
 
-           int filledSoldCount = filledBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
-           int updatedFilledStock = filledGallonStock - filledSoldCount;
+       /// Store all LOADED product stocks Map...............
+       Map<String, int> productStockMap = {};
+       int totalFilledGallonStock = 0;
+       int totalEmptyGallonStock = 0;
 
-           // Update in PRODUCTS subcollection
-           await db
-               .collection("STOCKS")
-               .doc(routeId)
-               .collection("PRODUCTS")
-               .doc(filledFiveGallonId)
-               .set({"STOCK": updatedFilledStock}, SetOptions(merge: true));
+       for (var doc in transferQuery.docs) {
+         final data = doc.data();
 
-           // Update in main STOCKS doc
-           await db
-               .collection("STOCKS")
-               .doc(routeId)
-               .set({"FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedFilledStock}, SetOptions(merge: true));
+         totalFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+         totalEmptyGallonStock += (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+         print("filled.................."+totalEmptyGallonStock.toString());
+         print("empty.................."+totalEmptyGallonStock.toString());
+         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+         if (otherProducts != null) {
+           for (var productData in otherProducts) {
+             final productMap = productData as Map<String, dynamic>;
+             String productId = productMap['productId'];
+             int quantity = productMap['quantity'] ?? 0;
 
-         } catch (e) {
-           print("Error updating filled bottle stock: $e");
+             productStockMap[productId] = (productStockMap[productId] ?? 0) + quantity;
+           }
          }
        }
 
-       // Update RETURNED bottles if any
-       if (dsrReturnCount > 0) {
-         try {
-           print("Processing returned bottles...");
+       final unloadedTransferQuery = await db
+           .collection('STOCK_TRANSFER')
+           .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+           .where('REGION_ID', isEqualTo: regionId)
+           .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+           .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+           .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+           .get();
 
-           var returnQuery = await db
-               .collection('BILLS')
-               .where('REGION_ID', isEqualTo: regionId)
-               .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-               .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-               .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
-               .aggregate(sum('RETURN_BOTTLES'))
-               .get();
+       /// Store all UNLOADED product stocks Map...............
+       Map<String, int> unloadedProductStockMap = {};
+       int totalUnloadedFilledGallonStock = 0;
+       int totalUnloadedEmptyGallonStock = 0;
 
-           int returnBottleCount = returnQuery.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
+       for (var doc in unloadedTransferQuery.docs) {
+         final data = doc.data();
 
-           print("Returned bottles today: $returnBottleCount");
+         totalUnloadedFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+         totalUnloadedEmptyGallonStock += (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+         print("unloaded filled.................."+totalUnloadedFilledGallonStock.toString());
+         print("unloaded empty.................."+totalUnloadedEmptyGallonStock.toString());
 
-           // Update in PRODUCTS subcollection
-           await db
-               .collection("STOCKS")
-               .doc(routeId)
-               .collection("PRODUCTS")
-               .doc(emptyFiveGallonId)
-               .set({"STOCK": returnBottleCount}, SetOptions(merge: true));
+         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+         if (otherProducts != null) {
+           for (var productData in otherProducts) {
+             final productMap = productData as Map<String, dynamic>;
+             String productId = productMap['productId'];
+             int quantity = productMap['quantity'] ?? 0;
 
-           // Update in main STOCKS doc
-           await db
-               .collection("STOCKS")
-               .doc(routeId)
-               .set({"EMPTY_FIVE_GALLON_BOTTLE_STOCK": returnBottleCount}, SetOptions(merge: true));
-
-           notifyListeners(); // Only if UI listens
-
-         } catch (e) {
-           print("Error updating return bottle stock: $e");
+             unloadedProductStockMap[productId] = (unloadedProductStockMap[productId] ?? 0) + quantity;
+           }
          }
        }
 
-       // Update each selected product
-       for (var product in selectedProducts) {
-         int totalQuantity = 0;
+       int actualFilledGallonStock = totalFilledGallonStock - totalUnloadedFilledGallonStock;
+       int actualEmptyGallonStock = totalEmptyGallonStock - totalUnloadedEmptyGallonStock;
 
-         final querySnapshot = await db
+       print("LOADED Filled Gallon Stock: $totalFilledGallonStock");
+       print("UNLOADED Filled Gallon Stock: $totalUnloadedFilledGallonStock");
+       print("ACTUAL Filled Gallon Stock: $actualFilledGallonStock");
+
+       print("LOADED Empty Gallon Stock: $totalEmptyGallonStock");
+       print("UNLOADED Empty Gallon Stock: $totalUnloadedEmptyGallonStock");
+       print("ACTUAL Empty Gallon Stock: $actualEmptyGallonStock");
+
+       try {
+         print("Processing filled gallon bottle sales...");
+         print("Using filled gallon ID: $filledFiveGallonId");
+
+         var filledBottleQuery = await db
              .collection('BILLS')
              .where('REGION_ID', isEqualTo: regionId)
              .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+             .where('ADDED_BY_DESIGNATION', whereIn:['SALESMAN', 'DRIVER'])
              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
              .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
              .get();
 
-         for (var doc in querySnapshot.docs) {
-           final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
+         int filledSoldCount = filledBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+         int updatedFilledStock = actualFilledGallonStock - filledSoldCount;
 
-           if (productsMap != null) {
-             for (var entry in productsMap.entries) {
-               final productData = entry.value as Map<String, dynamic>;
-               if (productData['PRODUCT_ID'] == product.productId) {
-                 final quantity = productData['QUANTITY'];
-                 if (quantity is int) totalQuantity += quantity;
-               }
-             }
-           }
-         }
-
-         print('Total quantity for ${product.productId}: $totalQuantity');
-
-         final productSnapshot = await db
-             .collection("STOCKS")
-             .doc(routeId)
-             .collection("PRODUCTS")
-             .doc(product.productId)
-             .get();
-
-         final productData = productSnapshot.data();
-         int currentStock = productData?['TOTAL_STOCK'] ?? 0;
-
-         int remainingStock = currentStock - totalQuantity;
-         print('Total quantity for ${product.productId}: $totalQuantity');
-         // Update product stock
          await db
              .collection("STOCKS")
              .doc(routeId)
              .collection("PRODUCTS")
-             .doc(product.productId)
-             .set({"STOCK": remainingStock}, SetOptions(merge: true));
+             .doc(filledFiveGallonId)
+             .set({"STOCK": updatedFilledStock}, SetOptions(merge: true));
+
+         await db
+             .collection("STOCKS")
+             .doc(routeId)
+             .set({"FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedFilledStock}, SetOptions(merge: true));
+
+       } catch (e) {
+         print("Error updating filled bottle stock: $e");
        }
 
+       print("Processing dsrReturnCount $dsrReturnCount");
 
-       for (var accessories in getSelectedExtraAgreementItems()) {
-         int totalQuantity = 0;
 
-         final querySnapshot = await db
+       try {
+         print("Processing returned bottles...");
+         print("Using empty gallon ID: $emptyFiveGallonId");
+
+         var returnQuery = await db
              .collection('BILLS')
              .where('REGION_ID', isEqualTo: regionId)
              .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+             .where('ADDED_BY_DESIGNATION', whereIn:['SALESMAN', 'DRIVER'])
              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
              .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .aggregate(sum('RETURN_BOTTLES'))
              .get();
 
-         for (var doc in querySnapshot.docs) {
-           final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
+         int returnBottleCount = returnQuery.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
 
-           if (productsMap != null) {
-             for (var entry in productsMap.entries) {
-               final productData = entry.value as Map<String, dynamic>;
-               if (productData['PRODUCT_ID'] == accessories.productId) {
-                 final quantity = productData['QUANTITY'];
-                 if (quantity is int) totalQuantity += quantity;
-               }
-             }
-           }
-         }
+         print("Returned bottles today: $returnBottleCount");
 
-         final productSnapshot = await db
-             .collection("STOCKS")
-             .doc(routeId)
-             .collection("PRODUCTS")
-             .doc(accessories.productId)
-             .get();
-
-         final productData = productSnapshot.data();
-         int currentStock = productData?['TOTAL_STOCK'] ?? 0;
-
-         int remainingStock = currentStock - totalQuantity;
-         // Update product stock
          await db
              .collection("STOCKS")
              .doc(routeId)
              .collection("PRODUCTS")
-             .doc(accessories.productId)
-             .set({"STOCK": remainingStock}, SetOptions(merge: true));
+             .doc(emptyFiveGallonId)
+             .set({"STOCK": actualEmptyGallonStock + returnBottleCount}, SetOptions(merge: true));
+
+         await db
+             .collection("STOCKS")
+             .doc(routeId)
+             .set({"EMPTY_FIVE_GALLON_BOTTLE_STOCK": actualEmptyGallonStock + returnBottleCount}, SetOptions(merge: true));
+
+         notifyListeners();
+
+       } catch (e) {
+         print("Error updating return bottle stock: $e");
        }
 
+       Map<String, String> allBillProducts = {};
+
+       final billsSnapshot = await db
+           .collection('BILLS')
+           .where('REGION_ID', isEqualTo: regionId)
+           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+           .where('ADDED_BY_DESIGNATION', whereIn:['SALESMAN', 'DRIVER'])
+           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+           .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+           .get();
+
+       for (var doc in billsSnapshot.docs) {
+         final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
+         final couponsMap = doc.data()['COUPON_DATA'] as Map<String, dynamic>?;
+         if (productsMap != null) {
+           for (var entry in productsMap.entries) {
+             final productData = entry.value as Map<String, dynamic>;
+             String productId = productData['PRODUCT_ID'] ?? '';
+             // final productName = productData['PRODUCT_NAME'] ?? '';
+             final agreementType = productData['AGREEMENT_TYPE'] ?? '';
+             if (productId.isNotEmpty && agreementType.isNotEmpty) {
+               allBillProducts[productId] = agreementType;
+             }
+
+           }
+         }
+         if (couponsMap != null) {
+           for (var entry in couponsMap.entries) {
+             final couponData = entry.value as Map<String, dynamic>;
+             String couponId = couponData['COUPON_ID'] ?? '';
+
+             if (couponId==salesExecutiveProvider.couponPlusCooler) {
+               print("bjcubcuuceb entered tooooooo ");
+               allBillProducts[salesExecutiveProvider.freshCoolerProductId] = "NIL";
+             }
+
+           }
+         }
+
+       }
+
+       for (String productId in allBillProducts.keys) {
+         int totalLoadedQuantity = productStockMap[productId] ?? 0;
+         int totalUnloadedQuantity = unloadedProductStockMap[productId] ?? 0;
+         int actualTransferQuantity = totalLoadedQuantity - totalUnloadedQuantity;
+
+         int totalSoldQuantity = 0;
+         int couponPlusCoolerQuantity = 0;
+
+         for (var doc in billsSnapshot.docs) {
+           final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
+           final couponsMap = doc.data()['COUPON_DATA'] as Map<String, dynamic>?;
+
+           if (productsMap != null) {
+             for (var entry in productsMap.entries) {
+               final productData = entry.value as Map<String, dynamic>;
+               final currentProductId = productData['PRODUCT_ID'];
+               final quantity = productData['QUANTITY'];
+               final agreementType = productData['AGREEMENT_TYPE'];
+               final safeQuantity = (quantity is int) ? quantity : (quantity as num?)?.toInt() ?? 0;
+
+               if (currentProductId == productId) {
+                 if(agreementType=="RETURN"||agreementType=="CANCEL"){
+                   totalSoldQuantity -= safeQuantity;
+                 }else if(agreementType=="EXTRA"||agreementType=="NIL"||agreementType=="NEW"){
+                   totalSoldQuantity += safeQuantity;
+                 }
+
+               }
+             }
+           }
+           if (couponsMap != null) {
+             for (var entry in couponsMap.entries) {
+               final couponData = entry.value as Map<String, dynamic>;
+               final currentCouponId = couponData['COUPON_ID'];
+               final quantity = couponData['QUANTITY'];
+               final safeQuantity = (quantity is int) ? quantity : (quantity as num?)?.toInt() ?? 0;
+
+               if (currentCouponId == salesExecutiveProvider.couponPlusCooler) {
+
+                 couponPlusCoolerQuantity += safeQuantity;
+               }
+             }
+           }
+
+         }
+
+         if (productId == salesExecutiveProvider.freshCoolerProductId) {
+           totalSoldQuantity += couponPlusCoolerQuantity;
+         }
+         int remainingStock = actualTransferQuantity - totalSoldQuantity;
+         // if (allBillProducts.values.any((type) => type == "RETURN" || type == "CANCEL")) {
+         //   remainingStock = actualTransferQuantity + totalSoldQuantity;
+         // }
+
+
+         await db
+             .collection("STOCKS")
+             .doc(routeId)
+             .collection("PRODUCTS")
+             .doc(productId)
+             .set({"STOCK": remainingStock}, SetOptions(merge: true));
+       }
+       /// new function for update stock to another collection :- yasar
+       lastBillStockUpdateForDsr(routeId,billId);
      } catch (e) {
        print("Error while decrementing stock: $e");
      }
    }
 
 
+   Future<void> decrementInStocks(String routeId, String regionId, String routeNumber, String billId) async {
+     if (kDebugMode) {
+       print("Route ID: $routeId, Region ID: $regionId");
+     }
+
+     final now = DateTime.now();
+     final startOfToday = DateTime(now.year, now.month, now.day);
+     final startOfTomorrow = startOfToday.add(const Duration(days: 1));
+
+     try {
+       // Execute all queries in parallel for maximum speed
+       final futures = await Future.wait([
+         // Query 1: Stock document
+         db.collection("STOCKS").doc(routeId).get(),
+
+         // Query 2: Loaded transfers
+         db.collection('STOCK_TRANSFER')
+             .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .get(),
+
+         // Query 3: Unloaded transfers
+         db.collection('STOCK_TRANSFER')
+             .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .get(),
+
+         db.collection('STOCK_TRANSFER')
+             .where('ROUTE_ID', arrayContains: routeId)
+             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+             .where('ADDED_BY_TYPE', isEqualTo:"Driver")
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .get(),
+
+         // Query 4: Bills for today
+         db.collection('STOCK_TRANSFER')
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .get(),
+
+         // Query 5: Aggregate filled bottle sales
+         db.collection('STOCK_TRANSFER')
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+             .get(),
+
+         // Query 6: Aggregate return bottles
+         db.collection('STOCK_TRANSFER')
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .aggregate(sum('RETURN_BOTTLES'))
+             .get(),
+
+
+         db.collection('MARK_DAMAGE')
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('ADDED_BY_TYPE', isEqualTo: "Driver")
+             .where('ROUTE_NUMBER', arrayContains: routeNumber)
+             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+             .get(),
+
+         db.collection('MARK_DAMAGE')
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('ADDED_BY_TYPE', isEqualTo: "Driver")
+             .where('ROUTE_NUMBER', arrayContains: routeNumber)
+             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
+             .get(),
+
+         db.collection('STOCK_TRANSFER')
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .aggregate(sum('FOC_BOTTLES'))
+             .get(),
+       ]);
+
+       final stockDoc = futures[0] as DocumentSnapshot;
+       final transferQuery = futures[1] as QuerySnapshot;
+       final unloadedTransferQuery = futures[2] as QuerySnapshot;
+       final sentTransferQuery = futures[3] as QuerySnapshot;
+       final billsSnapshot = futures[4] as QuerySnapshot;
+       final filledBottleQuery = futures[5] as AggregateQuerySnapshot;
+       final returnQuery = futures[6] as AggregateQuerySnapshot;
+       final damageFilledQuery = futures[7] as AggregateQuerySnapshot;
+       final damageEmptyQuery = futures[8] as AggregateQuerySnapshot;
+       final focBottleQuery = futures[9] as AggregateQuerySnapshot;
+
+       if (!stockDoc.exists) {
+         print("Stock document not found for route: $routeId");
+         return;
+       }
+
+       final stockData = stockDoc.data()! as Map<String, dynamic>;
+       final String filledFiveGallonId = stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
+       final String emptyFiveGallonId = stockData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? "";
+
+       if (filledFiveGallonId.isEmpty || emptyFiveGallonId.isEmpty) {
+         print("Filled ID: $filledFiveGallonId, Empty ID: $emptyFiveGallonId");
+         return;
+       }
+
+       // Process loaded transfers - optimized single loop
+       Map<String, int> productStockMap = {};
+       int totalFilledGallonStock = 0;
+       int totalEmptyGallonStock = 0;
+
+       for (var doc in transferQuery.docs) {
+         final data = doc.data() as Map<String, dynamic>;
+
+         totalFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+         totalEmptyGallonStock += (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+
+         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+         if (otherProducts != null) {
+           for (var productData in otherProducts) {
+             final productMap = productData as Map<String, dynamic>;
+             final String productId = productMap['productId'] ?? '';
+             final int quantity = productMap['quantity'] ?? 0;
+
+             if (productId.isNotEmpty) {
+               productStockMap[productId] = (productStockMap[productId] ?? 0) + quantity;
+             }
+           }
+         }
+       }
+
+       // Process unloaded transfers - optimized single loop
+       Map<String, int> unloadedProductStockMap = {};
+       int totalUnloadedFilledGallonStock = 0;
+       int totalUnloadedEmptyGallonStock = 0;
+
+       for (var doc in unloadedTransferQuery.docs) {
+         final data = doc.data() as Map<String, dynamic>;
+
+         totalUnloadedFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+         totalUnloadedEmptyGallonStock += (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+
+         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+         if (otherProducts != null) {
+           for (var productData in otherProducts) {
+             final productMap = productData as Map<String, dynamic>;
+             final String productId = productMap['productId'] ?? '';
+             final int quantity = productMap['quantity'] ?? 0;
+
+             if (productId.isNotEmpty) {
+               unloadedProductStockMap[productId] = (unloadedProductStockMap[productId] ?? 0) + quantity;
+             }
+           }
+         }
+       }
+
+
+       Map<String, int> sentProductStockMap = {};
+       int totalSentFilledGallonStock = 0;
+       int totalSentEmptyGallonStock = 0;
+
+       for (var doc in sentTransferQuery.docs) {
+         final data = doc.data() as Map<String, dynamic>;
+
+         totalSentFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+         totalSentEmptyGallonStock += (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+
+         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+         if (otherProducts != null) {
+           for (var productData in otherProducts) {
+             final productMap = productData as Map<String, dynamic>;
+             final String productId = productMap['productId'] ?? '';
+             final int quantity = productMap['quantity'] ?? 0;
+
+             if (productId.isNotEmpty) {
+               sentProductStockMap[productId] = (sentProductStockMap[productId] ?? 0) + quantity;
+             }
+           }
+         }
+       }
+
+
+       final int actualFilledGallonStock = totalFilledGallonStock - totalUnloadedFilledGallonStock-totalSentFilledGallonStock;
+       final int actualEmptyGallonStock = totalEmptyGallonStock - totalUnloadedEmptyGallonStock-totalSentEmptyGallonStock;
+
+       if (kDebugMode) {
+         print("filled..................$totalFilledGallonStock");
+         print("empty..................$totalEmptyGallonStock");
+         print("unloaded filled..................$totalUnloadedFilledGallonStock");
+         print("unloaded empty..................$totalUnloadedEmptyGallonStock");
+         print("ACTUAL Filled: $actualFilledGallonStock, ACTUAL Empty: $actualEmptyGallonStock");
+       }
+
+       // Get aggregated sales data (already fetched in parallel)
+       final int filledSoldCount = filledBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+       final int returnBottleCount = returnQuery.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
+       final int focBottleCount = focBottleQuery.getSum('FOC_BOTTLES')?.toInt() ?? 0;
+
+       final int filledDamage = damageFilledQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+       final int emptyDamage = damageEmptyQuery.getSum('EMPTY_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+       final int updatedFilledStock = actualFilledGallonStock -(filledSoldCount+filledDamage+focBottleCount);
+       final int updatedEmptyStock = actualEmptyGallonStock + (returnBottleCount-emptyDamage);
+
+       // Process all products from bills in single loop
+       Map<String, String> allBillProducts = {};
+       Map<String, int> productSalesMap = {};
+       int couponPlusCoolerQuantity = 0;
+
+       for (var doc in billsSnapshot.docs) {
+         final data = doc.data() as Map<String, dynamic>;
+
+         // Process regular products
+         final productsMap = data['PRODUCTS'] as Map<String, dynamic>?;
+         if (productsMap != null) {
+           for (var entry in productsMap.entries) {
+             final productData = entry.value as Map<String, dynamic>;
+             final String productId = productData['PRODUCT_ID'] ?? '';
+             final String returnProductId = productData['RETURN_PRODUCT_ID'] ?? '';
+             final String agreementType = productData['AGREEMENT_TYPE'] ?? '';
+             final int quantity = (productData['QUANTITY'] is int)
+                 ? productData['QUANTITY']
+                 : (productData['QUANTITY'] as num?)?.toInt() ?? 0;
+
+             // if (productId.isNotEmpty && agreementType.isNotEmpty) {
+             //   allBillProducts[productId] = agreementType;
+
+               if (productId.isNotEmpty && agreementType.isNotEmpty) {
+               String targetProductId = productId;
+
+               if ((agreementType == "RETURN" || agreementType == "CANCEL") && returnProductId.isNotEmpty) {
+                 targetProductId = returnProductId;
+               }
+               allBillProducts[targetProductId] = agreementType;
+
+
+               // Calculate sales in same loop
+               final int currentSales = productSalesMap[targetProductId] ?? 0;
+               switch (agreementType) {
+                 case "RETURN":
+                 case "CANCEL":
+                   productSalesMap[targetProductId] = currentSales - quantity;
+                   break;
+                 case "EXTRA":
+                 case "NIL":
+                 case "NEW":
+                   productSalesMap[targetProductId] = currentSales + quantity;
+                   break;
+               }
+             }
+           }
+         }
+
+         // Process coupons
+         final couponsMap = data['COUPON_DATA'] as Map<String, dynamic>?;
+         if (couponsMap != null) {
+           for (var entry in couponsMap.entries) {
+             final couponData = entry.value as Map<String, dynamic>;
+             final String couponId = couponData['COUPON_ID'] ?? '';
+             final int quantity = (couponData['QUANTITY'] is int)
+                 ? couponData['QUANTITY']
+                 : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
+
+             if (couponId == salesExecutiveProvider.couponPlusCooler) {
+               allBillProducts[salesExecutiveProvider.freshCoolerProductId] = "NIL";
+               couponPlusCoolerQuantity += quantity;
+             }
+           }
+         }
+       }
+
+       // Add coupon quantity for specific product
+       if (allBillProducts.containsKey(salesExecutiveProvider.freshCoolerProductId)) {
+         productSalesMap[salesExecutiveProvider.freshCoolerProductId] = (productSalesMap[salesExecutiveProvider.freshCoolerProductId] ?? 0) + couponPlusCoolerQuantity;
+       }
+
+       // Prepare all updates for batch write
+       final WriteBatch batch = db.batch();
+
+       // Update filled gallon bottle stock
+       batch.set(
+           db.collection("STOCKS").doc(routeId).collection("PRODUCTS").doc(filledFiveGallonId),
+           {"STOCK": updatedFilledStock},
+           SetOptions(merge: true)
+       );
+
+       batch.set(
+           db.collection("STOCKS").doc(routeId),
+           {"FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedFilledStock},
+           SetOptions(merge: true)
+       );
+
+       // Update empty gallon bottle stock
+       batch.set(
+           db.collection("STOCKS").doc(routeId).collection("PRODUCTS").doc(emptyFiveGallonId),
+           {"STOCK": updatedEmptyStock},
+           SetOptions(merge: true)
+       );
+
+       batch.set(
+           db.collection("STOCKS").doc(routeId),
+           {"EMPTY_FIVE_GALLON_BOTTLE_STOCK": updatedEmptyStock},
+           SetOptions(merge: true)
+       );
+
+       // Update other products
+       for (String productId in allBillProducts.keys) {
+         final int totalLoadedQuantity = productStockMap[productId] ?? 0;
+         final int totalUnloadedQuantity = unloadedProductStockMap[productId] ?? 0;
+         final int totalSentQuantity = sentProductStockMap[productId] ?? 0;
+         final int actualTransferQuantity = totalLoadedQuantity - totalUnloadedQuantity-totalSentQuantity;
+         final int totalSoldQuantity = productSalesMap[productId] ?? 0;
+         final int remainingStock = actualTransferQuantity - totalSoldQuantity;
+
+         batch.set(
+             db.collection("STOCKS").doc(routeId).collection("PRODUCTS").doc(productId),
+             {"STOCK": remainingStock},
+             SetOptions(merge: true)
+         );
+       }
+
+       // Execute all updates in single batch - MUCH FASTER
+       await batch.commit();
+
+       // Execute final operations in parallel
+       await Future.wait([
+         lastBillStockUpdateForDsr(routeId, billId),
+         Future.sync(() => notifyListeners()),
+       ]);
+
+     } catch (e) {
+       print("Error while decrementing stock: $e");
+       rethrow;
+     }
+   }
+
+
+   Future<void> lastBillStockUpdateForDsr(String routeId, String billId) async {
+
+     final addedDate = DateTime.now();
+
+     // Fetch stock
+     final stockSnapshot = await db
+         .collection("STOCKS")
+         .doc(routeId)
+         .collection("PRODUCTS")
+         .get();
+
+     if (stockSnapshot.docs.isEmpty) {
+       print("Stock document not found for routeId: $routeId");
+       return;
+     }
+
+     // Save product stock to LAST_BILL_STOCK
+     for (var element in stockSnapshot.docs) {
+       final map = element.data();
+       await db
+           .collection("LAST_BILL_STOCK")
+           .doc(billId)
+           .collection("PRODUCTS_STOCK")
+           .doc(element.id)
+           .set(map);
+     }
+
+     // Save bill metadata
+     await db.collection("LAST_BILL_STOCK").doc(billId).set({
+       "ADDED_DATE": addedDate,
+       "ADDED_DATE_MILLI": addedDate.millisecondsSinceEpoch, // ✅ fixed
+       "BILL_ID": billId,
+       "ADDED_BY": routeId,
+       "FROM_WHERE": "DSR",
+     });
+   }
+
+   Future<void> incrementInStocks(String billId, String routeId, String regionId, String routeNumber) async {
+     print("Increment Stock - Bill ID: $billId");
+     final now = DateTime.now();
+     final startOfToday = DateTime(now.year, now.month, now.day);
+     final startOfTomorrow = startOfToday.add(const Duration(days: 1));
+
+     try {
+       final stockDoc = await db.collection("STOCKS").doc(routeId).get();
+
+       if (!stockDoc.exists) {
+         print("Stock document not found for route: $routeId");
+         return;
+       }
+
+       final stockData = stockDoc.data()!;
+       String filledFiveGallonId = stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
+       String emptyFiveGallonId = stockData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? "";
+
+       if (filledFiveGallonId.isEmpty || emptyFiveGallonId.isEmpty) {
+         print("Error: Product IDs not found in stock document");
+         return;
+       }
+
+       final transferQuery = await db
+           .collection('STOCK_TRANSFER')
+           .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+           .where('REGION_ID', isEqualTo: regionId)
+           .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+           .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+           .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+           .get();
+
+       Map<String, int> productStockMap = {};
+       int totalFilledGallonStock = 0;
+       int totalEmptyGallonStock = 0;
+
+       for (var doc in transferQuery.docs) {
+         final data = doc.data();
+         totalFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+         totalEmptyGallonStock += (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+
+         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+         if (otherProducts != null) {
+           for (var productData in otherProducts) {
+             final productMap = productData as Map<String, dynamic>;
+             String productId = productMap['productId'];
+             int quantity = productMap['quantity'] ?? 0;
+             productStockMap[productId] = (productStockMap[productId] ?? 0) + quantity;
+           }
+         }
+       }
+
+       final unloadedTransferQuery = await db
+           .collection('STOCK_TRANSFER')
+           .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+           .where('REGION_ID', isEqualTo: regionId)
+           .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+           .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+           .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+           .get();
+
+       Map<String, int> unloadedProductStockMap = {};
+       int totalUnloadedFilledGallonStock = 0;
+       int totalUnloadedEmptyGallonStock = 0;
+
+       for (var doc in unloadedTransferQuery.docs) {
+         final data = doc.data();
+         totalUnloadedFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+         totalUnloadedEmptyGallonStock += (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+
+         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+         if (otherProducts != null) {
+           for (var productData in otherProducts) {
+             final productMap = productData as Map<String, dynamic>;
+             String productId = productMap['productId'];
+             int quantity = productMap['quantity'] ?? 0;
+             unloadedProductStockMap[productId] = (unloadedProductStockMap[productId] ?? 0) + quantity;
+           }
+         }
+       }
+
+       int actualFilledGallonStock = totalFilledGallonStock - totalUnloadedFilledGallonStock;
+       int actualEmptyGallonStock = totalEmptyGallonStock - totalUnloadedEmptyGallonStock;
+
+       final serviceAgreementQuery = await db
+           .collection('STOCK_TRANSFER')
+           .where('BILL_ID', isEqualTo: billId)
+           .where('AGREEMENT_TYPE', whereIn: ['RETURN', 'CANCEL'])
+           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+           .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+           .get();
+
+       if (serviceAgreementQuery.docs.isEmpty) {
+         print("No service agreement found for bill ID: $billId");
+         return;
+       }
+       for (var agreementDoc in serviceAgreementQuery.docs) {
+         final agreementData = agreementDoc.data();
+         final fiveGallonBottle = agreementData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>?;
+         if (fiveGallonBottle != null) {
+           int totalCount = (fiveGallonBottle['TOTAL_COUNT'] as int?) ?? 0;
+
+           int newEmptyStock = actualEmptyGallonStock + totalCount;
+
+           await db
+               .collection("STOCKS")
+               .doc(routeId)
+               .collection("PRODUCTS")
+               .doc(emptyFiveGallonId)
+               .update({"STOCK": FieldValue.increment(totalCount)});
+
+           await db
+               .collection("STOCKS")
+               .doc(routeId)
+               .update({"EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(totalCount)});
+         }
+
+         final productsMap = agreementData['PRODUCTS'] as Map<String, dynamic>?;
+         if (productsMap != null) {
+           for (var entry in productsMap.entries) {
+             final productData = entry.value as Map<String, dynamic>;
+             String productId = productData['PRODUCT_ID'] ?? '';
+             int quantity = ((productData['QUANTITY'] is int)
+                 ? productData['QUANTITY']
+                 : (productData['QUANTITY'] as num?)?.toInt()) ?? 0;
+
+             if (productId.isNotEmpty && quantity > 0) {
+               int totalLoadedQuantity = productStockMap[productId] ?? 0;
+               int totalUnloadedQuantity = unloadedProductStockMap[productId] ?? 0;
+               int currentStock = totalLoadedQuantity - totalUnloadedQuantity;
+               int incrementedStock = currentStock + quantity;
+
+               print('Incrementing stock for $productId by $quantity. New stock: $incrementedStock');
+
+               await db
+                   .collection("STOCKS")
+                   .doc(routeId)
+                   .collection("PRODUCTS")
+                   .doc(productId)
+                   .update({"STOCK": FieldValue.increment(quantity)});
+             }
+           }
+         }
+       }
+
+       print("Stock increment completed successfully");
+
+     } catch (e) {
+       print("Error while incrementing stock: $e");
+     }
+   }
+
+   Future<void> processStockOperations(String billId, String routeId, String regionId, String routeNumber) async {
+     try {
+
+       await decrementInStocks(routeId, regionId, routeNumber,billId);
+       print("Decrement operation completed successfully");
+
+       await Future.delayed(Duration(milliseconds: 500));
+
+       await incrementInStocks(billId, routeId, regionId, routeNumber);
+       print("Increment operation completed successfully");
+
+     } catch (e) {
+       print("Error in stock operations: $e");
+     }
+   }
 
 
    loopBuildingSection() async {
@@ -4091,7 +6638,7 @@ fetchCoupons(String regionId) async {
       for(var element in query.docs){
         Map<dynamic,dynamic>map=element.data();
         couponsDataList.add(CouponDetailsModel(
-            element.id,
+          map["COUPON_ID"]??"",
             map["COUPON_IMAGE"]??"",
             map["NAME"]??"",
             map["SYMBOL"]??"",
@@ -4156,31 +6703,645 @@ void selectCoupon(String couponId) {
      totalCreditAmount = 0.0;
 
      try {
-       final creditSnapshot = await db
+       final query = db
            .collection('CASHIER_SETTLEMENT')
            .where('REGION_ID', isEqualTo: regionId)
-           .where('ROUTE_NUMBER', arrayContains: routeNumber) .where('STAFF_ID', isEqualTo: staffId)
-           .get();
+           .where('STAFF_JOB_ROLE', whereIn: ['Salesman','Driver'])
+           .where('ROUTE_NUMBER', arrayContains: routeNumber);
+           // .where('STAFF_ID', isEqualTo: staffId);
 
-       for (var doc in creditSnapshot.docs) {
-         final data = doc.data();
-         final pendingAmount = double.tryParse(data['PENDING_AMOUNT'].toString()) ?? 0.0;
-         totalCreditAmount += pendingAmount;
-       }
+       final aggregateSnapshot = await query.aggregate(sum('PENDING_AMOUNT')).get();
+
+       totalCreditAmount = aggregateSnapshot.getSum('PENDING_AMOUNT') ?? 0.0;
 
        print("Total Credit Amount: $totalCreditAmount");
-
      } catch (e) {
        print("Error fetching credit amount: $e");
+     } finally {
+       isLoadingCreditAmount = false;
+       notifyListeners();
      }
+   }
+  double totalCreditPaidAmount = 0.0;
+  Future<void> fetchTotalPaidCreditAmount() async {
 
-     isLoadingCreditAmount = false;
-     notifyListeners();
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
+    String? staffId = prefs.getString('userId');
+    String? routeNo = prefs.getString('route');
+
+    totalCreditPaidAmount = 0.0;
+
+    try {
+      final totalBottleQuery = db
+          .collection('CREDIT_SETTLEMENT')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ROUTE_NUMBER', arrayContains: routeNo)
+          .where('STAFF_JOB_ROLE', whereIn: ['Salesman','Driver']);
+
+      final aggregateQuery = totalBottleQuery.aggregate(sum('RECEIVED_AMOUNT')); // Correct aggregation syntax
+
+      final snapshot = await aggregateQuery.get(); // Get the AggregateQuerySnapshot
+
+      totalCreditPaidAmount = snapshot.getSum('RECEIVED_AMOUNT') ?? 0.0; // Use getSum to retrieve the sum
+
+      print("Total Credit Amount: $totalCreditPaidAmount");
+
+    } catch (e) {
+      print("Error fetching credit amount: $e");
+      totalCreditPaidAmount = 0.0; // Reset on error
+    }
+
+    notifyListeners();
+  }
+
+   bool shouldShowInvoice() {
+     return dsrSaleCount > 0 ||
+         getSelectedProductsItems().isNotEmpty ||
+         couponsDataList.any((item) => item.isSelected) ||
+         getSelectedExtraAgreementItems().any((item) => item.plans == "Sale");
    }
 
+   bool shouldShowInvoiceForSaleCompleted(List<SummaryDetailsModel> summaryList) {
+     return summaryList.any((summary) =>
+     summary.filledfivegallonbottle > 0 ||
+         summary.products.values.any((item) =>
+         (item.productCategory == "Accessories" && item.plans == "Sale") ||
+             item.productCategory == "Pet Bottles") ||
+         summary.couponDataList.values.isNotEmpty);
+   }
+/// phone order rescheduled function
+  String rescheduleSelectDate="";
+  DateTime? rescheduleSelectDatetime;
+  TextEditingController rescheduleRemarkCt = TextEditingController();
+  rescheduleDateSelected(String pickedDate){
+    rescheduleSelectDate=pickedDate;
+    notifyListeners();
+  }
+  clearRescheduleCt(){
+    rescheduleSelectDate="";
+    rescheduleSelectDatetime=null;
+    rescheduleRemarkCt.clear();
+    notifyListeners();
+  }
+
+  Future<void> addRescheduledData(String orderId) async {
+    final prefs = await SharedPreferences.getInstance();
+    String? jobRole = prefs.getString('job_role');
+    String? userId = prefs.getString('userId');
+    String? userName = prefs.getString('userName');
+
+    try {
+      final Map<String, dynamic> data = {
+        "ORDER_STATUS": "Rescheduled",
+        "PHONE_ORDER_STATUS": "Rescheduled",
+        "PHONE_ORDER_RESCHEDULED_DATE_TIME": rescheduleSelectDatetime,
+        "PHONE_ORDER_RESCHEDULED_DATE":
+        outputDateFormat.format(rescheduleSelectDatetime!),
+        "RESCHEDULED_DATE_MILLI": rescheduleSelectDatetime!.millisecondsSinceEpoch,
+        "RESCHEDULED_MESSAGE": rescheduleRemarkCt.text,
+        "RESCHEDULED_BY_ID": userId,
+        "RESCHEDULED_BY_DESIGNATION": jobRole,
+        "RESCHEDULED_BY_NAME": userName,
+        "UPDATED_AT": FieldValue.serverTimestamp(),
+        "UPDATED_BY_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
+      };
+
+      // --- Update PHONE_ORDERS ---
+      await db.collection("PHONE_ORDERS").doc(orderId).set(data, SetOptions(merge: true));
+
+      // --- Add entry to ORDER_STATUS_HISTORY ---
+      await db.collection("PHONE_ORDERS").doc(orderId)
+          .collection("ORDER_STATUS_HISTORY")
+          .add({
+        "STATUS": "Rescheduled",
+        "REMARKS": rescheduleRemarkCt.text.trim(),
+        "ADDED_BY": userId,
+        "ADDED_BY_DATE": DateTime.now(),
+        "ADDED_BY_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
+      });
+
+      // --- Safe update for CUSTOMER_LOGS ---
+      final customerLogDoc = db.collection("CUSTOMER_LOGS").doc(orderId);
+      final customerLogSnap = await customerLogDoc.get();
+      if (customerLogSnap.exists) {
+        await customerLogDoc.set(data, SetOptions(merge: true));
+      }
+
+      // --- Safe update for CUSTOMER_CARE_LOGS ---
+      final customerCareDoc = db.collection("CUSTOMER_CARE_LOGS").doc(orderId);
+      final customerCareSnap = await customerCareDoc.get();
+      if (customerCareSnap.exists) {
+        await customerCareDoc.set(data, SetOptions(merge: true));
+      }
+
+    } catch (e) {
+      print("Error updating rescheduled data: $e");
+    }
+  }
 
 
+  void showRescheduledDialog(BuildContext context,String orderId) {
+    showDialog(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          title: Text(
+            'Select Rescheduled Date',
+            style: GoogleFonts.poppins(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Date Picker Section
+                Consumer<SalesManProvider>(
+                    builder: (context, salesManPro, child) {
+                      return InkWell(
+                        onTap: () async {
+                          salesManPro.selectDateDialogue(
+                            context: context,
+                            lastDate: DateTime(2100),
+                            firstDate: DateTime.now().add(const Duration(days: 1)),
+                            initialDate:  DateTime.now().add(const Duration(days: 1)),
+                            iconColor: blue3F9D,
+                            onDateSelected: (DateTime selectedDate) {
+                              salesManPro.rescheduleSelectDatetime = selectedDate;
+                              String dateFormat = DateFormat('dd-MM-yyyy').format(selectedDate);
+                              salesManPro.rescheduleDateSelected(dateFormat);
+                            },
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 15,horizontal: 8),
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.grey.shade300),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                salesManPro.rescheduleSelectDate.isEmpty
+                                    ? 'Select Date'
+                                    : salesManPro.rescheduleSelectDate,
+                                style: TextStyle(
+                                  color: salesManPro.rescheduleSelectDate.isEmpty
+                                      ? Colors.grey
+                                      : Colors.black,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              const Icon(
+                                Icons.calendar_month_outlined,
+                                color: grey5454,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+                ),
 
+                const SizedBox(height: 17),
+
+                // Remark Text Field Section
+                Consumer<SalesManProvider>(
+                    builder: (context, salesmanPro, child) {
+                      return TextFormField(
+                        controller: salesmanPro.rescheduleRemarkCt,
+                        keyboardType: TextInputType.multiline,
+                        minLines: 3,
+                        decoration: InputDecoration(
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          fillColor: whiteFFFF,
+                          filled: true,
+                          border: OutlineInputBorder(
+                            borderSide: BorderSide(color: Colors.grey.shade300),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(color: Colors.grey.shade300),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderSide: BorderSide(color: blue3F9D),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          hintText: 'Enter remarks...',
+                          hintStyle: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 14,
+                          ),
+                        ),
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                        ),
+                        maxLines: 4,
+                      );
+                    }
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            // Cancel Button
+            Container(
+              margin: const EdgeInsets.only(right: 8),
+              height: 40,
+              width: 95,
+              decoration: BoxDecoration(
+                border: Border.all(color: blue3F9D),
+                borderRadius: BorderRadius.circular(
+                  10,
+                ),
+              ),
+              child: TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(
+                  'Cancel',
+                  style: GoogleFonts.poppins(
+                    color: blue3F9D,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+            // Save Button
+            Consumer<SalesManProvider>(
+                builder: (context, salesmanPro, child) {
+                  return Container(
+                    height: 40,
+                    width: 100,
+                    decoration: BoxDecoration(
+                      color: blue3F9D,
+                      border: Border.all(color: blue3F9D),
+                      borderRadius: BorderRadius.circular(
+                        10,
+                      ),
+                    ),
+                    child: TextButton(
+                      onPressed: () {
+                        if(rescheduleSelectDatetime==null){
+                          showSnackbar(context, "Please select rescheduled date");
+                          return;
+                        }
+                        if(rescheduleSelectDatetime!=null){
+                          addRescheduledData(orderId);
+                          Navigator.of(dialogContext).pop();
+                          Navigator.of(dialogContext).pop();
+                          Navigator.of(dialogContext).pop();
+                        }
+
+                        // Close dialog
+
+
+                        // Add any additional logic like validation, API calls, etc.
+                      },
+                      child: Text(
+                        'Save',
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  );
+                }
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// route pending tasks
+  List<TicketModelSm> ticketPendingTasks = [];
+  Future<void> fetchAssignedPendingTasks(
+      String regionId,
+      String routeNumber,
+      String fromWhere,
+      String userId) async {
+
+    ticketPendingTasks.clear();
+
+    QuerySnapshot<Map<String, dynamic>> querySnapshot;
+
+    if (fromWhere == "SALESMAN") {
+      querySnapshot = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", whereIn: [
+        "TICKET",
+        "SHIFT_LOCATION",
+        "OTHERCALL",
+        "PRODUCT RETURN"
+      ])
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+          .where("CALLED_STATUS", isEqualTo: "Pending")
+          .get();
+    }
+    else {
+      querySnapshot = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", whereIn: [
+        "TICKET", "OTHERCALL","NEW CUSTOMER",
+        "NEW_CONNECTION",
+
+        // "PRODUCT RETURN"
+      ]).where("REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_STAFF_ID', arrayContains: userId)
+          .where("CALLED_STATUS", isEqualTo: "Pending")
+          .get();
+    }
+
+    if (querySnapshot.docs.isNotEmpty) {
+      ticketPendingTasks.clear();
+      for (var doc in querySnapshot.docs) {
+        ticketPendingTasks.add(
+          TicketModelSm.fromMap(doc.data(), doc.id),
+        );
+      }
+      notifyListeners();
+    }
+  }
+
+
+  TextEditingController otherCallRemarkCt = TextEditingController();
+  Future<void> addOtherCallCompletedStatus(String taskId) async {
+    final prefs = await SharedPreferences.getInstance();
+print('task id  $taskId');
+    final String? userId = prefs.getString('userId');
+    final String? userName = prefs.getString('userName');
+    final String? phoneNumber = prefs.getString('phoneNumber');
+    ticketPendingTasks.removeWhere((e)=>e.docId==taskId);
+    final Map<String, dynamic> taskMap = {
+      "REMARKS": otherCallRemarkCt.text,
+      "CALLED_STATUS": "Completed",
+      "CALL_TYPE_STATUS": "COMPLETED",
+      "TASK_COMPLETED_BY": userName ?? "",
+      "TASK_COMPLETED_BY_ID": userId ?? "",
+      "TASK_COMPLETED_BY_PHONE": phoneNumber ?? "",
+      "TASK_COMPLETED_BY_DATE": DateTime.now(),
+    };
+
+    // Update CUSTOMER_LOGS
+    await db.collection("CUSTOMER_LOGS").doc(taskId).set(taskMap, SetOptions(merge: true));
+
+    // Check and update CUSTOMER_CARE_LOGS
+    final queryCc = await db.collection("CUSTOMER_CARE_LOGS").doc(taskId).get();
+    if (queryCc.exists) {
+      await db.collection("CUSTOMER_CARE_LOGS").doc(taskId).set(taskMap, SetOptions(merge: true));
+    }
+
+    // Check and update CUSTOMER_CARE_PENDING_TASKS
+    final queryCcpt = await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(taskId).get();
+    if (queryCcpt.exists) {
+      await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(taskId).set(taskMap, SetOptions(merge: true));
+    }
+    notifyListeners();
+  }
+
+  /// product return agreement
+
+  void productReturnSuccessAlert(BuildContext context,CustomerDetailsModel customerData,String billId,String userPhone,String jobRole) {
+    String gifImage = getGifForCategory();
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext dialogContext) {
+        return Dialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ClipOval(
+                  child: Image.asset(
+                    gifImage,
+                    width: 56,
+                    height: 56,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Text_Widget(
+                  text: "Product picked up successfully",
+                  fontSize: 14,
+                  fontweight: wt500,
+                  color: black0000,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    Future.delayed(const Duration(seconds: 3), () {
+      Navigator.pop(context);
+      callNextReplacement(
+        InvoiceScreenForSalesMan(
+          customerData: customerData,
+          billId: billId,
+          totalAmount: 0,
+          userPhone: userPhone,
+          fromWhere: "RETURN_PRODUCT",
+          userDesignation: jobRole,
+        ),
+        context,
+      );
+
+    });
+  }
+
+  setReturnProductTotal(){
+    salesGrandTotal=returnAgreementGrandTotal;
+    salesDetailsGrandTotal=returnAgreementGrandTotal;
+    notifyListeners();
+  }
+
+  List<Map<String, dynamic>> returnProductList = [];
+  String getProductNameById(String id) {
+    final product = returnProductList.firstWhere(
+          (item) => item['id'] == id,
+      orElse: () => {'name': id}, // fallback if not found
+    );
+    return product['name'] as String;
+  }
+
+  fetchReturnProducts(String taskId) async {
+    returnProductList.clear();
+  final querySnapshot=await db.collection("CUSTOMER_CARE_LOGS").doc(taskId).get();
+  if(querySnapshot.exists){
+    returnProductList.clear();
+    final data = querySnapshot.data() as Map<String, dynamic>;
+    final productReturnData = data['PRODUCT_RETURN_DATA'] as Map<String, dynamic>;
+
+    final products = productReturnData['products'] as Map<String, dynamic>;
+    final fiveGallonBottle = productReturnData['fiveGallonBottle'] as Map<String, dynamic>;
+    returnProductList.add({
+      'id': 'fiveGallonBottle',
+      'name': 'Five Gallon Bottle',
+      'returnCount': fiveGallonBottle['return'] ?? 0,
+    });
+
+// Add other products
+    returnProductList.addAll(
+      products.entries.map((entry) {
+        final productId = entry.key;
+        final returnCount = entry.value['return'] ?? 0;
+
+        // Replace with your Firestore product name lookup if needed
+        final productName = getProductNameById(productId);
+
+        return {
+          'id': productId,
+          'name': productName,
+          'returnCount': returnCount,
+        };
+      }),
+    );
+
+notifyListeners();
+
+  }
+
+  }
+
+productReturnAgreement(CustomerDetailsModel customerData,String key,String taskId,String fromWhere,ServiceProductModel products) async {
+  final userData = await getUserData();
+  Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
+  Map<String, dynamic> returnProductsMap = {};
+  Map<String, dynamic> salesMap = {};
+  Map<String, dynamic> returnAgreementMap = {};
+    salesMap["AGREEMENTS"]=["RETURN"];
+    salesMap["AGREEMENTS_ID"]=["Rt$key"];
+  String routeIdString = userData["routeId"]?? "";
+  String loginUserId = userData["userId"] ?? "";
+  int totalReturnBottles =fiveGallonReturnDeposit+ fiveGallonReturnFacility;
+  salesMap['DSR_BOTTLES']= customerData.dsrBottles-totalReturnBottles;
+
+  int index = 0;
+    int baseTime = DateTime.now().millisecondsSinceEpoch;
+    Map<String,dynamic>productMap={};
+    if(fromWhere=="SERVICE_REQUEST"){
+      productMap={
+        'AGREEMENT_TYPE': "RETURN",
+  'BILL_ID': "${userData["route"]?? ""}_$key",
+  'PRODUCT_ID': products.productId,
+  'NAME': products.productName,
+  // 'IMAGE_URL': products.productImage,
+  'PRICE': 0,
+  'QUANTITY':1,
+  'PLAN': products.plans,
+  'CATEGORY': products.productCategory,
+        'RETURN_PRODUCT_ID': products.returnProductId,
+};
+      String productKey = "${baseTime}_$index";
+      returnProductsMap[productKey] =productMap;
+    }
+    else{
+      for (var accessory in getSelectedReturnAgreementItems().where((item) => item.salesCount > 0)) {
+        String productKey = "${baseTime}_$index";
+        returnProductsMap[productKey] = createProductMap("RETURN",accessory, customerData.route, key, isReturn: true);
+        index++;
+      }
+    }
+  productsMapToBills.addAll(returnProductsMap);
+    populateBaseSalesData(salesMap,userData,customerData,key);
+    updateFiveGallonBottle(updateReturnFiveGallonBottleMap, fiveGallonReturnDeposit, fiveGallonReturnFacility, returnFiveGallonTotalPrice, false);
+
+    // salesMap["PRODUCTS"]=returnProductsMap;
+    await createAgreement(salesMap, returnAgreementMap, updateReturnFiveGallonBottleMap, returnProductsMap, customerData, key, userData, "RETURN", "Rt", "PRODUCT_RETURN",'',returnAgreementGrandTotal);
+  // addOtherCallCompletedStatus(taskId);
+  await db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
+  await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
+  await db.collection("TRANSACTIONS").doc("${customerData.route}_$key").set(salesMap,SetOptions(merge: true));
+  if(userData["job_role"]=="Sales Executive"){
+    await db.collection("STOCKS").doc(loginUserId).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
+    await salesExecutiveProvider.updateFiveGallonStock(loginUserId: loginUserId, billId:"${customerData.route}_$key");
+  }else{
+    await db.collection("STOCKS").doc(routeIdString).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
+    await decrementInStocks(routeIdString, userData["regionId"] ?? "", customerData.route,"${customerData.route}_$key");
+  }
+
+
+}
+
+/// service product pick up
+
+  TextEditingController pickUpProductSerialCt = TextEditingController();
+  setPickupProductData(String scannedData){
+  pickUpProductSerialCt.text = scannedData;
+  notifyListeners();
+  }
+  
+  changeCustomerDeposit() async {
+    final qq = await db
+        .collection("CUSTOMERS")
+        .where("LOOP_NUMBER", isEqualTo: 20)
+        .where("REGION_ID", isEqualTo: "1756891204994000")
+        .where("ROUTE_NUMBER", isEqualTo: "8086")
+        .where("DELIVERY_DAY_LOWERCASE", isEqualTo: "tuesday") // lowercase aanu field
+        .get();
+
+    for (var ee in qq.docs) {
+      Map<String, dynamic> map = ee.data();
+      // FIVE_GALLON_BOTTLE
+      // Map<String, dynamic> bottle = Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]);
+      //
+      // // Deposit update
+      // bottle["DEPOSIT"] = 6;
+      //
+      // // DSR_BOTTLES calculate
+      // int newDSR = (bottle["DEPOSIT"] ?? 0) + (bottle["FACILITY"] ?? 0);
+      //
+      // // Firestore update
+      // await db.collection("CUSTOMERS").doc(ee.id).update({
+      //   "FIVE_GALLON_BOTTLE": bottle,
+      //   "DSR_BOTTLES": newDSR,
+      // });
+      await db.collection("CUSTOMERS").doc(ee.id).delete();
+
+      print("Updated Customer ${map["CUSTOMER_NAME_LOWERCASE"]} → DEPOSIT: 6, DSR_BOTTLES: ");
+    }
+  }
+bool servicePickUpLoader=false;
+  isLoadingPickUp(bool value){
+    servicePickUpLoader=value;
+    notifyListeners();
+  }
+
+  Future<ServiceProductModel?> getServiceProductIfExists(String serialNumber) async {
+    final querySnapshot = await db
+        .collection("SERIAL_NUMBER") // 👈 change to your real collection name
+        .where("SERIAL_NUMBER", isEqualTo: serialNumber.trim())
+        .where("STATUS", isEqualTo: 'ACTIVE') // only if STATUS exists for products
+        .limit(1)
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      final data = querySnapshot.docs.first.data();
+      return ServiceProductModel.fromMap(data);
+    } else {
+      return null;
+    }
+  }
 
 
 

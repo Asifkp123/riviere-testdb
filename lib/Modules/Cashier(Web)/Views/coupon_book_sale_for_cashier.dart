@@ -1,25 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Cashier(Web)/Controllers/casher_controller.dart';
 
 import '../../../Constants/SizedBox.dart';
+import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
+import '../../Sales Executive/models/salesReportModelForSe.dart';
 
 class CouponBookSaleForCashier extends StatelessWidget {
   const CouponBookSaleForCashier({super.key});
 
-  static List<Map<String, String>> _getPaymentHistory() {
-
-    return [
-      {"Product": "Coupon Book AED 375", "Count": "2", "4 AED": "", "5 AED": "", "6.5 AED": "","FOC":"","Facility":"",  "Total Amount": "750 AED"},
-      {"Product": "Coupon Book AED 320", "Count": "2", "4 AED": "", "5 AED": "", "6.5 AED": "","FOC":"","Facility":"",  "Total Amount": "640 AED"},
-      {"Product": "Coupon Book AED 160", "Count": "4", "4 AED": "", "5 AED": "", "6.5 AED": "","FOC":"","Facility":"",  "Total Amount": "640 AED"},
-      {"Product": "Coupon Book AED 65", "Count": "5", "4 AED": "", "5 AED": "", "6.5 AED": "","FOC":"","Facility":"",  "Total Amount": "325 AED"},
-      {"Product": "Total", "Count": "320", "4 AED": "200 AED", "5 AED": "250 AED", "6.5 AED": "650 AED","FOC":"0 AED","Facility":"0 AED",  "Total Amount": "4215 AED"},
-    ];
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +75,7 @@ class CouponBookSaleForCashier extends StatelessWidget {
                             ),
                             child: Column(
                               children: [
-                                Expanded(child: _buildMainTableSection())
+                                Expanded(child: _buildMainTableSection(context))
                               ],
                             ),
                           ),
@@ -121,13 +116,33 @@ class CouponBookSaleForCashier extends StatelessWidget {
             ],
           ),
           sizedBoxHT10,
-          _buildSalesByCardHeader(),
-          sizedBoxHT10,
-          _buildSalesmanCard('Salesman 1', 'Sanil Abid', Colors.black),
-          sizedBoxHT10,
-          _buildSalesmanCard('Salesman 2', 'Muhammed Noushad', Colors.black),
-          sizedBoxHT10,
-          _buildSalesmanCard('Driver', 'Muhammed Ameen', Colors.black),
+          // fromWhere=="HC"?
+          // Consumer<HeadCashierMainProvider>(
+          //     builder: (context32,cashierPro,child) {
+          //       return _buildSalesmanCard(
+          //         cashierPro.isSearchingExecutive
+          //             ? 'Sales Executive'
+          //             : cashierPro.isSearchingSalesman
+          //             ? 'Salesman'
+          //             : cashierPro.isSearchingDriver
+          //             ? 'Driver'
+          //             : cashierPro.searchText,   // default
+          //         cashierPro.selectedStaffName ?? '',
+          //         Colors.black,
+          //       );
+          //
+          //     }
+          // ):
+          Consumer<CashierProvider>(
+              builder: (context32,cashierPro,child) {
+                return _buildSalesmanCard(
+                  cashierPro.searchStaffType,   // default
+                  cashierPro.searchStaffName ?? '',
+                  Colors.black,
+                );
+
+              }
+          ),
         ],
       ),
     );
@@ -216,13 +231,29 @@ class CouponBookSaleForCashier extends StatelessWidget {
               ),
             ),
           ),
-          sizedBoxHT15,
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildSummaryColumn('60', 'Count'),
-              _buildSummaryColumn('1875 AED', 'Payments'),
-            ],
+          const SizedBox(height: 15),
+          // fromWhere == "HC"
+          //     ? Consumer<HeadCashierMainProvider>(
+          //   builder: (context, hcProvider, child) {
+          //     return Row(
+          //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          //       children: [
+          //         _buildSummaryColumn('${hcProvider.salesByCashCount}', 'Count'),
+          //         _buildSummaryColumn('${hcProvider.salesByCash} AED', 'Payments'),
+          //       ],
+          //     );
+          //   },
+          // ):
+          Consumer<CashierProvider>(
+              builder: (context21,cashierPro,child) {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildSummaryColumn('${cashierPro.totalSalesCouponCount}', 'Count'),
+                    _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} AED', 'Payments'),
+                  ],
+                );
+              }
           ),
         ],
       ),
@@ -299,30 +330,149 @@ class CouponBookSaleForCashier extends StatelessWidget {
     );
   }
 
-  Widget _buildMainTableSection() {
-    final paymentHistory = _getPaymentHistory();
+  Widget _buildMainTableSection(BuildContext context) {
+    var height=MediaQuery.of(context).size.height;
+    return Column(
+      children: [
+        _buildTableHeader(),
+        Expanded(
+          child: Consumer<CashierProvider>(
+              builder: (context34,cashierPro,child) {
+                return  cashierPro.couponReportList.isNotEmpty? ListView.separated(
+                  itemCount: cashierPro.couponReportList.length,
+                  separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
+                  itemBuilder: (context, index) => _buildPaymentRow(cashierPro.couponReportList[index],index),
+                ):
+                Container(
+                  height: height/2,
+                  alignment:Alignment.center,
+                  child:  Text_Widget(
+                    text: "No Data found",
+                    fontSize: font14,
+                    fontweight: wt500,
+                    color: Colors.black,
+                  ),
+                );
+              }
+          ),
+        ),
+      ],
+    );
+  }
 
+  Widget _buildTableHeader() {
+    const headers = ['SL No.','Customer Name', 'Mobile number', 'Customer Id',"Amount","Time"];
     return Container(
-      margin: const EdgeInsets.all(8),
-      decoration: _buildBoxDecoration(),
-      child: Column(
-        children: [
-          _buildTableHeader(),
-          Expanded(
-            child: ListView.builder(
-              itemCount: paymentHistory.length * 2,
-              itemBuilder: (context, index) {
-                if (index.isOdd) {
+      color: blueF3FF,
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: headers.map((header) {
+          final isProductColumn = header == 'Customer Name';
+          return Expanded(
+            flex:1,
+            child: Align(
+              alignment: isProductColumn ? Alignment.centerLeft : Alignment.center,
+              child: Text(
+                header,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: black1111),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
 
-                  return const Divider(
-                    color: greyDADA,
-                    height: 1,
-                    thickness: 1,
-                  );
-                }
-                final rowIndex = index ~/ 2;
-                return _buildPaymentRow(paymentHistory[rowIndex]);
-              },
+  Widget _buildPaymentRow(SalesReportModelForSe row,int index) {
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 1,
+            child: Text(
+              '${index + 1}',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black,
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(row.customerName, style:GoogleFonts.poppins(
+                textStyle:  TextStyle(
+                  fontSize: 14,
+                  fontWeight:wt500,
+                  color:  Colors.black,
+                ),
+              )),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.center,
+              child: Text(row.phone, style:GoogleFonts.poppins(
+                textStyle:  TextStyle(
+                  fontSize: 14,
+                  fontWeight:wt500,
+                  color:  Colors.black,
+                ),
+              )),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.center,
+              child: Text(row.customerId, style:GoogleFonts.poppins(
+                textStyle:  TextStyle(
+                  fontSize: 14,
+                  fontWeight:wt500,
+                  color:  Colors.black,
+                ),
+              )),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.center,
+              // child: Text('${row.totalBillAmount.toStringAsFixed(2)} AED',
+              child: Text('${row.coupon.toStringAsFixed(2)} AED',
+                style:GoogleFonts.poppins(
+                textStyle:  TextStyle(
+                  fontSize: 14,
+                  fontWeight:wt500,
+                  color:  Colors.black,
+                ),),
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.center,
+              child: Text(outputTimeFormat.format(row.saleDate),
+                textAlign: TextAlign.right,
+                style:GoogleFonts.poppins(
+                  textStyle:  TextStyle(
+                    fontSize: 14,
+                    fontWeight:wt500,
+                    color:  Colors.black,
+                  ),),
+              ),
             ),
           ),
         ],
@@ -330,72 +480,5 @@ class CouponBookSaleForCashier extends StatelessWidget {
     );
   }
 
-  Widget _buildTableHeader() {
-    const headers = ['Product', 'Count', '4 AED', '5 AED', '6.5 AED', 'FOC', 'Facility', 'Total Amount'];
 
-    return Container(
-      color: blueF3FF,
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
-        children: headers.map((header) {
-          final isProductColumn = header == 'Product';
-          return Expanded(
-            flex: isProductColumn ? 2 : 1,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 12),
-                child: Text(
-                  header,
-                  style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      fontSize: 16,
-                      fontWeight: wt500,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
-
-  Widget _buildPaymentRow(Map<String, String> payment) {
-    final isTotal = payment["Product"] == "Total";
-    final keys =['Product', 'Count', '4 AED', '5 AED', '6.5 AED','FOC','Facility', 'Total Amount'];
-
-    return Container(
-      color: isTotal ? const Color(0xFFF0F0F0) : Colors.transparent,
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
-        children: keys.map((key) {
-          final isProductColumn = key == 'Product';
-          return Expanded(
-            flex: isProductColumn ? 2 : 1,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 12),
-                child: Text(
-                  payment[key] ?? '',
-                  style: GoogleFonts.poppins(
-                    textStyle: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.black,
-                    ),
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                  softWrap: false,
-                ),
-              ),
-            ),
-          );
-
-        }).toList(),
-      ),
-    );
-  }
 }

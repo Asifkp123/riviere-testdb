@@ -95,7 +95,6 @@ class SalesByCashScreen extends StatelessWidget {
                  return Container_Widget(
                     backgroundColor: orangeE6D2,
                     title: 'Sales By Cash',
-
                     paymentData: from=='SE'?'${salesExPro.amountFormat(salesExPro.totalSalesByCashAmount)} AED':'${amountFormat(reportPro.totalCashPayments)} AED',
                     countData: from=='SE'?salesExPro.totalCountByCash.toString():reportPro.totalCashPaymentsCount.toString(),
                     textColor: orange770A);
@@ -179,7 +178,7 @@ class SalesByCashScreen extends StatelessWidget {
                                     ),
                                     if (!item.isExpandedList)
                                       Text_Widget(
-                                        text: "${item.totalAmount} AED", fontSize: font14,fontweight: FontWeight.w600,),
+                                        text: "${item.cash} AED", fontSize: font14,fontweight: FontWeight.w600,),
 
                                   ],
                                 ),
@@ -188,7 +187,7 @@ class SalesByCashScreen extends StatelessWidget {
                                   child: Row(
                                     children: [
                                       Text_Widget(
-                                          text: "Bottle count", fontSize: font11),
+                                          text: "Water", fontSize: font11),
                                       Container(
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 6),
@@ -201,7 +200,7 @@ class SalesByCashScreen extends StatelessWidget {
                                           borderRadius: BorderRadius.circular(16),
                                         ),
                                         child: Text_Widget(
-                                            text:item.bottleCount.toString(),
+                                            text:item.waterQuantity.toString(),
                                             fontSize: font14,fontweight: FontWeight.w600
                                         ),
                                       )
@@ -348,7 +347,7 @@ class SalesByCashScreen extends StatelessWidget {
                                               ],
                                             ),
                                             Text_Widget(
-                                              text: "${item.totalAmount} AED", fontSize: font14,fontweight: FontWeight.w600,),
+                                              text: "${item.cash} AED", fontSize: font14,fontweight: FontWeight.w600,),
                                           ],
                                         ),
                                       ),

@@ -23,8 +23,9 @@ import 'enquiryHomeScreen.dart';
 import 'followUpHomeScreen.dart';
 
 class HomeScreenForSalesExecutive extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId;
-  HomeScreenForSalesExecutive({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId});
+  String userId,userName,userPhone,region,regionId,taskId;
+  HomeScreenForSalesExecutive({super.key,required this.userId,required this.userName,required this.userPhone,
+    required this.region,required this.regionId,required this.taskId,});
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +68,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   ? whiteFFFF
                                   : black0000,
                               onPressed: () {
+
                                 if(saleExProvider.isHomeListLoading == true){
                                   return;
                                 }
@@ -78,7 +80,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 saleExProvider.setHomeFromDate(day);
                                 saleExProvider.setHomeToDate(day);
                                 if(!saleExProvider.isHomeListLoading){
-                                  saleExProvider.fetchEnquiries(userId,"SAVED",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
+                                  saleExProvider.fetchEnquiries(userId,"SAVED",regionId,saleExProvider.homeSelectedRoute,firstDate,tomorrowEnd);
                                 }
 
                               },
@@ -110,7 +112,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 saleExProvider.setHomeFromDate(day);
                                 saleExProvider.setHomeToDate(day);
                                 if(!saleExProvider.isHomeListLoading){
-                                  saleExProvider.fetchEnquiries(userId,"SAVED",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
+                                  saleExProvider.fetchEnquiries(userId,"SAVED",regionId,saleExProvider.homeSelectedRoute,firstDate,tomorrowEnd);
                                 }
 
                               },
@@ -143,7 +145,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 saleExProvider.setHomeFromDate(day);
                                 saleExProvider.setHomeToDate(day);
                                 if(!saleExProvider.isHomeListLoading){
-                                  saleExProvider.fetchEnquiries(userId,"SALE",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
+                                  saleExProvider.fetchEnquiries(userId,"SALE",regionId,saleExProvider.homeSelectedRoute,firstDate,tomorrowEnd);
                                 }
 
                               },
@@ -174,7 +176,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 saleExProvider.setHomeFromDate(day);
                                 saleExProvider.setHomeToDate(day);
                                 if(!saleExProvider.isHomeListLoading){
-                                  saleExProvider.fetchEnquiries(userId,"SALE",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
+                                  saleExProvider.fetchEnquiries(userId,"SALE",regionId,saleExProvider.homeSelectedRoute,firstDate,tomorrowEnd);
                                 }
 
                               },
@@ -192,6 +194,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                         backgroundColor: value.currentTabHome == 'Follow-Up' ? blue3F9D : greyF3F3,
                         textColor: value.currentTabHome == 'Follow-Up' ? whiteFFFF : black0000,
                         onPressed: () {
+                          value.updateTabHome('Follow-Up');
                           print("clicked follow up1111");
                           saleExProvider.enquiryStatusCount = 0;
                           saleExProvider.enquiriesList.clear();
@@ -200,17 +203,14 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                           if(saleExProvider.isHomeListLoading == true){
                                   return;
                                 }saleExProvider.clearCalenderController();
-                          value.updateTabHome('Follow-Up');
+
                           DateTime now = DateTime.now();
                           final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
                           final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59, 999); // Current day end
                           saleExProvider.setHomeFromDate(now);
                           saleExProvider.setHomeToDate(now);
                           if (!saleExProvider.isHomeListLoading) {
-                            print(todayStart);
-                            print(todayEnd);
-                            print("todayEnd");
-                            saleExProvider.fetchEnquiries(userId, "FOLLOW_UP", regionId, saleExProvider.selectedRoute, todayStart, todayEnd);
+                            saleExProvider.fetchEnquiries(userId, "FOLLOW_UP", regionId, saleExProvider.homeSelectedRoute, todayStart, todayEnd);
                           }
                         },
                       ),
@@ -244,7 +244,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                             print(todayStart);
                             print(todayEnd);
                             print("todayEnd11111111");
-                            saleExProvider.fetchEnquiries(userId, "FOLLOW_UP", regionId, saleExProvider.selectedRoute, todayStart, todayEnd);
+                            saleExProvider.fetchEnquiries(userId, "FOLLOW_UP", regionId, saleExProvider.homeSelectedRoute, todayStart, todayEnd);
                           }
                         },
                       ),
@@ -279,7 +279,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999)
                                       .toUtc();
                                   salesExPro.setHomeFromDate(selectedDate);
-                                  salesExPro.fetchEnquiries(userId,salesExPro.enquiryStatusName(mainPro.currentTabHome),regionId,salesExPro.selectedRoute,firstDate,endDate);
+                                  salesExPro.fetchEnquiries(userId,salesExPro.enquiryStatusName(mainPro.currentTabHome),regionId,salesExPro.homeSelectedRoute,firstDate,endDate);
                                 },
                               );
                             },
@@ -321,22 +321,21 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                               DateTime tomorrow = now.add(const Duration(days: 1));
                               selectDateDialogue(
                                 context: context,
-                                lastDate:  mainPro.currentTabHome == 'Follow-Up'?tomorrow:now,
+                                lastDate:  mainPro.currentTabHome == 'Follow-Up'?DateTime(2100):now,
                                 firstDate: DateTime(2015),
                                 initialDate:DateTime.now() ,
                                 iconColor: blue3F9D,
                                 onDateSelected: (DateTime selectedDate) async {
                                   if(salesExPro.homeFromDateTime!=null){
-                                    if (!selectedDate.isBefore(salesExPro.homeFromDateTime!)) {
+                                    // if (!selectedDate.isBefore(salesExPro.homeFromDateTime!)) {
 
                                       DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                       salesExPro.setHomeToDate(selectedDate);
-                                      print(endDate);
-                                      print("endDateendDateendDate");
-                                      salesExPro.fetchEnquiries(userId,salesExPro.enquiryStatusName(mainPro.currentTabHome),regionId,salesExPro.selectedRoute,salesExPro.homeFromDateTime,endDate);
-                                    }else{
-                                      showSnackbar(context,"Please select a To Date that is after the From Date");
-                                    }
+
+                                      salesExPro.fetchEnquiries(userId,salesExPro.enquiryStatusName(mainPro.currentTabHome),regionId,salesExPro.homeSelectedRoute,salesExPro.homeFromDateTime,endDate);
+                                    // }else{
+                                    //   showSnackbar(context,"Please select a To Date that is after the From Date");
+                                    // }
                                   }else{
                                     showSnackbar(context,"Please select from Date");
                                   }
@@ -492,7 +491,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                           Consumer2<SalesManProvider,SalesExecutiveProvider>(
                               builder: (context15,salesManPro,saleExPro,child) {
                               return StreamBuilder<int>(
-                                  stream: salesManPro.getNotViewedPendingOrdersStream(saleExPro.selectedRoute,regionId),
+                                  stream: salesManPro.getNotViewedPendingOrdersStreamSalesExecutive(saleExPro.homeSelectedRoute,regionId,userId),
                                   initialData: 0,
                                   builder: (context, snapshot) {
                                     int notViewedCount = snapshot.data ?? 0;
@@ -504,18 +503,23 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                               // color: Colors.red,
                                               padding: const EdgeInsets.only(top: 8),
                                               child: InkWell(
-                                                onTap: () async {
+                                                onTap: ()=>runOnce(() async {
                                                   salesManPro.buildingSearchClear();
-                                                  await salesManPro.fetchPhoneOrdersForSalesMan(regionId,salesExecutiveProvider.selectedRoute, "PENDING");
+                                                  DateTime now = DateTime.now();
+                                                  DateTime firstDate = DateTime(now.year, now.month, now.day);
+                                                  DateTime endDate =
+                                                  firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                                                  salesManPro.updatePhoneOrderDate(now);
+                                                  await salesManPro.fetchPhoneOrdersForSalesMan(regionId,'Sales Executive',salesExecutiveProvider.homeSelectedRoute, "PENDING",firstDate,endDate);
                                                   salesHomePro.selectCategoryPhoneOrder('Pending');
                                                   callNext(PhoneOrderScreen(
                                                     addedByName: userName,
                                                     addedById: userId,
                                                     addedByPhone: userPhone,
-                                                    userRouteNumber: salesExecutiveProvider.selectedRoute, fromWhere: 'SALES_EXECUTIVE', userDesignation: 'Sales Executive',
+                                                    userRouteNumber: salesExecutiveProvider.homeSelectedRoute, fromWhere: 'SALES_EXECUTIVE', userDesignation: 'Sales Executive',
                                                   ), context);
                                                   await salesManPro.markOrdersAsViewed(userId);
-                                                },
+                                                  }),
                                                 child: Container(
                                                   padding: const EdgeInsets.symmetric(vertical: 9,horizontal: 9),
                                                   margin: const EdgeInsets.symmetric(horizontal: 6),
@@ -632,34 +636,41 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.miniEndFloat,
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 10.0, right: 10),
-        child: Consumer<SalesExecutiveProvider>(
-          builder: (context2,provider,child) {
-            return FloatingActionButton(
-              shape: const CircleBorder(),
-              backgroundColor: blue3F9D,
-              onPressed: () {
-                provider.clearCalenderController();
-                provider.selectRoute(0);
-                provider.clearAddEnquiryControllers();
-                provider.fetchCouponRegionWise(region);
-                // provider.fetchPetBottlesAndAccessories(region);
-                provider.fetchPetBottlesAndAccessories(region);
-                provider.fetchLocation(provider.selectedRoute,region);
-                provider.updateIndex('Residence Customer');
-                provider.setSelectedCategory('Residence Customer');
+      floatingActionButton: Consumer<MainProvider>(builder:
+          (context56, value, child) {
+          return  value.currentTabHome != 'Enquiries'?const SizedBox.shrink():
+            Padding(
+            padding: const EdgeInsets.only(bottom: 10.0, right: 10),
+            child: Consumer<SalesExecutiveProvider>(
+              builder: (context2,provider,child) {
+                return FloatingActionButton(
+                  shape: const CircleBorder(),
+                  backgroundColor: blue3F9D,
+                  onPressed: () =>runOnce((){
+                    provider.clearCalenderController();
+                    provider.setHomeRouteForEnquiryRoute();
+                    provider.clearAddEnquiryControllers();
+                    provider.fetchCouponRegionWise(region);
+                    provider.fetchSuppliers();
 
-               callNext(EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
-                 regionId: regionId, fromWhere: 'NEW', enquiryId: ''), context);
-              },
-              child: const Icon(
-                Icons.add,
-                color: whiteFFFF,
-              ),
-            );
-          }
-        ),
+                    // provider.fetchPetBottlesAndAccessories(region);
+                    provider.fetchPetBottlesAndAccessories(region);
+                    provider.fetchLocation(provider.homeSelectedRoute,region);
+                    provider.updateIndex('Residence Customer');
+                    provider.setSelectedCategory('Residence Customer');
+
+                   callNext(EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
+                     regionId: regionId, fromWhere: 'NEW', enquiryId: '', userJobRole: 'Sales Executive', taskId: taskId,), context);
+                  }),
+                  child: const Icon(
+                    Icons.add,
+                    color: whiteFFFF,
+                  ),
+                );
+              }
+            ),
+          );
+        }
       ),
     );
   }
@@ -696,7 +707,7 @@ class CustomButton extends StatelessWidget {
     return GestureDetector(
       onTap: onPressed,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 15),
+        padding: const EdgeInsets.symmetric(horizontal: 15),
         height: height ?? 30,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),

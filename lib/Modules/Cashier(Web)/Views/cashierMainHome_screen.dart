@@ -2,9 +2,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../Constants/fontWeights.dart';
@@ -12,6 +14,7 @@ import '../../../Widgets/searchSelectField.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Branch Manager (web)/views/Accounts/DashboardScreen/widgets/sideBar.dart';
 import '../../Customer Care (Web)/Controllers/authProviderForCustomerCare.dart';
+import '../../Driver/views/homeScreen.dart/homeScreen.dart';
 import '../../store manager (Web)/Controllers/authProviderForStoreManager.dart';
 import '../../store manager (Web)/Controllers/store_manager_web_controller.dart';
 import '../../store manager (Web)/views/LoginScreen/loginScreenForStoreManager.dart';
@@ -25,6 +28,7 @@ import '../models/search_tabs_Model.dart';
 import 'cashier_homescreen.dart';
 import 'cashier_settlementreport.dart';
 import 'credit_settlement_screen.dart';
+import 'notifications.dart';
 
 class CashierMainHomeScreen extends StatelessWidget {
   String userName, userId, userPhone, regionId;
@@ -49,54 +53,107 @@ class CashierMainHomeScreen extends StatelessWidget {
           automaticallyImplyLeading: false,
           backgroundColor: whiteFFFF,
           actions: [
-            InkWell(
-              onTap: () {
-                print("asdasdasd");
-                showProfileDialog2(
-                  context,
-                  userName,
-                  "", // Pass phone number here, or a valid phone string
-                );
-              },
-              child: Row(
-                children: [
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
+            Row(
+              children: [
+                Consumer<CashierProvider>(
+                    builder: (context4,value4,child) {
+                      return Stack(
+                        children: [
+                          InkWell(
+                            onTap: () {
+                              value4.markNotificationsAsRead();
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => NotificationScreen_Cash(),
+                                  ));
+                            },
+                            child: const Icon(
+                              Icons.notifications_outlined,
+                              size: 32,
+                              color: blue3F9D,
+                            ),
+                          ),
+                          Consumer<CashierProvider>(
+                            builder: (context1, value, child) {
+                              if (value.unreadCount > 0) {
+                                return Positioned(
+                                  right: 0,
+                                  top: 0,
+                                  child: CircleAvatar(
+                                    radius: 7,
+                                    backgroundColor: red3B30,
+                                    child: Center(
+                                      child: Text_Widget(
+                                        text: value.unreadCount.toString(),
+                                        fontSize: font10,
+                                        fontweight: wt400,
+                                        color: whiteFFFF,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              } else {
+                                return SizedBox.shrink();
+                              }
+                            },
+                          ),
+                        ],
+                      );
+                    }
+                ),
+                sizedBoxWT20,
+                InkWell(
+                  onTap: () {
+                    print("asdasdasd");
+                    showProfileDialog2(
+                      context,
+                      userName,
+                      "", // Pass phone number here, or a valid phone string
+                    );
+                  },
+                  child: Row(
                     children: [
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
 
 
-                      Text(
-                        userName,
-                        style: GoogleFonts.poppins(
-                          color: blue2C3F,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                        ),
+                          Text(
+                            userName,
+                            style: GoogleFonts.poppins(
+                              color: blue2C3F,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
+                          ),
+                          Text(
+                            userPhone,
+                            style: GoogleFonts.poppins(
+                              color: grey5454,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
                       ),
-                      Text(
-                        userPhone,
-                        style: GoogleFonts.poppins(
-                          color: grey5454,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                        ),
+                      SizedBox(
+                        width: 5,
                       ),
+                      Padding(
+                        padding: const EdgeInsets.only(right: 5),
+                        child: Image.asset(
+                          "assets/icons/prof.png",
+                          scale: 5,
+                        ),
+                      )
                     ],
                   ),
-                  SizedBox(
-                    width: 5,
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 5),
-                    child: Image.asset(
-                      "assets/icons/prof.png",
-                      scale: 5,
-                    ),
-                  )
-                ],
-              ),
-            ),
+                ),
+              ],
+            )
+
           ],
         ),
         body: SingleChildScrollView(
@@ -356,6 +413,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                     child:Consumer<CashierProvider>(
                       builder: (context32,cashierPro,child) {
                         print('F REOFERJKERF ');
+
                         return GridView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
@@ -376,6 +434,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                 children: [
                                   InkWell(
                                     onTap: () async {
+                                      print("clikedd//////////////////");
                                       DateTime day = DateTime.now();
                                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                                       DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
@@ -394,7 +453,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                           await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate,isSalesmenRequired: false);
                                           cashierPro.setSearchFocused(false);
                                           FocusScope.of(context).unfocus();
-                                          await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
+
                                           cashierPro.fetchCreditAmount(item.staffId);
 
                                           await cashierPro.fetchStoreStatusForCashier(
@@ -427,7 +486,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                               queryId: item.queryId,
                                               cashierId:userId,
                                               staffName: item.staffName,
-                                              routeList: item.routeNumber.join(','),
+                                              routeList: item.routeNumber.join(','),staffJobRole: item.staffJobRole,
                                             ),
                                             context,
                                           );
@@ -479,11 +538,14 @@ class CashierMainHomeScreen extends StatelessWidget {
                                                 queryId: item.queryId,
                                                 cashierId:userId,
                                                 staffName: item.staffName,
-                                                routeList: item.routeNumber.join(','),
+                                                routeList: item.routeNumber.join(','),staffJobRole: item.staffJobRole,
                                                 isSalesmenRequired: true,
                                               ),
                                               context,
                                             );
+                                            // if(item.queryCategory == "ROUTE"){
+                                            //   cashierPro.setDriverSelected(true);
+                                            // }
 
                                           } else {
                                             Navigator.of(context).pop(); // Close if no results
@@ -556,6 +618,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                                 child: Text(
                                                   item.staffJobRole=="Sales Executive"?item.staffName:
                                                   "${item.staffJobRole }: ${item.staffNameList.join(", ")}",
+                                                  maxLines: 2,
                                                   style: TextStyle(
                                                       fontSize: width / 110,
                                                       fontWeight: FontWeight.w400,

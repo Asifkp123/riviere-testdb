@@ -10,6 +10,7 @@ import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/my_functions.dart';
+import '../../../../../../Models/productModel.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
@@ -57,7 +58,7 @@ class _ScanQrScreenForProductReplaceState extends State<ScanQrScreenForProductRe
     var width = MediaQuery.of(context).size.width;
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) {
-        alertStandBy2ScanQr(context, widget.userId, widget.userName, widget.userPhone, widget.request.serviceRequestId,widget.request);
+        alertStandBy2ScanQr(context, widget.userId, widget.userName, widget.userPhone,widget.userRegion,widget.userRegionId, widget.request.serviceRequestId,widget.request);
       }
     });
     return Scaffold(
@@ -127,7 +128,7 @@ class _ScanQrScreenForProductReplaceState extends State<ScanQrScreenForProductRe
       ),);
   }
 }
-void alertStandBy2ScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone,String id,
+void alertStandBy2ScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone,String region,String regionId,String id,
     ServiceRequestSalesMan request) {
   showDialog(
     context: context,
@@ -224,8 +225,9 @@ void alertStandBy2ScanQr(BuildContext context,String addedById,String addedByNam
                 sizedBoxWT8,
                 InkWell(
                   onTap: () {
-                    callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:request.serviceRequestId,from:"returnProduct",
-                      request: request,), context);
+                    callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,
+                      addedByName: addedByName,requestId:request.serviceRequestId,from:"returnProduct",
+                      request: request, region: '', regionId: '', serialNumber: '', products: ServiceProductModel.empty(),), context);
 
                     // Navigator.of(context).pop();
                   },
@@ -262,11 +264,11 @@ void replaceSuccessAlertDialog(BuildContext context,addedById,addedByName,addedB
 
         Navigator.of(context).pop();
         callNextReplacement(
-            Servicerequestlistscreen(
+            PendingTaskScreenForSalesMan(
               addedbyPhone: addedByPhone,
               addedById: addedById,
               addedbyName: addedByName,
-              addedRoute: '',
+              addedRoute: '', region: '', regionId: '', taskId: '',
             ),context);
 
       });

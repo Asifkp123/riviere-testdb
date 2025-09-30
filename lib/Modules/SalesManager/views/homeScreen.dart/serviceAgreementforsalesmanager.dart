@@ -12,6 +12,7 @@ import '../../../../../Constants/myColors.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Salesman/controllers/salesManProvider.dart';
+import '../../../Salesman/widgets/InvoicePreviewScreen.dart';
 
 
 class ServiceAgreementForSalesManager extends StatelessWidget {
@@ -37,9 +38,15 @@ class ServiceAgreementForSalesManager extends StatelessWidget {
                     physics: const NeverScrollableScrollPhysics(),
                     itemBuilder: (context58, index) {
                       var item=provider.filterserviceAgreementsBySalesManager[index];
+
+                      int originalIndex = provider.serviceAgreementsBySalesManager.indexWhere(
+                              (originalItem) => originalItem.billId == item.billId
+                      );
                       return InkWell(
                         onTap: () {
-                          provider.toggleExtra(index);
+                          if (originalIndex != -1) {
+                            provider.toggleExtra(originalIndex);
+                          }
                         },
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 300),
@@ -157,8 +164,8 @@ class ServiceAgreementForSalesManager extends StatelessWidget {
                                     );
 
                                   }):const SizedBox.shrink(),
-                              // Expanded content
-                              if (item.isExpanded)
+                              if (originalIndex != -1 &&
+                                  provider.serviceAgreementsBySalesManager[originalIndex].isExpanded)
                                 Column(
                                   children: [
                                     sizedBoxHT10,
@@ -175,9 +182,7 @@ class ServiceAgreementForSalesManager extends StatelessWidget {
                                           fontSize: font12,
                                           color: Colors.black,
                                         ),
-                                        const SizedBox(
-                                          width: 5,
-                                        ),
+                                        Text("- "),
                                         Text_Widget(
                                           text: item.addedByName,
                                           fontSize: font12,
@@ -305,54 +310,120 @@ class ServiceAgreementForSalesManager extends StatelessWidget {
                                       ],
                                     ),
                                     sizedBoxHT16,
-                                    Consumer<ServiceAgreementProviderForSalesMan>(
-                                        builder: (context54,serviceProvider,child) {
-
-                                          return serviceProvider.isGeneratePdf?const SizedBox(
-                                              height: 18,
-                                              width: 18,
-                                              child: CircularProgressIndicator(color: blue2C3F,)):
-                                          InkWell(
-                                            onTap: () async {
-                                              // serviceProvider.isLoadingPdf(true);
-                                              // await ServiceAgreementsPdfExportInDb.shareServiceAgreementPdf(
-                                              //     agreementType:item.agreementType.isNotEmpty? item.agreementType[0] + item.agreementType.substring(1).toLowerCase():"",
-                                              //     customerData: item,
-                                              //     serviceProvider: serviceProvider,
-                                              //     totalAmount: item.totalPrice,
-                                              //     userPhone: userPhone,
-                                              //     context: context
-                                              // );
-                                            },
-                                            child: Container(
-                                              height: height / 19,
-                                              decoration: BoxDecoration(
-                                                color: Colors.white,
-                                                borderRadius: BorderRadius.circular(10),
-                                                border: Border.all(
-                                                    color: Colors.black, width: 0.5),
-                                              ),
-                                              child:Row(
-                                                mainAxisAlignment: MainAxisAlignment.center,
-                                                children: [
-                                                  Image.asset(
-                                                    "assets/images/export.png",
-                                                    scale: 3,
-                                                  ),
-                                                  const SizedBox(
-                                                    width: 7,
-                                                  ),
-                                                  Text_Widget(
-                                                    text: "Share Agreement",
-                                                    fontSize: 13,
-                                                    fontweight: wt500,
-                                                  )
-                                                ],
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                    )
+                                    Row(
+                                      children: [
+                                        sizedBoxHT16,
+                                        Expanded(
+                                          child: Consumer<ServiceAgreementProviderForSalesMan>(
+                                              builder: (context54, serviceProvider, child) {
+                                                return Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    Expanded(
+                                                      child: InkWell(
+                                                        onTap: serviceProvider.isGeneratePdf
+                                                            ? null
+                                                            : () async {
+                                                          print("Agreement Type: ${item.agreementType}");
+                                                          serviceProvider.isLoadingPdf(true);
+                                                          await ServiceAgreementsPdfExportInDb.shareServiceAgreementPdfHome(
+                                                            agreementType: item.agreementType.isNotEmpty ? item.agreementType[0] + item.agreementType.substring(1).toLowerCase() : "",
+                                                            customerData: item,
+                                                            serviceProvider: serviceProvider,
+                                                            totalAmount: item.totalPrice,
+                                                            userPhone: userPhone,
+                                                            context: context,
+                                                          );
+                                                        },
+                                                        child: Container(
+                                                          height: height / 19,
+                                                          alignment: Alignment.center,
+                                                          decoration: BoxDecoration(
+                                                            color: Colors.white,
+                                                            borderRadius: BorderRadius.circular(10),
+                                                            border: Border.all(color: Colors.black, width: 0.5),
+                                                          ),
+                                                          child: serviceProvider.isGeneratePdf
+                                                              ? const SizedBox(
+                                                            height: 18,
+                                                            width: 18,
+                                                            child: CircularProgressIndicator(color: blue2C3F),
+                                                          )
+                                                              : Row(
+                                                            mainAxisAlignment: MainAxisAlignment.center,
+                                                            children: [
+                                                              Image.asset(
+                                                                "assets/images/export.png",
+                                                                scale: 3,
+                                                              ),
+                                                              const SizedBox(width: 7),
+                                                              Text_Widget(
+                                                                text: "Share Agreement",
+                                                                fontSize: 13,
+                                                                fontweight: wt500,
+                                                              )
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    sizedBoxWT10,
+                                                    Expanded(
+                                                      child: InkWell(
+                                                        onTap: serviceProvider.isGeneratePdfView
+                                                            ? null
+                                                            : () async {
+                                                          serviceProvider.isLoadingPdfVew(true);
+                                                          final pdfBytes = await ServiceAgreementsPdfExportInDb.previewServiceAgreementPdfHome(
+                                                            agreementType: item.agreementType.isNotEmpty ? item.agreementType[0] + item.agreementType.substring(1).toLowerCase() : "",
+                                                            customerData: item,
+                                                            serviceProvider: serviceProvider,
+                                                            totalAmount: item.totalPrice,
+                                                            userPhone: userPhone,
+                                                            context: context,
+                                                          );
+                                                          Navigator.push(
+                                                            context,
+                                                            MaterialPageRoute(builder: (_) => InvoicePreviewScreen(pdfBytes: pdfBytes, fromWhere: 'Agreement')),
+                                                          );
+                                                          serviceProvider.isLoadingPdfVew(false);
+                                                        },
+                                                        child: Container(
+                                                          height: height / 19,
+                                                          alignment: Alignment.center,
+                                                          decoration: BoxDecoration(
+                                                            color: Colors.white,
+                                                            borderRadius: BorderRadius.circular(10),
+                                                            border: Border.all(color: Colors.black, width: 0.5),
+                                                          ),
+                                                          child: serviceProvider.isGeneratePdfView
+                                                              ? const SizedBox(
+                                                            height: 18,
+                                                            width: 18,
+                                                            child: CircularProgressIndicator(color: blue2C3F),
+                                                          )
+                                                              : Row(
+                                                            mainAxisAlignment: MainAxisAlignment.center,
+                                                            children: [
+                                                              const Icon(Icons.remove_red_eye, color: blue3F9D),
+                                                              const SizedBox(width: 7),
+                                                              Text_Widget(
+                                                                text: "View Agreement",
+                                                                fontSize: 13,
+                                                                fontweight: wt500,
+                                                              )
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                );
+                                              }
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ],
                                 ),
                               sizedBoxHT10,

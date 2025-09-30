@@ -50,7 +50,7 @@ class FocRequestsScreen extends StatelessWidget {
                   return
                        CustomToggleSwitchForRoute(
                     // categories: const ['Pending', 'Requested','Approved'],
-                    categories: const ['Pending','Approved'],
+                    categories: const ['Pending','Approved','Rejected'],
                     selectedCategory: selectedCategory,
                     onCategorySelected: (category) {
 
@@ -109,12 +109,15 @@ class FocRequestsScreen extends StatelessWidget {
       salesManagerPro.selectedRoute = '';
       salesManagerPro.salesReportFromDate = '';
       salesManagerPro.salesReportToDate = '';
+      salesManagerPro.salesReportFromDateTime = null;
+      salesManagerPro.salesReportToDateTime = null;
 
       await salesManagerPro.fetchFOCStatusWiseData(
         addedRegion,
         category.toUpperCase(),
         firstDate,
         endDate,
+        context
       );
     } catch (e) {
       salesManagerPro.errorMessage = 'Failed to load data: $e';
@@ -134,16 +137,19 @@ class FocRequestsScreen extends StatelessWidget {
           addedRegion: addedRegion,
           regionId: addedRegionId, fromWhere: 'Pending',
         );
-      case "Requested":
+      case "Rejected":
         return PendingFocRequestsScreen(
           addedById: addedById,
           addedByName: addedByName,
           addedByPhone: addedByPhone,
           addedRegion: addedRegion,
-          regionId: addedRegionId, fromWhere: 'Requested',
+          regionId: addedRegionId, fromWhere: 'Rejected',
         );
       case "Approved":
-        return ApprovedFocRequestsScreen(addedRegion: addedRegion,regionId: addedRegionId,fromWhere: 'Approved');
+        return ApprovedFocRequestsScreen(
+            addedRegion: addedRegion,
+            regionId: addedRegionId,
+            fromWhere: 'Approved');
       default:
         return const Center(child: Text("No Data Available"));
     }

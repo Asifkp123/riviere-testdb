@@ -109,9 +109,9 @@ class VacationNextDeliveryDateWidget extends StatelessWidget {
             }else{
               final DateTime? picked = await showDatePicker(
                 context: context,
-                initialDate: provider.vacationToDate!,
-                firstDate: provider.vacationToDate!,
-                lastDate: DateTime.now().add(Duration(days: 365)),
+                initialDate: provider.vacationToDate!.add(const Duration(days: 1)),
+                firstDate: provider.vacationToDate!.add(const Duration(days: 1)),
+                lastDate: DateTime.now().add(const Duration(days: 365)),
               );
               if (picked != null) {
                 provider.setVacationNextDeliveryDate(picked);

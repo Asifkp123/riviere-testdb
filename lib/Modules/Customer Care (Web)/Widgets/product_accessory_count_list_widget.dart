@@ -3,9 +3,14 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/addNewCustomer.dart';
 
+import '../../../Models/newProductModel.dart';
 import '../../../Models/productModel.dart';
+import '../../../Widgets/new_addcustomer.dart';
+import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../Controllers/CustomerCareWebMainProvider.dart';
 import '../views/widgets/customerFormData.dart';
+
 
 
 Widget accessoryProductListWidget(
@@ -13,70 +18,53 @@ Widget accessoryProductListWidget(
     CustomerFormData customerFormData,
     ) {
   print("Rendering accessoryProductListWidget with ${existingAccessoriesList.length} items");
-  print("Accessories: ${existingAccessoriesList.map((p) => '${p.productName}: Sale=${p.productSaleQuantity.text}, Facility=${p.productFacilityQuantity.text}, SalesCount=${p.salesCount}, Plans=${p.plans}, IsSelected=${p.isSelected}').toList()}");
+  print("Accessories: ${existingAccessoriesList.map((p) => '${p.productName}: Count=${p.productSaleQuantity.text}, SalesCount=${p.salesCount}, Plans=${p.plans}, IsSelected=${p.isSelected}').toList()}");
 
   customerFormData.initializeAccessoryFocusNodes(existingAccessoriesList.length);
 
   return Consumer<SalesExecutiveProvider>(
     builder: (context, salesProvider, child) {
       print("Consumer rebuilding with ${salesProvider.existingAccessoriesList.length} items");
-      return Column(
-        children: List.generate(existingAccessoriesList.length, (index) {
+      return GridView.builder(
+        shrinkWrap: true,
+        padding: EdgeInsets.zero, // Remove padding
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 6,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 1, // Reduce vertical spacing between items
+          childAspectRatio: 3,
+        ),
+        itemCount: existingAccessoriesList.length,
+        itemBuilder: (context, index) {
           final item = existingAccessoriesList[index];
-
-          final saleFocus = customerFormData.accessorySaleFocusNodes[index];
-          final facilityFocus = customerFormData.accessoryFacilityFocusNodes[index];
-          final nextSaleFocus = index < existingAccessoriesList.length - 1
+          final focus = customerFormData.accessorySaleFocusNodes[index];
+          final nextFocus = index < existingAccessoriesList.length - 1
               ? customerFormData.accessorySaleFocusNodes[index + 1]
               : customerFormData.remarkFocus;
 
-          return Row(
-            children: [
-              Expanded(
-                child: _buildFormField(
-                  controller: item.productSaleQuantity,
-                  label: "${item.productName} Sale",
-                  hint: "Enter Count",
-                  focusNode: saleFocus,
-                  nextFocus: facilityFocus,
-                  isNumeric: true,
-                  onChanged: (value) {
-                    final qty = int.tryParse(value) ?? 0;
-                    item.salesCount = qty + (int.tryParse(item.productFacilityQuantity.text) ?? 0);
-                    item.isSelected = item.salesCount > 0;
-                    item.plans = qty > 0 ? 'Sale' : (int.tryParse(item.productFacilityQuantity.text) ?? 0) > 0 ? 'Facility' : '';
-                    print("Updated ${item.productName}: Sale=$value, SalesCount=${item.salesCount}, Plans=${item.plans}, IsSelected=${item.isSelected}");
-                    salesProvider.notifyListeners();
-                  },
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _buildFormField(
-                  controller: item.productFacilityQuantity,
-                  label: "${item.productName} Facility",
-                  hint: "Enter Count",
-                  focusNode: facilityFocus,
-                  nextFocus: nextSaleFocus,
-                  isNumeric: true,
-                  onChanged: (value) {
-                    final qty = int.tryParse(value) ?? 0;
-                    item.salesCount = (int.tryParse(item.productSaleQuantity.text) ?? 0) + qty;
-                    item.isSelected = item.salesCount > 0;
-                    item.plans = qty > 0 ? 'Facility' : (int.tryParse(item.productSaleQuantity.text) ?? 0) > 0 ? 'Sale' : '';
-                    print("Updated ${item.productName}: Facility=$value, SalesCount=${item.salesCount}, Plans=${item.plans}, IsSelected=${item.isSelected}");
-                    salesProvider.notifyListeners();
-                  },
-                ),
-              ),
-            ],
+          return _buildFormField(
+            controller: item.productSaleQuantity,
+            label: item.productName,
+            hint: "Enter Count",
+            focusNode: focus,
+            nextFocus: nextFocus,
+            isNumeric: true,
+            onChanged: (value) {
+              final qty = int.tryParse(value) ?? 0;
+              item.salesCount = qty;
+              item.isSelected = qty > 0;
+              item.plans = qty > 0 ? 'Sale' : '';
+              item.productFacilityQuantity.text = '0';
+              print("Updated ${item.productName}: Count=$value, SalesCount=${item.salesCount}, Plans=${item.plans}, IsSelected=${item.isSelected}");
+              salesProvider.notifyListeners();
+            },
           );
-        }),
+        },
       );
     },
   );
 }
-
 
 Widget _buildFormField({
   required TextEditingController controller,
@@ -85,24 +73,25 @@ Widget _buildFormField({
   required FocusNode focusNode,
   FocusNode? nextFocus,
   bool isRequired = false,
-  TextInputType keyboardType = TextInputType.text, // Default: Text input
+  TextInputType keyboardType = TextInputType.text,
   Widget? suffix,
   bool readOnly = false,
   VoidCallback? onTap,
   VoidCallback? onEditingComplete,
-  int? maxLength, // Optional: Limit input length
+  int? maxLength,
   bool isNumeric = false,
   Function(String)? onChanged,
   String? Function(String?)? validator,
-  InputDecoration? decoration,// NEW: Option to allow only numbers
+  InputDecoration? decoration,
 }) {
   return Padding(
-    padding: const EdgeInsets.only(bottom: 12),
+    padding: EdgeInsets.zero, // Remove padding
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min, // Tighten the layout
       children: [
         Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 5),
+          padding: const EdgeInsets.only(left: 4, bottom: 2), // Minimal bottom padding
           child: Row(
             children: [
               Text(
@@ -129,14 +118,6 @@ Widget _buildFormField({
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
-// boxShadow: [
-//   BoxShadow(
-//     color: Colors.black.withOpacity(0.1),
-//     offset: const Offset(0, 4),
-//     blurRadius: 8,
-//     spreadRadius: -1,
-//   ),
-// ],
           ),
           child: TextFormField(
             onEditingComplete: onEditingComplete,
@@ -146,12 +127,10 @@ Widget _buildFormField({
             readOnly: readOnly,
             onTap: onTap,
             inputFormatters: [
-              if (maxLength != null)
-                LengthLimitingTextInputFormatter(maxLength), // Limit input
-              if (isNumeric)
-                FilteringTextInputFormatter.digitsOnly, // Allow only numbers
+              if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
+              if (isNumeric) FilteringTextInputFormatter.digitsOnly,
             ],
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 15,
               fontFamily: 'Google Poppins',
             ),
@@ -162,15 +141,12 @@ Widget _buildFormField({
                 color: Colors.grey[400],
                 fontFamily: 'Google Poppins',
               ),
-              contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10), // Reduced vertical padding
               border: InputBorder.none,
               suffixIcon: suffix,
             ),
             validator: isRequired
-                ? (value) => (value == null || value.isEmpty)
-                ? 'This field is required'
-                : null
+                ? (value) => (value == null || value.isEmpty) ? 'This field is required' : null
                 : null,
             onFieldSubmitted: (_) {
               if (nextFocus != null) {
@@ -182,4 +158,122 @@ Widget _buildFormField({
       ],
     ),
   );
+}
+
+Widget couponProductListWidget(
+    List<CouponSelection> couponList,
+    CustomerFormData customerFormData,
+    ) {
+  customerFormData.initializeCouponFocusNodes(couponList.length);
+
+  return GridView.builder(
+    padding: EdgeInsets.zero, // Remove padding
+    shrinkWrap: true,
+    physics: const NeverScrollableScrollPhysics(),
+    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 6,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 1, // Reduce vertical spacing between items
+        childAspectRatio: 3,
+    ),
+    itemCount: couponList.length,
+    itemBuilder: (context, index) {
+      final item = couponList[index];
+      final focus = customerFormData.couponFocusNodes[index];
+      final nextFocus = index < couponList.length - 1
+          ? customerFormData.couponFocusNodes[index + 1]
+          : customerFormData.remarkFocus;
+
+      return _buildFormField(
+        controller: item.countController,
+        label: item.coupon.name,
+        hint: "Enter Count",
+        focusNode: focus,
+        nextFocus: nextFocus,
+        isNumeric: true,
+        onChanged: (value) {
+          final qty = int.tryParse(value) ?? 0;
+          print("Coupon ${item.coupon.name} -> $qty");
+        },
+      );
+    },
+  );
+}
+
+// Main UI Structure
+class MyWidget extends StatelessWidget {
+  final CustomerFormData _customerFormData;
+
+  MyWidget(this._customerFormData);
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min, // Tighten the layout
+      children: [
+        Text_Widget(
+          text: 'In Hand Products',
+          fontSize: 18,
+          fontweight: FontWeight.w500,
+          color: const Color(0xFF000000),
+        ),
+        Consumer<CustomerCareWebMainProvider>(
+          builder: (context, pro, child) {
+            return pro.selectedIndex == 1
+                ? Row(
+              children: [
+                Expanded(
+                  child: buildFormField(
+                    controller: pro.fiveGallonDepositController,
+                    label: "Five Gallon Deposit",
+                    hint: "Enter Count",
+                    focusNode: _customerFormData.fiveGalloneDepositFocusNode,
+                    nextFocus: _customerFormData.fiveGallonFacilityFocusNode,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: buildFormField(
+                    controller: pro.fiveGallonFacilityController,
+                    label: "Five Gallon Facility",
+                    hint: "Enter Count",
+                    focusNode: _customerFormData.fiveGallonFacilityFocusNode,
+                    nextFocus: _customerFormData.miniDispenserSaleFocusNode,
+                  ),
+                ),
+              ],
+            )
+                : const SizedBox.shrink();
+          },
+        ),
+        Text_Widget(
+          text: 'Accessories',
+          fontSize: 14,
+          fontweight: FontWeight.w400,
+          color: const Color(0xFF000000),
+        ),
+        Consumer2<CustomerCareWebMainProvider, SalesExecutiveProvider>(
+          builder: (context, tabProvider, salesPro, child) {
+            return tabProvider.selectedIndex == 1
+                ? accessoryProductListWidget(salesPro.existingAccessoriesList, _customerFormData)
+                : const SizedBox.shrink();
+          },
+        ),
+        Text_Widget(
+          text: 'Coupon',
+          fontSize: 14,
+          fontweight: FontWeight.w400,
+          color: const Color(0xFF000000),
+        ),
+        Consumer2<CustomerCareWebMainProvider, SalesExecutiveProvider>(
+          builder: (context, tabProvider, salesPro, child) {
+            return tabProvider.selectedIndex == 1
+                ? couponProductListWidget(tabProvider.couponSelections, _customerFormData)
+                : const SizedBox.shrink();
+          },
+        ),
+      ],
+    );
+  }
 }

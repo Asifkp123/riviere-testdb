@@ -18,409 +18,6 @@ import '../../controllers/pagination_provider.dart';
 import '../../widgets/filter_buttons_for_admin.dart';
 import 'all_content_for_phone_orders.dart';
 
-// class PhoneOrdersHomeForAdmin extends StatelessWidget {
-//     PhoneOrdersHomeForAdmin({super.key});
-//    List<String> generateRoutes() {
-//      return List.generate(
-//        55,
-//            (index) => 'Route-${101 + index}',
-//      );
-//    }
-//    List<String> enquiryBy = [
-//      'Sales Executive',
-//      'Call Center',
-//      'Sales Man',
-//    ];
-//
-//     final List<FilterItem> items = [
-//       FilterItem(name: 'Pending', count: 250),
-//       FilterItem(name: 'Delivered', count: 10),
-//       FilterItem(name: 'Cancelled', count: 5),
-//       FilterItem(name: 'Rescheduled', count: 5),
-//     ];
-//    @override
-//    Widget build(BuildContext context) {
-//
-//      final width = MediaQuery.of(context).size.width;
-//      final selectedCategory = Provider.of<AdminController>(context);
-//      final dateProvider = Provider.of<AdminController>(context);
-//
-//
-//      return Scaffold(
-//        backgroundColor: whiteFFFF,
-//        body: Container(
-//          decoration: BoxDecoration(
-//            color: whiteFFFF,
-//            boxShadow: [
-//              BoxShadow(
-//                color: const Color(0xFF000000).withOpacity(0.1),
-//                offset: const Offset(0, 10),
-//                blurRadius: 10,
-//                spreadRadius: -10,
-//              ),
-//              BoxShadow(
-//                color: const Color(0xFF000000).withOpacity(0.2),
-//                offset: const Offset(0, 20),
-//                blurRadius: 20,
-//                spreadRadius: -20,
-//              ),
-//            ],
-//            borderRadius: BorderRadius.circular(10),
-//          ),
-//          child: Padding(
-//            padding: const EdgeInsets.all(8.0),
-//            child: Column(
-//              children: [
-//                Row(
-//                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                  children: [
-//                    Text_Widget(
-//                      text: 'Phone Orders',
-//                      fontSize: 22,
-//                      fontweight: wt500,
-//                      color: black1111,
-//                    ),
-//                    Container(
-//                      width: width / 8,
-//                      height: 44,
-//                      padding: const EdgeInsets.fromLTRB(15, 10, 18, 10),
-//                      decoration: BoxDecoration(
-//                        color: whiteFFFF,
-//                        border: Border.all(color: grey9B9B),
-//                        borderRadius: BorderRadius.circular(30),
-//                        boxShadow: const [
-//                          BoxShadow(
-//                            color: Color(0x1A000000),
-//                            offset: Offset(0, 4),
-//                            blurRadius: 10,
-//                            spreadRadius: -2,
-//                          ),
-//                          BoxShadow(
-//                            color: Color(0x33000000),
-//                            offset: Offset(0, 4),
-//                            blurRadius: 10,
-//                            spreadRadius: -2,
-//                          ),
-//                        ],
-//                      ),
-//                      child: const TextField(
-//                        textAlign: TextAlign.start,
-//                        textAlignVertical: TextAlignVertical.center,
-//                        decoration: InputDecoration(
-//                          contentPadding: EdgeInsets.symmetric(vertical: 10),
-//                          hintText: "Search here",
-//                          hintStyle: TextStyle(color: grey5454),
-//                          border: InputBorder.none,
-//                          prefixIcon: Icon(Icons.search, color: black1111),
-//                        ),
-//                      ),
-//                    ),
-//                  ],
-//                ),
-//                sizedBoxHT10,
-//                Container(
-//                  padding: const EdgeInsets.all(16),
-//                  decoration: const BoxDecoration(
-//                    color: whiteFFFF,
-//                    boxShadow: [
-//                      BoxShadow(
-//                        color: Color(0x1A000000),
-//                        offset: Offset(1, 4),
-//                        blurRadius: 15,
-//                        spreadRadius: 0,
-//                      ),
-//                    ],
-//                  ),
-//                  child: Column(
-//                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                    children: [
-//                      Row(
-//
-//                        children: [
-//                          Align(
-//                            alignment: Alignment.centerLeft,
-//                            child: FilterButtonsForAdmin(
-//                              unSelectedTextColor: grey5454,
-//                              borderColor: grey9B9B,
-//                              unSelectedColor: whiteFFFF,
-//                              items: [
-//                                FilterItem(name: 'All', count: 250),
-//                                FilterItem(name: 'Abu Dhabi', count: 10),
-//                                FilterItem(name: 'Sharjah', count: 5),
-//                                FilterItem(name: 'Ajman', count: 5),
-//                                FilterItem(name: 'Al Ain', count: 5),
-//                              ],
-//                              onItemSelected: (item) {
-//                                selectedCategory.setSelectedCity(item.name);
-//                              },
-//                            ),
-//                          ),
-//                          sizedBoxWT10,
-//                          Expanded(
-//                            child: Row(
-//
-//                              children: [
-//                                Expanded(
-//                                  child: CustomAutocomplete(
-//                                 //   width: width / 6.90,
-//                                    height: 44,
-//                                    title: "",
-//                                    hintText: "Routes",
-//                                    options: generateRoutes(),
-//                                    onSelected: (String selection) {},
-//                                    borderRadius: 30,
-//                                    borderColor: grey9B9B,
-//                                    showShadow: true,
-//                                    showTitle: false,
-//                                  ),
-//                                ),
-//                                sizedBoxWT10,
-//                                Expanded(
-//                                  child: GestureDetector(
-//                                    onTap: () {
-//                                      dateProvider.selectFromDate(context);
-//                                    },
-//                                    child: Container(
-//                                      height: 44,
-//                                      padding: EdgeInsets.only( left: width / 80, right: width / 80),
-//                                      decoration: BoxDecoration(
-//                                        borderRadius: BorderRadius.circular(30),
-//                                        border: Border.all(color: grey9B9B, width: 1),
-//                                        boxShadow: const [
-//                                          BoxShadow(
-//                                            color: Color(0x1A000000),
-//                                            offset: Offset(0, 4),
-//                                            blurRadius: 10,
-//                                            spreadRadius: -2,
-//                                          ),
-//                                          BoxShadow(
-//                                            color: Color(0x33000000),
-//                                            offset: Offset(0, 4),
-//                                            blurRadius: 10,
-//                                            spreadRadius: -2,
-//                                          ),
-//                                        ],
-//                                        color: Colors.white,
-//                                      ),
-//                                      child: Row(
-//                                        crossAxisAlignment: CrossAxisAlignment.center,
-//                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                                        children: [
-//                                          Text_Widget(
-//                                            text: dateProvider.fromDate != null
-//                                                ? DateFormat('dd/MM/yyyy').format(dateProvider.fromDate!)
-//                                                : 'From Date',
-//                                            fontSize: width / 91.83,
-//                                            fontweight: wt400,
-//                                            color: grey5454,
-//                                          ),
-//
-//                                          Icon(
-//                                            Icons.calendar_month,
-//                                            size: width / 53.33,
-//                                            color: black1111,
-//                                          ),
-//                                        ],
-//                                      ),
-//                                    ),
-//                                  ),
-//                                ),
-//                                sizedBoxWT10,
-//                                Expanded(
-//                                  child: GestureDetector(
-//                                    onTap: () {
-//                                      dateProvider.selectToDate(context);
-//                                    },
-//                                    child: Container(
-//                                      height: 44,
-//                                      padding: EdgeInsets.only( left: width / 80, right: width / 80),
-//                                      decoration: BoxDecoration(
-//                                        borderRadius: BorderRadius.circular(30),
-//                                        border: Border.all(color: grey9B9B, width: 1),
-//                                        boxShadow: const [
-//                                          BoxShadow(
-//                                            color: Color(0x1A000000),
-//                                            offset: Offset(0, 4),
-//                                            blurRadius: 10,
-//                                            spreadRadius: -2,
-//                                          ),
-//                                          BoxShadow(
-//                                            color: Color(0x33000000),
-//                                            offset: Offset(0, 4),
-//                                            blurRadius: 10,
-//                                            spreadRadius: -2,
-//                                          ),
-//                                        ],
-//                                        color: Colors.white,
-//                                      ),
-//                                      child: Center(
-//                                        child: Row(
-//                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                                          crossAxisAlignment: CrossAxisAlignment.center,
-//                                          children: [
-//                                            Text_Widget(
-//                                              text: dateProvider.toDate != null
-//                                                  ? DateFormat('dd/MM/yyyy').format(dateProvider.toDate!)
-//                                                  : 'To Date',
-//                                              fontSize: width / 91.83,
-//                                              fontweight: wt400,
-//                                              color: grey5454,
-//                                            ),
-//                                            Icon(
-//                                              Icons.calendar_month,
-//                                              size: width / 53.33,
-//                                              color: black1111,
-//                                            ),
-//                                          ],
-//                                        ),
-//                                      ),
-//                                    ),
-//                                  ),
-//                                ),
-//                              ],
-//                            ),
-//                          ),
-//                        ],
-//                      ),
-//                      sizedBoxHT20,
-//                      Row(
-//                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                        crossAxisAlignment: CrossAxisAlignment.end,
-//                        children: [
-//                          Expanded(
-//                            child: Row(
-//                              children: [
-//                                Align(
-//                                  alignment: Alignment.centerLeft,
-//                                  child: FilterButtonsForAdmin(
-//                                    unSelectedTextColor: black0000,
-//                                    unSelectedColor: whiteF3F3,
-//                                    borderColor: Colors.transparent,
-//                                    borderRadius: 8,
-//                                    items: items,
-//                                    onItemSelected: (item) {
-//                                      int index = items.indexOf(item); // Get index of selected status
-//                                      selectedCategory.setSelectedIndex(index);
-//                                    },
-//                                  ),
-//                                ),
-//                              ],
-//                            ),
-//                          ),
-//                          Container(
-//                            width: width / 9.14,
-//                            padding: EdgeInsets.symmetric(horizontal: width / 106.6, vertical: width / 128),
-//                            decoration: BoxDecoration(
-//                              color: blue3F9D,
-//                              borderRadius: BorderRadius.circular(30),
-//                              boxShadow: const [
-//                                BoxShadow(
-//                                  color: Color(0xFF333333),
-//                                  offset: Offset(0, 4),
-//                                  blurRadius: 10,
-//                                  spreadRadius: -2,
-//                                ),
-//                              ],
-//                            ),
-//                            child: Row(
-//                              mainAxisAlignment: MainAxisAlignment.center,
-//                              children: [
-//                                Image.asset("assets/images/excel icon.png", width: width / 53.33, height: width / 53.33),
-//                                SizedBox(width: width / 300),
-//                                Text_Widget(
-//                                  text: "Download",
-//                                  fontSize: width / 80,
-//                                  fontweight: wt500,
-//                                  color: whiteFFFF,
-//                                ),
-//                              ],
-//                            ),
-//                          ),
-//                        ],
-//                      ),
-//                    ],
-//                  ),
-//
-//                ),
-//                sizedBoxHT10,
-//                Expanded(
-//                  child: SingleChildScrollView(
-//                    child: Center(
-//                      child: getContentForSelectedCategory(
-//                        context,
-//                        selectedCategory.selectedCity,
-//                        selectedCategory.selectedIndex,
-//                        width,
-//                      ),
-//                    ),
-//                  ),
-//                ),
-//              ],
-//            ),
-//          ),
-//        ),
-//      );
-//    }
-//
-//    // Widget getContentForSelectedCategory(
-//    //     BuildContext context, String category, double width) {
-//    //   switch (category) {
-//    //     case "Pending":
-//    //       return allContentForPhoneOrders(context);
-//    //     case "Delivered":
-//    //       return const Text('Abu Dhabi');
-//    //     case "Cancelled":
-//    //       return const Text('Dubai');
-//    //     case "Rescheduled":
-//    //       return const Text('Sharjah');
-//    //     case "Ajman":
-//    //       return const Text('Ajman');
-//    //     case "Al Ain":
-//    //       return const Text('Al Ain');
-//    //     default:
-//    //       return const Center(child: Text("No Orders Available"));
-//    //   }
-//    // }
-//
-//     Widget getContentForSelectedCategory(
-//         BuildContext context, String city, int index, double width) {
-//       if (city == "All" || (index == 0 && city == "Pending")) {
-//         // Display all content when "All" or "Pending" is selected
-//         return otherContentForPhoneOrders(context, index);
-//       } else {
-//         // Display specific content for other cities or filters
-//         switch (city) {
-//           case "Abu Dhabi":
-//             return const Text('Abu Dhabi Orders');
-//           case "Sharjah":
-//             return const Text('Sharjah Orders');
-//           case "Ajman":
-//             return const Text('Ajman Orders');
-//           case "Al Ain":
-//             return const Text('Al Ain Orders');
-//           default:
-//             return const Center(child: Text("No Orders Available"));
-//         }
-//       }
-//     }
-//
-//
-//     Widget otherContentForPhoneOrders(BuildContext context, int index) {
-//       // Return the content based on the selected status/index
-//       switch (index) {
-//         case 0: // Pending
-//           return allContentForPhoneOrders(context);
-//         case 1: // Delivered
-//           return const Text('Delivered Orders');
-//         case 2: // Cancelled
-//           return const Text('Cancelled Orders');
-//         default:
-//           return const Center(child: Text("No Orders Available"));
-//       }
-//     }
-//
-//
-// }
 
 class PhoneOrdersHomeForAdmin extends StatelessWidget {
   PhoneOrdersHomeForAdmin({super.key});
@@ -570,106 +167,434 @@ Timer? _debounce;
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
+                    // Row(
+                    //   children: [
+                    //     Expanded(
+                    //       flex: 2,
+                    //       child: SingleChildScrollView(
+                    //         scrollDirection: Axis.horizontal,
+                    //         child: FilterButtonsForAdmin(
+                    //           unSelectedColor: whiteFFFF,
+                    //           borderColor: grey9B9B,
+                    //           unSelectedTextColor: grey5454,
+                    //           items: [
+                    //             FilterItem(
+                    //               name: 'All',
+                    //               count: adminController.adminPhoneOrdersList.length,
+                    //             ),
+                    //             ...dateProvider.regionList.map((region) {
+                    //               final int count = adminController.adminPhoneOrdersList
+                    //                   .where((enq) => enq.region?.trim() == region.regionName)
+                    //                   .length;
+                    //
+                    //               return FilterItem(
+                    //                 name: region.regionName,
+                    //                 count: count,
+                    //               );
+                    //             }).toList(),
+                    //           ],
+                    //           onItemSelected: (item) {
+                    //             if (_debounce?.isActive ?? false) _debounce?.cancel();
+                    //
+                    //             _debounce = Timer(const Duration(milliseconds: 500), () {
+                    //               final index = [
+                    //                 FilterItem(
+                    //                   name: 'All',
+                    //                   count: adminController.adminPhoneOrdersList.length,
+                    //                 ),
+                    //                 ...dateProvider.regionList.map((region) {
+                    //                   final int count = adminController.adminPhoneOrdersList
+                    //                       .where((enq) => enq.region?.trim() == region.regionName)
+                    //                       .length;
+                    //                   return FilterItem(name: region.regionName, count: count);
+                    //                 })
+                    //               ].indexWhere((e) => e.name == item.name);
+                    //
+                    //               adminController.setSelectedCityIndex(index, item.name);
+                    //             });
+                    //           },
+                    //         ),
+                    //       ),
+                    //     ),
+                    //
+                    //     sizedBoxWT10,
+                    //     Expanded(
+                    //       flex: 3,
+                    //       child: Row(
+                    //         children: [
+                    //           Consumer<AdminProvider>(
+                    //             builder: (context, adminController, child) {
+                    //               final routeOptions = adminController.getRoutesByRegionsss(context, adminController.selectedCitys);
+                    //               print('Selected City: ${adminController.selectedCitys}');
+                    //               print('Route Options for CustomAutocomplete: $routeOptions');
+                    //               return Expanded(
+                    //                 child: CustomAutocomplete(
+                    //                   key: ValueKey(adminController.selectedCitys),
+                    //                   height: 44,
+                    //                   title: "",
+                    //                   hintText: "Routes",
+                    //                   options: routeOptions,
+                    //                   onSelected: (String? selection) {
+                    //                     if (selection != null) {
+                    //                       adminController.setSelectedRouteForPhoneOrder(selection);
+                    //                       print('Selected Route: $selection');
+                    //                     }
+                    //                   },
+                    //                   borderRadius: 30,
+                    //                   borderColor: grey9B9B,
+                    //                   showShadow: true,
+                    //                   showTitle: false,
+                    //                 ),
+                    //               );
+                    //             },
+                    //           ),
+                    //           sizedBoxWT10,
+                    //
+                    //           Expanded(
+                    //             child: GestureDetector(
+                    //               onTap: () {
+                    //                 dateProvider.selectFromDatePhoneOrder(context);
+                    //               },
+                    //               child: Container(
+                    //                 height: 44,
+                    //                 padding: EdgeInsets.only(
+                    //                   left: width / 80,
+                    //                   right: width / 80,
+                    //                 ),
+                    //                 decoration: BoxDecoration(
+                    //                   borderRadius: BorderRadius.circular(30),
+                    //                   border: Border.all(
+                    //                     color: grey9B9B,
+                    //                     width: 1,
+                    //                   ),
+                    //                   boxShadow: const [
+                    //                     BoxShadow(
+                    //                       color: Color(0x1A000000),
+                    //                       offset: Offset(0, 4),
+                    //                       blurRadius: 10,
+                    //                       spreadRadius: -2,
+                    //                     ),
+                    //                     BoxShadow(
+                    //                       color: Color(0x33000000),
+                    //                       offset: Offset(0, 4),
+                    //                       blurRadius: 10,
+                    //                       spreadRadius: -2,
+                    //                     ),
+                    //                   ],
+                    //                   color: Colors.white,
+                    //                 ),
+                    //                 child: Row(
+                    //                   crossAxisAlignment: CrossAxisAlignment.center,
+                    //                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    //                   children: [
+                    //                     Text_Widget(
+                    //                       text: dateProvider.fromPhoneOrderDate != null
+                    //                           ? DateFormat('dd/MM/yyyy').format(
+                    //                           dateProvider.fromPhoneOrderDate!)
+                    //                           : 'From Date',
+                    //                       fontSize: width / 110.83,
+                    //                       fontweight: wt400,
+                    //                       color: grey5454,
+                    //                     ),
+                    //                     Icon(
+                    //                       Icons.calendar_month,
+                    //                       size: width / 70.33,
+                    //                       color: black1111,
+                    //                     ),
+                    //                   ],
+                    //                 ),
+                    //               ),
+                    //             ),
+                    //           ),
+                    //           sizedBoxWT10,
+                    //           // To date picker
+                    //           Expanded(
+                    //             child: GestureDetector(
+                    //               onTap: () {
+                    //                 dateProvider.selectToDatePhoneOrder(context);
+                    //               },
+                    //               child: Container(
+                    //                 height: 44,
+                    //                 padding: EdgeInsets.only(
+                    //                   left: width / 70,
+                    //                   right: width / 70,
+                    //                 ),
+                    //                 decoration: BoxDecoration(
+                    //                   borderRadius: BorderRadius.circular(30),
+                    //                   border: Border.all(
+                    //                     color: grey9B9B,
+                    //                     width: 1,
+                    //                   ),
+                    //                   boxShadow: const [
+                    //                     BoxShadow(
+                    //                       color: Color(0x1A000000),
+                    //                       offset: Offset(0, 4),
+                    //                       blurRadius: 10,
+                    //                       spreadRadius: -2,
+                    //                     ),
+                    //                     BoxShadow(
+                    //                       color: Color(0x33000000),
+                    //                       offset: Offset(0, 4),
+                    //                       blurRadius: 10,
+                    //                       spreadRadius: -2,
+                    //                     ),
+                    //                   ],
+                    //                   color: Colors.white,
+                    //                 ),
+                    //                 child: Row(
+                    //                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    //                   crossAxisAlignment: CrossAxisAlignment.center,
+                    //                   children: [
+                    //                     Text_Widget(
+                    //                       text: dateProvider.toPhoneOrderDate != null
+                    //                           ? DateFormat('dd/MM/yyyy')
+                    //                           .format(dateProvider.toPhoneOrderDate!)
+                    //                           : 'To Date',
+                    //                       fontSize: width / 110.83,
+                    //                       fontweight: wt400,
+                    //                       color: grey5454,
+                    //                     ),
+                    //                     Icon(
+                    //                       Icons.calendar_month,
+                    //                       size: width / 70.33,
+                    //                       color: black1111,
+                    //                     ),
+                    //                   ],
+                    //                 ),
+                    //               ),
+                    //             ),
+                    //           ),
+                    //         ],
+                    //       ),
+                    //     ),
+                    //   ],
+                    // ),
                     Row(
                       children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: FilterButtonsForAdmin(
-                    unSelectedColor: whiteFFFF,
-                    borderColor: grey9B9B,
-                    unSelectedTextColor: grey5454,
-                    items: [
-                      // Add 'All' filter item first
-                      FilterItem(
-                        name: 'All',
-                        count: adminController.adminPhoneOrdersList.length,
-                      ),
-                      // Generate filter items from regionList with route counts
-                      ...dateProvider.regionList.map((region) {
-                        final int count = adminController.adminPhoneOrdersList
-                            .where((enq) => enq.region?.trim() == region.regionName)
-                            .length;
+                        Container(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: Container(
+                                  // color: Colors.red,
+                                  height: 80,
+                                  padding: const EdgeInsets.all(16),
+                                  child: Consumer<AdminProvider>(
+                                    builder: (context, value, child) {
+                                      final selectedRegion = value.selectedRegions;
+                                      var width = MediaQuery.of(context).size.width;
 
-                        return FilterItem(
-                          name: region.regionName,
-                          count: count,
-                        );
-                      }).toList(),
-                    ],
-                    onItemSelected: (item) {
-                      if (_debounce?.isActive ?? false) _debounce?.cancel();
+                                      return Row(
+                                        children: [
+                                          ///  Manually added "All" button
+                                          Padding(
+                                            padding: EdgeInsets.only(right: width / 80),
+                                            child: InkWell(
+                                              onTap: () async {
+                                                await value.fetchDsrStatusCounts(regionId: "All");
+                                                final selectedStatus = value.getSelectedStatus(); // you need this method or property
+                                                await value.fetchDsrClearanceRequestsAdmin(
+                                                  selectedStatus,
+                                                  selectedRegion: "All",
+                                                );
+                                                value.setSelectedRegionForDSR("All");
 
-                      _debounce = Timer(const Duration(milliseconds: 500), () {
-                        final index = [
-                          FilterItem(
-                            name: 'All',
-                            count: adminController.adminPhoneOrdersList.length,
+                                                value.setSelectedLocRegions("All", context);
+                                                print("hsdcjshdk");
+                                              },
+                                              child: Container(
+                                                height: 41,
+                                                padding: EdgeInsets.symmetric(horizontal: width / 80),
+                                                decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(30),
+                                                  boxShadow: const [
+                                                    BoxShadow(
+                                                      color: Color(0x1A000000),
+                                                      offset: Offset(0, 4),
+                                                      blurRadius: 10,
+                                                      spreadRadius: -2,
+                                                    ),
+                                                    BoxShadow(
+                                                      color: Color(0x33000000),
+                                                      offset: Offset(0, 4),
+                                                      blurRadius: 10,
+                                                      spreadRadius: -2,
+                                                    ),
+                                                  ],
+                                                  border: Border.all(
+                                                    color: value.selectedRegionForDSR == "All" ? blue3F9D : grey9B9B,
+                                                    // color: selectedRegion == "All" ? blue3F9D : grey9B9B,
+                                                    width: 1,
+                                                  ),
+                                                  color: value.selectedRegionForDSR == "All" ? blue3F9D : whiteFFFF,
+                                                ),
+                                                child: Center(
+                                                  child: Row(
+                                                    mainAxisAlignment: MainAxisAlignment.start,
+                                                    children: [
+                                                      Text(
+                                                        "All",
+                                                        style: GoogleFonts.poppins(
+                                                          textStyle: TextStyle(
+                                                            fontSize: 15,
+                                                            color: value.selectedRegionForDSR == "All" ? whiteFFFF : grey5454,
+                                                            fontWeight: wt400,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      const SizedBox(width: 8),
+                                                      Visibility(
+                                                        visible: value.selectedRegionForDSR == "All",
+                                                        child: Container(
+                                                          width: width / 41.23,
+                                                          height: 22,
+                                                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                                                          decoration: BoxDecoration(
+                                                            borderRadius: BorderRadius.circular(18),
+                                                            color: const Color(0x26FFFFFF),
+                                                          ),
+                                                          child: Center(
+                                                            child: Text(
+                                                              '${value.totalDsrCount}',
+                                                              // '${value.routeDocCount}',
+
+                                                              style: GoogleFonts.poppins(
+                                                                textStyle: TextStyle(
+                                                                  color: whiteFFFF,
+                                                                  fontSize: 15,
+                                                                  fontWeight: wt400,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      )
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+
+
+                                          SizedBox(
+                                            width: width * 0.6, // Fixed width to prevent overflow
+                                            height: 60,
+                                            child: ListView.builder(
+                                              shrinkWrap: true,
+                                              scrollDirection: Axis.horizontal,
+                                              itemCount: value.allRegionsList.length,
+                                              itemBuilder: (context, index) {
+                                                String currentStatus = index == 0 ? 'PENDING' : 'DSR_CLEARED';
+                                                final item = value.allRegionsList[index];
+                                                final bool isSelected = value.selectedRegionForDSR == item.regionID;
+
+                                                return Padding(
+                                                  padding: EdgeInsets.only(right: width / 80),
+                                                  child: InkWell(
+                                                    onTap: () async {
+                                                      await value.fetchDsrStatusCounts(regionId: item.regionID);
+
+                                                      final selectedStatus = value.getSelectedStatus();
+                                                      await value.fetchDsrClearanceRequestsAdmin(
+                                                        selectedStatus,
+                                                        selectedRegion: item.regionID,
+                                                      );
+                                                      value.setSelectedRegionForDSR(item.regionID);
+                                                      // await value.fetchDsrClearanceRequestsAdmin(
+                                                      //   currentStatus,
+                                                      //   selectedRegion: item.regionID,
+                                                      // );
+                                                    },
+                                                    child: Container(
+                                                      height: 41,
+                                                      padding: EdgeInsets.symmetric(horizontal: width / 80),
+                                                      decoration: BoxDecoration(
+                                                        borderRadius: BorderRadius.circular(30),
+                                                        boxShadow: const [
+                                                          BoxShadow(
+                                                            color: Color(0x1A000000),
+                                                            offset: Offset(0, 4),
+                                                            blurRadius: 10,
+                                                            spreadRadius: -2,
+                                                          ),
+                                                          BoxShadow(
+                                                            color: Color(0x33000000),
+                                                            offset: Offset(0, 4),
+                                                            blurRadius: 10,
+                                                            spreadRadius: -2,
+                                                          ),
+                                                        ],
+                                                        border: Border.all(
+                                                          color: isSelected ? blue3F9D : grey9B9B,
+                                                          width: 1,
+                                                        ),
+                                                        color: isSelected ? blue3F9D : whiteFFFF,
+                                                      ),
+                                                      child: Center(
+                                                        child: Row(
+                                                          children: [
+                                                            Text(
+                                                              item.regionName,
+                                                              style: GoogleFonts.poppins(
+                                                                textStyle: TextStyle(
+                                                                  fontSize: 15,
+                                                                  color: isSelected ? whiteFFFF : grey5454,
+                                                                  fontWeight: wt400,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                            const SizedBox(width: 8),
+                                                            if (isSelected)
+                                                              Container(
+                                                                width: width / 41.23,
+                                                                height: 22,
+                                                                padding: const EdgeInsets.symmetric(horizontal: 2),
+                                                                decoration: BoxDecoration(
+                                                                  borderRadius: BorderRadius.circular(18),
+                                                                  color: const Color(0x26FFFFFF),
+                                                                ),
+                                                                child: Center(
+                                                                  child: Text(
+                                                                    '${value.totalDsrCount}',
+                                                                    style: GoogleFonts.poppins(
+                                                                      textStyle: TextStyle(
+                                                                        color: whiteFFFF,
+                                                                        fontSize: 15,
+                                                                        fontWeight: wt400,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
+                              sizedBoxWT5,
+                            ],
                           ),
-                          ...dateProvider.regionList.map((region) {
-                            final int count = adminController.adminPhoneOrdersList
-                                .where((enq) => enq.region?.trim() == region.regionName)
-                                .length;
-                            return FilterItem(name: region.regionName, count: count);
-                          })
-                        ].indexWhere((e) => e.name == item.name); // Find index
-
-                        adminController.setSelectedCityIndex(index, item.name);
-                      });
-                    },
-                  ),
-                ),
-
-                        // Align(
-                        //   alignment: Alignment.centerLeft,
-                        //   child: FilterButtonsForAdmin(
-                        //     unSelectedTextColor: grey5454,
-                        //     borderColor: grey9B9B,
-                        //     unSelectedColor: whiteFFFF,
-                        //     items: cityItems,
-                        //     onItemSelected: (item) {
-                        //       adminController.setSelectedCity(item.name);
-                        //     },
-                        //     isStatusFilter: false,
-                        //   ),
-                        // ),
-                        sizedBoxWT10,
-                        // Routes and date filters
+                        ),
                         Expanded(
                           child: Row(
                             children: [
-                          Consumer<AdminProvider>(
-                          builder: (context, adminController, child) {
-                        final routeOptions = adminController.getRoutesByRegionsss(context, adminController.selectedCitys);
-                        print('Selected City: ${adminController.selectedCitys}');
-                        print('Route Options for CustomAutocomplete: $routeOptions');
-                        return Expanded(
-                        child: CustomAutocomplete(
-                          key: ValueKey(
-                              adminController.selectedCitys),
-                        height: 44,
-                        title: "",
-                        hintText: "Routes",
-                        options: routeOptions,
-                        onSelected: (String? selection) {
-                        if (selection != null) {
-                        adminController.setSelectedRouteForPhoneOrder(selection);
-                        print('Selected Route: $selection');
-                        }
-                        },
-                        borderRadius: 30,
-                        borderColor: grey9B9B,
-                        showShadow: true,
-                        showTitle: false,
-                        ),
-                        );
-                        },
-                        ),
-                              sizedBoxWT10,
-
                               Expanded(
                                 child: GestureDetector(
                                   onTap: () {
-                                    dateProvider.selectFromDatePhoneOrder(context);
+                                    dateProvider.selectFromDate(context);
                                   },
                                   child: Container(
                                     height: 44,
@@ -700,23 +625,21 @@ Timer? _debounce;
                                       color: Colors.white,
                                     ),
                                     child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
+                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text_Widget(
-                                          text: dateProvider.fromPhoneOrderDate != null
+                                          text: dateProvider.fromDate != null
                                               ? DateFormat('dd/MM/yyyy').format(
-                                                  dateProvider.fromPhoneOrderDate!)
+                                              dateProvider.fromDate!)
                                               : 'From Date',
-                                          fontSize: width / 110.83,
+                                          fontSize: width / 91.83,
                                           fontweight: wt400,
                                           color: grey5454,
                                         ),
                                         Icon(
                                           Icons.calendar_month,
-                                          size: width / 70.33,
+                                          size: width / 53.33,
                                           color: black1111,
                                         ),
                                       ],
@@ -729,13 +652,13 @@ Timer? _debounce;
                               Expanded(
                                 child: GestureDetector(
                                   onTap: () {
-                                    dateProvider.selectToDatePhoneOrder(context);
+                                    dateProvider.selectToDate(context);
                                   },
                                   child: Container(
                                     height: 44,
                                     padding: EdgeInsets.only(
-                                      left: width / 70,
-                                      right: width / 70,
+                                      left: width / 80,
+                                      right: width / 80,
                                     ),
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(30),
@@ -760,23 +683,21 @@ Timer? _debounce;
                                       color: Colors.white,
                                     ),
                                     child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      crossAxisAlignment: CrossAxisAlignment.center,
                                       children: [
                                         Text_Widget(
-                                          text: dateProvider.toPhoneOrderDate != null
+                                          text: dateProvider.toDate != null
                                               ? DateFormat('dd/MM/yyyy')
-                                                  .format(dateProvider.toPhoneOrderDate!)
+                                              .format(dateProvider.toDate!)
                                               : 'To Date',
-                                          fontSize: width / 110.83,
+                                          fontSize: width / 91.83,
                                           fontweight: wt400,
                                           color: grey5454,
                                         ),
                                         Icon(
                                           Icons.calendar_month,
-                                          size: width / 70.33,
+                                          size: width / 53.33,
                                           color: black1111,
                                         ),
                                       ],
@@ -810,7 +731,7 @@ Timer? _debounce;
 
                                   return GestureDetector(
                                     onTap: () {
-                                      adminProvider.filterPhoneOrdersByStatus(status);
+                                      adminProvider.filterPhoneOrdersByCityAndStatus();
                                       adminProvider.setSelectedPhoneOrderStatusIndex(index, status);
                                     },
                                     child: Padding(
@@ -905,46 +826,83 @@ Timer? _debounce;
                         ),
                         const SizedBox(width: 15),
                         // Download button
-                        InkWell(
-                          onTap: (){
-                           adminController.downloadFilteredPhoneordersAsExcel();
+                        Consumer<AdminProvider>(
+                          builder: (context, adminController, child) {
+                            return InkWell(
+                              onTap: adminController.isDownloading
+                                  ? null
+                                  : () async {
+                                try {
+                                  await adminController.downloadFilteredPhoneordersAsExcel();
+                                  // Show success message
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Excel file downloaded successfully!'),
+                                      backgroundColor: Colors.green,
+                                      duration: Duration(seconds: 2),
+                                    ),
+                                  );
+                                } catch (e) {
+                                  // Show error message
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Error downloading file: ${e.toString()}'),
+                                      backgroundColor: Colors.red,
+                                      duration: Duration(seconds: 3),
+                                    ),
+                                  );
+                                }
+                              },
+                              child: Container(
+                                width: width / 9.14,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: width / 106.6,
+                                  vertical: width / 128,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: adminController.isDownloading ? Colors.grey : blue3F9D,
+                                  borderRadius: BorderRadius.circular(30),
+                                  boxShadow: adminController.isDownloading
+                                      ? []
+                                      : const [
+                                    BoxShadow(
+                                      color: Color(0xFF333333),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 10,
+                                      spreadRadius: -2,
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    if (adminController.isDownloading)
+                                      SizedBox(
+                                        width: width / 53.33,
+                                        height: width / 53.33,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          valueColor: AlwaysStoppedAnimation<Color>(whiteFFFF),
+                                        ),
+                                      )
+                                    else
+                                      Image.asset(
+                                        "assets/images/excel icon.png",
+                                        width: width / 53.33,
+                                        height: width / 53.33,
+                                      ),
+                                    SizedBox(width: width / 300),
+                                    Text_Widget(
+                                      text: adminController!.isDownloading ? "Downloading..." : "Download",
+                                      fontSize: width / 80,
+                                      fontweight: wt500,
+                                      color: whiteFFFF,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
                           },
-                          child: Container(
-                            width: width / 9.14,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: width / 106.6,
-                              vertical: width / 128,
-                            ),
-                            decoration: BoxDecoration(
-                              color: blue3F9D,
-                              borderRadius: BorderRadius.circular(30),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0xFF333333),
-                                  offset: Offset(0, 4),
-                                  blurRadius: 10,
-                                  spreadRadius: -2,
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Image.asset(
-                                  "assets/images/excel icon.png",
-                                  width: width / 53.33,
-                                  height: width / 53.33,
-                                ),
-                                SizedBox(width: width / 300),
-                                Text_Widget(
-                                  text: "Download",
-                                  fontSize: width / 80,
-                                  fontweight: wt500,
-                                  color: whiteFFFF,
-                                ),
-                              ],
-                            ),
-                          ),
                         ),
                       ],
                     ),

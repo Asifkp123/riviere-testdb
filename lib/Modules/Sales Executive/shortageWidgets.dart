@@ -12,6 +12,7 @@ import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOper
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../Driver/Provider/Driver_provider.dart';
 import '../Driver/Transfer.dart';
 import '../Store Operator/modals/class.dart';
 import 'controller/salesExecutiveProvider.dart';
@@ -26,7 +27,7 @@ class markExess extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: 'Mark Shortage or Excess',
+        title: 'Mark Shortage',
         onBackPressed: () {
           Navigator.pop(context);
         },
@@ -35,70 +36,70 @@ class markExess extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 15),
               child: Row(
                 children: [
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        Provider.of<SalesExecutiveProvider>(context, listen: false).setExcessShortageTab("Shortage");
-                      },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(vertical: 11),
-                        decoration: BoxDecoration(
-                          color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Shortage"
-                              ?Color(0xff008ED0)
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Center(
-                          child: Text(
-                            "Shortage",
-                            style: TextStyle(
-                              color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Shortage"
-                                  ? Colors.white
-                                  : Colors.black,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-
-                        Provider.of<SalesExecutiveProvider>(context, listen: false).setExcessShortageTab("Excess");
-                        Provider.of<SalesExecutiveProvider>(context, listen: false).clearShortageAndExcessValue();
-
-                      },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(vertical: 11),
-                        decoration: BoxDecoration(
-                          color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Excess"
-                              ? Color(0xff008ED0)
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Center(
-                          child: Text(
-                            "Excess",
-                            style: TextStyle(
-                              color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Excess"
-                                  ? Colors.white
-                                  : Colors.black,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  // Expanded(
+                  //   child: InkWell(
+                  //     onTap: () {
+                  //       Provider.of<SalesExecutiveProvider>(context, listen: false).setExcessShortageTab("Shortage");
+                  //     },
+                  //     child: Container(
+                  //       padding: EdgeInsets.symmetric(vertical: 11),
+                  //       decoration: BoxDecoration(
+                  //         color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Shortage"
+                  //             ?Color(0xff008ED0)
+                  //             : Colors.white,
+                  //         borderRadius: BorderRadius.circular(8),
+                  //       ),
+                  //       child: Center(
+                  //         child: Text(
+                  //           "Shortage",
+                  //           style: TextStyle(
+                  //             color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Shortage"
+                  //                 ? Colors.white
+                  //                 : Colors.black,
+                  //             fontSize: 16,
+                  //             fontWeight: FontWeight.w400,
+                  //           ),
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
+                  // SizedBox(width: 10),
+                  // Expanded(
+                  //   child: InkWell(
+                  //     onTap: () {
+                  //
+                  //       Provider.of<SalesExecutiveProvider>(context, listen: false).setExcessShortageTab("Excess");
+                  //       Provider.of<SalesExecutiveProvider>(context, listen: false).clearShortageAndExcessValue();
+                  //
+                  //     },
+                  //     child: Container(
+                  //       padding: EdgeInsets.symmetric(vertical: 11),
+                  //       decoration: BoxDecoration(
+                  //         color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Excess"
+                  //             ? Color(0xff008ED0)
+                  //             : Colors.white,
+                  //         borderRadius: BorderRadius.circular(8),
+                  //       ),
+                  //       child: Center(
+                  //         child: Text(
+                  //           "Excess",
+                  //           style: TextStyle(
+                  //             color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Excess"
+                  //                 ? Colors.white
+                  //                 : Colors.black,
+                  //             fontSize: 16,
+                  //             fontWeight: FontWeight.w400,
+                  //           ),
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
                 ],
               ),
             ),
@@ -391,7 +392,7 @@ class shortageOrExcess extends StatelessWidget {
                                             )
                                           else
                                             Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              mainAxisAlignment: MainAxisAlignment.end,
                                               children: [
                                                 // Cancel Button
                                                 InkWell(
@@ -415,6 +416,7 @@ class shortageOrExcess extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
+                                                sizedBoxWT15,
 
                                                 // Submit Button
                                                 InkWell(
@@ -546,13 +548,6 @@ class damageDialog extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Consumer<SalesExecutiveProvider>(
         builder: (context1,value,child) {
-          List<LoadedClass> petBottlesLoadingList = value.productList
-              .where((item) => item.productCategory == "Pet Bottles")
-              .toList();
-
-          List<LoadedClass> accessoriesLoadingList = value.productList
-              .where((item) => item.productCategory == "Accessories")
-              .toList();
           return SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -570,6 +565,14 @@ class damageDialog extends StatelessWidget {
                       ? value.fiveGallonList.first.productName
                       : 'loading.....',
                   packageImagePath: 'assets/icons/package-received.png',
+                  onChanged: (value){
+                    if(value.isEmpty){
+                      return;
+                    }
+                    final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                    provider.checkBottleStock('FILLED', value, context);
+
+                  },
                   // productId:value.fiveGallonList.first.productId  ,
                 ),
                 sizedBoxHT10,
@@ -580,6 +583,14 @@ class damageDialog extends StatelessWidget {
                   quantityBoxColor: greyF4F5,
                   bottleText: "Empty Five Gallon Bottle",
                   packageImagePath: 'assets/icons/package-received.png',
+                  onChanged: (value){
+                    if(value.isEmpty){
+                      return;
+                    }
+                    final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                    provider.checkBottleStock('EMPTY', value, context);
+
+                  },
                   // productId:value.fiveGallonList.first.productId  ,
                 ),
 
@@ -602,10 +613,54 @@ class damageDialog extends StatelessWidget {
                       ),
                     ),
                     sizedBoxWT10,
+                    // Expanded(
+                    //   child: PrimaryButton_Widget(
+                    //     text: "Submit",
+                    //     onPressed: () {
+                    //       bool hasValue = false;
+                    //
+                    //       if (value.loadingFiveGallonBottleController.text.isNotEmpty ||
+                    //           (value.loadedEmptyFiveGallonBottleController.text.isNotEmpty &&
+                    //               value.loadedEmptyFiveGallonBottleController.text != '0')) {
+                    //         hasValue = true;
+                    //       }
+                    //
+                    //
+                    //       for (var item in value.loadingList) {
+                    //         if (item.controller.text.isNotEmpty &&
+                    //             item.controller.text != '0') {
+                    //           hasValue = true;
+                    //           break;
+                    //         }
+                    //       }
+                    //
+                    //       if (hasValue) {
+                    //
+                    //         onSubmit();
+                    //         value.addDamageExe();
+                    //
+                    //       } else {
+                    //
+                    //         ScaffoldMessenger.of(context).showSnackBar(
+                    //           SnackBar(
+                    //             content: Text("Please enter at least one product quantity"),
+                    //             backgroundColor: Colors.red,
+                    //             behavior: SnackBarBehavior.floating,
+                    //             duration: Duration(seconds: 2),
+                    //           ),
+                    //         );
+                    //       }
+                    //     },
+                    //     textColor: whiteFFFF,
+                    //     backgroundColor: blue3F9D,
+                    //     fontSize: 13,
+                    //     fontweight: FontWeight.w600,
+                    //   ),
+                    // )
                     Expanded(
                       child: PrimaryButton_Widget(
                         text: "Submit",
-                        onPressed: () {
+                        onPressed: () async {
                           bool hasValue = false;
 
                           if (value.loadingFiveGallonBottleController.text.isNotEmpty ||
@@ -613,7 +668,6 @@ class damageDialog extends StatelessWidget {
                                   value.loadedEmptyFiveGallonBottleController.text != '0')) {
                             hasValue = true;
                           }
-
 
                           for (var item in value.loadingList) {
                             if (item.controller.text.isNotEmpty &&
@@ -624,12 +678,19 @@ class damageDialog extends StatelessWidget {
                           }
 
                           if (hasValue) {
-
                             onSubmit();
-                            value.addDamageExe();
 
+                            if (value.hasTodayDamageData) {
+                              final damageData = await value.fetchTodayDamage();
+                              if (damageData != null) {
+                                await value.updateDamage(damageData.id);
+                              }
+                            } else {
+                              await value.addDamageExe();
+                            }
+
+                            value.checkTodayDamageData();
                           } else {
-
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text("Please enter at least one product quantity"),
@@ -645,7 +706,7 @@ class damageDialog extends StatelessWidget {
                         fontSize: 13,
                         fontweight: FontWeight.w600,
                       ),
-                    )
+                    ),
                   ],
                 ),
               ],
@@ -888,6 +949,7 @@ class BottleInputWidget extends StatelessWidget {
                     ),
                     child: TextField(
                       controller: controller,
+                      onChanged: onChanged,
                       // onChanged: (value) async {
                       //   // Check if quantity exceeds available stock
                       //   if (value.isNotEmpty) {

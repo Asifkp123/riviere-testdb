@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -64,7 +65,7 @@ class AdminProvider with ChangeNotifier {
     _filterCustomers();
     getBuildingNamesForSelectedLocationRouteAndRegion();
     getRegion();
-    fetchAllPhoneOrdersForAdmin();
+    // fetchAllPhoneOrdersForAdmin();
     fetchAllPendingFOCForAdmin();
     fetchAllApprovedFOCForAdmin();
     getZonesForAdmin();
@@ -442,13 +443,134 @@ class AdminProvider with ChangeNotifier {
 
   TextEditingController regionNameController = TextEditingController();
 
+  // void addRegionsForAdmin(BuildContext context, String from, String oldId) {
+  //   String id = oldId;
+  //   HashMap<String, Object> addRegion = HashMap();
+  //   String stockId = DateTime.now().millisecondsSinceEpoch.toString();
+  //
+  //   String regionName = regionNameController.text.trim();
+  //   print("Region Name from controller: $regionName");
+  //
+  //   if (from == "NEW") {
+  //     id = DateTime.now().microsecondsSinceEpoch.toString();
+  //     addRegion["REGION_ID"] = id;
+  //     addRegion["ADDED_DATE"] = DateTime.now();
+  //   }
+  //
+  //   addRegion["REGION_NAME"] = regionName;
+  //   addRegion["ADDED_BY"] = "";
+  //
+  //   // ✅ Set region data
+  //   db
+  //       .collection("REGIONS")
+  //       .doc(id)
+  //       .set(addRegion, SetOptions(merge: true))
+  //       .then((value) async {
+  //     // ✅ Show immediate success SnackBar
+  //     if (from == "NEW") {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(
+  //           content: Text("Successfully Added New Region"),
+  //           backgroundColor: Colors.green,
+  //         ),
+  //       );
+  //     } else {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(
+  //           content: Text("Region Edited Successfully"),
+  //           backgroundColor: Colors.green,
+  //         ),
+  //       );
+  //       getRegionsForAdmin();
+  //       // ✅ Add edit log
+  //       HashMap<String, Object> logmap = HashMap();
+  //       logmap["EDITED_BY"] = "";
+  //       logmap["EDITED_TIME"] = DateTime.now();
+  //
+  //       db
+  //           .collection("REGIONS")
+  //           .doc(oldId)
+  //           .collection("LOGS")
+  //           .doc(id)
+  //           .set(logmap, SetOptions(merge: true));
+  //     }
+  //
+  //     // 🕓 Background Firebase logic (can take time, won't block UI)
+  //     try {
+  //       String filledBottleId = "";
+  //       String emptyBottleId = "";
+  //
+  //       final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
+  //       await db.collection("PRODUCTS").get();
+  //
+  //       for (var doc in productsSnapshot.docs) {
+  //         final productMap = doc.data();
+  //         if (productMap["PRODUCT_NAME"] == "Filled Five Gallon Bottle") {
+  //           filledBottleId = productMap["PRODUCT_ID"];
+  //         }
+  //         if (productMap["PRODUCT_NAME"] == "Empty Five Gallon Bottle") {
+  //           emptyBottleId = productMap["PRODUCT_ID"];
+  //         }
+  //       }
+  //
+  //       Map<String, dynamic> stockData = {
+  //         "TYPE": "WAREHOUSE",
+  //         "REGION_NAME": regionName,
+  //         "REGION_ID": id,
+  //         "TYPE_NAME": "WAREHOUSE",
+  //         "TYPE_ID": id,
+  //         "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
+  //         "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
+  //         "FILLED_FIVE_GALLON_BOTTLE_ID": filledBottleId,
+  //         "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyBottleId,
+  //         "TOTAL_FILLED_STOCK": 0,
+  //       };
+  //
+  //       print("Stock data being saved: $stockData");
+  //
+  //       await db.collection("STOCKS").doc(stockId).set(
+  //         stockData,
+  //         SetOptions(merge: true),
+  //       );
+  //       print("Region stock updated with ID: $stockId");
+  //
+  //       final QuerySnapshot<Map<String, dynamic>> snapshot =
+  //       await db.collection("PRODUCTS").get();
+  //
+  //       if (snapshot.docs.isNotEmpty) {
+  //         for (var element in snapshot.docs) {
+  //           final productMap = element.data();
+  //           await db
+  //               .collection("STOCKS")
+  //               .doc(stockId)
+  //               .collection("PRODUCTS")
+  //               .doc(element.id)
+  //               .set({
+  //             "PRODUCT_ID": productMap["PRODUCT_ID"],
+  //             "LAST_UPDATE": DateTime.now(),
+  //             "NAME": productMap["PRODUCT_NAME"],
+  //             "PRODUCT_CATEGORY_ID": productMap["PRODUCT_CATEGORY_ID"],
+  //             "PRODUCT_CATEGORY_NAME": productMap["PRODUCT_CATEGORY_NAME"],
+  //             "STOCK": 0,
+  //             "MINIMUM_STOCK": 0,
+  //             "TOTAL_STOCK": 0,
+  //           }, SetOptions(merge: true));
+  //         }
+  //       }
+  //     } catch (e) {
+  //       print("Error while updating stocks: $e");
+  //     }
+  //
+  //    // Refresh region list
+  //     notifyListeners();
+  //   });
+  // }
   void addRegionsForAdmin(BuildContext context, String from, String oldId) {
     String id = oldId;
     HashMap<String, Object> addRegion = HashMap();
     String stockId = DateTime.now().millisecondsSinceEpoch.toString();
 
     String regionName = regionNameController.text.trim();
-    print("Region Name from controller: $regionName");
 
     if (from == "NEW") {
       id = DateTime.now().microsecondsSinceEpoch.toString();
@@ -459,29 +581,37 @@ class AdminProvider with ChangeNotifier {
     addRegion["REGION_NAME"] = regionName;
     addRegion["ADDED_BY"] = "";
 
-    // ✅ Set region data
     db
         .collection("REGIONS")
         .doc(id)
         .set(addRegion, SetOptions(merge: true))
         .then((value) async {
-      // ✅ Show immediate success SnackBar
+      // ✅ Snackbar crash avoid fix
       if (from == "NEW") {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Successfully Added New Region"),
-            backgroundColor: Colors.green,
-          ),
-        );
+        Future.delayed(Duration.zero, () {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text("Successfully Added New Region"),
+                backgroundColor: Colors.green,
+              ),
+            );
+          }
+        });
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Region Edited Successfully"),
-            backgroundColor: Colors.green,
-          ),
-        );
+        Future.delayed(Duration.zero, () {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text("Region Edited Successfully"),
+                backgroundColor: Colors.green,
+              ),
+            );
+          }
+        });
+
         getRegionsForAdmin();
-        // ✅ Add edit log
+
         HashMap<String, Object> logmap = HashMap();
         logmap["EDITED_BY"] = "";
         logmap["EDITED_TIME"] = DateTime.now();
@@ -494,7 +624,6 @@ class AdminProvider with ChangeNotifier {
             .set(logmap, SetOptions(merge: true));
       }
 
-      // 🕓 Background Firebase logic (can take time, won't block UI)
       try {
         String filledBottleId = "";
         String emptyBottleId = "";
@@ -525,13 +654,10 @@ class AdminProvider with ChangeNotifier {
           "TOTAL_FILLED_STOCK": 0,
         };
 
-        print("Stock data being saved: $stockData");
-
         await db.collection("STOCKS").doc(stockId).set(
           stockData,
           SetOptions(merge: true),
         );
-        print("Region stock updated with ID: $stockId");
 
         final QuerySnapshot<Map<String, dynamic>> snapshot =
         await db.collection("PRODUCTS").get();
@@ -560,7 +686,6 @@ class AdminProvider with ChangeNotifier {
         print("Error while updating stocks: $e");
       }
 
-     // Refresh region list
       notifyListeners();
     });
   }
@@ -1008,8 +1133,8 @@ class AdminProvider with ChangeNotifier {
 
   void updateBuildingRegion(String newRegion) {
     _selectedBuildingRegion = newRegion;
-    _selectedBuildingRoute = ''; // Clear the selected route when region changes
-    _selectedBuildingLocation = ''; // Clear location when region changes
+    _selectedBuildingRoute = '';
+    _selectedBuildingLocation = '';
     notifyListeners();
   }
 
@@ -1042,23 +1167,24 @@ class AdminProvider with ChangeNotifier {
   List<String> getRoutesByRegion(BuildContext context, String region) {
     print('Region: $region');
     if (region == 'All') {
-      return routeDetailsList
-          .map((route) => route.routeNo)
-          .toList();
+      final allRoutes = routeDetailsList.map((route) => route.routeNo).toList();
+      print('All Routes: $allRoutes');
+      return allRoutes;
     }
+
     if (region.isEmpty) {
-      // If no region is selected, return an empty list
       return [];
     } else {
       final routes = routeDetailsList
           .where((route) => route.region == region)
           .map((route) => route.routeNo)
-          .toList(); // Filter routes by the selected region
+          .toList();
 
-      print('Filtered Routes: $routeDetailsList');
+      print('Filtered Routes: $routes');
       return routes;
     }
   }
+
 
   List<String> getRoutesByRegionsss(BuildContext context, String region) {
     print('xzzxzRegion: "$region"');
@@ -1080,7 +1206,7 @@ class AdminProvider with ChangeNotifier {
       return [];
     }
 
-    // Normalize Sharja to Sharjah
+
     final normalizedRegion = region == 'Sharjah' ? 'Sharja' : region;
     final routes = routeDetailsList
         .where((route) =>
@@ -2063,6 +2189,7 @@ class AdminProvider with ChangeNotifier {
   TextEditingController staffEmployeeIdController = TextEditingController();
   TextEditingController staffRoteController = TextEditingController();
   TextEditingController staffNameController = TextEditingController();
+  TextEditingController staffPasswordController = TextEditingController();
   TextEditingController staffPhoneNumberController = TextEditingController();
   TextEditingController staffWhatsappController = TextEditingController();
   TextEditingController staffEmiratesIdController = TextEditingController();
@@ -2125,6 +2252,7 @@ class AdminProvider with ChangeNotifier {
         "STAFF_REGION_UPPERCASE": _selectedRegion.toUpperCase().replaceAll(
             ' ', '_'),
         "STAFF_NAME": staffNameController.text,
+        "STAFF_PASSWORD": staffPasswordController.text,
         "STAFF_NAME_LOWERCASE": staffNameController.text.toLowerCase(),
         "STAFF_IMAGE": staffImageUrl,
         "STAFF_IMAGE_BASE64": base64CompressedStaffImage,
@@ -2278,6 +2406,8 @@ class AdminProvider with ChangeNotifier {
         "STAFF_REGION_UPPERCASE": _selectedRegion.toUpperCase().replaceAll(
             ' ', '_'),
         "STAFF_NAME": staffNameController.text,
+        "STAFF_PASSWORD": staffPasswordController.text,
+
         "STAFF_NAME_LOWERCASE": staffNameController.text.toLowerCase(),
         "STAFF_IMAGE": staffImageUrl,
         "STAFF_IMAGE_BASE64": base64CompressedStaffImage,
@@ -4455,6 +4585,8 @@ class AdminProvider with ChangeNotifier {
         "STAFF_REGION_ID": regionId,
         "STAFF_REGION": _selectedRegion,
         "STAFF_NAME": staffNameController.text,
+        "STAFF_PASSWORD": staffPasswordController.text,
+
         "STAFF_IMAGE": finalImageUrl, // Use the determined image URL
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
         "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
@@ -4517,6 +4649,8 @@ class AdminProvider with ChangeNotifier {
         staffEmployeeIdController.text = data["STAFF_EMPLOYEE_ID"] ?? '';
         staffEmiratesIdController.text = data["STAFF_EMIRATES_ID"] ?? '';
         staffNameController.text = data["STAFF_NAME"] ?? '';
+        staffPasswordController.text = data["STAFF_PASSWORD"] ?? '';
+
         staffPhoneNumberController.text = data["STAFF_PHONE_NUMBER"] ?? '';
         staffWhatsappController.text = data["STAFF_WHATSAPP_NUMBER"] ?? '';
         mobileNumber = staffPhoneNumberController.text;
@@ -5037,8 +5171,10 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void addProduct(BuildContext context, String addedBy,
-      String addedById) async {
+
+  Future<void> addProduct(BuildContext context, String addedBy,
+      String addedById)
+  async {
     try {
       isAddProductLoading = true;
       notifyListeners();
@@ -5116,7 +5252,7 @@ class AdminProvider with ChangeNotifier {
         "SUB_CATEGORY_ID": selectedSubCategoryId,
         "SUB_CATEGORY_NAME": selectedSubCategoryName,
         "PRODUCT_IMAGE": productImageUrl,
-        "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
+        // "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
         "ADDED_BY": addedById,
         "ADDED_BY_NAME": addedBy,
@@ -5143,7 +5279,7 @@ class AdminProvider with ChangeNotifier {
           "PRODUCT_CATEGORY_ID": selectedCategoryId,
           "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
           "PRODUCT_IMAGE": productImageUrl,
-          "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
+          // "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
           "STOCK": 0,
           "MINIMUM_STOCK": 0,
           "TOTAL_STOCK": 0,
@@ -5221,6 +5357,48 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  Future<void> addDefaultSubCategories() async {
+    final mainCategoryId = "1739006945144";
+
+    final subCategories = [
+      {
+        "SUB_CATEGORY_ID": "174000001",
+        "SUB_CATEGORY_NAME": "Hot&CoolDispenser",
+        "MAIN_CATEGORY_ID": mainCategoryId,
+      },
+      {
+        "SUB_CATEGORY_ID": "174000002",
+        "SUB_CATEGORY_NAME": "MiniWaterDispenser",
+        "MAIN_CATEGORY_ID": mainCategoryId,
+      },
+      {
+        "SUB_CATEGORY_ID": "174000003",
+        "SUB_CATEGORY_NAME": "ManualPump",
+        "MAIN_CATEGORY_ID": mainCategoryId,
+      },
+      {
+        "SUB_CATEGORY_ID": "174000004",
+        "SUB_CATEGORY_NAME": "BottleRack",
+        "MAIN_CATEGORY_ID": mainCategoryId,
+      },
+      {
+        "SUB_CATEGORY_ID": "174000005",
+        "SUB_CATEGORY_NAME": "Cup holder",
+        "MAIN_CATEGORY_ID": mainCategoryId,
+      },
+    ];
+
+    final batch = db.batch();
+
+    for (var subCat in subCategories) {
+      final docRef = db.collection("SUB_CATEGORY").doc(subCat["SUB_CATEGORY_ID"]);
+      batch.set(docRef, subCat, SetOptions(merge: true));
+    }
+
+    await batch.commit();
+    print("✅ Default subcategories added successfully!");
+  }
+
 
   // product image pick Function..........
 
@@ -5577,7 +5755,8 @@ class AdminProvider with ChangeNotifier {
 
   // edit products........
   Future<void> editProductDetails(String productId,
-      BuildContext context) async {
+      BuildContext context)
+  async {
     if (_isUpdating) return; // Prevent multiple calls
     _isUpdating = true;
     notifyListeners();
@@ -5622,7 +5801,7 @@ class AdminProvider with ChangeNotifier {
         };
       }
 
-      // Step 4: Firestore update with correct key
+
       await db.collection("PRODUCTS").doc(productId).update({
         "PRODUCT_NAME": productNameController.text,
         "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
@@ -5630,8 +5809,31 @@ class AdminProvider with ChangeNotifier {
         "PRODUCT_IMAGE": updatedImageUrl,
         "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
-        "PRODUCT_PRICE": productPrices, // ✅ Corrected this line
-      });
+        "PRODUCT_PRICE": productPrices,
+      });var stocksSnapshot = await db.collection("STOCKS").get();
+      WriteBatch batch = db.batch();
+
+      for (var stockDoc in stocksSnapshot.docs) {
+        var productRefInStock = db
+            .collection("STOCKS")
+            .doc(stockDoc.id)
+            .collection("PRODUCTS")
+            .doc(productId);
+
+        batch.update(productRefInStock, {
+          "PRODUCT_NAME": productNameController.text,
+          "NAME": productNameController.text,
+          "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+          "PRODUCT_CATEGORY_ID": selectedCategoryId,
+          "PRODUCT_IMAGE": updatedImageUrl,
+          "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
+          "PRODUCT_DESCRIPTION": productDescriptionController.text,
+          "PRODUCT_PRICE": productPrices,
+          "UPDATED_AT": FieldValue.serverTimestamp(),
+        });
+      }
+
+      await batch.commit();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Product edited successfully!'),
@@ -5675,8 +5877,6 @@ class AdminProvider with ChangeNotifier {
           .orderBy('PRODUCT_ID', descending: true)
           .get();
 
-      print("Number of documents: ${productPriceData.docs.length}");
-
       if (productPriceData.docs.isNotEmpty) {
         for (var doc in productPriceData.docs) {
           Map<String, dynamic> productData = doc.data();
@@ -5685,11 +5885,12 @@ class AdminProvider with ChangeNotifier {
 
           LocationPrice getPriceForLocation(String location) {
             var locationData = priceData[location] ?? {};
-            String offPrice = (locationData['OFF_PRICE'] ?? 0.0)
-                .toStringAsFixed(2);
-            String price = (locationData['PRICE'] ?? 0.0).toStringAsFixed(2);
-            String offerPrice = (locationData['OFFER_PRICE'] ?? 0.0)
-                .toStringAsFixed(2);
+            String offPrice =
+            (locationData['OFF_PRICE'] ?? 0.0).toStringAsFixed(2);
+            String price =
+            (locationData['PRICE'] ?? 0.0).toStringAsFixed(2);
+            String offerPrice =
+            (locationData['OFFER_PRICE'] ?? 0.0).toStringAsFixed(2);
             return LocationPrice(offPrice, price, offerPrice);
           }
 
@@ -5702,8 +5903,6 @@ class AdminProvider with ChangeNotifier {
           );
 
           String category = productData['PRODUCT_CATEGORY_NAME'] ?? '';
-          print(
-              "Product ID: $productId, Category: $category, Prices: $prices"); // Added for tracing
 
           switch (category) {
             case 'Accessories':
@@ -5715,22 +5914,34 @@ class AdminProvider with ChangeNotifier {
             case 'Five Gallon Bottle':
               fiveGallonLocationPrices.add(prices);
               break;
-            default:
-              print("Unknown category: $category");
           }
+
+
+          var stocksSnapshot = await db.collection("STOCKS").get();
+          WriteBatch batch = db.batch();
+
+          for (var stockDoc in stocksSnapshot.docs) {
+            var productRefInStock = db
+                .collection("STOCKS")
+                .doc(stockDoc.id)
+                .collection("PRODUCTS")
+                .doc(productId);
+
+            batch.update(productRefInStock, {
+              "PRODUCT_PRICE": priceData,
+              "UPDATED_AT": FieldValue.serverTimestamp(),
+            });
+          }
+
+          await batch.commit();
         }
-
-        print("Accessories Prices: $accessoriesLocationPrices");
-        print("Pet Bottles Prices: $petBottlesLocationPrices");
-        print("Five Gallon Prices: $fiveGallonLocationPrices");
-
         notifyListeners();
       }
-    } catch (error, stackTrace) {
-      print("Error fetching products: $error");
-      print("Stack trace: $stackTrace");
+    } catch (error) {
+
     }
   }
+
 
   // Calculate Product OfferPrice Each Regionns.........
 
@@ -5848,47 +6059,57 @@ class AdminProvider with ChangeNotifier {
   // Deleted Product ..........
 
   Future<void> deletedProducts(String productId, BuildContext context) async {
-    var productData = await db.collection("PRODUCTS").doc(productId).get();
 
-    if (productData.exists) {
-      Map<String, dynamic> products = productData.data()!;
+    try {
 
-      Future.microtask(() {
-        db.collection("DELETED_PRODUCTS").doc(productId).set({
-          ...products,
-          "DELETED_BY": "",
-          "DELETED_TIME": DateTime.now(),
-        });
-      });
+      WriteBatch batch = db.batch();
+
+      var productDoc = db.collection("PRODUCTS").doc(productId);
+      batch.delete(productDoc);
+
+      var stocksSnapshot = await db.collection("STOCKS").get();
+      for (var stockDoc in stocksSnapshot.docs) {
+        var productRef = db
+            .collection("STOCKS")
+            .doc(stockDoc.id)
+            .collection("PRODUCTS")
+            .doc(productId);
+
+        batch.delete(productRef);
+      }
+
+
+      await batch.commit();
 
       accessoriesList.removeWhere((product) => product.productId == productId);
       petBottlesList.removeWhere((product) => product.productId == productId);
       fiveGallonList.removeWhere((product) => product.productId == productId);
       notifyListeners();
 
-      Future.microtask(() {
-        db.collection("PRODUCTS").doc(productId).delete();
-      });
-      await Future.wait([
-
-        getAllProducts(),
-        getProductCategories(),
-        getProductsPriceByCategory(),
-      ]);
-      // Delay navigation to allow SnackBar to display
       if (context.mounted) {
-        await Future.delayed(
-            const Duration(seconds: 1)); // Match SnackBar duration
-        if (context.mounted) {
-          finish(context);
-          finish(context); // Or Navigator.pop(context)
-        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Deleted Successfully"),
+            backgroundColor: Colors.red,
+            duration: Duration(seconds: 2),
+          ),
+        );
       }
-
-
-      notifyListeners();
+    } catch (e) {
+      print('❌ Error deleting product: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Error deleting: $e"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
+
+
+
 
   // clear product clear
   bool showAddProduct = false;
@@ -5928,6 +6149,7 @@ class AdminProvider with ChangeNotifier {
 
   // product controllers.......
   TextEditingController productNameController = TextEditingController();
+  TextEditingController couponSeriesController  = TextEditingController();
   TextEditingController productDescriptionController = TextEditingController();
 
 // Dubai-specific Controllers
@@ -7682,6 +7904,9 @@ class AdminProvider with ChangeNotifier {
               addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '',
               serviceDay: data['DELIVERY_DAY']?.toString() ?? '',
               mobilenumber: data['CUSTOMER_PHONE']?.toString() ?? '',
+            dsrBottleCount: _toInt(data['DSR_BOTTLES']),
+            followUpDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+            enquiryDate: (data['ENQUIRY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
 
           ));
         }
@@ -8120,7 +8345,10 @@ class AdminProvider with ChangeNotifier {
             status: oldCustomer.status,
             addedAdminType: oldCustomer.addedAdminType,
             serviceDay: oldCustomer.serviceDay,
-            mobilenumber:mobileNumber
+            mobilenumber:mobileNumber,
+          dsrBottleCount: 0,
+          followUpDate: DateTime.now(),
+          enquiryDate: DateTime.now(),
         );
       }
 
@@ -8192,7 +8420,16 @@ class AdminProvider with ChangeNotifier {
   }
 
   List<String> getSupplierNames() {
-    return _suppliersList.map((supplier) => supplier.SupplierName).toList();
+    return _suppliersList
+        .map((supplier) => supplier.SupplierName.trim()) // remove leading/trailing spaces
+        .where((name) => name.isNotEmpty) // filter out empty names
+        .toList();
+  }
+  List<String> getSupplierNamesNew() {
+
+    return filteredCurrentSupplierList.map((supplier) => supplier.SupplierName).toList();
+
+
   }
 
   Future<void> deleteRoute(String routeId) async {
@@ -8385,6 +8622,38 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  List<SupplierModel>currentSupplierList=[];
+  List<SupplierModel>filteredCurrentSupplierList=[];
+  fetchSuppliers() async {
+    print("iufhibhfdibhif");
+    try {
+      filteredCurrentSupplierList.clear();
+      currentSupplierList.clear();
+
+      final QuerySnapshot querySnapshot = await db.collection("SUPPLIERS").get();
+      if (querySnapshot.docs.isNotEmpty) {
+        currentSupplierList = querySnapshot.docs.map((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return SupplierModel(
+            data["SUPPLIER_ID"] ?? "",
+            data["SUPPLIER_NAME"] ?? "",
+          );
+        }).toList();
+
+        // filter out empty or whitespace-only names
+        filteredCurrentSupplierList = currentSupplierList
+            .where((supplier) => supplier.SupplierName.trim().isNotEmpty)
+            .toList();
+        print("iufhibhfdibhif"+filteredCurrentSupplierList.length.toString());
+
+
+        notifyListeners();
+      }
+    } catch (error) {
+      debugPrint("Error fetching : $error");
+    }
+  }
+
   void updateSelectedRoute(String newRoute) {
     _selectedRoute = newRoute;
     _filterLocations();
@@ -8412,6 +8681,7 @@ class AdminProvider with ChangeNotifier {
   late FocusNode routeFocusNode;
   late FocusNode locationFocusNode;
   late FocusNode currentSupplierFocusNode;
+  late FocusNode currentSupplierNewFocusNode;
   late FocusNode enterButtonFocusNode;
   late FocusNode customerTypeFocusNode;
   late FocusNode homeFocusNode;
@@ -8423,6 +8693,7 @@ class AdminProvider with ChangeNotifier {
   @override
   void dispose() {
     // Dispose FocusNodes
+    _debounceTimer?.cancel();
     customerNameFocus.dispose();
     mobileNumberFocus.dispose();
     whatsappNumberFocus.dispose();
@@ -8547,7 +8818,8 @@ class AdminProvider with ChangeNotifier {
       'FORWARDED_BY_ID': forwardedById,
       'FORWARDED_BY_NAME': forwardedByName,
       'MAIN_ISSUE': bottleType,
-      'SUB_ISSUE': additionalData,
+      // 'SUB_ISSUE': additionalData,
+      'SUB_ISSUE': additionalData?.values.first?.toString() ?? '',
       // 'SUB_DETAILS_ISSUE': _subDetailComplaint,
       'CREATED_AT': FieldValue.serverTimestamp(),
       'CALL_TYPE': "TICKET",
@@ -8804,45 +9076,170 @@ class AdminProvider with ChangeNotifier {
   DateTime? fromPhoneOrderDate;
   DateTime? toPhoneOrderDate;
 
+  void filterPhoneOrdersByCityAndStatus() {
+    filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
+      // Status filtering
+      final statusMatch = selectedStatus == "All" ||
+          (order.phoneOrderStatus?.trim().toUpperCase() ?? '') ==
+              selectedStatus.toUpperCase();
+
+      // Region filtering
+      final regionMatch = selectedCitys == "All" ||
+          (order.region?.trim().toLowerCase() ?? '') ==
+              selectedCitys.toLowerCase();
+
+      // Route filtering - FIXED: Handle empty string as null
+      bool routeMatch = _selectedRouteNoPhoneOrder == null ||
+          _selectedRouteNoPhoneOrder == "" ||
+          _selectedRouteNoPhoneOrder == "All" ||
+          order.route == _selectedRouteNoPhoneOrder;
+
+      // Date filtering - FIXED: Proper inclusive range
+      bool dateMatch = true;
+      if (fromPhoneOrderDate != null && toPhoneOrderDate != null) {
+        // Get order date without time (start of day)
+        final orderDate = DateTime(
+            order.dateTime.year,
+            order.dateTime.month,
+            order.dateTime.day
+        );
+
+        // Normalize filter dates to start of day
+        final fromDate = DateTime(
+            fromPhoneOrderDate!.year,
+            fromPhoneOrderDate!.month,
+            fromPhoneOrderDate!.day
+        );
+
+        final toDate = DateTime(
+            toPhoneOrderDate!.year,
+            toPhoneOrderDate!.month,
+            toPhoneOrderDate!.day
+        );
+
+        // Inclusive range check: orderDate >= fromDate AND orderDate <= toDate
+        dateMatch = (orderDate.isAtSameMomentAs(fromDate) || orderDate.isAfter(fromDate)) &&
+            (orderDate.isAtSameMomentAs(toDate) || orderDate.isBefore(toDate));
+
+      } else if (fromPhoneOrderDate != null) {
+        // Only from date is set
+        final orderDate = DateTime(
+            order.dateTime.year,
+            order.dateTime.month,
+            order.dateTime.day
+        );
+        final fromDate = DateTime(
+            fromPhoneOrderDate!.year,
+            fromPhoneOrderDate!.month,
+            fromPhoneOrderDate!.day
+        );
+        dateMatch = orderDate.isAtSameMomentAs(fromDate) || orderDate.isAfter(fromDate);
+
+      } else if (toPhoneOrderDate != null) {
+        // Only to date is set
+        final orderDate = DateTime(
+            order.dateTime.year,
+            order.dateTime.month,
+            order.dateTime.day
+        );
+        final toDate = DateTime(
+            toPhoneOrderDate!.year,
+            toPhoneOrderDate!.month,
+            toPhoneOrderDate!.day
+        );
+        dateMatch = orderDate.isAtSameMomentAs(toDate) || orderDate.isBefore(toDate);
+      }
+
+      print('Order: ${order.customerName} - ${order.dateTime}');
+      print('Matches: '
+          'Status=$statusMatch (selected: $selectedStatus, order: ${order.phoneOrderStatus}), '
+          'Region=$regionMatch (selected: $selectedCitys, order: ${order.region}), '
+          'Route=$routeMatch (selected: "$_selectedRouteNoPhoneOrder", route: "${order.route}"), '
+          'Date=$dateMatch (order date: ${DateTime(order.dateTime.year, order.dateTime.month, order.dateTime.day)}, '
+          'from: $fromPhoneOrderDate, to: $toPhoneOrderDate)');
+
+      return statusMatch && regionMatch && dateMatch && routeMatch;
+    }).toList();
+
+    print('Filtered orders count: ${filterAdminPhoneOrdersList.length}');
+    notifyListeners();
+  }
+// Fixed date selection methods
   void selectFromDatePhoneOrder(BuildContext context) async {
+    print("Selecting from date");
     DateTime? picked = await showDatePicker(
       context: context,
       initialDate: fromPhoneOrderDate ?? DateTime.now(),
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
     );
+
     if (picked != null) {
+      // Normalize to start of day
       picked = DateTime(picked.year, picked.month, picked.day);
-      if (toPhoneOrderDate != null && picked.isAfter(toPhoneOrderDate!)) {
+
+      // If to date is null, set it to the same day
+      if (toPhoneOrderDate == null) {
+        toPhoneOrderDate = picked;
+      }
+
+      // Validate that from is not after to
+      final toDateNormalized = DateTime(
+        toPhoneOrderDate!.year,
+        toPhoneOrderDate!.month,
+        toPhoneOrderDate!.day,
+      );
+
+      if (picked.isAfter(toDateNormalized)) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('From date cannot be after To date')),
+          const SnackBar(
+            content: Text('From date cannot be after To date'),
+            backgroundColor: Colors.red,
+          ),
         );
         return;
       }
+
       fromPhoneOrderDate = picked;
+      print("From date set to: $fromPhoneOrderDate");
+
+      // Apply filters immediately
       filterPhoneOrdersByCityAndStatus();
-      notifyListeners();
     }
   }
 
   void selectToDatePhoneOrder(BuildContext context) async {
+    print("Selecting to date");
     DateTime? picked = await showDatePicker(
       context: context,
       initialDate: toPhoneOrderDate ?? DateTime.now(),
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
     );
+
     if (picked != null) {
+      // Normalize to start of day
       picked = DateTime(picked.year, picked.month, picked.day);
-      if (fromPhoneOrderDate != null && picked.isBefore(fromPhoneOrderDate!)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('To date cannot be before From date')),
-        );
-        return;
+
+      // Validate against fromDate
+      if (fromPhoneOrderDate != null) {
+        final fromDateNormalized = DateTime(fromPhoneOrderDate!.year, fromPhoneOrderDate!.month, fromPhoneOrderDate!.day);
+        if (picked.isBefore(fromDateNormalized)) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('To date cannot be before From date'),
+              backgroundColor: Colors.red,
+            ),
+          );
+          return;
+        }
       }
+
       toPhoneOrderDate = picked;
+      print("To date set to: $toPhoneOrderDate");
+
+      // Apply filters
       filterPhoneOrdersByCityAndStatus();
-      notifyListeners();
     }
   }
 
@@ -8880,8 +9277,11 @@ class AdminProvider with ChangeNotifier {
   String _selectedStatus = "Pending"; // Default to "Pending" to match your initial filter
   String get selectedStatus => _selectedStatus;
 
-  void refresh(BuildContext context) {
-    setSelectedCityIndex(0, 'All');
+  void refreshold(BuildContext context) {
+    print("Region list length: ${regionList.length}");
+    print("Unique region count: $regionList.map((r) => r.regionName).toSet().length}");
+
+    setSelectedCityIndex(0, 'Pending');
     _selectedRouteNoPhoneOrder = '';
     setSelectedPhoneOrderStatusIndex(0, 'Pending');
     fromPhoneOrderDate = null;
@@ -8893,6 +9293,27 @@ class AdminProvider with ChangeNotifier {
     print('Refreshing with selectedCityRegion: $selectedCitys');
     notifyListeners();
   }
+  void refresh(BuildContext context) {
+    if (isRefreshingPhoneOrders) return; // Prevent re-entry
+
+    isRefreshingPhoneOrders = true;
+    print("Region list length: ${regionList.length}");
+    print("Unique region count: ${regionList.map((r) => r.regionName).toSet().length}");
+
+    setSelectedCityIndex(0, 'Pending');
+    _selectedRouteNoPhoneOrder = '';
+    setSelectedPhoneOrderStatusIndex(0, 'Pending');
+    fromPhoneOrderDate = null;
+    toPhoneOrderDate = null;
+    searchPhoneOrderController.clear();
+
+    fetchAllPhoneOrdersForAdmin().then((_) {
+      print('Refreshing with selectedCityRegion: $selectedCitys');
+      isRefreshingPhoneOrders = false;
+      notifyListeners();
+    });
+  }
+
   Future<void> fetchAndExportAllFilteredStaff(String selectedRegion, String selectedRole) async {
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
@@ -9030,7 +9451,7 @@ class AdminProvider with ChangeNotifier {
       }
     }
   }
-  Future<void> downloadFilteredPhoneordersAsExcel() async {
+  Future<void> downloadFilteredPhoneordersAsExcelold() async {
     final excel = Excel.createExcel(); // Create without default sheet
     final customSheet = excel['Sheet1'];
 
@@ -9124,8 +9545,180 @@ class AdminProvider with ChangeNotifier {
       // Optionally notify user of the error (e.g., via a snackbar or dialog)
     }
   }
+  Future<void> downloadFilteredPhoneordersAsExcel() async {
+    // Prevent multiple rapid calls
+    if (_isDownloading) {
+      print('Download already in progress');
+      return;
+    }
+
+    // Cancel any existing timer
+    _debounceTimer?.cancel();
+
+    // Set debounce timer to prevent rapid multiple calls
+    _debounceTimer = Timer(Duration(milliseconds: 300), () async {
+      await _performDownload();
+    });
+  }
+
+  Future<void> _performDownload() async {
+    if (_isDownloading) return;
+
+    _isDownloading = true;
+    notifyListeners(); // Update UI to show loading state
+
+    try {
+      final excel = Excel.createExcel();
+      final customSheet = excel['Sheet1'];
+
+      // Title row
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+          .value = 'Phone Order Report';
+
+      // Date filter row
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+          .value =
+      'Date Range: ${fromPhoneOrderDate != null
+          ? '${DateFormat('dd/MM/yyyy').format(
+          fromPhoneOrderDate!)} - ${DateFormat('dd/MM/yyyy').format(
+          toPhoneOrderDate!)}'
+          : 'All Dates'}';
+
+      // Header row
+      final headers = [
+        'Date',
+        'Customer Name',
+        'Mobile Number',
+        'Region',
+        'Route',
+        'Enquiry Added By',
+        'Building Name',
+        'Building No',
+        'Floor No',
+        'Room No'
+      ];
+
+      for (var i = 0; i < headers.length; i++) {
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
+            .value = headers[i];
+      }
+
+      // Data rows
+      var row = 4;
+      for (var settlement in filterAdminPhoneOrdersList) {
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+            .value = DateFormat('dd/MM/yyyy').format(settlement.dateTime);
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+            .value = settlement.customerName;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+            .value = settlement.customerPhone;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+            .value = settlement.region;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+            .value = settlement.route;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+            .value = settlement.addedBy;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+            .value = settlement.buildingName;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+            .value = settlement.buildingNumber;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+            .value = settlement.floor;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+            .value = settlement.roomNumber;
+        row++;
+      }
+
+      final bytes = excel.save();
+      if (bytes == null) {
+        throw Exception('Failed to generate Excel file');
+      }
+
+      if (kIsWeb) {
+        await _downloadForWeb(bytes);
+      } else {
+        // await _downloadForMobile(bytes);
+      }
+
+      print('Excel file downloaded successfully!');
+
+    } catch (e) {
+      print('Error generating Excel: $e');
+      rethrow; // Let the UI handle the error
+    } finally {
+      _isDownloading = false;
+      notifyListeners(); // Update UI to hide loading state
+    }
+  }
+
+  Future<void> _downloadForWeb(List<int> bytes) async {
+    // Generate unique filename to avoid caching issues
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    final fileName = 'phoneorder_report_$timestamp.xlsx';
+
+    // Create blob
+    final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    final url = html.Url.createObjectUrlFromBlob(blob);
+
+    try {
+      // Use window.open - this method is less likely to trigger multiple download dialog
+      html.window.open(url, '_blank');
+
+      // Alternative approach if window.open doesn't work:
+      // _downloadWithAnchor(url, fileName);
+
+    } finally {
+      // Clean up after a delay
+      Timer(Duration(seconds: 2), () {
+        html.Url.revokeObjectUrl(url);
+      });
+    }
+  }
+
+  // Alternative download method if window.open doesn't work
+  void _downloadWithAnchor(String url, String fileName) {
+    final anchor = html.AnchorElement()
+      ..href = url
+      ..style.display = 'none'
+      ..download = fileName
+      ..target = '_blank';
+
+    html.document.body!.append(anchor);
+
+    // Small delay before clicking
+    Timer(Duration(milliseconds: 100), () {
+      anchor.click();
+      Timer(Duration(milliseconds: 100), () {
+        anchor.remove();
+      });
+    });
+  }
+
+
+  @override
+
+  bool _isDownloading = false;
+  Timer? _debounceTimer;
+
+  bool get isDownloading => _isDownloading;
+  bool isRefreshingPhoneOrders = false;
+
 
   fetchAllPhoneOrdersForAdmin() async {
+    if (isLoadingPhoneOrder) return;
     print("Admin fetching phone orders for status: ");
     isLoadingPhoneOrder = true;
     adminPhoneOrdersList.clear();
@@ -9154,6 +9747,8 @@ class AdminProvider with ChangeNotifier {
       print("Fetched ${querySnapshot.docs.length} orders");
 
       for (var element in querySnapshot.docs) {
+
+
         Map<dynamic, dynamic> map = element.data();
 
         DateTime orderDate = map['ADDED_DATE'] != null
@@ -9211,7 +9806,7 @@ class AdminProvider with ChangeNotifier {
         ));
       }
 
-      filterAdminPhoneOrdersList = adminPhoneOrdersList;
+      filterAdminPhoneOrdersList = List.from(adminPhoneOrdersList);
       print("Final list countssdddddd: ${filterAdminPhoneOrdersList.length}");
     } catch (e) {
       print("Error in admin fetcssssh: $e");
@@ -9227,25 +9822,29 @@ class AdminProvider with ChangeNotifier {
   String selectedStatusNew = "PENDING";
   String selectedCitys = "All";
 
+
   void setSelectedPhoneOrderStatusIndex(int index, String status) {
     selectedPhoneOrderStatusIndex = index;
-    selectedStatusNew = status.toUpperCase().trim(); // important
-    _selectedRouteNoPhoneOrder = '';
-    // filterPhoneOrdersByCityAndStatus();
-    filterPhoneOrdersByStatus(status);
-    notifyListeners(); // combined filter
+    _selectedStatus = status.toUpperCase().trim(); // Use this consistently
+
+    // Call main unified filter
+    filterPhoneOrdersByCityAndStatus();
+    notifyListeners();
   }
+
 
   void setSelectedCityIndex(int index, String city) {
     print(city + "fddfdffd");
     selectedCityIndex = index;
+    fromPhoneOrderDate = null;
+    toPhoneOrderDate = null;
     selectedCitys = city.trim(); // important
     _selectedRouteNoPhoneOrder = '';
     filterPhoneOrders();
     notifyListeners(); // combined filter
   }
 
-  void filterPhoneOrdersByCityAndStatus() {
+  void filterPhoneOrdersByCityAndStatusOLD() {
     filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
       // final cityMatch = selectedCity == "All" ||
       //     (order.region?.trim().toLowerCase() ?? '') == selectedCity.toLowerCase();
@@ -9567,7 +10166,7 @@ class AdminProvider with ChangeNotifier {
           filteradminViewRoutesList = adminViewRoutesList;
         }));
 
-        // ✅ Update _hasMoreRoutes only when less than fetchLimit returned
+
         if (routeSnapshot.docs.length < fetchLimit) {
           _hasMoreRoutes = false;
         }
@@ -9584,33 +10183,38 @@ class AdminProvider with ChangeNotifier {
   }
   void searchRoutes(String query) {
     print('Searching for: $query');
-    if (query.isEmpty) {
-      // If search query is empty, restore the original list
-      filteradminViewRoutesList = List<AdminViewRoutesModel>.from(adminViewRoutesList);
-      print('Restored original list with ${filteradminViewRoutesList.length} items');
-    } else {
-      // Filter the list based on the query
-      filteradminViewRoutesList = adminViewRoutesList.where((routes) {
-        final routename = routes.routeNo?.toLowerCase() ?? '';
-        // Join customerPhone list into a single string for searching
-        final driverslist = routes.driversList?.join(' ')?.toLowerCase() ?? '';
-        final salesexecutivelist = routes.salesExecutiveList?.join(' ')?.toLowerCase() ?? '';
-        final salesManList = routes.salesmanList?.join(' ')?.toLowerCase() ?? '';
-        final buildingsList = routes.buildingslist?.join(' ')?.toLowerCase() ?? '';
-        final regionName = routes.regionName?.toLowerCase() ?? '';
-        final queryLower = query.toLowerCase();
 
-        return routename.contains(queryLower) ||
-            driverslist.contains(queryLower) ||
-            salesManList.contains(queryLower) ||
-            salesexecutivelist.contains(queryLower) ||
-            buildingsList.contains(queryLower) ||
-            regionName.contains(queryLower);
-      }).toList();
-      print('Filtered list to ${filteradminViewRoutesList.length} items for query: $query');
-    }
-    notifyListeners(); // Update the UI
+    final queryLower = query.toLowerCase().trim();
+
+    filteradminViewRoutesList = filteradminViewRoutesList.where((routes) {
+      final routename = routes.routeNo?.toLowerCase().trim() ?? '';
+      final routeName = routes.routeName?.toLowerCase().trim() ?? '';
+      final driverslist = routes.driversList?.join(' ')?.toLowerCase() ?? '';
+      final salesexecutivelist = routes.salesExecutiveList?.join(' ')?.toLowerCase() ?? '';
+      final salesManList = routes.salesmanList?.join(' ')?.toLowerCase() ?? '';
+      final buildingsList = routes.buildingslist?.join(' ')?.toLowerCase() ?? '';
+      final regionName = routes.regionName?.toLowerCase() ?? '';
+
+      return routename.contains(queryLower) ||
+          routeName.contains(queryLower) ||
+          driverslist.contains(queryLower) ||
+          salesManList.contains(queryLower) ||
+          salesexecutivelist.contains(queryLower) ||
+          buildingsList.contains(queryLower) ||
+          regionName.contains(queryLower);
+    }).toList();
+
+    print('Searched in ${filteradminViewRoutesList.length} items, found ${filteradminViewRoutesList.length} results');
+
+    notifyListeners();
   }
+
+
+
+
+
+
+
   List<List<DocumentSnapshot>> routePages = [];
   int routeCurrentPageIndex = 0;
   DocumentSnapshot? routeLastDocument;
@@ -10130,11 +10734,56 @@ class AdminProvider with ChangeNotifier {
   }
 
 
-  void filterWithRouteNo(String routeNo) {
-    filteradminViewRoutesList =
-        adminViewRoutesList.where((e) => e.routeNo == routeNo).toSet().toList();
+  Future<void> filterWithRouteNo(String routeNo) async {
+    print("Filtering with routeNo: $routeNo");
+
+    final RouteDetails? selectedRoute = routeDetailsList.firstWhere(
+          (e) => e.routeNo.trim() == routeNo.trim(),
+      orElse: () => null as RouteDetails,
+    );
+
+    if (selectedRoute == null) {
+      print("Route not found in main list");
+      return;
+    }
+
+    final results = await Future.wait([
+      getStaffNamesByRole(selectedRoute.regionId, 'Driver', selectedRoute.routeNo),
+      getStaffNamesByRole(selectedRoute.regionId, 'Salesman', selectedRoute.routeNo),
+      getStaffNamesByRole(selectedRoute.regionId, 'Sales Executive', selectedRoute.routeNo),
+      getbuildingsnames(selectedRoute.routeNo, selectedRoute.regionId),
+      getbuildingList(selectedRoute.regionId, selectedRoute.routeNo),
+      getCustomersList(selectedRoute.regionId, selectedRoute.routeNo),
+    ]);
+
+
+    filteradminViewRoutesList = [
+      AdminViewRoutesModel(
+       "",              // id
+        selectedRoute.routeName ?? "",       // routeName
+        selectedRoute.routeId ?? "",         // routID
+        selectedRoute.regionId ?? "",        // regionID
+        selectedRoute.region ?? "",          // regionName
+        selectedRoute.routeNo ?? "",         // routeNo
+        DateTime.now(),                      // addedTime (RouteDetails-
+        results[0], // driversList
+        results[1], // salesmanList
+        results[2], // salesExecutiveList
+        results[3], // buildingslist
+        results[4], // buildingCountList
+        results[5], // customersCountList
+      )
+    ];
+
+    print("Filtered result with full details: ${filteradminViewRoutesList.length}");
     notifyListeners();
   }
+
+
+
+
+
+
 
   void resetRouteFilter() {
     filteradminViewRoutesList = List.from(adminViewRoutesList);
@@ -10250,14 +10899,20 @@ class AdminProvider with ChangeNotifier {
 
   void fetchAllRegions() {
     allRegionsList.clear();
+    print("fetchAllRegions() called - cleared allRegionsList");
+
     db.collection('REGIONS').get().then((value) async {
+      print("Firestore query completed. Docs found: ${value.docs.length}");
+
       if (value.docs.isNotEmpty) {
         for (var ee in value.docs) {
           Map<dynamic, dynamic> detailsMap = ee.data() as Map;
-          String noOfRoutes = await regionWiseTotalRoutes(
-              detailsMap['REGION_ID']);
-          if (!allRegionsList.map((e) => e.regionID).contains(
-              detailsMap['REGION_ID'])) {
+          print("Processing REGION_ID: ${detailsMap['REGION_ID']}, REGION_NAME: ${detailsMap['REGION_NAME']}");
+
+          String noOfRoutes = await regionWiseTotalRoutes(detailsMap['REGION_ID']);
+          print("Routes for REGION_ID ${detailsMap['REGION_ID']}: $noOfRoutes");
+
+          if (!allRegionsList.map((e) => e.regionID).contains(detailsMap['REGION_ID'])) {
             allRegionsList.add(
               RegionModelNew(
                 detailsMap['REGION_ID'],
@@ -10265,12 +10920,21 @@ class AdminProvider with ChangeNotifier {
                 noOfRoutes,
               ),
             );
+            print("Added REGION_ID ${detailsMap['REGION_ID']} to allRegionsList. Current length: ${allRegionsList.length}");
+          } else {
+            print("REGION_ID ${detailsMap['REGION_ID']} already exists in allRegionsList, skipping.");
           }
         }
+        print("All regions processed. Final list length: ${allRegionsList.length}");
         notifyListeners(); // ✅ Add this after the loop
+      } else {
+        print("No regions found in Firestore.");
       }
+    }).catchError((error) {
+      print("Error fetching regions: $error");
     });
   }
+
 
   Future<String> regionWiseTotalRoutes(String regionID) async {
     String totalRountCount = '0';
@@ -12376,6 +13040,117 @@ notifyListeners();
     }
   }
 
+  int _toInt(dynamic val) {
+    if (val == null || val
+        .toString()
+        .isEmpty) return 0;
+    return int.tryParse(val.toString()) ?? 0;
+  }
+
+
+
+  /// add coupons.............
+
+  Future<void> addCoupon(BuildContext context) async {
+    final prefs = await SharedPreferences.getInstance();
+    final userId = prefs.getString('userId') ?? 'Unknown';
+    final userName = prefs.getString('userName') ?? 'Unknown';
+    final jobRole = prefs.getString('job_role') ?? 'Unknown';
+
+    try {
+      isAddProductLoading = true;
+      notifyListeners();
+
+      final productImageUrl = await uploadProductImageToFirebase();
+
+      final couponId = DateTime.now().millisecondsSinceEpoch.toString();
+
+      final Map<String, dynamic> productPrices = {};
+      for (var region in _regionsList) {
+        final regionId = region.regionId;
+        final regionName = region.regionName;
+
+        final offPrice = double.tryParse(getDiscountController(regionId).text) ?? 0.0;
+        final price = double.tryParse(getPriceController(regionId).text) ?? 0.0;
+        final offerPrice = double.tryParse(getOfferPriceController(regionId).text) ?? 0.0;
+
+        productPrices[regionName] = {
+          "COUPON_OFFER_PRICE": offPrice,
+          "COUPON_PRICE": price,
+          "SELLING_PRICE": offerPrice,
+          "REGION_ID": regionId,
+          "REGION_NAME": regionName,
+        };
+      }
+
+      final couponData = {
+        "COUPON_ID": couponId,
+        "NAME": productNameController.text.trim(),
+        "COUPON_IMAGE": productImageUrl,
+        "DESCRIPTION": productDescriptionController.text.trim(),
+        "COUPON_SERIES": couponSeriesController.text.trim(),
+        "ADDED_BY": userId,
+        "ADDED_BY_NAME": userName,
+        "ADDED_TIME": DateTime.now(),
+        "COUPON_PRICE": productPrices,
+      };
+
+      await db.collection("COUPONS").doc(couponId).set(couponData, SetOptions(merge: true));
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Coupon added successfully!'),
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+
+      clearCoupon();
+
+      if (context.mounted) {
+        await Future.delayed(const Duration(seconds: 1));
+        if (context.mounted) {
+          finish(context);
+        }
+      }
+    } catch (e) {
+      print("Error adding coupon: $e");
+
+      if (context.mounted) {
+        finish(context);
+        clearCoupon();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to add coupon: $e'),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    } finally {
+      isAddProductLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void clearCoupon() {
+    productNameController.clear();
+    productDescriptionController.clear();
+    couponSeriesController.clear();
+    selectedProductImage = null;
+
+    for (var region in _regionsList) {
+      getPriceController(region.regionId).clear();
+      getDiscountController(region.regionId).clear();
+      getOfferPriceController(region.regionId).clear();
+    }
+
+    notifyListeners();
+  }
 
 
 }

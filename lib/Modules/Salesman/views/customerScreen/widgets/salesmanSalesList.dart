@@ -172,6 +172,7 @@ class SalesmanSalesList extends StatelessWidget {
             ),
           ],
         ),
+        sizedBoxHT8,
         Consumer2<SalesExecutiveProvider,MainProvider>(
             builder: (context23,salesExPro,mainPro,child) {
               return salesExPro.isHomeListLoading?
@@ -208,7 +209,10 @@ class SalesmanSalesList extends StatelessWidget {
                       if(item.enquiryStatus!="SALE"){
                         salesExPro.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
-                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY',), context);
+                            if(item.customerCategory=="Watchman"){
+                              salesExPro.fetchFocRequestStatus(customerDetailsModel.customerId);
+                            }
+                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY', fromTasks: '', taskId: '',), context);
 
                           }else{
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -220,6 +224,12 @@ class SalesmanSalesList extends StatelessWidget {
                       }else{
                         salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
+                            if(item.customerCategory=="Watchman"){
+                              salesExPro.fetchFocRequestStatus(customerDetailsModel.customerId);
+                            }
+                            salesExPro.weeklyAverageConsumption(customerDetailsModel.customerId);
+                            salesExPro.isViewAgreement(false);
+                            salesExPro.isViewInvoice(false);
                             callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
                             salesExPro.downloadLoaderOff();
                           }else{

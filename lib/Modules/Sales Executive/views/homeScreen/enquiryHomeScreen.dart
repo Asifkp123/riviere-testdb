@@ -24,7 +24,6 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     return Consumer2<SalesExecutiveProvider,MainProvider>(
       builder: (context58,provider,mainPro,child) {
-        print("Widget rebuilt: ${provider.filterEnquiriesList.length}");
         return provider.isHomeListLoading?
         Image.asset('assets/loading.gif', scale: 4.5,):
         provider.filterEnquiriesList.isEmpty?SizedBox(
@@ -57,7 +56,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
             itemBuilder: (context49, index) {
               var item=provider.filterEnquiriesList[index];
               return InkWell(
-                  onTap: () {
+                  onTap: ()=>runOnce(() {
                     provider.clearPickUpControllers();
                     mainPro.toggleDismiss();
                     provider.setFollowupNotRequired(false);
@@ -68,14 +67,18 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                           if(item.customerCategory=="Watchman"){
                             provider.fetchFocRequestStatus(customerDetailsModel.customerId);
                           }
-
-                          callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY',), context);
+                          callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName,
+                            userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY', fromTasks: '', taskId: '',), context);
                         }else{
+                          if(item.customerCategory=="Watchman"){
+                            provider.fetchFocRequestStatus(customerDetailsModel.customerId);
+                          }
+                          provider.weeklyAverageConsumption(customerDetailsModel.customerId);
+                          provider.isViewAgreement(false);
+                          provider.isViewInvoice(false);
                           callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
                           provider.downloadLoaderOff();
-
                         }
-
                       } else {
                         ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(content: Text('Customer details not found'))
@@ -83,7 +86,8 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                       }
                     });
 
-                  },
+                  }
+                  ),
                   child: EnquiryHomeContainer_Widget(
                     items: item,
                   ));

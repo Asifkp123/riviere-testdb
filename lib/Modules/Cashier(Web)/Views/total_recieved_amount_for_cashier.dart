@@ -198,21 +198,25 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       padding: const EdgeInsets.only(top: 12,bottom: 12,left: 14,right: 14),
       child: Column(
         children: [
-          fromWhere == "HC"
+          fromWhere == "DASHBOARD"
               ? Consumer<HeadCashierMainProvider>(
             builder: (context, hcProvider, child) {
               return Text_Widget(
-                text: "${hcProvider.cashReceived} AED",
+                text: "${amountFormat(
+                    (hcProvider.totalSalesByCashAmount + hcProvider.totalSalesByCardAmount+ hcProvider.shortageAmount) - hcProvider.depositReturnedAmount.abs()
+                )} AED",
                 fontSize: 32,
                 fontweight: wt800,
-                color: blue3F9D,
+                color: greenCB00,
               );
             },
           ):
           Consumer<CashierProvider>(
             builder: (context32,cashier,child) {
               return Text_Widget(
-                text: "${amountFormat(cashier.totalSalesByCashAmount+cashier.totalSalesByCardAmount)} AED",
+                text: "${amountFormat(
+                    (cashier.totalSalesByCashAmount + cashier.totalSalesByCardAmount+ cashier.shortageAmount) - cashier.depositReturnedAmount.abs()
+                )} AED",
                 fontSize: 32,
                 fontweight: wt800,
                 color: greenCB00,

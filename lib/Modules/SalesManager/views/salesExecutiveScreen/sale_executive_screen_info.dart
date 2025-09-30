@@ -27,6 +27,7 @@ import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../../Salesman/controllers/saleReportScreenController.dart';
+import '../../../Salesman/controllers/salesManProvider.dart';
 import '../../../Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import '../../controllers/salesExecutiveScreenController.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
@@ -40,12 +41,13 @@ import 'customerDetailScreenForSalesExective.dart';
 import 'widgets/customtabbar_for_salesenquiries.dart';
 
 class SaleExecutiveScreenInfo extends StatefulWidget {
+  final String userId;
   final String staffName;
   final String staffEMPID;
   final String staffPhoneNumber;
   final String staffEID;
   final String staffRoutes;
-  final String staffImage;
+  final  MemoryImage? staffImage;
   final String staffId;
   final String status;
   final String staffLatitude;
@@ -53,6 +55,7 @@ class SaleExecutiveScreenInfo extends StatefulWidget {
   final String staffRegion;
   final String staffRegionId;
    SaleExecutiveScreenInfo({super.key,
+   required this.userId,
    required this.staffName,
    required this.staffEMPID,
    required this.staffPhoneNumber,
@@ -101,7 +104,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
               currentTab = "Follow-Up";
             }
             return Consumer<SalesExecutiveScreenProvider>(
-                builder: (context1, value1, chaild) {
+                builder: (context1, value1, child) {
               return Scaffold(
                 backgroundColor: whiteF4F4,
                 appBar: Appbar_Widget(
@@ -127,20 +130,32 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Container(
-                                    height: height / 10,
-                                    width: width / 5,
+                                    height: 80,
+                                    width: width / 4.9,
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(17),
-                                      image: widget.staffImage != null && widget.staffImage.isNotEmpty
-                                          ? DecorationImage(
-                                        image: NetworkImage(widget.staffImage),
-                                        fit: BoxFit.cover,
-                                      )
-                                          : null,
+                                      color: Colors.grey[300], // Background color
                                     ),
-                                    child: (widget.staffImage == null || widget.staffImage.isEmpty)
-                                        ? Icon(Icons.account_circle, size: width / 6, color: Colors.grey)
-                                        : null,
+                                    child: widget.staffImage!= null
+                                        ? ClipRRect(
+                                      borderRadius: BorderRadius.circular(17),
+                                      child: Image(
+                                        image: widget.staffImage!,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (context, error, stackTrace) {
+                                          return const Icon(
+                                            Icons.account_circle,
+                                            size: 50,
+                                            color: Colors.grey,
+                                          );
+                                        },
+                                      ),
+                                    )
+                                        : const Icon(
+                                      Icons.account_circle,
+                                      size: 50,
+                                      color: Colors.grey,
+                                    ),
                                   ),
 
                                   sizedBoxWT5,
@@ -394,7 +409,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                             // : SizedBox.shrink(),
                         sizedBoxHT10,
                         Container(
-                          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 18),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 18),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
                             color: whiteFFFF,
@@ -490,7 +505,8 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                             builder: (context45,  sale, _) {
                             return CustomTabbarForSalesExecutiveEnquiries(
                               onCategorySelected: (category) {
-                                value1.onCategorySelected(category);},
+                                value1.onCategorySelected(category);
+                                },
                               EnquiriesCount:sale.enquiriesCount,
                               followUpCount: sale.enquiriesCount,
                               SalesCount: sale.enquiriesCount,
@@ -662,71 +678,84 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                               Stack(
                                 clipBehavior: Clip.none,
                                 children: [
-                                  InkWell(
-                                    onTap: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => PhoneOrdersScreen(
-                                            route: widget.staffRegion,
+                                  Consumer<SalesManagerMainProvider>(
+                                      builder: (context4, smPRO, child) {
+                                      return InkWell(
+                                        onTap: () {
+                                          SalesExecutiveScreenProvider salesExPro=Provider.of<SalesExecutiveScreenProvider>(context,listen: false);
+                                          smPRO.fetchBasedOnCategory(
+                                            category: 'Pending',
+                                            from: 'salesExecutive',
+                                            whereFrom: 'salesExecutive',
+                                            route: '',
                                             userId: widget.staffId,
-                                            userName: widget.staffName,
-                                            userDesignation: '',
-                                            userPhone: widget.staffPhoneNumber,from: '',whereFrom: 'info',
+                                          );
+                                          salesExPro.setPhoneOrderCategory('Pending');
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) => PhoneOrdersScreen(
+                                                route: widget.staffRoutes,
+                                                userId: widget.staffId,
+                                                userName: widget.staffName,
+                                                userDesignation: '',
+                                                userPhone: widget.staffPhoneNumber,from: 'salesExecutive',whereFrom: 'salesExecutive',
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
+                                          decoration: BoxDecoration(
+                                            color: blue8ED0,
+                                            borderRadius: BorderRadius.circular(22),
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            crossAxisAlignment: CrossAxisAlignment.center,
+                                            children: [
+                                              Image.asset("assets/icons/order.png", scale: 2),
+                                              sizedBoxWT5,
+                                              const Text_Widget(
+                                                text: "Phone Orders",
+                                                fontSize: 13,
+                                                color: Colors.white,
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       );
-                                    },
-                                    child: Container(
-                                      padding: EdgeInsets.symmetric(horizontal: 7, vertical: 8),
-                                      decoration: BoxDecoration(
-                                        color: blue8ED0,
-                                        borderRadius: BorderRadius.circular(22),
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                        children: [
-                                          Image.asset("assets/icons/order.png", scale: 2),
-                                          sizedBoxWT5,
-                                          Text_Widget(
-                                            text: "Phone Orders",
-                                            fontSize: 13,
-                                            color: Colors.white,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
+                                    }
                                   ),
 
                                   /// 🔴 Dynamic Order Count Badge
-                                  Positioned(
-                                    top: -6,
-                                    right: 0,
-                                    child: FutureBuilder<int>(
-                                      future: admin.getPhoneOrdersCount(widget.staffId),
-                                      builder: (context, snapshot) {
-                                        if (snapshot.connectionState == ConnectionState.waiting) {
-                                          return SizedBox(); // or CircularProgressIndicator()
-                                        }
-                                        if (!snapshot.hasData || snapshot.data == 0) {
-                                          return SizedBox(); // No orders = no badge
-                                        }
+                                  Consumer<SalesManProvider>(
+                                      builder: (context12,salesManPro,child) {
 
-                                        return CircleAvatar(
-                                          radius: 9,
-                                          backgroundColor: Colors.red,
-                                          child: Text(
-                                            snapshot.data.toString(),
-                                            style: TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                          ),
+                                        return StreamBuilder<int>(
+                                            stream: salesManPro.getNotViewedPendingOrdersStreamSalesMan(widget.staffRoutes,widget.staffRegionId,widget.userId),
+                                            initialData: 0,
+                                            builder: (context, snapshot) {
+                                              int notViewedCount = snapshot.data ?? 0;
+                                              return notViewedCount>0?
+                                              Positioned(
+                                                right: 2,
+                                                top: -2,
+                                                child: Container(
+                                                  padding: const EdgeInsets.all(3),
+                                                  decoration: const BoxDecoration(
+                                                    color: Colors.red,
+                                                    shape: BoxShape.circle,
+                                                  ),
+                                                  child: Text(
+                                                    notViewedCount.toString(),
+                                                    style: const TextStyle(color: Colors.white, fontSize: 8),
+                                                  ),
+                                                ),
+                                              ):const SizedBox.shrink();
+                                            }
                                         );
-                                      },
-                                    ),
+                                      }
                                   ),
                                 ],
                               ),
@@ -955,9 +984,12 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
           },
         )
             : const Center(
-          child: Text_Widget(
-            text:
-            "No Enquiry on selected date",fontSize: 15,
+          child: Padding(
+            padding: EdgeInsets.all(30),
+            child: Text_Widget(
+              text:
+              "No enquiries found",fontSize: 15,
+            ),
           ),
         );
       },
@@ -1061,7 +1093,10 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
             );
           },
         )
-            : Text_Widget(text: "No Sales for Selected Date",fontSize: 15,);
+            :  const Padding(
+          padding: EdgeInsets.all(30),
+              child: Text_Widget(text: "No sales found",fontSize: 15,),
+            );
       },
     );
   }
@@ -1187,7 +1222,10 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
               ),
             );
           },
-        ) : const Text_Widget(text: "No Follow up",fontSize: 15,);
+        ) : const Padding(
+          padding: EdgeInsets.all(30),
+          child: Text_Widget(text: "No follow-ups found",fontSize: 15,),
+        );
       }
     );
 

@@ -22,7 +22,7 @@ class CustomerDetailsActivity extends StatelessWidget {
       backgroundColor: whiteF4F4,
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 5),
           child: Column(
             children: [
               sizedBoxHT8,
@@ -54,6 +54,7 @@ class CustomerDetailsActivity extends StatelessWidget {
                                 color: black0000,
                                 fontFamily: GoogleFonts.poppins().fontFamily
                             ),),
+
                             item.activityType=="TICKET"?Text(
                               item.mainIssue,
                               style:TextStyle(
@@ -62,6 +63,15 @@ class CustomerDetailsActivity extends StatelessWidget {
                                 color: black0000,
                                 fontFamily: GoogleFonts.poppins().fontFamily
                             ),):const SizedBox.shrink(),
+                            item.activityType=="PHONEORDER"?Text(
+                            'Five Gallon Bottle (${item.fiveGallonBottle})',
+                              style:TextStyle(
+                                fontSize: 12,
+                                fontWeight: wt500,
+                                color: black0000,
+                                fontFamily: GoogleFonts.poppins().fontFamily
+                            ),):const SizedBox.shrink(),
+
                             item.activityType == "SHIFT_LOCATION"
                                 ? Text(
                               "Shift location to: ${item.shiftLocation ?? 'Unknown location'}",
@@ -127,7 +137,9 @@ String getActivityType(String activity) {
     case 'SHIFT_LOCATION':
       return 'Shift Location';
     case 'TICKET':
-      return "Register Complaint"; // Underscore added for consistency
+      return "Register Complaint";
+      case 'PHONEORDER':
+      return "Phone order"; // Underscore added for consistency
     default:
       return ''; // Return empty string if no match
   }

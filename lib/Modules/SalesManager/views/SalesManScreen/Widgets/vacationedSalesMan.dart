@@ -13,6 +13,7 @@ import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
 import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../Routes/homeScreen/edit_saleman_for_route.dart';
+import '../Views/SalesmanWithThreeTab.dart';
 
 Widget VacationedSalesman(BuildContext context, String addedById,
 String addedByName,
@@ -35,21 +36,41 @@ String addedByPhone,String addedRegion) {
               final item = sales.filterSalesExecutiveListVacation[index];
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: InkWell(
-                  onTap: () {
-                    callNext(VacationedSalesManDetailsScreen(addedByName: addedByName,addedByPhone: addedByPhone,
-                      addedById: addedById,addedRegion: addedRegion,  staffName: item.staffName,
-                      staffImage: item.staffImage,
-                      staffPhoneNumber: item.staffPhoneNumber,
-                      staffRoutes: item.staffRoute.join(", "),
-                      staffEID: item.staffEmiratesId,
-                      staffEMPID: item.staffEmployeeId,
-                      staffId: item.staffId,
-                      status: item.staffId,
-                      staffLatitude: item.stafflatitude,
-                      staffLongitude: item.stafflongitude,
-                    startdate: item.vacationFrom,
-                    endDate: item.vacationTo,routeId:item.staffRouteId.first,staffRegionId: item.staffRegionId, staffSection: item.section,), context);
+                child:   InkWell(
+                  onTap: ()async {
+                    final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+                    managerProvider.getRouteNumbersForChange(item.staffRegionId);
+                    print("1111111111111111"+item.staffRegionId);
+                    managerProvider.getDriverEnquiry(addedById,'SAVED',item.staffRegionId,filterByDate: true,
+                      filterDate: DateTime.now(),);
+                    // final today = DateFormat('EEEE').format(date);
+                    DateTime date=DateTime.now();
+                    final first = DateTime(date.year, date.month, date.day);
+                    final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                    await managerProvider.fetchTodayDeliveriesCount(item.staffRegionId,item.staffRoute.first, first, last,form: "salesMen",userId: item.staffId);
+                    callNext(
+                      SalesmanDetailsWithThreeTab(
+                        staffName: item.staffName,
+                        staffImage: item.settingsimage,
+                        staffPhoneNumber: item.staffPhoneNumber,
+                        staffRoutes: item.staffRoute.join(", "),
+                        staffEID: item.staffEmiratesId,
+                        staffEMPID: item.staffEmployeeId,
+                        staffId: item.staffId,
+                        status: item.staffId,
+                        staffLatitude: item.stafflatitude,
+                        staffLongitude: item.stafflongitude,
+                        addedById: addedById,
+                        addedByPhone: addedByPhone,
+                        addedByName: addedByName,
+                        addedRegion: addedRegion,
+                        staffRegionId: item.staffRegionId,
+                        routeId: item.staffRouteId.first,
+                        staffSection: item.section,
+                        from: "vacation",
+                      ),
+                      context,
+                    );
                   },
                   child: Container(
                     padding: const EdgeInsets.all(8),
@@ -69,11 +90,11 @@ String addedByPhone,String addedRegion) {
                                 borderRadius: BorderRadius.circular(17),
                                 color: Colors.grey[300], // Background color
                               ),
-                              child: item.staffImage != null && item.staffImage!.isNotEmpty
+                              child: item.settingsimage != null
                                   ? ClipRRect(
                                 borderRadius: BorderRadius.circular(17),
-                                child: Image.network(
-                                  item.staffImage,
+                                child: Image(
+                                  image: item.settingsimage!,
                                   fit: BoxFit.cover,
                                   errorBuilder: (context, error, stackTrace) {
                                     return const Icon(

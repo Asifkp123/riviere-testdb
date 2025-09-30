@@ -524,7 +524,7 @@ class PendingTaskHomeScreen extends StatelessWidget {
         return const PendingTaskCallBack();
       case "Assigned to Call Center":
         return const Expanded(child: CustomTabsForAssignedToCallCenter());
-      case "Cancelled Orders":
+      case "Cancelled & Rescheduled\n Phone Orders":
         return const PendingTaskCancelledOrders();
       default:
         return const Center(child: Text("No Orders Available"));

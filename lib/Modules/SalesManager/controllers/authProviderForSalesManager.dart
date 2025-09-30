@@ -157,6 +157,10 @@ class AuthProviderForSalesManager with ChangeNotifier {
     _mobileNumber = number;
     notifyListeners();
   }
+  void setLoading(bool value) {
+    _isLoading = value;
+    notifyListeners();
+  }
 
   void updateOTP(String otpValue) {
     otpController.text = otpValue;
@@ -466,6 +470,7 @@ print("generate otp $generatedOTP");
 
       prefs.setString('userName', staffName);
       prefs.setString('userId', staffId);
+      print("staffid $staffId");
       prefs.setString('employeeId', staffEmployeeId);
       prefs.setString('phoneNumber', phoneNumber!);
       prefs.setString('region', staffRegion);
@@ -479,16 +484,16 @@ print("generate otp $generatedOTP");
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-       smHomePro.fetchTodayDeliveriesCount(staffRegionId,firstDate,endDate);
+       // smHomePro.fetchTodayDeliveriesCount(staffRegionId,firstDate,endDate);
        await smMainPro.getSalesManagerRoutes(staffRegionId);
       smHomePro.updateSelectedDate(day);
        smHomePro.fetchAllTabsCount(staffId,staffRegionId,firstDate, endDate);
       smMainPro.fetchProductSalesReportForSm(regionId: staffRegionId, regionName: staffRegion, startDate: firstDate, endDate: endDate);
       smMainPro.finalTotalProductSales(staffRegionId,staffRegion,firstDate,endDate);
       // smMainPro.fetchSalesManagerRoutes(staffRegionId);
-      smMainPro.getRouteNumbersForChange(staffRegionId);
+      // smMainPro.getRouteNumbersForChange(staffRegionId);
       smMainPro.activateOnVacationStaff(staffRegionId);
-
+      // await smHomePro.fetchAllTabsCount(addedById, regionId, firstDate, endDate);
       // smMainPro.fetchFOCData(staffRegion);
       // smMainPro.fetchEnquiries(staffRegion,firstDate, endDate);
       smMainPro.setCurrentDate(day);
@@ -608,6 +613,7 @@ print("generate otp $generatedOTP");
 
                       mobileController.clear();
                       _mobileNumber = '';
+
                       // You'll need to create or use an existing Login screen for drivers
                       Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(

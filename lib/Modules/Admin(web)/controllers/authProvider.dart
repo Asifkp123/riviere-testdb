@@ -197,6 +197,8 @@ class AuthProviderForAdmin with ChangeNotifier {
 
   Future<void> userAuthorizedForAdmin(String? phoneNumber, BuildContext context) async {
     if (phoneNumber == null) return;
+print(phoneNumber);
+print("phoneNumberphoneNumber");
 
     final QuerySnapshot staffSnapshot = await db
         .collection("AdminUsers")
@@ -205,6 +207,7 @@ class AuthProviderForAdmin with ChangeNotifier {
         .get();
 
     if (staffSnapshot.docs.isNotEmpty) {
+      print("here1111111111111");
       final doc = staffSnapshot.docs.first;
       final Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
 
@@ -219,6 +222,7 @@ class AuthProviderForAdmin with ChangeNotifier {
       await prefs.setString('mobileNumber', staffPhone);
       await prefs.setString('adminType', staffJobRole);
       await prefs.setString('adminDocId', adminDocId);
+
 
       callNextReplacement(
         HomeScreenForAdmin(
@@ -323,12 +327,7 @@ class AuthProviderForAdmin with ChangeNotifier {
         );
       }
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Invalid OTP. Please try again."),
-          backgroundColor: Colors.red,
-        ),
-      );
+
     }
   }
 

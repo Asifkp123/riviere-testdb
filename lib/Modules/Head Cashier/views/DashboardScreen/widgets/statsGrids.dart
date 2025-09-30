@@ -8,6 +8,9 @@ import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardS
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/statCard.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/totalAmountCard.dart';
 
+import '../../../../Cashier(Web)/Views/penalty_for_cashier.dart';
+import '../../../../Cashier(Web)/Views/sales_by_cash_for_cashier.dart';
+
 class StatsGridForHeadCashier extends StatelessWidget {
   String  adminRegionId;
    StatsGridForHeadCashier({super.key,required this.adminRegionId});
@@ -16,6 +19,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     final mainprovider = Provider.of<HeadCashierMainProvider>(context);
+    final cash = Provider.of<CashierProvider>(context);
     return GridView(
       shrinkWrap: true,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -28,7 +32,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
             builder: (context58,mainPro,cashierPro,child) {
             return InkWell(
               onTap: () async {
-                cashierPro.totalSalesAmount = mainPro.totalSalesAmount;
+                // cashierPro.totalSalesAmount = mainPro.totalSalesAmount;
                 await cashierPro.fetchTotalProductsFromTotalSalesForHC(adminRegionId,context);
                 provider.showTotalSalesAmountScreen();
               },
@@ -41,16 +45,16 @@ class StatsGridForHeadCashier extends StatelessWidget {
         ),
         Consumer2<HeadCashierMainProvider,CashierProvider>(
             builder: (context58,mainPro,cashierPro,child) {
+              double totalReceivedAmount = (mainPro.totalSalesByCashAmount + mainPro.totalSalesByCardAmount +
+                  mainPro.shortageAmount) - mainPro.depositReturnedAmount.abs();
             return InkWell(
               onTap: () async{
-                cashierPro.totalSalesByCashAmount = mainPro.totalSalesByCashAmount;
-                cashierPro.totalSalesByCardAmount = mainPro.totalSalesByCardAmount;
                 await cashierPro.fetchCustomersByCashReceivedForHC(adminRegionId,context);
                 provider.showTotalReceivedScreen();
               },
               child: TotalAmountCardForHeadCashier(
                   title: "Total Received Amount",
-                  amount: amountFormat(mainPro.totalSalesByCashAmount + mainPro.totalSalesByCardAmount),
+                  amount: totalReceivedAmount.toString(),
                   amountColor: Colors.green),
             );
           }
@@ -136,7 +140,74 @@ class StatsGridForHeadCashier extends StatelessWidget {
               count: mainprovider.totalPenaltyCount.toString(),
               amount: mainprovider.totalPenalty.toString(),
               color: Color(0xFFFFF0F0)),
+
         ),
+
+        InkWell(
+          onTap: () async {
+            await mainprovider.fetchShortageOrExcessForHeadCashier(
+                adminRegionId, 'Shortage');
+            callNext(
+                HeadCashierShortageExcess(dataType: 'Shortage', adminRegionId: adminRegionId), context);
+          },
+          child: StatCardForHeadCashier(
+              icon: "assets/finantialManager/penalty.png",
+              themeColor: Colors.redAccent,
+              title: 'Shortage',
+              count: mainprovider.shortageCount.toString(),
+              amount: mainprovider.shortageAmount.toString(),
+              color: Color(0xFFFFF5F5)),
+        ),
+        // InkWell(
+        //   onTap: () async {
+        //     print('adminRegionId $adminRegionId');
+        //     await mainprovider.fetchShortageOrExcessForHeadCashier(
+        //         adminRegionId, 'Excess');
+        //     callNext(HeadCashierShortageExcess(dataType: 'Excess', adminRegionId: adminRegionId), context);
+        //   },
+        //   child: StatCardForHeadCashier(
+        //       icon: "assets/finantialManager/penalty.png",
+        //       themeColor: Colors.green,
+        //       title: 'Excess',
+        //       count: mainprovider.excessCount.toString(),
+        //       amount: mainprovider.excessAmount.toString(),
+        //       color: Color(0xFFF0FFF4)),
+        // ),
+        InkWell(
+          onTap: () {
+            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+            DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+
+            mainprovider.fetchCouponSalesForHeadCashier(adminRegionId, firstDate, endDate);
+            provider.showCouponBookSaleScreen(adminRegionId);
+          },
+          child: StatCardForHeadCashier(
+            color: Color(0xFFF5F0FF),
+            title: 'Sales By Coupon',
+            count: mainprovider.totalSalesCouponCount.toString(),
+            amount: mainprovider.totalSalesCouponAmount.toString(),
+            icon: "assets/finantialManager/couponbooksale.png",
+            themeColor: violet13A2,
+          ),
+        ),
+        InkWell(
+          onTap: () async {
+            await cash.fetchDepositReturnsHeadCash(
+                adminRegionId);
+            callNext(DepositReturn(fromWhere: 'HC'), context);
+          },
+          child: StatCardForHeadCashier(
+            icon: "assets/images/company-enterprise-icon 1.png",
+            themeColor: Colors.blueAccent,
+            title: 'Deposit Returned',
+            count: mainprovider.depositReturnedCount.toString(),
+            amount: mainprovider.depositReturnedAmount.toString(),
+            color: const Color(0xFFEFF6FF), // light background
+          ),
+        ),
+
+
       ],
     );
   }

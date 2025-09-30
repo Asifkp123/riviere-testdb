@@ -36,7 +36,7 @@ class ProductModel {
   String region;
   TextEditingController productSaleQuantity;
   TextEditingController productFacilityQuantity;
-
+  String? returnProductId;
   ProductModel(
       this.productId,
       this.productImage,
@@ -51,6 +51,7 @@ class ProductModel {
       this.region,
       this.productSaleQuantity,
       this.productFacilityQuantity,
+  this.returnProductId,
       );
 
   @override
@@ -117,8 +118,11 @@ ExistingProductModel(
 
 class SerialNumberModel {
   final String serialNumber;
+  final String returnProductId;
+   String saleType;
   final String productId;
   final String productName;
+  final double productPrice;
   final String productImage;
   final String productCategory;
   final DateTime addedTime;
@@ -130,8 +134,11 @@ class SerialNumberModel {
 
   SerialNumberModel({
     required this.serialNumber,
+    required this.returnProductId,
+    required this.saleType,
     required this.productId,
     required this.productName,
+    required this.productPrice,
     required this.productImage,
     required this.productCategory,
     required this.addedTime,
@@ -147,12 +154,15 @@ class SerialNumberModel {
     String docId = DateTime.now().millisecondsSinceEpoch.toString();
     return {
       'SERIAL_NUMBER': serialNumber,
+      'RETURN_PRODUCT_ID': returnProductId,
+      'SALE_TYPE': saleType,
       'ADDED_TIME': addedTime,
       'ADDED_BY_ID': userId,
       'ADDED_BY_NAME': addedByName,
       'ADDED_BY_TYPE': jobRole,
       'PRODUCT_ID': productId,
       'PRODUCT_NAME': productName,
+      'PRODUCT_PRICE': productPrice,
       'PRODUCT_IMAGE': productImage,
       'PRODUCT_CATEGORY_NAME': productCategory,
       'ADDED_BY_REGION': addedByRegion,
@@ -161,6 +171,7 @@ class SerialNumberModel {
       'ADDED_BY_ROUTE': route ?? '',
       'ADDED_BY_ROUTE_ID': routeId ?? '',
       'DOC_ID': docId,
+
 
     };
   }
@@ -181,6 +192,72 @@ class ProductStockModel {
       this.stockCount,
       );
 }
+
+
+class ServiceProductModel {
+  String productId;
+  String productName;
+  double price;
+  String plans;
+  String productCategory;
+  String region;
+  String serialNumber;
+  String returnProductId;
+
+  ServiceProductModel(
+      this.productId,
+      this.productName,
+      this.price,
+      this.plans,
+      this.productCategory,
+      this.region,
+      this.serialNumber,
+      this.returnProductId,
+      );
+
+  /// Convert Firestore map → Model
+  factory ServiceProductModel.fromMap(Map<String, dynamic> data) {
+    return ServiceProductModel(
+      data['PRODUCT_ID'] ?? "",
+      data['PRODUCT_NAME'] ?? "",
+      (data['PRODUCT_PRICE'] as num?)?.toDouble() ?? 0.0,
+      data['SALE_TYPE'] ?? "",
+      data['PRODUCT_CATEGORY_NAME'] ?? "",
+      data['CUSTOMER_REGION'] ?? "",
+      data['SERIAL_NUMBER'] ?? "",
+      data['RETURN_PRODUCT_ID'] ?? "",
+    );
+  }
+
+  /// ✅ Convert Model → Firestore map
+  Map<String, dynamic> toMap() {
+    return {
+      'PRODUCT_ID': productId,
+      'PRODUCT_NAME': productName,
+      'PRODUCT_PRICE': price,
+      'SALE_TYPE': plans,
+      'PRODUCT_CATEGORY_NAME': productCategory,
+      'CUSTOMER_REGION': region,
+      'SERIAL_NUMBER': serialNumber,
+    };
+  }
+
+  /// Empty model
+  factory ServiceProductModel.empty() {
+    return ServiceProductModel("", "", 0.0, "", "", "", '','');
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+          other is ServiceProductModel &&
+              runtimeType == other.runtimeType &&
+              productId == other.productId;
+
+  @override
+  int get hashCode => productId.hashCode;
+}
+
 
 
 class SalesExecutiveDetailModel {

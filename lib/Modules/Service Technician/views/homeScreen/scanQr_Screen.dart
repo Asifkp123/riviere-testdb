@@ -4,11 +4,20 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 
+import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/my_functions.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.dart';
+import '../../../Salesman/controllers/ServiceRequestControllers.dart';
+import '../../../Salesman/controllers/salesManProvider.dart';
 import '../../Widgets/serviceTech_Alertwidget_Screen.dart';
 import 'package:riviere/Modules/Salesman/models/serviceRequestSalesman.dart';
+
+import '../../controllers/serviceTech_Provider.dart';
+import 'facilityPickedUpServiceDetails_Screen.dart';
 
 class ScanQrScreen extends StatefulWidget {
  final ServiceRequestSalesMan request;
@@ -22,7 +31,9 @@ class ScanQrScreen extends StatefulWidget {
   String userPhoto;
   String from;
 
-   ScanQrScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,required this.request,required this.from});
+   ScanQrScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,
+     required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,
+     required this.userPhoto,required this.request,required this.from});
 
   @override
   State<ScanQrScreen> createState() => _ScanQrScreenState();
@@ -47,15 +58,15 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    Future.delayed(const Duration(seconds: 2), () {
-      alertScanQr(context, widget.userId,
-         widget.userName,
-         widget.userPhone,
-         widget.userRouteNumber,
-         widget.userRegionId,
-         widget.userRegion,
-         widget.userDesignation,widget.userPhoto,widget.request,widget.from);
-    });
+    // Future.delayed(const Duration(seconds: 2), () {
+    //   alertScanQr(context, widget.userId,
+    //      widget.userName,
+    //      widget.userPhone,
+    //      widget.userRouteNumber,
+    //      widget.userRegionId,
+    //      widget.userRegion,
+    //      widget.userDesignation,widget.userPhoto,widget.request,widget.from);
+    // });
     return Scaffold(
       backgroundColor: whiteFFFF,
         appBar: Appbar_Widget(
@@ -66,61 +77,188 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
             Navigator.pop(context);
           },
         ),
-        body: Column(
-          children: [
-            Expanded(
-              flex: 7,
-              child: Consumer<MainProvider>(
-                builder: (context, value2, child) {
-                  return MobileScanner(
-                    onDetect: (BarcodeCapture barcodeCapture) async {
-                      final barcode = barcodeCapture.barcodes.first;
-                      final String? rawValue = barcode.rawValue;
+        body:Consumer<Servicerequestcontrollers>(
+            builder: (context33,serviceReqPro,child) {
+            return SingleChildScrollView(
+              child: Column(
+                children: [
+                  // SizedBox(
+                  //   width: 185,
+                  //   height: 185,
+                  //   child: Consumer<MainProvider>(
+                  //     builder: (context, value2, child) {
+                  //       return MobileScanner(
+                  //         onDetect: (BarcodeCapture barcodeCapture) async {
+                  //           final barcode = barcodeCapture.barcodes.first;
+                  //           final String? rawValue = barcode.rawValue;
+                  //
+                  //           if (rawValue != null && rawValue != scannedBarcode) {
+                  //             setState(() {
+                  //               scannedBarcode = rawValue;
+                  //               // value2.productnumberController.text=scannedBarcode;
+                  //             });
+                  //
+                  //
+                  //
+                  //             // Find the matching ServiceRequestSalesMan object
+                  //             ServiceRequestSalesMan? request;
+                  //             try {
+                  //               request = value2.listServiceRequestSalesMan.firstWhere(
+                  //                     (item) => item.serviceRequestId == rawValue,
+                  //               );
+                  //             } catch (e) {
+                  //               // Handle case where no matching request is found
+                  //               ScaffoldMessenger.of(context).showSnackBar(
+                  //                 SnackBar(content: Text('No matching service request found for barcode: $rawValue')),
+                  //               );
+                  //               return;
+                  //             }
+                  //
+                  //             // Show the alert dialog with the scanned service request
+                  //
+                  //             }
+                  //           }
+                  //
+                  //       );
+                  //     },
+                  //   ),
+                  // ),
+                  // Expanded(
+                  //   flex: 2,
+                  //   child: Center(
+                  //     child: Text(
+                  //       scannedBarcode != null
+                  //           ? "Scanned Barcode: $scannedBarcode"
+                  //           : "No barcode found.",
+                  //       textAlign: TextAlign.center,
+                  //       style: TextStyle(fontSize: 16),
+                  //     ),
+                  //   ),
+                  // ),
+              sizedBoxHT29,
+                  SizedBox(
+                    height: 185,
+                    width: 185,
+                    child: QRScannerWidget(
+                      onQRScanned: (scannedData) {
+                          setState(() {
+                            scannedBarcode = scannedData;
+                            serviceReqPro.pickedUpProductSerialCt.text = scannedData;
+                            // value2.productnumberController.text=scannedBarcode;
+                          });
+              
+                          // Find the matching ServiceRequestSalesMan object
+                          // ServiceRequestSalesMan? request;
+                          // try {
+              
+                            // request = value2.listServiceRequestSalesMan.firstWhere(
+                            //       (item) => item.serviceRequestId == rawValue,
+                            // );
+                          // } catch (e) {
+                            // Handle case where no matching request is found
+                            // ScaffoldMessenger.of(context).showSnackBar(
+                            //   SnackBar(content: Text('No matching service request found for barcode: $rawValue')),
+                            // );
+                            // return;
+                          // }
+              
+                      },
+                    ),
+                  ),
+              
+                  sizedBoxHT29,
+                  const Text(
+                    'Serial Number',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  sizedBoxHT15,
+                  Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.grey.shade300),
+                    ),
+                    child: TextFormField(
+                      controller:serviceReqPro.pickedUpProductSerialCt,
+                      decoration: const InputDecoration(
+                        hintText: 'Enter or scan serial number',
+                        border: InputBorder.none,
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                      ),
+                      style: const TextStyle(
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+              
+                  sizedBoxHT35,
+                  Consumer<Servicerequestcontrollers>(
+                      builder: (context33,serviceReqPro,child) {
+                        return Padding(
+                          padding: const EdgeInsets.only(left: 16, right: 16),
+                          child: PrimaryButton_Widget(
+                              text: 'Submit',
+                              backgroundColor: blue3F9D,
+                              textColor: Colors.white,
+                              height: 47,
+                              width: width / 1.1,
+                              fontweight: wt400,
+                              onPressed:() async {
+                                final serviceTechPro = Provider.of<ServiceTechProvider>(context, listen: false);
+                                serviceTechPro.clearEstimateDateTime();
+                                bool serialNumber =serviceReqPro.isProductSerialNumberEqual(widget.request.serialNumber,serviceReqPro.pickedUpProductSerialCt.text);
+                                if(serialNumber){
+                                  callNextReplacement(ServiceDetailsScreen2(userId: widget.userId,
+                                      userName: widget.userName,
+                                      userPhone: widget.userPhone,
+                                      userRouteNumber: widget.userRouteNumber,
+                                      userRegionId: widget.userRegionId,
+                                      userRegion: widget.userRegion,
+                                      userDesignation: widget.userDesignation,userPhoto: widget.userPhoto,request:widget.request,from:widget.from), context);
+              
+                                }
+                                else {
+                                  if(serviceReqPro.pickedUpProductSerialCt.text.isEmpty){
+                                    showSnackbar(context, 'Please enter or scan serial number');
+                                  }else{
+                                    print("Serial number does not match");
+                                    showSnackbar(context, 'Serial number does not match');
+                                  }
 
-                      if (rawValue != null && rawValue != scannedBarcode) {
-                        setState(() {
-                          scannedBarcode = rawValue;
-                          // value2.productnumberController.text=scannedBarcode;
-                        });
-
-
-
-                        // Find the matching ServiceRequestSalesMan object
-                        ServiceRequestSalesMan? request;
-                        try {
-                          request = value2.listServiceRequestSalesMan.firstWhere(
-                                (item) => item.serviceRequestId == rawValue,
-                          );
-                        } catch (e) {
-                          // Handle case where no matching request is found
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('No matching service request found for barcode: $rawValue')),
-                          );
-                          return;
-                        }
-
-                        // Show the alert dialog with the scanned service request
-
-                        }
+                                }
+              
+                                // if(salesmanPro.pickUpProductSerialCt.text.isNotEmpty){
+                                //   salesmanPro.isLoadingPickUp(true);
+                                //
+                                //   final product = await salesmanPro.getServiceProductIfExists(salesmanPro.pickUpProductSerialCt.text);
+                                //   if (product != null) {
+                                //
+                                //     print("✅ Found product: ${product.productName}, price: ${product.price}");
+                                //     alertPickUpScanQr(context,addedById,addedByName,addedByPhone,requestId,request,salesmanPro.pickUpProductSerialCt.text,product);
+                                //     salesmanPro.isLoadingPickUp(false);
+                                //   } else {
+                                //     print("❌ Product not found or not active");
+                                //     showSnackbar(context, 'Product not found or not active');
+                                //     salesmanPro.isLoadingPickUp(false);
+                                //   }
+                                // }
+              
+                              }),
+                        );
                       }
-
-                  );
-                },
+                  ),
+              
+                ],
               ),
-            ),
-            Expanded(
-              flex: 2,
-              child: Center(
-                child: Text(
-                  scannedBarcode != null
-                      ? "Scanned Barcode: $scannedBarcode"
-                      : "No barcode found.",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 16),
-                ),
-              ),
-            ),
-          ],
+            );
+          }
         ),);
   }
 }

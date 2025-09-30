@@ -35,9 +35,6 @@ class LoadedClass {
 }
 
 
-
-
-
 class UnloadedClass {
   String productId;
   TextEditingController? additionalController;
@@ -69,11 +66,13 @@ class UnloadedClass {
 
 class StockTransferClass {
   String? transferToRouteNumber;
+  String? transferToRouteId;
   String? transferToExecutiveId;
   String? dailyClosingStatus;
   String? dailyClosingUpdatedByType;
   String? executiveName;
   String? routeNumber;
+  String? routeId;
   String? regionName;
   String? regionId;
   String? transferType;
@@ -93,14 +92,17 @@ class StockTransferClass {
   int? unloadedFiveGallonBottle;
   int? unloadedEmptyFiveGallonBottle;
   int? saleProductQuantity;
+  final DateTime? actualAddedDate;
 
   StockTransferClass({
     this.transferToRouteNumber,
+    this.transferToRouteId,
     this.transferToExecutiveId,
     this.dailyClosingStatus,
     this.dailyClosingUpdatedByType,
     this.executiveName,
     this.routeNumber,
+    this.routeId,
     this.regionName,
     this.regionId,
     this.transferType,
@@ -120,6 +122,7 @@ class StockTransferClass {
     this.unloadedFiveGallonBottle,
     this.unloadedEmptyFiveGallonBottle,
      this.saleProductQuantity,
+    this.actualAddedDate,
   });
 }
 
@@ -196,6 +199,7 @@ class DriverStock {
 
 // for manager.......Pending ....
 
+
 class TransferModel {
   String? id;
   String? transferId;
@@ -243,56 +247,42 @@ class TransferModel {
 
   factory TransferModel.fromJson(Map data) {
     try {
-
-      for (var key in data.keys) {
-        // print("Field $key has type: ${data[key]?.runtimeType}");
+      String safeGet(dynamic value) {
+        if (value == null) return '';
+        if (value is List) {
+          return value.isNotEmpty ? value.first.toString() : '';
+        }
+        return value.toString();
       }
 
-
-      var approvedBy = data['APPROVED_BY'];
-      if (approvedBy is List) {
-        approvedBy = approvedBy.isNotEmpty ? approvedBy.first.toString() : '';
-      }
-
-      var approvedDate = data['APPROVED_DATE'];
-      if (approvedDate is List) {
-        approvedDate = approvedDate.isNotEmpty ? approvedDate.first.toString() : '';
-      }
-
-      var approvedUserType = data['APPROVED_USER_TYPE'];
-      if (approvedUserType is List) {
-        approvedUserType = approvedUserType.isNotEmpty ? approvedUserType.first.toString() : '';
-      }
-
-      var transferId = data['TRANSFER_ID'];
-      if (transferId is List) {
-        transferId = transferId.isNotEmpty ? transferId.first.toString() : '';
+      int safeInt(dynamic value) {
+        if (value == null) return 0;
+        if (value is int) return value;
+        if (value is String) return int.tryParse(value) ?? 0;
+        return 0;
       }
 
       return TransferModel(
-        id: data['ID'] is List ? data['ID'].first.toString() : data['ID'] ?? '',
-        transferId: data['TRANSFER_ID'] is List ? data['TRANSFER_ID'].first.toString() : data['TRANSFER_ID']?.toString() ?? '',
-        transferType: data['TRANSFER_TYPE'] is List ? data['TRANSFER_TYPE'].first.toString() : data['TRANSFER_TYPE'] ?? '',
-        transferStatus: data['TRANSFER_STATUS'] is List ? data['TRANSFER_STATUS'].first.toString() : data['TRANSFER_STATUS'] ?? '',
-        transferTo: data['TRANSFER_TO'] is List ? data['TRANSFER_TO'].first.toString() : data['TRANSFER_TO'] ?? '',
-        routeNumber: data['ROUTE_NUMBER'] is List ? data['ROUTE_NUMBER'].first.toString() : data['ROUTE_NUMBER'] ?? '',
-        executiveName: data['SALES_EXECUTIVE_NAME'] is List ? data['SALES_EXECUTIVE_NAME'].first.toString() : data['SALES_EXECUTIVE_NAME'] ?? '',
-        addedBy: data['ADDED_BY'] is List ? data['ADDED_BY'].first.toString() : data['ADDED_BY'] ?? '',
-        addedByType: data['ADDED_BY_TYPE'] is List ? data['ADDED_BY_TYPE'].first.toString() : data['ADDED_BY_TYPE'] ?? '',
-        addedDate: data['ADDED_DATE'] != null ?
-        (data['ADDED_DATE'] is Timestamp ? data['ADDED_DATE'] : null) : null,
-        approvedBy: approvedBy is String ? approvedBy : approvedBy?.toString() ?? '',
-        approvedDate: approvedDate is String ? approvedDate : approvedDate?.toString() ?? '',
-        approvedUserType: approvedUserType is String ? approvedUserType : approvedUserType?.toString() ?? '',
-        regionId: data['REGION_ID'] is List ? data['REGION_ID'].first.toString() : data['REGION_ID'] ?? '',
-        regionName: data['REGION_NAME'] is List ? data['REGION_NAME'].first.toString() : data['REGION_NAME'] ?? '',
-        fiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'] is int ? data['FILLED_FIVE_GALLON_BOTTLE'] :
-        (data['FILLED_FIVE_GALLON_BOTTLE'] is String ? int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE']) ?? 0 : 0),
-        emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'] is int ? data['EMPTY_FIVE_GALLON_BOTTLE'] :
-        (data['EMPTY_FIVE_GALLON_BOTTLE'] is String ? int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE']) ?? 0 : 0),
+        id: safeGet(data['ID']),
+        transferId: safeGet(data['TRANSFER_ID']),
+        transferType: safeGet(data['TRANSFER_TYPE']),
+        transferStatus: safeGet(data['TRANSFER_STATUS']),
+        transferTo: safeGet(data['TRANSFER_TO']),
+        routeNumber: safeGet(data['ROUTE_NUMBER']),
+        executiveName: safeGet(data['SALES_EXECUTIVE_NAME']),
+        addedBy: safeGet(data['ADDED_BY']),
+        addedByType: safeGet(data['ADDED_BY_TYPE']),
+        addedDate: data['ADDED_DATE'] is Timestamp ? data['ADDED_DATE'] : null,
+        approvedBy: safeGet(data['APPROVED_BY']),
+        approvedDate: safeGet(data['APPROVED_DATE']),
+        approvedUserType: safeGet(data['APPROVED_USER_TYPE']),
+        regionId: safeGet(data['REGION_ID']),
+        regionName: safeGet(data['REGION_NAME']),
+        fiveGallonBottle: safeInt(data['FILLED_FIVE_GALLON_BOTTLE']),
+        emptyFiveGallonBottle: safeInt(data['EMPTY_FIVE_GALLON_BOTTLE']),
         otherProducts: data['OTHER_PRODUCTS'] ?? [],
-        transferToRoute: data['TRANSFER_TO_ROUTE_NUMBER'] is List ? data['TRANSFER_TO_ROUTE_NUMBER'].first.toString() : data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
-        transferToRouteId: data['TRANSFER_TO_ROUTE_ID'] is List ? data['TRANSFER_TO_ROUTE_ID'].first.toString() : data['TRANSFER_TO_ROUTE_ID'] ?? '',
+        transferToRoute: safeGet(data['TRANSFER_TO_ROUTE_NUMBER']),
+        transferToRouteId: safeGet(data['TRANSFER_TO_ROUTE_ID']),
       );
     } catch (e, stackTrace) {
       print("Error in TransferModel.fromJson: $e");
@@ -329,6 +319,8 @@ class TransferModel {
     }
   }
 }
+
+
 
 
 class TransferModel2 {
@@ -377,39 +369,53 @@ class TransferModel2 {
   });
 
   factory TransferModel2.fromJson(Map data) {
+    String extractString(dynamic field) {
+      if (field == null) return '';
+      if (field is List) {
+        return field.isNotEmpty ? field.first.toString() : '';
+      }
+      return field.toString();
+    }
+
+    int extractInt(dynamic field) {
+      if (field == null) return 0;
+      if (field is int) return field;
+      if (field is String) return int.tryParse(field) ?? 0;
+      return 0;
+    }
+
+    DateTime? extractDate(dynamic field) {
+      if (field == null) return null;
+      if (field is Timestamp) return field.toDate();
+      if (field is String) return DateTime.tryParse(field);
+      return null;
+    }
+
     return TransferModel2(
-      id: data['ID'] ?? '',
-      transferId: data['TRANSFER_ID'] ?? '',
-      transferType: data['TRANSFER_TYPE'] ?? '',
-      transferStatus: data['TRANSFER_STATUS'] ?? '',
-      transferTo: data['TRANSFER_TO'] ?? '',
-      routeNumber: data['ROUTE_NUMBER']?.toString() ?? '',
+      id: extractString(data['ID']),
+      transferId: extractString(data['TRANSFER_ID']),
+      transferType: extractString(data['TRANSFER_TYPE']),
+      transferStatus: extractString(data['TRANSFER_STATUS']),
+      transferTo: extractString(data['TRANSFER_TO']),
+      routeNumber: extractString(data['ROUTE_NUMBER']),
       participants: data['PARTICIPANTS'] ?? [],
-      executiveName: data['SALES_EXECUTIVE_NAME'] ?? '',
-      addedBy: data['ADDED_BY'] ?? '',
-      addedByType: data['ADDED_BY_TYPE'] ?? '',
-      addedDate: data['ADDED_DATE'] != null
-          ? (data['ADDED_DATE'] is Timestamp
-          ? data['ADDED_DATE'].toDate()
-          : DateTime.tryParse(data['ADDED_DATE']))
-          : null,
-      approvedBy: data['APPROVED_BY'] ?? '',
-      approvedDate:data['APPROVED_BY'] != null
-          ? (data['APPROVED_BY'] is Timestamp
-          ? data['APPROVED_BY'].toDate()
-          : DateTime.tryParse(data['APPROVED_BY']))
-          : null,
-      approvedUserType: data['APPROVED_USER_TYPE'] ?? '',
-      regionId: data['REGION_ID'] ?? '',
-      transferToRegionId: data['TRANSFER_TO_REGION_ID'] ?? '',
-      regionName: data['REGION_NAME'] ?? '',
-      fiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0,
-      emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
+      executiveName: extractString(data['SALES_EXECUTIVE_NAME']),
+      addedBy: extractString(data['ADDED_BY']),
+      addedByType: extractString(data['ADDED_BY_TYPE']),
+      addedDate: extractDate(data['ADDED_DATE']),
+      approvedBy: extractString(data['APPROVED_BY']),
+      approvedDate: extractDate(data['APPROVED_DATE']),
+      approvedUserType: extractString(data['APPROVED_USER_TYPE']),
+      regionId: extractString(data['REGION_ID']),
+      transferToRegionId: extractString(data['TRANSFER_TO_REGION_ID']),
+      regionName: extractString(data['REGION_NAME']),
+      fiveGallonBottle: extractInt(data['FILLED_FIVE_GALLON_BOTTLE']),
+      emptyFiveGallonBottle: extractInt(data['EMPTY_FIVE_GALLON_BOTTLE']),
       otherProducts: data['OTHER_PRODUCTS'] ?? [],
     );
   }
 
-  Map toJson() {
+  Map<String, dynamic> toJson() {
     return {
       'ID': id,
       'TRANSFER_ID': transferId,
@@ -434,6 +440,7 @@ class TransferModel2 {
     };
   }
 }
+
 
 
 

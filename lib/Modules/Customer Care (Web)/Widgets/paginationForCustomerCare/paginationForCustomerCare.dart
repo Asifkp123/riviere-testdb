@@ -20,7 +20,7 @@ class PaginationWidget extends StatelessWidget {
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context, val, child) {
         int totalPages = (val.activityDocCount / val.activityPageSize).ceil();
-        int currentPage = val.activityCurrentPageIndex;
+        int currentPage = val.activityCurrentPageIndex + 1; // Convert 0-based to 1-based for display
 
         // For small total page counts (like 4), just show all pages
         List<Widget> pageNumbers = [];
@@ -124,19 +124,11 @@ class PaginationWidget extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 4.0),
       child: InkWell(
         onTap: () {
-          // Handle page selection using available methods
+          // Handle page selection using direct page navigation
           if (pageNum != currentPage) {
-            if (pageNum > currentPage) {
-              // Need to move forward
-              for (int i = currentPage; i < pageNum; i++) {
-                provider.fetchNextActivity(callType);
-              }
-            } else if (pageNum < currentPage) {
-              // Need to move backward
-              for (int i = pageNum; i < currentPage; i++) {
-                provider.fetchPreviousActivity();
-              }
-            }
+            print("Page tapped: $pageNum");
+            // Convert 1-based page number to 0-based index
+            provider.fetchActivityAtPage(pageNum - 1, callType);
           }
         },
         child: Text(

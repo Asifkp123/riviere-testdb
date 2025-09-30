@@ -133,18 +133,6 @@ class Dsrclearanceforadmin extends StatelessWidget {
                     Row(
                       children: [
                         Container(
-                          // padding: const EdgeInsets.all(16),
-                          // decoration: const BoxDecoration(
-                          //   color: whiteFFFF,
-                          //   boxShadow: [
-                          //     BoxShadow(
-                          //       color: Color(0x1A000000),
-                          //       offset: Offset(1, 4),
-                          //       blurRadius: 15,
-                          //       spreadRadius: 0,
-                          //     ),
-                          //   ],
-                          // ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.start,
                             children: [
@@ -253,19 +241,19 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                           ),
 
                                           /// ✅ List of dynamic region buttons
-                                          ListView.builder(
-                                            shrinkWrap: true,
-                                            scrollDirection: Axis.horizontal,
-                                            itemCount: value.allRegionsList.length,
-                                            itemBuilder: (context, index) {
-                                              String currentStatus = index == 0 ? 'PENDING' : 'DSR_CLEARED';
-                                              final item = value.allRegionsList[index];
-                                              final bool isSelected = value.selectedRegionForDSR == item.regionID;
+                                          Container(
+                                            width:400,
+                                            child: ListView.builder(
+                                              shrinkWrap: true,
+                                              scrollDirection: Axis.horizontal,
+                                              itemCount: value.allRegionsList.length,
+                                              itemBuilder: (context, index) {
+                                                String currentStatus = index == 0 ? 'PENDING' : 'DSR_CLEARED';
+                                                final item = value.allRegionsList[index];
+                                                final bool isSelected = value.selectedRegionForDSR == item.regionID;
 
 
-                                              return Padding(
-                                                padding: EdgeInsets.only(right: width / 80),
-                                                child: InkWell(
+                                                return InkWell(
                                                   onTap: () async {
 
 
@@ -349,9 +337,9 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                                       ),
                                                     ),
                                                   ),
-                                                ),
-                                              );
-                                            },
+                                                );
+                                              },
+                                            ),
                                           ),
 
                                         ],
@@ -360,91 +348,14 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                   ),
                                 ),
                               ),
+
                               sizedBoxWT5,
-                              // Consumer<AdminProvider>(
-                              //   builder: (context, value, child) {
-                              //     List<String> routeOptions = [];
-                              //     if (value.selectedRegions.trim().isNotEmpty) {
-                              //       if (value.selectedRegions == 'All') {
-                              //         routeOptions = value.filteradminViewRoutesList
-                              //             .map((e) => 'Route ${e.routeNo}')
-                              //             .toSet()
-                              //             .toList();
-                              //       } else {
-                              //         routeOptions = value.filteradminViewRoutesList
-                              //             .where((e) =>
-                              //         e.regionName.trim().toLowerCase() ==
-                              //             value.selectedRegions.trim().toLowerCase())
-                              //             .map((e) => 'Route ${e.routeNo}')
-                              //             .toSet()
-                              //             .toList();
-                              //       }
-                              //     }
-                              //
-                              //     return SizedBox(
-                              //       width: width / 9.21,
-                              //       child: CustomAutocomplete(
-                              //
-                              //         onChanged: (val) {
-                              //           if (val == '') {
-                              //             // Reset to original route list (based on selected region)
-                              //             value.resetRouteFilter();
-                              //           }
-                              //         },
-                              //         height: 44,
-                              //         title: "",
-                              //         hintText: "Select Routes",
-                              //         options: routeOptions,
-                              //         onSelected: (String selection) {
-                              //           print("Selected Route: $selection");
-                              //           // Remove the 'Route ' prefix before filtering
-                              //           final actualRouteNo = selection.replaceFirst('Route ', '');
-                              //           value.filterWithRouteNo(actualRouteNo);
-                              //           print("Filtered by Route No: $actualRouteNo");
-                              //         },
-                              //         borderRadius: 30,
-                              //         borderColor: grey9B9B,
-                              //         showShadow: true,
-                              //         showTitle: false,
-                              //       ),
-                              //     );
-                              //   },
-                              // ),
                             ],
                           ),
                         ),
-                        // Align(
-                        //   alignment: Alignment.centerLeft,
-                        //   child: FilterButtonsForAdmin(
-                        //     unSelectedTextColor: grey5454,
-                        //     borderColor: grey9B9B,
-                        //     unSelectedColor: whiteFFFF,
-                        //     items: cityItems,
-                        //     onItemSelected: (item) {
-                        //       adminController.setSelectedCity(item.name);
-                        //     },
-                        //     isStatusFilter: false,
-                        //   ),
-                        // ),
-                        // sizedBoxWT10,
-                        // Routes and date filters
                         Expanded(
                           child: Row(
                             children: [
-                              // Expanded(
-                              //   child: CustomAutocomplete(
-                              //     height: 44,
-                              //     title: "",
-                              //     hintText: "Routes",
-                              //     options: generateRoutes(),
-                              //     onSelected: (String selection) {},
-                              //     borderRadius: 30,
-                              //     borderColor: grey9B9B,
-                              //     showShadow: true,
-                              //     showTitle: false,
-                              //   ),
-                              // ),
-                              // sizedBoxWT10,
 
                               Expanded(
                                 child: GestureDetector(
@@ -485,14 +396,17 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                       mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Text_Widget(
-                                          text: dateProvider.fromDate != null
-                                              ? DateFormat('dd/MM/yyyy').format(
-                                              dateProvider.fromDate!)
-                                              : 'From Date',
-                                          fontSize: width / 91.83,
-                                          fontweight: wt400,
-                                          color: grey5454,
+                                        Flexible(
+                                          child: Text_Widget(
+                                            text: dateProvider.fromDate != null
+                                                ? DateFormat('dd/MM/yyyy').format(
+                                                dateProvider.fromDate!)
+                                                : 'From Date',
+                                            fontSize: width / 91.83,
+                                            fontweight: wt400,
+                                            color: grey5454,
+                                            textOverflow: TextOverflow.ellipsis,
+                                          ),
                                         ),
                                         Icon(
                                           Icons.calendar_month,
@@ -545,14 +459,17 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                       crossAxisAlignment:
                                       CrossAxisAlignment.center,
                                       children: [
-                                        Text_Widget(
-                                          text: dateProvider.toDate != null
-                                              ? DateFormat('dd/MM/yyyy')
-                                              .format(dateProvider.toDate!)
-                                              : 'To Date',
-                                          fontSize: width / 91.83,
-                                          fontweight: wt400,
-                                          color: grey5454,
+                                        Flexible(
+                                          child: Text_Widget(
+                                            text: dateProvider.toDate != null
+                                                ? DateFormat('dd/MM/yyyy')
+                                                .format(dateProvider.toDate!)
+                                                : 'To Date',
+                                            fontSize: width / 91.83,
+                                            fontweight: wt400,
+                                            color: grey5454,
+                                            textOverflow: TextOverflow.ellipsis,
+                                          ),
                                         ),
                                         Icon(
                                           Icons.calendar_month,

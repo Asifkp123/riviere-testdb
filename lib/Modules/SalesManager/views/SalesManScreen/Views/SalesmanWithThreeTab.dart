@@ -51,13 +51,14 @@ class SalesmanDetailsWithThreeTab extends StatefulWidget {
   final String staffPhoneNumber;
   final String staffEID;
   final String staffRoutes;
-  final String staffImage;
+  final MemoryImage? staffImage;
   final String staffId;
   final String status;
   final String staffLatitude;
   final String staffLongitude;
   final String staffSection;
    String? routeId;
+   String? from;
    SalesmanDetailsWithThreeTab({super.key,
      required this.staffName,
      required this.staffEMPID,
@@ -75,7 +76,8 @@ class SalesmanDetailsWithThreeTab extends StatefulWidget {
      required this.staffSection,
      required this.addedRegion,
      required this.staffRegionId,
-     this.routeId
+     this.routeId,
+     this.from
    });
 
   @override
@@ -99,7 +101,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
       _currentCategory!,
       widget.staffId,
       widget.staffId,
-      widget.staffRegionId,widget.staffRoutes,widget.staffSection,
+      widget.staffRegionId, widget.routeId??"",
+      widget.staffRoutes,widget.staffSection,
       context,
       selectedDate, // Add the selectedDate
     );
@@ -115,7 +118,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
           _currentCategory!,
           widget.staffId,
           widget.staffId,
-          widget.staffRegionId,
+          widget.staffRegionId, widget.routeId??"",
           widget.staffRoutes,
           widget.staffSection,
           context,
@@ -140,7 +143,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
           category,
           widget.staffId,
           widget.staffId,
-          widget.staffRegionId,
+          widget.staffRegionId, widget.routeId??"",
           widget.staffRoutes,
           widget.staffSection,
           context,
@@ -166,13 +169,17 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
   Widget build(BuildContext context) {
 
     final phoneOrderProvider = Provider.of<SalesmanProvider_SalesManager>(context);
+    DateTime day = DateTime.now();
+    DateTime firstDate = DateTime(day.year, day.month, day.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
     final value = Provider.of<SalesManagerMainProvider>(context);
+    final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
 
     if (phoneOrderProvider.selectedSalesMenCategory != _currentCategory) {
       _currentCategory = phoneOrderProvider.selectedSalesMenCategory;
-      contentFuture = getContentForSelectedCategory(_currentCategory!, widget.addedById,widget.staffId, widget.staffRegionId, widget.staffRoutes,widget.staffSection,context,selectedDate);
+      contentFuture = getContentForSelectedCategory(_currentCategory!, widget.addedById,widget.staffId, widget.staffRegionId,  widget.routeId??"",widget.staffRoutes,widget.staffSection,context,selectedDate);
     }
     void showChangeRouteDialog(BuildContext context) {
       showDialog(
@@ -185,10 +192,13 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
     }
     return Scaffold(
       backgroundColor: whiteF4F4,
-      appBar: const Appbar_Widget(
+      appBar: Appbar_WidgetSalesMen(
         title: "Salesman",
         fontSize: 16,
         fontWeight: FontWeight.w500,
+        onBackPressed: () {
+          back(context);
+        },
       ),
       body: SingleChildScrollView(
         child: Padding(
@@ -212,20 +222,32 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                           Row(
                             children: [
                               Container(
-                                height: height / 10,
-                                width: width / 4,
+                                height: 80,
+                                width: width / 4.9,
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(17),
-                                  image: widget.staffImage != null && widget.staffImage.isNotEmpty
-                                      ? DecorationImage(
-                                    image: NetworkImage(widget.staffImage),
-                                    fit: BoxFit.cover,
-                                  )
-                                      : null,
+                                  color: Colors.grey[300], // Background color
                                 ),
-                                child: (widget.staffImage == null || widget.staffImage.isEmpty)
-                                    ? Icon(Icons.account_circle, size: width / 6, color: Colors.grey)
-                                    : null,
+                                child: widget.staffImage!= null
+                                    ? ClipRRect(
+                                  borderRadius: BorderRadius.circular(17),
+                                  child: Image(
+                                    image: widget.staffImage!,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return const Icon(
+                                        Icons.account_circle,
+                                        size: 50,
+                                        color: Colors.grey,
+                                      );
+                                    },
+                                  ),
+                                )
+                                    : const Icon(
+                                  Icons.account_circle,
+                                  size: 50,
+                                  color: Colors.grey,
+                                ),
                               ),
                               Expanded(
                                 child: Padding(
@@ -251,6 +273,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                 ),
                                               ),
                                               RichText(
+                                                overflow: TextOverflow.ellipsis,
                                                 text: TextSpan(
                                                   children: [
                                                     TextSpan(
@@ -263,13 +286,16 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                       ),
                                                     ),
                                                     TextSpan(
-                                                      text: widget.staffEMPID,
+                                                      text: widget.staffEMPID.length > 5
+                                                          ? "${widget.staffEMPID.substring(0, 5)}..."
+                                                          : widget.staffEMPID,
                                                       style: GoogleFonts.poppins(
                                                         fontSize: 12,
                                                         color: blue008E,
                                                         fontWeight:
                                                             FontWeight.w600,
                                                       ),
+
                                                     ),
                                                   ],
                                                 ),
@@ -292,7 +318,9 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                       ),
                                                     ),
                                                     TextSpan(
-                                                      text: widget.staffEID,
+                                                      text: widget.staffEID.length > 5
+                                                          ? "${widget.staffEID.substring(0, 5)}..."
+                                                          : widget.staffEID,
                                                       style: GoogleFonts.poppins(
                                                         fontSize: 12,
                                                         color: grey5454,
@@ -339,11 +367,14 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                           size: 18,
                                                         ),
                                                         sizedBoxWT3,
-                                                        Text_Widget(
-                                                          text: 'Change',
-                                                          fontSize: 14,
-                                                          fontweight: wt500,
-                                                          color: blue3F9D,
+                                                        Flexible(
+                                                          child: Text_Widget(
+                                                            text: 'Change',
+                                                            fontSize: 14,
+                                                            fontweight: wt500,
+                                                            color: blue3F9D,
+                                                            textOverflow: TextOverflow.ellipsis,
+                                                          ),
                                                         ),
                                                       ],
                                                     ),
@@ -358,21 +389,21 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                           .spaceBetween,
                                                   children: [
                                                     sizedBoxWT5,
-                                                    // InkWell(
-                                                    //   onTap: () {
-                                                    //     print('map Button clicked');
-                                                    //     final double latitude = double.tryParse(widget.staffLatitude.toString()) ?? 0.0;
-                                                    //     final double longitude = double.tryParse(widget.staffLongitude.toString()) ?? 0.0;
-                                                    //
-                                                    //     launchMaps(latitude, longitude);
-                                                    //
-                                                    //   },
-                                                    //   child: Image.asset(
-                                                    //     'assets/mapButton.png',
-                                                    //     scale: 2.9,
-                                                    //   ),
-                                                    // ),
-                                                    //sizedBoxWT5,
+                                                    InkWell(
+                                                      onTap: () {
+                                                        print('map Button clicked');
+                                                        final double latitude = double.tryParse(widget.staffLatitude.toString()) ?? 0.0;
+                                                        final double longitude = double.tryParse(widget.staffLongitude.toString()) ?? 0.0;
+
+                                                        launchMaps(latitude, longitude);
+
+                                                      },
+                                                      child: Image.asset(
+                                                        'assets/mapButton.png',
+                                                        scale: 2.9,
+                                                      ),
+                                                    ),
+                                                    // sizedBoxWT5,
                                                     InkWell(
                                                       onTap: () {
                                                         whatsappLaunch(number:widget.staffPhoneNumber, message: '');
@@ -382,7 +413,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                         scale: 3.1,
                                                       ),
                                                     ),
-                                                    //sizedBoxWT5,
+                                                    // sizedBoxWT5,
                                                     InkWell(
                                                       onTap: () {
                                                         launchUrl(Uri.parse("tel://${widget.staffPhoneNumber}"));
@@ -441,6 +472,20 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                             ],
                           ),
                           sizedBoxHT10,
+                    widget.from =="vacation"?
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Colors.orange[100],
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text_Widget(
+                        text: "On Vacation",
+                        fontSize: 12,
+                        fontweight: FontWeight.w600,
+                        color: Colors.orange[700],
+                      ),
+                    ):
                     Container(
                       padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
                       decoration: const BoxDecoration(
@@ -515,20 +560,69 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                     currentMonth = newMonth;
                   });
                 },
-                onDateSelected: (DateTime date) {
+                // onDateSelected: (DateTime date)async  {
+                //   print("clikkkkkkkkkkkkkkkkkkkkkkk");
+                //   setState(() {
+                //     selectedDate = date;
+                //     // Update contentFuture with new selectedDate
+                //     contentFuture = getContentForSelectedCategory(
+                //       _currentCategory ?? "Pending", // Fallback to "Pending" if null
+                //       widget.addedById,
+                //       widget.staffId,
+                //       widget.staffRegionId,widget.staffRoutes,widget.staffSection,
+                //       context,
+                //       selectedDate,
+                //     );
+                //   });
+                //   managerPro.setSelectedDate2(date);
+                //   final first = DateTime(date.year, date.month, date.day);
+                //   final last = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                //
+                //   // Progress bar data fetch API call
+                //   await managerPro.fetchTodayDeliveriesCount(
+                //     widget.staffRegionId,
+                //     widget.staffRoutes,
+                //     first,
+                //     last,
+                //   );
+                // },
+                onDateSelected: (DateTime date) async {
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (_) => Center(
+                      child: Image.asset('assets/loading.gif', scale: 4.5),
+                    ),
+                  );
+
                   setState(() {
                     selectedDate = date;
-                    // Update contentFuture with new selectedDate
                     contentFuture = getContentForSelectedCategory(
-                      _currentCategory ?? "Pending", // Fallback to "Pending" if null
+                      _currentCategory ?? "Pending",
                       widget.addedById,
                       widget.staffId,
-                      widget.staffRegionId,widget.staffRoutes,widget.staffSection,
+                      widget.staffRegionId,
+                      widget.routeId??"",
+                      widget.staffRoutes,
+                      widget.staffSection,
                       context,
                       selectedDate,
                     );
                   });
-                  managerPro.setSelectedDate2(date); // Store in provider
+                  managerPro.setSelectedDate2(date);
+
+                  final first = DateTime(date.year, date.month, date.day);
+                  final last = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+                  await managerPro.fetchTodayDeliveriesCountSalesMen(
+                    widget.staffRegionId,
+                    widget.staffRoutes,
+                    first,
+                    last,
+                    form: "salesMen",
+                  );
+
+                  if (context.mounted) Navigator.of(context).pop();
                 },
               ),
             );
@@ -538,7 +632,269 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
 
               /// progress bar ............
               sizedBoxHT10,
-              Consumer<SalesmanProvider_SalesManager>(
+              _buildStatusLegend(),
+              sizedBoxHT10,
+              // Consumer<SalesManagerMainProvider>(
+              //     builder: (context58, provider, child) {
+              //       return Container(
+              //         width: width,
+              //         padding:  const EdgeInsets.symmetric(
+              //             horizontal: 8, vertical: 10),
+              //         decoration: BoxDecoration(
+              //             borderRadius: BorderRadius.circular(6),
+              //             color: whiteFFFF),
+              //         child: Row(
+              //           children: [
+              //             SizedBox(
+              //               width: 53,
+              //               child: Column(
+              //                 children: [
+              //                   Image.asset(
+              //                     color:blue2C3F,
+              //                     "assets/images/buildings.png", scale:3.9,),
+              //                   const SizedBox(height: 3,),
+              //                   Text('Building',
+              //                     style: GoogleFonts.inter(
+              //                       color: grey5454,
+              //                       fontWeight: FontWeight.w500,
+              //                       fontSize: 7.34,
+              //                     ),
+              //                     maxLines: 1,
+              //                   ),
+              //                 ],
+              //               )
+              //               ,
+              //             ),
+              //             const SizedBox(
+              //               width: 10,
+              //             ),
+              //
+              //
+              //             SizedBox(
+              //               width: MediaQuery.of(context).size.width * .56,
+              //               height: 33,
+              //               child: SfCartesianChart(
+              //                   margin: EdgeInsets.zero,
+              //                   plotAreaBorderWidth: 0,
+              //                   primaryXAxis: const CategoryAxis(isVisible: false),
+              //                   primaryYAxis: const NumericAxis(isVisible: false, maximum: 100),
+              //                   series: <CartesianSeries>[
+              //                     StackedBar100Series<ChartData, String>(
+              //                       color: green34C7,
+              //                       borderRadius: const BorderRadius.horizontal(left: Radius.circular(4)),
+              //                       dataSource: provider.buildingOverViewFromRoute,
+              //                       xValueMapper: (ChartData data, _) => '',
+              //                       yValueMapper: (ChartData data, _) =>
+              //                       data.delivered == 0 ? null : data.delivered,   // null hides the segment & label
+              //                       dataLabelSettings: DataLabelSettings(
+              //                         isVisible: provider.totalDeliveredBuilding!=0,
+              //                         labelPosition: ChartDataLabelPosition.inside,
+              //                         textStyle: GoogleFonts.inter(
+              //                           color: whiteFFFF,
+              //                           fontWeight: FontWeight.w600,
+              //                           fontSize: 12,
+              //                         ),
+              //                       ),
+              //                     ),
+              //                     StackedBar100Series<ChartData, String>(
+              //                       color: blue32AD,
+              //                       borderRadius:  BorderRadius.horizontal(right: const Radius.circular(4),left: Radius.circular(
+              //                           provider.totalDeliveredBuilding!=0?0:4)),
+              //                       dataSource: provider.buildingOverViewFromRoute,
+              //                       xValueMapper: (ChartData data, _) => '',
+              //                       yValueMapper: (ChartData data, _) =>
+              //                       data.pending == 0 ? null : data.pending,
+              //                       dataLabelSettings: DataLabelSettings(
+              //                         showZeroValue: false,
+              //                         isVisible: provider.totalPendingBuilding!=0,
+              //                         labelPosition: ChartDataLabelPosition.inside,
+              //                         textStyle: GoogleFonts.inter(
+              //                           color: whiteFFFF,
+              //                           fontWeight: FontWeight.w600,
+              //                           fontSize: 12,
+              //                         ),
+              //                       ),
+              //                     ),
+              //
+              //                   ]
+              //               ),
+              //             ),
+              //
+              //             const SizedBox(
+              //               width: 5,
+              //             ),
+              //             Container(
+              //               padding: const EdgeInsets.symmetric(
+              //                   horizontal: 8, vertical: 5),
+              //               decoration: BoxDecoration(
+              //                   borderRadius: BorderRadius.circular(5),
+              //                   color: blueDBF3),
+              //               child: Text(provider.totalBuildings.toString(),
+              //                   style: GoogleFonts.inter(
+              //                     color: black1111,
+              //                     fontWeight: FontWeight.w500,
+              //                     fontSize: 12,
+              //                   )),
+              //             )
+              //           ],
+              //         ),
+              //       );
+              //     }
+              // ),
+              // sizedBoxHT10,
+              // Consumer<SalesManagerMainProvider>(
+              //   builder: (context58, provider, child) {
+              //     print(provider.pendingProgressItems.length);
+              //     print(provider.cancelledProgressItems.length);
+              //     print(provider.deliveredProgressItems.length);
+              //     print("sdfgh");
+              //     return provider.pendingProgressItems.isNotEmpty&&provider.cancelledProgressItems.isNotEmpty&&provider.deliveredProgressItems.isNotEmpty?
+              //     ListView.separated(
+              //       separatorBuilder: (BuildContext context58, int index) {
+              //         return const SizedBox(
+              //           height: 10,
+              //         );
+              //       },
+              //       itemCount: productType.length,
+              //       shrinkWrap: true,
+              //       physics: const NeverScrollableScrollPhysics(),
+              //       itemBuilder: (context58, index) {
+              //         return Container(
+              //           width: width,
+              //           padding: const EdgeInsets.symmetric(
+              //               horizontal: 8, vertical: 10),
+              //           decoration: BoxDecoration(
+              //               borderRadius: BorderRadius.circular(6),
+              //               color: whiteFFFF),
+              //           child: Row(
+              //             children: [
+              //               SizedBox(
+              //                 width: 53,
+              //                 child: Column(
+              //                   children: [
+              //                     Image.asset(
+              //                       color:blue2C3F,
+              //                       listItems[index], scale:3.9,),
+              //                     const SizedBox(height: 3,),
+              //                     Text(productType[index],
+              //                       style: GoogleFonts.inter(
+              //                         color: grey5454,
+              //                         fontWeight: FontWeight.w500,
+              //                         fontSize: 7.34,
+              //                       ),
+              //                       maxLines: 1,
+              //                     ),
+              //                   ],
+              //                 )
+              //                 ,
+              //               ),
+              //               const SizedBox(
+              //                 width: 10,
+              //               ),
+              //               SizedBox(
+              //                 width: MediaQuery.of(context).size.width * .56,
+              //                 height: 33,
+              //                 child: SfCartesianChart(
+              //                     margin: EdgeInsets.zero,
+              //                     plotAreaBorderWidth: 0,
+              //                     primaryXAxis: const CategoryAxis(isVisible: false),
+              //                     primaryYAxis: const NumericAxis(isVisible: false, maximum: 100),
+              //                     series: <CartesianSeries>[
+              //                       StackedBar100Series<ChartData, String>(
+              //                         color: green34C7,
+              //                         borderRadius: const BorderRadius.horizontal(left: Radius.circular(4)),
+              //                         dataSource: provider.buildingOverViewFromRoute,
+              //                         xValueMapper: (ChartData data, _) => '',
+              //                         yValueMapper: (ChartData data, _) {
+              //                           if (index == 0) { // Customers
+              //                             return data.saleCustomers == 0 ? null : data.saleCustomers;
+              //                           } else if (index == 1) { // Bottles
+              //                             return data.deliveredBottles == 0 ? null : data.deliveredBottles;
+              //                           } else if (index == 2) { // Phone Orders
+              //                             return data.deliveredPhoneOrders == 0 ? null : data.deliveredPhoneOrders;
+              //                           } else {
+              //                             return data.delivered == 0 ? null : data.delivered;
+              //                           }
+              //                         },
+              //                         dataLabelSettings: DataLabelSettings(
+              //                           isVisible: true,
+              //                           labelPosition: ChartDataLabelPosition.inside,
+              //                           textStyle: GoogleFonts.inter(
+              //                             color: whiteFFFF,
+              //                             fontWeight: FontWeight.w600,
+              //                             fontSize: 12,
+              //                           ),
+              //                         ),
+              //                       ),
+              //                       StackedBar100Series<ChartData, String>(
+              //                         color: blue32AD,
+              //                         borderRadius: BorderRadius.horizontal(
+              //                             right: const Radius.circular(4),
+              //                             left: Radius.circular(provider.totalDeliveredBuilding != 0 ? 0 : 4)
+              //                         ),
+              //                         dataSource: provider.buildingOverViewFromRoute,
+              //                         xValueMapper: (ChartData data, _) => '',
+              //                         yValueMapper: (ChartData data, _) {
+              //                           if (index == 0) {
+              //                             return provider.pendingProgressItems[0] == 0 ? null : provider.pendingProgressItems[0];
+              //                           } else if (index == 1) {
+              //                             int pendingBottles = (data.totalExpectedBottles ?? 0) - (data.deliveredBottles ?? 0);
+              //                             return pendingBottles == 0 ? null : pendingBottles;
+              //                           } else if (index == 2) {
+              //                             return provider.pendingProgressItems[2] == 0 ? null : provider.pendingProgressItems[2];
+              //                           } else {
+              //                             return data.pending == 0 ? null : data.pending;
+              //                           }
+              //                         },
+              //                         dataLabelSettings: DataLabelSettings(
+              //                           isVisible: true,
+              //                           labelPosition: ChartDataLabelPosition.inside,
+              //                           textStyle: GoogleFonts.inter(
+              //                             color: whiteFFFF,
+              //                             fontWeight: FontWeight.w600,
+              //                             fontSize: 12,
+              //                           ),
+              //                         ),
+              //                       ),
+              //                     ]
+              //                 ),
+              //               ),
+              //               const SizedBox(
+              //                 width: 5,
+              //               ),
+              //               Container(
+              //                 // height: 10,
+              //                 padding: const EdgeInsets.symmetric(
+              //                     horizontal: 8, vertical: 5),
+              //                 decoration: BoxDecoration(
+              //                     borderRadius: BorderRadius.circular(5),
+              //                     color: blueDBF3),
+              //                 child: Text(provider.totalProgressItems[index].toString(),
+              //                     style: GoogleFonts.inter(
+              //                       color: black1111,
+              //                       fontWeight: FontWeight.w500,
+              //                       fontSize: 12,
+              //                     )),
+              //               )
+              //             ],
+              //           ),
+              //         );
+              //       },
+              //     ):Center(
+              //       child: Text(
+              //         "No data",
+              //         style: TextStyle(
+              //           color: grey5454,
+              //           fontSize: 16,
+              //           fontWeight: FontWeight.w500,
+              //         ),
+              //       ),
+              //     );
+              //
+              //   },
+              // ),
+
+              Consumer<SalesManagerMainProvider>(
                   builder: (context58, provider, child) {
                     return Container(
                       width: width,
@@ -572,18 +928,55 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                           const SizedBox(
                             width: 10,
                           ),
-                          MultiSegmentLinearIndicatorCustom(
+
+                          SizedBox(
                             width: MediaQuery.of(context).size.width * .56,
-                            lineHeight: 22.0,
-                            barRadius: const Radius.circular(4.0),
-                            animation: true,
-                            animationDuration: 1000,
-                            curve: Curves.easeInOut,
-                            animateFromLastPercent: false,
-                            segments: [
-                              SegmentLinearIndicatorCustom(percent:provider.totalDeliveredBuilding/100.toDouble(), color: green34C7, originalCount: provider.totalDeliveredBuilding.toDouble()),
-                              SegmentLinearIndicatorCustom(percent:provider.totalPendingBuilding/100.toDouble(), color: blue32AD, originalCount:provider.totalPendingBuilding.toDouble()),
-                            ],
+                            height: 33,
+                            child: SfCartesianChart(
+                                margin: EdgeInsets.zero,
+                                plotAreaBorderWidth: 0,
+                                primaryXAxis: const CategoryAxis(isVisible: false),
+                                primaryYAxis: const NumericAxis(isVisible: false, maximum: 100),
+                                series: <CartesianSeries>[
+                                  StackedBar100Series<ChartData, String>(
+                                    color: green34C7,
+                                    borderRadius: const BorderRadius.horizontal(left: Radius.circular(4)),
+                                    dataSource: provider.buildingOverViewFromRouteSalesMen,
+                                    xValueMapper: (ChartData data, _) => '',
+                                    yValueMapper: (ChartData data, _) =>
+                                    data.delivered == 0 ? null : data.delivered,   // null hides the segment & label
+                                    dataLabelSettings: DataLabelSettings(
+                                      isVisible: provider.totalDeliveredBuildingSalesMen!=0,
+                                      labelPosition: ChartDataLabelPosition.outside,
+                                      textStyle: GoogleFonts.inter(
+                                        color: whiteFFFF,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 10,
+                                      ),
+                                    ),
+                                  ),
+                                  StackedBar100Series<ChartData, String>(
+                                    color: blue32AD,
+                                    borderRadius:  BorderRadius.horizontal(right: const Radius.circular(4),left: Radius.circular(
+                                        provider.totalDeliveredBuildingSalesMen!=0?0:4)),
+                                    dataSource: provider.buildingOverViewFromRouteSalesMen,
+                                    xValueMapper: (ChartData data, _) => '',
+                                    yValueMapper: (ChartData data, _) =>
+                                    data.pending == 0 ? null : data.pending,
+                                    dataLabelSettings: DataLabelSettings(
+                                      showZeroValue: false,
+                                      isVisible: provider.totalPendingBuildingSalesMen!=0,
+                                      labelPosition: ChartDataLabelPosition.outside,
+                                      textStyle: GoogleFonts.inter(
+                                        color: whiteFFFF,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 10,
+                                      ),
+                                    ),
+                                  ),
+
+                                ]
+                            ),
                           ),
 
                           const SizedBox(
@@ -595,7 +988,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                             decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(5),
                                 color: blueDBF3),
-                            child: Text(provider.totalBuildings.toString(),
+                            child: Text(provider.totalBuildingsSalesMen.toString(),
                                 style: GoogleFonts.inter(
                                   color: black1111,
                                   fontWeight: FontWeight.w500,
@@ -607,42 +1000,66 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                     );
                   }
               ),
-              sizedBoxHT10,
               Consumer<SalesManagerMainProvider>(
-                builder: (context58, provider, child) {
-                  print(provider.pendingProgressItems.length);
-                  print(provider.cancelledProgressItems.length);
-                  print(provider.deliveredProgressItems.length);
-                  print("sdfgh");
-                  return provider.pendingProgressItems.isNotEmpty&&provider.cancelledProgressItems.isNotEmpty&&provider.deliveredProgressItems.isNotEmpty?
-                  ListView.separated(
-                    separatorBuilder: (BuildContext context58, int index) {
-                      return const SizedBox(
-                        height: 10,
-                      );
-                    },
+                builder: (context15, provider, _) {
+                  if (provider.pendingProgressItemsSalesMen.isEmpty ||
+                      provider.cancelledProgressItemsSalesMen.isEmpty ||
+                      provider.deliveredProgressItemsSalesMen.isEmpty) {
+                    return Image.asset('assets/loading.gif', scale: 4.5);
+                  }
+
+                  return ListView.separated(
+                    separatorBuilder: (_, __) => const SizedBox(height: 10),
                     itemCount: productType.length,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    itemBuilder: (context58, index) {
+                    itemBuilder: (_, index) {
+                      if (provider.totalProgressItemsSalesMen[index] <= 0.0) {
+                        return const SizedBox.shrink();
+                      }
+
+                      // Build the single data item this row needs
+                      final chartData = [
+                        ChartData(
+                          delivered: provider.deliveredProgressItemsSalesMen[index],
+                          cancelled: provider.cancelledProgressItemsSalesMen[index],
+                          pending: provider.pendingProgressItemsSalesMen[index],
+                        ),
+                      ];
+
+                      // Dynamic border radius conditions for current row
+                      final currentDelivered = provider.deliveredProgressItemsSalesMen[index];
+                      final currentCancelled = provider.cancelledProgressItemsSalesMen[index];
+                      final currentPending = provider.pendingProgressItemsSalesMen[index];
+
+                      // Check which segments exist for this specific row
+                      bool hasDelivered = currentDelivered > 0;
+                      bool hasCancelled = currentCancelled > 0;
+                      bool hasPending = currentPending > 0;
+
+                      // Determine if only one segment exists
+                      bool onlyDelivered = hasDelivered && !hasCancelled && !hasPending;
+                      bool onlyCancelled = !hasDelivered && hasCancelled && !hasPending;
+                      bool onlyPending = !hasDelivered && !hasCancelled && hasPending;
+
                       return Container(
                         width: width,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                         decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(6),
-                            color: whiteFFFF),
+                          borderRadius: BorderRadius.circular(6),
+                          color: whiteFFFF,
+                        ),
                         child: Row(
                           children: [
+                            // icon + label column
                             SizedBox(
-                              width: 53,
+                              width: 50,
                               child: Column(
                                 children: [
-                                  Image.asset(
-                                    color:blue2C3F,
-                                    listItems[index], scale:3.9,),
-                                  const SizedBox(height: 3,),
-                                  Text(productType[index],
+                                  Image.asset(listItems[index], scale: 3.9, color: blue2C3F),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    productType[index],
                                     style: GoogleFonts.inter(
                                       color: grey5454,
                                       fontWeight: FontWeight.w500,
@@ -651,204 +1068,156 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                     maxLines: 1,
                                   ),
                                 ],
-                              )
-                              ,
-                            ),
-                            const SizedBox(
-                              width: 10,
-                            ),
-                            // MultiSegmentLinearIndicatorCustom(
-                            //   width: MediaQuery.of(context).size.width * .56,
-                            //   lineHeight: 22.0,
-                            //   barRadius: const Radius.circular(4.0),
-                            //   animation: true,
-                            //   animationDuration: 1000,
-                            //   curve: Curves.easeInOut,
-                            //   animateFromLastPercent: false,
-                            //   segments: [
-                            //     SegmentLinearIndicatorCustom(percent:provider.deliveredProgressItems[index]/100.toDouble(), color: green34C7, originalCount: provider.deliveredProgressItems[index].toDouble()),
-                            //     SegmentLinearIndicatorCustom(percent:provider.cancelledProgressItems[index]/100.toDouble(), color: Colors.red.shade400, originalCount: provider.cancelledProgressItems[index].toDouble()),
-                            //     SegmentLinearIndicatorCustom(percent:provider.pendingProgressItems[index]/100.toDouble(), color: blue32AD, originalCount: provider.pendingProgressItems[index].toDouble()),
-                            //   ],
-                            // ),
-                            SizedBox(
-                              width: MediaQuery.of(context).size.width * .56,
-                              height: 33,
-                              child: SfCartesianChart(
-                                  margin: EdgeInsets.zero,
-                                  plotAreaBorderWidth: 0,
-                                  primaryXAxis: const CategoryAxis(isVisible: false),
-                                  primaryYAxis: const NumericAxis(isVisible: false, maximum: 100),
-                                  series: <CartesianSeries>[
-                                    StackedBar100Series<ChartData, String>(
-                                      color: green34C7,
-                                      borderRadius: const BorderRadius.horizontal(left: Radius.circular(4)),
-                                      dataSource: provider.buildingOverViewFromRoute,
-                                      xValueMapper: (ChartData data, _) => '',
-                                      yValueMapper: (ChartData data, _) =>
-                                      data.delivered == 0 ? null : data.delivered,   // null hides the segment & label
-                                      dataLabelSettings: DataLabelSettings(
-                                        isVisible: provider.totalDeliveredBuilding!=0,
-                                        labelPosition: ChartDataLabelPosition.inside,
-                                        textStyle: GoogleFonts.inter(
-                                          color: whiteFFFF,
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                    ),
-                                    StackedBar100Series<ChartData, String>(
-                                      color: blue32AD,
-                                      borderRadius:  BorderRadius.horizontal(right: const Radius.circular(4),left: Radius.circular(
-                                          provider.totalDeliveredBuilding!=0?0:4)),
-                                      dataSource: provider.buildingOverViewFromRoute,
-                                      xValueMapper: (ChartData data, _) => '',
-                                      yValueMapper: (ChartData data, _) =>
-                                      data.pending == 0 ? null : data.pending,
-                                      dataLabelSettings: DataLabelSettings(
-                                        showZeroValue: false,
-                                        isVisible: provider.totalPendingBuilding!=0,
-                                        labelPosition: ChartDataLabelPosition.inside,
-                                        textStyle: GoogleFonts.inter(
-                                          color: whiteFFFF,
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                    ),
-
-                                  ]
                               ),
                             ),
-                            const SizedBox(
-                              width: 5,
+                            const SizedBox(width: 10),
+
+                            // Stacked bar (three segments) with dynamic border radius
+                            SizedBox(
+                              width: MediaQuery.of(context).size.width * 0.54,
+                              height: 36,
+                              child: SfCartesianChart(
+                                margin: EdgeInsets.zero,
+                                plotAreaBorderWidth: 0,
+                                primaryXAxis: const CategoryAxis(isVisible: false),
+                                primaryYAxis: const NumericAxis(isVisible: false, maximum: 100),
+                                series: <CartesianSeries>[
+                                  // DELIVERED SERIES
+                                  StackedBar100Series<ChartData, String>(
+                                    dataSource: chartData,
+                                    xValueMapper: (ChartData d, _) => '',
+                                    yValueMapper: (ChartData d, _) => d.delivered,
+                                    pointColorMapper: (_, __) => green34C7,
+                                    // Dynamic border radius for delivered
+                                    borderRadius: onlyDelivered
+                                        ? BorderRadius.circular(4)  // All corners when only delivered
+                                        : const BorderRadius.horizontal(left: Radius.circular(4)), // Left only when mixed
+                                    dataLabelSettings: DataLabelSettings(
+                                      isVisible: hasDelivered,
+                                      showZeroValue: false,
+                                      labelPosition: ChartDataLabelPosition.outside,
+                                      labelAlignment: ChartDataLabelAlignment.middle,
+                                      textStyle: GoogleFonts.inter(
+                                        color: whiteFFFF,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 8,
+                                      ),
+                                    ),
+                                  ),
+
+                                  // CANCELLED SERIES
+                                  StackedBar100Series<ChartData, String>(
+                                    dataSource: chartData,
+                                    xValueMapper: (ChartData d, _) => '',
+                                    yValueMapper: (ChartData d, _) => d.cancelled,
+                                    pointColorMapper: (_, __) => Colors.red.shade400,
+                                    // Dynamic border radius for cancelled
+                                    borderRadius: onlyCancelled
+                                        ? BorderRadius.circular(4)  // All corners when only cancelled
+                                        : BorderRadius.zero,
+                                    dataLabelSettings: DataLabelSettings(
+                                      isVisible: hasCancelled,
+                                      showZeroValue: false,
+                                      labelPosition: ChartDataLabelPosition.outside,
+                                      labelAlignment: ChartDataLabelAlignment.middle,
+                                      textStyle: GoogleFonts.inter(
+                                        color: whiteFFFF,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 8,
+                                      ),
+                                    ),
+                                  ),
+
+                                  // PENDING SERIES
+                                  StackedBar100Series<ChartData, String>(
+                                    dataSource: chartData,
+                                    xValueMapper: (ChartData d, _) => '',
+                                    yValueMapper: (ChartData d, _) => d.pending,
+                                    pointColorMapper: (_, __) => blue32AD,
+                                    // Dynamic border radius for pending
+                                    borderRadius: onlyPending
+                                        ? BorderRadius.circular(4)  // All corners when only pending
+                                        : const BorderRadius.horizontal(right: Radius.circular(4)), // Right only when mixed
+                                    dataLabelSettings: DataLabelSettings(
+                                      isVisible: hasPending,
+                                      showZeroValue: false,
+                                      labelPosition: ChartDataLabelPosition.outside,
+                                      labelAlignment: ChartDataLabelAlignment.middle,
+                                      textStyle: GoogleFonts.inter(
+                                        color: whiteFFFF,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 8,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
+
+                            const SizedBox(width: 5),
                             Container(
-                              // height: 10,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 5),
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                               decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(5),
-                                  color: blueDBF3),
-                              child: Text(provider.totalProgressItems[index].toString(),
-                                  style: GoogleFonts.inter(
-                                    color: black1111,
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 12,
-                                  )),
-                            )
+                                borderRadius: BorderRadius.circular(5),
+                                color: blueDBF3,
+                              ),
+                              child: Text(
+                                provider.totalProgressItemsSalesMen[index].toString(),
+                                style: GoogleFonts.inter(
+                                  color: black1111,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                       );
                     },
-                  ):Center(
-                    child: Text(
-                      "No data",
-                      style: TextStyle(
-                        color: grey5454,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
                   );
-
                 },
               ),
-              sizedBoxHT10,
-              // Row(
-              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              //   children: [
-              //     Container(
-              //       padding: EdgeInsets.only(left: 18),
-              //       height: height / 13,
-              //       width: width / 2.3,
-              //       decoration: BoxDecoration(
-              //           color: blueEEF8,
-              //           borderRadius: BorderRadius.circular(13)),
-              //       child: Row(
-              //         mainAxisAlignment: MainAxisAlignment.start,
-              //         children: [
-              //           Image.asset(
-              //             "assets/icons/ServiceAgreementIcon.png",
-              //             color: blue8ED0,
-              //           ),
-              //           sizedBoxWT10,
-              //           Column(
-              //             mainAxisAlignment: MainAxisAlignment.center,
-              //             crossAxisAlignment: CrossAxisAlignment.start,
-              //             children: [
-              //               Text_Widget(
-              //                 text: "8",
-              //                 fontSize: font16,
-              //                 fontweight: wt600,
-              //                 color: black1111,
-              //               ),
-              //               Text_Widget(
-              //                 text: "Service Agreements",
-              //                 fontSize: font10,
-              //                 fontweight: wt500,
-              //                 color: grey5454,
-              //               )
-              //             ],
-              //           )
-              //         ],
-              //       ),
-              //     ),
-              //     Container(
-              //       padding: EdgeInsets.only(left: 18),
-              //       height: height / 13,
-              //       width: width / 2.3,
-              //       decoration: BoxDecoration(
-              //           color: blueEEF8,
-              //           borderRadius: BorderRadius.circular(13)),
-              //       child: Row(
-              //         mainAxisAlignment: MainAxisAlignment.start,
-              //         children: [
-              //           Image.asset(
-              //             "assets/icons/LostAdjustments.png",
-              //             scale: 3,
-              //           ),
-              //           sizedBoxWT10,
-              //           Column(
-              //             mainAxisAlignment: MainAxisAlignment.center,
-              //             crossAxisAlignment: CrossAxisAlignment.start,
-              //             children: [
-              //               Text_Widget(
-              //                 text: "1",
-              //                 fontSize: font16,
-              //                 fontweight: wt600,
-              //                 color: black1111,
-              //               ),
-              //               Text_Widget(
-              //                 text: "Lost Adjustments",
-              //                 fontSize: font10,
-              //                 fontweight: wt500,
-              //                 color: grey5454,
-              //               )
-              //             ],
-              //           )
-              //         ],
-              //       ),
-              //     )
-              //   ],
-              // ),
-              // Service Agreement ...
 
 
-
-
-
-              sizedBoxHT10,
+              sizedBoxHT20,
               InkWell(
                 onTap: () async{
-                  final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-                  await managerProviderServive.fetchServiceAgreementsForSalesMan(
-                      DateTime.now(),
-                    widget.staffRoutes,
+                  print("tapped............. ${widget.from}");
+                  if(widget.from=="salesMen"){
+                    final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+                    await managerProviderServive.fetchServiceAgreementsForSalesMan(
+                      DateTime.now(),'salesman',
+                      widget.staffRoutes,
                       agreementType: "NEW",
-                  );
-                  callNext(ServiceAgreementScreenForSalesManager(route:"routeNumber",
-                    userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,staffId: widget.staffId,), context);
+                      staffId: widget.staffId,
+                    );
+                  }
+
+                  callNext(ServiceAgreementScreenForSalesManager(route:widget.staffRoutes,
+                    userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,staffId: widget.staffId,from: "salesman",), context);
+
+
+                  // if(widget.from == "salesMen"){
+                  //   await managerProviderServive.fetchServiceAgreementsForSalesMan(
+                  //     DateTime.now(),
+                  //       widget.staffRoutes,
+                  //     agreementType: "NEW",
+                  //     staffId: widget.staffId,
+                  //   );
+                  //   callNext(ServiceAgreementScreenForSalesManager(route:widget.staffRoutes,
+                  //     userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,staffId: widget.staffId,from: "salesMen",), context);
+                  // }
+                  // else if(widget.from == "route"){
+                  //   await managerProviderServive.fetchServiceAgreementsForSalesMan(
+                  //     DateTime.now(),
+                  //     widget.staffRoutes,
+                  //     agreementType: "NEW",
+                  //     staffId: widget.staffId,
+                  //   );
+                  //   callNext(ServiceAgreementScreenForSalesManager(route:widget.staffRoutes,
+                  //     userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,from: "route", staffId: '',), context);
+                  // }
+
                 },
                 child: Container(
                   width: double.infinity,
@@ -873,7 +1242,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Text(
-                                    value.serviceAgreementsCount.toString(),
+                                    value.salesmanServiceAgreementsCount.toString(),
                                     style: GoogleFonts.inter(
                                       color: black1111,
                                       fontWeight: FontWeight.w600,
@@ -949,27 +1318,27 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                           }
                         ),
                       ),
-                      SizedBox(
+                      const SizedBox(
                         width: 5,
                       ),
                       Expanded(
                         child: InkWell(
                           onTap: () {
-
+                            print(widget.staffRegionId+"staffRegionId");
                             final provider = Provider.of<
                                 SalesManagerMainProvider>(
                                 context,
                                 listen: false);
-                            if (
-                                widget.staffId != null) {
+                            // if (widget.staffId != null) {
                               // print("Selected Staff ID: ${executive!.staffId}");
                               // print("Is Sales Executive: $isSalesExecutive");
                               // print("Is Sales Men: $isSalesMen");
                               print(widget.staffId+"idididdidid");
                               print(widget.staffRoutes+"route salesMen");
-                              provider.getCustomers(widget.staffId!, false, widget.staffRoutes,'SAVED');
-                            }
-                            callNext(CustomersSalesman_salesManager(addedById: widget.addedById, addedByName: widget.addedByName, addedByPhone: widget.addedByPhone,staffRoute: widget.staffRoutes,staffId:widget.staffId ,staffRegion: widget.addedRegion,), context);
+
+                              provider.getCustomers(widget.staffId!, false, widget.staffRegionId,'SAVED');
+                            // }
+                            callNext(CustomersSalesman_salesManager(addedById: widget.addedById, addedByName: widget.addedByName, addedByPhone: widget.addedByPhone,staffRoute: widget.staffRoutes,staffId:widget.staffId ,staffRegion: widget.staffRegionId,), context);
                           },
                           child:
                           _buildIconColumn(
@@ -980,7 +1349,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
 
                         ),
                       ),
-                      SizedBox(
+                      const SizedBox(
                         width: 5,
                       ),
                       Expanded(
@@ -1009,46 +1378,61 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                           }
                         ),
                       ),
-                      SizedBox(
+                      const SizedBox(
                         width: 5,
                       ),
                       Expanded(
                         child: Consumer2<SaleReportScreenProvider,SalesManagerMainProvider>(
                             builder: (context12,salesReportPro,value,child) {
                               return InkWell(
-                                onTap: () {
+                                onTap: () async {
                                   DateTime day = DateTime.now();
                                   DateTime firstDate = DateTime(day.year, day.month, day.day);
                                   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                  SalesExecutiveScreenProvider salesExPro=Provider.of<SalesExecutiveScreenProvider>(context,listen: false);
+                                  salesExPro.setPhoneOrderCategory('Pending');
                                   salesReportPro.setSalesDashboardDateDefault();
-                                  salesReportPro.fetchDashboardReportForSalesman(widget.staffId,firstDate,endDate);
+                                  // salesReportPro.fetchDashboardReportForSalesman(widget.staffId,firstDate,endDate);
                                   salesReportPro.selectCategory('Dashboard');
                                   value.fetchPhoneOrdersForSalesMan(widget.staffRoutes,'PENDING',widget.staffId);
                                   callNext(PhoneOrdersScreen(userName: widget.addedByName,
                                     userId: widget.staffId,
                                     userPhone: widget.addedByPhone,
                                     userDesignation: 'SALESMAN',route: widget.staffRoutes,from:'Salesman',whereFrom: ''),context);
+                                  await value.markOrdersAsViewedForSm(widget.addedById);
                                 },
                                 child:   _buildIconColumn(
-
                                   iconWidget: Stack(
                                     alignment: Alignment.topRight,
                                     children: [
-                                      Center(child: Icon(Icons.phone, color: Colors.white)),
-                                      Positioned(
-                                        right: 2,
-                                        top: -2,
-                                        child: Container(
-                                          padding: EdgeInsets.all(3),
-                                          decoration: BoxDecoration(
-                                            color: Colors.red,
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: Text(
-                                            value.phoneOrderCount.toString(),
-                                            style: TextStyle(color: Colors.white, fontSize: 8),
-                                          ),
-                                        ),
+                                      const Center(child: Icon(Icons.phone, color: Colors.white)),
+                                      Consumer<SalesManProvider>(
+                                          builder: (context12,salesManPro,child) {
+
+                                          return StreamBuilder<int>(
+                                              stream: salesManPro.getNotViewedPendingOrdersStreamSalesMan(widget.staffRoutes,widget.staffRegionId,widget.addedById),
+                                              initialData: 0,
+                                              builder: (context, snapshot) {
+                                                int notViewedCount = snapshot.data ?? 0;
+                                              return notViewedCount>0?
+                                                Positioned(
+                                                right: 2,
+                                                top: -2,
+                                                child: Container(
+                                                  padding: const EdgeInsets.all(3),
+                                                  decoration: const BoxDecoration(
+                                                    color: Colors.red,
+                                                    shape: BoxShape.circle,
+                                                  ),
+                                                  child: Text(
+                                                    notViewedCount.toString(),
+                                                    style: const TextStyle(color: Colors.white, fontSize: 8),
+                                                  ),
+                                                ),
+                                              ):const SizedBox.shrink();
+                                            }
+                                          );
+                                        }
                                       ),
                                     ],
                                   ),
@@ -1083,31 +1467,31 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
               // sizedBoxHT28,
               sizedBoxHT18,
 
-    Consumer<SalesmanProvider_SalesManager>(
-    builder: (context, provider, child) {
-    return
-    FutureBuilder<Widget>(
-    future: contentFuture,
-    builder: (BuildContext context, AsyncSnapshot<Widget> snapshot) {
-    if (snapshot.connectionState == ConnectionState.waiting) {
-    return const Center(child: Padding(
+          Consumer<SalesmanProvider_SalesManager>(
+          builder: (context55, provider, child) {
+          return
+          FutureBuilder<Widget>(
+          future: contentFuture,
+          builder: (BuildContext context, AsyncSnapshot<Widget> snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: Padding(
       padding: EdgeInsets.only(top: 20),
       child: CircularProgressIndicator(),
-    ));
-    } else if (snapshot.hasError) {
-    return Center(child: Text('Error: ${snapshot.error}'));
-    } else if (!snapshot.hasData) {
-    return Center(child: Text('No data available.'));
-    } else {
-    return snapshot.data!;
-    }
-    },
-    );
+          ));
+          } else if (snapshot.hasError) {
+          return Center(child: Text('Error: ${snapshot.error}'));
+          } else if (!snapshot.hasData) {
+          return Center(child: Text('No data available.'));
+          } else {
+          return snapshot.data!;
+          }
+          },
+          );
 
-    }),
-    ],
+          }),
+          ],
       ),
-    )));
+          )));
   }
 
   // Future<Widget> getContentForSelectedCategory(
@@ -1167,7 +1551,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
   //   }
   // }
   Future<Widget> getContentForSelectedCategory(
-      String categoryn, String id, String staffId, String regionId,String route,String section, BuildContext context, DateTime selectedDate) async {
+      String categoryn, String id, String staffId, String regionId,String routeId,String route,String section, BuildContext context, DateTime selectedDate) async {
     final salesmanProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
     bool showPhoneOrderButton = categoryn != "Pending" && categoryn != "Cancelled";
 
@@ -1179,7 +1563,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
       switch (categoryn) {
         case "Pending":
           print('Fetching Pending data for ID: $id');
-          await salesmanProvider.fetchRequiredBottlesForPendingBuilding(firstDate, endDate, id, regionId,route,section);
+          await salesmanProvider.fetchRequiredBottlesForPendingBuilding(firstDate, endDate, id, regionId,routeId,route,section);
           if (salesmanProvider.filterSalesBuildingsSMData == null ||
               salesmanProvider.filterSalesBuildingsSMData!.buildings.isEmpty) {
             print('No buildings fetched for Pending');
@@ -1192,7 +1576,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
             addedRegion: widget.addedRegion, userJobRole: '',
           );
         case "Completed":
-          await salesmanProvider.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate, staffId, regionId,route);
+          await salesmanProvider.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate, staffId, regionId,routeId,route,section);
           if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
             salesmanProvider.collapseAllBuildings();
           }
@@ -1203,7 +1587,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
             addedRegion: widget.addedRegion,
           );
         case "Cancelled":
-          await salesmanProvider.fetchCancelledForBuilding(firstDate, endDate,staffId, regionId,route);
+          await salesmanProvider.fetchCancelledForBuilding(firstDate, endDate,staffId, regionId,routeId,route,section);
           if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
             salesmanProvider.collapseAllBuildings();
           }
@@ -1241,11 +1625,11 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,Stri
 
                 CustomDropDownButton(
                   items: value.routeNumberChange,
-                  // initialValue: value.changeroutes,
+                  initialValue: value.changeroutes.isNotEmpty ? value.changeroutes : null,
                   onChanged: (selected) {
                     if (selected != null) {
+                      print("Route Selected: $selected");
                       value.setChangeRoutes(selected);
-
                     }
                   },
                   label: 'Select Route',
@@ -1254,11 +1638,18 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,Stri
                 ),
 
                 sizedBoxHT10,
-                const CustomDropDownButton(
-                  items: ['Section A', 'Section B'],
+                CustomDropDownButton(
+                  items: const ['Section A', 'Section B'],
+                  initialValue: value.changeSection.isNotEmpty ? value.changeSection : null,
                   label: 'Section A',
                   title: 'Building Section',
                   textColor: black1111,
+                  onChanged: (selected) {
+                    if (selected != null) {
+                      print("Section Selected: $selected");
+                      value.setChangeSection(selected);
+                    }
+                  },
                 ),
                 Row(
                   children: [
@@ -1318,6 +1709,48 @@ Widget _buildIconColumn({required Widget iconWidget, required String label}) {
         textAlign: TextAlign.center,
         style: TextStyle(fontSize: 10, color: Colors.black),
       ),
+    ],
+  );
+}
+
+
+Widget _buildStatusItem(Color color, String label) {
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        height: 12,
+        width: 12,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: color,
+          border: color == Colors.white
+              ? Border.all(color: black0000.withOpacity(0.04), width: 1)
+              : null,
+        ),
+      ),
+      const SizedBox(width: 3),
+      Text(
+        label,
+        style: GoogleFonts.inter(
+          color: grey5454,
+          fontWeight: FontWeight.w500,
+          fontSize: 12,
+        ),
+      )
+    ],
+  );
+}
+Widget _buildStatusLegend() {
+  return Row(
+    children: [
+      _buildStatusItem(Colors.lightBlueAccent.withOpacity(0.18), "Total"),
+      sizedBoxWT10,
+      _buildStatusItem(green34C7, "Delivered"),
+      sizedBoxWT10,
+      _buildStatusItem(blue32AD, "Pending"),
+      sizedBoxWT10,
+      _buildStatusItem(redFF3B30, "Cancelled"),
     ],
   );
 }

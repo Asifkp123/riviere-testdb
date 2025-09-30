@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -14,79 +15,136 @@ import '../../../Widgets/CustomTabBar_ForRoute.dart';
 import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 import 'normal_view_screen.dart';
 
+// class RoutesHomeScreen extends StatelessWidget {
+//   String addedById;
+//   String addedByName;
+//   String addedByPhone;
+//   String addedRegion;
+//   String addedRegionId;
+//    RoutesHomeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion,required this.addedRegionId});
+//   @override
+//   Widget build(BuildContext context) {
+//     final managerProvider = Provider.of<SalesManagerMainProvider>(context);
+//     return Scaffold(
+//       backgroundColor: whiteF4F4,
+//       body: Padding(
+//         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+//         child: Consumer<MainProvider>(builder: (context, value, child) {
+//           String selectedCategory = value.selectedRouteCategory;
+//           return Column(
+//             children: [
+//               CustomToggleSwitchForRoute(
+//                 categories: const ['Normal View', "Table View"],
+//                 selectedCategory: selectedCategory,
+//                 onCategorySelected: (category) {
+//                   value.setRouteCategory(category);
+//                 },
+//                 onToggleIndexChanged: (index) {
+//                   managerProvider.searchController.clear();
+//                   managerProvider.searchRoutes('');
+//                   value.setPageIndex(index);
+//                 },
+//
+//               ),
+//               sizedBoxHT15,
+//                SearchBar_Widget(
+//                 label: "Search Route",
+//                 textColor: grey9B9B,
+//                 iconColor: grey5454,
+//                 controller: managerProvider.searchController,
+//                  onChanged: (value) {
+//                    managerProvider.searchRoutes(value);
+//                  },
+//                  // suffixIcon: IconButton(
+//                  //   icon: Icon(Icons.clear),
+//                  //   onPressed: () {
+//                  //     managerProvider.searchController.clear();
+//                  //     managerProvider.searchRoutes('');
+//                  //   },
+//                  // ),
+//               ),
+//               sizedBoxHT15,
+//
+//               Expanded(
+//                 child:
+//                     _getContentForSelectedCategory(selectedCategory, context),
+//               )
+//             ],
+//           );
+//         }),
+//       ),
+//     );
+//   }
+//
+//   Widget _getContentForSelectedCategory(String category, BuildContext context) {
+//     switch (category) {
+//       case "Normal View":
+//         return normalViewScreen(context,addedById,addedByName,addedByPhone,addedRegion,addedRegionId);
+//       case "Table View":
+//         return statisticsViewScreen(context,addedById,addedByName,addedByPhone,addedRegion,addedRegionId);
+//       default:
+//         return const Center(child: Text("No Data Available"));
+//     }
+//   }
+// }
+
 class RoutesHomeScreen extends StatelessWidget {
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-  String addedRegion;
-  String addedRegionId;
-   RoutesHomeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion,required this.addedRegionId});
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+  final String addedRegion;
+  final String addedRegionId;
+
+  RoutesHomeScreen({
+    super.key,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    required this.addedRegion,
+    required this.addedRegionId,
+  });
+
   @override
   Widget build(BuildContext context) {
     final managerProvider = Provider.of<SalesManagerMainProvider>(context);
+
     return Scaffold(
       backgroundColor: whiteF4F4,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: Consumer<MainProvider>(builder: (context, value, child) {
-          String selectedCategory = value.selectedRouteCategory;
-          return Column(
-            children: [
-              CustomToggleSwitchForRoute(
-                categories: const ['Normal View', "Table View"],
-                selectedCategory: selectedCategory,
-                onCategorySelected: (category) {
-                  value.setRouteCategory(category);
-                },
-                onToggleIndexChanged: (index) {
-                  managerProvider.searchController.clear();
-                  managerProvider.searchRoutes('');
-                  value.setPageIndex(index);
-                },
-
-              ),
-              sizedBoxHT15,
-               SearchBar_Widget(
-                label: "Search Route",
-                textColor: grey9B9B,
-                iconColor: grey5454,
-                controller: managerProvider.searchController,
-                 onChanged: (value) {
-                   managerProvider.searchRoutes(value);
-                 },
-                 // suffixIcon: IconButton(
-                 //   icon: Icon(Icons.clear),
-                 //   onPressed: () {
-                 //     managerProvider.searchController.clear();
-                 //     managerProvider.searchRoutes('');
-                 //   },
-                 // ),
-              ),
-              sizedBoxHT15,
-
-              Expanded(
-                child:
-                    _getContentForSelectedCategory(selectedCategory, context),
-              )
-            ],
-          );
-        }),
+        child: Consumer<MainProvider>(
+          builder: (context, value, child) {
+            return Column(
+              children: [
+                // Search bar
+                SearchBar_Widget(
+                  label: "Search Route",
+                  textColor: grey9B9B,
+                  iconColor: grey5454,
+                  controller: managerProvider.searchController,
+                  onChanged: (value) {
+                    managerProvider.searchRoutes(value);
+                  },
+                ),
+                sizedBoxHT10,
+                Expanded(
+                  child: normalViewScreen(
+                    context,
+                    addedById,
+                    addedByName,
+                    addedByPhone,
+                    addedRegion,
+                    addedRegionId,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
-
-  Widget _getContentForSelectedCategory(String category, BuildContext context) {
-    switch (category) {
-      case "Normal View":
-        return normalViewScreen(context,addedById,addedByName,addedByPhone,addedRegion,addedRegionId);
-      case "Table View":
-        return statisticsViewScreen(context,addedById,addedByName,addedByPhone,addedRegion,addedRegionId);
-      default:
-        return const Center(child: Text("No Data Available"));
-    }
-  }
 }
-
 
 class SearchBar_Widget extends StatelessWidget {
   final double? length;
@@ -145,6 +203,7 @@ class SearchBar_Widget extends StatelessWidget {
           onTap: onTap,
           controller: controller,
           onChanged: onChanged,
+          keyboardType: TextInputType.number,
           decoration: InputDecoration(
             contentPadding: const EdgeInsets.only(bottom: 11),
             filled: true,

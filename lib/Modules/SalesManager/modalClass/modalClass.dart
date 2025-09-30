@@ -670,3 +670,63 @@ class CustomerCareTaskClass {
     };
   }
 }
+
+
+
+class RouteModelTask {
+  final String routeId;
+  final String routeName;
+  final String routeNo;
+  final String regionId;
+  final String regionName;
+  final String addedBy;
+  final DateTime addedDate;
+
+  RouteModelTask({
+    required this.routeId,
+    required this.routeName,
+    required this.routeNo,
+    required this.regionId,
+    required this.regionName,
+    required this.addedBy,
+    required this.addedDate,
+  });
+
+  factory RouteModelTask.fromJson(Map<String, dynamic> json) {
+    return RouteModelTask(
+      routeId: json['ROUTE_ID'] ?? '',
+      routeName: json['ROUTE_NAME'] ?? '',
+      routeNo: json['ROUTE_NO'] ?? '',
+      regionId: json['REGION_ID'] ?? '',
+      regionName: json['REGION_NAME'] ?? '',
+      addedBy: json['ADDED_BY'] ?? '',
+      addedDate: json['ADDED_DATE']?.toDate() ?? DateTime.now(),
+    );
+  }
+}
+
+class ExecutiveModelTask {
+  final String userName;
+  final String userPhone;
+  final String userId;
+  final String regionId;
+  final String regionName;
+
+  ExecutiveModelTask({
+    required this.userName,
+    required this.userPhone,
+    required this.userId,
+    required this.regionId,
+    required this.regionName,
+  });
+
+  factory ExecutiveModelTask.fromJson(Map<String, dynamic> json) {
+    return ExecutiveModelTask(
+      userName: json['STAFF_NAME'] ?? '',
+      userPhone: json['STAFF_PHONE_NUMBER'] ?? '',
+      userId: json['STAFF_ID'] ?? '',
+      regionId: json['STAFF_REGION_ID'] ?? '',
+      regionName: json['REGION_NAME'] ?? '',
+    );
+  }
+}

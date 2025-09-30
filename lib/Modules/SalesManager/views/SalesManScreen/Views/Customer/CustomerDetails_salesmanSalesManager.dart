@@ -10,7 +10,7 @@ import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrd
 import 'package:riviere/Modules/SalesManager/views/Customers/views/Customer%20HomeScreen/Customer%20Details/Phone%20Orders/phoneOrders_Customers.dart';
 import 'package:riviere/Modules/SalesManager/views/Customers/views/Customer%20HomeScreen/addCustomer.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/serviceAgreementSM.dart';
-import 'package:riviere/Modules/Salesman/Dialogs/deactiveCustomer_ForSM.dart';
+import 'package:riviere/Modules/Salesman/Dialogs/serviceRequest_ForSM.dart';
 import 'package:riviere/Modules/Salesman/Dialogs/markVacation.dart';
 import 'package:riviere/Modules/Salesman/Dialogs/shiftCustomerLocation.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/activityScreen_ForSalesman.dart';

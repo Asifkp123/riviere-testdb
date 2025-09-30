@@ -34,6 +34,7 @@ class IssueListScreen extends StatelessWidget {
   late String addedById;
   late String addedByName;
   late String addedByPhone;
+  late String regionId;
   late final ServiceRequestSalesMan request;
   final List<Map<String, dynamic>> issues = [
     {
@@ -74,23 +75,25 @@ class IssueListScreen extends StatelessWidget {
                   context,
                   MaterialPageRoute(
                       builder: (context) =>
-                           ServiceScreenForPhoneOrders(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request:request ,)),
+                           ServiceScreenForPhoneOrders(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,region: '',
+                             request:request, regionId: '' ,)),
                 );
               }
               else if (issue['status'] == 'Serviced') {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                      builder: (context) =>  ServicedForServicedList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request: request,)),
+                      builder: (context) =>  ServicedForServicedList(addedByPhone: addedByPhone,addedById: addedById,
+                        addedByName: addedByName,request: request, regionId: regionId,)),
                 );
               }
               else if (issue['status'] == 'Returned From Store') {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) =>
-                           ServiceAgreementForStandBySecond(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)),
-                );
+                // Navigator.push(
+                //   context,
+                //   MaterialPageRoute(
+                //       builder: (context) =>
+                //            ServiceAgreementForReturnProduct(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)),
+                // );
               }
             },
             child: IssueCard(
