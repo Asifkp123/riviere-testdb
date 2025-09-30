@@ -500,7 +500,7 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForDriver(),
             // home: const SplashScreenForSE(),
             // home: SplashScreenForSalesMan(),
-            home: SplashScreenForSalesManager(),
+            // home: SplashScreenForSalesManager(),
             // home: SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home: LoginScreen(),
