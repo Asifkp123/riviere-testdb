@@ -339,6 +339,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   int selectedTabIndex = 0;
 
+
+
   final List<Map<String, dynamic>> tabOptions = [
     {
       'label': 'Tickets Raised',
@@ -6614,15 +6616,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     try {
       dynamic collectionRef;
 
-      if (callType == "Pending") {
+      if (callType == "Pending" || callType == "") {
         collectionRef = db.collection("CUSTOMER_CARE_LOGS");
-      } else if (callType == "MARK VACATION") {
+      }
+      else if (callType == "MARK VACATION") {
         print("Fetching MARK VACATION activities");
         collectionRef = db
             .collection("CUSTOMER_CARE_LOGS")
             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
             .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
-      } else {
+      }
+      else {
         collectionRef = db
             .collection("CUSTOMER_CARE_LOGS")
             .where("CALL_TYPE", isEqualTo: callType);
@@ -6638,7 +6642,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Modify query to avoid duplicate "where" condition
 // Fetch query
       dynamic query;
-      if (callType == "Pending") {
+      if (callType == "Pending" || callType == "") {
         query = db
             .collection("CUSTOMER_CARE_LOGS")
             .orderBy("CREATED_AT", descending: true)
@@ -6675,7 +6679,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         activityCurrentPageIndex = 0;
         activityLastDocument = value1.docs.last;
         processFetchedActivities(value1.docs);
-        print("Fetched ${value1.docs.length} documents");
+        print("Fetched ${value1.docs.length} documentssssssssssssssssss");
       } else {
         activityList.clear();
         filterActivityList.clear();
@@ -8387,7 +8391,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             map["ROOM_NUMBER"] ?? "-",
             formattedVacationFromDate,
             formattedVacationToDate,
-          vacationTo!,
+            vacationTo,
             map["ASSIGNED_TO"] ?? "-",
             map["DELIVERY_DAY"] ?? "-",
             map["DSR_IN_SHIFT"] ?? "-",
@@ -18680,7 +18684,7 @@ List<PreviousRouteModel> previousRouteList = [];
 
 
   ///****************** NEW ACTIVITIES STRUCTURE**************************///
-  String _selectedCategory = 'All';
+  String _selectedCategory = 'Phone Order';
   int _currentActivitiesPage = 1;
   int _totalPages = 10;
   String _searchActivitiesQuery = '';
@@ -18705,9 +18709,65 @@ List<PreviousRouteModel> previousRouteList = [];
   }
 
   void selectCategory(String category) {
+    print("selected categoryyyyyyyyyyyyyyyyyyyy $category");
     thisPage.value = 'listing';
     _selectedCategory = category;
     _currentActivitiesPage = 1;
+    switch(category){
+      case 'Tickets Raised':
+        fetchActivityRegions();
+        fetchTicketCounts();
+        fetchInitalActivities("TICKET");
+        fetchAllActivitiesTicketRaisedCount();
+        break;
+      case 'Phone Orders':
+        fetchActivityRegions();
+        fetchAllActivitiesPhoneOrderCount();
+        fetchInitalActivities("PHONEORDER");
+        break;
+      case 'Location Shifted':
+        fetchActivityRegions();
+        fetchAllActivitiesLocationShiftedCount();
+        fetchInitalActivities("SHIFT_LOCATION");
+        break;
+      case 'On Vacation':
+        fetchActivityRegions();
+        fetchInitalActivities("MARK VACATION");
+        break;
+      case 'Return Product':
+        fetchActivityRegions();
+        fetchAllActivitiesReturnProductCount();
+        fetchInitalActivities("PRODUCT RETURN");
+        break;
+      case 'Other':
+        fetchActivityRegions();
+        fetchInitalActivities("OTHERCALL");
+        break;
+      case 'New Connection':
+        fetchActivityRegions();
+        fetchAllNewConnectionCount();
+        fetchInitalActivities("NEW_CONNECTION");
+        break;
+      case 'Service Request':
+        fetchActivityRegions();
+        fetchAllActivitiesServiceRequestCount();
+        fetchInitalActivities("SERVICE_REQUEST");
+        break;
+      case 'New Customer':
+        fetchActivityRegions();
+        fetchAllActivitiesNewCustomerCount();
+        fetchInitalActivities("NEW CUSTOMER");
+        break;
+      case 'Existing Customer':
+        fetchActivityRegions();
+        fetchInitalActivities("EXISTING CUSTOMER");
+        break;
+      default:
+        fetchActivityRegions();
+        // fetchAllActivitiesCount();
+        fetchInitalActivities("");
+        break;
+    }
     notifyListeners();
   }
 

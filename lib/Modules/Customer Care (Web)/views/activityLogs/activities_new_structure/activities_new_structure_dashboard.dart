@@ -15,237 +15,240 @@ import '../../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../../Controllers/pendingTasksProvider.dart';
 import '../../../modalClass/activityModel.dart';
 
-// Data model for pending tasks
-class PendingTask {
-  final String id;
-  final String type;
-  final String title;
-  final String assignee;
-  final String date;
-  final String time;
-  final String status;
-  final String description;
-  final Map<String, String> details;
+///********************************///
+// // Data model for pending tasks
+// class PendingTask {
+//   final String id;
+//   final String type;
+//   final String title;
+//   final String assignee;
+//   final String date;
+//   final String time;
+//   final String status;
+//   final String description;
+//   final Map<String, String> details;
+//
+//   PendingTask({
+//     required this.id,
+//     required this.type,
+//     required this.title,
+//     required this.assignee,
+//     required this.date,
+//     required this.time,
+//     required this.status,
+//     required this.description,
+//     required this.details,
+//   });
+// }
+//
+// // Provider for state management
+// class PendingTaskProviderss extends ChangeNotifier {
+//   String _selectedCategory = 'All';
+//   int _currentPage = 1;
+//   int _totalPages = 10;
+//   String _searchQuery = '';
+//   bool _isCollapsed = false;
+//
+//   String get selectedCategory => _selectedCategory;
+//   int get currentPage => _currentPage;
+//   int get totalPages => _totalPages;
+//   String get searchQuery => _searchQuery;
+//   bool get isCollapsed => _isCollapsed;
+//
+//   int selectedTaskIndex = 0;
+//
+//   ValueNotifier<String> thisPage = ValueNotifier("listing");
+//
+//   changeThisPageValue(String page){
+//     thisPage.value = page.toLowerCase();
+//     if(page == 'description' ){
+//       _isCollapsed = true;
+//     }
+//     notifyListeners();
+//   }
+//
+//   void selectCategory(String category) {
+//     thisPage.value = 'listing';
+//     _selectedCategory = category;
+//     _currentPage = 1;
+//     notifyListeners();
+//   }
+//
+//   void setCurrentPage(int page) {
+//     _currentPage = page;
+//     notifyListeners();
+//   }
+//
+//   void setSearchQuery(String query) {
+//     _searchQuery = query;
+//     notifyListeners();
+//   }
+//
+//   void toggleCollapse() {
+//     _isCollapsed = !_isCollapsed;
+//     notifyListeners();
+//   }
+//
+//   List<PendingTask> get filteredTasks {
+//     List<PendingTask> tasks = _demoTasks;
+//
+//     if (_selectedCategory != 'All') {
+//       tasks = tasks.where((task) => task.type == _selectedCategory).toList();
+//     }
+//
+//     if (_searchQuery.isNotEmpty) {
+//       tasks = tasks.where((task) =>
+//       task.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+//           task.assignee.toLowerCase().contains(_searchQuery.toLowerCase())
+//       ).toList();
+//     }
+//
+//     return tasks;
+//   }
+//
+//   Map<String, int> get categoryCounts {
+//     Map<String, int> counts = {};
+//     for (var task in _demoTasks) {
+//       counts[task.type] = (counts[task.type] ?? 0) + 1;
+//     }
+//     counts['All'] = _demoTasks.length;
+//     return counts;
+//   }
+// }
+//
+// // Demo data
+// final List<PendingTask> _demoTasks = [
+//   PendingTask(
+//     id: '1',
+//     type: 'Phone Order',
+//     title: 'Demo customer message',
+//     assignee: 'Ali Khan',
+//     date: '21 September 25',
+//     time: '10:00 PM',
+//     status: 'Pending',
+//     description: 'Customer needs assistance with phone order',
+//     details: {
+//       'Customer ID': 'J257486',
+//       'Mobile Number': '59874562',
+//       'Region': 'Dubai',
+//       'Route': '102',
+//     },
+//   ),
+//   PendingTask(
+//     id: '2',
+//     type: 'Tickets Raised',
+//     title: 'Demo customer message',
+//     assignee: 'Maria Gomez',
+//     date: '22 September 25',
+//     time: '11:15 AM',
+//     status: 'Pending',
+//     description: 'Customer has raised a ticket for service issue',
+//     details: {
+//       'Customer ID': 'J257487',
+//       'Mobile Number': '59874563',
+//       'Region': 'Abu Dhabi',
+//       'Route': '105',
+//     },
+//   ),
+//   PendingTask(
+//     id: '3',
+//     type: 'Service Request',
+//     title: 'Demo customer message',
+//     assignee: 'Shabeeb',
+//     date: '23 September 25',
+//     time: '1:30 PM',
+//     status: 'Attending',
+//     description: 'Customer requesting new service connection',
+//     details: {
+//       'Customer ID': 'J257488',
+//       'Mobile Number': '59874564',
+//       'Region': 'Sharjah',
+//       'Route': '108',
+//     },
+//   ),
+//   PendingTask(
+//     id: '4',
+//     type: 'New Customer',
+//     title: 'Demo customer message',
+//     assignee: 'Shabeeb',
+//     date: '24 September 25',
+//     time: '3:45 PM',
+//     status: 'Attending',
+//     description: 'Customer needs assistance with phone order',
+//     details: {
+//       'Customer ID': 'J257489',
+//       'Mobile Number': '59874565',
+//       'Region': 'Ajman',
+//       'Route': '110',
+//     },
+//   ),
+//   PendingTask(
+//     id: '5',
+//     type: 'Location Shifted',
+//     title: 'Demo customer message',
+//     assignee: 'Asif',
+//     date: '25 September 25',
+//     time: '9:00 AM',
+//     status: 'Attending',
+//     description: 'Customer location has been shifted',
+//     details: {
+//       'Customer ID': 'J257490',
+//       'Mobile Number': '59874566',
+//       'Region': 'Ras Al Khaimah',
+//       'Route': '115',
+//     },
+//   ),
+//   PendingTask(
+//     id: '6',
+//     type: 'Return Product',
+//     title: 'Demo customer message',
+//     assignee: 'Febil',
+//     date: '26 September 25',
+//     time: '2:20 PM',
+//     status: 'Attending',
+//     description: 'Customer wants to return product',
+//     details: {
+//       'Customer ID': 'J257491',
+//       'Mobile Number': '59874567',
+//       'Region': 'Fujairah',
+//       'Route': '120',
+//     },
+//   ),
+//   PendingTask(
+//     id: '7',
+//     type: 'New Connection',
+//     title: 'Demo customer message',
+//     assignee: 'Rhman',
+//     date: '27 September 25',
+//     time: '12:00 PM',
+//     status: 'Attending',
+//     description: 'Customer requesting new connection',
+//     details: {
+//       'Customer ID': 'J257492',
+//       'Mobile Number': '59874568',
+//       'Region': 'Umm Al Quwain',
+//       'Route': '125',
+//     },
+//   ),
+//   PendingTask(
+//     id: '8',
+//     type: 'Other',
+//     title: 'Demo customer message',
+//     assignee: 'Ashik KK',
+//     date: '28 September 25',
+//     time: '4:50 PM',
+//     status: 'Attending',
+//     description: 'Other customer request',
+//     details: {
+//       'Customer ID': 'J257493',
+//       'Mobile Number': '59874569',
+//       'Region': 'Dubai',
+//       'Route': '130',
+//     },
+//   ),
+// ];
 
-  PendingTask({
-    required this.id,
-    required this.type,
-    required this.title,
-    required this.assignee,
-    required this.date,
-    required this.time,
-    required this.status,
-    required this.description,
-    required this.details,
-  });
-}
-
-// Provider for state management
-class PendingTaskProviderss extends ChangeNotifier {
-  String _selectedCategory = 'All';
-  int _currentPage = 1;
-  int _totalPages = 10;
-  String _searchQuery = '';
-  bool _isCollapsed = false;
-
-  String get selectedCategory => _selectedCategory;
-  int get currentPage => _currentPage;
-  int get totalPages => _totalPages;
-  String get searchQuery => _searchQuery;
-  bool get isCollapsed => _isCollapsed;
-
-  int selectedTaskIndex = 0;
-
-  ValueNotifier<String> thisPage = ValueNotifier("listing");
-
-  changeThisPageValue(String page){
-    thisPage.value = page.toLowerCase();
-    if(page == 'description' ){
-      _isCollapsed = true;
-    }
-    notifyListeners();
-  }
-
-  void selectCategory(String category) {
-    thisPage.value = 'listing';
-    _selectedCategory = category;
-    _currentPage = 1;
-    notifyListeners();
-  }
-
-  void setCurrentPage(int page) {
-    _currentPage = page;
-    notifyListeners();
-  }
-
-  void setSearchQuery(String query) {
-    _searchQuery = query;
-    notifyListeners();
-  }
-
-  void toggleCollapse() {
-    _isCollapsed = !_isCollapsed;
-    notifyListeners();
-  }
-
-  List<PendingTask> get filteredTasks {
-    List<PendingTask> tasks = _demoTasks;
-
-    if (_selectedCategory != 'All') {
-      tasks = tasks.where((task) => task.type == _selectedCategory).toList();
-    }
-
-    if (_searchQuery.isNotEmpty) {
-      tasks = tasks.where((task) =>
-      task.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          task.assignee.toLowerCase().contains(_searchQuery.toLowerCase())
-      ).toList();
-    }
-
-    return tasks;
-  }
-
-  Map<String, int> get categoryCounts {
-    Map<String, int> counts = {};
-    for (var task in _demoTasks) {
-      counts[task.type] = (counts[task.type] ?? 0) + 1;
-    }
-    counts['All'] = _demoTasks.length;
-    return counts;
-  }
-}
-
-// Demo data
-final List<PendingTask> _demoTasks = [
-  PendingTask(
-    id: '1',
-    type: 'Phone Order',
-    title: 'Demo customer message',
-    assignee: 'Ali Khan',
-    date: '21 September 25',
-    time: '10:00 PM',
-    status: 'Pending',
-    description: 'Customer needs assistance with phone order',
-    details: {
-      'Customer ID': 'J257486',
-      'Mobile Number': '59874562',
-      'Region': 'Dubai',
-      'Route': '102',
-    },
-  ),
-  PendingTask(
-    id: '2',
-    type: 'Tickets Raised',
-    title: 'Demo customer message',
-    assignee: 'Maria Gomez',
-    date: '22 September 25',
-    time: '11:15 AM',
-    status: 'Pending',
-    description: 'Customer has raised a ticket for service issue',
-    details: {
-      'Customer ID': 'J257487',
-      'Mobile Number': '59874563',
-      'Region': 'Abu Dhabi',
-      'Route': '105',
-    },
-  ),
-  PendingTask(
-    id: '3',
-    type: 'Service Request',
-    title: 'Demo customer message',
-    assignee: 'Shabeeb',
-    date: '23 September 25',
-    time: '1:30 PM',
-    status: 'Attending',
-    description: 'Customer requesting new service connection',
-    details: {
-      'Customer ID': 'J257488',
-      'Mobile Number': '59874564',
-      'Region': 'Sharjah',
-      'Route': '108',
-    },
-  ),
-  PendingTask(
-    id: '4',
-    type: 'New Customer',
-    title: 'Demo customer message',
-    assignee: 'Shabeeb',
-    date: '24 September 25',
-    time: '3:45 PM',
-    status: 'Attending',
-    description: 'Customer needs assistance with phone order',
-    details: {
-      'Customer ID': 'J257489',
-      'Mobile Number': '59874565',
-      'Region': 'Ajman',
-      'Route': '110',
-    },
-  ),
-  PendingTask(
-    id: '5',
-    type: 'Location Shifted',
-    title: 'Demo customer message',
-    assignee: 'Asif',
-    date: '25 September 25',
-    time: '9:00 AM',
-    status: 'Attending',
-    description: 'Customer location has been shifted',
-    details: {
-      'Customer ID': 'J257490',
-      'Mobile Number': '59874566',
-      'Region': 'Ras Al Khaimah',
-      'Route': '115',
-    },
-  ),
-  PendingTask(
-    id: '6',
-    type: 'Return Product',
-    title: 'Demo customer message',
-    assignee: 'Febil',
-    date: '26 September 25',
-    time: '2:20 PM',
-    status: 'Attending',
-    description: 'Customer wants to return product',
-    details: {
-      'Customer ID': 'J257491',
-      'Mobile Number': '59874567',
-      'Region': 'Fujairah',
-      'Route': '120',
-    },
-  ),
-  PendingTask(
-    id: '7',
-    type: 'New Connection',
-    title: 'Demo customer message',
-    assignee: 'Rhman',
-    date: '27 September 25',
-    time: '12:00 PM',
-    status: 'Attending',
-    description: 'Customer requesting new connection',
-    details: {
-      'Customer ID': 'J257492',
-      'Mobile Number': '59874568',
-      'Region': 'Umm Al Quwain',
-      'Route': '125',
-    },
-  ),
-  PendingTask(
-    id: '8',
-    type: 'Other',
-    title: 'Demo customer message',
-    assignee: 'Ashik KK',
-    date: '28 September 25',
-    time: '4:50 PM',
-    status: 'Attending',
-    description: 'Other customer request',
-    details: {
-      'Customer ID': 'J257493',
-      'Mobile Number': '59874569',
-      'Region': 'Dubai',
-      'Route': '130',
-    },
-  ),
-];
+///********************************///
 
 // Main Pending Tasks Dashboard
 class ActivitiesNewStructure extends StatelessWidget {
@@ -412,29 +415,29 @@ class LeftSidebar extends StatelessWidget {
                 child: ListView(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   children: [
-                    _buildMenuItem(
-                      icon: "assets/icons/all.png",
-                      title: 'All',
-                      count: 150,
-                      isSelected: provider.selectedCategory == 'All',
-                      onTap: () => provider.selectCategory('All'),
-                    ),
-                    _buildMenuItem(
-                      icon: "assets/icons/all.png",
-                      title: 'Assigned to Call Centre',
-                      count: 90,
-                      isSelected: provider.selectedCategory == 'Assigned to Call Centre',
-                      onTap: () => provider.selectCategory('Assigned to Call Centre'),
-                    ),
+                    // _buildMenuItem(
+                    //   icon: "assets/icons/all.png",
+                    //   title: 'All',
+                    //   count: 150,
+                    //   isSelected: provider.selectedCategory == 'All',
+                    //   onTap: () => provider.selectCategory('All'),
+                    // ),
+                    // _buildMenuItem(
+                    //   icon: "assets/icons/all.png",
+                    //   title: 'Assigned to Call Centre',
+                    //   count: 90,
+                    //   isSelected: provider.selectedCategory == 'Assigned to Call Centre',
+                    //   onTap: () => provider.selectCategory('Assigned to Call Centre'),
+                    // ),
                     _buildMenuItem(
                       icon: "assets/icons/phoneoRDERbLACKcOLOR.png",
                       title: 'Phone Orders',
                       count: 10,
-                      isSelected: provider.selectedCategory == 'Phone Order',
-                      onTap: () => provider.selectCategory('Phone Order'),
+                      isSelected: provider.selectedCategory == 'Phone Orders',
+                      onTap: () => provider.selectCategory('Phone Orders'),
                     ),
                     _buildMenuItem(
-                      icon: "assets/icons/all.png",
+                      icon: "assets/icons/ticketRaisedWhite.png",
                       title: 'Tickets Raised',
                       count: 10,
                       isSelected: provider.selectedCategory == 'Tickets Raised',
@@ -448,7 +451,7 @@ class LeftSidebar extends StatelessWidget {
                       onTap: () => provider.selectCategory('Location Shifted'),
                     ),
                     _buildMenuItem(
-                      icon: "assets/icons/newCusBlkColor.jpg",
+                      icon: "assets/icons/return_product_white.png",
                       title: 'Return Product',
                       count: 10,
                       isSelected: provider.selectedCategory == 'Return Product',
@@ -462,14 +465,14 @@ class LeftSidebar extends StatelessWidget {
                       onTap: () => provider.selectCategory('Service Request'),
                     ),
                     _buildMenuItem(
-                      icon: "assets/icons/newCustomerBlkColor.png",
+                      icon: "assets/icons/newCusBlkColor.jpg",
                       title: 'New Customer',
                       count: 10,
                       isSelected: provider.selectedCategory == 'New Customer',
                       onTap: () => provider.selectCategory('New Customer'),
                     ),
                     _buildMenuItem(
-                      icon: "assets/icons/newCusBlkColor.jpg",
+                      icon: "assets/icons/newCustomerBlkColor.png",
                       title: 'New Connection',
                       count: 10,
                       isSelected: provider.selectedCategory == 'New Connection',
@@ -490,26 +493,27 @@ class LeftSidebar extends StatelessWidget {
                     //   onTap: () => provider.selectCategory('Split Account'),
                     // ),
                     _buildMenuItem(
-                      icon: "assets/icons/all.png",
-                      title: 'Call Back',
-                      count: 20,
-                      isSelected: provider.selectedCategory == 'Call Back',
-                      onTap: () => provider.selectCategory('Call Back'),
+                      icon: "assets/icons/vacation_white.png",
+                      title: 'On Vacation',
+                      count: 10,
+                      isSelected: provider.selectedCategory == 'On Vacation',
+                      onTap: () => provider.selectCategory('On Vacation'),
                     ),
-                    _buildMenuItem(
-                      icon: "assets/icons/all.png",
-                      title: 'Cancelled Orders',
-                      count: 20,
-                      isSelected: provider.selectedCategory == 'Cancelled Orders',
-                      onTap: () => provider.selectCategory('Cancelled Orders'),
-                    ),
-                    _buildMenuItem(
-                      icon: "assets/icons/all.png",
-                      title: 'Rescheduled Orders',
-                      count: 20,
-                      isSelected: provider.selectedCategory == 'Rescheduled Orders',
-                      onTap: () => provider.selectCategory('Rescheduled Orders'),
-                    ),
+
+                    // _buildMenuItem(
+                    //   icon: "assets/icons/all.png",
+                    //   title: 'Cancelled Orders',
+                    //   count: 20,
+                    //   isSelected: provider.selectedCategory == 'Cancelled Orders',
+                    //   onTap: () => provider.selectCategory('Cancelled Orders'),
+                    // ),
+                    // _buildMenuItem(
+                    //   icon: "assets/icons/all.png",
+                    //   title: 'Rescheduled Orders',
+                    //   count: 20,
+                    //   isSelected: provider.selectedCategory == 'Rescheduled Orders',
+                    //   onTap: () => provider.selectCategory('Rescheduled Orders'),
+                    // ),
                   ],
                 ),
               ),
@@ -1081,7 +1085,7 @@ class TasksListPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context, provider, child) {
-        final tasks = provider.activityList;
+        final tasks = provider.filterActivityList;
 
         return Column(
           children: [
@@ -1115,6 +1119,46 @@ class TaskListItem extends StatelessWidget {
 
   const TaskListItem({super.key, required this.task});
 
+  String getActivityType(String type){
+    String activityType = '';
+    switch(type){
+      case 'TICKET':
+        activityType = 'Tickets Raised';
+        break;
+      case 'PHONEORDER':
+        activityType = 'Phone Orders';
+        break;
+      case 'SHIFT_LOCATION':
+        activityType = 'Location Shifted';
+        break;
+      case 'MARK VACATION':
+        activityType = 'On Vacation';
+        break;
+      case 'PRODUCT RETURN':
+        activityType = 'Return Product';
+        break;
+      case 'OTHERCALL':
+        activityType = 'Other';
+        break;
+      case 'NEW_CONNECTION':
+        activityType = 'New Connection';
+        break;
+      case 'SERVICE_REQUEST':
+        activityType = 'Service Request';
+        break;
+      case 'NEW CUSTOMER':
+        activityType = 'New Customer';
+        break;
+      case 'EXISTING CUSTOMER':
+        activityType = 'Existing Customer';
+        break;
+      default:
+        activityType = 'New Connection';
+        break;
+    }
+    return activityType;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -1134,7 +1178,7 @@ class TaskListItem extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _buildTaskIcon(task.callType.toLowerCase()),
+          _buildTaskIcon(getActivityType(task.callType)),
 
           // Icon and Serial
 
@@ -1157,14 +1201,14 @@ class TaskListItem extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      '#${task.sl} ${task.callType}',
+                      '#${task.sl} ${getActivityType(task.callType)}',
                       style: GoogleFonts.poppins(
                         color: Colors.grey[600],
                         fontSize: 12,
                       ),
                     ),
                     // const SizedBox(height: 8),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: 16),
 
                     Icon(Icons.person, size: 14, color: Colors.grey[600]),
                     const SizedBox(width: 4),
@@ -1192,7 +1236,7 @@ class TaskListItem extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     const Spacer(),
-                    _buildStatusButton(task.),
+                    _buildStatusButton(task ),
                     const SizedBox(width: 20),
                   ],
                 ),
@@ -1211,35 +1255,35 @@ class TaskListItem extends StatelessWidget {
     Color color;
 
     switch (type) {
-      case 'phone order':
+      case 'Phone Orders':
         icon = Icons.shopping_cart;
         color = Colors.blue[700]!;
         break;
-      case 'ticket raised':
+      case 'Tickets Raised':
         icon = Icons.shield_outlined;
         color = Colors.orange[700]!;
         break;
-      case 'service request':
+      case 'Service Request':
         icon = Icons.settings_outlined;
         color = Colors.orange[700]!;
         break;
-      case 'new customer':
+      case 'New Customer':
         icon = Icons.person_add_alt_1;
         color = Colors.blue[700]!;
         break;
-      case 'location shifted':
+      case 'Location Shifted':
         icon = Icons.swap_horiz;
         color = Colors.green[700]!;
         break;
-      case 'return product':
+      case 'Return Product':
         icon = Icons.inventory_2_outlined;
         color = Colors.green[700]!;
         break;
-      case 'new connection':
+      case 'New Connection':
         icon = Icons.people_outline;
         color = Colors.purple[700]!;
         break;
-      case 'other':
+      case 'Other':
         icon = Icons.more_horiz;
         color = Colors.grey[700]!;
         break;
@@ -1259,12 +1303,50 @@ class TaskListItem extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusButton(String status) {
+  Widget _buildStatusButton(ActivityModel task) {
     Color backgroundColor;
     Color textColor;
     IconData icon;
+    String status = "";
+print("task.vacationStatus... ${task.vacationStatus}");
+    switch (getActivityType(task.callType)) {
+      case 'Phone Orders':
+        status = task.phoneOrderDeliveryStatus;
+        break;
+      case 'Tickets Raised':
+        status = task.customerStatus;
+        break;
+      case 'Service Request':
+        status = task.customerStatus;
+        break;
+      case 'New Customer':
+        status = task.customerStatus;
+        break;
+      case 'Location Shifted':
+        status = task.shiftedStatus;
+        break;
+      case 'Return Product':
+        status = task.returnStatus;
+        break;
+      case 'New Connection':
+        status = task.customerStatus;
+        break;
+      case 'Other':
+        status = task.customerStatus;
+        break;
+      case 'On Vacation':
+        status = task.vacationStatus;
+        break;
+      default:
+        status = task.customerStatus;
+    }
 
     switch (status) {
+      case 'PENDING':
+        backgroundColor = Color(0xffFFF5CC);
+        textColor = Color(0xffE5B800);
+        icon = Icons.warning;
+        break;
       case 'Pending':
         backgroundColor = Color(0xffFFF5CC);
         textColor = Color(0xffE5B800);
