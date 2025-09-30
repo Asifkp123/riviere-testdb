@@ -1843,35 +1843,6 @@ class Servicerequestcontrollers extends ChangeNotifier {
   String? selectedCustomerId;
   String? selectedRoute;
 
-  Future<void> selectFromDate(BuildContext context) async {
-    final pickedDate = await showDatePicker(
-      context: context,
-      initialDate: selectedFromDateSalesManager ?? DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2030),
-    );
-    if (pickedDate != null) {
-      selectedFromDateSalesManager = pickedDate;
-      print(
-          'Selected From Date: ${DateFormat('dd/MM/yyyy').format(pickedDate)}');
-      searchServiceReports(); // Apply filters after selecting date
-      notifyListeners();
-    }
-  }
-
-  void selectToDate(BuildContext context) async {
-    DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: selectedFromDateSalesManager ?? DateTime.now(),
-      firstDate: DateTime(2025, 5, 8), // This is causing the issue
-      lastDate: DateTime(2100),
-    );
-    if (picked != null) {
-      selectedToDateSalesManager = picked;
-      notifyListeners(); // Or update state for Riverpod
-    }
-  }
-
   TextEditingController salesManagerHomeScreenFromDateController =
   TextEditingController();
   TextEditingController salesManagerHomeScreenToDateController =
@@ -2082,17 +2053,24 @@ class Servicerequestcontrollers extends ChangeNotifier {
   List<ServiceReport>serviceReportList=[];
   List<ServiceReport>filterServiceReports=[];
 
+bool serviceReportLoader=false;
+
+isLoadingServiceReport(bool value){
+  serviceReportLoader=value;
+  notifyListeners();
+}
 
   Future<void> fetchServiceReports(String regionId,DateTime startDate,DateTime endDate) async {
+    isLoadingServiceReport(true);
     serviceReportList.clear(); // Clear the list at the start
     filterServiceReports.clear(); // Clear the list at the start
 print("regionId $regionId");
     final reportQuery = await db
         .collection("SERVICE_REQUEST")
         .where("REGION_ID", isEqualTo: regionId)
-        .where("REQUEST_STATUS", isEqualTo: "PICKED_UP")
-        // .where("SERVICE_TIME", isGreaterThanOrEqualTo: startDate)
-        // .where("SERVICE_TIME", isLessThanOrEqualTo: endDate)
+        .where("REQUEST_STATUS", isEqualTo: "SERVICED")
+        .where("SERVICE_TIME", isGreaterThanOrEqualTo: startDate)
+        .where("SERVICE_TIME", isLessThanOrEqualTo: endDate)
         .get();
 
     if (reportQuery.docs.isNotEmpty) {
@@ -2100,12 +2078,15 @@ print("regionId $regionId");
       filterServiceReports.clear();
       for (var doc in reportQuery.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        final reportModel = ServiceReport.fromJson(data);
+        final reportModel = ServiceReport.fromMap(data);
         serviceReportList.add(reportModel);
       }
       filterServiceReports=serviceReportList;
-      print("dddddddddddddddddddd ${filterServiceReports.length}");
+      isLoadingServiceReport(false);
       notifyListeners();
+    }
+    else{
+      isLoadingServiceReport(false);
     }
   }
 
@@ -2153,78 +2134,11 @@ print("regionId $regionId");
   }
 
 
-  void searchServiceReports() {
-    print(
-        'Search inputs: customerName=$selectedCustomerName, customerId=$selectedCustomerId, '
-            'route=$selectedRoute, fromDate=$selectedFromDateSalesManager, toDate=$selectedToDateSalesManager');
-
-    final filteredReports = _serviceReports.where((report) {
-      bool matchesCustomerName = selectedCustomerName == null ||
-          selectedCustomerName!.isEmpty ||
-          report.customer.toLowerCase().contains(
-              selectedCustomerName!.toLowerCase());
-
-      bool matchesCustomerId = selectedCustomerId == null ||
-          selectedCustomerId!.isEmpty ||
-          report.customerId.toLowerCase() == selectedCustomerId!.toLowerCase();
-
-      bool matchesRoute = selectedRoute == null ||
-          selectedRoute!.isEmpty ||
-          report.route.toLowerCase() == selectedRoute!.toLowerCase();
-
-      bool matchesDateRange = true;
-      if (selectedFromDateSalesManager != null ||
-          selectedToDateSalesManager != null) {
-        DateTime? servicedDate;
-        try {
-          if (report.servicedDate.isNotEmpty) {
-            servicedDate = DateFormat('dd/MM/yyyy').parse(report.servicedDate);
-          }
-        } catch (e) {
-          print('Error parsing servicedDate for report ${report
-              .serialNumber}: $e');
-          matchesDateRange = false;
-        }
-
-        if (servicedDate != null) {
-          final fromDate = selectedFromDateSalesManager != null
-              ? DateTime(selectedFromDateSalesManager!.year,
-              selectedFromDateSalesManager!.month,
-              selectedFromDateSalesManager!.day)
-              : null;
-          final toDate = selectedToDateSalesManager != null
-              ? DateTime(selectedToDateSalesManager!.year,
-              selectedToDateSalesManager!.month,
-              selectedToDateSalesManager!.day, 23, 59, 59)
-              : null;
-          final reportDate = DateTime(
-              servicedDate.year, servicedDate.month, servicedDate.day);
-
-          matchesDateRange =
-              (fromDate == null || reportDate.isAfter(fromDate) ||
-                  reportDate.isAtSameMomentAs(fromDate)) &&
-                  (toDate == null || reportDate.isBefore(toDate) ||
-                      reportDate.isAtSameMomentAs(toDate));
-        } else {
-          matchesDateRange = false;
-        }
-      }
-
-      bool matches = matchesCustomerName && matchesCustomerId && matchesRoute &&
-          matchesDateRange;
-      print('Report: customer=${report.customer}, id=${report
-          .customerId}, route=${report.route}, '
-          'servicedDate=${report.servicedDate}, matches=$matches');
-      return matches;
-    }).toList();
-
-    _filterserviceReports
-      ..clear()
-      ..addAll(filteredReports);
-
-    print('Filtered reports count: ${_filterserviceReports.length}');
-    print('Filtered reports: ${_filterserviceReports.map((r) => "${r
-        .customer} (${r.servicedDate})").toList()}');
+  void searchServiceReports(String text) {
+    filterServiceReports=serviceReportList.where((element) =>
+        element.serialNumber.toLowerCase().contains(text.toLowerCase())||
+        element.customer.toLowerCase().contains(text.toLowerCase())||
+        element.customerId.toLowerCase().contains(text.toLowerCase())).toList();
     notifyListeners();
   }
 
@@ -2260,8 +2174,7 @@ print("regionId $regionId");
     customerNameController.clear();
     customerIdController.clear();
     routeController.clear();
-
-    searchServiceReports(); // Apply reset filters
+    // Apply reset filters
     print(
         'Filters reset: customerName=$selectedCustomerName, customerId=$selectedCustomerId, '
             'route=$selectedRoute, fromDate=$selectedFromDateSalesManager, toDate=$selectedToDateSalesManager');
@@ -2439,6 +2352,29 @@ clearSerialNumber(){
     return serialNumber == scannedId;
   }
 
+
+  Future<ServiceRequestSalesMan?> scanGetProductData(String serialNumber) async {
+  print("serial number $serialNumber");
+    try {
+      final querySnapshot = await db
+          .collection("SERVICE_REQUEST")
+          .where("SERIAL_NUMBER", isEqualTo: serialNumber.trim()) // only if STATUS exists for products
+          .limit(1)
+          .get();
+
+      if (querySnapshot.docs.isEmpty) {
+        return null; // no serial found
+      }
+
+      // get the serial doc data
+      final serialDoc = querySnapshot.docs.first;
+      final serialData = serialDoc.data();
+      return ServiceRequestSalesMan.fromFirestore(serialData);
+    } catch (e) {
+      print("Error fetching service product: $e");
+      return null;
+    }
+  }
 
 
 }

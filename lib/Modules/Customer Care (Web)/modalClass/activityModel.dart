@@ -175,7 +175,7 @@ class ActivityModel {
   String customerRoomNo;
   String vacationFromDate;
   String vacationToDate;
-  DateTime vacationToDate_dateTime;
+  DateTime? vacationToDate_dateTime;
   String assignedTo;
   String deliveryDay;
   String dsrShift;

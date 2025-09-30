@@ -815,44 +815,44 @@ class CustomerReportModel {
       this.hotAndCoolDispenserCount,
       );
 
-  // Dummy Data Constructor
-  factory CustomerReportModel.dummy() {
-    return CustomerReportModel(
-        "12345",
-        "Residence Customer",
-        "1234567890",
-        "Dummy Building",
-        "John Doe",
-        "1234567890",
-        "CT1740056145380",
-        "188",
-        "101",
-        "NO",
-        "NO",
-        "NO",
-        "SAVED",
-        "NOT_VIEWED",
-        "201",
-        "2",
-        5,
-        5,
-        10.0,
-        DateTime.now(),
-        DateTime.now().add(const Duration(days: 7)),
-        "+4444444443"
-            "MONDAY",
-        "abc@gmail.com",
-        "Dubai",
-        "tfdfdf",
-        "hgggggg",
-        "hgggggg",
-        "testtt",
-        "tesdd1",
-        2.43333333,
-        3.555555,  "Salesman",'Dubai','Near Mosque',"Ssasddd","","Section A",2,2,2
-
-    );
-  }
+  // // Dummy Data Constructor
+  // factory CustomerReportModel.dummy() {
+  //   return CustomerReportModel(
+  //       "12345",
+  //       "Residence Customer",
+  //       "1234567890",
+  //       "Dummy Building",
+  //       "John Doe",
+  //       "1234567890",
+  //       "CT1740056145380",
+  //       "188",
+  //       "101",
+  //       "NO",
+  //       "NO",
+  //       "NO",
+  //       "SAVED",
+  //       "NOT_VIEWED",
+  //       "201",
+  //       "2",
+  //       5,
+  //       5,
+  //       10.0,
+  //       DateTime.now(),
+  //       DateTime.now().add(const Duration(days: 7)),
+  //       "+4444444443"
+  //           "MONDAY",
+  //       "abc@gmail.com",
+  //       "Dubai",
+  //       "tfdfdf",
+  //       "hgggggg",
+  //       "hgggggg",
+  //       "testtt",
+  //       "tesdd1",
+  //       2.43333333,
+  //       3.555555,  "Salesman",'Dubai','Near Mosque',"Ssasddd","","Section A",2,2,2
+  //
+  //   );
+  // }
 
 
 

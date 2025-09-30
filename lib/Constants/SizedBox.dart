@@ -58,6 +58,12 @@ Widget sizedBoxHT29 = const SizedBox(
 Widget sizedBoxHT26 = const SizedBox(
   height: 26,
 );
+Widget sizedBoxHT32 = const SizedBox(
+  height: 32,
+);
+Widget sizedBoxHT33 = const SizedBox(
+  height: 33,
+);
 Widget sizedBoxHT34 = const SizedBox(
   height: 34,
 );

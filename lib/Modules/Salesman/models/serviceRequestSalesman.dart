@@ -437,9 +437,9 @@ class ServiceReport {
   final String region;
   final String route;
   final String salesman;
-  final String initiationDate;
-  final String servicedDate;
-  final String returnedDate;
+  final DateTime initiationDate;
+  final DateTime? servicedDate;
+  final DateTime? returnedDate;
 
   ServiceReport({
     required this.sl,
@@ -452,31 +452,34 @@ class ServiceReport {
     required this.route,
     required this.salesman,
     required this.initiationDate,
-    required this.servicedDate,
-    required this.returnedDate,
+    this.servicedDate,
+     this.returnedDate,
   });
 
-  // Factory method to create a ServiceReport from Firestore data
-  factory ServiceReport.fromJson(Map<String, dynamic> json) {
+
+
+  factory ServiceReport.fromMap(Map<String, dynamic> data) {
     return ServiceReport(
-      sl: json['sl'] ?? '',
-      serialNumber: json['serialNumber'] ?? '',
-      complaint: json['complaint'] ?? '',
-      complaintBrief: json['complaintBrief'] ?? '',
-      customer: json['customer'] ?? '',
-      customerId: json['customerId'] ?? '',
-      region: json['region'] ?? '',
-      route: json['route'] ?? '',
-      salesman: json['salesman'] ?? '',
-      initiationDate: json['initiationDate'] ?? '',
-      servicedDate: json['servicedDate'] ?? '',
-      returnedDate: json['returnedDate'] ?? '',
+      sl: '',
+      serialNumber:data['SERIAL_NUMBER']??"",
+        complaint:data['MAIN_ISSUE']??"",
+        complaintBrief:data['COMPLAINT_BRIEF']??"",
+        customer:data['CUSTOMER_NAME']??"",
+        customerId:data['CUSTOMER_ID']??"",
+        region:data['REGION']??"",
+        route:data['ROUTE_NUMBER']??"",
+        salesman: '',
+      initiationDate: (data['CREATED_AT'] is Timestamp)
+          ? (data['CREATED_AT'] as Timestamp).toDate()
+          : DateTime.now(),
+      servicedDate: (data['SERVICE_TIME'] is Timestamp)
+          ? (data['SERVICE_TIME'] as Timestamp).toDate()
+          :null,
+      returnedDate: (data['RETURNED_DATE'] is Timestamp)
+          ? (data['RETURNED_DATE'] as Timestamp).toDate()
+          :null,
     );
   }
-
-  // factory ServiceReport.fromMap(Map<String, dynamic> data) {
-  //
-  // }
 
 }
 class ServiceTechNotificationModel {
