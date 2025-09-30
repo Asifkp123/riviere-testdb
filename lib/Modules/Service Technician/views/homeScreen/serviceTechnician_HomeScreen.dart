@@ -359,6 +359,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                     ),
                     InkWell(
                       onTap: () {
+                        serreq.clearSerialNumber();
                           callNext(
                             Barcodescanning(
                               userRegion: userRegion,
