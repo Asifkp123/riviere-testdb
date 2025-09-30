@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/ServiceRequestControllers.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
 import 'package:riviere/Modules/Service%20Technician/controllers/serviceTech_Provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
@@ -13,6 +14,7 @@ import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../models/serviceRequestSalesman.dart';
+import '../../../navBarScreen/navBarScreen.dart';
 
 class ServicedForServicedList extends StatelessWidget {
   String addedById;
@@ -189,7 +191,49 @@ class ServicedForServicedList extends StatelessWidget {
                           serReq.returnRequest(requestId,eta);
                           serReq.fetchPendingServiceRequests(requestId,regionId);
                           Navigator.of(context).pop();
-                          servicedSuccessAlertDialog(context,addedById,addedByName,addedByPhone);
+                          void servicedSuccessDialogForSm(BuildContext context,String addedById,String addedByName,String addedByPhone) {
+                            showDialog(
+                              context: context,
+                              barrierDismissible: false,
+                              builder: (context) {
+                                Future.delayed(const Duration(seconds: 2), () {
+                                  Navigator.of(context).pop();
+                                  Navigator.of(context).pop();
+                                });
+
+                                return AlertDialog(
+
+                                  backgroundColor: greyF3F3,
+                                  insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  content: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      ClipOval(
+                                        child: Image.asset(
+                                          "assets/images/Right gif.gif",
+                                          width: 56,
+                                          height: 56,
+                                          fit: BoxFit.cover,
+                                        ),
+                                      ),
+                                      sizedBoxHT5,
+                                      const Text_Widget(
+                                        text: "Product Successfully Returned",
+                                        fontSize: 12,
+                                        fontweight: FontWeight.w400,
+                                        color: grey5454,
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            );
+                          }(context,addedById,addedByName,addedByPhone);
                         },
                         child: Container(
                           width: width / 2.55,
@@ -219,48 +263,59 @@ class ServicedForServicedList extends StatelessWidget {
     );
   }
 
-  void servicedSuccessAlertDialog(BuildContext context,String addedById,String addedByName,String addedByPhone) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        Future.delayed(const Duration(seconds: 3), () {
 
-          Navigator.of(context).pop();
-          Navigator.of(context).pop();
+}
 
-          // callNextReplacement( PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userRouteNumber: '', fromWhere: '', userDesignation: '',), context);
-        });
+Future<void> servicedSuccessDialogForSm(BuildContext context,) async {
+  final prefs = await SharedPreferences.getInstance();
+  String userId = prefs.getString('userId')??"";
+  String userName = prefs.getString('userName')??"";
+  String phoneNumber = prefs.getString('phoneNumber')??"";
+  String route =  prefs.getString('route')??"";
+  List<String> routeId = prefs.getStringList('routeId')??[];
+  String region =   prefs.getString('region')??"";
+  String regionId = prefs.getString('regionId')??"";
+  String jobRole = prefs.getString('job_role')??"";
 
-        return AlertDialog(
-          backgroundColor: greyF3F3,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              ClipOval(
-                child: Image.asset(
-                  "assets/images/Right gif.gif",
-                  width: 56,
-                  height: 56,
-                  fit: BoxFit.cover,
-                ),
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) {
+      Future.delayed(const Duration(seconds: 2), () {
+       pushAndRemoveUntil(NavBarScreenForSaleMan(region: region,regionId: regionId,userId:userId ,route:route,
+         routeId:routeId.first ,userDesignation:jobRole ,userName:userName ,userPhone:phoneNumber ,), context);
+      });
+
+      return AlertDialog(
+
+        backgroundColor: greyF3F3,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ClipOval(
+              child: Image.asset(
+                "assets/images/Right gif.gif",
+                width: 58,
+                height: 58,
+                fit: BoxFit.cover,
               ),
-              sizedBoxHT5,
-              const Text_Widget(
-                text: "Product Successfully Returned",
-                fontSize: 12,
-                fontweight: FontWeight.w400,
-                color: grey5454,
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
+            ),
+            sizedBoxHT5,
+            const Text_Widget(
+              text: "Product Successfully Returned from store",
+              fontSize: 12,
+              fontweight: FontWeight.w500,
+              color: grey5454,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }

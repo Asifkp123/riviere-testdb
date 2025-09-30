@@ -2820,6 +2820,7 @@ class MainProvider with ChangeNotifier {
           serialNumber: productData['SERIAL_NUMBER'] ?? "",
           charges: chargesList,
             postponedReason:productData['POSTPONED_REASON'] ?? "",
+          statusDate: productData['STATUS_DATE'] ?? Timestamp.now(),
 
 
         );

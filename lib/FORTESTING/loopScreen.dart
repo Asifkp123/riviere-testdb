@@ -278,10 +278,10 @@ class _LoopScreenState extends State<LoopScreen> {
       );
     }
   }
+
   void deleteCustomers1() async {
     FirebaseFirestore firestore = FirebaseFirestore.instance;
-    await firestore.collection('CUSTOMERS').where("CUSTOMER_ID", isGreaterThanOrEqualTo: "CT1744779292374").
-    where("CUSTOMER_ID", isLessThanOrEqualTo: "CT1745056049949").get().then((value) async {
+    await firestore.collection('CUSTOMERS').where("ROUTE_NUMBER", isEqualTo: "").get().then((value) async {
       if(value.docs.isNotEmpty){
         for(var element in value.docs){
           print('element docs count');
@@ -290,6 +290,23 @@ class _LoopScreenState extends State<LoopScreen> {
         }
       }
       
+    });
+  }
+
+  void shuffleCustomers() async {
+    FirebaseFirestore firestore = FirebaseFirestore.instance;
+    await firestore.collection('CUSTOMERS').where("ROUTE_NUMBER", isEqualTo: "2211").get().then((value) async {
+      if(value.docs.isNotEmpty){
+        for(var element in value.docs){
+          print('element docs count');
+          Map<dynamic,dynamic>map=element.data();
+          map["SECTION"]??"";
+          map["DELIVERY_DAY"]??"";
+           await firestore.collection('CUSTOMERS').doc(element.id).set({},);
+
+        }
+      }
+
     });
   }
 
@@ -787,9 +804,10 @@ class _LoopScreenState extends State<LoopScreen> {
                         backgroundColor:WidgetStatePropertyAll(Color(0xff2C3F9D))
                     ),
                     onPressed: (){
-                    testPro.importBulkFixedOtp([
-                "501501501501","502502502502","503503503503","504504504504"
-                    ]);
+                //     testPro.importBulkFixedOtp([
+                // "501501501501","502502502502","503503503503","504504504504"
+                //     ]);
+                      deleteCustomers1();
                     },
                     child: const Text('Import Fixed Otp',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
