@@ -461,7 +461,15 @@ class AllCustomersScreen extends StatelessWidget {
                               builder: (context1,adminPro,child) {
                                 return InkWell(
                                   onTap: (){
-                                    adminPro.fetchInitialCustomersReport(queryText: adminPro.searchControllerforCustomerReport.text);
+                                    adminPro.fetchInitialCustomersReport(
+
+                                  // regionQuery: adminPro.selectedRegionForCustomerReport,
+                                      queryText: adminPro.searchControllerforCustomerReport.text,
+                                      fromDate:  adminPro.fromCustomerReportDate,
+                                      toDate:  adminPro.toCustomerReportDate,
+                                      dsrBottlesQuery:adminPro.dsrbottlecontroller.text,
+
+                                    );
                                   },
                                   child: Container(
                                     padding: EdgeInsets.symmetric(
@@ -1005,20 +1013,18 @@ List<List<String>> convertCustomerReportToRows(List<CustomerReportModel> reports
 
 Widget _buildPagination(double width, double height) {
   return Consumer<AdminProvider>(
-    builder: (context1, va, _) {
-      if (va.customersDocCount <= 0) return  const SizedBox();
-      int totalItems = va.customersDocCount;
-      int itemsPerPage = va.customersPageSize;
-      int totalPages = (totalItems / itemsPerPage).ceil();
+    builder: (context, va, _) {
+      if (va.customersDocCount <= 0) return const SizedBox();
+
+      int totalPages = va.customersTotalPages;
       int currentPage = va.customersCurrentPageIndex + 1;
       int startPage = (currentPage - 2).clamp(1, totalPages);
       int endPage = (currentPage + 2).clamp(1, totalPages);
+
       return Container(
         height: height / 17,
         padding: EdgeInsets.symmetric(horizontal: width / 185, vertical: 8),
         decoration: BoxDecoration(
-
-
           color: clFFFFFF,
           boxShadow: [
             BoxShadow(
@@ -1034,15 +1040,23 @@ Widget _buildPagination(double width, double height) {
           children: [
             // Previous Page
             IconButton(
-              icon: Icon(Icons.chevron_left, color: currentPage > 1 ? cl000000 : Colors.grey),
+              icon: Icon(
+                Icons.chevron_left,
+                color: currentPage > 1 ? cl000000 : Colors.grey,
+              ),
               onPressed: va.isLoadingCustomers || currentPage <= 1
                   ? null
-                  : () => va.fetchCustomersReportAtPage(currentPage - 2),
+                  : () => va.fetchCustomersReportAtPage(
+                currentPage - 2,
+                queryText: va.searchControllerforCustomerReport.text,
+                fromDate:  va.fromCustomerReportDate,
+                toDate:  va.toCustomerReportDate,
+              ),
             ),
 
             // First page
             if (totalPages > 0)
-               _subscriberPageButton(1, currentPage, va, width),
+              _subscriberPageButton(1, currentPage, va, width),
 
             // Ellipsis before
             if (currentPage > 4)
@@ -1069,10 +1083,16 @@ Widget _buildPagination(double width, double height) {
 
             // Next Page
             IconButton(
-              icon: Icon(Icons.chevron_right, color: currentPage < totalPages ? cl000000 : Colors.grey),
+              icon: Icon(
+                Icons.chevron_right,
+                color: currentPage < totalPages ? cl000000 : Colors.grey,
+              ),
               onPressed: va.isLoadingCustomers || currentPage >= totalPages
                   ? null
-                  : () => va.fetchCustomersReportAtPage(currentPage),
+                  : () => va.fetchCustomersReportAtPage(
+                currentPage,queryText: va.searchControllerforCustomerReport.text,
+                fromDate:  va.fromCustomerReportDate,
+                toDate:  va.toCustomerReportDate,),
             ),
           ],
         ),
@@ -1081,12 +1101,19 @@ Widget _buildPagination(double width, double height) {
   );
 }
 
+
 // Page Button Widget
 Widget _subscriberPageButton(int page, int currentPage, AdminProvider va, double width) {
-
   bool isCurrent = page == currentPage;
   return InkWell(
-    onTap: va.isLoadingCustomers ? null : () => va.fetchCustomersReportAtPage(page - 1),
+    onTap: va.isLoadingCustomers
+        ? null
+        : () => va.fetchCustomersReportAtPage(
+      page - 1,
+      queryText: va.searchControllerforCustomerReport.text,
+      fromDate:  va.fromCustomerReportDate,
+      toDate:  va.toCustomerReportDate,
+    ),
     child: Container(
       margin: EdgeInsets.symmetric(horizontal: width / 350),
       padding: EdgeInsets.all(width / 220),
@@ -1108,3 +1135,4 @@ Widget _subscriberPageButton(int page, int currentPage, AdminProvider va, double
     ),
   );
 }
+

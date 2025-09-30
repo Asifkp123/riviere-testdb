@@ -11297,100 +11297,197 @@ class AdminProvider with ChangeNotifier {
 
   ///reports functions
   ///fetch customer reports
-  List<List<DocumentSnapshot>> customersPages = [];
-  DocumentSnapshot? customersLastDocument;
-  int customersCurrentPageIndex = 0;
-  int customersDocCount = 0;
-  int customersAllDocCount = 0;
-  int customersPageSize = 10;
   List<CustomerReportModel> customersReportList = [];
   List<CustomerReportModel> filterCustomersReportList = [];
-
-  void _processFetchedDataForCustomers(List<DocumentSnapshot> docs,
-      Map<String, List<Map<String, dynamic>>> groupedBills) {
-    customersReportList.clear();
-    filterCustomersReportList.clear();
-    for (var element in docs) {
-      try {
-        final map = element.data() as Map<String, dynamic>;
-        final customerId = element.id;
-        DateTime enquiryDate = DateTime.now();
-        if (map['ENQUIRY_DATE'] != null) {
-          enquiryDate = (map['ENQUIRY_DATE'] as Timestamp).toDate();
-        }
-        DateTime? followUpDate;
-        if (map['SALE_DATE'] is Timestamp) {
-          followUpDate = (map['SALE_DATE'] as Timestamp).toDate();
-        }
-
-        String getStringValue(dynamic value, {bool isPhone = false}) {
-          if (value is String) {
-            return isPhone ? value.replaceAll(RegExp(r'[^0-9]'), '') : value;
-          }
-          if (value is List) {
-            return value.isNotEmpty
-                ? (isPhone
-                    ? value[0].toString().replaceAll(RegExp(r'[^0-9]'), '')
-                    : value[0].toString())
-                : '';
-          }
-          return isPhone
-              ? value?.toString().replaceAll(RegExp(r'[^0-9]'), '') ?? ''
-              : value?.toString() ?? '';
-        }
-
-        // Get counts from bills
-        final counts = _calculateBillCounts(groupedBills[customerId] ?? []);
-        customersReportList.add(CustomerReportModel(
-          map["ENQUIRY_ID"] ?? "",
-          map["CUSTOMER_CATEGORY"] ?? "",
-          map["BUILDING_NAME"] ?? "",
-          map["BUILDING_ID"] ?? "",
-          map["CUSTOMER_NAME"] ?? "",
-          getStringValue(map["CUSTOMER_PHONE"], isPhone: true),
-          customerId,
-          map["ROUTE_NUMBER"] ?? "",
-          map["BUILDING_NUMBER"] ?? "",
-          map["DND_STATUS"] ?? "",
-          map["RECENTLY_ADDED"] ?? "",
-          map["CUSTOMER_STATUS"] ?? "",
-          map["ENQUIRY_STATUS"] ?? '',
-          map["FOLLOWUP_STATUS"] ?? '',
-          map["ROOM_NUMBER"] ?? '',
-          map["FLOOR"] ?? '',
-          map["DSR_BOTTLES"] ?? 0,
-          map["DSR_BOTTLES"] ?? 0,
-          double.tryParse(map["CUSTOMER_PRICE"]?.toString() ?? "0") ?? 0.0,
-          enquiryDate,
-          followUpDate,
-          map["WHATSAPP_NUMBER"] ?? "",
-          map["DELIVERY_DAY"] ?? "",
-          map["EMAIL_ID"] ?? "",
-          map["LOCATION"] ?? "",
-          map["STREET_NAME"] ?? "",
-          map["MAIN_ROAD"] ?? "",
-          map["ADDED_BY_NAME"] ?? "",
-          "",
-          double.tryParse(map["LATITUDE"]?.toString() ?? "0") ?? 0.0,
-          double.tryParse(map["LONGITUDE"]?.toString() ?? "0") ?? 0.0,
-          map["ADDED_ADMIN_TYPE"] ?? "",
-          map["REGION"] ?? "",
-          map["LAND_MARK"] ?? "",
-          map["ADDED_BY_NAME"] ?? "",
-          map["REMARKS"] ?? "",
-          map["SECTION"] ?? "",
-          counts['depositCount'] ?? 0,
-          counts['facilityCount'] ?? 0,
-          counts['hotAndCoolDispenserCount'] ?? 0,
-        ));
-      } catch (e) {
-        print("❌ Error processing customer ${element.id}: $e");
-      }
-    }
-    filterCustomersReportList =
-        List<CustomerReportModel>.from(customersReportList);
+  int customersPageSize = 10;
+  int customersCurrentPageIndex = 0;
+  int customersTotalPages = 0;
+  int customersDocCount = 0;
+  bool isUsingAlgolia = false;
+  void _processFetchedDataForCustomers(List<CustomerReportModel> results) {
+    customersReportList = results;
+    filterCustomersReportList = List<CustomerReportModel>.from(results);
     notifyListeners();
   }
+
+  // void _processFetchedDataForCustomers(List<DocumentSnapshot> docs,
+  //     Map<String, List<Map<String, dynamic>>> groupedBills) {
+  //   customersReportList.clear();
+  //   filterCustomersReportList.clear();
+  //   for (var element in docs) {
+  //     try {
+  //       final map = element.data() as Map<String, dynamic>;
+  //       final customerId = element.id;
+  //       DateTime enquiryDate = DateTime.now();
+  //       if (map['ENQUIRY_DATE'] != null) {
+  //         enquiryDate = (map['ENQUIRY_DATE'] as Timestamp).toDate();
+  //       }
+  //       DateTime? followUpDate;
+  //       if (map['SALE_DATE'] is Timestamp) {
+  //         followUpDate = (map['SALE_DATE'] as Timestamp).toDate();
+  //       }
+  //
+  //       String getStringValue(dynamic value, {bool isPhone = false}) {
+  //         if (value is String) {
+  //           return isPhone ? value.replaceAll(RegExp(r'[^0-9]'), '') : value;
+  //         }
+  //         if (value is List) {
+  //           return value.isNotEmpty
+  //               ? (isPhone
+  //                   ? value[0].toString().replaceAll(RegExp(r'[^0-9]'), '')
+  //                   : value[0].toString())
+  //               : '';
+  //         }
+  //         return isPhone
+  //             ? value?.toString().replaceAll(RegExp(r'[^0-9]'), '') ?? ''
+  //             : value?.toString() ?? '';
+  //       }
+  //
+  //       // Get counts from bills
+  //       final counts = _calculateBillCounts(groupedBills[customerId] ?? []);
+  //       customersReportList.add(CustomerReportModel(
+  //         map["ENQUIRY_ID"] ?? "",
+  //         map["CUSTOMER_CATEGORY"] ?? "",
+  //         map["BUILDING_NAME"] ?? "",
+  //         map["BUILDING_ID"] ?? "",
+  //         map["CUSTOMER_NAME"] ?? "",
+  //         getStringValue(map["CUSTOMER_PHONE"], isPhone: true),
+  //         customerId,
+  //         map["ROUTE_NUMBER"] ?? "",
+  //         map["BUILDING_NUMBER"] ?? "",
+  //         map["DND_STATUS"] ?? "",
+  //         map["RECENTLY_ADDED"] ?? "",
+  //         map["CUSTOMER_STATUS"] ?? "",
+  //         map["ENQUIRY_STATUS"] ?? '',
+  //         map["FOLLOWUP_STATUS"] ?? '',
+  //         map["ROOM_NUMBER"] ?? '',
+  //         map["FLOOR"] ?? '',
+  //         map["DSR_BOTTLES"] ?? 0,
+  //         map["DSR_BOTTLES"] ?? 0,
+  //         double.tryParse(map["CUSTOMER_PRICE"]?.toString() ?? "0") ?? 0.0,
+  //         enquiryDate,
+  //         followUpDate,
+  //         map["WHATSAPP_NUMBER"] ?? "",
+  //         map["DELIVERY_DAY"] ?? "",
+  //         map["EMAIL_ID"] ?? "",
+  //         map["LOCATION"] ?? "",
+  //         map["STREET_NAME"] ?? "",
+  //         map["MAIN_ROAD"] ?? "",
+  //         map["ADDED_BY_NAME"] ?? "",
+  //         "",
+  //         double.tryParse(map["LATITUDE"]?.toString() ?? "0") ?? 0.0,
+  //         double.tryParse(map["LONGITUDE"]?.toString() ?? "0") ?? 0.0,
+  //         map["ADDED_ADMIN_TYPE"] ?? "",
+  //         map["REGION"] ?? "",
+  //         map["LAND_MARK"] ?? "",
+  //         map["ADDED_BY_NAME"] ?? "",
+  //         map["REMARKS"] ?? "",
+  //         map["SECTION"] ?? "",
+  //         counts['depositCount'] ?? 0,
+  //         counts['facilityCount'] ?? 0,
+  //         counts['hotAndCoolDispenserCount'] ?? 0,
+  //       ));
+  //     } catch (e) {
+  //       print("❌ Error processing customer ${element.id}: $e");
+  //     }
+  //   }
+  //   filterCustomersReportList =
+  //       List<CustomerReportModel>.from(customersReportList);
+  //   notifyListeners();
+  // }
+  // Future<void> fetchInitialCustomersReport({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? salesExecutiveQuery,
+  //   String? customerTypeQuery,
+  //   String? serviceDayQuery,
+  //   String? statusQuery,
+  //   int? dsrBottlesQuery,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  // }) async {
+  //   isLoadingCustomers = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     // 🔹 If a filter/search is applied, use Algolia instead of raw Firestore
+  //     final hasFilters = [
+  //       queryText,
+  //       regionQuery,
+  //       salesExecutiveQuery,
+  //       customerTypeQuery,
+  //       serviceDayQuery,
+  //       statusQuery,
+  //       dsrBottlesQuery,
+  //       fromDate,
+  //       toDate
+  //     ].any((e) => e != null && e.toString().isNotEmpty);
+  //
+  //     if (hasFilters) {
+  //       isUsingAlgolia = true;
+  //       final results = await searchAllCustomers(
+  //         queryText: queryText,
+  //         regionQuery: regionQuery,
+  //         salesExecutiveQuery: salesExecutiveQuery,
+  //         customerTypeQuery: customerTypeQuery,
+  //         serviceDayQuery: serviceDayQuery,
+  //         statusQuery: statusQuery,
+  //         dsrBottlesQuery: dsrBottlesQuery,
+  //         fromDate: fromDate,
+  //         toDate: toDate,
+  //         page: 0, // first page
+  //       );
+  //
+  //       customersReportList = results;
+  //       filterCustomersReportList = List<CustomerReportModel>.from(results);
+  //       customersPages = [];
+  //     } else {
+  //       isUsingAlgolia = false;
+  //
+  //       // 🔹 Your existing Firestore pagination logic
+  //       final allBillsSnapshot = await db.collection("BILLS").get();
+  //       final allBills = allBillsSnapshot.docs
+  //           .map((doc) => doc.data() as Map<String, dynamic>)
+  //           .toList();
+  //
+  //       final Map<String, List<Map<String, dynamic>>> groupedBills = {};
+  //       for (var bill in allBills) {
+  //         final customerId = bill["CUSTOMER_ID"];
+  //         if (customerId != null) {
+  //           groupedBills.putIfAbsent(customerId, () => []).add(bill);
+  //         }
+  //       }
+  //
+  //       dynamic query = db
+  //           .collection("CUSTOMERS")
+  //           .orderBy("ENQUIRY_DATE", descending: true)
+  //           .limit(customersPageSize);
+  //
+  //       final countQuerySnapshot = await db.collection("CUSTOMERS").count().get(
+  //         source: AggregateSource.server,
+  //       );
+  //
+  //       customersDocCount = countQuerySnapshot.count!;
+  //       final value = await query.get();
+  //
+  //       if (value.docs.isNotEmpty) {
+  //         customersPages = [value.docs];
+  //         customersCurrentPageIndex = 0;
+  //         customersLastDocument = value.docs.last;
+  //         _processFetchedDataForCustomers(value.docs, groupedBills);
+  //       } else {
+  //         customersReportList.clear();
+  //         filterCustomersReportList.clear();
+  //       }
+  //     }
+  //   } catch (e, stacktrace) {
+  //     print("Error in fetchInitialCustomersReport: $e");
+  //     print(stacktrace);
+  //   } finally {
+  //     isLoadingCustomers = false;
+  //     notifyListeners();
+  //   }
+  // }
   Future<void> fetchInitialCustomersReport({
     String? queryText,
     String? regionQuery,
@@ -11398,7 +11495,7 @@ class AdminProvider with ChangeNotifier {
     String? customerTypeQuery,
     String? serviceDayQuery,
     String? statusQuery,
-    int? dsrBottlesQuery,
+    String? dsrBottlesQuery,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -11406,7 +11503,6 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      // 🔹 If a filter/search is applied, use Algolia instead of raw Firestore
       final hasFilters = [
         queryText,
         regionQuery,
@@ -11419,7 +11515,19 @@ class AdminProvider with ChangeNotifier {
         toDate
       ].any((e) => e != null && e.toString().isNotEmpty);
 
-      if (hasFilters) {
+      if (!hasFilters) {
+        // No filters: optionally clear data
+        isUsingAlgolia = false;
+        customersReportList.clear();
+        filterCustomersReportList.clear();
+        customersCurrentPageIndex = 0;
+        customersTotalPages = 0;
+        customersDocCount = 0;
+      } else {
+        // Filtered mode: use Algolia
+        isUsingAlgolia = true;
+        customersCurrentPageIndex = 0;
+
         final results = await searchAllCustomers(
           queryText: queryText,
           regionQuery: regionQuery,
@@ -11430,147 +11538,164 @@ class AdminProvider with ChangeNotifier {
           dsrBottlesQuery: dsrBottlesQuery,
           fromDate: fromDate,
           toDate: toDate,
+          page: 0,
         );
 
-        customersReportList = results;
-        filterCustomersReportList = List<CustomerReportModel>.from(results);
-        customersDocCount = results.length;
-        customersPages = []; // Algolia handles its own pagination
-      } else {
-        // 🔹 Your existing Firestore pagination logic
-        final allBillsSnapshot = await db.collection("BILLS").get();
-        final allBills = allBillsSnapshot.docs
-            .map((doc) => doc.data() as Map<String, dynamic>)
-            .toList();
-
-        final Map<String, List<Map<String, dynamic>>> groupedBills = {};
-        for (var bill in allBills) {
-          final customerId = bill["CUSTOMER_ID"];
-          if (customerId != null) {
-            groupedBills.putIfAbsent(customerId, () => []).add(bill);
-          }
-        }
-
-        dynamic query = db
-            .collection("CUSTOMERS")
-            .orderBy("ENQUIRY_DATE", descending: true)
-            .limit(customersPageSize);
-
-        final countQuerySnapshot = await db.collection("CUSTOMERS").count().get(
-          source: AggregateSource.server,
-        );
-
-        customersDocCount = countQuerySnapshot.count!;
-        final value = await query.get();
-
-        if (value.docs.isNotEmpty) {
-          customersPages = [value.docs];
-          customersCurrentPageIndex = 0;
-          customersLastDocument = value.docs.last;
-          _processFetchedDataForCustomers(value.docs, groupedBills);
-        } else {
-          customersReportList.clear();
-          filterCustomersReportList.clear();
-        }
+        _processFetchedDataForCustomers(results);
       }
-    } catch (e, stacktrace) {
-      print("Error in fetchInitialCustomersReport: $e");
-      print(stacktrace);
+    } catch (e, st) {
+      print("Error in fetchInitialCustomersReport: $e\n$st");
     } finally {
       isLoadingCustomers = false;
       notifyListeners();
     }
   }
 
-  Future<void> fetchCustomersReportAtPage(int pageIndex) async {
-    if (pageIndex < 0 ||
-        pageIndex >= (customersDocCount / customersPageSize).ceil()) return;
+
+  // Future<void> fetchCustomersReportAtPage(int pageIndex) async {
+  //   if (pageIndex < 0) return;
+  //
+  //   isLoadingCustomers = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     if (isUsingAlgolia) {
+  //       // 🔹 Algolia pagination
+  //       if (pageIndex >= customersTotalPages) return;
+  //
+  //       final results = await searchAllCustomers(
+  //         page: pageIndex,
+  //       );
+  //
+  //       customersReportList = results;
+  //       filterCustomersReportList = List<CustomerReportModel>.from(results);
+  //       customersCurrentPageIndex = pageIndex;
+  //     } else {
+  //       // 🔹 Firestore pagination
+  //       final db = FirebaseFirestore.instance;
+  //
+  //       // Check if page is already loaded
+  //       if (pageIndex < customersPages.length) {
+  //         final allBillsSnapshot = await db.collection("BILLS").get();
+  //         final groupedBills = <String, List<Map<String, dynamic>>>{};
+  //         for (var bill in allBillsSnapshot.docs) {
+  //           final customerId = bill['CUSTOMER_ID'];
+  //           if (customerId != null) {
+  //             groupedBills.putIfAbsent(customerId, () => []).add(bill.data() as Map<String, dynamic>);
+  //           }
+  //         }
+  //
+  //         customersCurrentPageIndex = pageIndex;
+  //         _processFetchedDataForCustomers(customersPages[pageIndex], groupedBills);
+  //       } else {
+  //         // Fetch next pages until we reach the requested page
+  //         for (int i = customersPages.length; i <= pageIndex; i++) {
+  //           await fetchNextCustomersReport();
+  //         }
+  //
+  //         if (pageIndex < customersPages.length) {
+  //           final allBillsSnapshot = await db.collection("BILLS").get();
+  //           final groupedBills = <String, List<Map<String, dynamic>>>{};
+  //           for (var bill in allBillsSnapshot.docs) {
+  //             final customerId = bill['CUSTOMER_ID'];
+  //             if (customerId != null) {
+  //               groupedBills.putIfAbsent(customerId, () => []).add(bill.data() as Map<String, dynamic>);
+  //             }
+  //           }
+  //
+  //           customersCurrentPageIndex = pageIndex;
+  //           _processFetchedDataForCustomers(customersPages[pageIndex], groupedBills);
+  //         }
+  //       }
+  //     }
+  //   } catch (e) {
+  //     print("Error in fetchCustomersReportAtPage: $e");
+  //   } finally {
+  //     isLoadingCustomers = false;
+  //     notifyListeners();
+  //   }
+  // }
+  Future<void> fetchCustomersReportAtPage(
+  int pageIndex,{
+  String? queryText,
+  String? regionQuery,
+  String? salesExecutiveQuery,
+  String? customerTypeQuery,
+  String? serviceDayQuery,
+  String? statusQuery,
+        String? dsrBottlesQuery,
+  DateTime? fromDate,
+  DateTime? toDate,
+  }
+  ) async {
+    if (!isUsingAlgolia) return; // Only filtered mode allowed
+    if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
+
     isLoadingCustomers = true;
     notifyListeners();
+
     try {
-      if (pageIndex < customersPages.length) {
-        customersCurrentPageIndex = pageIndex;
-        final db = FirebaseFirestore.instance;
-        final allBillsSnapshot = await db.collection("BILLS").get();
-        final allBills = allBillsSnapshot.docs
-            .map((doc) => doc.data() as Map<String, dynamic>)
-            .toList();
-        final groupedBills = <String, List<Map<String, dynamic>>>{};
-        for (var bill in allBills) {
-          final customerId = bill["CUSTOMER_ID"];
-          if (customerId != null) {
-            groupedBills.putIfAbsent(customerId, () => []).add(bill);
-          }
-        }
-        _processFetchedDataForCustomers(
-            customersPages[pageIndex], groupedBills);
-      } else {
-        for (int i = customersPages.length; i <= pageIndex; i++) {
-          await fetchNextCustomersReport();
-        }
-        if (pageIndex < customersPages.length) {
-          customersCurrentPageIndex = pageIndex;
-          final db = FirebaseFirestore.instance;
-          final allBillsSnapshot = await db.collection("BILLS").get();
-          final allBills = allBillsSnapshot.docs
-              .map((doc) => doc.data() as Map<String, dynamic>)
-              .toList();
-          final groupedBills = <String, List<Map<String, dynamic>>>{};
-          for (var bill in allBills) {
-            final customerId = bill["CUSTOMER_ID"];
-            if (customerId != null) {
-              groupedBills.putIfAbsent(customerId, () => []).add(bill);
-            }
-          }
-          _processFetchedDataForCustomers(
-              customersPages[pageIndex], groupedBills);
-        }
-      }
+      final results = await searchAllCustomers(
+        page: pageIndex,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        statusQuery: statusQuery,
+        dsrBottlesQuery: dsrBottlesQuery!,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+      customersCurrentPageIndex = pageIndex;
+      _processFetchedDataForCustomers(results);
     } catch (e) {
-      print("Error in fetchCustomersReportAtPage: $e");
+      print("Error fetching Algolia page $pageIndex: $e");
     } finally {
       isLoadingCustomers = false;
       notifyListeners();
     }
   }
-  Future<void> fetchNextCustomersReport() async {
-    if (customersLastDocument == null && customersPages.isNotEmpty) return;
-    dynamic query = FirebaseFirestore.instance
-        .collection("CUSTOMERS")
-        .orderBy("ENQUIRY_DATE", descending: true)
-        .limit(customersPageSize);
-    if (customersLastDocument != null) {
-      query = query.startAfterDocument(customersLastDocument!);
-    }
-    try {
-      final value = await query.get();
-      if (value.docs.isNotEmpty) {
-        customersPages.add(value.docs);
-        customersLastDocument = value.docs.last;
-        final db = FirebaseFirestore.instance;
-        final allBillsSnapshot = await db.collection("BILLS").get();
-        final allBills = allBillsSnapshot.docs
-            .map((doc) => doc.data() as Map<String, dynamic>)
-            .toList();
-        final groupedBills = <String, List<Map<String, dynamic>>>{};
-        for (var bill in allBills) {
-          final customerId = bill["CUSTOMER_ID"];
-          if (customerId != null) {
-            groupedBills.putIfAbsent(customerId, () => []).add(bill);
-          }
-        }
-        if (customersCurrentPageIndex == customersPages.length - 1) {
-          _processFetchedDataForCustomers(value.docs, groupedBills);
-        }
-      } else {
-        customersReportList.clear();
-        filterCustomersReportList.clear();
-      }
-    } catch (e) {
-      print("Failed to fetch next Customers reports: $e");
-    }
-    notifyListeners();
-  }
+
+
+  // Future<void> fetchNextCustomersReport() async {
+  //   if (customersLastDocument == null && customersPages.isNotEmpty) return;
+  //   dynamic query = FirebaseFirestore.instance
+  //       .collection("CUSTOMERS")
+  //       .orderBy("ENQUIRY_DATE", descending: true)
+  //       .limit(customersPageSize);
+  //   if (customersLastDocument != null) {
+  //     query = query.startAfterDocument(customersLastDocument!);
+  //   }
+  //   try {
+  //     final value = await query.get();
+  //     if (value.docs.isNotEmpty) {
+  //       customersPages.add(value.docs);
+  //       customersLastDocument = value.docs.last;
+  //       final db = FirebaseFirestore.instance;
+  //       final allBillsSnapshot = await db.collection("BILLS").get();
+  //       final allBills = allBillsSnapshot.docs
+  //           .map((doc) => doc.data() as Map<String, dynamic>)
+  //           .toList();
+  //       final groupedBills = <String, List<Map<String, dynamic>>>{};
+  //       for (var bill in allBills) {
+  //         final customerId = bill["CUSTOMER_ID"];
+  //         if (customerId != null) {
+  //           groupedBills.putIfAbsent(customerId, () => []).add(bill);
+  //         }
+  //       }
+  //       if (customersCurrentPageIndex == customersPages.length - 1) {
+  //         _processFetchedDataForCustomers(value.docs, groupedBills);
+  //       }
+  //     } else {
+  //       customersReportList.clear();
+  //       filterCustomersReportList.clear();
+  //     }
+  //   } catch (e) {
+  //     print("Failed to fetch next Customers reports: $e");
+  //   }
+  //   notifyListeners();
+  // }
 
   ///search customers
 
@@ -11586,69 +11711,92 @@ class AdminProvider with ChangeNotifier {
     String? customerTypeQuery,
     String? serviceDayQuery,
     String? statusQuery,
-    int? dsrBottlesQuery,
+    String? dsrBottlesQuery,
     DateTime? fromDate,
     DateTime? toDate,
     int page = 0,
   }) async {
-    final fieldQueries = {
-      'CUSTOMER_NAME': queryText,
-      'CUSTOMER_ID': queryText,
-      'BUILDING_NAME': queryText,
-      'CUSTOMER_PHONE': queryText,
-      'REGION': regionQuery,
-      'SALESEXECUTIVE': salesExecutiveQuery,
-      'CUSTOMER_CATEGORY': customerTypeQuery,
-      'DELIVERY_DAY': serviceDayQuery,
-      'ENQUIRY_STATUS': statusQuery,
-      'DSR_BOTTLES': dsrBottlesQuery?.toString(),
-    };
-
-    // filter out empty fields
-    final nonEmpty = fieldQueries.entries
-        .where((e) => e.value != null && e.value!.isNotEmpty)
-        .toList();
-
-    // date range filter
-    String dateFilter = '';
-    if (fromDate != null && toDate != null) {
-      dateFilter =
-      'ENQUIRY_DATE >= ${fromDate.millisecondsSinceEpoch} AND ENQUIRY_DATE <= ${toDate.millisecondsSinceEpoch}';
-    }
-
-    String filters = nonEmpty.map((e) => '${e.key}:"${e.value}"').join(" AND ");
-    if (dateFilter.isNotEmpty) {
-      filters = filters.isEmpty ? dateFilter : "$filters AND $dateFilter";
-    }
-
-    final combinedQuery = queryText ?? "";
-    print(combinedQuery);
-    print("combinedQuery");
     try {
+      // Step 1: Prepare filters dynamically
+      final filterableFields = {
+        'REGION': regionQuery,
+        'SALESEXECUTIVE': salesExecutiveQuery,
+        'CUSTOMER_CATEGORY': customerTypeQuery,
+        'DELIVERY_DAY': serviceDayQuery,
+        'ENQUIRY_STATUS': statusQuery,
+        'DSR_BOTTLES': dsrBottlesQuery, // numeric
+      };
+
+      List<String> filtersList = [];
+
+      filterableFields.forEach((key, value) {
+        if (value != null && value.toString().isNotEmpty) {
+          if (key == 'DSR_BOTTLES') {
+            filtersList.add('$key:$value'); // numeric, no quotes
+          } else {
+            filtersList.add('$key:"$value"'); // string
+          }
+        }
+      });
+
+      // Step 2: Detect mode
+      if (filtersList.length == 1) {
+        print("🔎 Mode: SINGLE filter");
+      } else if (filtersList.length > 1) {
+        print("🔎 Mode: GROUP filter (${filtersList.length} filters)");
+      } else {
+        print("🔎 Mode: NO filter (queryText only)");
+      }
+
+      // Step 3: Add date filter if present
+      if (fromDate != null && toDate != null) {
+        filtersList.add(
+          'ENQUIRY_DATE >= ${fromDate.millisecondsSinceEpoch} AND ENQUIRY_DATE <= ${toDate.millisecondsSinceEpoch}',
+        );
+      }
+
+      final filters = filtersList.join(' AND ');
+      print("📌 Filters sent to Algolia: $filters");
+
+      // Step 4: Build search request
       final searchParams = SearchForHits(
-        indexName:  'customer care advanced search',
-        query: combinedQuery,
+        indexName: 'customer care advanced search',
+        query: queryText ?? "",
         hitsPerPage: customersPageSize,
         page: page,
-        filters: filters,
+        filters: filters.isEmpty ? null : filters,
       );
 
       final response = await _client.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
+      print(response);
+      print("wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww");
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+print(hits);
+print(result);
+print("result");
+      // Step 5: Store Algolia pagination meta
+      customersDocCount = result['nbHits'] ?? hits.length;
+      customersTotalPages = result['nbPages'] ?? 1;
+      customersCurrentPageIndex = result['page'] ?? 0;
 
-      final hits = response.results.first['hits'] as List;
-      print(hits);
-      print("hoitssssssssssssssssssssssss");
-
+      // Step 6: Map results
       return hits
-          .map((hit) => CustomerReportModel.fromMap(hit as Map<String, dynamic>))
+          .map((hit) =>
+          CustomerReportModel.fromMap(Map<String, dynamic>.from(hit as Map)))
           .toList();
-    } catch (e) {
-      print("Algolia search error: $e");
+    } catch (e, st) {
+      print("Algolia search error: $e\n$st");
       return [];
     }
   }
+
+
+
+
+
 
 
   bool isLoadingCustomersReport = false;
