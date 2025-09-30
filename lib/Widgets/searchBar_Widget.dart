@@ -122,7 +122,7 @@ class SearchBarWidgetState extends State<SearchBar_Widget> {
               hintStyle: GoogleFonts.poppins(
                 textStyle: TextStyle(
                   fontSize: widget.fontSize ?? 14, // Replace font14
-                  fontWeight: FontWeight.w400, // Replace wt400
+                  fontWeight: FontWeight.w500, // Replace wt400
                   color: widget.textColor ?? Colors.grey, // Replace grey5454
                 ),
               ),

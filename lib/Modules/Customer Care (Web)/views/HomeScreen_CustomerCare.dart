@@ -23,6 +23,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCus
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/active_customers_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/callLoggs/call_loggs.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/loginScreen_CustomerCare.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/pendingTaskNewSctructure/pending_tasks_new_dashboard.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/service_agremen_screen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Inventory%20Transfer/inventory_warehouse_storemanager_web.dart';
@@ -37,7 +38,9 @@ import '../Controllers/authProviderForCustomerCare.dart';
 import '../Controllers/callback_alert_provider.dart';
 import '../Controllers/home_screen_provider.dart';
 import '../modalClass/customerSearch.dart';
+import 'Pending_task_CC_new_design/callType_description_widgets.dart';
 import 'activities_custom_tab_care_web.dart';
+import 'activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
 
 class HomeScreen_CustomerCare extends StatefulWidget {
      HomeScreen_CustomerCare({super.key});
@@ -481,12 +484,14 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                     InkWell(
                                       onTap: () async {
                                         carePro.fetchActivityRegions();
-                                        carePro.fetchInitalActivities("TICKET");
+                                        // carePro.fetchInitalActivities("TICKET");
+                                        carePro.fetchInitalActivities("PHONEORDER");
                                         carePro.fetchTicketCounts();
                                         carePro.fetchAllActivitiesTicketRaisedCount();
                                         carePro. selectedTabIndex = 0;
                                         carePro.isActivityFilterActive = false;
-                                        callNext(const ActivitiesCustomTabCareWeb(), context);
+                                        // callNext(const ActivitiesCustomTabCareWeb(), context);
+                                        callNext(const ActivitiesNewStructure(), context);
                                       },
                                       child: Container(
                                         width: width / 6.8,
@@ -537,7 +542,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                 mainPro.selectFirstIndex(0,"Call Back");
                                                 pendingTaskPro.isPendingTskFilterActive = false;
 
-                                                callNext(const PendingTasksHomeForCustomerCare(), context);
+                                                // callNext(const PendingTasksHomeForCustomerCare(), context);
+                                                callNext(const PendingTasksDashboard(), context);
                                               },
                                               child: Stack(
                                                 clipBehavior: Clip.none,

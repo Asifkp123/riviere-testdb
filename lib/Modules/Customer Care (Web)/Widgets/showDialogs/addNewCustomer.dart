@@ -1285,7 +1285,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   if (value.mobilenumer3) {
                                     return Column(
                                       children: [
-                                        sizedBoxHT15,
+                                        sizedBoxHT32,
                                          mobileNumber(
                                           // number: "1234567891",
                                           number: value.mobileNumbers[2],
@@ -1943,16 +1943,22 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       value.mobilenumer3;
 
                                   return showWhatsApp
-                                      ? buildFormField(
-                                          controller:
-                                              log.whatsAppNumberController,
-                                          label: 'WhatsApp Number',
-                                          hint: 'Enter WhatsApp number',
-                                          focusNode: _customerFormData
-                                              .whatsappNumberFocus,
-                                          isRequired: true,
-                                      onChanged: (number)=>value.setManualWhatsApp(number)
-                                        )
+                                      ? Column(
+                                        children: [
+                                          SizedBox(height: 5,),
+                                          buildFormField(
+                                              controller:
+                                                  log.whatsAppNumberController,
+                                              label: 'WhatsApp Number',
+                                              hint: 'Enter WhatsApp number',
+                                              focusNode: _customerFormData
+                                                  .whatsappNumberFocus,
+                                              isRequired: true,
+                                          onChanged: (number)=>value.setManualWhatsApp(number)
+                                            ),
+                                          const SizedBox(height: 33,)
+                                        ],
+                                      )
                                       : const SizedBox(height: 4,); // Or your placeholder
                                 },
                               ),
@@ -2045,7 +2051,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     height: 35,
                                   );
                                 }
-                                  return const SizedBox(height: 35,);
+                                  return const SizedBox(height: 12,);
                               }
                               ),
                               buildFormField(

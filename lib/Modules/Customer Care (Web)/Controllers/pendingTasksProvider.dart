@@ -947,6 +947,7 @@ print("Cancelled & Rescheduled Phone Orders Count: ${callTypeCounts['Cancelled &
 //       notifyListeners();
 //     }
 //   }
+
   Future<void> applyInitialPendingFilter(String callType, BuildContext context) async {
     print("Started applyInitialPendingFilter calltype = $callType");
     isLoadingFetchpendingTask = true;
@@ -4801,6 +4802,12 @@ print("serviceRequest_AttendingCount");
     notifyListeners();
   }
 
+  int selectedTaskIndex = 0;
+
+  onItemTap(int index){
+    selectedTaskIndex = index;
+    notifyListeners();
+  }
 
 
 }

@@ -60,8 +60,8 @@ class _OtpVerificationScreenServiceTechnicianState
   @override
   Widget build(BuildContext context) {
     final defaultPinTheme = PinTheme(
-      width: 56,
-      height: 56,
+      width: 45,
+      height: 45,
       textStyle:
           TextStyle(fontSize: font16, color: black0000, fontWeight: wt400),
       decoration: BoxDecoration(
@@ -137,35 +137,36 @@ class _OtpVerificationScreenServiceTechnicianState
                         sizedBoxHT25,
                         Text_Widget(
                           text:
-                              "We have sent 6-digit password on your mobile number",
+                              "We have sent 6-digit password on your mobile number ${authProvider.mobileNumber}",
                           fontSize: font12,
                         ),
-                        Text_Widget(
-                          text: " ${authProvider.mobileNumber}",
-                          fontSize: font12,
-                        ),
+
                         sizedBoxHT25,
                       ],
                     ),
                   ),
-                  Pinput(
-                    length: 6,
-                    defaultPinTheme: defaultPinTheme,
-                    focusedPinTheme: focusedPinTheme,
-                    submittedPinTheme: submittedPinTheme,
-                    controller: authProvider.otpController,
-                    pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
-                    showCursor: true,
-                    onCompleted: (pin) {
-                      authProvider.updateOTP(pin);
-                      //authProvider.login(context);
-                    },
-                    onChanged: (pin) {
-                      if (pin.length == 6) {
+
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    child: Pinput(
+                      length: 6,
+                      defaultPinTheme: defaultPinTheme,
+                      focusedPinTheme: focusedPinTheme,
+                      submittedPinTheme: submittedPinTheme,
+                      controller: authProvider.otpController,
+                      pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
+                      showCursor: true,
+                      onCompleted: (pin) {
                         authProvider.updateOTP(pin);
-                        authProvider.login(context);
-                      }
-                    },
+                        //authProvider.login(context);
+                      },
+                      onChanged: (pin) {
+                        if (pin.length == 6) {
+                          authProvider.updateOTP(pin);
+                          authProvider.login(context);
+                        }
+                      },
+                    ),
                   ),
                   sizedBoxHT25,
                   TextButton(

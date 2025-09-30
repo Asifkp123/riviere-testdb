@@ -72,8 +72,11 @@ class ServiceTechTabAll extends StatelessWidget {
                       final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
                       final mainPro = Provider.of<MainProvider>(context, listen: false);
                       value.setCategoryForServiceTechCategory(category);
-                      print("kffffffffffffffffff $selectedStatus");
-                      await serviceRequestPro.fetchAllServiceRequests(userRegionId,selectedStatus,category);
+                      serviceRequestPro.hideDateFilter();
+                      final now = DateTime.now();
+                      final firstDate = DateTime(now.year, now.month, now.day);
+                      final endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                      await serviceRequestPro.fetchAllServiceRequests(userRegionId,selectedStatus,category,firstDate,endDate);
                     },
                     firstCategory: 'Facility',
                     secondCategory: 'Sale',
@@ -118,12 +121,15 @@ class ServiceTechTabAll extends StatelessWidget {
                   ),
                   onPressed: () {
                     print(userRegion+"Regionnnnn");
-                    mainPro.getRouteNumbers(userRegion); // Fetch
-
-                    mainPro.fetchServiceReports( userRouteNumber,'ALL',userRegion);
+                    // mainPro.getRouteNumbers(userRegion); // Fetch
+                    DateTime day=DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                    mainPro.fetchServiceReports(userRegionId,firstDate,endDate);
                     // mainPro.fetchKeyServiceRequestCounts( userRouteNumber,userRegion);
                     print("Service Report Button clicked");
-                    callNext(ServiceReportScreen(userRoute: userRouteNumber,status: 'ALL',userRegion: userRegion,), context);
+                    callNext(ServiceReportScreen(userRoute: userRouteNumber,status: 'ALL',userRegion: userRegion,
+                      userRegionId: userRegionId,), context);
                   },
                   child: Container(
                     child: Row(
@@ -299,6 +305,7 @@ class IssueListScreen extends StatelessWidget {
                           final servTech = Provider.of<ServiceTechProvider>(context, listen: false);
                           controller.clearSerialNumber();
                           servTech.clearEstimateDateTime();
+
                           Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -345,6 +352,7 @@ class IssueCard extends StatelessWidget {
       formattedDate = DateFormat("dd-MM-yyyy").format(estimatedTime);
       formattedTime = DateFormat("hh:mm a").format(estimatedTime);
     }
+
     var height= MediaQuery.of(context).size.height;
     var width= MediaQuery.of(context).size.width;
     return Container(
@@ -478,13 +486,44 @@ class IssueCard extends StatelessWidget {
           ),
           request.requestStatus == 'SERVICE_PENDING'?Align(
             alignment: Alignment.centerRight,
-            child: Consumer<ServiceTechProvider>(
-              builder: (context23,servTech,child) {
-                return InkWell(
-                  onTap:(){
-                    servTech.clearEstimateDateTime();
-                    dateTimeUpdateAlertDialog(context,"SERVICE_PENDING",request.serviceRequestId,request.serialNumber);
-                  },
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
+              width: width/1.5,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(15),
+                color: blueDBF3,
+              ),
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Image.asset("assets/images/pendingTime.png",scale: 3.5,),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 4),
+                    decoration: BoxDecoration(
+                        color: blue2C3F,
+                        borderRadius: BorderRadius.circular(12)
+                    ),
+                    child: const Text_Widget(
+                      text: 'Update Service Date & Time',
+                      fontSize: 12,
+                      fontweight: FontWeight.w400,
+                      color: whiteFFFF,
+                    ),
+                  )
+                ],
+              ),
+            ),
+          ):const SizedBox(),
+
+          request.requestStatus == "IN_PROGRESS"?Consumer<ServiceTechProvider>(
+            builder: (context32,serviceTech,child) {
+              return InkWell(
+                onTap:(){
+                  serviceTech.fetchEstimateDateTime(request);
+                  dateTimeUpdateAlertDialog(context,"IN_PROGRESS",request.serviceRequestId,request.serialNumber);
+                },
+                child: Align(
+                  alignment: Alignment.centerRight,
                   child: Container(
                     margin: const EdgeInsets.symmetric(horizontal: 4),
                     padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
@@ -495,69 +534,34 @@ class IssueCard extends StatelessWidget {
                     ),
                     child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Image.asset("assets/images/pendingTime.png",scale: 3.5,),
+                         SizedBox(child: Row(
+                          children: [
+                            const Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
+                            Text_Widget(text: formattedDate, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                          ],
+                        )),
+                        SizedBox(child: Row(
+                          children: [
+                            Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
+                            const SizedBox(width: 3,),
+                             Text_Widget(text: formattedTime, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                          ],
+                        )),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 4),
+                        padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
                           decoration: BoxDecoration(
-                              color: blue2C3F,
-                              borderRadius: BorderRadius.circular(12)
+                            color: blue2C3F,
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Text_Widget(
-                            text: 'Update Service Date & Time',
-                            fontSize: 12,
-                            fontweight: FontWeight.w400,
-                            color: whiteFFFF,
-                          ),
+                            child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
                         )
+
                       ],
                     ),
                   ),
-                );
-              }
-            ),
-          ):const SizedBox(),
-          request.requestStatus == "IN_PROGRESS"?InkWell(
-            onTap:(){
-              dateTimeUpdateAlertDialog(context,"IN_PROGRESS",request.serviceRequestId,request.serialNumber);
-            },
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
-                width: width/1.5,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(15),
-                  color: blueDBF3,
                 ),
-                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                     SizedBox(child: Row(
-                      children: [
-                        Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
-                        Text_Widget(text: formattedDate, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                      ],
-                    )),
-                    SizedBox(child: Row(
-                      children: [
-                        Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
-                        const SizedBox(width: 3,),
-                         Text_Widget(text: formattedTime, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                      ],
-                    )),
-                    Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
-                      decoration: BoxDecoration(
-                        color: blue2C3F,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                        child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
-                    )
-
-                  ],
-                ),
-              ),
-            ),
+              );
+            }
           ):const SizedBox(),
           request.requestStatus == "POSTPONED"?Column(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -571,56 +575,56 @@ class IssueCard extends StatelessWidget {
                     color: whiteF4F5,
                     borderRadius: BorderRadius.circular(42)
                   ),
-                  child: const Align(
+                  child: Align(
                     alignment: Alignment.centerLeft,
-                    child: Text_Widget(
-                      text: 'Awaiting required spare parts or materials.',
-                      fontSize: 12,
-                      fontweight: FontWeight.w400,
-                      color: yellowF395,
+                    child: Padding(
+                      padding: const EdgeInsets.all(5.0),
+                      child: Text_Widget(
+                        // text: 'Awaiting required spare parts or materials',
+                        text: request.postponedReason,
+                        fontSize: 12,maxLine: 3,textOverflow: TextOverflow.ellipsis,
+                        fontweight: FontWeight.w400,
+                        color: yellowF395,
+                      ),
                     ),
                   ),
                 ),
               const SizedBox(height: 10,),
-              InkWell(
-                onTap:(){
-                  dateTimeUpdateAlertDialog(context,'POSTPONED',request.serviceRequestId,request.serialNumber);
-                },
-                child:
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
-                  width: width/1.5,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(15),
-                    color: blueDBF3,
-                  ),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                       SizedBox(child: Row(
-                        children: [
-                          Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
-                          Text_Widget(text: formattedDate, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                        ],
-                      )),
-                      SizedBox(child: Row(
-                        children: [
-                          Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
-                          const SizedBox(width: 3,),
-                           Text_Widget(text:formattedTime, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                        ],
-                      )),
-                      Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
-                          decoration: BoxDecoration(
-                            color: blue2C3F,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
-                      )
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
+                width: width/1.5,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(15),
+                  color: blueDBF3,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                     SizedBox(child:
+                     Row(
+                      children: [
+                        const Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
+                        Text_Widget(text: formattedDate, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                      ],
+                    )),
+                    SizedBox(child: Row(
+                      children: [
+                        Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
+                        const SizedBox(width: 3,),
+                         Text_Widget(text:formattedTime, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                      ],
+                    )),
+                    Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
+                        decoration: BoxDecoration(
+                          color: blue2C3F,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
+                    )
 
-                    ],
-                  ),
+                  ],
                 ),
               ),
               const SizedBox(height: 3,),
@@ -757,11 +761,14 @@ class IssueCard extends StatelessWidget {
 
   }
 
+
   Timestamp? getRequestDate(ServiceRequestSalesMan request) {
+
     switch (request.requestStatus) {
       case 'PICKED_UP':
         return request.pickedupDate;
       case 'IN_PROGRESS':
+        print("inprogress datetime  ${request.inProgressDate}");
         return request.inProgressDate;
       case 'POSTPONED':
         return request.postponedDate;
@@ -1131,7 +1138,7 @@ class SalesIssueCard extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: InkWell(
               onTap:(){
-                dateTimeUpdateAlertDialog(context,"SERVICE_PENDING",request.serviceRequestId,request.serialNumber);
+                // dateTimeUpdateAlertDialog(context,"SERVICE_PENDING",request.serviceRequestId,request.serialNumber);
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
@@ -1241,7 +1248,7 @@ class SalesIssueCard extends StatelessWidget {
                     children: [
                        SizedBox(child: Row(
                         children: [
-                          Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
+                          const Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
                           Text_Widget(text:formattedDate, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
                         ],
                       )),

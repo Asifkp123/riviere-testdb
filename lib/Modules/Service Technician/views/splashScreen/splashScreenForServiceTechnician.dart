@@ -36,8 +36,8 @@ class _SplashScreenForServiceTechnicianState
       authProvider.fixedOtpChecking();
 
       // Delay for splash duration
-      await Future.delayed(Duration(seconds: 2));
-      Timer(Duration(seconds: 2), ()  {
+      await Future.delayed(const Duration(seconds: 2));
+      Timer(const Duration(seconds: 2), ()  {
         if (phone == null) {
           callNextReplacement(LoginScreenForServiceTechnician(addedByName: '',addedById: '',addedByPhone: '',), context);
         } else {
@@ -78,7 +78,7 @@ class _SplashScreenForServiceTechnicianState
       const userDesignation = ''; // Replace with actual data if available
       final userRegion = prefs.getString('region') ?? '';// Replace with actual data if available
       const userRegionId = ''; // Replace with actual data if available
-      serReq.fetchServiceRequestCount(userRouteNumber,userRegion);
+      // serReq.fetchServiceRequestCount(userRouteNumber,userRegion);
       serReq.fetchAndSetNotifications(userRouteNumber,userRegion);
       // Navigate to ServiceTechnicianHomeScreen
       Navigator.of(context).pushAndRemoveUntil(

@@ -84,7 +84,11 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                         builder: (context1,val,child) {
                           int verifiedCustomerCount = val.pendingTaskList.where((activity) => activity.customerStatus.trim().toLowerCase() == "resolved").length;
                           int pendingCount = val.pendingTaskList.length - verifiedCustomerCount;
-                          return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          return
+
+
+                            Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Container(
                                 height: height/16.5,
@@ -127,7 +131,8 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                   ),
                                 ),
                               ),
-                              sizedBoxWT5,    Container(
+                              sizedBoxWT5,
+                              Container(
                                 height: height/16.5,
                                 width: width/5.8,
                                 decoration: BoxDecoration(
@@ -211,6 +216,8 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                               ),
                             ],
                           );
+
+
                         }
                     ),
                     sizedBoxHT8,
