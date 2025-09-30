@@ -149,8 +149,6 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     showHeadCashierInfoScreen = false;
     showHeadCashierTotalReceivedScreen = false;
     showSalesByCashHC = false;
-    showSalesByCashHC = false;
-    showSalesByCardHC = false;
     showPenaltyDetailScreenHC = false;
     showHeadCashierTotalSalesScreen = false;
     showCorporateCustomersDetailScreenHC = false;

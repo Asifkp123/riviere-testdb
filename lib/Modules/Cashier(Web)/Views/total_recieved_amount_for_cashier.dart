@@ -36,7 +36,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                                   back(context);
                                 }else if(fromWhere=="DASHBOARD"){
                                   print("print...........");
-                                  hcDPro.showBackHeadCashierInfo();
+                                  hcDPro.backToPreviousScreen();
                                   }else if(fromWhere=="HC"){
                                   hcDPro.showBackHeadCashierInfoRc();
                                 }
@@ -216,11 +216,11 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
               );
             },
           ): fromWhere == "HC"?
-          Consumer<CashierProvider>(
+          Consumer<HeadCashierMainProvider>(
             builder: (context32,cashier,child) {
               return Text_Widget(
                 text: "${amountFormat(
-                    (cashier.totalSalesByCashAmount + cashier.totalSalesByCardAmount+ cashier.shortageAmount) - cashier.depositReturnedAmount.abs()
+                    cashier.cashReceived ?? 0.0
                 )} AED",
                 fontSize: 32,
                 fontweight: wt800,
