@@ -236,6 +236,11 @@ class SalesManProvider extends ChangeNotifier{
 
   cancelCustomerOrder(CustomerDetailsModel customerData,String fromWhere,String phoneOrderId) async {
      print(fromWhere);
+     final prefs = await SharedPreferences.getInstance();
+     String? route = prefs.getString('route');
+     String? section = prefs.getString('section');
+     String? regionId = prefs.getString('regionId');
+     String routeId = prefs.getStringList('routeId')?.first ?? '';
     final userData = await getUserData();
     HashMap<String, Object> cancelMap = HashMap();
     HashMap<String, Object> phoneOrderMap = HashMap();
@@ -355,8 +360,8 @@ class SalesManProvider extends ChangeNotifier{
       db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).set(cancelMapForCustomerCare,SetOptions(merge: true));
     }else{
       print("herere11111");
-
       cancelMap["ORDER_TYPE"]='DSR';
+      await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(cancelMap);
       db.collection("BILLS").doc("${customerData.route}_$key").set(cancelMap);
       db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(DateTime.now().microsecondsSinceEpoch.toString()).set(cancelMapForCustomerCare,SetOptions(merge: true));
       db.collection("CUSTOMER_LOGS").doc(DateTime.now().microsecondsSinceEpoch.toString()).set(cancelMapForCustomerCare,SetOptions(merge: true));
@@ -369,11 +374,6 @@ class SalesManProvider extends ChangeNotifier{
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-      final prefs = await SharedPreferences.getInstance();
-      String? route = prefs.getString('route');
-      String? section = prefs.getString('section');
-      String? regionId = prefs.getString('regionId');
-      String routeId = prefs.getStringList('routeId')?.first ?? '';
 
       fetchSaleBuildings('pending',firstDate,endDate,routeId,route!,regionId!,section!);
     }
@@ -519,6 +519,7 @@ notifyListeners();
              .where("SECTION", isEqualTo: section)
              .where("REGION_ID", isEqualTo: regionId)
              .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
              .get(),
 
          // Query 2: Get bills

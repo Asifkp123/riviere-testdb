@@ -160,7 +160,22 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                       mainPro.updateTabHome('Enquiries');
                       showCustomBottomSheetAndNavigate(context);
                       // salesmanPro.verifyNewAgreement(context);
+                      if(provider.localSerialNumbers.isNotEmpty){
+                        await provider.allSerialNumbersAdd(
+                          customerId: customerId,
+                          customerName: provider.enquiryCustomerNameCt.text,
+                          customerPhone: provider.enquiryCustomerPhoneCt.text,
+                          // customerPhone: phoneNumbers.isNotEmpty ? phoneNumbers.first : '',
+                          route: route,
+                          routeId: route,
+                          region: region,
+                          regionId: regionId,
+                          saleDate: DateTime.now().toString(),
+                          saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+                        );
+                      }
                       if (fromWhere == "EnquiryDetails") {
+                        print("entered to if condition");
                         await provider.addNewCustomerFromEnquiriesList(
                           docId,
                           customerId,
@@ -172,7 +187,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                         print("docId: $docId");
                       }
                       else {
-
+                        print("entered to els condition");
                         List<String> phoneNumbers = provider.customerPhoneControllers.map((controller) => controller.text.trim()).toList();
                         provider.addEnquiry(
                           context,
@@ -190,20 +205,8 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           docId,
                           customerId,context
                         );
-                        if(provider.localSerialNumbers.isNotEmpty){
-                          await provider.allSerialNumbersAdd(
-                            customerId: customerId,
-                            customerName: provider.enquiryCustomerNameCt.text,
-                            customerPhone: phoneNumbers.isNotEmpty ? phoneNumbers.first : '',
-                            route: route,
-                            routeId: route,
-                            region: region,
-                            regionId: regionId,
-                            saleDate: DateTime.now().toString(),
-                            saleDateMilli: DateTime.now().millisecondsSinceEpoch,
-                          );
-                        }
                       }
+
 
                       Future.delayed(const Duration(seconds: 2), () async {
                         final customerDetailsModel =
