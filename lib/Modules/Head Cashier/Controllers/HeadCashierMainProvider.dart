@@ -729,6 +729,239 @@ DateTime selectedDateForCashier=DateTime.now();
     }
   }
 
+
+  // Future<void> getCashierSettlementData(String staffId, String cashierId, String from, {DateTime? pickedDate}) async {
+  //   try {
+  //     print("\n========== DEBUG START ==========");
+  //     _loadingDetails = true;
+  //     salesByCash = 0.0;
+  //     salesByCashCount = 0;
+  //     salesByCard = 0.0;
+  //     salesByCardCount = 0;
+  //     salesByCredit = 0.0;
+  //     salesByCreditInfo = 0.0;
+  //     salesByCreditCount = 0;
+  //     salesByCreditCountInfo = 0;
+  //     salesByOfflineCoupon = 0.0;
+  //     salesByOfflineCouponCount = 0;
+  //     salesByOnlineCoupon = 0.0;
+  //     salesByOnlineCouponCount = 0;
+  //     totalSaleAmount = 0.0;
+  //     penalty = 0.0;
+  //     penaltyCount = 0;
+  //     companyAdjustment = 0.0;
+  //     companyAdjustmentCount = 0;
+  //     corporateCustomerAmount = 0.0;
+  //     corporateCustomerCount = 0;
+  //     maintenanceChargeAmount = 0.0;
+  //     maintenanceChargeCount = 0;
+  //     couponBookSaleAmount = 0.0;
+  //     couponBookSaleCount = 0;
+  //     cashReceived = 0.0;
+  //     pendingAmount = 0.0;
+  //     cashier = "";
+  //     cashierPhone = "";
+  //     date = "";
+  //     shortageAmount = 0.0;
+  //     shortageCount = 0;
+  //     notifyListeners();
+  //
+  //     String searchType = from == "Executive" ? "Sales Executive" : (from == "Driver" ? "Driver" : "Salesman");
+  //
+  //     DateTime day = pickedDate ?? DateTime.now();
+  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+  //
+  //     print("📅 Selected Date: ${day.day}/${day.month}/${day.year}");
+  //     print("🕐 Start DateTime: $firstDate");
+  //     print("🕐 End DateTime: $endDate");
+  //     print("👤 Staff ID: $staffId");
+  //     print("💰 Cashier ID: $cashierId");
+  //     print("🔍 Search Type: $searchType");
+  //     print("---");
+  //
+  //     // QUERY 1: CASHIER_SETTLEMENT
+  //     print("\n🔎 Query 1: CASHIER_SETTLEMENT");
+  //     print("Using DateTime for comparison: $firstDate to $endDate");
+  //
+  //     final snapshot = await FirebaseFirestore.instance
+  //         .collection('CASHIER_SETTLEMENT')
+  //         .where('STAFF_ID', isEqualTo: staffId)
+  //         .where('CASHIER_ID', isEqualTo: cashierId)
+  //         .where('STAFF_JOB_ROLE', isEqualTo: searchType)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     print("✅ CASHIER_SETTLEMENT Documents Found: ${snapshot.docs.length}");
+  //
+  //     if (snapshot.docs.isNotEmpty) {
+  //       print("📄 First Document ID: ${snapshot.docs.first.id}");
+  //       Map<String, dynamic> data = snapshot.docs.first.data() as Map<String, dynamic>;
+  //
+  //       // Check ADDED_DATE field type
+  //       var addedDateField = data['ADDED_DATE'];
+  //       print("📆 ADDED_DATE Field Type: ${addedDateField.runtimeType}");
+  //       print("📆 ADDED_DATE Value: $addedDateField");
+  //
+  //       salesByCash = (data['SALES_BY_CASH'] as num?)?.toDouble();
+  //       salesByCashCount = (data['SALES_BY_CASH_COUNT'] as num?)?.toInt();
+  //       salesByCard = (data['SALES_BY_CARD'] as num?)?.toDouble();
+  //       salesByCardCount = (data['SALES_BY_CARD_COUNT'] as num?)?.toInt();
+  //       salesByCredit = (data['SALES_BY_CREDIT'] as num?)?.toDouble();
+  //       salesByCreditCount = (data['SALES_BY_CREDIT_COUNT'] as num?)?.toInt();
+  //       salesByOfflineCoupon = (data['SALES_BY_OFFLINE_COUPON'] as num?)?.toDouble();
+  //       salesByOfflineCouponCount = (data['SALES_BY_OFFLINE_COUPON_COUNT'] as num?)?.toInt();
+  //       salesByOnlineCoupon = (data['SALES_BY_ONLINE_COUPON'] as num?)?.toDouble();
+  //       totalSaleAmount = (data['TOTAL_SALES_AMOUNT'] as num?)?.toDouble();
+  //       salesByOnlineCouponCount = (data['SALES_BY_ONLINE_COUPON_COUNT'] as num?)?.toInt();
+  //       penalty = (data['PENALTY'] as num?)?.toDouble();
+  //       penaltyCount = (data['PENALTY_COUNT'] as num?)?.toInt();
+  //       companyAdjustment = (data['COMPANY_ADJUSTMENT'] as num?)?.toDouble();
+  //       companyAdjustmentCount = (data['COMPANY_ADJUSTMENT_COUNT'] as num?)?.toInt();
+  //       corporateCustomerAmount = (data['CORPORATE_CUSTOMER_AMOUNT'] as num?)?.toDouble();
+  //       corporateCustomerCount = (data['CORPORATE_CUSTOMER_COUNT'] as num?)?.toInt();
+  //       maintenanceChargeAmount = (data['MAINTENANCE_CHARGE_AMOUNT'] as num?)?.toDouble();
+  //       maintenanceChargeCount = (data['MAINTENANCE_CHARGE_COUNT'] as num?)?.toInt();
+  //       couponBookSaleAmount = (data['COUPON_BOOK_SALE_AMOUNT'] as num?)?.toDouble();
+  //       couponBookSaleCount = (data['COUPON_BOOK_SALE_COUNT'] as num?)?.toInt();
+  //       cashReceived = (data['CASH_RECEIVED'] as num?)?.toDouble();
+  //       pendingAmount = (data['PENDING_AMOUNT'] as num?)?.toDouble();
+  //       cashierId = data['CASHIER_ID']!.toString();
+  //       cashier = data['CASHIER']?.toString();
+  //       cashierPhone = data['CASHIER_PHONE']?.toString();
+  //       date = data['DATE']?.toString();
+  //
+  //       print("💵 Total Sale Amount from Settlement: $totalSaleAmount");
+  //     } else {
+  //       print("⚠️ No CASHIER_SETTLEMENT document found!");
+  //     }
+  //
+  //     // QUERY 2: BILLS (LOST)
+  //     print("\n🔎 Query 2: BILLS (AGREEMENT_TYPE = LOST)");
+  //     print("Using DateTime for comparison: $firstDate to $endDate");
+  //
+  //     final billSnapshot = await FirebaseFirestore.instance
+  //         .collection("BILLS")
+  //         .where("ADDED_BY_ID", isEqualTo: staffId)
+  //         .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+  //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+  //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     print("✅ BILLS (LOST) Documents Found: ${billSnapshot.docs.length}");
+  //
+  //     if (billSnapshot.docs.isNotEmpty) {
+  //       print("📄 Sample Document ID: ${billSnapshot.docs.first.id}");
+  //       var sampleData = billSnapshot.docs.first.data();
+  //       var addedByDateField = sampleData['ADDED_BY_DATE'];
+  //       print("📆 ADDED_BY_DATE Field Type: ${addedByDateField.runtimeType}");
+  //       print("📆 ADDED_BY_DATE Value: $addedByDateField");
+  //
+  //       penaltyCount = billSnapshot.docs.length;
+  //       for (var doc in billSnapshot.docs) {
+  //         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //         penalty = (penalty ?? 0) + ((data['TOTAL_PRICE'] as num?)?.toDouble() ?? 0);
+  //       }
+  //       print("💰 Total Penalty: $penalty (Count: $penaltyCount)");
+  //     } else {
+  //       print("⚠️ No BILLS (LOST) documents found!");
+  //     }
+  //
+  //     // QUERY 3: SHORTAGE_OR_EXCESS
+  //     print("\n🔎 Query 3: SHORTAGE_OR_EXCESS");
+  //     print("Using DateTime for comparison: $firstDate to $endDate");
+  //
+  //     final shortageSnapshot = await FirebaseFirestore.instance
+  //         .collection("SHORTAGE_OR_EXCESS")
+  //         .where("ADDED_BY", isEqualTo: staffId)
+  //         .where("TYPE", isEqualTo: "Shortage")
+  //         .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+  //         .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     print("✅ SHORTAGE_OR_EXCESS Documents Found: ${shortageSnapshot.docs.length}");
+  //
+  //     if (shortageSnapshot.docs.isNotEmpty) {
+  //       print("📄 Sample Document ID: ${shortageSnapshot.docs.first.id}");
+  //       var sampleData = shortageSnapshot.docs.first.data();
+  //       var addedDateField = sampleData['ADDED_DATE'];
+  //       print("📆 ADDED_DATE Field Type: ${addedDateField.runtimeType}");
+  //       print("📆 ADDED_DATE Value: $addedDateField");
+  //
+  //       for (var doc in shortageSnapshot.docs) {
+  //         final data = doc.data();
+  //         List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
+  //
+  //         for (var product in otherProducts) {
+  //           int qty = product["quantity"] ?? 0;
+  //           double price = (product["PRICE"] ?? 0.0).toDouble();
+  //           shortageAmount = (shortageAmount ?? 0) + (price * qty);
+  //           shortageCount = (shortageCount ?? 0) + qty;
+  //         }
+  //       }
+  //       print("📦 Total Shortage Amount: $shortageAmount (Count: $shortageCount)");
+  //     } else {
+  //       print("⚠️ No SHORTAGE_OR_EXCESS documents found!");
+  //     }
+  //
+  //     // QUERY 4: BILLS (CREDIT)
+  //     print("\n🔎 Query 4: BILLS (CREDIT CUSTOMER)");
+  //     print("Using DateTime for comparison: $firstDate to $endDate");
+  //
+  //     final creditBillsSnapshot = await FirebaseFirestore.instance
+  //         .collection("BILLS")
+  //         .where("ADDED_BY_ID", isEqualTo: staffId)
+  //         .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+  //         .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+  //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+  //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     print("✅ BILLS (CREDIT) Documents Found: ${creditBillsSnapshot.docs.length}");
+  //
+  //     if (creditBillsSnapshot.docs.isNotEmpty) {
+  //       print("📄 Sample Document ID: ${creditBillsSnapshot.docs.first.id}");
+  //       var sampleData = creditBillsSnapshot.docs.first.data();
+  //       var addedByDateField = sampleData['ADDED_BY_DATE'];
+  //       print("📆 ADDED_BY_DATE Field Type: ${addedByDateField.runtimeType}");
+  //       print("📆 ADDED_BY_DATE Value: $addedByDateField");
+  //
+  //       salesByCreditCountInfo = creditBillsSnapshot.docs.length;
+  //       for (var doc in creditBillsSnapshot.docs) {
+  //         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //         double creditAmount = (data['CREDIT'] as num?)?.toDouble() ?? 0.0;
+  //         salesByCreditInfo = (salesByCreditInfo ?? 0) + creditAmount;
+  //       }
+  //       print("💳 Total Credit Info: $salesByCreditInfo (Count: $salesByCreditCountInfo)");
+  //     } else {
+  //       print("⚠️ No BILLS (CREDIT) documents found!");
+  //     }
+  //
+  //     print("\n========== SUMMARY ==========");
+  //     print("💵 Total Sale Amount: $totalSaleAmount");
+  //     print("💰 Penalty: $penalty");
+  //     print("📦 Shortage Amount: $shortageAmount");
+  //     print("💳 Credit Info: $salesByCreditInfo");
+  //     print("========== DEBUG END ==========\n");
+  //
+  //     selectedStaffId = staffId;
+  //     selectedCashierId = cashierId;
+  //     _loadingDetails = false;
+  //     notifyListeners();
+  //   } catch (e) {
+  //     _loadingDetails = false;
+  //     _errorMessage = e.toString();
+  //
+  //     print("❌ ERROR fetching cashier settlement data: $e");
+  //     print("❌ Error Stack Trace: ${StackTrace.current}");
+  //     notifyListeners();
+  //   }
+  // }
+
+
+
+
   /// cashier EDIT functions.........
 
   Future<void> updateStaffDetails({
