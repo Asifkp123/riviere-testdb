@@ -533,7 +533,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                   ),
                   child:  Center(
                     child: Text_Widget(
-                      text: 'Skip',
+                      text: 'Cancel',
                       fontSize: font14,
                       color: blue2C3F,
                       fontweight: wt600,),
@@ -550,7 +550,9 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
 
                         if (dateStr.isEmpty || timeStr.isEmpty) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Please select date and time')),
+                            const SnackBar(
+                                backgroundColor: Colors.red,
+                                content: Text('Please select date and time')),
                           );
                           return;
                         }

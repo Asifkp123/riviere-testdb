@@ -337,7 +337,7 @@ void servicedSuccessAlertDialog(BuildContext context,  String userId,
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (context) =>  ServiceTechnicianHomeScreen(selectedServiceCategory: "SERVICED",userId: userId,
+            builder: (context) =>  ServiceTechnicianHomeScreen(userId: userId,
               userName: userName,
               userPhone: userPhone,
               userRouteNumber: userRouteNumber,
@@ -1130,7 +1130,7 @@ void alertDialogForPostponed(
                           alignment: Alignment.topLeft,
                           child: Material(
                             child: Container(
-                              width: width - 30,
+                              width: width*.77,
                               height: 200,
                               color: Colors.white,
                               child: ListView.builder(

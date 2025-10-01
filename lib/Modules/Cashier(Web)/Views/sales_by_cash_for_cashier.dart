@@ -31,12 +31,14 @@ class SalesByCashForCashier extends StatelessWidget {
                     children: [
                       Consumer<HeadCashierDashboardScreenProvider>(
                           builder: (context21,hcDPro,child) {
+                            print("frome............"+fromWhere);
                             return InkWell(
                               onTap: () {
                                 if(fromWhere=="CASHIER"){
                                   back(context);
-                                }else if(fromWhere=="HC"){
-                                  hcDPro.showBackHeadCashierInfo();
+                                }
+                                else if(fromWhere=="HC"){
+                                  hcDPro.showSalesByCashScreenHCBck();
                                 }else{
                                   hcDPro.backToPreviousScreen();
                                 }
@@ -506,7 +508,7 @@ class DepositReturn extends StatelessWidget {
                                   if(fromWhere=="CASHIER"){
                                     back(context);
                                   }else if(fromWhere=="HC"){
-                                    hcDPro.showBackHeadCashierInfo();
+                                    back(context);
                                   }else{
                                     hcDPro.backToPreviousScreen();
                                   }

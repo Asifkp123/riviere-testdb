@@ -320,6 +320,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         // customerPhoneNumbers: null,
         serviceProductImage: serviceProductImage!.bytes,
          postponedReason:customerData['POSTPONED_REASON'] ?? "",
+        statusDate:  Timestamp.now(),
       );
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         backgroundColor: Colors.green,
@@ -713,6 +714,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       'SERIAL_NUMBER': serialNumber,
       'PRODUCTS': products.toMap(),
       'PICKED_UP_TIMESTAMP': FieldValue.serverTimestamp(),
+      'STATUS_DATE': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
 
     // Update SERIAL_NUMBER collection
@@ -726,6 +728,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final docId = querySnapshot.docs.first.id;
       await db.collection("SERIAL_NUMBER").doc(docId).set({
         "STATUS": "PICKED_UP",
+        "STATUS_DATE": FieldValue.serverTimestamp(),
         "PICKED_UP_TIMESTAMP": FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
     }
@@ -930,9 +933,17 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
   Future<void> pendingServicedRequest(String requestId,String serialNumber) async {
+    final index = allServiceRequests.indexWhere((e) => e.serviceRequestId == requestId);
+    if (index != -1) {
+      allServiceRequests[index].requestStatus = 'SERVICE_PENDING';
+      allServiceRequests[index].statusDate = Timestamp.now();
+      allServiceRequests.removeAt(index); // faster than removeWhere since index known
+      notifyListeners();
+    }
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'SERVICE_PENDING',
       'PENDING_TIMESTAMP': FieldValue.serverTimestamp(),
+      'STATUS_DATE': FieldValue.serverTimestamp(),
     });
 
     final querySnapShot=await db.collection("SERIAL_NUMBER").where("SERIAL_NUMBER",isEqualTo:serialNumber).get();
@@ -957,6 +968,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       allServiceRequests[index].requestStatus = 'IN_PROGRESS';
       allServiceRequests[index].inProgressDate = Timestamp.fromDate(eta);
       allServiceRequests[index].serviceDate = Timestamp.fromDate(eta);
+      allServiceRequests[index].statusDate = Timestamp.fromDate(eta);
+      allServiceRequests.removeWhere((r) => r.serviceRequestId == requestId);
       notifyListeners();
     }
 
@@ -965,6 +978,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       'REQUEST_STATUS': 'IN_PROGRESS',
       'INPROGRESS_TIMESTAMP': FieldValue.serverTimestamp(),   // when status changed
       'ESTIMATED_SERVICE_DATE_TIME': Timestamp.fromDate(eta), // target ETA
+      'STATUS_DATE': Timestamp.fromDate(eta), // target ETA
     }, SetOptions(merge: true));
 
     // Update SERIAL_NUMBER collection
@@ -985,7 +999,6 @@ class Servicerequestcontrollers extends ChangeNotifier {
     // Notify UI after Firestore update
     notifyListeners();
   }
-
 
   Future<void> awaitApprovalRequest(String requestId) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
@@ -1012,6 +1025,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     if (index != -1) {
       allServiceRequests[index].requestStatus = 'POSTPONED';
       allServiceRequests[index].postponedDate = Timestamp.fromDate(eta);
+      allServiceRequests.removeWhere((r) => r.serviceRequestId == requestId);
       notifyListeners();
     }
 
@@ -1021,6 +1035,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       'POSTPONED_REASON': reason,
       'POSTPONED_DATE_TIME': FieldValue.serverTimestamp(), // record when it was postponed
       'POSTPONED_TIME': Timestamp.fromDate(eta),           // actual postponed ETA
+      'STATUS_DATE': Timestamp.fromDate(eta),           // actual postponed ETA
       // 'ESTIMATED_SERVICE_TIME': Timestamp.fromDate(eta), // optional if needed later
     }, SetOptions(merge: true));
 
@@ -1036,23 +1051,67 @@ class Servicerequestcontrollers extends ChangeNotifier {
       await db.collection("SERIAL_NUMBER").doc(docId).set({
         "STATUS": "POSTPONED",
         "POSTPONED_TIME": Timestamp.fromDate(eta),
+        "STATUS_DATE": Timestamp.fromDate(eta),
       }, SetOptions(merge: true));
     }
 
   }
 
-  Future<void> servicedRequest(String requestId, String reason) async {
+  Future<void> servicedRequest(String requestId,String serialNo) async {
+
+    final index = allServiceRequests.indexWhere((e) => e.serviceRequestId == requestId);
+    if (index != -1) {
+      allServiceRequests[index].requestStatus = 'SERVICED';
+      allServiceRequests[index].statusDate = Timestamp.now();
+      allServiceRequests.removeWhere((r) => r.serviceRequestId == requestId);
+      notifyListeners();
+    }
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'SERVICED',
-      'REMARK': reason,
       'SERVICE_TIME': FieldValue.serverTimestamp(),
-
-
+      'STATUS_DATE': FieldValue.serverTimestamp(),
     });
 
+    final querySnapshot = await db
+        .collection("SERIAL_NUMBER")
+        .where("SERIAL_NUMBER", isEqualTo: serialNo)
+        .limit(1) // optimization: only need one
+        .get();
 
-    _serviceRequests.removeWhere((r) => r.serviceRequestId == requestId);
-    _serviceRequestsCount = _serviceRequests.length;
+    if (querySnapshot.docs.isNotEmpty) {
+      final docId = querySnapshot.docs.first.id;
+      await db.collection("SERIAL_NUMBER").doc(docId).set({
+        'REQUEST_STATUS': 'SERVICED',
+        'SERVICE_TIME': FieldValue.serverTimestamp(),
+        'STATUS_DATE': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    }
+
+    notifyListeners();
+  }
+
+  Future<void> returnedFromStore(String requestId,String serialNo) async {
+    await db.collection('SERVICE_REQUEST').doc(requestId).update({
+      'REQUEST_STATUS': 'RETURNED_FROM_STORE',
+      'RETURNED_TIME':FieldValue.serverTimestamp(),
+      'STATUS_DATE': FieldValue.serverTimestamp(),
+    });
+
+    final querySnapshot = await db
+        .collection("SERIAL_NUMBER")
+        .where("SERIAL_NUMBER", isEqualTo: serialNo)
+        .limit(1) // optimization: only need one
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      final docId = querySnapshot.docs.first.id;
+      await db.collection("SERIAL_NUMBER").doc(docId).set({
+        "STATUS": "RETURNED_FROM_STORE",
+        'RETURNED_TIME':FieldValue.serverTimestamp(),
+        'STATUS_DATE': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    }
+    pendingserviceRequests.removeWhere((r) => r.serviceRequestId == requestId);
 
     notifyListeners();
   }
@@ -1158,7 +1217,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       allServiceRequestsList.clear();
 
       final db = FirebaseFirestore.instance;
-      final dateField = getStatusDates(status);
+      // final dateField = getStatusDates(status);
       // Fetch service requests
       QuerySnapshot querySnapshot;
       if (status == "All") {
@@ -1166,8 +1225,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
             .collection('SERVICE_REQUEST')
             .where('REGION_ID', isEqualTo: regionId)
             .where('SALE_TYPE', isEqualTo: category)
-            .where('CREATED_AT', isGreaterThanOrEqualTo: startDate)
-            .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+            .where('STATUS_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('STATUS_DATE', isLessThanOrEqualTo: endDate)
             .get();
       } else {
         querySnapshot = await db
@@ -1175,8 +1234,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
             .where('REGION_ID', isEqualTo: regionId)
             .where('REQUEST_STATUS', isEqualTo: status)
             .where('SALE_TYPE', isEqualTo: category)
-            .where(dateField, isGreaterThanOrEqualTo: startDate)
-            .where(dateField, isLessThanOrEqualTo: endDate)
+            .where('STATUS_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('STATUS_DATE', isLessThanOrEqualTo: endDate)
             .get();
       }
 
@@ -2068,9 +2127,9 @@ print("regionId $regionId");
     final reportQuery = await db
         .collection("SERVICE_REQUEST")
         .where("REGION_ID", isEqualTo: regionId)
-        .where("REQUEST_STATUS", isEqualTo: "SERVICED")
-        .where("SERVICE_TIME", isGreaterThanOrEqualTo: startDate)
-        .where("SERVICE_TIME", isLessThanOrEqualTo: endDate)
+        .where("REQUEST_STATUS", whereIn: ["SERVICED","RETURNED_FROM_STORE"])
+        .where("STATUS_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("STATUS_DATE", isLessThanOrEqualTo: endDate)
         .get();
 
     if (reportQuery.docs.isNotEmpty) {

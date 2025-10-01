@@ -519,7 +519,9 @@ DateTime selectedDateForCashier=DateTime.now();
   double? salesByCard = 0.0;
   int? salesByCardCount = 0;
   double? salesByCredit = 0.0;
+  double? salesByCreditInfo = 0.0;
   int? salesByCreditCount = 0;
+  int? salesByCreditCountInfo = 0;
   double? salesByOfflineCoupon = 0.0;
   int? salesByOfflineCouponCount = 0;
   double? salesByOnlineCoupon = 0.0;
@@ -549,7 +551,9 @@ DateTime selectedDateForCashier=DateTime.now();
       salesByCard = 0.0;
       salesByCardCount = 0;
       salesByCredit = 0.0;
+      salesByCreditInfo = 0.0;
       salesByCreditCount = 0;
+      salesByCreditCountInfo = 0;
       salesByOfflineCoupon = 0.0;
       salesByOfflineCouponCount = 0;
       salesByOnlineCoupon = 0.0;
@@ -570,6 +574,8 @@ DateTime selectedDateForCashier=DateTime.now();
       cashier = "";
       cashierPhone = "";
       date = "";
+      shortageAmount = 0.0;
+      shortageCount = 0;
       notifyListeners();
       String searchType = from == "Executive" ? "Sales Executive" :
       (from == "Driver" ? "Driver" : "Salesman");
@@ -636,6 +642,51 @@ DateTime selectedDateForCashier=DateTime.now();
         }
       }
 
+
+      final shortageSnapshot = await FirebaseFirestore.instance
+          .collection("SHORTAGE_OR_EXCESS")
+          .where("ADDED_BY", isEqualTo: staffId)
+          .where("TYPE", isEqualTo: "Shortage")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      if (shortageSnapshot.docs.isNotEmpty) {
+        for (var doc in shortageSnapshot.docs) {
+          final data = doc.data();
+          List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
+
+          for (var product in otherProducts) {
+            int qty = product["quantity"] ?? 0;
+            double price = (product["PRICE"] ?? 0.0).toDouble();
+            shortageAmount = (shortageAmount ?? 0) + (price * qty);
+            shortageCount = (shortageCount ?? 0) + qty;
+          }
+        }
+      }
+
+      final creditBillsSnapshot = await FirebaseFirestore.instance
+          .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+          .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      if (creditBillsSnapshot.docs.isNotEmpty) {
+        salesByCreditCountInfo = creditBillsSnapshot.docs.length;
+        for (var doc in creditBillsSnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          double creditAmount = (data['CREDIT'] as num?)?.toDouble() ?? 0.0;
+          salesByCreditInfo = (salesByCreditInfo ?? 0) + creditAmount;
+        }
+      }
+
+
+
+
+
       // print("=============== CASHIER SETTLEMENT DATA ===============");
       // print("salesByCash: $salesByCash");
       // print("salesByCashCount: $salesByCashCount");
@@ -659,7 +710,7 @@ DateTime selectedDateForCashier=DateTime.now();
       // print("couponBookSaleCount: $couponBookSaleCount");
       // print("cashReceived: $cashReceived");
       // print("pendingAmount: $pendingAmount");
-      // print("totalSalseAmount: $totalSaleAmount");
+      print("totalSalseAmount: $salesByCreditInfo");
       // print("cashierId: $cashierId");
       // print("cashier: $cashier");
       // print("cashierPhone: $cashierPhone");

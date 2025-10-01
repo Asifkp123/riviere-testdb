@@ -146,15 +146,21 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     notifyListeners();
   }
   void showBackHeadCashierInfo() {
-    showHeadCashierInfoScreen = true;
+    showHeadCashierInfoScreen = false;
     showHeadCashierTotalReceivedScreen = false;
     showSalesByCashHC = false;
-    showSalesByCashHC = false;
-    showSalesByCardHC = false;
     showPenaltyDetailScreenHC = false;
     showHeadCashierTotalSalesScreen = false;
     showCorporateCustomersDetailScreenHC = false;
+    showTotalReceivedDetailScreen = false;
     _selectedIndex=1;
+    notifyListeners();
+  }
+
+
+  void showBackHeadCashierInfoRc() {
+    showHeadCashierTotalSalesScreen = false;
+    showHeadCashierTotalReceivedScreen = false;
     notifyListeners();
   }
 
@@ -196,6 +202,14 @@ String customerId="";
     showSalesByCashHC = true;
     notifyListeners();
   }
+  void showSalesByCashScreenHCBck() {
+    showSalesByCashHC = false;
+    showSalesByCardHC = false;
+    showPenaltyDetailScreenHC = false;
+    showCorporateCustomersDetailScreenHC = false;
+    notifyListeners();
+  }
+
 
   void showPenaltyScreenHC() {
     showPenaltyDetailScreenHC = true;
@@ -306,8 +320,14 @@ String regionId="";
     showPaymentHistoryScreen = false;
     showCorporateCustomer2DetailScreen = false;
     showCouponBookSaleDetailScreen = false;
+    showHeadCashierTotalReceivedScreen = false;
     notifyListeners();
   }
+   void backInfoScreen(){
+     showHeadCashierTotalSalesScreen = false;
+     showTotalSalesAmountDetailScreen = false;
+     notifyListeners();
+   }
   double _toDouble(dynamic value) {
     if (value == null) return 0.0;
     if (value is int) return value.toDouble();
