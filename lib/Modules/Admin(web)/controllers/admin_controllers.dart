@@ -14043,10 +14043,6 @@ class AdminProvider with ChangeNotifier {
     customSheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
         .value = 'Agreement Type: New';
-    // customSheet
-    //     .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-    //     .value =
-    // 'Date Range: ${fromCustomerReportDate != null ? '${DateFormat('dd/MM/yyyy').format(fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(toCustomerReportDate!)}' : 'All Dates'}';
 
     final headers = [
       'Region',
@@ -14125,10 +14121,6 @@ class AdminProvider with ChangeNotifier {
     customSheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
         .value = 'Agreement Type: Extra';
-    // customSheet
-    //     .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-    //     .value =
-    // 'Date Range: ${fromCustomerReportDate != null ? '${DateFormat('dd/MM/yyyy').format(fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(toCustomerReportDate!)}' : 'All Dates'}';
 
     final headers = [
       'Region',
@@ -14249,10 +14241,6 @@ class AdminProvider with ChangeNotifier {
     customSheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
         .value = 'Agreement Type: Return';
-    // customSheet
-    //     .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-    //     .value =
-    // 'Date Range: ${fromCustomerReportDate != null ? '${DateFormat('dd/MM/yyyy').format(fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(toCustomerReportDate!)}' : 'All Dates'}';
 
     final headers = [
       'Region',
@@ -14378,10 +14366,6 @@ class AdminProvider with ChangeNotifier {
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
         .value = 'Agreement Type: Lost';
 
-    // customSheet
-    //     .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-    //     .value =
-    // 'Date Range: ${fromCustomerReportDate != null ? '${DateFormat('dd/MM/yyyy').format(fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(toCustomerReportDate!)}' : 'All Dates'}';
 
     final headers = [
       'Region',
@@ -14506,10 +14490,6 @@ class AdminProvider with ChangeNotifier {
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
         .value = 'Agreement Type: Cancelled';
 
-    // customSheet
-    //     .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-    //     .value =
-    // 'Date Range: ${fromCustomerReportDate != null ? '${DateFormat('dd/MM/yyyy').format(fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(toCustomerReportDate!)}' : 'All Dates'}';
 
     final headers = [
       'Region',
