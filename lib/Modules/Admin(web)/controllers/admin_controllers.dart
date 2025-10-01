@@ -13405,7 +13405,8 @@ class AdminProvider with ChangeNotifier {
   Future<void> applyInitialPendingFilter(
       String callType, BuildContext context) async {
     if (isLoadingFetchPendingTask) return;
-
+    serviceAgreementReportList.clear();
+    filterServiceAgreementReportList.clear();
     isLoadingFetchPendingTask = true;
     notifyListeners();
 
@@ -13870,6 +13871,617 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  String buildProductAndQuantityString(ServiceAgreementModel model) {
+    final List<String> productLines = [];
+
+    /// Five Gallon (Deposit / Facility / Sales)
+    if ((model.fiveGallonBottle?['DEPOSIT'] ?? 0) > 0) {
+      productLines.add("Five Gallon - Deposit : ${model.fiveGallonBottle?['DEPOSIT']}");
+    }
+    if ((model.fiveGallonBottle?['FACILITY'] ?? 0) > 0) {
+      productLines.add("Five Gallon - Facility : ${model.fiveGallonBottle?['FACILITY']}");
+    }
+    if ((model.fiveGallonBottle?['TOTAL_COUNT'] ?? 0) > 0) {
+      productLines.add("Five Gallon - Sales : ${model.fiveGallonBottle?['TOTAL_COUNT']}");
+    }
+
+    /// Other Products
+    if ((model.products?['HOT_COOL_DISPENSER'] ?? 0) > 0) {
+      productLines.add("Hot & Cool Dispenser : ${model.products?['HOT_COOL_DISPENSER']}");
+    }
+    if ((model.products?['BOTTLE_RACK'] ?? 0) > 0) {
+      productLines.add("Bottle Rack : ${model.products?['BOTTLE_RACK']}");
+    }
+    if ((model.products?['MINI_DISPENSER'] ?? 0) > 0) {
+      productLines.add("Mini Dispenser : ${model.products?['MINI_DISPENSER']}");
+    }
+
+    return productLines.join(", "); // newline between each
+  }
+
+
+  Future<void> downloadFilteredServiceAgreementReportAsExcelForNew() async {
+    final excel = Excel.createExcel();
+    final customSheet = excel['Sheet1'];
+
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value = 'Service Agreement Report';
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+        .value = 'Agreement Type: New';
+
+    final headers = [
+      'Region',
+      'Route',
+      'Date & Time',
+      'Staff',
+      'Customer Type',
+      'Customer Name',
+      'Customer ID',
+      'Phone Number',
+      'Service Day',
+      'DSR Bottles',
+      'Address',
+      'Building Name',
+      'Building Number',
+      'Floor',
+      'Room Number',
+      'Products & Qty',
+    ];
+    for (var i = 0; i < headers.length; i++) {
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
+          .value = headers[i];
+    }
+
+    var row = 4;
+    for (var settlement in filterServiceAgreementReportList) {
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = settlement.region;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = settlement.route;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
+      settlement.addedByDateMillis != null
+          ? DateFormat('dd/MM/yyyy hh:mm a').format(
+          DateTime.fromMillisecondsSinceEpoch(settlement.addedByDateMillis!))
+          : '';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = settlement.addedByName;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value = settlement.customerType;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value = settlement.customerName;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value = settlement.customerId;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value = settlement.customerPhone;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value = settlement.serviceDay;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value = settlement.dsrBottle;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row)).value = settlement.streetName;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row)).value = settlement.buildingName;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row)).value = settlement.buildingNumber;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row)).value = settlement.floorNumber;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row)).value = settlement.roomNumber;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row)).value = buildProductAndQuantityString(settlement);
+
+      row++;
+    }
+
+    try {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
+        final blob = html.Blob([
+          bytes
+        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "allcustomers_report.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else if (bytes != null) {}
+    } catch (e) {
+      print('Error generating Excel: $e');
+    }
+  }
+
+  Future<void> downloadFilteredServiceAgreementReportAsExcelForExtra() async {
+    final excel = Excel.createExcel();
+    final customSheet = excel['Sheet1'];
+
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value = 'Service Agreement Report';
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+        .value = 'Agreement Type: Extra';
+
+    final headers = [
+      'Region',
+      'Route',
+      'Extra bottles',
+      'Date & Time',
+      'Staff',
+      'Customer Type',
+      'Customer Name',
+      'Customer ID',
+      'Phone Number',
+      'Service Day',
+      'DSR Bottles',
+      'Address',
+      'Building Name',
+      'Building Number',
+      'Floor',
+      'Room Number',
+      'Products & Qty',
+    ];
+    for (var i = 0; i < headers.length; i++) {
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
+          .value = headers[i];
+    }
+
+    var row = 4;
+    for (var settlement in filterServiceAgreementReportList) {
+      // customSheet
+      //     .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+      //     .value =
+      // settlement.addedByDateMillis != null
+      //     ? DateFormat('dd/MM/yyyy').format(settlement.addedByDateMillis!)
+      //     : '';
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .value = settlement.region;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+          .value = settlement.route;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = (settlement.extraDeposit + settlement.extraFacility).toString();
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+          .value = settlement.addedByDateMillis != null
+          ? DateFormat('dd/MM/yyyy hh:mm a')
+          .format(DateTime.fromMillisecondsSinceEpoch(settlement.addedByDateMillis!))
+          : '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+          .value = settlement.customerType;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+          .value = settlement.addedByName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+          .value = settlement.customerName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+          .value = settlement.customerId;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+          .value = settlement.customerPhone;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+          .value = settlement.serviceDay;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+          .value = settlement.dsrBottle;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+          .value = settlement.streetName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+          .value = settlement.buildingName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+          .value = settlement.buildingNumber;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
+          .value = settlement.floorNumber;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
+          .value = settlement.roomNumber;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
+          .value = buildProductAndQuantityString(settlement);
+
+      row++;
+    }
+
+    try {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
+        final blob = html.Blob([
+          bytes
+        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "allcustomers_report.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else if (bytes != null) {}
+    } catch (e) {
+      print('Error generating Excel: $e');
+    }
+  }
+
+  Future<void> downloadFilteredServiceAgreementReportAsExcelForReturn() async {
+    final excel = Excel.createExcel();
+    final customSheet = excel['Sheet1'];
+
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value = 'Service Agreement Report';
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+        .value = 'Agreement Type: Return';
+
+    final headers = [
+      'Region',
+      'Route',
+      'Date & Time',
+      'Returned Bottles',
+      'Remarks',
+      'Staff',
+      'Customer Type',
+      'Customer Name',
+      'Customer ID',
+      'Phone Number',
+      'Service Day',
+      'DSR Bottles',
+      'Address',
+      'Building Name',
+      'Building Number',
+      'Floor',
+      'Room Number',
+      'Products & Qty',
+    ];
+    for (var i = 0; i < headers.length; i++) {
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
+          .value = headers[i];
+    }
+
+    var row = 4;
+    for (var settlement in filterServiceAgreementReportList) {
+      // customSheet
+      //     .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+      //     .value =
+      // settlement.addedByDateMillis != null
+      //     ? DateFormat('dd/MM/yyyy').format(settlement.addedByDateMillis!)
+      //     : '';
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .value = settlement.region;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+          .value = settlement.route;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = settlement.addedByDateMillis != null
+          ? DateFormat('dd/MM/yyyy hh:mm a')
+          .format(DateTime.fromMillisecondsSinceEpoch(settlement.addedByDateMillis!))
+          : '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+          .value = settlement.requiredBottle;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+          .value = settlement.remark;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+          .value = settlement.addedByName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+          .value = settlement.customerType;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+          .value = settlement.customerName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+          .value = settlement.customerId;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+          .value = settlement.customerPhone;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+          .value = settlement.serviceDay;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+          .value = settlement.dsrBottle;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+          .value = settlement.streetName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+          .value = settlement.buildingName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
+          .value = settlement.buildingNumber;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
+          .value = settlement.floorNumber;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
+          .value = settlement.roomNumber;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row))
+          .value = buildProductAndQuantityString(settlement);
+
+      row++;
+    }
+
+    try {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
+        final blob = html.Blob([
+          bytes
+        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "allcustomers_report.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else if (bytes != null) {}
+    } catch (e) {
+      print('Error generating Excel: $e');
+    }
+  }
+
+  Future<void> downloadFilteredServiceAgreementReportAsExcelForLost() async {
+    final excel = Excel.createExcel();
+    final customSheet = excel['Sheet1'];
+
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value = 'Service Agreement Report';
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+        .value = 'Agreement Type: Lost';
+
+
+    final headers = [
+      'Region',
+      'Route',
+      'Date & Time',
+      'Lost Bottles',
+      'Remarks',
+      'Staff',
+      'Customer Type',
+      'Customer Name',
+      'Customer ID',
+      'Phone Number',
+      'Service Day',
+      'DSR Bottles',
+      'Address',
+      'Building Name',
+      'Building Number',
+      'Floor',
+      'Room Number',
+      'Products & Qty',
+    ];
+    for (var i = 0; i < headers.length; i++) {
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
+          .value = headers[i];
+    }
+
+    var row = 4;
+    for (var settlement in filterServiceAgreementReportList) {
+      // customSheet
+      //     .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+      //     .value =
+      // settlement.addedByDateMillis != null
+      //     ? DateFormat('dd/MM/yyyy').format(settlement.addedByDateMillis!)
+      //     : '';
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .value = settlement.region;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+          .value = settlement.route;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = settlement.addedByDateMillis != null
+          ? DateFormat('dd/MM/yyyy hh:mm a')
+          .format(DateTime.fromMillisecondsSinceEpoch(settlement.addedByDateMillis!))
+          : '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+          .value = settlement.requiredBottle;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+          .value = settlement.remark;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+          .value = settlement.addedByName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+          .value = settlement.customerType;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+          .value = settlement.customerName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+          .value = settlement.customerId;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+          .value = settlement.customerPhone;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+          .value = settlement.serviceDay;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+          .value = settlement.dsrBottle;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+          .value = settlement.streetName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+          .value = settlement.buildingName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
+          .value = settlement.buildingNumber;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
+          .value = settlement.floorNumber;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
+          .value = settlement.roomNumber;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row))
+          .value = buildProductAndQuantityString(settlement);
+
+      row++;
+    }
+
+    try {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
+        final blob = html.Blob([
+          bytes
+        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "allcustomers_report.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else if (bytes != null) {}
+    } catch (e) {
+      print('Error generating Excel: $e');
+    }
+  }
+  Future<void> downloadFilteredServiceAgreementReportAsExcelForCancelled() async {
+    final excel = Excel.createExcel();
+    final customSheet = excel['Sheet1'];
+
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value = 'Service Agreement Report';
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+        .value = 'Agreement Type: Cancelled';
+
+
+    final headers = [
+      'Region',
+      'Route',
+      'Date & Time',
+      'Cancelled Bottles',
+      'Remarks',
+      'Staff',
+      'Customer Type',
+      'Customer Name',
+      'Customer ID',
+      'Phone Number',
+      'Service Day',
+      'DSR Bottles',
+      'Address',
+      'Building Name',
+      'Building Number',
+      'Floor',
+      'Room Number',
+      'Products & Qty',
+    ];
+    for (var i = 0; i < headers.length; i++) {
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
+          .value = headers[i];
+    }
+
+    var row = 4;
+    for (var settlement in filterServiceAgreementReportList) {
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .value = settlement.region;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+          .value = settlement.route;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = settlement.addedByDateMillis != null
+          ? DateFormat('dd/MM/yyyy hh:mm a')
+          .format(DateTime.fromMillisecondsSinceEpoch(settlement.addedByDateMillis!))
+          : '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+          .value = settlement.requiredBottle;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+          .value = settlement.remark;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+          .value = settlement.addedByName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+          .value = settlement.customerType;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+          .value = settlement.customerName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+          .value = settlement.customerId;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+          .value = settlement.customerPhone;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+          .value = settlement.serviceDay;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+          .value = settlement.dsrBottle;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+          .value = settlement.streetName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+          .value = settlement.buildingName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
+          .value = settlement.buildingNumber;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
+          .value = settlement.floorNumber;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
+          .value = settlement.roomNumber;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row))
+          .value = buildProductAndQuantityString(settlement);
+
+      row++;
+    }
+
+    try {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
+        final blob = html.Blob([
+          bytes
+        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "allcustomers_report.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else if (bytes != null) {}
+    } catch (e) {
+      print('Error generating Excel: $e');
+    }
+  }
+
+
+  Future<void> getDownLoadExcelForFilter(String filter, BuildContext context) {
+    switch (filter) {
+      case 'NEW':
+        return downloadFilteredServiceAgreementReportAsExcelForNew();
+      case 'EXTRA':
+        return downloadFilteredServiceAgreementReportAsExcelForExtra();
+      case 'RETURN':
+        return downloadFilteredServiceAgreementReportAsExcelForReturn();
+      case 'LOST':
+        return downloadFilteredServiceAgreementReportAsExcelForLost();
+      case 'CANCEL':
+        return downloadFilteredServiceAgreementReportAsExcelForCancelled();
+      default:
+        return downloadFilteredServiceAgreementReportAsExcelForNew();
+    }
+  }
 
 
 }

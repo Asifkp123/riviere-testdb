@@ -1518,56 +1518,61 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     child: Row(
                       children: [
-                        Container(
-                          width: 250,
-                          decoration: BoxDecoration(
-                            borderRadius: const BorderRadius.all(
-                              Radius.circular(30.0),
-                            ),
-                            // color: whiteFFFF,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(
-                                    0, 1), // changes position of shadow
-                              ),
-                            ],
-                          ),
-                          child: const TextField(
-                            decoration: InputDecoration(
-                              fillColor: whiteFFFF,
-                              filled: true,
-                              hintText: 'Search Name,ID,Building Name',
-                              prefixIcon: Padding(
-                                padding: EdgeInsets.only(left: 10.0),
-                                child: Icon(Icons.search),
-                              ),
-                              border: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey),
-                                borderRadius: BorderRadius.all(
+                        Consumer<AdminProvider>(
+                          builder: (context,adPro,_) {
+                            return Container(
+                              width: 250,
+                              decoration: BoxDecoration(
+                                borderRadius: const BorderRadius.all(
                                   Radius.circular(30.0),
                                 ),
+                                // color: whiteFFFF,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.withOpacity(0.5),
+                                    spreadRadius: 1,
+                                    blurRadius: 2,
+                                    offset: const Offset(
+                                        0, 1), // changes position of shadow
+                                  ),
+                                ],
                               ),
-                              enabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
+                              child:  TextField(
+                                controller: adPro.agreementSearchController,
+                                decoration: InputDecoration(
+                                  fillColor: whiteFFFF,
+                                  filled: true,
+                                  hintText: 'Search Name,ID,Building Name',
+                                  prefixIcon: Padding(
+                                    padding: EdgeInsets.only(left: 10.0),
+                                    child: Icon(Icons.search),
+                                  ),
+                                  border: OutlineInputBorder(
+                                    borderSide: BorderSide(color: grey),
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(30.0),
+                                    ),
+                                  ),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(color: grey),
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(30.0),
+                                    ),
+                                  ),
+                                  disabledBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(color: grey),
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(30.0),
+                                    ),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius:
+                                        BorderRadius.all(Radius.circular(30.0)),
+                                  ),
                                 ),
                               ),
-                              disabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(30.0)),
-                              ),
-                            ),
-                          ),
+                            );
+                          }
                         ),
                         sizedBoxWT10,
                         Expanded(
@@ -1762,28 +1767,37 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                         // Expanded(flex: 2, child: SizedBox()),
                         Row(
                           children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                  vertical: 12, horizontal: 15),
-                              decoration: BoxDecoration(
-                                  color: blue3F9D,
-                                  borderRadius: BorderRadius.circular(27)),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.search,
-                                    color: whiteFFFF,
+                            Consumer<AdminProvider>(
+                              builder: (context1,adPro,_) {
+                                return InkWell(
+                                  onTap: (){
+                                    adPro.applyInitialPendingFilter(adPro.selectedServiceAgreementFilter,context);
+                                  },
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(
+                                        vertical: 12, horizontal: 15),
+                                    decoration: BoxDecoration(
+                                        color: blue3F9D,
+                                        borderRadius: BorderRadius.circular(27)),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.search,
+                                          color: whiteFFFF,
+                                        ),
+                                        sizedBoxWT5,
+                                        Text_Widget(
+                                          text: 'Search',
+                                          fontSize: 15,
+                                          fontweight: FontWeight.w500,
+                                          color: whiteF4F4,
+                                        )
+                                      ],
+                                    ),
                                   ),
-                                  sizedBoxWT5,
-                                  Text_Widget(
-                                    text: 'Search',
-                                    fontSize: 15,
-                                    fontweight: FontWeight.w500,
-                                    color: whiteF4F4,
-                                  )
-                                ],
-                              ),
+                                );
+                              }
                             ),
                             const SizedBox(width: 10.0),
                             Container(
@@ -1804,23 +1818,32 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                           ],
                         ),
                         sizedBoxWT10,
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 12),
-                          decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(30),
-                              border: Border.all(color: blue3F9D)),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                'assets/icons/excel.png',
-                                scale: 4,
-                                color: blue3F9D,
+                        Consumer<AdminProvider>(
+                          builder: (context1,adminPro,_) {
+                            return InkWell(
+                              onTap: (){
+                                adminPro.getDownLoadExcelForFilter(adminPro.selectedServiceAgreementFilter,context);
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                    vertical: 12, horizontal: 12),
+                                decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(30),
+                                    border: Border.all(color: blue3F9D)),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Image.asset(
+                                      'assets/icons/excel.png',
+                                      scale: 4,
+                                      color: blue3F9D,
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ],
-                          ),
+                            );
+                          }
                         ),
                       ],
                     ),
@@ -2275,7 +2298,6 @@ class NewAgreementTable extends StatelessWidget {
               ],
               rows: List.generate(paginatedModels.length, (index) {
                 final model = paginatedModels[index];
-                final dateTime = _formatDateTime(model.addedByDateMillis);
 
                 return DataRow(
                   color: MaterialStateProperty.all(
@@ -2291,7 +2313,9 @@ class NewAgreementTable extends StatelessWidget {
                         color: Color(0xFF545454),
                         fontSize: 14,
                         fontWeight: FontWeight.w600),)),
-                    DataCell(Text(dateTime,style: const TextStyle(
+                    DataCell(Text(model.addedByDateMillis != null
+                        ? DateFormat('dd/MM/yyyy hh:mm a').format(
+                        DateTime.fromMillisecondsSinceEpoch(model.addedByDateMillis!)) : '',style: const TextStyle(
                         color: Color(0xFF545454),
                         fontSize: 14,
                         fontWeight: FontWeight.w600),)),
@@ -2356,11 +2380,6 @@ class NewAgreementTable extends StatelessWidget {
     );
   }
 
-  String _formatDateTime(int millis) {
-    if (millis == 0) return '';
-    final date = DateTime.fromMillisecondsSinceEpoch(millis);
-    return '${date.day}/${date.month}/${date.year} ${date.hour}:${date.minute}';
-  }
 }
 
 Widget _buildProductAndQuantityCell(ServiceAgreementModel model) {
@@ -2402,7 +2421,7 @@ Widget _buildProductAndQuantityCell(ServiceAgreementModel model) {
       children: productNames.isEmpty
           ? [Text("")]
           : List.generate(productNames.length, (i) {
-        return Text("${productNames[i]} - ${productQuantities[i]}",
+        return Text("${productNames[i]} (${productQuantities[i]})",
           style: const TextStyle(
             color: Color(0xFF545454),
             fontSize: 14,
@@ -2452,7 +2471,6 @@ class ExtraAgreementTable extends StatelessWidget {
                 DataColumn(label: Text('Date&Time',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
                 DataColumn(label: Text('Extra Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
                 DataColumn(label: Text('Staff', style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-                DataColumn(label: Text('Staff Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
                 DataColumn(label: Text('Customer Type',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
                 DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
                 DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
@@ -2468,7 +2486,6 @@ class ExtraAgreementTable extends StatelessWidget {
               ],
               rows: List.generate(paginatedModels.length, (index) {
                 final model = paginatedModels[index];
-                final dateTime = _formatDateTime(model.addedByDateMillis);
 
                 return DataRow(
                   color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
@@ -2482,15 +2499,13 @@ class ExtraAgreementTable extends StatelessWidget {
                         color: Color(0xFF545454),
                         fontSize: 14,
                         fontWeight: FontWeight.w600),)),
-                    DataCell(Text(dateTime,style: const TextStyle(
+                    DataCell(Text(model.addedByDateMillis != null
+                        ? DateFormat('dd/MM/yyyy hh:mm a').format(
+                        DateTime.fromMillisecondsSinceEpoch(model.addedByDateMillis!)) : '',style: const TextStyle(
                         color: Color(0xFF545454),
                         fontSize: 14,
                         fontWeight: FontWeight.w600),)),
                     DataCell(Text((model.extraDeposit + model.extraFacility).toString())),
-                    DataCell(Text(model.addedById,style: const TextStyle(
-                color: Color(0xFF545454),
-                fontSize: 14,
-                fontWeight: FontWeight.w600),)),
                     DataCell(Text(model.addedByName,style: const TextStyle(
                         color: Color(0xFF545454),
                         fontSize: 14,
@@ -2552,11 +2567,6 @@ class ExtraAgreementTable extends StatelessWidget {
     );
   }
 
-  String _formatDateTime(int millis) {
-    if (millis == 0) return '';
-    final date = DateTime.fromMillisecondsSinceEpoch(millis);
-    return '${date.day}/${date.month}/${date.year} ${date.hour}:${date.minute}';
-  }
 }
 
 // ==================== RETURN AGREEMENT TABLE ====================
@@ -2600,7 +2610,6 @@ class ReturnAgreementTable extends StatelessWidget {
                 DataColumn(label: Text('Returned Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
                 DataColumn(label: Text('Remarks',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
                 DataColumn(label: Text('Staff',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-                DataColumn(label: Text('Staff Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
                 DataColumn(label: Text('Customer Type',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
                 DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
                 DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
@@ -2616,7 +2625,6 @@ class ReturnAgreementTable extends StatelessWidget {
               ],
               rows: List.generate(paginatedModels.length, (index) {
                 final model = paginatedModels[index];
-                final dateTime = _formatDateTime(model.addedByDateMillis);
 
                 return DataRow(
                   color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
@@ -2630,7 +2638,9 @@ class ReturnAgreementTable extends StatelessWidget {
                         color: Color(0xFF545454),
                         fontSize: 14,
                         fontWeight: FontWeight.w600),)),
-                    DataCell(Text(dateTime,style: const TextStyle(
+                    DataCell(Text(model.addedByDateMillis != null
+                        ? DateFormat('dd/MM/yyyy hh:mm a').format(
+                        DateTime.fromMillisecondsSinceEpoch(model.addedByDateMillis!)) : '',style: const TextStyle(
                         color: Color(0xFF545454),
                         fontSize: 14,
                         fontWeight: FontWeight.w600),)),
@@ -2639,10 +2649,6 @@ class ReturnAgreementTable extends StatelessWidget {
                         fontSize: 14,
                         fontWeight: FontWeight.w600),)),
                     DataCell(Text(model.remark,style: const TextStyle(
-                        color: Color(0xFF545454),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600),)),
-                    DataCell(Text(model.addedById,style: const TextStyle(
                         color: Color(0xFF545454),
                         fontSize: 14,
                         fontWeight: FontWeight.w600),)),
@@ -2706,11 +2712,6 @@ class ReturnAgreementTable extends StatelessWidget {
     );
   }
 
-  String _formatDateTime(int millis) {
-    if (millis == 0) return '';
-    final date = DateTime.fromMillisecondsSinceEpoch(millis);
-    return '${date.day}/${date.month}/${date.year} ${date.hour}:${date.minute}';
-  }
 }
 
 // ==================== LOST AGREEMENT TABLE ====================
@@ -2754,7 +2755,6 @@ class LostAgreementTable extends StatelessWidget {
                 DataColumn(label: Text('Lost Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
                 DataColumn(label: Text('Remarks',   style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
                 DataColumn(label: Text('Staff',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-                DataColumn(label: Text('Staff Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
                 DataColumn(label: Text('Customer Type',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
                 DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
                 DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
@@ -2770,7 +2770,6 @@ class LostAgreementTable extends StatelessWidget {
               ],
               rows: List.generate(paginatedModels.length, (index) {
                 final model = paginatedModels[index];
-                final dateTime = _formatDateTime(model.addedByDateMillis);
 
                 return DataRow(
                   color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
@@ -2784,7 +2783,9 @@ class LostAgreementTable extends StatelessWidget {
                         color: Color(0xFF545454),
                         fontSize: 14,
                         fontWeight: FontWeight.w600),)),
-                    DataCell(Text(dateTime,style: const TextStyle(
+                    DataCell(Text(model.addedByDateMillis != null
+                        ? DateFormat('dd/MM/yyyy hh:mm a').format(
+                        DateTime.fromMillisecondsSinceEpoch(model.addedByDateMillis!)) : '',style: const TextStyle(
                         color: Color(0xFF545454),
                         fontSize: 14,
                         fontWeight: FontWeight.w600),)),
@@ -2793,10 +2794,6 @@ class LostAgreementTable extends StatelessWidget {
                         fontSize: 14,
                         fontWeight: FontWeight.w600),)),
                     DataCell(Text(model.remark,style: const TextStyle(
-                        color: Color(0xFF545454),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600),)),
-                    DataCell(Text(model.addedById,style: const TextStyle(
                         color: Color(0xFF545454),
                         fontSize: 14,
                         fontWeight: FontWeight.w600),)),
@@ -2858,12 +2855,6 @@ class LostAgreementTable extends StatelessWidget {
         const paginationWidget()
       ],
     );
-  }
-
-  String _formatDateTime(int millis) {
-    if (millis == 0) return '';
-    final date = DateTime.fromMillisecondsSinceEpoch(millis);
-    return '${date.day}/${date.month}/${date.year} ${date.hour}:${date.minute}';
   }
 }
 
@@ -2908,7 +2899,6 @@ class CancelAgreementTable extends StatelessWidget {
                 DataColumn(label: Text('Cancelled Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
                 DataColumn(label: Text('Remarks',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
                 DataColumn(label: Text('Staff',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-                DataColumn(label: Text('Staff Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
                 DataColumn(label: Text('Customer Type',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
                 DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
                 DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
@@ -2924,7 +2914,6 @@ class CancelAgreementTable extends StatelessWidget {
               ],
               rows: List.generate(paginatedModels.length, (index) {
                 final model = paginatedModels[index];
-                final dateTime = _formatDateTime(model.addedByDateMillis);
 
                 return DataRow(
                   color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
@@ -2938,7 +2927,9 @@ class CancelAgreementTable extends StatelessWidget {
                         color: Color(0xFF545454),
                         fontSize: 14,
                         fontWeight: FontWeight.w600),)),
-                    DataCell(Text(dateTime,style: const TextStyle(
+                    DataCell(Text(model.addedByDateMillis != null
+                        ? DateFormat('dd/MM/yyyy hh:mm a').format(
+                        DateTime.fromMillisecondsSinceEpoch(model.addedByDateMillis!)) : '',style: const TextStyle(
                         color: Color(0xFF545454),
                         fontSize: 14,
                         fontWeight: FontWeight.w600),)),
@@ -2947,10 +2938,6 @@ class CancelAgreementTable extends StatelessWidget {
                         fontSize: 14,
                         fontWeight: FontWeight.w600),)),
                     DataCell(Text(model.remark,style: const TextStyle(
-                        color: Color(0xFF545454),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600),)),
-                    DataCell(Text(model.addedById,style: const TextStyle(
                         color: Color(0xFF545454),
                         fontSize: 14,
                         fontWeight: FontWeight.w600),)),
@@ -3014,11 +3001,6 @@ class CancelAgreementTable extends StatelessWidget {
     );
   }
 
-  String _formatDateTime(int millis) {
-    if (millis == 0) return '';
-    final date = DateTime.fromMillisecondsSinceEpoch(millis);
-    return '${date.day}/${date.month}/${date.year} ${date.hour}:${date.minute}';
-  }
 }
 
 Widget _getTableForFilter(String filter, BuildContext context) {
