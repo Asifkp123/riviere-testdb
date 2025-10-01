@@ -1057,8 +1057,8 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                         onDismiss: () {
                           pushAndRemoveUntil(
                             ServiceTechnicianHomeScreen(
-                              userId: userId,
                               userName: userName,
+                              userId: userId,
                               userPhone: userPhone,
                               userRouteNumber: userRouteNumber,
                               userRegionId: userRegionId,

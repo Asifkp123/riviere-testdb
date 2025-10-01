@@ -89,8 +89,8 @@ class ServiceTechTabAll extends StatelessWidget {
                     child: _getContentForAllSelectedCategoryForServiceTech(
                       selectedCategory,
                       context,
-                      userId,
                       userName,
+                      userId,
                       userPhone,
                       userRouteNumber,
                       userRegionId,
@@ -198,7 +198,6 @@ class IssueListScreen extends StatelessWidget {
 
   // Map index to destination screen
   Widget _getDestinationScreen(ServiceRequestSalesMan request) {
-    print('Navigating to screen for status: ${request.requestStatus}');
     switch (request.requestStatus) {
       case 'PICKED_UP':
         return ScanQrScreen(
@@ -245,13 +244,14 @@ class IssueListScreen extends StatelessWidget {
           userDesignation: userDesignation,userPhoto: userPhoto,request: request
         );
       case 'SERVICED':
-        return  FacilityServicedServiceDetailsScreen( //   userId: userId,
+        return  FacilityServicedServiceDetailsScreen(
             userName: userName,
+          userId: userId,
             userPhone: userPhone,
             userRouteNumber: userRouteNumber,
             userRegionId: userRegionId,
             userRegion: userRegion,
-            userDesignation: userDesignation,userPhoto: userPhoto,userId:userId,request: request,);
+            userDesignation: userDesignation,userPhoto: userPhoto,request: request,);
       case 'RETURNED_FROM_STORE':
         return  FacilityReturnServiceDetailsScreen(
           userName: userName,
@@ -1454,8 +1454,9 @@ String userDesignation,
     ) {
   switch (category) {
     case "Facility":
-      return IssueListScreen(userId: userId,
-        userName: userName,
+      return IssueListScreen(
+          userName: userName,
+        userId: userId,
         userPhone: userPhone,
         userRouteNumber: userRouteNumber,
         userRegionId: userRegionId,
