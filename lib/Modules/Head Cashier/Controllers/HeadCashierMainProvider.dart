@@ -576,6 +576,11 @@ DateTime selectedDateForCashier=DateTime.now();
       date = "";
       shortageAmount = 0.0;
       shortageCount = 0;
+
+       depositReturnedAmount = 0;
+       depositReturnedCount = 0;
+       totalSalesCouponCount = 0;
+       totalSalesCouponAmount = 0;
       notifyListeners();
       String searchType = from == "Executive" ? "Sales Executive" :
       (from == "Driver" ? "Driver" : "Salesman");
@@ -684,6 +689,58 @@ DateTime selectedDateForCashier=DateTime.now();
       }
 
 
+      // ================= DEPOSIT RETURN ===================
+      final depositAgg = await FirebaseFirestore.instance
+          .collection("SERVICE_AGREEMENTS")
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+          .where("RETURN_AMOUNT", isLessThan: 0)
+          .aggregate(sum("RETURN_AMOUNT"))
+          .get();
+
+      if (depositAgg.getSum("RETURN_AMOUNT") != null) {
+        depositReturnedAmount = depositAgg.getSum("RETURN_AMOUNT")?.toDouble() ?? 0.0;
+      }
+
+      final depositCountSnap = await FirebaseFirestore.instance
+          .collection("SERVICE_AGREEMENTS")
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+          .where("RETURN_AMOUNT", isLessThan: 0)
+          .count()
+          .get();
+
+      depositReturnedCount = depositCountSnap.count!;
+
+      // ================= SALES BY COUPON ===================
+      final couponAgg = await FirebaseFirestore.instance
+          .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .aggregate(sum("COUPON"))
+          .get();
+
+      if (couponAgg.getSum("COUPON") != null) {
+        totalSalesCouponAmount = couponAgg.getSum("COUPON")?.toDouble() ?? 0.0;
+      }
+
+      final couponCountSnap = await FirebaseFirestore.instance
+          .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("COUPON", isGreaterThan: 0)
+          .count()
+          .get();
+
+      totalSalesCouponCount = couponCountSnap.count!;
 
 
 
@@ -3004,54 +3061,25 @@ DateTime selectedDateForCashier=DateTime.now();
             .aggregate(sum('RETURN_AMOUNT'))
             .count()
             .get(),
+
+        db.collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('CREDIT'))
+            .get(),
+
+        db.collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .count()
+            .get(),
       ]);
-
-
-
-
-
-      // QuerySnapshot<Map<String, dynamic>> cashBillsSnapshot = await db
-      //     .collection("BILLS")
-      //     .where("REGION_ID", isEqualTo: regionId)
-      //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-      //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-      //     .get();
-      //
-      // double totalCashAmount = 0;
-      // int cashBillsCount = 0;
-      // List<String> cashDocumentIds = [];
-      //
-      // print("=== ALL BILLS IN REGION ===");
-      // for (var doc in cashBillsSnapshot.docs) {
-      //   final data = doc.data();
-      //   double cashAmount = (data["CASH"] ?? 0.0).toDouble();
-      //
-      //   print("Doc ID: ${doc.id}");
-      //   print("  ADDED_BY_ID: ${data["ADDED_BY_ID"]}");
-      //   print("  CASH: $cashAmount");
-      //   print("  CARD: ${data["CARD"] ?? 0}");
-      //   print("  PAYMENT_TYPE: ${data["PAYMENT_TYPE"]}");
-      //   print("  TOTAL_SALES_AMOUNT: ${data["TOTAL_SALES_AMOUNT"]}");
-      //   print("  ---");
-      //
-      //   if (cashAmount > 0) {
-      //     totalCashAmount += cashAmount;
-      //     cashBillsCount++;
-      //     cashDocumentIds.add(doc.id);
-      //   }
-      // }
-      //
-      // print("\n=== SUMMARY ===");
-      // print("Total Cash Amount: $totalCashAmount");
-      // print("Cash Bills Count: $cashBillsCount");
-      // print("Cash Document IDs: $cashDocumentIds");
-      //
-      //
-      // totalSalesByCashAmount = totalCashAmount;
-      // totalSalesByCashAmountCount = cashBillsCount;
-      //
-
-
 
 
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
@@ -3109,6 +3137,8 @@ DateTime selectedDateForCashier=DateTime.now();
       totalCompletedStaffCount = results[10].count ?? 0;
       depositReturnedAmount = results[11].getSum('RETURN_AMOUNT') ?? 0;
       depositReturnedCount  = results[12].count ?? 0;
+      salesByCreditInfo = results[13].getSum('CREDIT') ?? 0;
+      salesByCreditCountInfo = results[14].count ?? 0;
 
       cashierSalesReportAmountList = [
         totalSalesAmount,

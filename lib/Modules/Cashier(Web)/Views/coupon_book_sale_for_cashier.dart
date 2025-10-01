@@ -13,13 +13,15 @@ import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../Sales Executive/models/salesReportModelForSe.dart';
 
 class CouponBookSaleForCashier extends StatelessWidget {
-  const CouponBookSaleForCashier({super.key});
+  String fromWhere;
+  CouponBookSaleForCashier({super.key,required this.fromWhere});
 
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context,BoxConstraints constraints) {
+        print("fromeeeeeeeeee"+fromWhere);
         return Scaffold(
           backgroundColor: whiteFFFF,
           body: Padding(
@@ -31,13 +33,20 @@ class CouponBookSaleForCashier extends StatelessWidget {
                     children: [
                       InkWell(
                         onTap: () {
-                          back(context);
+                          if(fromWhere=="CASHIER"){
+                            back(context);
+                          }else if(fromWhere=="HC"){
+                            back(context);
+                          }else{
+                            // hcDPro.backToPreviousScreen();
+                          }
+
                         },
                         child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
                       ),
                       sizedBoxWT10,
                       Text_Widget(
-                        text: 'Coupon Book Sale',
+                        text: 'Sale by Coupon',
                         fontSize: 16,
                         fontweight: wt600,
                         color: black1111,
@@ -112,27 +121,34 @@ class CouponBookSaleForCashier extends StatelessWidget {
                 ),
               ),
               sizedBoxWT5,
-              Text_Widget(text: 'Route 115', fontSize: 14,fontweight: wt600,color: black1111,)
+              Consumer<CashierProvider>(
+                  builder: (context32,cashierPro,child) {
+                    return Text_Widget(text: cashierPro.searchStaffRoute.isNotEmpty?cashierPro.searchStaffRoute.join(','):'',
+                      fontSize: 14,fontweight: wt600,color: black1111,);
+                  }
+              )
             ],
           ),
           sizedBoxHT10,
-          // fromWhere=="HC"?
-          // Consumer<HeadCashierMainProvider>(
-          //     builder: (context32,cashierPro,child) {
-          //       return _buildSalesmanCard(
-          //         cashierPro.isSearchingExecutive
-          //             ? 'Sales Executive'
-          //             : cashierPro.isSearchingSalesman
-          //             ? 'Salesman'
-          //             : cashierPro.isSearchingDriver
-          //             ? 'Driver'
-          //             : cashierPro.searchText,   // default
-          //         cashierPro.selectedStaffName ?? '',
-          //         Colors.black,
-          //       );
-          //
-          //     }
-          // ):
+          _buildSalesByCardHeader(),
+          sizedBoxHT10,
+          fromWhere=="HC"?
+          Consumer<HeadCashierMainProvider>(
+              builder: (context32,cashierPro,child) {
+                return _buildSalesmanCard(
+                  cashierPro.isSearchingExecutive
+                      ? 'Sales Executive'
+                      : cashierPro.isSearchingSalesman
+                      ? 'Salesman'
+                      : cashierPro.isSearchingDriver
+                      ? 'Driver'
+                      : cashierPro.searchText,   // default
+                  cashierPro.selectedStaffName ?? '',
+                  Colors.black,
+                );
+
+              }
+          ):
           Consumer<CashierProvider>(
               builder: (context32,cashierPro,child) {
                 return _buildSalesmanCard(
@@ -232,20 +248,24 @@ class CouponBookSaleForCashier extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 15),
-          // fromWhere == "HC"
-          //     ? Consumer<HeadCashierMainProvider>(
-          //   builder: (context, hcProvider, child) {
-          //     return Row(
-          //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          //       children: [
-          //         _buildSummaryColumn('${hcProvider.salesByCashCount}', 'Count'),
-          //         _buildSummaryColumn('${hcProvider.salesByCash} AED', 'Payments'),
-          //       ],
-          //     );
-          //   },
-          // ):
+          fromWhere == "HC"
+              ? Consumer<HeadCashierMainProvider>(
+            builder: (context21, cashierPro, child) {
+              print("count......."+cashierPro.totalSalesCouponCount.toString());
+              print("amount......."+cashierPro.totalSalesCouponAmount.toString());
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildSummaryColumn('${cashierPro.totalSalesCouponCount}', 'Count'),
+                  _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} AED', 'Payments'),
+                ],
+              );
+            },
+          ):
           Consumer<CashierProvider>(
               builder: (context21,cashierPro,child) {
+                print("count cash......."+cashierPro.totalSalesCouponCount.toString());
+                print("amount cash......."+cashierPro.totalSalesCouponAmount.toString());
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -336,7 +356,7 @@ class CouponBookSaleForCashier extends StatelessWidget {
       children: [
         _buildTableHeader(),
         Expanded(
-          child: Consumer<CashierProvider>(
+          child:Consumer<CashierProvider>(
               builder: (context34,cashierPro,child) {
                 return  cashierPro.couponReportList.isNotEmpty? ListView.separated(
                   itemCount: cashierPro.couponReportList.length,
