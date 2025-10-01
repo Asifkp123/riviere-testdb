@@ -1396,6 +1396,7 @@ class ServiceAgreementProvider with ChangeNotifier {
         remark: map["CANCELLED_REMARKS"] as String? ?? "",
         addedByPhone: map['ADDED_BY_PHONE']as String? ?? "",
         serviceDay: map['DELIVERY_DAY']as String? ?? "",
+        streetName: map['STREET']as String? ?? "",
       );
 
       pendingTaskList.add(model);
