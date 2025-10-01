@@ -11,7 +11,9 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../Admin(web)/models/adminModels.dart';
+import '../../../Cashier(Web)/Views/coupon_book_sale_for_cashier.dart';
 import '../../../Cashier(Web)/Views/penalty_for_cashier.dart';
+import '../../../Cashier(Web)/Views/sales_by_cash_for_cashier.dart';
 import '../../../Cashier(Web)/Views/sales_by_creditCustomers.dart';
 import '../../Controllers/HeadCashierMainProvider.dart';
 
@@ -31,6 +33,8 @@ class CashiersDetailsScreen extends StatelessWidget {
     "Corporate Customers",
     "Shortage",
     "Sales By Credit",
+    "Deposit Return",
+    "Sales By Coupon",
   ];
   List<String> gridname = [
     "13,360 AED",
@@ -49,6 +53,8 @@ class CashiersDetailsScreen extends StatelessWidget {
     "assets/images/credit green.png",
     "assets/images/credit red.png",
     "assets/images/credit green.png",
+    "assets/images/credit red.png",
+    "assets/images/credit green.png",
   ];
 
   List<String> headname = [
@@ -60,6 +66,8 @@ class CashiersDetailsScreen extends StatelessWidget {
     "Corporate Customers",
   "Shortage",
   "Sales By Credit",
+    "Deposit Return",
+    "Sales By Coupon",
   ];
 
   @override
@@ -591,10 +599,16 @@ class CashiersDetailsScreen extends StatelessWidget {
                             callNext(shortageExcess(fromWhere: 'HC', dataType: 'Shortage'), context);
                           }
                           else if (originalIndex == 7) {
-
                             await cashierPro.fetchCustomersCredit(value.selectedStaffId!, startDate, endDate);
                             callNext(SalesByCreditCutomersForCashier(fromWhere: 'HC'), context);
+                          } else if (originalIndex == 8) {
+                            await cashierPro.fetchDepositReturns(value.selectedStaffId!,'HC');
+                            callNext(DepositReturn(fromWhere: 'HC'), context);
+                          }else if (originalIndex == 9) {
+                            cashierPro.fetchCouponSales(value.selectedStaffId!,startDate, endDate);
+                            callNext(CouponBookSaleForCashier(fromWhere: 'HC'), context);
                           }
+
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
@@ -679,6 +693,10 @@ class CashiersDetailsScreen extends StatelessWidget {
                                             ? "${value.shortageCount ?? 0}"
                                             : index == 7
                                             ? "${value.salesByCreditCountInfo ?? 0}"
+                                            : index == 8
+                                            ? "${value.depositReturnedCount ?? 0}"
+                                            : index == 9
+                                            ? "${value.totalSalesCouponCount ?? 0}"
                                             : "0",
                                         fontSize: 24,
                                         fontweight: wt600,
@@ -694,6 +712,10 @@ class CashiersDetailsScreen extends StatelessWidget {
                                             ? Colors.red
                                             : index == 7
                                             ? Colors.purple
+                                            : index == 8
+                                            ? Colors.deepPurple
+                                            : index == 9
+                                            ? Colors.indigo
                                             : blue51C2,
                                       ),
                                       Text_Widget(
@@ -723,6 +745,10 @@ class CashiersDetailsScreen extends StatelessWidget {
                                                 ? "${value.shortageAmount?.toStringAsFixed(1) ?? '0'}"
                                                 : index == 7
                                                 ? "${value.salesByCreditInfo?.toStringAsFixed(1) ?? '0'}"
+                                                : index == 8
+                                                ? "${value.depositReturnedAmount?.toStringAsFixed(1) ?? '0'}"
+                                                : index == 9
+                                                ? "${value.totalSalesCouponAmount?.toStringAsFixed(1) ?? '0'}"
                                                 : "0",
                                             fontSize: 24,
                                             fontweight: wt600,
@@ -738,6 +764,10 @@ class CashiersDetailsScreen extends StatelessWidget {
                                                 ? Colors.red
                                                 : index == 7
                                                 ? Colors.purple
+                                                : index == 8
+                                                ? Colors.deepPurple
+                                                : index == 9
+                                                ? Colors.indigo
                                                 : blue51C2,
 
 

@@ -459,12 +459,12 @@ class IssueCard extends StatelessWidget {
                         fontweight: FontWeight.w600,
                         fontSize: 16,
                       ),
-                      // Text_Widget(
-                      //   text: request.customerType,
-                      //   color: Colors.black,
-                      //   fontweight: FontWeight.w500,
-                      //   fontSize: 10,
-                      // ),
+                      Text_Widget(
+                        text: request.customerType,
+                        color: Colors.black,
+                        fontweight: FontWeight.w500,
+                        fontSize: 10,
+                      ),
                       const SizedBox(height: 4),
                       Text_Widget(
                         text: request.complaintDetails,
@@ -1037,6 +1037,7 @@ class SalesIssueCard extends StatelessWidget {
                   fontweight: wt600,),
                 Column(
                   children: [
+
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
                       decoration: BoxDecoration(

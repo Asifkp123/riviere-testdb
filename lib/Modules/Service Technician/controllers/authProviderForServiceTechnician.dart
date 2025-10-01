@@ -793,7 +793,6 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
 
     final Map<String, dynamic> data =
     serviceTechnicianSnapshot.docs.first.data() as Map<String, dynamic>;
-
     final SharedPreferences prefs = await SharedPreferences.getInstance();
 
     // Extract technician info
@@ -863,8 +862,7 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
     // serviceRequestController.toggleDateRowVisibilityHomeScreen();
     serviceRequestController.fetchServiceRequestCount(
         serviceTechinicianRouteNumber, serviceTechinicianRegionId);
-    serviceRequestController.fetchAndSetNotifications(
-        serviceTechinicianRouteNumber, serviceTechinicianRegion);
+    serviceRequestController.listenToNotifications(serviceTechinicianId, serviceTechinicianRegionId);
 
     callNextReplacement(
       ServiceTechnicianHomeScreen(

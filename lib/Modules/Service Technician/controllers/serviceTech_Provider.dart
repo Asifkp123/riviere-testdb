@@ -67,6 +67,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../Constants/myColors.dart';
 import '../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../../Salesman/models/serviceRequestSalesman.dart';
 
@@ -86,6 +87,42 @@ class ServiceTechProvider with ChangeNotifier {
 
   DateTime get selectedDate => _selectedDate;
   TimeOfDay get selectedTime =>_selectedTime;
+
+  Future<void> selectDate(BuildContext context) async {
+
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedDate,
+      lastDate: DateTime(2200),
+      firstDate: DateTime.now(),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme:const ColorScheme.light(primary: blue3F9D),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null && picked != selectedDate) {
+      updateDate(picked);
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectTime(BuildContext context) async {
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+
+    if (picked != null) {
+      updateTime(picked);
+      notifyListeners();
+    }
+  }
+
 
 
   fetchEstimateDateTime(ServiceRequestSalesMan request) {
