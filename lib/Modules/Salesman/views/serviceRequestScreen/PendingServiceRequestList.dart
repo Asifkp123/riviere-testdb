@@ -19,7 +19,7 @@ import '../homeScreen/views/phoneOrderScreen/service_screen_for_phone_orders.dar
 import '../homeScreen/views/phoneOrderScreen/serviced_for_servicedList.dart';
 import '../../controllers/salesmanHomeScreenController.dart';
 
-class Pendingservicerequestlist extends StatefulWidget {
+class Pendingservicerequestlist extends StatelessWidget {
   final String addedById;
   final String addedByName;
   final String addedByPhone;
@@ -38,26 +38,11 @@ class Pendingservicerequestlist extends StatefulWidget {
   });
 
   @override
-  _PendingservicerequestlistState createState() => _PendingservicerequestlistState();
-}
-
-class _PendingservicerequestlistState extends State<Pendingservicerequestlist> {
-  @override
-  void initState() {
-    super.initState();
-    // Schedule fetch after the build phase
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchPendingServiceRequests(widget.addedRoute,widget.regionId,);
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     return IssueListScreen(
-      addedById: widget.addedById,
-      addedByName: widget.addedByName,
-      addedByPhone: widget.addedByPhone, region: widget.region, regionId: widget.regionId,
+      addedById: addedById,
+      addedByName: addedByName,
+      addedByPhone: addedByPhone, region: region, regionId: regionId,
     );
   }
 }

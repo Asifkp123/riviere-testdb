@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -32,6 +33,8 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print("userId        : $userId");
+    print("userName        : $userName");
     String formatDate(Timestamp timestamp) {
       final date = timestamp.toDate();
       return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
@@ -285,17 +288,17 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                                   Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text_Widget(
+                                      const Text_Widget(
                                         text: "Route",
                                         fontSize: 12,
                                         fontweight: FontWeight.w400,
                                         color: grey9B9B,
                                       ),
-                                      SizedBox(
+                                      const SizedBox(
                                         height: 3,
                                       ),
                                       Text_Widget(
-                                        text: userRouteNumber,
+                                        text: request.routeno,
                                         fontSize: 14,
                                         fontweight: FontWeight.w400,
                                         color: black1111,
@@ -305,13 +308,13 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                                   Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text_Widget(
-                                        text: "Floor Number",
+                                      const Text_Widget(
+                                        text: "Floor ",
                                         fontSize: 12,
                                         fontweight: FontWeight.w400,
                                         color: grey9B9B,
                                       ),
-                                      SizedBox(
+                                      const SizedBox(
                                         height: 3,
                                       ),
                                       Text_Widget(
@@ -325,13 +328,13 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                                   Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text_Widget(
+                                      const Text_Widget(
                                         text: "Room Number",
                                         fontSize: 12,
                                         fontweight: FontWeight.w400,
                                         color: grey9B9B,
                                       ),
-                                      SizedBox(
+                                      const SizedBox(
                                         height: 3,
                                       ),
                                       Text_Widget(
@@ -344,59 +347,7 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              const SizedBox(
-                                height: 16,
-                              ),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      SizedBox(
-                                        width:width/2.5,
-                                        child: const Text_Widget(
-                                          text: "Bottle Prize",
-                                          fontSize: 12,
-                                          fontweight: FontWeight.w400,
-                                          color: grey9B9B,
-                                        ),
-                                      ),
-                                      const SizedBox(
-                                        height: 3,
-                                      ),
-                                      const Text_Widget(
-                                        text: "6.5 AED",
-                                        fontSize: 14,
-                                        fontweight: FontWeight.w400,
-                                        color: black1111,
-                                      ),
-                                    ],
-                                  ),
-                                  if (provider.isExpanded(0))
-                                     Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text_Widget(
-                                          text: "Customer ID",
-                                          fontSize: 12,
-                                          fontweight: FontWeight.w400,
-                                          color: grey9B9B,
-                                        ),
-                                        SizedBox(
-                                          height: 3,
-                                        ),
-                                        Text_Widget(
-                                          text: request.customerId,
-                                          fontSize: 14,
-                                          fontweight: FontWeight.w400,
-                                          color: black1111,
-                                        ),
-                                      ],
-                                    ),
-                                  const SizedBox()
-                                ],
-                              ),
+
                               const SizedBox(
                                 height: 16,
                               ),
@@ -423,8 +374,8 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                                             const SizedBox(
                                               height: 3,
                                             ),
-                                            const Text_Widget(
-                                              text: "Wednessday",
+                                             Text_Widget(
+                                              text: request.deliveryDay,
                                               fontSize: 14,
                                               fontweight: FontWeight.w400,
                                               color: black1111,
@@ -896,7 +847,7 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
         resizeToAvoidBottomInset: false,
         floatingActionButton:  Consumer<Servicerequestcontrollers>(
-            builder: (context, provider, child) {
+            builder: (context45, provider, child) {
             return Container(
               margin: const EdgeInsets.symmetric(horizontal: 16),
               height: 43,
@@ -933,13 +884,25 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                   InkWell(
                     onTap: (){
                       provider.servicedRequest(request.serviceRequestId,request.serialNumber);
-                      servicedSuccessAlertDialog(context, userId,
-                         userName,
-                         userPhone,
-                         userRouteNumber,
-                         userRegionId,
-                         userRegion,
-                         userDesignation,userPhoto);
+                      showServicedSuccessDialog(
+                        context: context,
+                        onDismiss: () {
+                          pushAndRemoveUntil(
+                            ServiceTechnicianHomeScreen(
+                              userName: userName,
+                              userId: userId,
+                              userPhone: userPhone,
+                              userRouteNumber: userRouteNumber,
+                              userRegionId: userRegionId,
+                              userRegion: userRegion,
+                              userDesignation: userDesignation,
+                              userPhoto: userPhoto,
+                            ),
+                            context,
+                          );
+                        },
+                      );
+
                     },
                     child: Container(
                       width: width/2.25,

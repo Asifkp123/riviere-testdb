@@ -9,27 +9,11 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 
-class NotificationscreenServiceTech extends StatefulWidget {
+class NotificationscreenServiceTech extends StatelessWidget {
   String serviceTechid;
   String userRouteNumber;
   String userRegion;
   NotificationscreenServiceTech({super.key,required this.serviceTechid,required this.userRouteNumber,required this.userRegion});
-
-  @override
-  State<NotificationscreenServiceTech> createState() => _NotificationscreenServiceTechState();
-}
-
-class _NotificationscreenServiceTechState extends State<NotificationscreenServiceTech> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final provider = Provider.of<Servicerequestcontrollers>(context, listen: false);
-      await provider.fetchAndSetNotifications(widget.userRouteNumber, widget.userRegion); // Add this if needed
-      await provider.markAllViewed(widget.serviceTechid);
-    });
-  }
-
 
   @override
   Widget build(BuildContext context) {
