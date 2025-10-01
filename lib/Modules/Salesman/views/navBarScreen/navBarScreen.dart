@@ -265,6 +265,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                 builder: (context78, provider, child) {
                   return  IconButton(
                     onPressed: () {
+                      provider.setCategory('Pending');
                       SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
                       salesmanPro.fetchAssignedPendingTasks(widget.regionId,widget.route,'SALESMAN',widget.userId);
                       provider.fetchPendingServiceRequests(widget.route,widget.regionId,);

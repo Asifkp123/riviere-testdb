@@ -165,6 +165,7 @@ class ServiceAgreementModel {
   final Map<String, dynamic>? fiveGallonBottle;
   final String remark;
   final String serviceDay;
+  final String streetName;
   final int extraDeposit;
   final int extraFacility;
   final String totalAmountOFFiveGallonFacility;
@@ -211,6 +212,7 @@ class ServiceAgreementModel {
     this.fiveGallonBottle,
     required this.remark,
     required this.serviceDay,
+    required this.streetName,
     int? extraDeposit,
     int? extraFacility,
   })  : extraDeposit = extraDeposit ?? fiveGallonBottle?["DEPOSIT"] ?? 0,
@@ -280,6 +282,7 @@ class ServiceAgreementModel {
           : null,
       remark: map['remark']?.toString() ?? map['CANCELLED_REMARKS']?.toString() ??'',
       serviceDay: map['DELIVERY_DAY']?.toString() ?? '',
+      streetName: map['STREET']?.toString() ?? '',
 
     );
   }

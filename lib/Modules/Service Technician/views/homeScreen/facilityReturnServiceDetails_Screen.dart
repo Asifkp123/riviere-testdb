@@ -110,8 +110,8 @@ class FacilityReturnServiceDetailsScreen extends StatelessWidget {
                                           const SizedBox(
                                             width: 3,
                                           ),
-                                          const Text_Widget(
-                                            text: "Residence Customer",
+                                           Text_Widget(
+                                            text:request.customerType ,
                                             fontSize: 10,
                                             fontweight: FontWeight.w400,
                                             color: blue2C3F,
@@ -193,7 +193,7 @@ class FacilityReturnServiceDetailsScreen extends StatelessWidget {
                             const SizedBox(
                               height: 16,
                             ),
-                             Text_Widget(
+                             const Text_Widget(
                               text: "Building Name",
                               fontSize: 12,
                               fontweight: FontWeight.w400,
@@ -217,13 +217,13 @@ class FacilityReturnServiceDetailsScreen extends StatelessWidget {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text_Widget(
+                                    const Text_Widget(
                                       text: "Region",
                                       fontSize: 12,
                                       fontweight: FontWeight.w400,
                                       color: grey9B9B,
                                     ),
-                                    SizedBox(
+                                    const SizedBox(
                                       height: 3,
                                     ),
                                     Text_Widget(
@@ -237,17 +237,17 @@ class FacilityReturnServiceDetailsScreen extends StatelessWidget {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text_Widget(
+                                    const Text_Widget(
                                       text: "Route",
                                       fontSize: 12,
                                       fontweight: FontWeight.w400,
                                       color: grey9B9B,
                                     ),
-                                    SizedBox(
+                                    const SizedBox(
                                       height: 3,
                                     ),
                                     Text_Widget(
-                                      text: userRouteNumber,
+                                      text: request.routeno,
                                       fontSize: 14,
                                       fontweight: FontWeight.w400,
                                       color: black1111,
@@ -257,13 +257,13 @@ class FacilityReturnServiceDetailsScreen extends StatelessWidget {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text_Widget(
-                                      text: "Floor Number",
+                                    const Text_Widget(
+                                      text: "Floor ",
                                       fontSize: 12,
                                       fontweight: FontWeight.w400,
                                       color: grey9B9B,
                                     ),
-                                    SizedBox(
+                                    const SizedBox(
                                       height: 3,
                                     ),
                                     Text_Widget(
@@ -277,13 +277,13 @@ class FacilityReturnServiceDetailsScreen extends StatelessWidget {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text_Widget(
+                                    const Text_Widget(
                                       text: "Room Number",
                                       fontSize: 12,
                                       fontweight: FontWeight.w400,
                                       color: grey9B9B,
                                     ),
-                                    SizedBox(
+                                    const SizedBox(
                                       height: 3,
                                     ),
                                     Text_Widget(
@@ -302,37 +302,17 @@ class FacilityReturnServiceDetailsScreen extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text_Widget(
-                                      text: "Five Gallon Bottle Prize",
-                                      fontSize: 12,
-                                      fontweight: FontWeight.w400,
-                                      color: grey9B9B,
-                                    ),
-                                    SizedBox(
-                                      height: 3,
-                                    ),
-                                    Text_Widget(
-                                      text: "6.5 AED",
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w400,
-                                      color: black1111,
-                                    ),
-                                  ],
-                                ),
                                 if (provider.isExpanded(0))
                                    Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text_Widget(
+                                      const Text_Widget(
                                         text: "Customer ID",
                                         fontSize: 12,
                                         fontweight: FontWeight.w400,
                                         color: grey9B9B,
                                       ),
-                                      SizedBox(
+                                      const SizedBox(
                                         height: 3,
                                       ),
                                       Text_Widget(
@@ -449,13 +429,13 @@ class FacilityReturnServiceDetailsScreen extends StatelessWidget {
                                        Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Text_Widget(
+                                          const Text_Widget(
                                             text: "salesman",
                                             fontSize: 12,
                                             fontweight: FontWeight.w400,
                                             color: grey9B9B,
                                           ),
-                                          SizedBox(
+                                          const SizedBox(
                                             height: 3,
                                           ),
                                           Text_Widget(

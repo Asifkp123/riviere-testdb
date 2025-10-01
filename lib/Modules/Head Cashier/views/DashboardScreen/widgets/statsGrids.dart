@@ -224,8 +224,6 @@ class StatsGridForHeadCashier extends StatelessWidget {
             color: const Color(0xFFEFF6FF),
           ),
         ),
-
-
       ],
     );
   }

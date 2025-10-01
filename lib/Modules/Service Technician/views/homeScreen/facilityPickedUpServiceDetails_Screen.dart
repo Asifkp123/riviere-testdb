@@ -800,8 +800,8 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                     callNextReplacement(
                       ServiceTechnicianHomeScreen(
                         // selectedServiceCategory: "In Progress",
-                        userId: userId,
                         userName: userName,
+                        userId: userId,
                         userPhone: userPhone,
                         userRouteNumber: userRouteNumber,
                         userRegionId: userRegionId,
@@ -811,7 +811,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                       ),
                       context,
                     );
-                    mainPro.setServiceTechCategory("In Progress");
+                    // mainPro.setServiceTechCategory("In Progress");
                   },
                   child: Container(
                     width: width / 2.25,

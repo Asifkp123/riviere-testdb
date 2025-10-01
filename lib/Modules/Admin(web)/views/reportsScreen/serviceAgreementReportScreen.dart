@@ -14,6 +14,9 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'dart:math';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 
+import '../../../Customer Care (Web)/modalClass/modals.dart';
+import '../../controllers/admin_controllers.dart';
+
 class ServiceAgreementReportScreen extends StatelessWidget {
   ServiceAgreementReportScreen({super.key});
 
@@ -24,1420 +27,1421 @@ class ServiceAgreementReportScreen extends StatelessWidget {
     );
   }
 
-  List<String> columnsForNews = [
-    'Region',
-    'Route',
-    'Date&Time',
-    'Staff',
-    'Sales Executive',
-    'Customer Type',
-    'Customer Name',
-    'Customer ID',
-    'Phone Number',
-    'Service Day',
-    'DSR Bottles',
-    'Address',
-    'Building Name',
-    'Building Number',
-    'Floor',
-    'Room Number',
-    'Active Date',
-    'Deposit Gallon Bottles',
-    'Facility Gallon Bottles',
-    'Sales Gallon Bottles',
-    'Facility Hot&Cool Dispenser',
-    'Facility Bottle Rack',
-    'Facility Mini Water Dispenser',
-  ];
-  List<List<String>> rowsForNews = [
-    [
-      'Dubai',
-      'Route-101',
-      '30/09/2024 10:30 AM',
-      'John Doe',
-      'Jane Smith',
-      'Residential',
-      'Alice Johnson',
-      'CUST001',
-      '0501234567',
-      'Monday',
-      '5',
-      '123 Main St',
-      'Building A',
-      '12',
-      '10',
-      '101',
-      '01/01/2024',
-      '2',
-      '3',
-      '4',
-      '1',
-      '1',
-      '0',
-    ],
-    [
-      'Abu Dhabi',
-      'Route-102',
-      '01/10/2024 11:00 AM',
-      'Michael Brown',
-      'Emily Davis',
-      'Commercial',
-      'Bob Williams',
-      'CUST002',
-      '0502345678',
-      'Tuesday',
-      '6',
-      '456 Elm St',
-      'Building B',
-      '20',
-      '5',
-      '202',
-      '02/01/2024',
-      '1',
-      '2',
-      '3',
-      '0',
-      '1',
-      '1',
-    ],
-    [
-      'Al Ain',
-      'Route-103',
-      '02/10/2024 09:00 AM',
-      'Chris Green',
-      'David Wilson',
-      'Residential',
-      'Charlie Harris',
-      'CUST003',
-      '0503456789',
-      'Wednesday',
-      '7',
-      '789 Pine St',
-      'Building C',
-      '22',
-      '8',
-      '303',
-      '03/01/2024',
-      '3',
-      '4',
-      '5',
-      '2',
-      '0',
-      '1',
-    ],
-    [
-      'Ajman',
-      'Route-104',
-      '03/10/2024 08:30 AM',
-      'Patricia White',
-      'Daniel Martinez',
-      'Commercial',
-      'Diana Clark',
-      'CUST004',
-      '0504567890',
-      'Thursday',
-      '8',
-      '101 Maple St',
-      'Building D',
-      '30',
-      '12',
-      '404',
-      '04/01/2024',
-      '2',
-      '3',
-      '4',
-      '1',
-      '1',
-      '0',
-    ],
-    [
-      'Sharjah',
-      'Route-105',
-      '04/10/2024 12:00 PM',
-      'Linda Lewis',
-      'Paul Walker',
-      'Residential',
-      'Eve Robinson',
-      'CUST005',
-      '0505678901',
-      'Friday',
-      '9',
-      '202 Oak St',
-      'Building E',
-      '40',
-      '6',
-      '505',
-      '05/01/2024',
-      '1',
-      '2',
-      '3',
-      '0',
-      '1',
-      '1',
-    ],
-    [
-      'Dubai',
-      'Route-106',
-      '05/10/2024 02:00 PM',
-      'George King',
-      'Sarah Hall',
-      'Commercial',
-      'Frank Wright',
-      'CUST006',
-      '0506789012',
-      'Saturday',
-      '10',
-      '303 Birch St',
-      'Building F',
-      '50',
-      '7',
-      '606',
-      '06/01/2024',
-      '2',
-      '3',
-      '4',
-      '1',
-      '1',
-      '0',
-    ],
-    [
-      'Abu Dhabi',
-      'Route-107',
-      '06/10/2024 03:30 PM',
-      'Henry Scott',
-      'Laura Young',
-      'Residential',
-      'Grace Adams',
-      'CUST007',
-      '0507890123',
-      'Sunday',
-      '11',
-      '404 Cedar St',
-      'Building G',
-      '20',
-      '9',
-      '707',
-      '07/01/2024',
-      '1',
-      '2',
-      '3',
-      '0',
-      '1',
-      '1',
-    ],
-    [
-      'Al Ain',
-      'Route-108',
-      '07/10/2024 04:00 PM',
-      'Irene Baker',
-      'Kevin Nelson',
-      'Commercial',
-      'Hannah Carter',
-      'CUST008',
-      '0508901234',
-      'Monday',
-      '12',
-      '505 Spruce St',
-      'Building H',
-      '10',
-      '11',
-      '808',
-      '08/01/2024',
-      '3',
-      '4',
-      '5',
-      '2',
-      '0',
-      '1',
-    ],
-    [
-      'Ajman',
-      'Route-109',
-      '08/10/2024 05:30 PM',
-      'Jackie Perez',
-      'Louis Turner',
-      'Residential',
-      'Ivy Mitchell',
-      'CUST009',
-      '0509012345',
-      'Tuesday',
-      '13',
-      '606 Willow St',
-      'Building I',
-      '20',
-      '13',
-      '909',
-      '09/01/2024',
-      '2',
-      '3',
-      '4',
-      '1',
-      '1',
-      '0',
-    ],
-    [
-      'Sharjah',
-      'Route-110',
-      '09/10/2024 06:00 PM',
-      'Karen Roberts',
-      'Mark Phillips',
-      'Commercial',
-      'Jackie Evans',
-      'CUST010',
-      '0500123456',
-      'Wednesday',
-      '14',
-      '707 Fir St',
-      'Building J',
-      '30',
-      '15',
-      '1010',
-      '10/01/2024',
-      '1',
-      '2',
-      '3',
-      '0',
-      '1',
-      '1',
-    ],
-  ];
-  List<String> headingsForExtra = [
-    'Region',
-    'Route',
-    'Date&Time',
-    'Extra Bottles',
-    'Staff',
-    'Staff Name',
-    'Customer Type',
-    'Customer Name',
-    'Customer ID',
-    'Phone Number',
-    'Service Day',
-    'DSR Bottles',
-    'Address',
-    'Building Name',
-    'Building Number',
-    'Floor',
-    'Room Number',
-    'Active Date',
-  ];
-  List<List<String>> rowDataForExtra = [
-    [
-      'Dubai',
-      'Route-101',
-      '30/09/2024 10:30 AM',
-      '10',
-      'John Doe',
-      'Jane Smith',
-      'Residential',
-      'Alice Johnson',
-      'CUST001',
-      '0501234567',
-      'Monday',
-      '5',
-      '123 Main St',
-      'Building A',
-      '10',
-      '10',
-      '101',
-      '01/01/2024'
-    ],
-    [
-      'Abu Dhabi',
-      'Route-102',
-      '01/10/2024 11:00 AM',
-      '8',
-      'Michael Brown',
-      'Emily Davis',
-      'Commercial',
-      'Bob Williams',
-      'CUST002',
-      '0502345678',
-      'Tuesday',
-      '6',
-      '456 Elm St',
-      'Building B',
-      '10',
-      '5',
-      '202',
-      '02/01/2024'
-    ],
-    [
-      'Al Ain',
-      'Route-103',
-      '02/10/2024 09:00 AM',
-      '12',
-      'Chris Green',
-      'David Wilson',
-      'Residential',
-      'Charlie Harris',
-      'CUST003',
-      '0503456789',
-      'Wednesday',
-      '7',
-      '789 Pine St',
-      'Building C',
-      '10',
-      '8',
-      '303',
-      '03/01/2024'
-    ],
-    [
-      'Ajman',
-      'Route-104',
-      '03/10/2024 08:30 AM',
-      '15',
-      'Patricia White',
-      'Daniel Martinez',
-      'Commercial',
-      'Diana Clark',
-      'CUST004',
-      '0504567890',
-      'Thursday',
-      '8',
-      '101 Maple St',
-      'Building D',
-      '10',
-      '12',
-      '404',
-      '04/01/2024'
-    ],
-    [
-      'Sharjah',
-      'Route-105',
-      '04/10/2024 12:00 PM',
-      '9',
-      'Linda Lewis',
-      'Paul Walker',
-      'Residential',
-      'Eve Robinson',
-      'CUST005',
-      '0505678901',
-      'Friday',
-      '9',
-      '202 Oak St',
-      'Building E',
-      '10',
-      '6',
-      '505',
-      '05/01/2024'
-    ],
-    [
-      'Dubai',
-      'Route-106',
-      '05/10/2024 02:00 PM',
-      '11',
-      'George King',
-      'Sarah Hall',
-      'Commercial',
-      'Frank Wright',
-      'CUST006',
-      '0506789012',
-      'Saturday',
-      '10',
-      '303 Birch St',
-      'Building F',
-      '10',
-      '7',
-      '606',
-      '06/01/2024'
-    ],
-    [
-      'Abu Dhabi',
-      'Route-107',
-      '06/10/2024 03:30 PM',
-      '7',
-      'Henry Scott',
-      'Laura Young',
-      'Residential',
-      'Grace Adams',
-      'CUST007',
-      '0507890123',
-      'Sunday',
-      '11',
-      '404 Cedar St',
-      'Building G',
-      '10',
-      '9',
-      '707',
-      '07/01/2024'
-    ],
-    [
-      'Al Ain',
-      'Route-108',
-      '07/10/2024 04:00 PM',
-      '13',
-      'Irene Baker',
-      'Kevin Nelson',
-      'Commercial',
-      'Hannah Carter',
-      'CUST008',
-      '0508901234',
-      'Monday',
-      '12',
-      '505 Spruce St',
-      'Building H',
-      '10',
-      '11',
-      '808',
-      '08/01/2024'
-    ],
-  ];
-  List<String> headingsForReturned = [
-    'Region',
-    'Route',
-    'Date&Time',
-    'Returned Bottles',
-    'Remarks',
-    'Staff',
-    'Staff Name',
-    'Customer Type',
-    'Customer Name',
-    'Customer ID',
-    'Phone Number',
-    'Service Day',
-    'DSR Bottles',
-    'Address',
-    'Building Name',
-    'Building Number',
-    'Floor',
-    'Room Number',
-    'Active Date',
-  ];
-  List<List<String>> rowDataForReturned = [
-    [
-      'Dubai',
-      'Route-101',
-      '30/09/2024 10:30 AM',
-      '5',
-      'Damaged',
-      'John Doe',
-      'Jane Smith',
-      'Residential',
-      'Alice Johnson',
-      'CUST001',
-      '0501234567',
-      'Monday',
-      '5',
-      '123 Main St',
-      'Building A',
-      '12',
-      '10',
-      '101',
-      '01/01/2024'
-    ],
-    [
-      'Abu Dhabi',
-      'Route-102',
-      '01/10/2024 11:00 AM',
-      '3',
-      'Expired',
-      'Michael Brown',
-      'Emily Davis',
-      'Commercial',
-      'Bob Williams',
-      'CUST002',
-      '0502345678',
-      'Tuesday',
-      '6',
-      '456 Elm St',
-      'Building B',
-      '20',
-      '5',
-      '202',
-      '02/01/2024'
-    ],
-    [
-      'Al Ain',
-      'Route-103',
-      '02/10/2024 09:00 AM',
-      '7',
-      'Customer Request',
-      'Chris Green',
-      'David Wilson',
-      'Residential',
-      'Charlie Harris',
-      'CUST003',
-      '0503456789',
-      'Wednesday',
-      '7',
-      '789 Pine St',
-      'Building C',
-      '22',
-      '8',
-      '303',
-      '03/01/2024'
-    ],
-    [
-      'Ajman',
-      'Route-104',
-      '03/10/2024 08:30 AM',
-      '4',
-      'Damaged',
-      'Patricia White',
-      'Daniel Martinez',
-      'Commercial',
-      'Diana Clark',
-      'CUST004',
-      '0504567890',
-      'Thursday',
-      '8',
-      '101 Maple St',
-      'Building D',
-      '30',
-      '12',
-      '404',
-      '04/01/2024'
-    ],
-    [
-      'Sharjah',
-      'Route-105',
-      '04/10/2024 12:00 PM',
-      '6',
-      'Expired',
-      'Linda Lewis',
-      'Paul Walker',
-      'Residential',
-      'Eve Robinson',
-      'CUST005',
-      '0505678901',
-      'Friday',
-      '9',
-      '202 Oak St',
-      'Building E',
-      '40',
-      '6',
-      '505',
-      '05/01/2024'
-    ],
-    [
-      'Dubai',
-      'Route-106',
-      '05/10/2024 02:00 PM',
-      '8',
-      'Customer Request',
-      'George King',
-      'Sarah Hall',
-      'Commercial',
-      'Frank Wright',
-      'CUST006',
-      '0506789012',
-      'Saturday',
-      '10',
-      '303 Birch St',
-      'Building F',
-      '50',
-      '7',
-      '606',
-      '06/01/2024'
-    ],
-    [
-      'Abu Dhabi',
-      'Route-107',
-      '06/10/2024 03:30 PM',
-      '2',
-      'Damaged',
-      'Henry Scott',
-      'Laura Young',
-      'Residential',
-      'Grace Adams',
-      'CUST007',
-      '0507890123',
-      'Sunday',
-      '11',
-      '404 Cedar St',
-      'Building G',
-      '20',
-      '9',
-      '707',
-      '07/01/2024'
-    ],
-    [
-      'Al Ain',
-      'Route-108',
-      '07/10/2024 04:00 PM',
-      '9',
-      'Expired',
-      'Irene Baker',
-      'Kevin Nelson',
-      'Commercial',
-      'Hannah Carter',
-      'CUST008',
-      '0508901234',
-      'Monday',
-      '12',
-      '505 Spruce St',
-      'Building H',
-      '10',
-      '11',
-      '808',
-      '08/01/2024'
-    ],
-    [
-      'Ajman',
-      'Route-109',
-      '08/10/2024 05:30 PM',
-      '3',
-      'Customer Request',
-      'Jackie Perez',
-      'Louis Turner',
-      'Residential',
-      'Ivy Mitchell',
-      'CUST009',
-      '0509012345',
-      'Tuesday',
-      '13',
-      '606 Willow St',
-      'Building I',
-      '20',
-      '13',
-      '909',
-      '09/01/2024'
-    ],
-    [
-      'Sharjah',
-      'Route-110',
-      '09/10/2024 06:00 PM',
-      '5',
-      'Damaged',
-      'Karen Roberts',
-      'Mark Phillips',
-      'Commercial',
-      'Jackie Evans',
-      'CUST010',
-      '0500123456',
-      'Wednesday',
-      '14',
-      '707 Fir St',
-      'Building J',
-      '30',
-      '15',
-      '1010',
-      '10/01/2024'
-    ],
-  ];
+  // List<String> columnsForNews = [
+  //   'Region',
+  //   'Route',
+  //   'Date&Time',
+  //   'Staff',
+  //   'Sales Executive',
+  //   'Customer Type',
+  //   'Customer Name',
+  //   'Customer ID',
+  //   'Phone Number',
+  //   'Service Day',
+  //   'DSR Bottles',
+  //   'Address',
+  //   'Building Name',
+  //   'Building Number',
+  //   'Floor',
+  //   'Room Number',
+  //   'Active Date',
+  //   'Deposit Gallon Bottles',
+  //   'Facility Gallon Bottles',
+  //   'Sales Gallon Bottles',
+  //   'Facility Hot&Cool Dispenser',
+  //   'Facility Bottle Rack',
+  //   'Facility Mini Water Dispenser',
+  // ];
+  // List<List<String>> rowsForNews = [
+  //   [
+  //     'Dubai',
+  //     'Route-101',
+  //     '30/09/2024 10:30 AM',
+  //     'John Doe',
+  //     'Jane Smith',
+  //     'Residential',
+  //     'Alice Johnson',
+  //     'CUST001',
+  //     '0501234567',
+  //     'Monday',
+  //     '5',
+  //     '123 Main St',
+  //     'Building A',
+  //     '12',
+  //     '10',
+  //     '101',
+  //     '01/01/2024',
+  //     '2',
+  //     '3',
+  //     '4',
+  //     '1',
+  //     '1',
+  //     '0',
+  //   ],
+  //   [
+  //     'Abu Dhabi',
+  //     'Route-102',
+  //     '01/10/2024 11:00 AM',
+  //     'Michael Brown',
+  //     'Emily Davis',
+  //     'Commercial',
+  //     'Bob Williams',
+  //     'CUST002',
+  //     '0502345678',
+  //     'Tuesday',
+  //     '6',
+  //     '456 Elm St',
+  //     'Building B',
+  //     '20',
+  //     '5',
+  //     '202',
+  //     '02/01/2024',
+  //     '1',
+  //     '2',
+  //     '3',
+  //     '0',
+  //     '1',
+  //     '1',
+  //   ],
+  //   [
+  //     'Al Ain',
+  //     'Route-103',
+  //     '02/10/2024 09:00 AM',
+  //     'Chris Green',
+  //     'David Wilson',
+  //     'Residential',
+  //     'Charlie Harris',
+  //     'CUST003',
+  //     '0503456789',
+  //     'Wednesday',
+  //     '7',
+  //     '789 Pine St',
+  //     'Building C',
+  //     '22',
+  //     '8',
+  //     '303',
+  //     '03/01/2024',
+  //     '3',
+  //     '4',
+  //     '5',
+  //     '2',
+  //     '0',
+  //     '1',
+  //   ],
+  //   [
+  //     'Ajman',
+  //     'Route-104',
+  //     '03/10/2024 08:30 AM',
+  //     'Patricia White',
+  //     'Daniel Martinez',
+  //     'Commercial',
+  //     'Diana Clark',
+  //     'CUST004',
+  //     '0504567890',
+  //     'Thursday',
+  //     '8',
+  //     '101 Maple St',
+  //     'Building D',
+  //     '30',
+  //     '12',
+  //     '404',
+  //     '04/01/2024',
+  //     '2',
+  //     '3',
+  //     '4',
+  //     '1',
+  //     '1',
+  //     '0',
+  //   ],
+  //   [
+  //     'Sharjah',
+  //     'Route-105',
+  //     '04/10/2024 12:00 PM',
+  //     'Linda Lewis',
+  //     'Paul Walker',
+  //     'Residential',
+  //     'Eve Robinson',
+  //     'CUST005',
+  //     '0505678901',
+  //     'Friday',
+  //     '9',
+  //     '202 Oak St',
+  //     'Building E',
+  //     '40',
+  //     '6',
+  //     '505',
+  //     '05/01/2024',
+  //     '1',
+  //     '2',
+  //     '3',
+  //     '0',
+  //     '1',
+  //     '1',
+  //   ],
+  //   [
+  //     'Dubai',
+  //     'Route-106',
+  //     '05/10/2024 02:00 PM',
+  //     'George King',
+  //     'Sarah Hall',
+  //     'Commercial',
+  //     'Frank Wright',
+  //     'CUST006',
+  //     '0506789012',
+  //     'Saturday',
+  //     '10',
+  //     '303 Birch St',
+  //     'Building F',
+  //     '50',
+  //     '7',
+  //     '606',
+  //     '06/01/2024',
+  //     '2',
+  //     '3',
+  //     '4',
+  //     '1',
+  //     '1',
+  //     '0',
+  //   ],
+  //   [
+  //     'Abu Dhabi',
+  //     'Route-107',
+  //     '06/10/2024 03:30 PM',
+  //     'Henry Scott',
+  //     'Laura Young',
+  //     'Residential',
+  //     'Grace Adams',
+  //     'CUST007',
+  //     '0507890123',
+  //     'Sunday',
+  //     '11',
+  //     '404 Cedar St',
+  //     'Building G',
+  //     '20',
+  //     '9',
+  //     '707',
+  //     '07/01/2024',
+  //     '1',
+  //     '2',
+  //     '3',
+  //     '0',
+  //     '1',
+  //     '1',
+  //   ],
+  //   [
+  //     'Al Ain',
+  //     'Route-108',
+  //     '07/10/2024 04:00 PM',
+  //     'Irene Baker',
+  //     'Kevin Nelson',
+  //     'Commercial',
+  //     'Hannah Carter',
+  //     'CUST008',
+  //     '0508901234',
+  //     'Monday',
+  //     '12',
+  //     '505 Spruce St',
+  //     'Building H',
+  //     '10',
+  //     '11',
+  //     '808',
+  //     '08/01/2024',
+  //     '3',
+  //     '4',
+  //     '5',
+  //     '2',
+  //     '0',
+  //     '1',
+  //   ],
+  //   [
+  //     'Ajman',
+  //     'Route-109',
+  //     '08/10/2024 05:30 PM',
+  //     'Jackie Perez',
+  //     'Louis Turner',
+  //     'Residential',
+  //     'Ivy Mitchell',
+  //     'CUST009',
+  //     '0509012345',
+  //     'Tuesday',
+  //     '13',
+  //     '606 Willow St',
+  //     'Building I',
+  //     '20',
+  //     '13',
+  //     '909',
+  //     '09/01/2024',
+  //     '2',
+  //     '3',
+  //     '4',
+  //     '1',
+  //     '1',
+  //     '0',
+  //   ],
+  //   [
+  //     'Sharjah',
+  //     'Route-110',
+  //     '09/10/2024 06:00 PM',
+  //     'Karen Roberts',
+  //     'Mark Phillips',
+  //     'Commercial',
+  //     'Jackie Evans',
+  //     'CUST010',
+  //     '0500123456',
+  //     'Wednesday',
+  //     '14',
+  //     '707 Fir St',
+  //     'Building J',
+  //     '30',
+  //     '15',
+  //     '1010',
+  //     '10/01/2024',
+  //     '1',
+  //     '2',
+  //     '3',
+  //     '0',
+  //     '1',
+  //     '1',
+  //   ],
+  // ];
+  // List<String> headingsForExtra = [
+  //   'Region',
+  //   'Route',
+  //   'Date&Time',
+  //   'Extra Bottles',
+  //   'Staff',
+  //   'Staff Name',
+  //   'Customer Type',
+  //   'Customer Name',
+  //   'Customer ID',
+  //   'Phone Number',
+  //   'Service Day',
+  //   'DSR Bottles',
+  //   'Address',
+  //   'Building Name',
+  //   'Building Number',
+  //   'Floor',
+  //   'Room Number',
+  //   'Active Date',
+  // ];
+  // List<List<String>> rowDataForExtra = [
+  //   [
+  //     'Dubai',
+  //     'Route-101',
+  //     '30/09/2024 10:30 AM',
+  //     '10',
+  //     'John Doe',
+  //     'Jane Smith',
+  //     'Residential',
+  //     'Alice Johnson',
+  //     'CUST001',
+  //     '0501234567',
+  //     'Monday',
+  //     '5',
+  //     '123 Main St',
+  //     'Building A',
+  //     '10',
+  //     '10',
+  //     '101',
+  //     '01/01/2024'
+  //   ],
+  //   [
+  //     'Abu Dhabi',
+  //     'Route-102',
+  //     '01/10/2024 11:00 AM',
+  //     '8',
+  //     'Michael Brown',
+  //     'Emily Davis',
+  //     'Commercial',
+  //     'Bob Williams',
+  //     'CUST002',
+  //     '0502345678',
+  //     'Tuesday',
+  //     '6',
+  //     '456 Elm St',
+  //     'Building B',
+  //     '10',
+  //     '5',
+  //     '202',
+  //     '02/01/2024'
+  //   ],
+  //   [
+  //     'Al Ain',
+  //     'Route-103',
+  //     '02/10/2024 09:00 AM',
+  //     '12',
+  //     'Chris Green',
+  //     'David Wilson',
+  //     'Residential',
+  //     'Charlie Harris',
+  //     'CUST003',
+  //     '0503456789',
+  //     'Wednesday',
+  //     '7',
+  //     '789 Pine St',
+  //     'Building C',
+  //     '10',
+  //     '8',
+  //     '303',
+  //     '03/01/2024'
+  //   ],
+  //   [
+  //     'Ajman',
+  //     'Route-104',
+  //     '03/10/2024 08:30 AM',
+  //     '15',
+  //     'Patricia White',
+  //     'Daniel Martinez',
+  //     'Commercial',
+  //     'Diana Clark',
+  //     'CUST004',
+  //     '0504567890',
+  //     'Thursday',
+  //     '8',
+  //     '101 Maple St',
+  //     'Building D',
+  //     '10',
+  //     '12',
+  //     '404',
+  //     '04/01/2024'
+  //   ],
+  //   [
+  //     'Sharjah',
+  //     'Route-105',
+  //     '04/10/2024 12:00 PM',
+  //     '9',
+  //     'Linda Lewis',
+  //     'Paul Walker',
+  //     'Residential',
+  //     'Eve Robinson',
+  //     'CUST005',
+  //     '0505678901',
+  //     'Friday',
+  //     '9',
+  //     '202 Oak St',
+  //     'Building E',
+  //     '10',
+  //     '6',
+  //     '505',
+  //     '05/01/2024'
+  //   ],
+  //   [
+  //     'Dubai',
+  //     'Route-106',
+  //     '05/10/2024 02:00 PM',
+  //     '11',
+  //     'George King',
+  //     'Sarah Hall',
+  //     'Commercial',
+  //     'Frank Wright',
+  //     'CUST006',
+  //     '0506789012',
+  //     'Saturday',
+  //     '10',
+  //     '303 Birch St',
+  //     'Building F',
+  //     '10',
+  //     '7',
+  //     '606',
+  //     '06/01/2024'
+  //   ],
+  //   [
+  //     'Abu Dhabi',
+  //     'Route-107',
+  //     '06/10/2024 03:30 PM',
+  //     '7',
+  //     'Henry Scott',
+  //     'Laura Young',
+  //     'Residential',
+  //     'Grace Adams',
+  //     'CUST007',
+  //     '0507890123',
+  //     'Sunday',
+  //     '11',
+  //     '404 Cedar St',
+  //     'Building G',
+  //     '10',
+  //     '9',
+  //     '707',
+  //     '07/01/2024'
+  //   ],
+  //   [
+  //     'Al Ain',
+  //     'Route-108',
+  //     '07/10/2024 04:00 PM',
+  //     '13',
+  //     'Irene Baker',
+  //     'Kevin Nelson',
+  //     'Commercial',
+  //     'Hannah Carter',
+  //     'CUST008',
+  //     '0508901234',
+  //     'Monday',
+  //     '12',
+  //     '505 Spruce St',
+  //     'Building H',
+  //     '10',
+  //     '11',
+  //     '808',
+  //     '08/01/2024'
+  //   ],
+  // ];
+  // List<String> headingsForReturned = [
+  //   'Region',
+  //   'Route',
+  //   'Date&Time',
+  //   'Returned Bottles',
+  //   'Remarks',
+  //   'Staff',
+  //   'Staff Name',
+  //   'Customer Type',
+  //   'Customer Name',
+  //   'Customer ID',
+  //   'Phone Number',
+  //   'Service Day',
+  //   'DSR Bottles',
+  //   'Address',
+  //   'Building Name',
+  //   'Building Number',
+  //   'Floor',
+  //   'Room Number',
+  //   'Active Date',
+  // ];
+  // List<List<String>> rowDataForReturned = [
+  //   [
+  //     'Dubai',
+  //     'Route-101',
+  //     '30/09/2024 10:30 AM',
+  //     '5',
+  //     'Damaged',
+  //     'John Doe',
+  //     'Jane Smith',
+  //     'Residential',
+  //     'Alice Johnson',
+  //     'CUST001',
+  //     '0501234567',
+  //     'Monday',
+  //     '5',
+  //     '123 Main St',
+  //     'Building A',
+  //     '12',
+  //     '10',
+  //     '101',
+  //     '01/01/2024'
+  //   ],
+  //   [
+  //     'Abu Dhabi',
+  //     'Route-102',
+  //     '01/10/2024 11:00 AM',
+  //     '3',
+  //     'Expired',
+  //     'Michael Brown',
+  //     'Emily Davis',
+  //     'Commercial',
+  //     'Bob Williams',
+  //     'CUST002',
+  //     '0502345678',
+  //     'Tuesday',
+  //     '6',
+  //     '456 Elm St',
+  //     'Building B',
+  //     '20',
+  //     '5',
+  //     '202',
+  //     '02/01/2024'
+  //   ],
+  //   [
+  //     'Al Ain',
+  //     'Route-103',
+  //     '02/10/2024 09:00 AM',
+  //     '7',
+  //     'Customer Request',
+  //     'Chris Green',
+  //     'David Wilson',
+  //     'Residential',
+  //     'Charlie Harris',
+  //     'CUST003',
+  //     '0503456789',
+  //     'Wednesday',
+  //     '7',
+  //     '789 Pine St',
+  //     'Building C',
+  //     '22',
+  //     '8',
+  //     '303',
+  //     '03/01/2024'
+  //   ],
+  //   [
+  //     'Ajman',
+  //     'Route-104',
+  //     '03/10/2024 08:30 AM',
+  //     '4',
+  //     'Damaged',
+  //     'Patricia White',
+  //     'Daniel Martinez',
+  //     'Commercial',
+  //     'Diana Clark',
+  //     'CUST004',
+  //     '0504567890',
+  //     'Thursday',
+  //     '8',
+  //     '101 Maple St',
+  //     'Building D',
+  //     '30',
+  //     '12',
+  //     '404',
+  //     '04/01/2024'
+  //   ],
+  //   [
+  //     'Sharjah',
+  //     'Route-105',
+  //     '04/10/2024 12:00 PM',
+  //     '6',
+  //     'Expired',
+  //     'Linda Lewis',
+  //     'Paul Walker',
+  //     'Residential',
+  //     'Eve Robinson',
+  //     'CUST005',
+  //     '0505678901',
+  //     'Friday',
+  //     '9',
+  //     '202 Oak St',
+  //     'Building E',
+  //     '40',
+  //     '6',
+  //     '505',
+  //     '05/01/2024'
+  //   ],
+  //   [
+  //     'Dubai',
+  //     'Route-106',
+  //     '05/10/2024 02:00 PM',
+  //     '8',
+  //     'Customer Request',
+  //     'George King',
+  //     'Sarah Hall',
+  //     'Commercial',
+  //     'Frank Wright',
+  //     'CUST006',
+  //     '0506789012',
+  //     'Saturday',
+  //     '10',
+  //     '303 Birch St',
+  //     'Building F',
+  //     '50',
+  //     '7',
+  //     '606',
+  //     '06/01/2024'
+  //   ],
+  //   [
+  //     'Abu Dhabi',
+  //     'Route-107',
+  //     '06/10/2024 03:30 PM',
+  //     '2',
+  //     'Damaged',
+  //     'Henry Scott',
+  //     'Laura Young',
+  //     'Residential',
+  //     'Grace Adams',
+  //     'CUST007',
+  //     '0507890123',
+  //     'Sunday',
+  //     '11',
+  //     '404 Cedar St',
+  //     'Building G',
+  //     '20',
+  //     '9',
+  //     '707',
+  //     '07/01/2024'
+  //   ],
+  //   [
+  //     'Al Ain',
+  //     'Route-108',
+  //     '07/10/2024 04:00 PM',
+  //     '9',
+  //     'Expired',
+  //     'Irene Baker',
+  //     'Kevin Nelson',
+  //     'Commercial',
+  //     'Hannah Carter',
+  //     'CUST008',
+  //     '0508901234',
+  //     'Monday',
+  //     '12',
+  //     '505 Spruce St',
+  //     'Building H',
+  //     '10',
+  //     '11',
+  //     '808',
+  //     '08/01/2024'
+  //   ],
+  //   [
+  //     'Ajman',
+  //     'Route-109',
+  //     '08/10/2024 05:30 PM',
+  //     '3',
+  //     'Customer Request',
+  //     'Jackie Perez',
+  //     'Louis Turner',
+  //     'Residential',
+  //     'Ivy Mitchell',
+  //     'CUST009',
+  //     '0509012345',
+  //     'Tuesday',
+  //     '13',
+  //     '606 Willow St',
+  //     'Building I',
+  //     '20',
+  //     '13',
+  //     '909',
+  //     '09/01/2024'
+  //   ],
+  //   [
+  //     'Sharjah',
+  //     'Route-110',
+  //     '09/10/2024 06:00 PM',
+  //     '5',
+  //     'Damaged',
+  //     'Karen Roberts',
+  //     'Mark Phillips',
+  //     'Commercial',
+  //     'Jackie Evans',
+  //     'CUST010',
+  //     '0500123456',
+  //     'Wednesday',
+  //     '14',
+  //     '707 Fir St',
+  //     'Building J',
+  //     '30',
+  //     '15',
+  //     '1010',
+  //     '10/01/2024'
+  //   ],
+  // ];
 
-  List<String> headingsForLost = [
-    'Region',
-    'Route',
-    'Date&Time',
-    'Lost Bottles',
-    'Damaged Status',
-    'Remarks',
-    'Staff',
-    'Staff Name',
-    'Customer Type',
-    'Customer Name',
-    'Customer ID',
-    'Phone Number',
-    'Service Day',
-    'DSR Bottles',
-    'Address',
-    'Building Name',
-    'Building Number',
-    'Floor',
-    'Room Number',
-    'Active Date',
-  ];
-  List<List<String>> rowDataForLost = [
-    [
-      'Dubai',
-      'Route-101',
-      '30/09/2024 10:30 AM',
-      '5',
-      'Yes',
-      'Damaged during delivery',
-      'John Doe',
-      'Jane Smith',
-      'Residential',
-      'Alice Johnson',
-      'CUST001',
-      '0501234567',
-      'Monday',
-      '5',
-      '123 Main St',
-      'Building A',
-      '12',
-      '10',
-      '101',
-      '01/01/2024'
-    ],
-    [
-      'Abu Dhabi',
-      'Route-102',
-      '01/10/2024 11:00 AM',
-      '3',
-      'No',
-      'Lost in transit',
-      'Michael Brown',
-      'Emily Davis',
-      'Commercial',
-      'Bob Williams',
-      'CUST002',
-      '0502345678',
-      'Tuesday',
-      '6',
-      '456 Elm St',
-      'Building B',
-      '20',
-      '5',
-      '202',
-      '02/01/2024'
-    ],
-    [
-      'Al Ain',
-      'Route-103',
-      '02/10/2024 09:00 AM',
-      '7',
-      'Yes',
-      'Damaged during unloading',
-      'Chris Green',
-      'David Wilson',
-      'Residential',
-      'Charlie Harris',
-      'CUST003',
-      '0503456789',
-      'Wednesday',
-      '7',
-      '789 Pine St',
-      'Building C',
-      '22',
-      '8',
-      '303',
-      '03/01/2024'
-    ],
-    [
-      'Ajman',
-      'Route-104',
-      '03/10/2024 08:30 AM',
-      '4',
-      'No',
-      'Lost at customer site',
-      'Patricia White',
-      'Daniel Martinez',
-      'Commercial',
-      'Diana Clark',
-      'CUST004',
-      '0504567890',
-      'Thursday',
-      '8',
-      '101 Maple St',
-      'Building D',
-      '30',
-      '12',
-      '404',
-      '04/01/2024'
-    ],
-    [
-      'Sharjah',
-      'Route-105',
-      '04/10/2024 12:00 PM',
-      '6',
-      'Yes',
-      'Damaged in warehouse',
-      'Linda Lewis',
-      'Paul Walker',
-      'Residential',
-      'Eve Robinson',
-      'CUST005',
-      '0505678901',
-      'Friday',
-      '9',
-      '202 Oak St',
-      'Building E',
-      '40',
-      '6',
-      '505',
-      '05/01/2024'
-    ],
-    [
-      'Dubai',
-      'Route-106',
-      '05/10/2024 02:00 PM',
-      '8',
-      'No',
-      'Lost during delivery',
-      'George King',
-      'Sarah Hall',
-      'Commercial',
-      'Frank Wright',
-      'CUST006',
-      '0506789012',
-      'Saturday',
-      '10',
-      '303 Birch St',
-      'Building F',
-      '50',
-      '7',
-      '606',
-      '06/01/2024'
-    ],
-    [
-      'Abu Dhabi',
-      'Route-107',
-      '06/10/2024 03:30 PM',
-      '2',
-      'Yes',
-      'Damaged during transit',
-      'Henry Scott',
-      'Laura Young',
-      'Residential',
-      'Grace Adams',
-      'CUST007',
-      '0507890123',
-      'Sunday',
-      '11',
-      '404 Cedar St',
-      'Building G',
-      '20',
-      '9',
-      '707',
-      '07/01/2024'
-    ],
-    [
-      'Al Ain',
-      'Route-108',
-      '07/10/2024 04:00 PM',
-      '9',
-      'No',
-      'Lost at warehouse',
-      'Irene Baker',
-      'Kevin Nelson',
-      'Commercial',
-      'Hannah Carter',
-      'CUST008',
-      '0508901234',
-      'Monday',
-      '12',
-      '505 Spruce St',
-      'Building H',
-      '10',
-      '11',
-      '808',
-      '08/01/2024'
-    ],
-    [
-      'Ajman',
-      'Route-109',
-      '08/10/2024 05:30 PM',
-      '3',
-      'Yes',
-      'Damaged at customer site',
-      'Jackie Perez',
-      'Louis Turner',
-      'Residential',
-      'Ivy Mitchell',
-      'CUST009',
-      '0509012345',
-      'Tuesday',
-      '13',
-      '606 Willow St',
-      'Building I',
-      '20',
-      '13',
-      '909',
-      '09/01/2024'
-    ],
-    [
-      'Sharjah',
-      'Route-110',
-      '09/10/2024 06:00 PM',
-      '5',
-      'No',
-      'Lost during unloading',
-      'Karen Roberts',
-      'Mark Phillips',
-      'Commercial',
-      'Jackie Evans',
-      'CUST010',
-      '0500123456',
-      'Wednesday',
-      '14',
-      '707 Fir St',
-      'Building J',
-      '30',
-      '15',
-      '1010',
-      '10/01/2024'
-    ],
-  ];
+  // List<String> headingsForLost = [
+  //   'Region',
+  //   'Route',
+  //   'Date&Time',
+  //   'Lost Bottles',
+  //   'Damaged Status',
+  //   'Remarks',
+  //   'Staff',
+  //   'Staff Name',
+  //   'Customer Type',
+  //   'Customer Name',
+  //   'Customer ID',
+  //   'Phone Number',
+  //   'Service Day',
+  //   'DSR Bottles',
+  //   'Address',
+  //   'Building Name',
+  //   'Building Number',
+  //   'Floor',
+  //   'Room Number',
+  //   'Active Date',
+  // ];
+  // List<List<String>> rowDataForLost = [
+  //   [
+  //     'Dubai',
+  //     'Route-101',
+  //     '30/09/2024 10:30 AM',
+  //     '5',
+  //     'Yes',
+  //     'Damaged during delivery',
+  //     'John Doe',
+  //     'Jane Smith',
+  //     'Residential',
+  //     'Alice Johnson',
+  //     'CUST001',
+  //     '0501234567',
+  //     'Monday',
+  //     '5',
+  //     '123 Main St',
+  //     'Building A',
+  //     '12',
+  //     '10',
+  //     '101',
+  //     '01/01/2024'
+  //   ],
+  //   [
+  //     'Abu Dhabi',
+  //     'Route-102',
+  //     '01/10/2024 11:00 AM',
+  //     '3',
+  //     'No',
+  //     'Lost in transit',
+  //     'Michael Brown',
+  //     'Emily Davis',
+  //     'Commercial',
+  //     'Bob Williams',
+  //     'CUST002',
+  //     '0502345678',
+  //     'Tuesday',
+  //     '6',
+  //     '456 Elm St',
+  //     'Building B',
+  //     '20',
+  //     '5',
+  //     '202',
+  //     '02/01/2024'
+  //   ],
+  //   [
+  //     'Al Ain',
+  //     'Route-103',
+  //     '02/10/2024 09:00 AM',
+  //     '7',
+  //     'Yes',
+  //     'Damaged during unloading',
+  //     'Chris Green',
+  //     'David Wilson',
+  //     'Residential',
+  //     'Charlie Harris',
+  //     'CUST003',
+  //     '0503456789',
+  //     'Wednesday',
+  //     '7',
+  //     '789 Pine St',
+  //     'Building C',
+  //     '22',
+  //     '8',
+  //     '303',
+  //     '03/01/2024'
+  //   ],
+  //   [
+  //     'Ajman',
+  //     'Route-104',
+  //     '03/10/2024 08:30 AM',
+  //     '4',
+  //     'No',
+  //     'Lost at customer site',
+  //     'Patricia White',
+  //     'Daniel Martinez',
+  //     'Commercial',
+  //     'Diana Clark',
+  //     'CUST004',
+  //     '0504567890',
+  //     'Thursday',
+  //     '8',
+  //     '101 Maple St',
+  //     'Building D',
+  //     '30',
+  //     '12',
+  //     '404',
+  //     '04/01/2024'
+  //   ],
+  //   [
+  //     'Sharjah',
+  //     'Route-105',
+  //     '04/10/2024 12:00 PM',
+  //     '6',
+  //     'Yes',
+  //     'Damaged in warehouse',
+  //     'Linda Lewis',
+  //     'Paul Walker',
+  //     'Residential',
+  //     'Eve Robinson',
+  //     'CUST005',
+  //     '0505678901',
+  //     'Friday',
+  //     '9',
+  //     '202 Oak St',
+  //     'Building E',
+  //     '40',
+  //     '6',
+  //     '505',
+  //     '05/01/2024'
+  //   ],
+  //   [
+  //     'Dubai',
+  //     'Route-106',
+  //     '05/10/2024 02:00 PM',
+  //     '8',
+  //     'No',
+  //     'Lost during delivery',
+  //     'George King',
+  //     'Sarah Hall',
+  //     'Commercial',
+  //     'Frank Wright',
+  //     'CUST006',
+  //     '0506789012',
+  //     'Saturday',
+  //     '10',
+  //     '303 Birch St',
+  //     'Building F',
+  //     '50',
+  //     '7',
+  //     '606',
+  //     '06/01/2024'
+  //   ],
+  //   [
+  //     'Abu Dhabi',
+  //     'Route-107',
+  //     '06/10/2024 03:30 PM',
+  //     '2',
+  //     'Yes',
+  //     'Damaged during transit',
+  //     'Henry Scott',
+  //     'Laura Young',
+  //     'Residential',
+  //     'Grace Adams',
+  //     'CUST007',
+  //     '0507890123',
+  //     'Sunday',
+  //     '11',
+  //     '404 Cedar St',
+  //     'Building G',
+  //     '20',
+  //     '9',
+  //     '707',
+  //     '07/01/2024'
+  //   ],
+  //   [
+  //     'Al Ain',
+  //     'Route-108',
+  //     '07/10/2024 04:00 PM',
+  //     '9',
+  //     'No',
+  //     'Lost at warehouse',
+  //     'Irene Baker',
+  //     'Kevin Nelson',
+  //     'Commercial',
+  //     'Hannah Carter',
+  //     'CUST008',
+  //     '0508901234',
+  //     'Monday',
+  //     '12',
+  //     '505 Spruce St',
+  //     'Building H',
+  //     '10',
+  //     '11',
+  //     '808',
+  //     '08/01/2024'
+  //   ],
+  //   [
+  //     'Ajman',
+  //     'Route-109',
+  //     '08/10/2024 05:30 PM',
+  //     '3',
+  //     'Yes',
+  //     'Damaged at customer site',
+  //     'Jackie Perez',
+  //     'Louis Turner',
+  //     'Residential',
+  //     'Ivy Mitchell',
+  //     'CUST009',
+  //     '0509012345',
+  //     'Tuesday',
+  //     '13',
+  //     '606 Willow St',
+  //     'Building I',
+  //     '20',
+  //     '13',
+  //     '909',
+  //     '09/01/2024'
+  //   ],
+  //   [
+  //     'Sharjah',
+  //     'Route-110',
+  //     '09/10/2024 06:00 PM',
+  //     '5',
+  //     'No',
+  //     'Lost during unloading',
+  //     'Karen Roberts',
+  //     'Mark Phillips',
+  //     'Commercial',
+  //     'Jackie Evans',
+  //     'CUST010',
+  //     '0500123456',
+  //     'Wednesday',
+  //     '14',
+  //     '707 Fir St',
+  //     'Building J',
+  //     '30',
+  //     '15',
+  //     '1010',
+  //     '10/01/2024'
+  //   ],
+  // ];
 
-  List<String> headingsForCancelled = [
-    'Region',
-    'Route',
-    'Date&Time',
-    'Cancelled Bottles',
-    'Remarks',
-    'Deposit Return',
-    'Staff',
-    'Staff Name',
-    'Customer Type',
-    'Customer Name',
-    'Customer ID',
-    'Phone Number',
-    'Service Day',
-    'DSR Bottles',
-    'Address',
-    'Building Name',
-    'Building Number',
-    'Floor',
-    'Room Number',
-    'Active Date',
-  ];
-  List<List<String>> rowDataForCancel = [
-    [
-      'Dubai',
-      'Route-101',
-      '30/09/2024 10:30 AM',
-      '5',
-      'Customer Request',
-      'Yes',
-      'John Doe',
-      'Jane Smith',
-      'Residential',
-      'Alice Johnson',
-      'CUST001',
-      '0501234567',
-      'Monday',
-      '5',
-      '123 Main St',
-      'Building A',
-      '12',
-      '10',
-      '101',
-      '01/01/2024'
-    ],
-    [
-      'Abu Dhabi',
-      'Route-102',
-      '01/10/2024 11:00 AM',
-      '3',
-      'Damaged',
-      'No',
-      'Michael Brown',
-      'Emily Davis',
-      'Commercial',
-      'Bob Williams',
-      'CUST002',
-      '0502345678',
-      'Tuesday',
-      '6',
-      '456 Elm St',
-      'Building B',
-      '20',
-      '5',
-      '202',
-      '02/01/2024'
-    ],
-    [
-      'Al Ain',
-      'Route-103',
-      '02/10/2024 09:00 AM',
-      '7',
-      'Expired',
-      'Yes',
-      'Chris Green',
-      'David Wilson',
-      'Residential',
-      'Charlie Harris',
-      'CUST003',
-      '0503456789',
-      'Wednesday',
-      '7',
-      '789 Pine St',
-      'Building C',
-      '22',
-      '8',
-      '303',
-      '03/01/2024'
-    ],
-    [
-      'Ajman',
-      'Route-104',
-      '03/10/2024 08:30 AM',
-      '4',
-      'Customer Request',
-      'No',
-      'Patricia White',
-      'Daniel Martinez',
-      'Commercial',
-      'Diana Clark',
-      'CUST004',
-      '0504567890',
-      'Thursday',
-      '8',
-      '101 Maple St',
-      'Building D',
-      '30',
-      '12',
-      '404',
-      '04/01/2024'
-    ],
-    [
-      'Sharjah',
-      'Route-105',
-      '04/10/2024 12:00 PM',
-      '6',
-      'Damaged',
-      'Yes',
-      'Linda Lewis',
-      'Paul Walker',
-      'Residential',
-      'Eve Robinson',
-      'CUST005',
-      '0505678901',
-      'Friday',
-      '9',
-      '202 Oak St',
-      'Building E',
-      '40',
-      '6',
-      '505',
-      '05/01/2024'
-    ],
-    [
-      'Dubai',
-      'Route-106',
-      '05/10/2024 02:00 PM',
-      '8',
-      'Expired',
-      'No',
-      'George King',
-      'Sarah Hall',
-      'Commercial',
-      'Frank Wright',
-      'CUST006',
-      '0506789012',
-      'Saturday',
-      '10',
-      '303 Birch St',
-      'Building F',
-      '50',
-      '7',
-      '606',
-      '06/01/2024'
-    ],
-    [
-      'Abu Dhabi',
-      'Route-107',
-      '06/10/2024 03:30 PM',
-      '2',
-      'Customer Request',
-      'Yes',
-      'Henry Scott',
-      'Laura Young',
-      'Residential',
-      'Grace Adams',
-      'CUST007',
-      '0507890123',
-      'Sunday',
-      '11',
-      '404 Cedar St',
-      'Building G',
-      '20',
-      '9',
-      '707',
-      '07/01/2024'
-    ],
-    [
-      'Al Ain',
-      'Route-108',
-      '07/10/2024 04:00 PM',
-      '9',
-      'Damaged',
-      'No',
-      'Irene Baker',
-      'Kevin Nelson',
-      'Commercial',
-      'Hannah Carter',
-      'CUST008',
-      '0508901234',
-      'Monday',
-      '12',
-      '505 Spruce St',
-      'Building H',
-      '10',
-      '11',
-      '808',
-      '08/01/2024'
-    ],
-    [
-      'Ajman',
-      'Route-109',
-      '08/10/2024 05:30 PM',
-      '3',
-      'Expired',
-      'Yes',
-      'Jackie Perez',
-      'Louis Turner',
-      'Residential',
-      'Ivy Mitchell',
-      'CUST009',
-      '0509012345',
-      'Tuesday',
-      '13',
-      '606 Willow St',
-      'Building I',
-      '20',
-      '13',
-      '909',
-      '09/01/2024'
-    ],
-    [
-      'Sharjah',
-      'Route-110',
-      '09/10/2024 06:00 PM',
-      '5',
-      'Customer Request',
-      'No',
-      'Karen Roberts',
-      'Mark Phillips',
-      'Commercial',
-      'Jackie Evans',
-      'CUST010',
-      '0500123456',
-      'Wednesday',
-      '14',
-      '707 Fir St',
-      'Building J',
-      '30',
-      '15',
-      '1010',
-      '10/01/2024'
-    ],
-  ];
+  // List<String> headingsForCancelled = [
+  //   'Region',
+  //   'Route',
+  //   'Date&Time',
+  //   'Cancelled Bottles',
+  //   'Remarks',
+  //   'Deposit Return',
+  //   'Staff',
+  //   'Staff Name',
+  //   'Customer Type',
+  //   'Customer Name',
+  //   'Customer ID',
+  //   'Phone Number',
+  //   'Service Day',
+  //   'DSR Bottles',
+  //   'Address',
+  //   'Building Name',
+  //   'Building Number',
+  //   'Floor',
+  //   'Room Number',
+  //   'Active Date',
+  // ];
+  // List<List<String>> rowDataForCancel = [
+  //   [
+  //     'Dubai',
+  //     'Route-101',
+  //     '30/09/2024 10:30 AM',
+  //     '5',
+  //     'Customer Request',
+  //     'Yes',
+  //     'John Doe',
+  //     'Jane Smith',
+  //     'Residential',
+  //     'Alice Johnson',
+  //     'CUST001',
+  //     '0501234567',
+  //     'Monday',
+  //     '5',
+  //     '123 Main St',
+  //     'Building A',
+  //     '12',
+  //     '10',
+  //     '101',
+  //     '01/01/2024'
+  //   ],
+  //   [
+  //     'Abu Dhabi',
+  //     'Route-102',
+  //     '01/10/2024 11:00 AM',
+  //     '3',
+  //     'Damaged',
+  //     'No',
+  //     'Michael Brown',
+  //     'Emily Davis',
+  //     'Commercial',
+  //     'Bob Williams',
+  //     'CUST002',
+  //     '0502345678',
+  //     'Tuesday',
+  //     '6',
+  //     '456 Elm St',
+  //     'Building B',
+  //     '20',
+  //     '5',
+  //     '202',
+  //     '02/01/2024'
+  //   ],
+  //   [
+  //     'Al Ain',
+  //     'Route-103',
+  //     '02/10/2024 09:00 AM',
+  //     '7',
+  //     'Expired',
+  //     'Yes',
+  //     'Chris Green',
+  //     'David Wilson',
+  //     'Residential',
+  //     'Charlie Harris',
+  //     'CUST003',
+  //     '0503456789',
+  //     'Wednesday',
+  //     '7',
+  //     '789 Pine St',
+  //     'Building C',
+  //     '22',
+  //     '8',
+  //     '303',
+  //     '03/01/2024'
+  //   ],
+  //   [
+  //     'Ajman',
+  //     'Route-104',
+  //     '03/10/2024 08:30 AM',
+  //     '4',
+  //     'Customer Request',
+  //     'No',
+  //     'Patricia White',
+  //     'Daniel Martinez',
+  //     'Commercial',
+  //     'Diana Clark',
+  //     'CUST004',
+  //     '0504567890',
+  //     'Thursday',
+  //     '8',
+  //     '101 Maple St',
+  //     'Building D',
+  //     '30',
+  //     '12',
+  //     '404',
+  //     '04/01/2024'
+  //   ],
+  //   [
+  //     'Sharjah',
+  //     'Route-105',
+  //     '04/10/2024 12:00 PM',
+  //     '6',
+  //     'Damaged',
+  //     'Yes',
+  //     'Linda Lewis',
+  //     'Paul Walker',
+  //     'Residential',
+  //     'Eve Robinson',
+  //     'CUST005',
+  //     '0505678901',
+  //     'Friday',
+  //     '9',
+  //     '202 Oak St',
+  //     'Building E',
+  //     '40',
+  //     '6',
+  //     '505',
+  //     '05/01/2024'
+  //   ],
+  //   [
+  //     'Dubai',
+  //     'Route-106',
+  //     '05/10/2024 02:00 PM',
+  //     '8',
+  //     'Expired',
+  //     'No',
+  //     'George King',
+  //     'Sarah Hall',
+  //     'Commercial',
+  //     'Frank Wright',
+  //     'CUST006',
+  //     '0506789012',
+  //     'Saturday',
+  //     '10',
+  //     '303 Birch St',
+  //     'Building F',
+  //     '50',
+  //     '7',
+  //     '606',
+  //     '06/01/2024'
+  //   ],
+  //   [
+  //     'Abu Dhabi',
+  //     'Route-107',
+  //     '06/10/2024 03:30 PM',
+  //     '2',
+  //     'Customer Request',
+  //     'Yes',
+  //     'Henry Scott',
+  //     'Laura Young',
+  //     'Residential',
+  //     'Grace Adams',
+  //     'CUST007',
+  //     '0507890123',
+  //     'Sunday',
+  //     '11',
+  //     '404 Cedar St',
+  //     'Building G',
+  //     '20',
+  //     '9',
+  //     '707',
+  //     '07/01/2024'
+  //   ],
+  //   [
+  //     'Al Ain',
+  //     'Route-108',
+  //     '07/10/2024 04:00 PM',
+  //     '9',
+  //     'Damaged',
+  //     'No',
+  //     'Irene Baker',
+  //     'Kevin Nelson',
+  //     'Commercial',
+  //     'Hannah Carter',
+  //     'CUST008',
+  //     '0508901234',
+  //     'Monday',
+  //     '12',
+  //     '505 Spruce St',
+  //     'Building H',
+  //     '10',
+  //     '11',
+  //     '808',
+  //     '08/01/2024'
+  //   ],
+  //   [
+  //     'Ajman',
+  //     'Route-109',
+  //     '08/10/2024 05:30 PM',
+  //     '3',
+  //     'Expired',
+  //     'Yes',
+  //     'Jackie Perez',
+  //     'Louis Turner',
+  //     'Residential',
+  //     'Ivy Mitchell',
+  //     'CUST009',
+  //     '0509012345',
+  //     'Tuesday',
+  //     '13',
+  //     '606 Willow St',
+  //     'Building I',
+  //     '20',
+  //     '13',
+  //     '909',
+  //     '09/01/2024'
+  //   ],
+  //   [
+  //     'Sharjah',
+  //     'Route-110',
+  //     '09/10/2024 06:00 PM',
+  //     '5',
+  //     'Customer Request',
+  //     'No',
+  //     'Karen Roberts',
+  //     'Mark Phillips',
+  //     'Commercial',
+  //     'Jackie Evans',
+  //     'CUST010',
+  //     '0500123456',
+  //     'Wednesday',
+  //     '14',
+  //     '707 Fir St',
+  //     'Building J',
+  //     '30',
+  //     '15',
+  //     '1010',
+  //     '10/01/2024'
+  //   ],
+  // ];
 
-  Widget _buildDataTable(
-      List<String> columns, List<List<String>> rows, BuildContext context) {
-    final paginationProvider = Provider.of<PaginationProvider>(context);
-    final paginatedRows = paginationProvider.getPaginatedData(rows);
+  // Widget _buildDataTable(
+  //     List<String> columns, List<List<String>> rows, BuildContext context) {
+  //   final paginationProvider = Provider.of<PaginationProvider>(context);
+  //   final paginatedRows = paginationProvider.getPaginatedData(rows);
+  //
+  //   final startIndex =
+  //       (paginationProvider.currentPage - 1) * paginationProvider.itemsPerPage;
+  //
+  //   return SizedBox(
+  //     width: double.infinity,
+  //     child: SingleChildScrollView(
+  //       scrollDirection: Axis.horizontal,
+  //       child: ConstrainedBox(
+  //         constraints:
+  //             BoxConstraints(minWidth: MediaQuery.of(context).size.width - 32),
+  //         child: Theme(
+  //           data: Theme.of(context).copyWith(
+  //             dataTableTheme: DataTableThemeData(
+  //               headingTextStyle: const TextStyle(
+  //                 fontSize: 14,
+  //                 fontWeight: FontWeight.w500,
+  //                 color: Colors.white,
+  //               ),
+  //               dataTextStyle: const TextStyle(fontSize: 14),
+  //               horizontalMargin: 12,
+  //               columnSpacing: 20,
+  //               dividerThickness: 0.5,
+  //               headingRowColor: MaterialStateProperty.all(blueF3FF),
+  //             ),
+  //           ),
+  //           child: DataTable(
+  //             border: TableBorder.all(
+  //               color: Colors.white,
+  //               width: 1.5,
+  //             ),
+  //             decoration: const BoxDecoration(
+  //               color: Colors.white,
+  //             ),
+  //             columns: [
+  //               const DataColumn(
+  //                 label: Text(
+  //                   'SL',
+  //                   style: TextStyle(
+  //                       color: black1111,
+  //                       fontSize: 14,
+  //                       fontWeight: FontWeight.w600),
+  //                 ),
+  //               ),
+  //               ...columns.map((column) => DataColumn(
+  //                     label: Text(
+  //                       column,
+  //                       style: const TextStyle(
+  //                           color: black1111,
+  //                           fontSize: 14,
+  //                           fontWeight: FontWeight.w600),
+  //                     ),
+  //                   )),
+  //             ],
+  //             rows: List.generate(
+  //               paginatedRows.length,
+  //               (index) => DataRow(
+  //                 color: MaterialStateProperty.all(
+  //                   index.isEven ? Colors.white : whiteF5F5,
+  //                 ),
+  //                 cells: [
+  //                   DataCell(Text(
+  //                     '${startIndex + index + 1}',
+  //                     style: const TextStyle(
+  //                         color: Color(0xFF545454),
+  //                         fontSize: 14,
+  //                         fontWeight: FontWeight.w600),
+  //                   )),
+  //                   ...paginatedRows[index].map((cell) => DataCell(Text(
+  //                         cell,
+  //                         style: const TextStyle(
+  //                             color: Color(0xFF545454),
+  //                             fontSize: 14,
+  //                             fontWeight: FontWeight.w600),
+  //                       ))),
+  //                 ],
+  //               ),
+  //             ),
+  //           ),
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
+  //
+  // Widget _buildPagination(List<List<String>> currentRows) {
+  //   return Consumer<PaginationProvider>(
+  //     builder: (context, paginationProvider, child) {
+  //       int totalItems = currentRows.length;
+  //       int itemsPerPage = paginationProvider.itemsPerPage;
+  //       int totalPages = (totalItems / itemsPerPage).ceil();
+  //       int currentPage = paginationProvider.currentPage;
+  //
+  //       // Don't show pagination if there's only one page
+  //       if (totalPages <= 1) return const SizedBox();
+  //
+  //       if (totalPages <= 1) return const SizedBox();
+  //
+  //       return Container(
+  //         padding: const EdgeInsets.symmetric(vertical: 8),
+  //         decoration: const BoxDecoration(
+  //           color: whiteFFFF,
+  //           boxShadow: [
+  //             BoxShadow(
+  //               color: Color(0x1F000000),
+  //               offset: Offset(0, -1),
+  //               blurRadius: 16.6,
+  //             ),
+  //           ],
+  //         ),
+  //         child: Row(
+  //           mainAxisAlignment: MainAxisAlignment.center,
+  //           children: [
+  //             // Previous page button
+  //             IconButton(
+  //               icon: const Icon(Icons.chevron_left),
+  //               onPressed: currentPage > 1
+  //                   ? () => paginationProvider.previousPage()
+  //                   : null,
+  //               color: currentPage > 1 ? const Color(0xFF3F9DE0) : Colors.grey,
+  //             ),
+  //
+  //             // First page
+  //             if (totalPages > 0)
+  //               _buildPageButton(1, currentPage, paginationProvider),
+  //
+  //             // Ellipsis if needed
+  //             if (currentPage > 3)
+  //               const Padding(
+  //                 padding: EdgeInsets.symmetric(horizontal: 8),
+  //                 child: Text('...', style: TextStyle(color: Colors.grey)),
+  //               ),
+  //
+  //             // Current page and surrounding pages
+  //             for (int i = math.max(2, currentPage - 1);
+  //                 i <= math.min(totalPages - 1, currentPage + 1);
+  //                 i++)
+  //               _buildPageButton(i, currentPage, paginationProvider),
+  //
+  //             // Ellipsis if needed
+  //             if (currentPage < totalPages - 2)
+  //               const Padding(
+  //                 padding: EdgeInsets.symmetric(horizontal: 8),
+  //                 child: Text('...', style: TextStyle(color: Colors.grey)),
+  //               ),
+  //
+  //             // Last page
+  //             if (totalPages > 1)
+  //               _buildPageButton(totalPages, currentPage, paginationProvider),
+  //
+  //             // Next page button
+  //             IconButton(
+  //               icon: const Icon(Icons.chevron_right),
+  //               onPressed: currentPage < totalPages
+  //                   ? () => paginationProvider.nextPage(totalPages)
+  //                   : null,
+  //               color: currentPage < totalPages
+  //                   ? const Color(0xFF3F9DE0)
+  //                   : Colors.grey,
+  //             ),
+  //           ],
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
+  //
+  // Widget _buildPageButton(
+  //     int pageNum, int currentPage, PaginationProvider provider) {
+  //   return TextButton(
+  //     onPressed: () => provider.setPage(pageNum),
+  //     child: Text(
+  //       '$pageNum',
+  //       style: TextStyle(
+  //         color: currentPage == pageNum ? const Color(0xFF3F9DE0) : Colors.grey,
+  //         fontWeight:
+  //             currentPage == pageNum ? FontWeight.bold : FontWeight.normal,
+  //       ),
+  //     ),
+  //   );
+  // }
 
-    final startIndex =
-        (paginationProvider.currentPage - 1) * paginationProvider.itemsPerPage;
-
-    return SizedBox(
-      width: double.infinity,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints:
-              BoxConstraints(minWidth: MediaQuery.of(context).size.width - 32),
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              dataTableTheme: DataTableThemeData(
-                headingTextStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                ),
-                dataTextStyle: const TextStyle(fontSize: 14),
-                horizontalMargin: 12,
-                columnSpacing: 20,
-                dividerThickness: 0.5,
-                headingRowColor: MaterialStateProperty.all(blueF3FF),
-              ),
-            ),
-            child: DataTable(
-              border: TableBorder.all(
-                color: Colors.white,
-                width: 1.5,
-              ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-              ),
-              columns: [
-                const DataColumn(
-                  label: Text(
-                    'SL',
-                    style: TextStyle(
-                        color: black1111,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600),
-                  ),
-                ),
-                ...columns.map((column) => DataColumn(
-                      label: Text(
-                        column,
-                        style: const TextStyle(
-                            color: black1111,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600),
-                      ),
-                    )),
-              ],
-              rows: List.generate(
-                paginatedRows.length,
-                (index) => DataRow(
-                  color: MaterialStateProperty.all(
-                    index.isEven ? Colors.white : whiteF5F5,
-                  ),
-                  cells: [
-                    DataCell(Text(
-                      '${startIndex + index + 1}',
-                      style: const TextStyle(
-                          color: Color(0xFF545454),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600),
-                    )),
-                    ...paginatedRows[index].map((cell) => DataCell(Text(
-                          cell,
-                          style: const TextStyle(
-                              color: Color(0xFF545454),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600),
-                        ))),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPagination(List<List<String>> currentRows) {
-    return Consumer<PaginationProvider>(
-      builder: (context, paginationProvider, child) {
-        int totalItems = currentRows.length;
-        int itemsPerPage = paginationProvider.itemsPerPage;
-        int totalPages = (totalItems / itemsPerPage).ceil();
-        int currentPage = paginationProvider.currentPage;
-
-        // Don't show pagination if there's only one page
-        if (totalPages <= 1) return const SizedBox();
-
-        if (totalPages <= 1) return const SizedBox();
-
-        return Container(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: const BoxDecoration(
-            color: whiteFFFF,
-            boxShadow: [
-              BoxShadow(
-                color: Color(0x1F000000),
-                offset: Offset(0, -1),
-                blurRadius: 16.6,
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Previous page button
-              IconButton(
-                icon: const Icon(Icons.chevron_left),
-                onPressed: currentPage > 1
-                    ? () => paginationProvider.previousPage()
-                    : null,
-                color: currentPage > 1 ? const Color(0xFF3F9DE0) : Colors.grey,
-              ),
-
-              // First page
-              if (totalPages > 0)
-                _buildPageButton(1, currentPage, paginationProvider),
-
-              // Ellipsis if needed
-              if (currentPage > 3)
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8),
-                  child: Text('...', style: TextStyle(color: Colors.grey)),
-                ),
-
-              // Current page and surrounding pages
-              for (int i = math.max(2, currentPage - 1);
-                  i <= math.min(totalPages - 1, currentPage + 1);
-                  i++)
-                _buildPageButton(i, currentPage, paginationProvider),
-
-              // Ellipsis if needed
-              if (currentPage < totalPages - 2)
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8),
-                  child: Text('...', style: TextStyle(color: Colors.grey)),
-                ),
-
-              // Last page
-              if (totalPages > 1)
-                _buildPageButton(totalPages, currentPage, paginationProvider),
-
-              // Next page button
-              IconButton(
-                icon: const Icon(Icons.chevron_right),
-                onPressed: currentPage < totalPages
-                    ? () => paginationProvider.nextPage(totalPages)
-                    : null,
-                color: currentPage < totalPages
-                    ? const Color(0xFF3F9DE0)
-                    : Colors.grey,
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildPageButton(
-      int pageNum, int currentPage, PaginationProvider provider) {
-    return TextButton(
-      onPressed: () => provider.setPage(pageNum),
-      child: Text(
-        '$pageNum',
-        style: TextStyle(
-          color: currentPage == pageNum ? const Color(0xFF3F9DE0) : Colors.grey,
-          fontWeight:
-              currentPage == pageNum ? FontWeight.bold : FontWeight.normal,
-        ),
-      ),
-    );
-  }
-
-  Widget _getTableForFilter(String filter, BuildContext context) {
-    final paginationProvider =
-        Provider.of<PaginationProvider>(context, listen: false);
-    paginationProvider.setTableType(filter);
-
-    List<List<String>> currentRows;
-    List<String> currentColumns;
-
-    switch (filter) {
-      case 'New':
-        currentColumns = columnsForNews;
-        currentRows = rowsForNews;
-        break;
-      case 'Extra':
-        currentColumns = headingsForExtra;
-        currentRows = rowDataForExtra;
-        break;
-      case 'Return':
-        currentColumns = headingsForReturned;
-        currentRows = rowDataForReturned;
-        break;
-      case 'Lost':
-        currentColumns = headingsForLost;
-        currentRows = rowDataForLost;
-        break;
-      case 'Cancel':
-        currentColumns = headingsForCancelled;
-        currentRows = rowDataForCancel;
-        break;
-      default:
-        currentColumns = columnsForNews;
-        currentRows = rowsForNews;
-    }
-
-    return Column(
-      children: [
-        _buildDataTable(currentColumns, currentRows, context),
-        // if (currentRows.isNotEmpty)
-        //   Padding(
-        //     padding: const EdgeInsets.all(16),
-        //     child: _buildPagination(currentRows),
-        //   ),
-      ],
-    );
-  }
+  // Widget _getTableForFilter(String filter, BuildContext context) {
+  //   final paginationProvider =
+  //       Provider.of<PaginationProvider>(context, listen: false);
+  //   paginationProvider.setTableType(filter);
+  //
+  //   List<List<String>> currentRows;
+  //   List<String> currentColumns;
+  //
+  //   switch (filter) {
+  //     case 'New':
+  //       currentColumns = columnsForNews;
+  //       currentRows = rowsForNews;
+  //       break;
+  //     case 'Extra':
+  //       currentColumns = headingsForExtra;
+  //       currentRows = rowDataForExtra;
+  //       break;
+  //     case 'Return':
+  //       currentColumns = headingsForReturned;
+  //       currentRows = rowDataForReturned;
+  //       break;
+  //     case 'Lost':
+  //       currentColumns = headingsForLost;
+  //       currentRows = rowDataForLost;
+  //       break;
+  //     case 'Cancel':
+  //       currentColumns = headingsForCancelled;
+  //       currentRows = rowDataForCancel;
+  //       break;
+  //     default:
+  //       currentColumns = columnsForNews;
+  //       currentRows = rowsForNews;
+  //   }
+  //
+  //   return Column(
+  //     children: [
+  //       _buildDataTable(currentColumns, currentRows, context),
+  //       // if (currentRows.isNotEmpty)
+  //       //   Padding(
+  //       //     padding: const EdgeInsets.all(16),
+  //       //     child: _buildPagination(currentRows),
+  //       //   ),
+  //     ],
+  //   );
+  // }
+// Simple version - just replace your existing method
 
   @override
   Widget build(BuildContext context) {
@@ -1455,8 +1459,8 @@ class ServiceAgreementReportScreen extends StatelessWidget {
               topRight: Radius.circular(12),
             ),
           ),
-          child: Consumer<AdminWebProvider>(
-            builder: (context, filterProvider, child) {
+          child: Consumer<AdminProvider>(
+            builder: (context1, filterProvider, child) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -1837,7 +1841,8 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                 onTap: () {
                                   filterProvider
                                       .setSelectedServiceAgreementFilter(
-                                          filter);
+                                          filter == 'New'?'NEW':filter == 'Extra'?'EXTRA':filter == 'Return'?'RETURN'
+                                              :filter == 'Lost'?'LOST':filter == 'Cancel'?'CANCEL':'NEW', context);
                                 },
                                 child: Container(
                                   height: 45,
@@ -1845,11 +1850,12 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                   padding: const EdgeInsets.only(
                                       top: 8, bottom: 8, left: 16, right: 16),
                                   decoration: BoxDecoration(
-                                    color: filterProvider
-                                                .selectedServiceAgreementFilter ==
-                                            filter
-                                        ? const Color(0xFF3F9DE0)
-                                        : Colors.white,
+                                    color: filterProvider.selectedServiceAgreementFilter =='NEW'? filter == 'New'? const Color(0xFF3F9DE0) : Colors.white
+                                        :filterProvider.selectedServiceAgreementFilter =='EXTRA'? filter == 'Extra'? const Color(0xFF3F9DE0) : Colors.white
+                                        :filterProvider.selectedServiceAgreementFilter =='RETURN'? filter == 'Return'? const Color(0xFF3F9DE0) : Colors.white
+                                        :filterProvider.selectedServiceAgreementFilter =='LOST'? filter == 'Lost'? const Color(0xFF3F9DE0) : Colors.white
+                                        :filterProvider.selectedServiceAgreementFilter =='CANCEL'? filter == 'Cancel' ? const Color(0xFF3F9DE0) : Colors.white
+                                        :Colors.white,
                                     boxShadow: [
                                       BoxShadow(
                                         color: Colors.black.withOpacity(0.2),
@@ -1869,11 +1875,12 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                         filter,
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
-                                          color: filterProvider
-                                                      .selectedServiceAgreementFilter ==
-                                                  filter
-                                              ? Colors.white
-                                              : Colors.black,
+                                          color: filterProvider.selectedServiceAgreementFilter =='NEW'? filter == 'New'? Colors.white : Colors.black
+                                              :filterProvider.selectedServiceAgreementFilter =='EXTRA'? filter == 'Extra'? Colors.white : Colors.black
+                                              :filterProvider.selectedServiceAgreementFilter =='RETURN'? filter == 'Return'? Colors.white : Colors.black
+                                              :filterProvider.selectedServiceAgreementFilter =='LOST'? filter == 'Lost'? Colors.white : Colors.black
+                                              :filterProvider.selectedServiceAgreementFilter =='CANCEL'? filter == 'Cancel' ? Colors.white : Colors.black
+                                              :Colors.black,
                                           fontSize: 14,
                                           fontWeight: FontWeight.w600,
                                         ),
@@ -2014,24 +2021,24 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                         filterProvider.selectedServiceAgreementFilter, context),
                   ),
 
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: _buildPagination(filterProvider
-                                .selectedServiceAgreementFilter ==
-                            'New'
-                        ? rowsForNews
-                        : filterProvider.selectedServiceAgreementFilter ==
-                                'Extra'
-                            ? rowDataForExtra
-                            : filterProvider.selectedServiceAgreementFilter ==
-                                    'Return'
-                                ? rowDataForReturned
-                                : filterProvider
-                                            .selectedServiceAgreementFilter ==
-                                        'Lost'
-                                    ? rowDataForLost
-                                    : rowDataForCancel),
-                  ),
+                  // Padding(
+                  //   padding: const EdgeInsets.all(16),
+                  //   child: _buildPagination(filterProvider
+                  //               .selectedServiceAgreementFilter ==
+                  //           'New'
+                  //       ? rowsForNews
+                  //       : filterProvider.selectedServiceAgreementFilter ==
+                  //               'Extra'
+                  //           ? rowDataForExtra
+                  //           : filterProvider.selectedServiceAgreementFilter ==
+                  //                   'Return'
+                  //               ? rowDataForReturned
+                  //               : filterProvider
+                  //                           .selectedServiceAgreementFilter ==
+                  //                       'Lost'
+                  //                   ? rowDataForLost
+                  //                   : rowDataForCancel),
+                  // ),
                 ],
               );
             },
@@ -2162,5 +2169,857 @@ class ServiceAgreementReportScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+// ==================== NEW AGREEMENT TABLE ====================
+class NewAgreementTable extends StatelessWidget {
+  const NewAgreementTable({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final agreementProvider = Provider.of<AdminProvider>(context);
+    final paginationProvider = Provider.of<PaginationProvider>(context);
+
+    if (agreementProvider.isLoadingFetchPendingTask) {
+      return const Padding(
+        padding: EdgeInsets.all(32.0),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (agreementProvider.filterServiceAgreementReportList.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.all(32.0),
+        child: Center(child: Text('No data available')),
+      );
+    }
+
+    List<ServiceAgreementModel> paginatedModels = paginationProvider.getPaginatedData(
+        agreementProvider.filterServiceAgreementReportList
+    );
+    final startIndex = (paginationProvider.currentPage - 1) * paginationProvider.itemsPerPage;
+
+    return SizedBox(
+      width: double.infinity,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
+          dataRowMinHeight: 40,
+          dataRowMaxHeight: double.infinity,
+          headingRowColor: MaterialStateProperty.all(blueF3FF),
+          border: TableBorder.all(color: Colors.white, width: 1.5),
+          columns: const [
+            DataColumn(label: Text('SL',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Region',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Route',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Date&Time', style: TextStyle(
+                color: black1111,
+                fontSize: 14,
+                fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Staff', style: TextStyle(
+                color: black1111,
+                fontSize: 14,
+                fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Customer Type',  style: TextStyle(
+                color: black1111,
+                fontSize: 14,
+                fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Customer Name',  style: TextStyle(
+                color: black1111,
+                fontSize: 14,
+                fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Customer ID',  style: TextStyle(
+                color: black1111,
+                fontSize: 14,
+                fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Phone Number',  style: TextStyle(
+                color: black1111,
+                fontSize: 14,
+                fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Service Day',  style: TextStyle(
+                color: black1111,
+                fontSize: 14,
+                fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('DSR Bottles',  style: TextStyle(
+                color: black1111,
+                fontSize: 14,
+                fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Address',  style: TextStyle(
+                color: black1111,
+                fontSize: 14,
+                fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Building Name',  style: TextStyle(
+                color: black1111,
+                fontSize: 14,
+                fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Building Number',  style: TextStyle(
+                color: black1111,
+                fontSize: 14,
+                fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Floor',  style: TextStyle(
+                color: black1111,
+                fontSize: 14,
+                fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Room Number',  style: TextStyle(
+                color: black1111,
+                fontSize: 14,
+                fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Products & Quantity',  style: TextStyle(
+                color: black1111,
+                fontSize: 14,
+                fontWeight: FontWeight.w600),)),
+
+          ],
+          rows: List.generate(paginatedModels.length, (index) {
+            final model = paginatedModels[index];
+            final dateTime = _formatDateTime(model.addedByDateMillis);
+
+            return DataRow(
+              color: MaterialStateProperty.all(
+                  index.isEven ? Colors.white : const Color(0xFFF5F5F5)
+              ),
+              cells: [
+                DataCell(Text('${startIndex + index + 1}')),
+                DataCell(Text(model.region,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.route,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(dateTime,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.addedByName,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerType,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerName,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerId,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerPhone,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.serviceDay,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.dsrBottle.toString(),style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.streetName??'',style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.buildingName,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.buildingNumber,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.floorNumber ?? '',style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.roomNumber ?? '',style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(_buildProductAndQuantityCell(model)),
+
+              ],
+            );
+          }),
+        ),
+      ),
+    );
+  }
+
+  String _formatDateTime(int millis) {
+    if (millis == 0) return '';
+    final date = DateTime.fromMillisecondsSinceEpoch(millis);
+    return '${date.day}/${date.month}/${date.year} ${date.hour}:${date.minute}';
+  }
+}
+
+Widget _buildProductAndQuantityCell(ServiceAgreementModel model) {
+  final List<String> productNames = [];
+  final List<String> productQuantities = [];
+
+  /// Five Gallon (Deposit / Facility / Sales)
+  if ((model.fiveGallonBottle?['DEPOSIT'] ?? 0) > 0) {
+    productNames.add("Five Gallon - Deposit");
+    productQuantities.add(model.fiveGallonBottle?['DEPOSIT'].toString() ?? "0");
+  }
+  if ((model.fiveGallonBottle?['FACILITY'] ?? 0) > 0) {
+    productNames.add("Five Gallon - Facility");
+    productQuantities.add(model.fiveGallonBottle?['FACILITY'].toString() ?? "0");
+  }
+  if ((model.fiveGallonBottle?['TOTAL_COUNT'] ?? 0) > 0) {
+    productNames.add("Five Gallon - Sales");
+    productQuantities.add(model.fiveGallonBottle?['TOTAL_COUNT'].toString() ?? "0");
+  }
+
+  /// Other Products
+  if ((model.products?['HOT_COOL_DISPENSER'] ?? 0) > 0) {
+    productNames.add("Hot & Cool Dispenser");
+    productQuantities.add(model.products?['HOT_COOL_DISPENSER'].toString() ?? "0");
+  }
+  if ((model.products?['BOTTLE_RACK'] ?? 0) > 0) {
+    productNames.add("Bottle Rack");
+    productQuantities.add(model.products?['BOTTLE_RACK'].toString() ?? "0");
+  }
+  if ((model.products?['MINI_DISPENSER'] ?? 0) > 0) {
+    productNames.add("Mini Dispenser");
+    productQuantities.add(model.products?['MINI_DISPENSER'].toString() ?? "0");
+  }
+
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: productNames.isEmpty
+          ? [Text("")]
+          : List.generate(productNames.length, (i) {
+        return Text("${productNames[i]} - ${productQuantities[i]}",
+          style: const TextStyle(
+            color: Color(0xFF545454),
+            fontSize: 14,
+            fontWeight: FontWeight.w600),);
+      }),
+    ),
+  );
+}
+
+
+// ==================== EXTRA AGREEMENT TABLE ====================
+class ExtraAgreementTable extends StatelessWidget {
+  const ExtraAgreementTable({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final agreementProvider = Provider.of<AdminProvider>(context);
+    final paginationProvider = Provider.of<PaginationProvider>(context);
+
+    if (agreementProvider.isLoadingFetchPendingTask) {
+      return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator()));
+    }
+
+    if (agreementProvider.filterServiceAgreementReportList.isEmpty) {
+      return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: Text('No data available')));
+    }
+
+    List<ServiceAgreementModel> paginatedModels = paginationProvider.getPaginatedData(
+        agreementProvider.filterServiceAgreementReportList
+    );
+    final startIndex = (paginationProvider.currentPage - 1) * paginationProvider.itemsPerPage;
+
+    return SizedBox(
+      width: double.infinity,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
+          dataRowMinHeight: 40,
+          dataRowMaxHeight: double.infinity,
+          headingRowColor: MaterialStateProperty.all(blueF3FF),
+          border: TableBorder.all(color: Colors.white, width: 1.5),          columns: const [
+            DataColumn(label: Text('SL', style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Region',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Route',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Date&Time',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Extra Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Staff', style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Staff Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Customer Type',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Phone Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Service Day',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('DSR Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Address',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Building Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Building Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Floor',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Room Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Products & Quantity',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+          ],
+          rows: List.generate(paginatedModels.length, (index) {
+            final model = paginatedModels[index];
+            final dateTime = _formatDateTime(model.addedByDateMillis);
+
+            return DataRow(
+              color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
+              cells: [
+                DataCell(Text('${startIndex + index + 1}')),
+                DataCell(Text(model.region,style: const TextStyle(
+            color: Color(0xFF545454),
+            fontSize: 14,
+            fontWeight: FontWeight.w600),),),
+                DataCell(Text(model.route,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(dateTime,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text((model.extraDeposit + model.extraFacility).toString())),
+                DataCell(Text(model.addedById,style: const TextStyle(
+            color: Color(0xFF545454),
+            fontSize: 14,
+            fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.addedByName,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerType,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerName,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerId,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerPhone,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.serviceDay,
+                  style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.dsrBottle.toString(),
+                  style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.streetName,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.buildingName,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.buildingNumber,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.floorNumber ?? '',style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.roomNumber ?? '',style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(_buildProductAndQuantityCell(model)),
+              ],
+            );
+          }),
+        ),
+      ),
+    );
+  }
+
+  String _formatDateTime(int millis) {
+    if (millis == 0) return '';
+    final date = DateTime.fromMillisecondsSinceEpoch(millis);
+    return '${date.day}/${date.month}/${date.year} ${date.hour}:${date.minute}';
+  }
+}
+
+// ==================== RETURN AGREEMENT TABLE ====================
+class ReturnAgreementTable extends StatelessWidget {
+  const ReturnAgreementTable({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final agreementProvider = Provider.of<AdminProvider>(context);
+    final paginationProvider = Provider.of<PaginationProvider>(context);
+
+    if (agreementProvider.isLoadingFetchPendingTask) {
+      return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator()));
+    }
+
+    if (agreementProvider.filterServiceAgreementReportList.isEmpty) {
+      return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: Text('No data available')));
+    }
+
+    List<ServiceAgreementModel> paginatedModels = paginationProvider.getPaginatedData(
+        agreementProvider.filterServiceAgreementReportList
+    );
+    final startIndex = (paginationProvider.currentPage - 1) * paginationProvider.itemsPerPage;
+
+    return SizedBox(
+      width: double.infinity,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
+          dataRowMinHeight: 40,
+          dataRowMaxHeight: double.infinity,
+          headingRowColor: MaterialStateProperty.all(blueF3FF),
+          border: TableBorder.all(color: Colors.white, width: 1.5),
+          columns: const [
+            DataColumn(label: Text('SL',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Region',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Route',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Date&Time',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Returned Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Remarks',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Staff',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Staff Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Customer Type',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Phone Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Service Day',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('DSR Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Address',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Building Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Building Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Floor',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Room Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Products & Quantity',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+          ],
+          rows: List.generate(paginatedModels.length, (index) {
+            final model = paginatedModels[index];
+            final dateTime = _formatDateTime(model.addedByDateMillis);
+
+            return DataRow(
+              color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
+              cells: [
+                DataCell(Text('${startIndex + index + 1}')),
+                DataCell(Text(model.region,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.route,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(dateTime,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.requiredBottle.toString(),style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.remark,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.addedById,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.addedByName,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerType,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerName,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerId,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerPhone,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.serviceDay,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.dsrBottle.toString(),style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.streetName,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.buildingName,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.buildingNumber,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.floorNumber ?? '',style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.roomNumber ?? '',style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(_buildProductAndQuantityCell(model)),
+              ],
+            );
+          }),
+        ),
+      ),
+    );
+  }
+
+  String _formatDateTime(int millis) {
+    if (millis == 0) return '';
+    final date = DateTime.fromMillisecondsSinceEpoch(millis);
+    return '${date.day}/${date.month}/${date.year} ${date.hour}:${date.minute}';
+  }
+}
+
+// ==================== LOST AGREEMENT TABLE ====================
+class LostAgreementTable extends StatelessWidget {
+  const LostAgreementTable({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final agreementProvider = Provider.of<AdminProvider>(context);
+    final paginationProvider = Provider.of<PaginationProvider>(context);
+
+    if (agreementProvider.isLoadingFetchPendingTask) {
+      return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator()));
+    }
+
+    if (agreementProvider.filterServiceAgreementReportList.isEmpty) {
+      return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: Text('No data available')));
+    }
+
+    List<ServiceAgreementModel> paginatedModels = paginationProvider.getPaginatedData(
+        agreementProvider.filterServiceAgreementReportList
+    );
+    final startIndex = (paginationProvider.currentPage - 1) * paginationProvider.itemsPerPage;
+
+    return SizedBox(
+      width: double.infinity,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
+          dataRowMinHeight: 40,
+          dataRowMaxHeight: double.infinity,
+          headingRowColor: MaterialStateProperty.all(blueF3FF),
+          border: TableBorder.all(color: Colors.white, width: 1.5),
+          columns: const [
+            DataColumn(label: Text('SL',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Region',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Route',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Date&Time',   style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Lost Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Damaged Status',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Remarks',   style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Staff',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Staff Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Customer Type',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Phone Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Service Day',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('DSR Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Address',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Building Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Building Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Floor',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Room Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Products & Quantity',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+          ],
+          rows: List.generate(paginatedModels.length, (index) {
+            final model = paginatedModels[index];
+            final dateTime = _formatDateTime(model.addedByDateMillis);
+
+            return DataRow(
+              color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
+              cells: [
+                DataCell(Text('${startIndex + index + 1}')),
+                DataCell(Text(model.region,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.route,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(dateTime,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.requiredBottle.toString(),style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text('Yes',style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.remark,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.addedById,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.addedByName,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerType,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerName,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerId,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerPhone,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.serviceDay,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.dsrBottle.toString(),style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.streetName,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.buildingName,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.buildingNumber,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.floorNumber ?? '',style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.roomNumber ?? '',style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(_buildProductAndQuantityCell(model)),
+              ],
+            );
+          }),
+        ),
+      ),
+    );
+  }
+
+  String _formatDateTime(int millis) {
+    if (millis == 0) return '';
+    final date = DateTime.fromMillisecondsSinceEpoch(millis);
+    return '${date.day}/${date.month}/${date.year} ${date.hour}:${date.minute}';
+  }
+}
+
+// ==================== CANCEL AGREEMENT TABLE ====================
+class CancelAgreementTable extends StatelessWidget {
+  const CancelAgreementTable({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final agreementProvider = Provider.of<AdminProvider>(context);
+    final paginationProvider = Provider.of<PaginationProvider>(context);
+
+    if (agreementProvider.isLoadingFetchPendingTask) {
+      return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator()));
+    }
+
+    if (agreementProvider.filterServiceAgreementReportList.isEmpty) {
+      return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: Text('No data available')));
+    }
+
+    List<ServiceAgreementModel> paginatedModels = paginationProvider.getPaginatedData(
+        agreementProvider.filterServiceAgreementReportList
+    );
+    final startIndex = (paginationProvider.currentPage - 1) * paginationProvider.itemsPerPage;
+
+    return SizedBox(
+      width: double.infinity,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
+          dataRowMinHeight: 40,
+          dataRowMaxHeight: double.infinity,
+          headingRowColor: MaterialStateProperty.all(blueF3FF),
+          border: TableBorder.all(color: Colors.white, width: 1.5),
+          columns: const [
+            DataColumn(label: Text('SL',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Region',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Route',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Date&Time',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Cancelled Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Remarks',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Deposit Return',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Staff',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Staff Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Customer Type',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Phone Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Service Day',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('DSR Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Address',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Building Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Building Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Floor',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Room Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Products & Quantity',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+          ],
+          rows: List.generate(paginatedModels.length, (index) {
+            final model = paginatedModels[index];
+            final dateTime = _formatDateTime(model.addedByDateMillis);
+
+            return DataRow(
+              color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
+              cells: [
+                DataCell(Text('${startIndex + index + 1}')),
+                DataCell(Text(model.region,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.route,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(dateTime,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.requiredBottle.toString(),style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.remark,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text('Yes',style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.addedById,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.addedByName,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerType,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerName,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerId,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerPhone,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.serviceDay,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.dsrBottle.toString(),style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.streetName,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.buildingName,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.buildingNumber,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.floorNumber ?? '',style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.roomNumber ?? '',style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(_buildProductAndQuantityCell(model)),
+              ],
+            );
+          }),
+        ),
+      ),
+    );
+  }
+
+  String _formatDateTime(int millis) {
+    if (millis == 0) return '';
+    final date = DateTime.fromMillisecondsSinceEpoch(millis);
+    return '${date.day}/${date.month}/${date.year} ${date.hour}:${date.minute}';
+  }
+}
+
+Widget _getTableForFilter(String filter, BuildContext context) {
+  switch (filter) {
+    case 'NEW':
+      return const NewAgreementTable();
+    case 'EXTRA':
+      return const ExtraAgreementTable();
+    case 'RETURN':
+      return const ReturnAgreementTable();
+    case 'LOST':
+      return const LostAgreementTable();
+    case 'CANCEL':
+      return const CancelAgreementTable();
+    default:
+      return const NewAgreementTable();
   }
 }
