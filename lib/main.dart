@@ -188,7 +188,6 @@ void main() async {
 //   }
 
   if (kIsWeb) {
-
     await Firebase.initializeApp(
       options: const FirebaseOptions(
         apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
@@ -568,10 +567,10 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',sa`lesmanRegion: '',),
             // home: const LoopScreen(),
-            home: SplashScreenForAdmin(),
+            // home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home: LoginScreenForCustomerCare(),
-            //  home: SplashScreenForAdmin(),
+             home: SplashScreenForAdmin(),
             // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
             // home: LoginScreenForCashier(),
             // home: LoginScreenForHC(),
@@ -583,7 +582,7 @@ class MyApp extends StatelessWidget {
             //  home: HomeScreen_CustomerCare(),
             // home:LoginScreenForStoreManager(),
             // home:SplashScreenForFinanceManager(),
-            // home:ActivitiesNewStructure(),
+            // home:PendingTaskCallTypeDescription(),
           );
         });
   }

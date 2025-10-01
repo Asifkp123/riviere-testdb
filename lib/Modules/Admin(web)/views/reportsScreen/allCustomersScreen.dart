@@ -732,7 +732,14 @@ class AllCustomersScreen extends StatelessWidget {
                 builder: (context,va,child) {
                   return Padding(
                   padding: const EdgeInsets.all(16),
-                  child:  va.isLoadingCustomers?const CircularProgressIndicator(color: blue0DED,constraints: BoxConstraints(minHeight: 24,minWidth: 24),):_buildPagination(width,height),
+                  child:  va.isLoadingCustomers?const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(color: blue0DED,
+                      // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
+                    ),
+                  )
+                      :_buildPagination(width,height),
                   );
                 }
               ),

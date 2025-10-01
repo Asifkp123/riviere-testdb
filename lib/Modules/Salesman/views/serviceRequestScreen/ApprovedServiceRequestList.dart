@@ -18,11 +18,12 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../Constants/my_functions.dart';
 import '../homeScreen/views/phoneOrderScreen/replace_screen.dart';
 
-class Approvedservicerequestlist extends StatefulWidget {
+class Approvedservicerequestlist extends StatelessWidget {
   final String addedById;
   final String addedByName;
   final String addedByPhone;
   final String addedRoute; // Added to match Servicerequestlistscreen
+  final String regionId; // Added to match Servicerequestlistscreen
 
   const Approvedservicerequestlist({
     super.key,
@@ -30,29 +31,16 @@ class Approvedservicerequestlist extends StatefulWidget {
     required this.addedByName,
     required this.addedByPhone,
     required this.addedRoute,
+    required this.regionId,
   });
-
-  @override
-  State<Approvedservicerequestlist> createState() => _ApprovedservicerequestlistState();
-}
-
-class _ApprovedservicerequestlistState extends State<Approvedservicerequestlist> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchApprovedServiceRequests(widget.addedRoute);
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
     return IssueListScreen(
-      addedById: widget.addedById,
-      addedByName: widget.addedByName,
-      addedByPhone: widget.addedByPhone,
-      addedRoute: widget.addedRoute,
+      addedById: addedById,
+      addedByName: addedByName,
+      addedByPhone: addedByPhone,
+      addedRoute: addedRoute,
     );
   }
 }
@@ -71,27 +59,6 @@ class IssueListScreen extends StatelessWidget {
     required this.addedRoute,
   });
 
-  static  Map<String, Widget Function(BuildContext, String, String, String)>
-  _statusToScreen = {
-    // 'Pending': (context, id, name, phone) => ServiceScreenForPhoneOrders(
-    //   addedById: id,
-    //   addedByName: name,
-    //   addedByPhone: phone,
-    //   request: request,
-
-    // ),
-    // 'Serviced': (context, id, name, phone) => ServicedForServicedList(
-    //   addedById: id,
-    //   addedByName: name,
-    //   addedByPhone: phone,
-    // ),
-    // 'Returned From Store': (context, id, name, phone) =>
-    //     ServiceAgreementForStandBySecond(
-    //       addedById: id,
-    //       addedByName: name,
-    //       addedByPhone: phone,requestId: r,
-    //     ),
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -99,22 +66,6 @@ class IssueListScreen extends StatelessWidget {
       builder: (context, controller, child) {
         if (controller.isLoading) {
           return const Center(child: CircularProgressIndicator());
-        }
-
-        if (controller.error != null) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text('Error: ${controller.error}'),
-                const SizedBox(height: 16),
-                ElevatedButton(
-                  onPressed: () => controller.fetchApprovedServiceRequests(addedRoute),
-                  child: const Text('Retry'),
-                ),
-              ],
-            ),
-          );
         }
 
         if (controller.approvedserviceRequests.isEmpty) {
@@ -131,23 +82,10 @@ class IssueListScreen extends StatelessWidget {
           itemBuilder: (context, index) {
             final request = controller.approvedserviceRequests[index];
             return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
               child: InkWell(
                 onTap: () {
-                  final screenBuilder = _statusToScreen[request.requestStatus];
-                  if (screenBuilder != null) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => screenBuilder(
-                          context,
-                          addedById,
-                          addedByName,
-                          addedByPhone,
-                        ),
-                      ),
-                    );
-                  }
+
                 },
                 child: IssueCard(
                   request: request,
@@ -229,42 +167,28 @@ class IssueCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                // Container(
-                //   constraints: const BoxConstraints(maxWidth: 120),
-                //   padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
-                //   decoration: BoxDecoration(
-                //     color: request.requestStatus == 'Pending' ? redDE6E6 : greenFCE6,
-                //     borderRadius: BorderRadius.circular(18),
-                //   ),
-                //   child: Row(
-                //     mainAxisAlignment: MainAxisAlignment.center,
-                //     mainAxisSize: MainAxisSize.min,
-                //     children: [
-                //       Flexible(
-                //         child: Text_Widget(
-                //           text: request.requestStatus,
-                //           fontSize: width / 36.25,
-                //           fontweight: FontWeight.w400,
-                //           color: request.requestStatus == 'Pending'
-                //               ? orange8000
-                //               : greenA140,
-                //           textOverflow: TextOverflow.ellipsis,
-                //         ),
-                //       ),
-                //       // sizedBoxWT3,
-                //       // Image.asset(
-                //       //   request.requestStatus == 'Pending'
-                //       //       ? 'assets/images/avg_pace.png'
-                //       //       : request.requestStatus == 'Serviced'
-                //       //       ? 'assets/images/power-service.png'
-                //       //       : 'assets/images/truck-return.png',
-                //       //   scale: 4,
-                //       //   width: 16,
-                //       //   height: 16,
-                //       // ),
-                //     ],
-                //   ),
-                // ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
+                  decoration: BoxDecoration(
+                    color: greenFCE6,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text_Widget(
+                        text:"Returned",
+                        fontSize: 12,
+                        fontweight: FontWeight.w400,
+                        color: greenA140,
+                      ),
+                      sizedBoxWT3,
+                      Image.asset('assets/images/truck-return.png',
+                        scale: 3.5,
+                        color:greenA140,
+                      )
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -279,11 +203,11 @@ class IssueCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
                     image: DecorationImage(
-                      image: request.servicePhoto.isNotEmpty
-                          ? NetworkImage(request.servicePhoto)
-                          : AssetImage('assets/images/water.png') as ImageProvider,
+                      image: request.serviceProductImage!=null
+                          ? MemoryImage(request.serviceProductImage!)
+                          : const AssetImage('assets/images/cooler.jpg') as ImageProvider,
                       fit: BoxFit.cover,
-                      onError: (exception, stackTrace) => AssetImage('assets/images/water.png'),
+                      onError: (exception, stackTrace) => const AssetImage('assets/images/cooler.jpg'),
                     ),
                   ),
                 ),
@@ -298,25 +222,19 @@ class IssueCard extends StatelessWidget {
                         fontweight: FontWeight.w600,
                         fontSize: 16,
                       ),
-                      Text_Widget(
-                        text: request.customerType, // Adjust if needed
-                        color: Colors.black,
-                        fontweight: FontWeight.w500,
-                        fontSize: 10,
-                      ),
                       const SizedBox(height: 4),
                       Text_Widget(
                         text: request.complaintDetails,
                         fontSize: 12,
                         fontweight: wt400,
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
                             formatDate((request.createdDate)),
-                            style: TextStyle(color: Colors.grey, fontSize: 12),
+                            style: const TextStyle(color: Colors.grey, fontSize: 12),
                           ),
 
                         ],
@@ -370,16 +288,6 @@ class IssueCard extends StatelessWidget {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
-                                InkWell(
-                                  onTap: () {
-                                    value1.launchGoogleMaps();
-                                    print('map Button clicked');
-                                  },
-                                  child: Image.asset(
-                                    'assets/mapButton.png',
-                                    scale: 2.9,
-                                  ),
-                                ),
                                 sizedBoxWT10,
                                 InkWell(
                                   onTap: () {

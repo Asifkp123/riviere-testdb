@@ -647,6 +647,7 @@ class CustomerCareWebProvider with ChangeNotifier {
         remark: data["CANCELLED_REMARKS"] as String? ?? "",
         addedByPhone: data['ADDED_BY_PHONE']as String? ?? "",
         serviceDay: data['DELIVERY_DAY']as String? ?? "",
+        streetName: data['STREET']as String? ?? "",
       ));
     }
 
@@ -1715,6 +1716,7 @@ class CustomerCareWebProvider with ChangeNotifier {
           remark: data["CANCELLED_REMARKS"] as String? ?? "",
           addedByPhone: data['ADDED_BY_PHONE']as String? ?? "",
           serviceDay: data['DELIVERY_DAY']as String? ?? "",
+          streetName: data['STREET']as String? ?? "",
 
         );
 

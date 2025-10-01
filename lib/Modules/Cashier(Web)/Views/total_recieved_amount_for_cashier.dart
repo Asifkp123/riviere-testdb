@@ -29,13 +29,18 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                       children: [
                         Consumer<HeadCashierDashboardScreenProvider>(
                           builder: (context21,hcDPro,child) {
+                            print("frome............"+fromWhere);
                             return InkWell(
                               onTap: () {
                                 if(fromWhere=="CASHIER"){
                                   back(context);
-                                }else if(fromWhere=="HC"){
-                                  hcDPro.showBackHeadCashierInfo();
-                                  }else{
+                                }else if(fromWhere=="DASHBOARD"){
+                                  print("print...........");
+                                  hcDPro.backToPreviousScreen();
+                                  }else if(fromWhere=="HC"){
+                                  hcDPro.showBackHeadCashierInfoRc();
+                                }
+                                else{
                                   hcDPro.backToPreviousScreen();
                                 }
                               },
@@ -210,18 +215,30 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                 color: greenCB00,
               );
             },
-          ):
-          Consumer<CashierProvider>(
+          ): fromWhere == "HC"?
+          Consumer<HeadCashierMainProvider>(
             builder: (context32,cashier,child) {
               return Text_Widget(
                 text: "${amountFormat(
-                    (cashier.totalSalesByCashAmount + cashier.totalSalesByCardAmount+ cashier.shortageAmount) - cashier.depositReturnedAmount.abs()
+                    cashier.cashReceived ?? 0.0
                 )} AED",
                 fontSize: 32,
                 fontweight: wt800,
                 color: greenCB00,
               );
             }
+          ):
+          Consumer<CashierProvider>(
+              builder: (context32,cashier,child) {
+                return Text_Widget(
+                  text: "${amountFormat(
+                      (cashier.totalSalesByCashAmount + cashier.totalSalesByCardAmount+ cashier.shortageAmount) - cashier.depositReturnedAmount.abs()
+                  )} AED",
+                  fontSize: 32,
+                  fontweight: wt800,
+                  color: greenCB00,
+                );
+              }
           ),
           sizedBoxHT8,
           Text_Widget(

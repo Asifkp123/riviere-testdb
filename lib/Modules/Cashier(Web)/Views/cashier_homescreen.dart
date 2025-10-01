@@ -937,7 +937,7 @@ class CashierHomeScreen extends StatelessWidget {
                                 }
                                 else if (index  == 6) {
                                   cashierPro.fetchCouponSales(cashierPro.searchStaffId,startDate, endDate);
-                                  callNext(const CouponBookSaleForCashier(), context);
+                                  callNext( CouponBookSaleForCashier(fromWhere: 'CASHIER',), context);
                                 } else if  (index  == 8) {
                                   await cashierPro.fetchShortageOrExcess(cashierPro.searchStaffId, 'Shortage');
                                   callNext(shortageExcess(fromWhere: 'CASHIER', dataType: 'Shortage'), context);

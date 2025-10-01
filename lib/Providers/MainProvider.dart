@@ -2820,6 +2820,7 @@ class MainProvider with ChangeNotifier {
           serialNumber: productData['SERIAL_NUMBER'] ?? "",
           charges: chargesList,
             postponedReason:productData['POSTPONED_REASON'] ?? "",
+          statusDate: productData['STATUS_DATE'] ?? Timestamp.now(),
 
 
         );
@@ -2916,5 +2917,230 @@ class MainProvider with ChangeNotifier {
 
   }
 
+  Future<void> addProductsToStocksSubcollection() async {
+    try {
+      final FirebaseFirestore db = FirebaseFirestore.instance;
+
+      print('🔍 Step 1: Fetching PRODUCTS collection...');
+      final productsSnapshot = await db.collection('PRODUCTS').get();
+      if (productsSnapshot.docs.isEmpty) {
+        print('❌ Products collection no data ');
+        return;
+      }
+      print('✅ Found ${productsSnapshot.docs.length} products\n');
+
+      print('🔍 Step 2: Fetching STOCKS collection...');
+      final stocksSnapshot = await db.collection('STOCKS').get();
+      if (stocksSnapshot.docs.isEmpty) {
+        print('❌ Stocks collection NO data');
+        return;
+      }
+      print('✅ Found ${stocksSnapshot.docs.length} stock documents\n');
+
+      // Main PRODUCTS map create
+      print('🔍 Step 3: Creating products map...');
+      final Map<String, Map<String, dynamic>> mainProductsMap = {};
+      for (var productDoc in productsSnapshot.docs) {
+        final data = productDoc.data();
+        final productId = data['PRODUCT_ID'] ?? '';
+        if (productId.isNotEmpty) {
+          mainProductsMap[productId] = data;
+          print('  📦 ${data['PRODUCT_NAME']} (ID: $productId)');
+        }
+      }
+      print('✅ Products map created with ${mainProductsMap.length} items\n');
+
+      int batchCount = 0;
+      int createdCount = 0;
+      int updatedCount = 0;
+      int skippedStocks = 0;
+      WriteBatch batch = db.batch();
+
+      print('🔍 Step 4: Processing each STOCK document...\n');
+
+      for (var stockDoc in stocksSnapshot.docs) {
+        final stockId = stockDoc.id;
+        final stockData = stockDoc.data();
+        final stockName = stockData['TYPE_NAME'] ?? stockId;
+
+        print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        print('📂 STOCK: $stockName (ID: $stockId)');
+
+        // Existing PRODUCTS subcollection check
+        print('  🔍 Checking existing PRODUCTS subcollection...');
+        final existingProductsSnapshot = await db
+            .collection('STOCKS')
+            .doc(stockId)
+            .collection('PRODUCTS')
+            .get();
+
+        print('  📊 Found ${existingProductsSnapshot.docs.length} existing products');
+
+        // Existing products map
+        final Map<String, DocumentSnapshot> existingProductsMap = {};
+        for (var doc in existingProductsSnapshot.docs) {
+          existingProductsMap[doc.id] = doc;
+          final existingData = doc.data() as Map<String, dynamic>?;
+          print('    ├─ ${existingData?['NAME'] ?? doc.id} (existing)');
+        }
+
+        print('  🔄 Comparing with main PRODUCTS...');
+        int stockCreated = 0;
+        int stockUpdated = 0;
+
+        for (var productId in mainProductsMap.keys) {
+          final productData = mainProductsMap[productId]!;
+          final productName = productData['PRODUCT_NAME'] ?? productId;
+
+          final productRef = db
+              .collection('STOCKS')
+              .doc(stockId)
+              .collection('PRODUCTS')
+              .doc(productId);
+
+          final productPayload = {
+            'NAME': productData['PRODUCT_NAME'] ?? '',
+            'PRODUCT_ID': productId,
+            'PRODUCT_CATEGORY_ID': productData['PRODUCT_CATEGORY_ID'] ?? '',
+            'PRODUCT_CATEGORY_NAME': productData['PRODUCT_CATEGORY_NAME'] ?? '',
+            'PRODUCT_IMAGE': productData['PRODUCT_IMAGE'] ?? '',
+            // 'PRODUCT_IMAGE_BASE64': productData['PRODUCT_IMAGE_BASE64'] ?? '',
+            'PRODUCT_DESCRIPTION': productData['PRODUCT_DESCRIPTION'] ?? '',
+            'STOCK': 0,
+            'MINIMUM_STOCK': 0,
+            'TOTAL_STOCK': 0,
+            'LAST_UPDATE': FieldValue.serverTimestamp(),
+          };
+
+          if (existingProductsMap.containsKey(productId)) {
+            // Update existing
+            batch.update(productRef, productPayload);
+            print('    ├─ 🔄 UPDATE: $productName');
+            updatedCount++;
+            stockUpdated++;
+          } else {
+            // Add new
+            batch.set(productRef, productPayload);
+            print('    ├─ ➕ ADD NEW: $productName');
+            createdCount++;
+            stockCreated++;
+          }
+
+          batchCount++;
+
+          // Batch limit check
+          if (batchCount >= 500) {
+            print('\n  ⏳ Committing batch of 500 operations...');
+            await batch.commit();
+            print('  ✅ Batch committed successfully!\n');
+            batch = db.batch();
+            batchCount = 0;
+          }
+        }
+
+        print('  ✅ Stock completed: +$stockCreated new, ~$stockUpdated updated');
+        print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
+      }
+
+      // Final batch commit
+      if (batchCount > 0) {
+        print('⏳ Committing final batch of $batchCount operations...');
+        await batch.commit();
+        print('✅ Final batch committed!\n');
+      }
+
+      print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      print('🎉 SYNC COMPLETED SUCCESSFULLY!');
+      print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      print('📊 Summary:');
+      print('   ➕ New Products Added: $createdCount');
+      print('   🔄 Existing Products Updated: $updatedCount');
+      print('   📦 Total Operations: ${createdCount + updatedCount}');
+      print('   📂 Stock Documents Processed: ${stocksSnapshot.docs.length}');
+      print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    } catch (error, stackTrace) {
+      print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      print('❌ ERROR OCCURRED!');
+      print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      print('Error: $error');
+      print('Stack Trace: $stackTrace');
+      print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    }
+  }
+  Future<void> updateNameInProductsSubcollection() async {
+    try {
+      final FirebaseFirestore db = FirebaseFirestore.instance;
+      final productsSnapshot = await db.collection('PRODUCTS').get();
+
+      if (productsSnapshot.docs.isEmpty) {
+        print('Products collection no data');
+        return;
+      }
+
+      final stocksSnapshot = await db.collection('STOCKS').get();
+
+      if (stocksSnapshot.docs.isEmpty) {
+        print('Stocks collection no data ');
+        return;
+      }
+
+      print('Total Products: ${productsSnapshot.docs.length}');
+      print('Total Stock Documents: ${stocksSnapshot.docs.length}');
+
+      final Map<String, String> productNameMap = {};
+      for (var productDoc in productsSnapshot.docs) {
+        final data = productDoc.data();
+        final productId = data['PRODUCT_ID'] ?? '';
+        final productName = data['PRODUCT_NAME'] ?? '';
+        if (productId.isNotEmpty) {
+          productNameMap[productId] = productName;
+        }
+      }
+
+      int batchCount = 0;
+      int updatedCount = 0;
+      WriteBatch batch = db.batch();
+
+      for (var stockDoc in stocksSnapshot.docs) {
+        final stockId = stockDoc.id;
+
+        final productsSubSnapshot = await db
+            .collection('STOCKS')
+            .doc(stockId)
+            .collection('PRODUCTS')
+            .get();
+
+        for (var productSubDoc in productsSubSnapshot.docs) {
+          final productId = productSubDoc.id;
+
+          if (productNameMap.containsKey(productId)) {
+            final productName = productNameMap[productId]!;
+            batch.update(productSubDoc.reference, {
+              'NAME': productName,
+            });
+
+            batchCount++;
+            updatedCount++;
+
+            if (batchCount >= 500) {
+              await batch.commit();
+              print('✅ Committed batch of $batchCount updates');
+              batch = db.batch();
+              batchCount = 0;
+            }
+          }
+        }
+      }
+
+      if (batchCount > 0) {
+        await batch.commit();
+        print('✅ Committed final batch of $batchCount updates');
+      }
+
+      print('\n🎉 Total $updatedCount products NAME field updated successfully!');
+    } catch (error) {
+      print('❌ Error: $error');
+    }
+  }
 
 }

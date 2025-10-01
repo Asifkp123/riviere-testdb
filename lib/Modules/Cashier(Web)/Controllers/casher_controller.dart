@@ -203,7 +203,7 @@ class CashierProvider with ChangeNotifier {
 
           final productAgreementType = (productData["AGREEMENT_TYPE"] ?? "").toString();
 
-          if (name.isNotEmpty && (productAgreementType == "NEW" || productAgreementType == "EXTRA")) {
+          if (name.isNotEmpty && (productAgreementType == "NEW" || productAgreementType == "EXTRA" || productAgreementType == "NIL")) {
             if (!productMap.containsKey(name)) {
               productMap[name] = {
                 'name': name,
@@ -1148,7 +1148,6 @@ String searchFieldName(String fieldName){
       debugPrint("Error fetching deposit returns: $e");
     }
   }
-
 
 
 
@@ -2278,6 +2277,7 @@ bool isLoadingDailySettlement=false;
 
   List<Map<String, dynamic>> totalSalesProductsHistory = [];
   Future<void> fetchTotalProductsFromTotalSales(String staffId) async {
+    print("sataffid"+staffId);
     final Map<String, Map<String, dynamic>> productMap = {};
     double totalDeposit = 0.0;
     double totalDepositPrice = 0.0;
@@ -2309,7 +2309,7 @@ bool isLoadingDailySettlement=false;
 
           final productAgreementType = (productData["AGREEMENT_TYPE"] ?? "").toString();
 
-          if (name.isNotEmpty && (productAgreementType == "NEW" || productAgreementType == "EXTRA")) {
+          if (name.isNotEmpty && (productAgreementType == "NEW" || productAgreementType == "EXTRA"|| productAgreementType == "NIL")) {
             if (!productMap.containsKey(name)) {
               productMap[name] = {
                 'name': name,
@@ -2589,6 +2589,63 @@ bool isLoadingDailySettlement=false;
     notifyListeners();
     print("Total credit sales: $totalSalesByCreditAmount");
     print("${customersCreditList.length} customers found for staff $staffId");
+  }
+
+  Future<void> fetchCustomersCreditDash(String regionId, DateTime startDate, DateTime endDate) async {
+    customersCreditList.clear();
+    totalSalesByCreditAmount = 0; // Reset before fetch
+    totalCreditCount = 0;
+
+
+    final countSnapshot = await db
+        .collection("BILLS")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .count()
+        .get();
+
+    totalCreditCount = countSnapshot.count ?? 0;
+
+    final billsSnapshot = await db
+        .collection("BILLS")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .orderBy('ADDED_BY_DATE', descending: true)
+        .get();
+
+    for (var doc in billsSnapshot.docs) {
+      final data = doc.data();
+
+      final grandTotal = data["GRAND_TOTAL"];
+      double grandTotalAmount = 0;
+      if (grandTotal is int) {
+        grandTotalAmount = grandTotal.toDouble();
+      } else if (grandTotal is double) {
+        grandTotalAmount = grandTotal;
+      } else if (grandTotal is String) {
+        grandTotalAmount = double.tryParse(grandTotal) ?? 0.0;
+      }
+
+      totalSalesByCreditAmount += grandTotalAmount;
+
+      customersCreditList.add({
+        'customer name': data["CUSTOMER_NAME"] ?? "",
+        'customer phone': data["CUSTOMER_PHONE"] ?? "",
+        'customer id': data["CUSTOMER_ID"] ?? "",
+        'by cash': data["CASH"] ?? 0,
+        'by card': data["CARD"] ?? 0,
+        'totalAmount': grandTotalAmount,
+        'time': data["ADDED_BY_DATE"].toDate(),
+      });
+    }
+
+    notifyListeners();
+    print("Total credit sales: $totalSalesByCreditAmount");
+    print("${customersCreditList.length} customers found for region $regionId");
   }
 
   /// fetch coupons

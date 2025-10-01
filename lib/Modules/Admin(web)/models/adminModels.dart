@@ -977,3 +977,4 @@ class CustomerReportModel {
     };
   }
 }
+

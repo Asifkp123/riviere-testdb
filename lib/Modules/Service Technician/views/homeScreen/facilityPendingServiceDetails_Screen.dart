@@ -30,40 +30,6 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
   String userPhoto;
   final ServiceRequestSalesMan request;
    FacilityPendingServiceDetailsScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,required this.request});
-  Future<void> _selectDate(BuildContext context) async {
-    final homeProvider = Provider.of<ServiceTechProvider>(context, listen: false);
-
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: homeProvider.selectedDate,
-      lastDate: DateTime(2200),
-      firstDate: DateTime.now(),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme:const ColorScheme.light(primary: blue3F9D),
-          ),
-          child: child!,
-        );
-      },
-    );
-
-    if (picked != null && picked != homeProvider.selectedDate) {
-      homeProvider.updateDate(picked);
-    }
-  }
-
-  Future<void> _selectTime(BuildContext context) async {
-    final homeProvider = Provider.of<ServiceTechProvider>(context, listen: false);
-    final TimeOfDay? picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.now(),
-    );
-
-    if (picked != null) {
-      homeProvider.updateTime(picked);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -345,7 +311,6 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 16,),
-
                     Container(
                       width: width,
                       padding: const EdgeInsets.all(16),
@@ -409,7 +374,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                                 ),
                               ),
                               InkWell(
-                                onTap: () => _selectDate(context),
+                                onTap: () => SerTechPro.selectDate(context),
                                 child: Container(
                                   padding:
                                   const EdgeInsets.symmetric(vertical: 9.5, horizontal: 11),
@@ -480,7 +445,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                                 ),
                               ),
                               InkWell(
-                                onTap: ()=>_selectTime(context),
+                                onTap: ()=>SerTechPro.selectTime(context),
                                 child: Container(
                                   padding:
                                   const EdgeInsets.symmetric(vertical: 9.5, horizontal: 11),
@@ -496,15 +461,11 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                                       )),
                                 ),
                               )
-
                             ],
                           ),
                         ],
                       ),
                     ),
-
-
-
                   ],
                 ),
                 const SizedBox(height: 10,),
@@ -533,7 +494,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                   ),
                   child:  Center(
                     child: Text_Widget(
-                      text: 'Skip',
+                      text: 'Cancel',
                       fontSize: font14,
                       color: blue2C3F,
                       fontweight: wt600,),
@@ -550,7 +511,9 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
 
                         if (dateStr.isEmpty || timeStr.isEmpty) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Please select date and time')),
+                            const SnackBar(
+                                backgroundColor: Colors.red,
+                                content: Text('Please select date and time')),
                           );
                           return;
                         }

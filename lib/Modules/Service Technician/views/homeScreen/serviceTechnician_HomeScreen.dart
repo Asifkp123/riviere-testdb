@@ -6,6 +6,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Service%20Technician/controllers/serviceTech_Provider.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/profileScreenforSalesTechnician.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/scanQr_Screen.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceReport_Screen.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTech_TabBody_Screen.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_TabBar_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
@@ -95,30 +96,51 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
           ),
           actions: [
 
+            Consumer<Servicerequestcontrollers>(builder:
+                (context5, servTechPro, child) {
+              return IconButton(
+                onPressed: (){
+                  DateTime day=DateTime.now();
+                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                  servTechPro.clearDateControllers();
+                  servTechPro.fetchServiceReports(userRegionId,firstDate,endDate);
+                  print("Service Report Button clicked");
+                  callNext(ServiceReportScreen(userRoute: userRouteNumber,status: 'ALL',userRegion: userRegion,
+                    userRegionId: userRegionId,), context);
+                },
+                  icon: Image.asset("assets/images/report.png",scale: 4,color:blue2C3F,));
+            }
+          ),
               Consumer<Servicerequestcontrollers>(
-                builder: (context, serReq, __) => IconButton(
+                builder: (context24, serReq, child) =>
+                    IconButton(
                   onPressed: () {
+                     serReq.markAllViewed(userId);
                     callNext(
                       NotificationscreenServiceTech(serviceTechid: userId,userRouteNumber: userRouteNumber,userRegion: userRegion,),
                       context,
                     );
                   },
-                  icon: Badge.count(
-                    backgroundColor: Colors.red,
-                    count: serReq.unviewedCount,
-                    child: const Icon(
-                      Icons.notifications_none_rounded,
-                      size: 24,
-                      color: blue2C3F,
-                    ),
+                  icon: serReq.unviewedCount > 0
+                ? Badge.count(
+                  backgroundColor: Colors.red,
+                  count: serReq.unviewedCount,
+                  child: const Icon(
+                    Icons.notifications_none_rounded,
+                    size: 24,
+                    color: blue2C3F,
                   ),
+                )
+                    : const Icon(
+                Icons.notifications_none_rounded,
+                size: 24,
+                color: blue2C3F,
+              ),
                 ),
               ),
               sizedBoxWT15,
             ],
-
-
-
 
         ),
         body: Padding(

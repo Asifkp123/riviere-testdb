@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/tot
 
 import '../../../../Cashier(Web)/Views/penalty_for_cashier.dart';
 import '../../../../Cashier(Web)/Views/sales_by_cash_for_cashier.dart';
+import '../../../../Cashier(Web)/Views/sales_by_creditCustomers.dart';
 
 class StatsGridForHeadCashier extends StatelessWidget {
   String  adminRegionId;
@@ -206,8 +207,23 @@ class StatsGridForHeadCashier extends StatelessWidget {
             color: const Color(0xFFEFF6FF), // light background
           ),
         ),
-
-
+        InkWell(
+          onTap: () async {
+            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+            DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+            await cash.fetchCustomersCreditDash(adminRegionId,firstDate,endDate);
+            callNext(SalesByCreditCutomersForCashier(fromWhere: 'HC'), context);
+          },
+          child: StatCardForHeadCashier(
+            icon: "assets/images/company-enterprise-icon 1.png",
+            themeColor: Colors.blueAccent,
+            title: "Sales By Credit",
+            count: mainprovider.salesByCreditCountInfo.toString(),
+            amount: mainprovider.salesByCreditInfo.toString(),
+            color: const Color(0xFFEFF6FF),
+          ),
+        ),
       ],
     );
   }

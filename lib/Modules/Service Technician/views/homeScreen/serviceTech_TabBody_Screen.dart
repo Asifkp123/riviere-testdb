@@ -26,6 +26,7 @@ import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../SalesManager/views/Customers/widgets/CustomCustomersTabBar.dart';
 import '../../../Salesman/controllers/ServiceRequestControllers.dart';
+import '../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../../Salesman/controllers/salesmanHomeScreenController.dart';
 import '../../../Salesman/models/serviceRequestSalesman.dart';
 import '../../Widgets/serviceTech_Alertwidget_Screen.dart';
@@ -104,54 +105,55 @@ class ServiceTechTabAll extends StatelessWidget {
             );
           },
         ),
-        resizeToAvoidBottomInset: false,
-        floatingActionButton: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const SizedBox(),
-            Consumer<Servicerequestcontrollers>(builder: (context, mainPro, _) {
-              return ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
-                    elevation: 5,
-                    backgroundColor: blue008E,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: () {
-                    print(userRegion+"Regionnnnn");
-                    // mainPro.getRouteNumbers(userRegion); // Fetch
-                    DateTime day=DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                    mainPro.fetchServiceReports(userRegionId,firstDate,endDate);
-                    // mainPro.fetchKeyServiceRequestCounts( userRouteNumber,userRegion);
-                    print("Service Report Button clicked");
-                    callNext(ServiceReportScreen(userRoute: userRouteNumber,status: 'ALL',userRegion: userRegion,
-                      userRegionId: userRegionId,), context);
-                  },
-                  child: Container(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Image.asset("assets/images/report.png", scale: 4),
-                        const SizedBox(width: 5),
-                        Text(
-                          "Service Report",
-                          style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }
-            ),
-          ],
-        ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+
+        // resizeToAvoidBottomInset: false,
+        // floatingActionButton: Row(
+        //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        //   children: [
+        //     const SizedBox(),
+        //     Consumer<Servicerequestcontrollers>(builder: (context, mainPro, _) {
+        //       return ElevatedButton(
+        //           style: ElevatedButton.styleFrom(
+        //             padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
+        //             elevation: 5,
+        //             backgroundColor: blue008E,
+        //             shape: RoundedRectangleBorder(
+        //               borderRadius: BorderRadius.circular(12),
+        //             ),
+        //           ),
+        //           onPressed: () {
+        //             print(userRegion+"Regionnnnn");
+        //             // mainPro.getRouteNumbers(userRegion); // Fetch
+        //             DateTime day=DateTime.now();
+        //             DateTime firstDate = DateTime(day.year, day.month, day.day);
+        //             DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+        //             mainPro.fetchServiceReports(userRegionId,firstDate,endDate);
+        //             // mainPro.fetchKeyServiceRequestCounts( userRouteNumber,userRegion);
+        //             print("Service Report Button clicked");
+        //             callNext(ServiceReportScreen(userRoute: userRouteNumber,status: 'ALL',userRegion: userRegion,
+        //               userRegionId: userRegionId,), context);
+        //           },
+        //           child: Container(
+        //             child: Row(
+        //               mainAxisSize: MainAxisSize.min,
+        //               crossAxisAlignment: CrossAxisAlignment.center,
+        //               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        //               children: [
+        //                 Image.asset("assets/images/report.png", scale: 4),
+        //                 const SizedBox(width: 5),
+        //                 Text(
+        //                   "Service Report",
+        //                   style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+        //                 ),
+        //               ],
+        //             ),
+        //           ),
+        //         );
+        //       }
+        //     ),
+        //   ],
+        // ),
+        // floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       );
   }
 }
@@ -175,7 +177,7 @@ class IssueListScreen extends StatelessWidget {
     'IN_PROGRESS': 'assets/images/loading.png',
     'POSTPONED': 'assets/images/postponedTime.png',
     'SERVICED': 'assets/images/power-service.png',
-    'RETURNED FROM STORE': 'assets/images/truck-return.png',
+    'RETURNED_FROM_STORE': 'assets/images/truck-return.png',
     'COMPLETED': 'assets/images/tick.png',
     'STAND_BY': 'assets/images/avg_pace.png',
     'RETURN_PRODUCT_STANDBY': 'assets/images/truck-return.png',
@@ -200,20 +202,20 @@ class IssueListScreen extends StatelessWidget {
     switch (request.requestStatus) {
       case 'PICKED_UP':
         return ScanQrScreen(
-          userId: userId,
           userName: userName,
+          userId: userId,
           userPhone: userPhone,
           userRouteNumber: userRouteNumber,
           userRegionId: userRegionId,
           userRegion: userRegion,
           userDesignation: userDesignation,
-            userPhoto: userPhoto,request: request,from:'Facility'
+            userPhoto: userPhoto,request: request,from:'Facility', fromWhere: '',
 
         );
       case 'SERVICE_PENDING':
         return FacilityPendingServiceDetailsScreen(
-          userId: userId,
           userName: userName,
+          userId: userId,
           userPhone: userPhone,
           userRouteNumber: userRouteNumber,
           userRegionId: userRegionId,
@@ -223,8 +225,8 @@ class IssueListScreen extends StatelessWidget {
         );
       case 'IN_PROGRESS':
         return FacilityInProgressServiceDetailsScreen(
+                userName: userName,
           userId: userId,
-          userName: userName,
           userPhone: userPhone,
           userRouteNumber: userRouteNumber,
           userRegionId: userRegionId,
@@ -234,8 +236,8 @@ class IssueListScreen extends StatelessWidget {
         );
       case 'POSTPONED':
         return FacilityPostponedServiceDetailsScreen(
+                userName: userName,
           userId: userId,
-          userName: userName,
           userPhone: userPhone,
           userRouteNumber: userRouteNumber,
           userRegionId: userRegionId,
@@ -250,13 +252,15 @@ class IssueListScreen extends StatelessWidget {
             userRegionId: userRegionId,
             userRegion: userRegion,
             userDesignation: userDesignation,userPhoto: userPhoto,userId:userId,request: request,);
-      case 'RETURNED FROM STORE':
-        return  FacilityReturnServiceDetailsScreen(   userName: userName,
+      case 'RETURNED_FROM_STORE':
+        return  FacilityReturnServiceDetailsScreen(
+          userName: userName,
+          userId:userId,
           userPhone: userPhone,
           userRouteNumber: userRouteNumber,
           userRegionId: userRegionId,
           userRegion: userRegion,
-          userDesignation: userDesignation,userPhoto: userPhoto,userId:userId,request: request,);
+          userDesignation: userDesignation,userPhoto: userPhoto,request: request,);
       case 'COMPLETED':
       default:
         return  FacilityCompletedServiceDetailsScreen(   userName: userName,
@@ -301,8 +305,9 @@ class IssueListScreen extends StatelessWidget {
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                       child: InkWell(
-                        onTap: () {
+                        onTap: () async {
                           final servTech = Provider.of<ServiceTechProvider>(context, listen: false);
+                          final customerDetailsPro = Provider.of<CustomerDetailsProvider>(context, listen: false);
                           controller.clearSerialNumber();
                           servTech.clearEstimateDateTime();
 
@@ -312,6 +317,7 @@ class IssueListScreen extends StatelessWidget {
                               builder: (context) => _getDestinationScreen(request),
                             ),
                           );
+                          await customerDetailsPro.weeklyAverageConsumption(request.customerId);
                         },
                         child: IssueCard(
                           request: request,
@@ -344,14 +350,6 @@ class IssueCard extends StatelessWidget {
       final date = timestamp.toDate();
       return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
     }
-    String formattedDate = '';
-    String formattedTime = '';
-
-    if (request.serviceDate is Timestamp) {
-      final DateTime estimatedTime = (request.serviceDate as Timestamp).toDate();
-      formattedDate = DateFormat("dd-MM-yyyy").format(estimatedTime);
-      formattedTime = DateFormat("hh:mm a").format(estimatedTime);
-    }
 
     var height= MediaQuery.of(context).size.height;
     var width= MediaQuery.of(context).size.width;
@@ -371,7 +369,7 @@ class IssueCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 6),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -420,8 +418,8 @@ class IssueCard extends StatelessWidget {
                     ),
                      const SizedBox(height: 4,),
                     Text(
-                      getRequestDate(request) != null
-                          ? formatDate(getRequestDate(request)!)
+                      request.statusDate!= null
+                          ? formatDate(request.statusDate)
                           : "--",
                       style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
                     )
@@ -484,155 +482,155 @@ class IssueCard extends StatelessWidget {
               ],
             ),
           ),
-          request.requestStatus == 'SERVICE_PENDING'?Align(
-            alignment: Alignment.centerRight,
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
-              width: width/1.5,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(15),
-                color: blueDBF3,
-              ),
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Image.asset("assets/images/pendingTime.png",scale: 3.5,),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 4),
-                    decoration: BoxDecoration(
-                        color: blue2C3F,
-                        borderRadius: BorderRadius.circular(12)
-                    ),
-                    child: const Text_Widget(
-                      text: 'Update Service Date & Time',
-                      fontSize: 12,
-                      fontweight: FontWeight.w400,
-                      color: whiteFFFF,
-                    ),
-                  )
-                ],
-              ),
-            ),
-          ):const SizedBox(),
-
-          request.requestStatus == "IN_PROGRESS"?Consumer<ServiceTechProvider>(
-            builder: (context32,serviceTech,child) {
-              return InkWell(
-                onTap:(){
-                  serviceTech.fetchEstimateDateTime(request);
-                  dateTimeUpdateAlertDialog(context,"IN_PROGRESS",request.serviceRequestId,request.serialNumber);
-                },
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
-                    width: width/1.5,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(15),
-                      color: blueDBF3,
-                    ),
-                    child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                         SizedBox(child: Row(
-                          children: [
-                            const Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
-                            Text_Widget(text: formattedDate, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                          ],
-                        )),
-                        SizedBox(child: Row(
-                          children: [
-                            Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
-                            const SizedBox(width: 3,),
-                             Text_Widget(text: formattedTime, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                          ],
-                        )),
-                        Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
-                          decoration: BoxDecoration(
-                            color: blue2C3F,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                            child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
-                        )
-
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            }
-          ):const SizedBox(),
-          request.requestStatus == "POSTPONED"?Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-                Container(
-                  width: width,
-                  margin: const EdgeInsets.symmetric(horizontal: 13),
-                  padding: const EdgeInsets.symmetric(vertical: 5,horizontal: 6),
-                  decoration: BoxDecoration(
-                    color: whiteF4F5,
-                    borderRadius: BorderRadius.circular(42)
-                  ),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Padding(
-                      padding: const EdgeInsets.all(5.0),
-                      child: Text_Widget(
-                        // text: 'Awaiting required spare parts or materials',
-                        text: request.postponedReason,
-                        fontSize: 12,maxLine: 3,textOverflow: TextOverflow.ellipsis,
-                        fontweight: FontWeight.w400,
-                        color: yellowF395,
-                      ),
-                    ),
-                  ),
-                ),
-              const SizedBox(height: 10,),
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
-                width: width/1.5,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(15),
-                  color: blueDBF3,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                     SizedBox(child:
-                     Row(
-                      children: [
-                        const Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
-                        Text_Widget(text: formattedDate, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                      ],
-                    )),
-                    SizedBox(child: Row(
-                      children: [
-                        Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
-                        const SizedBox(width: 3,),
-                         Text_Widget(text:formattedTime, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                      ],
-                    )),
-                    Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
-                        decoration: BoxDecoration(
-                          color: blue2C3F,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
-                    )
-
-                  ],
-                ),
-              ),
-              const SizedBox(height: 3,),
-            ],
-          ):const SizedBox(),
+          // request.requestStatus == 'SERVICE_PENDING'?Align(
+          //   alignment: Alignment.centerRight,
+          //   child: Container(
+          //     margin: const EdgeInsets.symmetric(horizontal: 4),
+          //     padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
+          //     width: width/1.5,
+          //     decoration: BoxDecoration(
+          //       borderRadius: BorderRadius.circular(15),
+          //       color: blueDBF3,
+          //     ),
+          //     child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          //       children: [
+          //         Image.asset("assets/images/pendingTime.png",scale: 3.5,),
+          //         Container(
+          //           padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 4),
+          //           decoration: BoxDecoration(
+          //               color: blue2C3F,
+          //               borderRadius: BorderRadius.circular(12)
+          //           ),
+          //           child: const Text_Widget(
+          //             text: 'Update Service Date & Time',
+          //             fontSize: 12,
+          //             fontweight: FontWeight.w400,
+          //             color: whiteFFFF,
+          //           ),
+          //         )
+          //       ],
+          //     ),
+          //   ),
+          // ):const SizedBox(),
+          //
+          // request.requestStatus == "IN_PROGRESS"?Consumer<ServiceTechProvider>(
+          //   builder: (context32,serviceTech,child) {
+          //     return InkWell(
+          //       onTap:(){
+          //         serviceTech.fetchEstimateDateTime(request);
+          //         dateTimeUpdateAlertDialog(context,"IN_PROGRESS",request.serviceRequestId,request.serialNumber);
+          //       },
+          //       child: Align(
+          //         alignment: Alignment.centerRight,
+          //         child: Container(
+          //           margin: const EdgeInsets.symmetric(horizontal: 4),
+          //           padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
+          //           width: width/1.5,
+          //           decoration: BoxDecoration(
+          //             borderRadius: BorderRadius.circular(15),
+          //             color: blueDBF3,
+          //           ),
+          //           child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          //             children: [
+          //                SizedBox(child: Row(
+          //                 children: [
+          //                   const Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
+          //                   Text_Widget(text: formattedDate, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+          //                 ],
+          //               )),
+          //               SizedBox(child: Row(
+          //                 children: [
+          //                   Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
+          //                   const SizedBox(width: 3,),
+          //                    Text_Widget(text: formattedTime, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+          //                 ],
+          //               )),
+          //               Container(
+          //               padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
+          //                 decoration: BoxDecoration(
+          //                   color: blue2C3F,
+          //                   borderRadius: BorderRadius.circular(12),
+          //                 ),
+          //                   child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
+          //               )
+          //
+          //             ],
+          //           ),
+          //         ),
+          //       ),
+          //     );
+          //   }
+          // ):const SizedBox(),
+          // request.requestStatus == "POSTPONED"?Column(
+          //   crossAxisAlignment: CrossAxisAlignment.end,
+          //   mainAxisAlignment: MainAxisAlignment.start,
+          //   children: [
+          //       Container(
+          //         width: width,
+          //         margin: const EdgeInsets.symmetric(horizontal: 13),
+          //         padding: const EdgeInsets.symmetric(vertical: 5,horizontal: 6),
+          //         decoration: BoxDecoration(
+          //           color: whiteF4F5,
+          //           borderRadius: BorderRadius.circular(42)
+          //         ),
+          //         child: Align(
+          //           alignment: Alignment.centerLeft,
+          //           child: Padding(
+          //             padding: const EdgeInsets.all(5.0),
+          //             child: Text_Widget(
+          //               // text: 'Awaiting required spare parts or materials',
+          //               text: request.postponedReason,
+          //               fontSize: 12,maxLine: 3,textOverflow: TextOverflow.ellipsis,
+          //               fontweight: FontWeight.w400,
+          //               color: yellowF395,
+          //             ),
+          //           ),
+          //         ),
+          //       ),
+          //     const SizedBox(height: 10,),
+          //     Container(
+          //       margin: const EdgeInsets.symmetric(horizontal: 4),
+          //       padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
+          //       width: width/1.5,
+          //       decoration: BoxDecoration(
+          //         borderRadius: BorderRadius.circular(15),
+          //         color: blueDBF3,
+          //       ),
+          //       child: Row(
+          //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          //         children: [
+          //            SizedBox(child:
+          //            Row(
+          //             children: [
+          //               const Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
+          //               Text_Widget(text: formattedDate, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+          //             ],
+          //           )),
+          //           SizedBox(child: Row(
+          //             children: [
+          //               Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
+          //               const SizedBox(width: 3,),
+          //                Text_Widget(text:formattedTime, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+          //             ],
+          //           )),
+          //           Container(
+          //               padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
+          //               decoration: BoxDecoration(
+          //                 color: blue2C3F,
+          //                 borderRadius: BorderRadius.circular(12),
+          //               ),
+          //               child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
+          //           )
+          //
+          //         ],
+          //       ),
+          //     ),
+          //     const SizedBox(height: 3,),
+          //   ],
+          // ):const SizedBox(),
 
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 5),
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(42),
@@ -774,7 +772,7 @@ class IssueCard extends StatelessWidget {
         return request.postponedDate;
       case 'SERVICE_PENDING':
         return request.servicePendingDate;
-      case 'RETURNED FROM STORE':
+      case 'RETURNED_FROM_STORE':
         return request.returnDate;
       case 'COMPLETED':
         return request.completedDate;
@@ -798,7 +796,7 @@ class IssueCard extends StatelessWidget {
     "IN_PROGRESS": "In Progress",
     "POSTPONED": "Postponed",
     "SERVICED": "Serviced",
-    "RETURN": "Return",
+    "RETURNED_FROM_STORE": "Returned",
   };
 
 
@@ -823,7 +821,7 @@ class SalesIssueListScreen extends StatelessWidget {
     'IN_PROGRESS': 'assets/images/loading.png',
     'POSTPONED': 'assets/images/postponedTime.png',
     'SERVICED': 'assets/images/power-service.png',
-    'RETURNED FROM STORE': 'assets/images/truck-return.png',
+    'RETURNED_FROM_STORE': 'assets/images/truck-return.png',
     'COMPLETED': 'assets/images/tick.png',
     'STAND_BY': 'assets/images/avg_pace.png',
     'RETURN_PRODUCT_STANDBY': 'assets/images/truck-return.png',
@@ -839,7 +837,7 @@ class SalesIssueListScreen extends StatelessWidget {
           userRegionId: userRegionId,
           userRegion: userRegion,
           userDesignation: userDesignation,
-          userPhoto: userPhoto,request: request,from:'Sales'
+          userPhoto: userPhoto,request: request,from:'Sales', fromWhere: '',
 
         );
       case 'Awaiting Customer Approval':
@@ -899,7 +897,7 @@ class SalesIssueListScreen extends StatelessWidget {
           userRegion: userRegion,
           userDesignation: userDesignation,
           userPhoto: userPhoto,request: request,);
-      case 'RETURNED FROM STORE':
+      case 'RETURNED_FROM_STORE':
         return SalesReturnServiceDetailsScreen( userId: userId,
           userName: userName,
           userPhone: userPhone,
@@ -1039,6 +1037,7 @@ class SalesIssueCard extends StatelessWidget {
                   fontweight: wt600,),
                 Column(
                   children: [
+
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
                       decoration: BoxDecoration(
@@ -1416,7 +1415,7 @@ class SalesIssueCard extends StatelessWidget {
         return request.postponedDate;
       case 'SERVICE_PENDING':
         return request.servicePendingDate;
-      case 'RETURNED FROM STORE':
+      case 'RETURNED_FROM_STORE':
         return request.returnDate;
       case 'COMPLETED':
         return request.completedDate;
@@ -6573,9 +6572,9 @@ String userDesignation,
 //                   print(widget.userRegion+"Regionnnnn");
 //                   mainPro.getRouteNumbers(widget.userRegion); // Fetch
 //
-//                   mainPro.fetchServiceReports( widget.userRouteNumber,'RETURNED FROM STORE',widget.userRegion);
+//                   mainPro.fetchServiceReports( widget.userRouteNumber,'RETURNED_FROM_STORE',widget.userRegion);
 //                   print("Service Report Button clicked");
-//                   callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'RETURNED FROM STORE',userRegion:widget.userRegion), context);
+//                   callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'RETURNED_FROM_STORE',userRegion:widget.userRegion), context);
 //
 //                 },
 //                 child: Container(

@@ -707,8 +707,9 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                 builder: (context,mainPro,_) {
                 return InkWell(
                   onTap: (){
-                    callNextReplacement(ServiceTechnicianHomeScreen(userId: userId,
-                      userName: userName,
+                    callNextReplacement(ServiceTechnicianHomeScreen(
+                        userName: userName,
+                        userId: userId,
                       userPhone: userPhone,
                       userRouteNumber: userRouteNumber,
                       userRegionId: userRegionId,
@@ -795,12 +796,12 @@ class ServiceDetailsScreen2 extends StatelessWidget {
 
                     await serviceReqPro.inProgressRequest(request.serviceRequestId,request.serialNumber ,estimateDateTime);
                     // await serviceReqPro.fetchInProgressServiceRequests(userRouteNumber);
-                    mainPro.setServiceTechCategory("In Progress");
+                    // mainPro.setServiceTechCategory("In Progress");
                     callNextReplacement(
                       ServiceTechnicianHomeScreen(
-                        selectedServiceCategory: "In Progress",
-                        userId: userId,
+                        // selectedServiceCategory: "In Progress",
                         userName: userName,
+                        userId: userId,
                         userPhone: userPhone,
                         userRouteNumber: userRouteNumber,
                         userRegionId: userRegionId,
@@ -810,7 +811,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                       ),
                       context,
                     );
-                    mainPro.setServiceTechCategory("In Progress");
+                    // mainPro.setServiceTechCategory("In Progress");
                   },
                   child: Container(
                     width: width / 2.25,

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:core';
 import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -320,6 +321,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         // customerPhoneNumbers: null,
         serviceProductImage: serviceProductImage!.bytes,
          postponedReason:customerData['POSTPONED_REASON'] ?? "",
+        statusDate:  Timestamp.now(),
       );
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         backgroundColor: Colors.green,
@@ -713,6 +715,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       'SERIAL_NUMBER': serialNumber,
       'PRODUCTS': products.toMap(),
       'PICKED_UP_TIMESTAMP': FieldValue.serverTimestamp(),
+      'STATUS_DATE': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
 
     // Update SERIAL_NUMBER collection
@@ -726,6 +729,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final docId = querySnapshot.docs.first.id;
       await db.collection("SERIAL_NUMBER").doc(docId).set({
         "STATUS": "PICKED_UP",
+        "STATUS_DATE": FieldValue.serverTimestamp(),
         "PICKED_UP_TIMESTAMP": FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
     }
@@ -930,9 +934,17 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
   Future<void> pendingServicedRequest(String requestId,String serialNumber) async {
+    final index = allServiceRequests.indexWhere((e) => e.serviceRequestId == requestId);
+    if (index != -1) {
+      allServiceRequests[index].requestStatus = 'SERVICE_PENDING';
+      allServiceRequests[index].statusDate = Timestamp.now();
+      allServiceRequests.removeAt(index); // faster than removeWhere since index known
+      notifyListeners();
+    }
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'SERVICE_PENDING',
       'PENDING_TIMESTAMP': FieldValue.serverTimestamp(),
+      'STATUS_DATE': FieldValue.serverTimestamp(),
     });
 
     final querySnapShot=await db.collection("SERIAL_NUMBER").where("SERIAL_NUMBER",isEqualTo:serialNumber).get();
@@ -957,6 +969,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       allServiceRequests[index].requestStatus = 'IN_PROGRESS';
       allServiceRequests[index].inProgressDate = Timestamp.fromDate(eta);
       allServiceRequests[index].serviceDate = Timestamp.fromDate(eta);
+      allServiceRequests[index].statusDate = Timestamp.fromDate(eta);
+      allServiceRequests.removeWhere((r) => r.serviceRequestId == requestId);
       notifyListeners();
     }
 
@@ -965,6 +979,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       'REQUEST_STATUS': 'IN_PROGRESS',
       'INPROGRESS_TIMESTAMP': FieldValue.serverTimestamp(),   // when status changed
       'ESTIMATED_SERVICE_DATE_TIME': Timestamp.fromDate(eta), // target ETA
+      'STATUS_DATE': Timestamp.fromDate(eta), // target ETA
     }, SetOptions(merge: true));
 
     // Update SERIAL_NUMBER collection
@@ -985,7 +1000,6 @@ class Servicerequestcontrollers extends ChangeNotifier {
     // Notify UI after Firestore update
     notifyListeners();
   }
-
 
   Future<void> awaitApprovalRequest(String requestId) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
@@ -1012,6 +1026,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     if (index != -1) {
       allServiceRequests[index].requestStatus = 'POSTPONED';
       allServiceRequests[index].postponedDate = Timestamp.fromDate(eta);
+      allServiceRequests.removeWhere((r) => r.serviceRequestId == requestId);
       notifyListeners();
     }
 
@@ -1021,6 +1036,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       'POSTPONED_REASON': reason,
       'POSTPONED_DATE_TIME': FieldValue.serverTimestamp(), // record when it was postponed
       'POSTPONED_TIME': Timestamp.fromDate(eta),           // actual postponed ETA
+      'STATUS_DATE': Timestamp.fromDate(eta),           // actual postponed ETA
       // 'ESTIMATED_SERVICE_TIME': Timestamp.fromDate(eta), // optional if needed later
     }, SetOptions(merge: true));
 
@@ -1036,23 +1052,67 @@ class Servicerequestcontrollers extends ChangeNotifier {
       await db.collection("SERIAL_NUMBER").doc(docId).set({
         "STATUS": "POSTPONED",
         "POSTPONED_TIME": Timestamp.fromDate(eta),
+        "STATUS_DATE": Timestamp.fromDate(eta),
       }, SetOptions(merge: true));
     }
 
   }
 
-  Future<void> servicedRequest(String requestId, String reason) async {
+  Future<void> servicedRequest(String requestId,String serialNo) async {
+
+    final index = allServiceRequests.indexWhere((e) => e.serviceRequestId == requestId);
+    if (index != -1) {
+      allServiceRequests[index].requestStatus = 'SERVICED';
+      allServiceRequests[index].statusDate = Timestamp.now();
+      allServiceRequests.removeWhere((r) => r.serviceRequestId == requestId);
+      notifyListeners();
+    }
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'SERVICED',
-      'REMARK': reason,
       'SERVICE_TIME': FieldValue.serverTimestamp(),
-
-
+      'STATUS_DATE': FieldValue.serverTimestamp(),
     });
 
+    final querySnapshot = await db
+        .collection("SERIAL_NUMBER")
+        .where("SERIAL_NUMBER", isEqualTo: serialNo)
+        .limit(1) // optimization: only need one
+        .get();
 
-    _serviceRequests.removeWhere((r) => r.serviceRequestId == requestId);
-    _serviceRequestsCount = _serviceRequests.length;
+    if (querySnapshot.docs.isNotEmpty) {
+      final docId = querySnapshot.docs.first.id;
+      await db.collection("SERIAL_NUMBER").doc(docId).set({
+        'REQUEST_STATUS': 'SERVICED',
+        'SERVICE_TIME': FieldValue.serverTimestamp(),
+        'STATUS_DATE': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    }
+
+    notifyListeners();
+  }
+
+  Future<void> returnedFromStore(String requestId,String serialNo) async {
+    await db.collection('SERVICE_REQUEST').doc(requestId).update({
+      'REQUEST_STATUS': 'RETURNED_FROM_STORE',
+      'RETURNED_TIME':FieldValue.serverTimestamp(),
+      'STATUS_DATE': FieldValue.serverTimestamp(),
+    });
+
+    final querySnapshot = await db
+        .collection("SERIAL_NUMBER")
+        .where("SERIAL_NUMBER", isEqualTo: serialNo)
+        .limit(1) // optimization: only need one
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      final docId = querySnapshot.docs.first.id;
+      await db.collection("SERIAL_NUMBER").doc(docId).set({
+        "STATUS": "RETURNED_FROM_STORE",
+        'RETURNED_TIME':FieldValue.serverTimestamp(),
+        'STATUS_DATE': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    }
+    pendingserviceRequests.removeWhere((r) => r.serviceRequestId == requestId);
 
     notifyListeners();
   }
@@ -1158,7 +1218,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       allServiceRequestsList.clear();
 
       final db = FirebaseFirestore.instance;
-      final dateField = getStatusDates(status);
+      // final dateField = getStatusDates(status);
       // Fetch service requests
       QuerySnapshot querySnapshot;
       if (status == "All") {
@@ -1166,8 +1226,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
             .collection('SERVICE_REQUEST')
             .where('REGION_ID', isEqualTo: regionId)
             .where('SALE_TYPE', isEqualTo: category)
-            .where('CREATED_AT', isGreaterThanOrEqualTo: startDate)
-            .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+            .where('STATUS_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('STATUS_DATE', isLessThanOrEqualTo: endDate)
             .get();
       } else {
         querySnapshot = await db
@@ -1175,8 +1235,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
             .where('REGION_ID', isEqualTo: regionId)
             .where('REQUEST_STATUS', isEqualTo: status)
             .where('SALE_TYPE', isEqualTo: category)
-            .where(dateField, isGreaterThanOrEqualTo: startDate)
-            .where(dateField, isLessThanOrEqualTo: endDate)
+            .where('STATUS_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('STATUS_DATE', isLessThanOrEqualTo: endDate)
             .get();
       }
 
@@ -1213,7 +1273,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('REQUEST_STATUS', whereIn: ['PENDING', 'SERVICED', 'RETURNED FROM STORE'])
+          .where('REQUEST_STATUS', whereIn: ['PENDING', 'SERVICED'])
           .where('REGION_ID', isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: servicetechroute)
           .get();
@@ -1237,7 +1297,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchServicedRequests(String servicetechroute) async {
+  Future<void> fetchServicedRequests(String servicetechroute,String regionId) async {
     print(servicetechroute + "dddddddddd");
     try {
       _isLoading = true;
@@ -1247,8 +1307,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: servicetechroute).where(
-          'REQUEST_STATUS', isEqualTo: 'SERVICED')
+          .where('ROUTE_NUMBER', isEqualTo: servicetechroute)
+          .where('REGION_ID', isEqualTo: servicetechroute).
+      where('REQUEST_STATUS', isEqualTo: 'RETURNED_FROM_STORE')
           .get();
 
       _serviceRequests = querySnapshot.docs
@@ -1506,7 +1567,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchApprovedServiceRequests(String servicetechoute) async {
+  Future<void> fetchApprovedServiceRequests(String servicetechoute,String regionId) async {
     try {
       _isLoading = true;
       _error = null;
@@ -1515,8 +1576,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: servicetechoute).where(
-          'REQUEST_STATUS', isEqualTo: 'COMPLETED')
+          .where('ROUTE_NUMBER', isEqualTo: servicetechoute)
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('REQUEST_STATUS', isEqualTo: 'RETURNED_FROM_STORE')
           .get();
 
       _approvedserviceRequests = querySnapshot.docs
@@ -1524,66 +1586,13 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .toList();
 
 
-      if (_approvedserviceRequests.isEmpty) {
-        print("Warning: _No customer IDs to process.");
-        _approvedserviceRequests = [];
-        _filteredApprovedServiceRequests = [];
-        _salesProducts = [];
-        _isLoading = false;
-        notifyListeners();
-        return;
-      }
-      List<String> customerIds = _approvedserviceRequests
-          .map((request) => request.customerId)
-          .toSet()
-          .toList();
+      _approvedserviceRequests = _approvedserviceRequests;
 
-
-      List<Map<String, dynamic>> saleProducts = [];
-      List<String> saleCustomerIds = [
-      ];
-      for (String customerId in customerIds) {
-        final customerSnapshot = await db
-            .collection('CUSTOMERS')
-            .where('CUSTOMER_ID', isEqualTo: customerId)
-            .get();
-
-        for (var doc in customerSnapshot.docs) {
-          var customerData = doc.data();
-          // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') &&
-              customerData['PRODUCTS'] is Map) {
-            Map<String, dynamic> products = customerData['PRODUCTS'];
-
-            products.forEach((productName, productDetails) {
-              if (productDetails['PLAN'] == 'Sale') {
-                saleProducts.add({
-                  'CUSTOMER_ID': customerId,
-                  'PRODUCT_NAME': productName,
-                  'PRODUCT_DETAILS': productDetails,
-                });
-                saleCustomerIds.add(
-                    customerId); // Track customers with Facility products
-              }
-            });
-          }
-        }
-      }
-
-
-      _approvedserviceRequests = _approvedserviceRequests
-          .where((request) => saleCustomerIds.contains(request.customerId))
-          .toList();
-
-
-      _salesProducts = saleProducts;
-      // filterServiceRequests();
       _completedRequestsCount = _approvedserviceRequests.length;
       _isLoading = false;
       notifyListeners();
 
-      print("Fetched ${_approvedserviceRequests
-          .length} sale service requests for route: $servicetechoute");
+      print("Fetched ${_approvedserviceRequests.length} sale service requests for route: $servicetechoute");
       print("Fetched ${_salesProducts
           .length} sale products with Five Gallon Bottle for customers.");
     } catch (e) {
@@ -1815,6 +1824,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     customerIdController.dispose();
     routeController.dispose();
     photoUrlController.dispose();
+    _sub?.cancel();
     super.dispose();
   }
 
@@ -1842,6 +1852,11 @@ class Servicerequestcontrollers extends ChangeNotifier {
   String? selectedCustomerName;
   String? selectedCustomerId;
   String? selectedRoute;
+clearDateControllers(){
+  selectedFromDateSalesManager=DateTime.now();
+  selectedToDateSalesManager=DateTime.now();
+  notifyListeners();
+}
 
   TextEditingController salesManagerHomeScreenFromDateController =
   TextEditingController();
@@ -2068,9 +2083,9 @@ print("regionId $regionId");
     final reportQuery = await db
         .collection("SERVICE_REQUEST")
         .where("REGION_ID", isEqualTo: regionId)
-        .where("REQUEST_STATUS", isEqualTo: "SERVICED")
-        .where("SERVICE_TIME", isGreaterThanOrEqualTo: startDate)
-        .where("SERVICE_TIME", isLessThanOrEqualTo: endDate)
+        .where("REQUEST_STATUS", whereIn: ["SERVICED","RETURNED_FROM_STORE"])
+        .where("STATUS_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("STATUS_DATE", isLessThanOrEqualTo: endDate)
         .get();
 
     if (reportQuery.docs.isNotEmpty) {
@@ -2183,58 +2198,47 @@ print("regionId $regionId");
 
   List<ServiceTechNotificationModel> notificationslist = [];
   int unviewedCount = 0;
+  StreamSubscription? _sub;
 
-  Future<void> fetchAndSetNotifications(
-      String route,
-      String region,
-      ) async {
-    // ── query (only ONE arrayContains)
-    final snap = await FirebaseFirestore.instance
+  void listenToNotifications(String techId, String regionId) {
+    _sub?.cancel();
+    _sub =db
         .collection('NOTIFICATIONS')
-        .where('NOTIFICATION_ROUTES', arrayContains: route)
         .where('NOTIFICATION_JOB_ROLE', isEqualTo: 'Service Technician')
+        .where('NOTIFICATION_REGION_ID', arrayContains: regionId)
         .orderBy('NOTIFICATION_ADDED_TIME', descending: true)
-        .get();
+        .snapshots()
+        .listen((snap) {
+      notificationslist = snap.docs
+          .map((d) => ServiceTechNotificationModel.fromFirestore({
+        'id': d.id,
+        ...d.data(),
+      }))
+          .toList();
 
-    // ── map docs → model, without replacing the list reference
-    notificationslist
-      ..clear()
-      ..addAll(
-        snap.docs.map(
-              (d) => ServiceTechNotificationModel.fromFirestore(d.data()),
-        ),
-      );
+      unviewedCount = snap.docs.where((d) {
+        final data = d.data();
+        if (!data.containsKey('VIEWED_BY') || data['VIEWED_BY'] == null) {
+          return true;
+        }
+        final viewed = List<String>.from(data['VIEWED_BY']);
+        return viewed.isEmpty || !viewed.contains(techId);
+      }).length;
 
-    // ── count un-viewed (field missing OR empty list OR doesn’t contain tech id)
-    unviewedCount = snap.docs.where((d) {
-      final data = d.data();
-      if (!data.containsKey('VIEWED_BY') || data['VIEWED_BY'] == null) {
-        return true; // field absent → not viewed
-      }
-      final viewed = List.from(data['VIEWED_BY']);
-      return viewed.isEmpty; // empty array → not viewed
-    }).length;
-
-    debugPrint('Fetched ${notificationslist.length}');
-    debugPrint('Un-viewed $unviewedCount');
-
-    notifyListeners(); // 🔔 refresh UI
+      notifyListeners();
+    });
   }
-
 
   Future<void> markAllViewed(String techId) async {
     final batch = FirebaseFirestore.instance.batch();
-    for (final n in notificationslist) {
-      batch.update(
-        FirebaseFirestore.instance.collection('NOTIFICATIONS').doc(n.id),
-        {
-          'VIEWED_BY': FieldValue.arrayUnion([techId]),
-        },
-      );
+    for (var n in notificationslist) {
+      final ref =
+      FirebaseFirestore.instance.collection('NOTIFICATIONS').doc(n.id);
+      batch.update(ref, {
+        'VIEWED_BY': FieldValue.arrayUnion([techId]),
+      });
     }
     await batch.commit();
-    unviewedCount = 0;
-    notifyListeners();
   }
 
   final TextEditingController serviceNameController = TextEditingController();
@@ -2375,7 +2379,6 @@ clearSerialNumber(){
       return null;
     }
   }
-
 
 }
 

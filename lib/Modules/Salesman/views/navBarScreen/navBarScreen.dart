@@ -12,6 +12,7 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/customersScreen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/homeScreen.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/serviced_for_servicedList.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/service_request_orderlist.dart';
 import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/notificationScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
@@ -58,7 +59,6 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
   }
   @override
   Widget build(BuildContext context) {
-
     final homeProvider =Provider.of<SalesmenHomescreenProvider>(context);
     DriverProvider driverProvider=Provider.of<DriverProvider>(context);
 
@@ -265,6 +265,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                 builder: (context78, provider, child) {
                   return  IconButton(
                     onPressed: () {
+                      provider.setCategory('Pending');
                       SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
                       salesmanPro.fetchAssignedPendingTasks(widget.regionId,widget.route,'SALESMAN',widget.userId);
                       provider.fetchPendingServiceRequests(widget.route,widget.regionId,);
