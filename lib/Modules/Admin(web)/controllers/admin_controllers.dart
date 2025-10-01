@@ -25,7 +25,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:developer';
 import '../../../Constants/my_functions.dart';
 import '../../../Providers/MainProvider.dart';
+import '../../Customer Care (Web)/Controllers/activityLogsProvider.dart';
 import '../../Customer Care (Web)/modalClass/Ticket.dart';
+import '../../Customer Care (Web)/modalClass/modals.dart';
 import '../../Sales Executive/models/routessModel.dart';
 import '../../SalesManager/modalClass/MissingAndExcessModel.dart';
 import '../../SalesManager/modalClass/modalClass.dart';
@@ -13425,4 +13427,417 @@ class AdminProvider with ChangeNotifier {
 
     notifyListeners();
   }
+
+  ValueNotifier<String?> selectedPendingTaskRegion =
+  ValueNotifier<String?>(null);
+  ValueNotifier<String?> selectedPendingTaskRoute =
+  ValueNotifier<String?>(null);
+
+  ValueNotifier<String?> selectedActivityComplaint =
+  ValueNotifier<String?>(null);
+
+  String? selectedActivityRegionn;
+  String? selectedActivityRoutee;
+  String? selectedActivityComplaintt;
+
+  int pendingTaskPageSize = 10;
+
+  DocumentSnapshot? pendingTaskLastDocument;
+  List<List<DocumentSnapshot>> pendingTaskPages = [];
+  int pendingTaskCurrentPageIndex = -1;
+  bool isLoadingFetchPendingTask = false;
+  int pendingTaskDocCount = 0;
+  List<ServiceAgreementModel> serviceAgreementReportList = [];
+  List<ServiceAgreementModel> filterServiceAgreementReportList = [];
+
+  List<ServiceAgreementModel> filterActivityList = [];
+
+  TextEditingController activitySearchController = TextEditingController();
+  TextEditingController pendingSearchController = TextEditingController();
+
+  String _selectedServiceAgreementFilter = 'New';
+
+  String get selectedServiceAgreementFilter => _selectedServiceAgreementFilter;
+
+  void setSelectedServiceAgreementFilter(String filter,BuildContext context) {
+    _selectedServiceAgreementFilter = filter;
+    fetchInitialPendingTasks(filter,context);
+    notifyListeners();
+  }
+
+
+  fetchInitialPendingTasks(
+      String type, BuildContext context) async {
+    await applyInitialPendingFilter(type, context);
+  }
+
+  int totalAgreementsCount = 0;
+  bool isAgreementFilterBool = false;
+
+  Future<void> fetchCountOfTotalAgreements(String callType, String fromWhere, BuildContext context) async {
+    if (isLoadingFetchPendingTask) {
+      print("Already loading, skipping count fetch for $callType");
+      return;
+    }
+
+    print("Fetching count of total agreements for call type: $callType");
+    totalAgreementsCount = 0;
+
+    // Clear cache when fetching new count as filters might have changed
+    pendingTaskPages.clear();
+    pendingTaskCurrentPageIndex = -1;
+
+    var query = db
+        .collection("SERVICE_AGREEMENTS")
+        .where("AGREEMENT_TYPE", isEqualTo: callType);
+
+    if (fromDate != null) {
+      query = query.where("ADDED_BY_DATE", isGreaterThanOrEqualTo: fromDate);
+      isAgreementFilterBool = true;
+      print("Applied fromDate filter............: $fromDate");
+    }
+    if (toDate != null) {
+      DateTime endOfDay =
+      DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+      query = query.where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      isAgreementFilterBool = true;
+      print("Applied toDate filter...............: $endOfDay");
+    }
+
+    // Apply region filter
+    // if (selectedPendingTaskRegion.value != null &&
+    //     selectedPendingTaskRegion.value!.isNotEmpty &&
+    //     selectedPendingTaskRegion.value != "Select Region") {
+    //   query =
+    //       query.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+    //   isAgreementFilterBool = true;
+    //   print("Applied region filter: ${selectedPendingTaskRegion.value}");
+    // }
+
+    // Apply route filter
+    // if (selectedPendingTaskRoute.value != null &&
+    //     selectedPendingTaskRoute.value!.isNotEmpty &&
+    //     selectedPendingTaskRoute.value != "Select Route") {
+    //   query = query.where("ROUTE_NUMBER",
+    //       isEqualTo: selectedPendingTaskRoute.value);
+    //   isAgreementFilterBool = true;
+    //   print("Applied route filter: ${selectedPendingTaskRoute.value}");
+    // }
+
+    // Get total count of matching documents
+    print("pendingTaskPageSize: $pendingTaskPageSize");
+    final countQuery = query.count();
+    final countSnapshot = await countQuery.get();
+    print("countSnapshot.count ${countSnapshot.count}");
+    totalAgreementsCount = countSnapshot.count ?? 0;
+    pendingTaskDocCount = totalAgreementsCount; // Sync the counts
+    print("Total documents found: $totalAgreementsCount");
+    notifyListeners();
+  }
+
+  Future<void> applyInitialPendingFilter(
+      String callType, BuildContext context) async {
+    print("callType: $callType");
+    callType = callType.toUpperCase();
+    final prefs = await SharedPreferences.getInstance();
+    String userID = prefs.getString('id') ?? 'Unknown';
+    print("User ID: $userID");
+    print("fromDate: $fromDate");
+    print("toDate: $toDate");
+    print("selectedRegion: ${selectedPendingTaskRegion.value}");
+    print("selectedRoute: ${selectedPendingTaskRoute.value}");
+    print("searchText: ${pendingSearchController.text}");
+
+    print("Applying initial pending filter for call type: $callType");
+
+    if (isLoadingFetchPendingTask) return;
+
+    isLoadingFetchPendingTask = true;
+    notifyListeners();
+
+    try {
+      // Base query
+      var query = db
+          .collection("SERVICE_AGREEMENTS")
+          .where("AGREEMENT_TYPE", isEqualTo: callType);
+      // .where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
+      print("Initial query with SPECIFIED_ASSIGNED_ID: $userID");
+
+      // query.get().then((value) {
+      //   print("Fetched ${value.docs.length} documents with applied filters callType $callType");
+      // });
+
+      // if (fromWhere != "home") {
+      //   final activityLogsPro =
+      //   Provider.of<ActivityLogsProvider>(context, listen: false);
+      //
+      //   print("heree" + activityLogsPro.selectedCustomerID.toString());
+      //
+      //   query = query.where(
+      //     "CUSTOMER_ID",
+      //     isEqualTo: activityLogsPro.selectedCustomerID,
+      //   );
+      // }
+      // Apply search filter
+      // if (pendingSearchController.text.isNotEmpty) {
+      //   query = query.where("SEARCHABLE_FIELD",
+      //       arrayContainsAny: [pendingSearchController.text]);
+      //   print("Applied search filter: ${pendingSearchController.text}");
+      // }
+
+      // Apply date range filters
+
+      // if (fromDate != null) {
+      //   query = query.where("ADDED_BY_DATE", isGreaterThanOrEqualTo: fromDate);
+      //   isAgreementFilterBool = true;
+      //   print("Applied fromDate filter: $fromDate");
+      // }
+      // if (toDate != null) {
+      //   DateTime endOfDay =
+      //   DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+      //   query = query.where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      //   isAgreementFilterBool = true;
+      //   print("Applied toDate filter: $endOfDay");
+      // }
+
+      // Apply region filter
+      // if (selectedPendingTaskRegion.value != null &&
+      //     selectedPendingTaskRegion.value!.isNotEmpty &&
+      //     selectedPendingTaskRegion.value != "Select Region") {
+      //   query =
+      //       query.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+      //   isAgreementFilterBool = true;
+      //   print("Applied region filter: ${selectedPendingTaskRegion.value}");
+      // }
+
+      // Apply route filter
+      // if (selectedPendingTaskRoute.value != null &&
+      //     selectedPendingTaskRoute.value!.isNotEmpty &&
+      //     selectedPendingTaskRoute.value != "Select Route") {
+      //   query = query.where("ROUTE_NUMBER",
+      //       isEqualTo: selectedPendingTaskRoute.value);
+      //   isAgreementFilterBool = true;
+      //   print("Applied route filter: ${selectedPendingTaskRoute.value}");
+      // }
+      print("pendingTaskPageSize: $pendingTaskPageSize");
+      // Get total count of matching documents
+      final countQuery = query.count();
+      final countSnapshot = await countQuery.get();
+      totalAgreementsCount = countSnapshot.count ?? 0;
+      pendingTaskDocCount = totalAgreementsCount;
+      notifyListeners();
+      int totalDocs = countSnapshot.count ?? 0;
+      print("Total documents found:........... $totalDocs");
+
+      Future.microtask(() async {
+        try {
+
+          final pageQuery = query.orderBy("ADDED_BY_DATE", descending: true)
+              .limit(pendingTaskPageSize);
+          final value = await pageQuery.get();
+          final matchedDocs = value.docs;
+          print("wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww count ${value.docs.length}");
+          if (matchedDocs.isNotEmpty) {
+            pendingTaskPages.clear();
+            serviceAgreementReportList.clear();
+            filterServiceAgreementReportList.clear();
+            pendingTaskPages = [matchedDocs];
+            pendingTaskCurrentPageIndex = 0;
+            pendingTaskLastDocument = matchedDocs.last;
+            processFetchedActivities(matchedDocs);
+          } else {
+            serviceAgreementReportList.clear();
+            filterServiceAgreementReportList.clear();
+            print(
+                "No documents found with the applied filters for CALL_TYPE: $callType");
+          }
+        } catch (e) {
+          // handle
+          print("Errorrrrr : MatchedDoc error : $e");
+        }
+      });
+
+
+
+
+      // Final query with ordering and pagination
+      // query = query
+      //     .orderBy("ADDED_BY_DATE", descending: true)
+      //     .limit(pendingTaskPageSize);
+      //
+      // // Execute query
+      // final value = await query.get();
+      // List<QueryDocumentSnapshot> matchedDocs = value.docs;
+      // print("Fetched ${matchedDocs.length} documents with applied filters");
+
+
+    } catch (e) {
+      print("Unable to fetch the activities with filters: $e");
+      serviceAgreementReportList.clear();
+      filterServiceAgreementReportList.clear();
+    } finally {
+      isLoadingFetchPendingTask = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> processFetchedActivities(List<DocumentSnapshot> docs ) async {
+    print("=== processFetchedActivities called ===");
+    print("processFetchedActivities running...  docs=${docs.length}");
+
+    if (docs.isEmpty) {
+      pendingTaskLastDocument = null;
+      serviceAgreementReportList = [];
+      filterServiceAgreementReportList = [];
+      // Don't reset pendingTaskDocCount here as it might be a cached empty page
+      // The count should only be reset during fresh fetches
+      isLoadingFetchPendingTask = false;
+      notifyListeners();
+      return;
+    }
+
+    try {
+      // convert DocumentSnapshot -> Map (serializable)
+      final docsData = docs.map((d) {
+        final data = (d.data() as Map<String, dynamic>).map(
+              (k, v) => MapEntry(k.toString(), v),
+        );
+        data['_id'] = d.id;
+        return data;
+      }).toList();
+
+      // starting serial number
+      final startSerial = pendingTaskCurrentPageIndex * pendingTaskPageSize + 1;
+      print("startSerial calculation: $startSerial (pageIndex: $pendingTaskCurrentPageIndex, pageSize: $pendingTaskPageSize)");
+      // offload heavy parsing to isolate
+      final parsedData = await compute(
+        _parseAgreementsIsolate,
+        {
+          'docs': docsData,
+          'startSerial': startSerial,
+        },
+      );
+
+      // convert back into models on main thread (cheap)
+      final newList = parsedData
+          .asMap()
+          .entries
+          .map((entry) {
+        final index = startSerial - 1 + entry.key;
+        print("fromMap: entry.key=${entry.key}, index=$index, startSerial=$startSerial");
+        print("fromMap: map serialNumber=${entry.value['serialNumber']}");
+        final model = ServiceAgreementModel.fromMap(entry.value, index);
+        print("fromMap: model serialNumber=${model.serialNumber}");
+        return model;
+      })
+          .toList();
+
+      serviceAgreementReportList = newList;
+      filterServiceAgreementReportList = List.from(newList);
+
+      // update last doc for pagination
+      pendingTaskLastDocument = docs.isNotEmpty ? docs.last : null;
+
+      // done
+      isLoadingFetchPendingTask = false;
+      notifyListeners();
+    } catch (e, st) {
+      print("Error in processFetchedActivities: $e\n$st");
+      isLoadingFetchPendingTask = false;
+      notifyListeners();
+    }
+  }
+
+  List<Map<String, dynamic>> _parseAgreementsIsolate(Map<String, dynamic> message) {
+    final docsData = (message['docs'] as List).cast<Map<String, dynamic>>();
+    final startSerial = message['startSerial'] as int;
+    print("Isolate: startSerial = $startSerial, docs count = ${docsData.length}");
+
+    final List<Map<String, dynamic>> parsed = [];
+    for (var i = 0; i < docsData.length; i++) {
+      final map = Map<String, dynamic>.from(docsData[i]);
+      map['serialNumber'] = startSerial + i; // add serial number
+      print("Isolate: serialNumber for item $i = ${startSerial + i}");
+      print("Isolate: map serialNumber = ${map['serialNumber']}");
+      parsed.add(map);
+    }
+    return parsed;
+  }
+
+
+
+  Future<void> processFetchedActivitiesOld(List<DocumentSnapshot> docs) async {
+    serviceAgreementReportList.clear();
+    filterServiceAgreementReportList.clear();
+
+    int startSerialNumber = pendingTaskCurrentPageIndex * pendingTaskPageSize + 1;
+    print(pendingTaskPageSize.toString() + "pagesize111111111111111111");
+    print(pendingTaskCurrentPageIndex.toString() + "pagesize222222222222222");
+    // You can build the list directly from docs here
+    for (int i = 0; i < docs.length; i++) {
+      var doc = docs[i];
+      Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+
+      // Build model directly from doc
+      Map<String, dynamic> fiveGallonBottleData = {};
+      if (map["FIVE_GALLON_BOTTLE"] is Map) {
+        final bottleData = map["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>;
+        if (bottleData.containsKey("DEPOSIT")) {
+          fiveGallonBottleData["DEPOSIT"] = bottleData["DEPOSIT"];
+        }
+        if (bottleData.containsKey("FACILITY")) {
+          fiveGallonBottleData["FACILITY"] = bottleData["FACILITY"];
+        }
+        if (bottleData.containsKey("DEPOSIT_PRICE")) {
+          fiveGallonBottleData["DEPOSIT_PRICE"] = bottleData["DEPOSIT_PRICE"];
+        }
+        if (bottleData.containsKey("FACILITY_PRICE")) {
+          fiveGallonBottleData["FACILITY_PRICE"] = bottleData["FACILITY_PRICE"];
+        }
+        if (bottleData.containsKey("TOTAL_PRICE")) {
+          fiveGallonBottleData["TOTAL_PRICE"] = bottleData["TOTAL_PRICE"];
+        }
+        if (bottleData.containsKey("TOTAL_COUNT")) {
+          fiveGallonBottleData["TOTAL_COUNT"] = bottleData["TOTAL_COUNT"];
+        }
+      }
+
+      final model = ServiceAgreementModel(
+        roomNumber: map['ROOM_NUMBER'] as String? ?? "",
+        floorNumber: map['FLOOR'] as String? ?? "",
+        agreementId: map["AGREEMENT_ID"] as String? ?? "",
+        agreementType: map["AGREEMENT_TYPE"] as String? ?? "",
+        customerId: map["CUSTOMER_ID"] as String? ?? "",
+        customerName: map["CUSTOMER_NAME"] as String? ?? "",
+        customerPhone: map["CUSTOMER_PHONE"] as String? ?? "",
+        customerType: map["CUSTOMER_CATEGORY"] as String? ?? "",
+        route: map["ROUTE_NUMBER"] as String? ?? "",
+        region: map["REGION"] as String? ?? "",
+        buildingName: map["BUILDING_NAME"] as String? ?? "",
+        buildingNumber: map["BUILDING_NUMBER"] as String? ?? "",
+        addedById: map["ADDED_BY_ID"] as String? ?? "",
+        addedByName: map["ADDED_BY_NAME"] as String? ?? "",
+        totalPrice: (map["TOTAL_PRICE"] as num?)?.toDouble() ?? 0.0,
+        addedByDateMillis: map["ADDED_BY_DATE_MILLIS"] as int? ?? 0,
+        products: (map["PRODUCTS"] as Map<String, dynamic>?) ?? {},
+        fiveGallonBottle: fiveGallonBottleData,
+        dsrBottle: map["DSR_BOTTLES"] ?? 0,
+        requiredBottle: (map["REQUIRED_BOTTLES"] is int)
+            ? map["REQUIRED_BOTTLES"] as int
+            : int.tryParse(map["REQUIRED_BOTTLES"]?.toString() ?? "") ?? 0,
+        serialNumber: startSerialNumber + i,
+        remark: map["CANCELLED_REMARKS"] as String? ?? "",
+        addedByPhone: map['ADDED_BY_PHONE']as String? ?? "",
+        serviceDay: map['DELIVERY_DAY']as String? ?? "",
+        streetName: map['STREET']as String? ?? "",
+      );
+
+      serviceAgreementReportList.add(model);
+      filterServiceAgreementReportList.add(model);
+    }
+
+    notifyListeners();
+  }
+
+
 }
