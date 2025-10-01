@@ -495,7 +495,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
               label: 'Service Agreements Report',
               selected: sidebarProvider.selectedReportIndex == 1,
               onTap: () { sidebarProvider.setSelectedReportIndex(1);
-                adminPro.fetchInitialPendingTasks('NEW', context);
+                adminPro.setSelectedServiceAgreementFilter("NEW",context);
               },
             ),
             ReportSidebarItemForAdmin(
