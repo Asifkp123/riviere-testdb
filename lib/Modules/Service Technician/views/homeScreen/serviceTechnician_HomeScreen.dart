@@ -112,29 +112,34 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
             }
           ),
               Consumer<Servicerequestcontrollers>(
-                builder: (context, serReq, __) => IconButton(
+                builder: (context24, serReq, child) =>
+                    IconButton(
                   onPressed: () {
+                     serReq.markAllViewed(userId);
                     callNext(
                       NotificationscreenServiceTech(serviceTechid: userId,userRouteNumber: userRouteNumber,userRegion: userRegion,),
                       context,
                     );
                   },
-                  icon: Badge.count(
-                    backgroundColor: Colors.red,
-                    count: serReq.unviewedCount,
-                    child: const Icon(
-                      Icons.notifications_none_rounded,
-                      size: 24,
-                      color: blue2C3F,
-                    ),
+                  icon: serReq.unviewedCount > 0
+                ? Badge.count(
+                  backgroundColor: Colors.red,
+                  count: serReq.unviewedCount,
+                  child: const Icon(
+                    Icons.notifications_none_rounded,
+                    size: 24,
+                    color: blue2C3F,
                   ),
+                )
+                    : const Icon(
+                Icons.notifications_none_rounded,
+                size: 24,
+                color: blue2C3F,
+              ),
                 ),
               ),
               sizedBoxWT15,
             ],
-
-
-
 
         ),
         body: Padding(

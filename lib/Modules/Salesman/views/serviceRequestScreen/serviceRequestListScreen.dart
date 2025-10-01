@@ -62,19 +62,18 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
               padding: const EdgeInsets.all(15.0),
               child: Column(
                 children: [
-                  // Servicerequesttabbar(
-                  //   onCategorySelected: (category) {
-                  //     Provider.of<Servicerequestcontrollers>(context, listen: false).setCategory(category);
-                  //   },
-                  // ),
                   Consumer<Servicerequestcontrollers>(
                     builder: (context8, controller, _) {
                       return ReusableTabBar(
                         categories: const ["Pending", "Completed"],
                         selectedCategory: controller.selectedCategory,
                         onCategorySelected: (value) {
-                          controller.setCategory(value); // provider logic
-                          // you can add more screen-specific logic here if needed
+                          controller.setCategory(value);
+                          if(value=="Pending"){
+                            Provider.of<Servicerequestcontrollers>(context, listen: false).fetchPendingServiceRequests(addedRoute,regionId,);
+                          }else{
+                            Provider.of<Servicerequestcontrollers>(context, listen: false).fetchApprovedServiceRequests(addedRoute,regionId);
+                          }
                         },
                       );
                     },
@@ -248,7 +247,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
           addedByName: addedbyName,
           addedByPhone: addedbyPhone,
           addedById: addedById,
-          addedRoute: addedRoute,
+          addedRoute: addedRoute, regionId: regionId,
         );
       default:
         return const Center(child: Text("No Orders Available"));

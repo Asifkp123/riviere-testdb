@@ -243,7 +243,7 @@ class FacilityServicedServiceDetailsScreen extends StatelessWidget {
                                   height: 3,
                                 ),
                                 Text_Widget(
-                                  text: userRouteNumber,
+                                  text: request.routeno,
                                   fontSize: 14,
                                   fontweight: FontWeight.w400,
                                   color: black1111,
@@ -254,7 +254,7 @@ class FacilityServicedServiceDetailsScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const Text_Widget(
-                                  text: "Floor Number",
+                                  text: "Floor ",
                                   fontSize: 12,
                                   fontweight: FontWeight.w400,
                                   color: grey9B9B,
@@ -279,7 +279,7 @@ class FacilityServicedServiceDetailsScreen extends StatelessWidget {
                                   fontweight: FontWeight.w400,
                                   color: grey9B9B,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   height: 3,
                                 ),
                                 Text_Widget(
@@ -298,26 +298,7 @@ class FacilityServicedServiceDetailsScreen extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text_Widget(
-                                  text: "Five Gallon Bottle Prize",
-                                  fontSize: 12,
-                                  fontweight: FontWeight.w400,
-                                  color: grey9B9B,
-                                ),
-                                SizedBox(
-                                  height: 3,
-                                ),
-                                Text_Widget(
-                                  text: "6.5 AED",
-                                  fontSize: 14,
-                                  fontweight: FontWeight.w400,
-                                  color: black1111,
-                                ),
-                              ],
-                            ),
+
                             if (provider.isExpanded(0))
                                Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -486,42 +467,7 @@ class FacilityServicedServiceDetailsScreen extends StatelessWidget {
                                     ),
                                 ],
                               ),
-                              const SizedBox(
-                                height: 16,
-                              ),
-                              const Text_Widget(
-                                text: "Previous Supplier",
-                                fontSize: 12,
-                                fontweight: FontWeight.w400,
-                                color: grey9B9B,
-                              ),
-                              const SizedBox(
-                                height: 3,
-                              ),
-                              const Text_Widget(
-                                text: "Rainbow Water LLC",
-                                fontSize: 14,
-                                fontweight: FontWeight.w400,
-                                color: black1111,
-                              ),
-                              const SizedBox(
-                                height: 16,
-                              ),
-                              const Text_Widget(
-                                text: "Remarks",
-                                fontSize: 12,
-                                fontweight: FontWeight.w400,
-                                color: grey9B9B,
-                              ),
-                              const SizedBox(
-                                height: 3,
-                              ),
-                              const Text_Widget(
-                                text: "Preffered Deliver Time 8 AM - 12 PM",
-                                fontSize: 14,
-                                fontweight: FontWeight.w400,
-                                color: black1111,
-                              ),
+
                               const SizedBox(
                                 height: 16,
                               ),
@@ -550,7 +496,7 @@ class FacilityServicedServiceDetailsScreen extends StatelessWidget {
                                         width: 5,
                                       ),
                                       const Text_Widget(
-                                        text: "Compact",
+                                        text: "View Less",
                                         fontSize: 16,
                                         fontweight: FontWeight.w400,
                                         color: blue2C3F,
@@ -580,7 +526,7 @@ class FacilityServicedServiceDetailsScreen extends StatelessWidget {
                                         width: 5,
                                       ),
                                       const Text_Widget(
-                                        text: "Expand",
+                                        text: "View More",
                                         fontSize: 16,
                                         fontweight: FontWeight.w400,
                                         color: blue2C3F,

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:core';
 import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -1272,7 +1273,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('REQUEST_STATUS', whereIn: ['PENDING', 'SERVICED', 'RETURNED FROM STORE'])
+          .where('REQUEST_STATUS', whereIn: ['PENDING', 'SERVICED'])
           .where('REGION_ID', isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: servicetechroute)
           .get();
@@ -1296,7 +1297,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchServicedRequests(String servicetechroute) async {
+  Future<void> fetchServicedRequests(String servicetechroute,String regionId) async {
     print(servicetechroute + "dddddddddd");
     try {
       _isLoading = true;
@@ -1306,8 +1307,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: servicetechroute).where(
-          'REQUEST_STATUS', isEqualTo: 'SERVICED')
+          .where('ROUTE_NUMBER', isEqualTo: servicetechroute)
+          .where('REGION_ID', isEqualTo: servicetechroute).
+      where('REQUEST_STATUS', isEqualTo: 'RETURNED_FROM_STORE')
           .get();
 
       _serviceRequests = querySnapshot.docs
@@ -1565,7 +1567,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchApprovedServiceRequests(String servicetechoute) async {
+  Future<void> fetchApprovedServiceRequests(String servicetechoute,String regionId) async {
     try {
       _isLoading = true;
       _error = null;
@@ -1574,8 +1576,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: servicetechoute).where(
-          'REQUEST_STATUS', isEqualTo: 'COMPLETED')
+          .where('ROUTE_NUMBER', isEqualTo: servicetechoute)
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('REQUEST_STATUS', isEqualTo: 'RETURNED_FROM_STORE')
           .get();
 
       _approvedserviceRequests = querySnapshot.docs
@@ -1583,66 +1586,13 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .toList();
 
 
-      if (_approvedserviceRequests.isEmpty) {
-        print("Warning: _No customer IDs to process.");
-        _approvedserviceRequests = [];
-        _filteredApprovedServiceRequests = [];
-        _salesProducts = [];
-        _isLoading = false;
-        notifyListeners();
-        return;
-      }
-      List<String> customerIds = _approvedserviceRequests
-          .map((request) => request.customerId)
-          .toSet()
-          .toList();
+      _approvedserviceRequests = _approvedserviceRequests;
 
-
-      List<Map<String, dynamic>> saleProducts = [];
-      List<String> saleCustomerIds = [
-      ];
-      for (String customerId in customerIds) {
-        final customerSnapshot = await db
-            .collection('CUSTOMERS')
-            .where('CUSTOMER_ID', isEqualTo: customerId)
-            .get();
-
-        for (var doc in customerSnapshot.docs) {
-          var customerData = doc.data();
-          // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') &&
-              customerData['PRODUCTS'] is Map) {
-            Map<String, dynamic> products = customerData['PRODUCTS'];
-
-            products.forEach((productName, productDetails) {
-              if (productDetails['PLAN'] == 'Sale') {
-                saleProducts.add({
-                  'CUSTOMER_ID': customerId,
-                  'PRODUCT_NAME': productName,
-                  'PRODUCT_DETAILS': productDetails,
-                });
-                saleCustomerIds.add(
-                    customerId); // Track customers with Facility products
-              }
-            });
-          }
-        }
-      }
-
-
-      _approvedserviceRequests = _approvedserviceRequests
-          .where((request) => saleCustomerIds.contains(request.customerId))
-          .toList();
-
-
-      _salesProducts = saleProducts;
-      // filterServiceRequests();
       _completedRequestsCount = _approvedserviceRequests.length;
       _isLoading = false;
       notifyListeners();
 
-      print("Fetched ${_approvedserviceRequests
-          .length} sale service requests for route: $servicetechoute");
+      print("Fetched ${_approvedserviceRequests.length} sale service requests for route: $servicetechoute");
       print("Fetched ${_salesProducts
           .length} sale products with Five Gallon Bottle for customers.");
     } catch (e) {
@@ -1874,6 +1824,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     customerIdController.dispose();
     routeController.dispose();
     photoUrlController.dispose();
+    _sub?.cancel();
     super.dispose();
   }
 
@@ -2242,58 +2193,47 @@ print("regionId $regionId");
 
   List<ServiceTechNotificationModel> notificationslist = [];
   int unviewedCount = 0;
+  StreamSubscription? _sub;
 
-  Future<void> fetchAndSetNotifications(
-      String route,
-      String region,
-      ) async {
-    // ── query (only ONE arrayContains)
-    final snap = await FirebaseFirestore.instance
+  void listenToNotifications(String techId, String regionId) {
+    _sub?.cancel();
+    _sub =db
         .collection('NOTIFICATIONS')
-        .where('NOTIFICATION_ROUTES', arrayContains: route)
         .where('NOTIFICATION_JOB_ROLE', isEqualTo: 'Service Technician')
+        .where('NOTIFICATION_REGION_ID', arrayContains: regionId)
         .orderBy('NOTIFICATION_ADDED_TIME', descending: true)
-        .get();
+        .snapshots()
+        .listen((snap) {
+      notificationslist = snap.docs
+          .map((d) => ServiceTechNotificationModel.fromFirestore({
+        'id': d.id,
+        ...d.data(),
+      }))
+          .toList();
 
-    // ── map docs → model, without replacing the list reference
-    notificationslist
-      ..clear()
-      ..addAll(
-        snap.docs.map(
-              (d) => ServiceTechNotificationModel.fromFirestore(d.data()),
-        ),
-      );
+      unviewedCount = snap.docs.where((d) {
+        final data = d.data();
+        if (!data.containsKey('VIEWED_BY') || data['VIEWED_BY'] == null) {
+          return true;
+        }
+        final viewed = List<String>.from(data['VIEWED_BY']);
+        return viewed.isEmpty || !viewed.contains(techId);
+      }).length;
 
-    // ── count un-viewed (field missing OR empty list OR doesn’t contain tech id)
-    unviewedCount = snap.docs.where((d) {
-      final data = d.data();
-      if (!data.containsKey('VIEWED_BY') || data['VIEWED_BY'] == null) {
-        return true; // field absent → not viewed
-      }
-      final viewed = List.from(data['VIEWED_BY']);
-      return viewed.isEmpty; // empty array → not viewed
-    }).length;
-
-    debugPrint('Fetched ${notificationslist.length}');
-    debugPrint('Un-viewed $unviewedCount');
-
-    notifyListeners(); // 🔔 refresh UI
+      notifyListeners();
+    });
   }
-
 
   Future<void> markAllViewed(String techId) async {
     final batch = FirebaseFirestore.instance.batch();
-    for (final n in notificationslist) {
-      batch.update(
-        FirebaseFirestore.instance.collection('NOTIFICATIONS').doc(n.id),
-        {
-          'VIEWED_BY': FieldValue.arrayUnion([techId]),
-        },
-      );
+    for (var n in notificationslist) {
+      final ref =
+      FirebaseFirestore.instance.collection('NOTIFICATIONS').doc(n.id);
+      batch.update(ref, {
+        'VIEWED_BY': FieldValue.arrayUnion([techId]),
+      });
     }
     await batch.commit();
-    unviewedCount = 0;
-    notifyListeners();
   }
 
   final TextEditingController serviceNameController = TextEditingController();
@@ -2434,7 +2374,6 @@ clearSerialNumber(){
       return null;
     }
   }
-
 
 }
 

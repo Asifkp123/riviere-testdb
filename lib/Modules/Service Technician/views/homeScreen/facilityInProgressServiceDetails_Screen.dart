@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -290,17 +291,17 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text_Widget(
-                                    text: "Route",
+                                  const Text_Widget(
+                                    text: "Route ",
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
                                     color: grey9B9B,
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     height: 3,
                                   ),
                                   Text_Widget(
-                                    text: userRouteNumber,
+                                    text: request.routeno,
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
                                     color: black1111,
@@ -310,13 +311,13 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text_Widget(
-                                    text: "Floor Number",
+                                  const Text_Widget(
+                                    text: "Floor ",
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
                                     color: grey9B9B,
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     height: 3,
                                   ),
                                   Text_Widget(
@@ -330,13 +331,13 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text_Widget(
+                                  const Text_Widget(
                                     text: "Room Number",
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
                                     color: grey9B9B,
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     height: 3,
                                   ),
                                   Text_Widget(
@@ -349,39 +350,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          const SizedBox(
-                            height: 16,
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  SizedBox(
-                                    width: width / 2.5,
-                                    child: const Text_Widget(
-                                      text: "Bottle Prize",
-                                      fontSize: 12,
-                                      fontweight: FontWeight.w400,
-                                      color: grey9B9B,
-                                    ),
-                                  ),
-                                  const SizedBox(
-                                    height: 3,
-                                  ),
-                                  const Text_Widget(
-                                    text: "6.5 AED",
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w400,
-                                    color: black1111,
-                                  ),
-                                ],
-                              ),
 
-                              const SizedBox()
-                            ],
-                          ),
                           const SizedBox(
                             height: 16,
                           ),
@@ -1083,13 +1052,25 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       provider.servicedRequest(request.serviceRequestId,request.serialNumber);
-                      servicedSuccessAlertDialog(context, userId,
-                         userName,
-                         userPhone,
-                         userRouteNumber,
-                         userRegionId,
-                         userRegion,
-                         userDesignation,userPhoto);
+                      showServicedSuccessDialog(
+                        context: context,
+                        onDismiss: () {
+                          pushAndRemoveUntil(
+                            ServiceTechnicianHomeScreen(
+                              userId: userId,
+                              userName: userName,
+                              userPhone: userPhone,
+                              userRouteNumber: userRouteNumber,
+                              userRegionId: userRegionId,
+                              userRegion: userRegion,
+                              userDesignation: userDesignation,
+                              userPhoto: userPhoto,
+                            ),
+                            context,
+                          );
+                        },
+                      );
+
                     },
                     child: Container(
                       width: width / 2.25,
