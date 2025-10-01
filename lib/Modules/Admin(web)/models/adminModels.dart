@@ -879,8 +879,8 @@ class CustomerReportModel {
         _parseInt(map["REQUIRED_BOTTLES"]),
         _parseInt(map["DSR_BOTTLES"]),
         _parseDouble(map["CUSTOMER_PRICE"]),
-        (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-        (map["FOLLOWUP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        _parseDate(map["ENQUIRY_DATE"]),
+        _parseDate(map["FOLLOWUP_DATE"]),
         _parseString(map["WHATSAPP_NUMBER"]),
         _parseString(map["DELIVERY_DAY"]),
         _parseString(map["EMAIL_ID"]),
@@ -889,15 +889,17 @@ class CustomerReportModel {
         _parseString(map["MAIN_ROAD"]),
         _parseString(map["ADDED_BY_NAME"]),
         _parseString(map["SALESEXECUTIVE"]),
-        _parseDouble(map["LATITUDE"]), // Parse as double
-        _parseDouble(map["LONGITUDE"]), _parseString(map["ADDED_ADMIN_TYPE"]),
+        _parseDouble(map["LATITUDE"]),
+        _parseDouble(map["LONGITUDE"]),
+        _parseString(map["ADDED_ADMIN_TYPE"]),
         _parseString(map["REGION"]),
         _parseString(map["LAND_MARK"]),
-        _parseString(map["ADDED_BY_NAME"]),// Parse as double
+        _parseString(map["ADDED_BY_NAME"]),
         _parseString(map["REMARKS"]),
-        _parseString(map["SECTION"]),  _parseInt(map["REQUIRED_BOTTLES"]),
-        _parseInt(map["DSR_BOTTLES"]),  _parseInt(map["REQUIRED_BOTTLES"]),
-
+        _parseString(map["SECTION"]),
+        _parseInt(map["REQUIRED_BOTTLES"]),
+        _parseInt(map["DSR_BOTTLES"]),
+        _parseInt(map["REQUIRED_BOTTLES"]),
       );
     } catch (e, st) {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
@@ -910,13 +912,26 @@ class CustomerReportModel {
     }
   }
 
+
   static String _parseString(dynamic value) {
     if (value == null) return '';
     if (value is String) return value;
     if (value is int || value is double) return value.toString();
     return value.toString(); // Fallback for other types
   }
+  static DateTime _parseDate(dynamic value) {
+    if (value == null) return DateTime.now();
 
+    if (value is Timestamp) return value.toDate();
+    if (value is int) return DateTime.fromMillisecondsSinceEpoch(value);
+    if (value is String) {
+      // try parse ISO8601 or epoch stored as string
+      return DateTime.tryParse(value) ??
+          DateTime.fromMillisecondsSinceEpoch(int.tryParse(value) ?? 0);
+    }
+
+    return DateTime.now(); // fallback
+  }
   static int _parseInt(dynamic value) {
     if (value == null) return 0;
     if (value is int) return value;

@@ -12095,7 +12095,6 @@ print("result");
 
   DateTime? fromCustomerReportDate;
   DateTime? toCustomerReportDate;
-
   void selectFromDateCustomerReport(BuildContext context) async {
     DateTime? picked = await showDatePicker(
       context: context,
@@ -12104,16 +12103,17 @@ print("result");
       lastDate: DateTime.now(),
     );
     if (picked != null) {
-      picked = DateTime(picked.year, picked.month, picked.day);
-      if (toCustomerReportDate != null &&
-          picked.isAfter(toCustomerReportDate!)) {
+      // Set time to start of the day
+      picked = DateTime(picked.year, picked.month, picked.day, 0, 0, 0, 0);
+
+      if (toCustomerReportDate != null && picked.isAfter(toCustomerReportDate!)) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('From date cannot be after To date')),
         );
         return;
       }
+
       fromCustomerReportDate = picked;
-      filterDate();
       notifyListeners();
     }
   }
@@ -12126,19 +12126,22 @@ print("result");
       lastDate: DateTime.now(),
     );
     if (picked != null) {
-      picked = DateTime(picked.year, picked.month, picked.day);
-      if (fromCustomerReportDate != null &&
-          picked.isBefore(fromCustomerReportDate!)) {
+      // Set time to end of the day
+      picked = DateTime(picked.year, picked.month, picked.day, 23, 59, 59, 999);
+
+      if (fromCustomerReportDate != null && picked.isBefore(fromCustomerReportDate!)) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('To date cannot be before From date')),
         );
         return;
       }
+
       toCustomerReportDate = picked;
-      filterDate();
+      // filterDate(); // you can call here too if needed
       notifyListeners();
     }
   }
+
 
   void filterDate() {
     filterCustomersReportList = customersReportList.where((order) {
@@ -12235,7 +12238,7 @@ print("result");
     updateSelectedValue('Sales Executive');
     setSelecteedServiceDayForCustomerReport('Service Day');
     setSelecteedCustomerTypeForCustomerReport('Customer Type');
-
+    selectedServiceDayForReport = 'Service Day';
     fromCustomerReportDate = null;
     toCustomerReportDate = null;
     searchControllerforCustomerReport.clear();

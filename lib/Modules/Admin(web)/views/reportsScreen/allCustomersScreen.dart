@@ -179,8 +179,8 @@ class AllCustomersScreen extends StatelessWidget {
               topRight: Radius.circular(12),
             ),
           ),
-          child: Consumer<AdminWebProvider>(
-            builder: (context, filterProvider, child) {
+          child: Consumer2<AdminWebProvider,AdminProvider>(
+            builder: (context, filterProvider,adminPro, child) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -344,7 +344,7 @@ class AllCustomersScreen extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              SizedBox(width: 16.0),
+                              const SizedBox(width: 16.0),
                               Expanded(
                                 flex: 1,
                                 child: InkWell(
@@ -391,7 +391,7 @@ class AllCustomersScreen extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              SizedBox(width: 16.0),
+                              const SizedBox(width: 16.0),
                               Expanded(
                                   flex: 1,
                                   child: Container(
@@ -462,8 +462,10 @@ class AllCustomersScreen extends StatelessWidget {
                                 return InkWell(
                                   onTap: (){
                                     adminPro.fetchInitialCustomersReport(
+                                      serviceDayQuery: adminPro.selectedServiceDayForReport,
 
-                                  // regionQuery: adminPro.selectedRegionForCustomerReport,
+
+                                      regionQuery: adminPro.selectedRegionForCustomerReport,
                                       queryText: adminPro.searchControllerforCustomerReport.text,
                                       fromDate:  adminPro.fromCustomerReportDate,
                                       toDate:  adminPro.toCustomerReportDate,
@@ -600,7 +602,7 @@ class AllCustomersScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            child: DropdownButtonExample(
+                            child: DropdownNewButtonExample(
                               options: [
                                 'Service Day',
                                 'Monday',
@@ -616,7 +618,8 @@ class AllCustomersScreen extends StatelessWidget {
                           adminPro.setSelecteedServiceDayForCustomerReport(
                             selection);
                                     print('Selected Route: $selection');
-                                }}
+                                }
+                              }
                             ),
                           ),
                           sizedBoxWT10,
@@ -1048,6 +1051,9 @@ Widget _buildPagination(double width, double height) {
                   ? null
                   : () => va.fetchCustomersReportAtPage(
                 currentPage - 2,
+                serviceDayQuery: va.selectedServiceDayForReport,
+                regionQuery: va.selectedRegionForCustomerReport,
+                dsrBottlesQuery:va.dsrbottlecontroller.text,
                 queryText: va.searchControllerforCustomerReport.text,
                 fromDate:  va.fromCustomerReportDate,
                 toDate:  va.toCustomerReportDate,
@@ -1090,7 +1096,11 @@ Widget _buildPagination(double width, double height) {
               onPressed: va.isLoadingCustomers || currentPage >= totalPages
                   ? null
                   : () => va.fetchCustomersReportAtPage(
-                currentPage,queryText: va.searchControllerforCustomerReport.text,
+                currentPage,
+                serviceDayQuery: va.selectedServiceDayForReport,
+                regionQuery: va.selectedRegionForCustomerReport,
+                dsrBottlesQuery:va.dsrbottlecontroller.text,
+                queryText: va.searchControllerforCustomerReport.text,
                 fromDate:  va.fromCustomerReportDate,
                 toDate:  va.toCustomerReportDate,),
             ),
@@ -1110,6 +1120,9 @@ Widget _subscriberPageButton(int page, int currentPage, AdminProvider va, double
         ? null
         : () => va.fetchCustomersReportAtPage(
       page - 1,
+      serviceDayQuery: va.selectedServiceDayForReport,
+      regionQuery: va.selectedRegionForCustomerReport,
+      dsrBottlesQuery:va.dsrbottlecontroller.text,
       queryText: va.searchControllerforCustomerReport.text,
       fromDate:  va.fromCustomerReportDate,
       toDate:  va.toCustomerReportDate,
@@ -1136,3 +1149,83 @@ Widget _subscriberPageButton(int page, int currentPage, AdminProvider va, double
   );
 }
 
+class DropdownNewButtonExample extends StatefulWidget {
+  final List<String> options;
+  final String initialValue;
+  final ValueChanged<String?> onChanged;
+
+  const DropdownNewButtonExample({
+    Key? key,
+    required this.options,
+    required this.initialValue,
+    required this.onChanged,
+  }) : super(key: key);
+
+  @override
+  State<DropdownNewButtonExample> createState() => _DropdownNewButtonExampleState();
+}
+
+class _DropdownNewButtonExampleState extends State<DropdownNewButtonExample> {
+  late String selectedValue;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedValue = widget.initialValue;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButton<String>(
+      value: selectedValue,
+      items: widget.options.map((String option) {
+        return DropdownMenuItem<String>(
+          value: option,
+          child: Text(option),
+        );
+      }).toList(),
+      onChanged: (String? newValue) {
+        if (newValue != null) {
+          setState(() {
+            selectedValue = newValue;
+          });
+          widget.onChanged(newValue); // notify parent
+        }
+      },
+    );
+  }
+}
+class paginationCustomerWidget extends StatelessWidget {
+  const paginationCustomerWidget({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    // Replace YourProvider with your actual provider name
+    return Consumer<AdminProvider>(
+      builder: (context, provider, child) {
+        return FirestorePaginationWidget(
+          totalDocCount: provider.pendingTaskDocCount,
+          pageSize: provider.pendingTaskPageSize,
+          currentPageIndex: provider.pendingTaskCurrentPageIndex,
+          isLoading: provider.isLoadingFetchPendingTask,
+          callType: provider.selectedServiceAgreementFilter,
+          onPageSelected: (pageIndex, callType) {
+            provider.fetchActivityAtPage(pageIndex, callType);
+          },
+          onPreviousPage: () {
+            provider.fetchPreviousActivity();
+          },
+          onNextPage: (callType) {
+            provider.fetchNextActivity(callType);
+          },
+          // Optional: Customize colors
+          selectedColor: const Color(0xFF3F9DFF),
+          unselectedColor: Colors.white,
+          borderColor: const Color(0xFF9B9B9B),
+          textColor: const Color(0xFF111111),
+          selectedTextColor: Colors.white,
+        );
+      },
+    );
+  }
+}
