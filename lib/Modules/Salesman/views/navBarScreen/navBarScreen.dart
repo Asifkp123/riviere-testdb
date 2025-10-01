@@ -75,7 +75,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
         route: widget.route,
         fromWhere: 'SALESMAN',
       ),
-      CurrentStatusScreen(),
+      CurrentStatusScreen(userId: widget.userId,),
       ServiceAgreementScreenForSalesMan(
         userName: widget.userName,
         route: widget.route,

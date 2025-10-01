@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -16,10 +17,13 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../SalesManager/Widgets/showBottomSheet/showBottomSheetSalesManager.dart';
 import '../../controllers/customerStatusScreenController.dart';
+import '../../controllers/saleReportScreenController.dart';
+import '../salesReportScreen.dart/views/product_wise_sale_screen.dart';
 import 'couponBookReport.dart';
 
 class CurrentStatusScreen extends StatelessWidget {
-  CurrentStatusScreen({super.key});
+  String userId;
+  CurrentStatusScreen({super.key,required this.userId});
   // List<String> PetBottlesImages = [
   //   "assets/petBottles/petBottle.png",
   //   "assets/petBottles/petBottle.png",
@@ -61,6 +65,7 @@ class CurrentStatusScreen extends StatelessWidget {
                   if(salesmanPro.dailyClosingStatus.isNotEmpty)
                   Container(
                     height: 41,
+                    margin: const EdgeInsets.only(bottom: 20),
                     decoration: BoxDecoration(
                         color: whiteFFFF, borderRadius: BorderRadius.circular(8)),
                     child: Row(
@@ -80,9 +85,7 @@ class CurrentStatusScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(
-                    height: 22,
-                  ),
+
 
                   Consumer<DriverProvider>(
                       builder: (context12,driverPro,child) {
@@ -99,11 +102,9 @@ class CurrentStatusScreen extends StatelessWidget {
                         crossAxisAlignment:
                         CrossAxisAlignment.start,
                         children: [
-
                           const SizedBox(
                             height: 13,
                           ),
-
                           Container(
                             height: 108,
                             width: double.infinity,
@@ -253,10 +254,56 @@ class CurrentStatusScreen extends StatelessWidget {
                               ],
                             ),
                           ),
-                          const SizedBox(
-                            height: 20,
+                          sizedBoxHT16,
+                          Consumer2<SaleReportScreenProvider,SalesManProvider>(
+                              builder: (context13,salesReportPro,salesmanPro,child) {
+                                return InkWell(
+                                  onTap: () {
+                                    DateTime day = DateTime.now();
+                                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                    String formattedDate = DateFormat('dd-MM-yyyy').format(day);
+                                    salesmanPro.updateHomeDate(formattedDate,day);
+                                    salesReportPro.fetchProductCounts(userId: userId,startDate:firstDate ,endDate: endDate);
+                                    callNext(ProductWiseSaleScreen(userId: userId,), context);
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.only(left: 15,top: 5,bottom: 5),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(8),
+                                      color: blue8ED0,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          width: width / 20,
+                                          height: height / 40,
+                                          decoration: const BoxDecoration(
+                                              image: DecorationImage(
+                                                image: AssetImage('assets/icons/inventory_Icon.png'),
+                                                fit: BoxFit.cover,
+                                              )),
+                                        ),
+                                        sizedBoxWT10,
+                                        Text_Widget(
+                                          text: 'Product wise sales ',
+                                          fontSize: font14,
+                                          fontweight: wt500,
+                                          color: whiteFFFF,
+                                        ),
+                                        Spacer(),
+                                        const Padding(
+                                          padding: EdgeInsets.all(8.0),
+                                          child: Icon(Icons.navigate_next_outlined,
+                                              color: whiteFFFF, size: 20),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }
                           ),
-
+                          sizedBoxHT16,
                           Text_Widget(
                             text: 'Pet Bottles',
                             fontSize: font14,

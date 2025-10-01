@@ -225,7 +225,7 @@ class IssueListScreen extends StatelessWidget {
         );
       case 'IN_PROGRESS':
         return FacilityInProgressServiceDetailsScreen(
-                userName: userName,
+            userName: userName,
           userId: userId,
           userPhone: userPhone,
           userRouteNumber: userRouteNumber,
