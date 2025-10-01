@@ -1852,6 +1852,11 @@ class Servicerequestcontrollers extends ChangeNotifier {
   String? selectedCustomerName;
   String? selectedCustomerId;
   String? selectedRoute;
+clearDateControllers(){
+  selectedFromDateSalesManager=DateTime.now();
+  selectedToDateSalesManager=DateTime.now();
+  notifyListeners();
+}
 
   TextEditingController salesManagerHomeScreenFromDateController =
   TextEditingController();

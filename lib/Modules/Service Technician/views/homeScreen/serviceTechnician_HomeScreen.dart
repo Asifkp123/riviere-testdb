@@ -103,6 +103,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                   DateTime day=DateTime.now();
                   DateTime firstDate = DateTime(day.year, day.month, day.day);
                   DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                  servTechPro.clearDateControllers();
                   servTechPro.fetchServiceReports(userRegionId,firstDate,endDate);
                   print("Service Report Button clicked");
                   callNext(ServiceReportScreen(userRoute: userRouteNumber,status: 'ALL',userRegion: userRegion,
