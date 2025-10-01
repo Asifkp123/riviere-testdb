@@ -9,6 +9,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -41,6 +42,7 @@ class AllCustomersScreen extends StatelessWidget {
     'Building Number',
     'Floor',
     'Room Number',
+    'Sales Executive',
     'Active Date',
     'Deposit Gallon Bottle',
     'Facility Gallon Bottle',
@@ -431,6 +433,14 @@ class AllCustomersScreen extends StatelessWidget {
                                       key: ValueKey(
                                           adminPro.selectedRegionForCustomerReport),
                                       showTitle: false,
+                                      onChanged: (v){
+                                        if(v!=null||v.isNotEmpty){
+                                          adminPro. setSelectedRouteForCustomerReport(v);
+                                        }else{
+
+                                          adminPro. setSelectedRouteForCustomerReport('Selected Route');
+                                        }
+                                      },
                                       title: "",
                                       hintText: "Select Routes",
                                       hintTextSize: 16,
@@ -462,13 +472,15 @@ class AllCustomersScreen extends StatelessWidget {
                                 return InkWell(
                                   onTap: (){
                                     adminPro.fetchInitialCustomersReport(
+
+                                      salesExecutiveQuery: adminPro.selectedValueforreport,
+                                     routeNumber: adminPro.selectedRouteNoForReport,
+                                      customerTypeQuery: adminPro.selectedCustomerTypeForReport,
                                       serviceDayQuery: adminPro.selectedServiceDayForReport,
-
-
                                       regionQuery: adminPro.selectedRegionForCustomerReport,
                                       queryText: adminPro.searchControllerforCustomerReport.text,
-                                      fromDate:  adminPro.fromCustomerReportDate,
-                                      toDate:  adminPro.toCustomerReportDate,
+                                      fromDate:adminPro.fromCustomerReportDate,
+                                      toDate:adminPro.toCustomerReportDate,
                                       dsrBottlesQuery:adminPro.dsrbottlecontroller.text,
 
                                     );
@@ -739,7 +751,7 @@ class AllCustomersScreen extends StatelessWidget {
                       // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
                     ),
                   )
-                      :_buildPagination(width,height),
+                      :PaginationCustomerWidget()
                   );
                 }
               ),
@@ -1011,6 +1023,7 @@ List<List<String>> convertCustomerReportToRows(List<CustomerReportModel> reports
       report.buildingNumber,
       report.floor,
       report.roomNumber,
+      report.salesexecutive,
       report.followUpDate != null
           ? DateFormat('dd-MM-yyyy').format(report.followUpDate!)
           : '-',
@@ -1058,6 +1071,7 @@ Widget _buildPagination(double width, double height) {
                   ? null
                   : () => va.fetchCustomersReportAtPage(
                 currentPage - 2,
+                routeNumber: va.selectedRouteNoForReport,
                 serviceDayQuery: va.selectedServiceDayForReport,
                 regionQuery: va.selectedRegionForCustomerReport,
                 dsrBottlesQuery:va.dsrbottlecontroller.text,
@@ -1104,6 +1118,7 @@ Widget _buildPagination(double width, double height) {
                   ? null
                   : () => va.fetchCustomersReportAtPage(
                 currentPage,
+                routeNumber: va.selectedRouteNoForReport,
                 serviceDayQuery: va.selectedServiceDayForReport,
                 regionQuery: va.selectedRegionForCustomerReport,
                 dsrBottlesQuery:va.dsrbottlecontroller.text,
@@ -1127,6 +1142,7 @@ Widget _subscriberPageButton(int page, int currentPage, AdminProvider va, double
         ? null
         : () => va.fetchCustomersReportAtPage(
       page - 1,
+      routeNumber: va.selectedRouteNoForReport,
       serviceDayQuery: va.selectedServiceDayForReport,
       regionQuery: va.selectedRegionForCustomerReport,
       dsrBottlesQuery:va.dsrbottlecontroller.text,
@@ -1202,28 +1218,56 @@ class _DropdownNewButtonExampleState extends State<DropdownNewButtonExample> {
     );
   }
 }
-class paginationCustomerWidget extends StatelessWidget {
-  const paginationCustomerWidget({Key? key}) : super(key: key);
+class PaginationCustomerWidget extends StatelessWidget {
+  const PaginationCustomerWidget({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    // Replace YourProvider with your actual provider name
     return Consumer<AdminProvider>(
       builder: (context, provider, child) {
         return FirestorePaginationWidget(
-          totalDocCount: provider.pendingTaskDocCount,
-          pageSize: provider.pendingTaskPageSize,
-          currentPageIndex: provider.pendingTaskCurrentPageIndex,
-          isLoading: provider.isLoadingFetchPendingTask,
-          callType: provider.selectedServiceAgreementFilter,
+          totalDocCount: provider.customersDocCount,
+          pageSize: provider.customersPageSize,
+          currentPageIndex: provider.customersCurrentPageIndex,
+          isLoading: provider.isLoadingCustomers,
+          callType: '',
           onPageSelected: (pageIndex, callType) {
-            provider.fetchActivityAtPage(pageIndex, callType);
+            provider.fetchCustomersReportAtPage(
+              pageIndex,
+              routeNumber: provider.selectedRouteNoForReport,
+              serviceDayQuery: provider.selectedServiceDayForReport,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              dsrBottlesQuery: provider.dsrbottlecontroller.text,
+              queryText: provider.searchControllerforCustomerReport.text,
+              fromDate: provider.fromCustomerReportDate,
+              toDate: provider.toCustomerReportDate,
+            );
           },
           onPreviousPage: () {
-            provider.fetchPreviousActivity();
+            provider.fetchCustomersReportAtPage(
+              provider.customersCurrentPageIndex - 1,
+              routeNumber: provider.selectedRouteNoForReport,
+
+              serviceDayQuery: provider.selectedServiceDayForReport,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              dsrBottlesQuery: provider.dsrbottlecontroller.text,
+              queryText: provider.searchControllerforCustomerReport.text,
+              fromDate: provider.fromCustomerReportDate,
+              toDate: provider.toCustomerReportDate,
+            );
           },
           onNextPage: (callType) {
-            provider.fetchNextActivity(callType);
+            provider.fetchCustomersReportAtPage(
+              provider.customersCurrentPageIndex + 1,
+              routeNumber: provider.selectedRouteNoForReport,
+
+              serviceDayQuery: provider.selectedServiceDayForReport,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              dsrBottlesQuery: provider.dsrbottlecontroller.text,
+              queryText: provider.searchControllerforCustomerReport.text,
+              fromDate: provider.fromCustomerReportDate,
+              toDate: provider.toCustomerReportDate,
+            );
           },
           // Optional: Customize colors
           selectedColor: const Color(0xFF3F9DFF),
