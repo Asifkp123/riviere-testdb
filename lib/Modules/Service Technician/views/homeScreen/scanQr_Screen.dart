@@ -7,12 +7,14 @@ import 'package:riviere/Constants/myColors.dart';
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/my_functions.dart';
+import '../../../../Models/productModel.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.dart';
 import '../../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../../../Salesman/controllers/salesManProvider.dart';
+import '../../../Salesman/views/homeScreen/views/phoneOrderScreen/serviced_for_servicedList.dart';
 import '../../Widgets/serviceTech_Alertwidget_Screen.dart';
 import 'package:riviere/Modules/Salesman/models/serviceRequestSalesman.dart';
 
@@ -30,10 +32,11 @@ class ScanQrScreen extends StatefulWidget {
   String userDesignation;
   String userPhoto;
   String from;
+  String fromWhere;
 
    ScanQrScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,
      required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,
-     required this.userPhoto,required this.request,required this.from});
+     required this.userPhoto,required this.request,required this.from,required this.fromWhere});
 
   @override
   State<ScanQrScreen> createState() => _ScanQrScreenState();
@@ -211,28 +214,48 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                               width: width / 1.1,
                               fontweight: wt400,
                               onPressed:() async {
-                                final serviceTechPro = Provider.of<ServiceTechProvider>(context, listen: false);
-                                serviceTechPro.clearEstimateDateTime();
-                                bool serialNumber =serviceReqPro.isProductSerialNumberEqual(widget.request.serialNumber,serviceReqPro.pickedUpProductSerialCt.text);
-                                if(serialNumber){
-                                  callNextReplacement(ServiceDetailsScreen2(userId: widget.userId,
-                                      userName: widget.userName,
-                                      userPhone: widget.userPhone,
-                                      userRouteNumber: widget.userRouteNumber,
-                                      userRegionId: widget.userRegionId,
-                                      userRegion: widget.userRegion,
-                                      userDesignation: widget.userDesignation,userPhoto: widget.userPhoto,request:widget.request,from:widget.from), context);
-              
-                                }
-                                else {
-                                  if(serviceReqPro.pickedUpProductSerialCt.text.isEmpty){
-                                    showSnackbar(context, 'Please enter or scan serial number');
-                                  }else{
-                                    print("Serial number does not match");
-                                    showSnackbar(context, 'Serial number does not match');
+                                if(widget.fromWhere=="SERVICED"){
+                                  bool serialNumber =serviceReqPro.isProductSerialNumberEqual(widget.request.serialNumber,serviceReqPro.pickedUpProductSerialCt.text);
+                                  if(serialNumber){
+                                    servicedSuccessDialogForSm(context);
+                                    serviceReqPro.returnedFromStore(widget.request.serviceRequestId,serviceReqPro.pickedUpProductSerialCt.text);
+                                  }
+                                  else {
+                                    if(serviceReqPro.pickedUpProductSerialCt.text.isEmpty){
+                                      showSnackbar(context, 'Please enter or scan serial number');
+                                    }else{
+                                      print("Serial number does not match");
+                                      showSnackbar(context, 'Serial number does not match');
+                                    }
+
                                   }
 
+                                }else{
+                                  final serviceTechPro = Provider.of<ServiceTechProvider>(context, listen: false);
+                                  serviceTechPro.clearEstimateDateTime();
+                                  bool serialNumber =serviceReqPro.isProductSerialNumberEqual(widget.request.serialNumber,serviceReqPro.pickedUpProductSerialCt.text);
+                                  if(serialNumber){
+                                    callNextReplacement(ServiceDetailsScreen2(
+                                        userName: widget.userName,
+                                        userId: widget.userId,
+                                        userPhone: widget.userPhone,
+                                        userRouteNumber: widget.userRouteNumber,
+                                        userRegionId: widget.userRegionId,
+                                        userRegion: widget.userRegion,
+                                        userDesignation: widget.userDesignation,userPhoto: widget.userPhoto,request:widget.request,from:widget.from), context);
+
+                                  }
+                                  else {
+                                    if(serviceReqPro.pickedUpProductSerialCt.text.isEmpty){
+                                      showSnackbar(context, 'Please enter or scan serial number');
+                                    }else{
+                                      print("Serial number does not match");
+                                      showSnackbar(context, 'Serial number does not match');
+                                    }
+
+                                  }
                                 }
+
               
                                 // if(salesmanPro.pickUpProductSerialCt.text.isNotEmpty){
                                 //   salesmanPro.isLoadingPickUp(true);

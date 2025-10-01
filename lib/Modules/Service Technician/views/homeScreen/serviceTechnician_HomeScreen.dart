@@ -6,6 +6,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Service%20Technician/controllers/serviceTech_Provider.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/profileScreenforSalesTechnician.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/scanQr_Screen.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceReport_Screen.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTech_TabBody_Screen.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_TabBar_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
@@ -95,6 +96,21 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
           ),
           actions: [
 
+            Consumer<Servicerequestcontrollers>(builder:
+                (context5, servTechPro, child) {
+              return IconButton(
+                onPressed: (){
+                  DateTime day=DateTime.now();
+                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                  servTechPro.fetchServiceReports(userRegionId,firstDate,endDate);
+                  print("Service Report Button clicked");
+                  callNext(ServiceReportScreen(userRoute: userRouteNumber,status: 'ALL',userRegion: userRegion,
+                    userRegionId: userRegionId,), context);
+                },
+                  icon: Image.asset("assets/images/report.png",scale: 4,color:blue2C3F,));
+            }
+          ),
               Consumer<Servicerequestcontrollers>(
                 builder: (context, serReq, __) => IconButton(
                   onPressed: () {

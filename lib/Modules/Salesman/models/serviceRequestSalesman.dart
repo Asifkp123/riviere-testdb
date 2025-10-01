@@ -118,7 +118,7 @@ class ServiceRequestSalesManOld {
       serviceRequestId: data['SERVICE_REQUEST_ID'] ?? '',
       customerId: data['CUSTOMER_ID'] ?? '',
       requestStatus: data['REQUEST_STATUS'] ?? '',
-      createdDate: data['CREATED_DATE'] ?? Timestamp.now(),
+      createdDate: data['CREATED_AT'] ?? Timestamp.now(),
       pickedupDate: data['PICKED_UP_TIMESTAMP'] ?? Timestamp.now(),
       serviceDate: data['ESTIMATED_SERVICE_TIME'] ?? Timestamp.now(),
       returnDate: data['ESTIMATED_RETURN_TIME'] ?? Timestamp.now(),
@@ -171,7 +171,7 @@ class ServiceRequestSalesManOld {
       'SERVICE_REQUEST_ID': serviceRequestId,
       'CUSTOMER_ID': customerId,
       'REQUEST_STATUS': requestStatus,
-      'CREATED_DATE': createdDate,
+      'CREATED_AT': createdDate,
       'ESTIMATED_SERVICE_TIME': serviceDate,
       'ESTIMATED_RETURN_TIME': returnDate,
       'PICKED_UP_TIMESTAMP': pickedupDate,
@@ -254,6 +254,7 @@ class ServiceRequestSalesMan {
   final List<String>? customerPhoneNumbers;// Made nullable and typed
   Uint8List? serviceProductImage;
   final String postponedReason;
+     Timestamp statusDate;
 
   ServiceRequestSalesMan({
     required this.serviceRequestId,
@@ -299,6 +300,7 @@ class ServiceRequestSalesMan {
     this.customerPhoneNumbers,
     this.serviceProductImage,// Optional
     required this.postponedReason,// Optional
+    required this.statusDate,// Optional
   });
 
   // Factory method to create a ServiceRequest from Firestore document
@@ -330,7 +332,7 @@ class ServiceRequestSalesMan {
         serviceRequestId: data['SERVICE_REQUEST_ID'] ?? '',
         customerId: data['CUSTOMER_ID'] ?? '',
         requestStatus: data['REQUEST_STATUS'] ?? '',
-        createdDate: data['CREATED_DATE'] ?? Timestamp.now(),
+        createdDate: data['CREATED_AT'] ?? Timestamp.now(),
         pickedupDate: data['PICKED_UP_TIMESTAMP'] ?? Timestamp.now(),
         serviceDate: data['ESTIMATED_SERVICE_TIME'] ?? Timestamp.now(),
         returnDate: data['ESTIMATED_RETURN_TIME'] ?? Timestamp.now(),
@@ -375,8 +377,7 @@ class ServiceRequestSalesMan {
         customerPhoneNumbers: customerPhoneNumbersList.isNotEmpty ? customerPhoneNumbersList : null,
         serviceProductImage:serviceProductImage,
       postponedReason: data['POSTPONED_REASON'] ?? '',
-
-
+      statusDate: data['STATUS_DATE'] ?? Timestamp.now(),
     );
   }
 
@@ -386,7 +387,7 @@ class ServiceRequestSalesMan {
       'SERVICE_REQUEST_ID': serviceRequestId,
       'CUSTOMER_ID': customerId,
       'REQUEST_STATUS': requestStatus,
-      'CREATED_DATE': createdDate,
+      'CREATED_AT': createdDate,
       'ESTIMATED_SERVICE_TIME': serviceDate,
       'ESTIMATED_RETURN_TIME': returnDate,
       'PICKED_UP_TIMESTAMP': pickedupDate,
@@ -421,7 +422,8 @@ class ServiceRequestSalesMan {
       'DELIVERY_DAY':deliveryDay,
       'SERIAL_NUMBER':serialNumber,
       'image': serviceProductImage != null ? Blob(serviceProductImage!) : null,
-      'POSTPONED_REASON':postponedReason
+      'POSTPONED_REASON':postponedReason,
+      'STATUS_DATE':statusDate
     };
   }
 }
@@ -475,8 +477,8 @@ class ServiceReport {
       servicedDate: (data['SERVICE_TIME'] is Timestamp)
           ? (data['SERVICE_TIME'] as Timestamp).toDate()
           :null,
-      returnedDate: (data['RETURNED_DATE'] is Timestamp)
-          ? (data['RETURNED_DATE'] as Timestamp).toDate()
+      returnedDate: (data['RETURNED_TIME'] is Timestamp)
+          ? (data['RETURNED_TIME'] as Timestamp).toDate()
           :null,
     );
   }
