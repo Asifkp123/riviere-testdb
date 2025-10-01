@@ -2202,151 +2202,156 @@ class NewAgreementTable extends StatelessWidget {
 
     return SizedBox(
       width: double.infinity,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: DataTable(
-          dataRowMinHeight: 40,
-          dataRowMaxHeight: double.infinity,
-          headingRowColor: MaterialStateProperty.all(blueF3FF),
-          border: TableBorder.all(color: Colors.white, width: 1.5),
-          columns: const [
-            DataColumn(label: Text('SL',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Region',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Route',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Date&Time', style: TextStyle(
-                color: black1111,
-                fontSize: 14,
-                fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Staff', style: TextStyle(
-                color: black1111,
-                fontSize: 14,
-                fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Customer Type',  style: TextStyle(
-                color: black1111,
-                fontSize: 14,
-                fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Customer Name',  style: TextStyle(
-                color: black1111,
-                fontSize: 14,
-                fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Customer ID',  style: TextStyle(
-                color: black1111,
-                fontSize: 14,
-                fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Phone Number',  style: TextStyle(
-                color: black1111,
-                fontSize: 14,
-                fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Service Day',  style: TextStyle(
-                color: black1111,
-                fontSize: 14,
-                fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('DSR Bottles',  style: TextStyle(
-                color: black1111,
-                fontSize: 14,
-                fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Address',  style: TextStyle(
-                color: black1111,
-                fontSize: 14,
-                fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Building Name',  style: TextStyle(
-                color: black1111,
-                fontSize: 14,
-                fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Building Number',  style: TextStyle(
-                color: black1111,
-                fontSize: 14,
-                fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Floor',  style: TextStyle(
-                color: black1111,
-                fontSize: 14,
-                fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Room Number',  style: TextStyle(
-                color: black1111,
-                fontSize: 14,
-                fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Products & Quantity',  style: TextStyle(
-                color: black1111,
-                fontSize: 14,
-                fontWeight: FontWeight.w600),)),
-
-          ],
-          rows: List.generate(paginatedModels.length, (index) {
-            final model = paginatedModels[index];
-            final dateTime = _formatDateTime(model.addedByDateMillis);
-
-            return DataRow(
-              color: MaterialStateProperty.all(
-                  index.isEven ? Colors.white : const Color(0xFFF5F5F5)
-              ),
-              cells: [
-                DataCell(Text('${startIndex + index + 1}')),
-                DataCell(Text(model.region,style: const TextStyle(
-                    color: Color(0xFF545454),
+      child: Column(
+        children: [
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: DataTable(
+              dataRowMinHeight: 40,
+              dataRowMaxHeight: double.infinity,
+              headingRowColor: MaterialStateProperty.all(blueF3FF),
+              border: TableBorder.all(color: Colors.white, width: 1.5),
+              columns: const [
+                DataColumn(label: Text('SL',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Region',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Route',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Date&Time', style: TextStyle(
+                    color: black1111,
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.route,style: const TextStyle(
-                    color: Color(0xFF545454),
+                DataColumn(label: Text('Staff', style: TextStyle(
+                    color: black1111,
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(dateTime,style: const TextStyle(
-                    color: Color(0xFF545454),
+                DataColumn(label: Text('Customer Type',  style: TextStyle(
+                    color: black1111,
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.addedByName,style: const TextStyle(
-                    color: Color(0xFF545454),
+                DataColumn(label: Text('Customer Name',  style: TextStyle(
+                    color: black1111,
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.customerType,style: const TextStyle(
-                    color: Color(0xFF545454),
+                DataColumn(label: Text('Customer ID',  style: TextStyle(
+                    color: black1111,
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.customerName,style: const TextStyle(
-                    color: Color(0xFF545454),
+                DataColumn(label: Text('Phone Number',  style: TextStyle(
+                    color: black1111,
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.customerId,style: const TextStyle(
-                    color: Color(0xFF545454),
+                DataColumn(label: Text('Service Day',  style: TextStyle(
+                    color: black1111,
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.customerPhone,style: const TextStyle(
-                    color: Color(0xFF545454),
+                DataColumn(label: Text('DSR Bottles',  style: TextStyle(
+                    color: black1111,
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.serviceDay,style: const TextStyle(
-                    color: Color(0xFF545454),
+                DataColumn(label: Text('Address',  style: TextStyle(
+                    color: black1111,
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.dsrBottle.toString(),style: const TextStyle(
-                    color: Color(0xFF545454),
+                DataColumn(label: Text('Building Name',  style: TextStyle(
+                    color: black1111,
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.streetName??'',style: const TextStyle(
-                    color: Color(0xFF545454),
+                DataColumn(label: Text('Building Number',  style: TextStyle(
+                    color: black1111,
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.buildingName,style: const TextStyle(
-                    color: Color(0xFF545454),
+                DataColumn(label: Text('Floor',  style: TextStyle(
+                    color: black1111,
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.buildingNumber,style: const TextStyle(
-                    color: Color(0xFF545454),
+                DataColumn(label: Text('Room Number',  style: TextStyle(
+                    color: black1111,
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.floorNumber ?? '',style: const TextStyle(
-                    color: Color(0xFF545454),
+                DataColumn(label: Text('Products & Quantity',  style: TextStyle(
+                    color: black1111,
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.roomNumber ?? '',style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(_buildProductAndQuantityCell(model)),
 
               ],
-            );
-          }),
-        ),
+              rows: List.generate(paginatedModels.length, (index) {
+                final model = paginatedModels[index];
+                final dateTime = _formatDateTime(model.addedByDateMillis);
+
+                return DataRow(
+                  color: MaterialStateProperty.all(
+                      index.isEven ? Colors.white : const Color(0xFFF5F5F5)
+                  ),
+                  cells: [
+                    DataCell(Text('${startIndex + index + 1}')),
+                    DataCell(Text(model.region,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.route,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(dateTime,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.addedByName,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.customerType,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.customerName,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.customerId,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.customerPhone,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.serviceDay,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.dsrBottle.toString(),style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.streetName??'',style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.buildingName,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.buildingNumber,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.floorNumber ?? '',style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.roomNumber ?? '',style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(_buildProductAndQuantityCell(model)),
+
+                  ],
+                );
+              }),
+            ),
+          ),
+          const paginationWidget()
+        ],
       ),
     );
   }
@@ -2430,116 +2435,120 @@ class ExtraAgreementTable extends StatelessWidget {
     );
     final startIndex = (paginationProvider.currentPage - 1) * paginationProvider.itemsPerPage;
 
-    return SizedBox(
-      width: double.infinity,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: DataTable(
-          dataRowMinHeight: 40,
-          dataRowMaxHeight: double.infinity,
-          headingRowColor: MaterialStateProperty.all(blueF3FF),
-          border: TableBorder.all(color: Colors.white, width: 1.5),          columns: const [
-            DataColumn(label: Text('SL', style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Region',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Route',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Date&Time',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Extra Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Staff', style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Staff Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Customer Type',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Phone Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Service Day',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('DSR Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Address',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Building Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Building Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Floor',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Room Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Products & Quantity',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-          ],
-          rows: List.generate(paginatedModels.length, (index) {
-            final model = paginatedModels[index];
-            final dateTime = _formatDateTime(model.addedByDateMillis);
-
-            return DataRow(
-              color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
-              cells: [
-                DataCell(Text('${startIndex + index + 1}')),
-                DataCell(Text(model.region,style: const TextStyle(
-            color: Color(0xFF545454),
-            fontSize: 14,
-            fontWeight: FontWeight.w600),),),
-                DataCell(Text(model.route,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(dateTime,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text((model.extraDeposit + model.extraFacility).toString())),
-                DataCell(Text(model.addedById,style: const TextStyle(
-            color: Color(0xFF545454),
-            fontSize: 14,
-            fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.addedByName,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.customerType,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.customerName,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.customerId,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.customerPhone,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.serviceDay,
-                  style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.dsrBottle.toString(),
-                  style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.streetName,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.buildingName,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.buildingNumber,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.floorNumber ?? '',style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.roomNumber ?? '',style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(_buildProductAndQuantityCell(model)),
+    return Column(
+      children: [
+        SizedBox(
+          width: double.infinity,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: DataTable(
+              dataRowMinHeight: 40,
+              dataRowMaxHeight: double.infinity,
+              headingRowColor: MaterialStateProperty.all(blueF3FF),
+              border: TableBorder.all(color: Colors.white, width: 1.5),          columns: const [
+                DataColumn(label: Text('SL', style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Region',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Route',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Date&Time',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Extra Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Staff', style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Staff Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Customer Type',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Phone Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Service Day',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('DSR Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Address',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Building Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Building Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Floor',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Room Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Products & Quantity',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
               ],
-            );
-          }),
+              rows: List.generate(paginatedModels.length, (index) {
+                final model = paginatedModels[index];
+                final dateTime = _formatDateTime(model.addedByDateMillis);
+
+                return DataRow(
+                  color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
+                  cells: [
+                    DataCell(Text('${startIndex + index + 1}')),
+                    DataCell(Text(model.region,style: const TextStyle(
+                color: Color(0xFF545454),
+                fontSize: 14,
+                fontWeight: FontWeight.w600),),),
+                    DataCell(Text(model.route,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(dateTime,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text((model.extraDeposit + model.extraFacility).toString())),
+                    DataCell(Text(model.addedById,style: const TextStyle(
+                color: Color(0xFF545454),
+                fontSize: 14,
+                fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.addedByName,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.customerType,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.customerName,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.customerId,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.customerPhone,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.serviceDay,
+                      style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.dsrBottle.toString(),
+                      style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.streetName,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.buildingName,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.buildingNumber,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.floorNumber ?? '',style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.roomNumber ?? '',style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(_buildProductAndQuantityCell(model)),
+                  ],
+                );
+              }),
+            ),
+          ),
         ),
-      ),
+        const paginationWidget()      ],
     );
   }
 
@@ -2572,123 +2581,128 @@ class ReturnAgreementTable extends StatelessWidget {
     );
     final startIndex = (paginationProvider.currentPage - 1) * paginationProvider.itemsPerPage;
 
-    return SizedBox(
-      width: double.infinity,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: DataTable(
-          dataRowMinHeight: 40,
-          dataRowMaxHeight: double.infinity,
-          headingRowColor: MaterialStateProperty.all(blueF3FF),
-          border: TableBorder.all(color: Colors.white, width: 1.5),
-          columns: const [
-            DataColumn(label: Text('SL',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Region',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Route',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Date&Time',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Returned Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Remarks',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Staff',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Staff Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Customer Type',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Phone Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Service Day',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('DSR Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Address',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Building Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Building Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Floor',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Room Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Products & Quantity',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-          ],
-          rows: List.generate(paginatedModels.length, (index) {
-            final model = paginatedModels[index];
-            final dateTime = _formatDateTime(model.addedByDateMillis);
-
-            return DataRow(
-              color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
-              cells: [
-                DataCell(Text('${startIndex + index + 1}')),
-                DataCell(Text(model.region,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.route,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(dateTime,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.requiredBottle.toString(),style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.remark,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.addedById,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.addedByName,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.customerType,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.customerName,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.customerId,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.customerPhone,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.serviceDay,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.dsrBottle.toString(),style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.streetName,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.buildingName,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.buildingNumber,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.floorNumber ?? '',style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.roomNumber ?? '',style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(_buildProductAndQuantityCell(model)),
+    return Column(
+      children: [
+        SizedBox(
+          width: double.infinity,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: DataTable(
+              dataRowMinHeight: 40,
+              dataRowMaxHeight: double.infinity,
+              headingRowColor: MaterialStateProperty.all(blueF3FF),
+              border: TableBorder.all(color: Colors.white, width: 1.5),
+              columns: const [
+                DataColumn(label: Text('SL',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Region',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Route',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Date&Time',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Returned Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Remarks',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Staff',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Staff Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Customer Type',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Phone Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Service Day',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('DSR Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Address',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Building Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Building Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Floor',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Room Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Products & Quantity',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
               ],
-            );
-          }),
+              rows: List.generate(paginatedModels.length, (index) {
+                final model = paginatedModels[index];
+                final dateTime = _formatDateTime(model.addedByDateMillis);
+
+                return DataRow(
+                  color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
+                  cells: [
+                    DataCell(Text('${startIndex + index + 1}')),
+                    DataCell(Text(model.region,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.route,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(dateTime,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.requiredBottle.toString(),style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.remark,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.addedById,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.addedByName,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.customerType,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.customerName,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.customerId,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.customerPhone,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.serviceDay,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.dsrBottle.toString(),style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.streetName,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.buildingName,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.buildingNumber,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.floorNumber ?? '',style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.roomNumber ?? '',style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(_buildProductAndQuantityCell(model)),
+                  ],
+                );
+              }),
+            ),
+          ),
         ),
-      ),
+        const paginationWidget()
+      ],
     );
   }
 
@@ -2721,128 +2735,128 @@ class LostAgreementTable extends StatelessWidget {
     );
     final startIndex = (paginationProvider.currentPage - 1) * paginationProvider.itemsPerPage;
 
-    return SizedBox(
-      width: double.infinity,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: DataTable(
-          dataRowMinHeight: 40,
-          dataRowMaxHeight: double.infinity,
-          headingRowColor: MaterialStateProperty.all(blueF3FF),
-          border: TableBorder.all(color: Colors.white, width: 1.5),
-          columns: const [
-            DataColumn(label: Text('SL',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Region',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Route',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Date&Time',   style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Lost Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Damaged Status',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Remarks',   style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Staff',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Staff Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Customer Type',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Phone Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Service Day',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('DSR Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Address',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Building Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Building Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Floor',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Room Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Products & Quantity',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-          ],
-          rows: List.generate(paginatedModels.length, (index) {
-            final model = paginatedModels[index];
-            final dateTime = _formatDateTime(model.addedByDateMillis);
-
-            return DataRow(
-              color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
-              cells: [
-                DataCell(Text('${startIndex + index + 1}')),
-                DataCell(Text(model.region,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.route,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(dateTime,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.requiredBottle.toString(),style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text('Yes',style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.remark,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.addedById,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.addedByName,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.customerType,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.customerName,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.customerId,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.customerPhone,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.serviceDay,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.dsrBottle.toString(),style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.streetName,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.buildingName,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.buildingNumber,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.floorNumber ?? '',style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.roomNumber ?? '',style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(_buildProductAndQuantityCell(model)),
+    return Column(
+      children: [
+        SizedBox(
+          width: double.infinity,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: DataTable(
+              dataRowMinHeight: 40,
+              dataRowMaxHeight: double.infinity,
+              headingRowColor: MaterialStateProperty.all(blueF3FF),
+              border: TableBorder.all(color: Colors.white, width: 1.5),
+              columns: const [
+                DataColumn(label: Text('SL',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Region',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Route',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Date&Time',   style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Lost Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Remarks',   style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Staff',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Staff Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Customer Type',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Phone Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Service Day',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('DSR Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Address',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Building Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Building Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Floor',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Room Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Products & Quantity',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
               ],
-            );
-          }),
+              rows: List.generate(paginatedModels.length, (index) {
+                final model = paginatedModels[index];
+                final dateTime = _formatDateTime(model.addedByDateMillis);
+
+                return DataRow(
+                  color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
+                  cells: [
+                    DataCell(Text('${startIndex + index + 1}')),
+                    DataCell(Text(model.region,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.route,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(dateTime,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.requiredBottle.toString(),style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.remark,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.addedById,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.addedByName,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.customerType,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.customerName,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.customerId,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.customerPhone,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.serviceDay,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.dsrBottle.toString(),style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.streetName,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.buildingName,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.buildingNumber,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.floorNumber ?? '',style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.roomNumber ?? '',style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(_buildProductAndQuantityCell(model)),
+                  ],
+                );
+              }),
+            ),
+          ),
         ),
-      ),
+        const paginationWidget()
+      ],
     );
   }
 
@@ -2875,128 +2889,128 @@ class CancelAgreementTable extends StatelessWidget {
     );
     final startIndex = (paginationProvider.currentPage - 1) * paginationProvider.itemsPerPage;
 
-    return SizedBox(
-      width: double.infinity,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: DataTable(
-          dataRowMinHeight: 40,
-          dataRowMaxHeight: double.infinity,
-          headingRowColor: MaterialStateProperty.all(blueF3FF),
-          border: TableBorder.all(color: Colors.white, width: 1.5),
-          columns: const [
-            DataColumn(label: Text('SL',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Region',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Route',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Date&Time',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Cancelled Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Remarks',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Deposit Return',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Staff',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Staff Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Customer Type',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Phone Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Service Day',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('DSR Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Address',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Building Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Building Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Floor',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Room Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Products & Quantity',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-          ],
-          rows: List.generate(paginatedModels.length, (index) {
-            final model = paginatedModels[index];
-            final dateTime = _formatDateTime(model.addedByDateMillis);
-
-            return DataRow(
-              color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
-              cells: [
-                DataCell(Text('${startIndex + index + 1}')),
-                DataCell(Text(model.region,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.route,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(dateTime,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.requiredBottle.toString(),style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.remark,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text('Yes',style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.addedById,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.addedByName,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.customerType,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.customerName,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.customerId,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.customerPhone,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.serviceDay,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.dsrBottle.toString(),style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.streetName,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.buildingName,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.buildingNumber,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.floorNumber ?? '',style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.roomNumber ?? '',style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
-                DataCell(_buildProductAndQuantityCell(model)),
+    return Column(
+      children: [
+        SizedBox(
+          width: double.infinity,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: DataTable(
+              dataRowMinHeight: 40,
+              dataRowMaxHeight: double.infinity,
+              headingRowColor: MaterialStateProperty.all(blueF3FF),
+              border: TableBorder.all(color: Colors.white, width: 1.5),
+              columns: const [
+                DataColumn(label: Text('SL',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Region',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Route',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Date&Time',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Cancelled Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Remarks',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Staff',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Staff Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Customer Type',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Phone Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Service Day',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('DSR Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Address',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Building Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Building Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Floor',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Room Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+                DataColumn(label: Text('Products & Quantity',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
               ],
-            );
-          }),
+              rows: List.generate(paginatedModels.length, (index) {
+                final model = paginatedModels[index];
+                final dateTime = _formatDateTime(model.addedByDateMillis);
+
+                return DataRow(
+                  color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
+                  cells: [
+                    DataCell(Text('${startIndex + index + 1}')),
+                    DataCell(Text(model.region,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.route,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(dateTime,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.requiredBottle.toString(),style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.remark,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.addedById,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.addedByName,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.customerType,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.customerName,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.customerId,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.customerPhone,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.serviceDay,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.dsrBottle.toString(),style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.streetName,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.buildingName,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.buildingNumber,style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.floorNumber ?? '',style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(Text(model.roomNumber ?? '',style: const TextStyle(
+                        color: Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),)),
+                    DataCell(_buildProductAndQuantityCell(model)),
+                  ],
+                );
+              }),
+            ),
+          ),
         ),
-      ),
+        const paginationWidget()
+      ],
     );
   }
 
@@ -3021,5 +3035,191 @@ Widget _getTableForFilter(String filter, BuildContext context) {
       return const CancelAgreementTable();
     default:
       return const NewAgreementTable();
+  }
+}
+
+
+
+class FirestorePaginationWidget extends StatelessWidget {
+  final int totalDocCount;
+  final int pageSize;
+  final int currentPageIndex;
+  final bool isLoading;
+  final String callType;
+  final Function(int pageIndex, String callType) onPageSelected;
+  final Function() onPreviousPage;
+  final Function(String callType) onNextPage;
+  final Color selectedColor;
+  final Color unselectedColor;
+  final Color borderColor;
+  final Color textColor;
+  final Color selectedTextColor;
+
+  const FirestorePaginationWidget({
+    Key? key,
+    required this.totalDocCount,
+    required this.pageSize,
+    required this.currentPageIndex,
+    required this.isLoading,
+    required this.callType,
+    required this.onPageSelected,
+    required this.onPreviousPage,
+    required this.onNextPage,
+    this.selectedColor = const Color(0xFF3F9DFF),
+    this.unselectedColor = Colors.white,
+    this.borderColor = const Color(0xFF9B9B9B),
+    this.textColor = const Color(0xFF111111),
+    this.selectedTextColor = Colors.white,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final int totalPages = (totalDocCount / pageSize).ceil();
+    final int displayPage = currentPageIndex + 1; // Convert 0-based to 1-based for display
+
+    print('Pagination Widget: totalDocs=$totalDocCount, pageSize=$pageSize, '
+        'totalPages=$totalPages, currentIndex=$currentPageIndex, displayPage=$displayPage');
+
+    if (totalPages <= 0) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.of(context).size.width - 32,
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Previous Button
+            _buildPageButton(
+              icon: Icons.chevron_left,
+              onPressed: currentPageIndex > 0 && !isLoading
+                  ? () {
+                print('Previous button pressed, currentIndex: $currentPageIndex');
+                onPreviousPage();
+              }
+                  : null,
+            ),
+
+            // Page Number Buttons
+            ...List.generate(
+              totalPages > 5 ? 5 : totalPages,
+                  (index) {
+                // Calculate which page numbers to show
+                int startPage = displayPage > 3 ? displayPage - 2 : 1;
+                if (startPage + 4 > totalPages) {
+                  startPage = (totalPages - 4).clamp(1, totalPages);
+                }
+                final pageNumber = startPage + index;
+                final pageIndex = pageNumber - 1; // Convert back to 0-based index
+
+                return _buildPageButton(
+                  text: pageNumber.toString(),
+                  isSelected: pageIndex == currentPageIndex,
+                  onPressed: !isLoading
+                      ? () {
+                    print('Selecting page: $pageNumber (index: $pageIndex)');
+                    onPageSelected(pageIndex, callType);
+                  }
+                      : null,
+                );
+              },
+            ),
+
+            // Next Button
+            _buildPageButton(
+              icon: Icons.chevron_right,
+              onPressed: currentPageIndex < totalPages - 1 && !isLoading
+                  ? () {
+                print('Next button pressed, currentIndex: $currentPageIndex, totalPages: $totalPages');
+                onNextPage(callType);
+              }
+                  : null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPageButton({
+    String? text,
+    IconData? icon,
+    bool isSelected = false,
+    VoidCallback? onPressed,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4.0),
+      child: GestureDetector(
+        onTap: onPressed,
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: isSelected ? selectedColor : unselectedColor,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: onPressed == null ? borderColor.withOpacity(0.3) : borderColor,
+            ),
+          ),
+          child: Center(
+            child: text != null
+                ? Text(
+              text,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: isSelected ? selectedTextColor : textColor,
+              ),
+            )
+                : Icon(
+              icon,
+              color: onPressed == null
+                  ? (isSelected ? selectedTextColor : textColor).withOpacity(0.3)
+                  : (isSelected ? selectedTextColor : textColor),
+              size: 24,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class paginationWidget extends StatelessWidget {
+  const paginationWidget({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    // Replace YourProvider with your actual provider name
+    return Consumer<AdminProvider>(
+      builder: (context, provider, child) {
+        return FirestorePaginationWidget(
+          totalDocCount: provider.pendingTaskDocCount,
+          pageSize: provider.pendingTaskPageSize,
+          currentPageIndex: provider.pendingTaskCurrentPageIndex,
+          isLoading: provider.isLoadingFetchPendingTask,
+          callType: provider.selectedServiceAgreementFilter,
+          onPageSelected: (pageIndex, callType) {
+            provider.fetchActivityAtPage(pageIndex, callType);
+          },
+          onPreviousPage: () {
+            provider.fetchPreviousActivity();
+          },
+          onNextPage: (callType) {
+            provider.fetchNextActivity(callType);
+          },
+          // Optional: Customize colors
+          selectedColor: const Color(0xFF3F9DFF),
+          unselectedColor: Colors.white,
+          borderColor: const Color(0xFF9B9B9B),
+          textColor: const Color(0xFF111111),
+          selectedTextColor: Colors.white,
+        );
+      },
+    );
   }
 }

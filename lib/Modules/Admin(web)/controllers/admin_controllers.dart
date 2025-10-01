@@ -13444,7 +13444,7 @@ class AdminProvider with ChangeNotifier {
 
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>> pendingTaskPages = [];
-  int pendingTaskCurrentPageIndex = -1;
+  int pendingTaskCurrentPageIndex = 0;
   bool isLoadingFetchPendingTask = false;
   int pendingTaskDocCount = 0;
   List<ServiceAgreementModel> serviceAgreementReportList = [];
@@ -13452,8 +13452,8 @@ class AdminProvider with ChangeNotifier {
 
   List<ServiceAgreementModel> filterActivityList = [];
 
-  TextEditingController activitySearchController = TextEditingController();
-  TextEditingController pendingSearchController = TextEditingController();
+  TextEditingController agreementSearchController = TextEditingController();
+  // TextEditingController pendingSearchController = TextEditingController();
 
   String _selectedServiceAgreementFilter = 'New';
 
@@ -13474,7 +13474,7 @@ class AdminProvider with ChangeNotifier {
   int totalAgreementsCount = 0;
   bool isAgreementFilterBool = false;
 
-  Future<void> fetchCountOfTotalAgreements(String callType, String fromWhere, BuildContext context) async {
+  Future<void> fetchCountOfTotalAgreements(String callType,BuildContext context) async {
     if (isLoadingFetchPendingTask) {
       print("Already loading, skipping count fetch for $callType");
       return;
@@ -13537,19 +13537,6 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> applyInitialPendingFilter(
       String callType, BuildContext context) async {
-    print("callType: $callType");
-    callType = callType.toUpperCase();
-    final prefs = await SharedPreferences.getInstance();
-    String userID = prefs.getString('id') ?? 'Unknown';
-    print("User ID: $userID");
-    print("fromDate: $fromDate");
-    print("toDate: $toDate");
-    print("selectedRegion: ${selectedPendingTaskRegion.value}");
-    print("selectedRoute: ${selectedPendingTaskRoute.value}");
-    print("searchText: ${pendingSearchController.text}");
-
-    print("Applying initial pending filter for call type: $callType");
-
     if (isLoadingFetchPendingTask) return;
 
     isLoadingFetchPendingTask = true;
@@ -13560,8 +13547,6 @@ class AdminProvider with ChangeNotifier {
       var query = db
           .collection("SERVICE_AGREEMENTS")
           .where("AGREEMENT_TYPE", isEqualTo: callType);
-      // .where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
-      print("Initial query with SPECIFIED_ASSIGNED_ID: $userID");
 
       // query.get().then((value) {
       //   print("Fetched ${value.docs.length} documents with applied filters callType $callType");
@@ -13579,11 +13564,11 @@ class AdminProvider with ChangeNotifier {
       //   );
       // }
       // Apply search filter
-      // if (pendingSearchController.text.isNotEmpty) {
-      //   query = query.where("SEARCHABLE_FIELD",
-      //       arrayContainsAny: [pendingSearchController.text]);
-      //   print("Applied search filter: ${pendingSearchController.text}");
-      // }
+      if (agreementSearchController.text.isNotEmpty) {
+        query = query.where("SEARCHABLE_FIELD",
+            arrayContainsAny: [agreementSearchController.text]);
+        print("Applied search filter: ${agreementSearchController.text}");
+      }
 
       // Apply date range filters
 
@@ -13619,7 +13604,6 @@ class AdminProvider with ChangeNotifier {
       //   isAgreementFilterBool = true;
       //   print("Applied route filter: ${selectedPendingTaskRoute.value}");
       // }
-      print("pendingTaskPageSize: $pendingTaskPageSize");
       // Get total count of matching documents
       final countQuery = query.count();
       final countSnapshot = await countQuery.get();
@@ -13682,7 +13666,6 @@ class AdminProvider with ChangeNotifier {
   }
 
   Future<void> processFetchedActivities(List<DocumentSnapshot> docs ) async {
-    print("=== processFetchedActivities called ===");
     print("processFetchedActivities running...  docs=${docs.length}");
 
     if (docs.isEmpty) {
@@ -13764,80 +13747,262 @@ class AdminProvider with ChangeNotifier {
     return parsed;
   }
 
+  void fetchPreviousActivity() {
+    print("Previous activity");
 
+    if (pendingTaskCurrentPageIndex == 0) return;
 
-  Future<void> processFetchedActivitiesOld(List<DocumentSnapshot> docs) async {
+    pendingTaskCurrentPageIndex--;
+
     serviceAgreementReportList.clear();
     filterServiceAgreementReportList.clear();
 
-    int startSerialNumber = pendingTaskCurrentPageIndex * pendingTaskPageSize + 1;
-    print(pendingTaskPageSize.toString() + "pagesize111111111111111111");
-    print(pendingTaskCurrentPageIndex.toString() + "pagesize222222222222222");
-    // You can build the list directly from docs here
-    for (int i = 0; i < docs.length; i++) {
-      var doc = docs[i];
-      Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+    if (pendingTaskPages.isNotEmpty && pendingTaskCurrentPageIndex < pendingTaskPages.length) {
+      final currentPageDocs = pendingTaskPages[pendingTaskCurrentPageIndex];
 
-      // Build model directly from doc
-      Map<String, dynamic> fiveGallonBottleData = {};
-      if (map["FIVE_GALLON_BOTTLE"] is Map) {
-        final bottleData = map["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>;
-        if (bottleData.containsKey("DEPOSIT")) {
-          fiveGallonBottleData["DEPOSIT"] = bottleData["DEPOSIT"];
-        }
-        if (bottleData.containsKey("FACILITY")) {
-          fiveGallonBottleData["FACILITY"] = bottleData["FACILITY"];
-        }
-        if (bottleData.containsKey("DEPOSIT_PRICE")) {
-          fiveGallonBottleData["DEPOSIT_PRICE"] = bottleData["DEPOSIT_PRICE"];
-        }
-        if (bottleData.containsKey("FACILITY_PRICE")) {
-          fiveGallonBottleData["FACILITY_PRICE"] = bottleData["FACILITY_PRICE"];
-        }
-        if (bottleData.containsKey("TOTAL_PRICE")) {
-          fiveGallonBottleData["TOTAL_PRICE"] = bottleData["TOTAL_PRICE"];
-        }
-        if (bottleData.containsKey("TOTAL_COUNT")) {
-          fiveGallonBottleData["TOTAL_COUNT"] = bottleData["TOTAL_COUNT"];
-        }
+      if (currentPageDocs.isNotEmpty) {
+        pendingTaskLastDocument = currentPageDocs.last;
+        processFetchedActivities(currentPageDocs);
+      } else {
+        print("Cached page $pendingTaskCurrentPageIndex is empty; refetching...");
+        fetchActivityAtPage(pendingTaskCurrentPageIndex, selectedServiceAgreementFilter);
+        return;
       }
-
-      final model = ServiceAgreementModel(
-        roomNumber: map['ROOM_NUMBER'] as String? ?? "",
-        floorNumber: map['FLOOR'] as String? ?? "",
-        agreementId: map["AGREEMENT_ID"] as String? ?? "",
-        agreementType: map["AGREEMENT_TYPE"] as String? ?? "",
-        customerId: map["CUSTOMER_ID"] as String? ?? "",
-        customerName: map["CUSTOMER_NAME"] as String? ?? "",
-        customerPhone: map["CUSTOMER_PHONE"] as String? ?? "",
-        customerType: map["CUSTOMER_CATEGORY"] as String? ?? "",
-        route: map["ROUTE_NUMBER"] as String? ?? "",
-        region: map["REGION"] as String? ?? "",
-        buildingName: map["BUILDING_NAME"] as String? ?? "",
-        buildingNumber: map["BUILDING_NUMBER"] as String? ?? "",
-        addedById: map["ADDED_BY_ID"] as String? ?? "",
-        addedByName: map["ADDED_BY_NAME"] as String? ?? "",
-        totalPrice: (map["TOTAL_PRICE"] as num?)?.toDouble() ?? 0.0,
-        addedByDateMillis: map["ADDED_BY_DATE_MILLIS"] as int? ?? 0,
-        products: (map["PRODUCTS"] as Map<String, dynamic>?) ?? {},
-        fiveGallonBottle: fiveGallonBottleData,
-        dsrBottle: map["DSR_BOTTLES"] ?? 0,
-        requiredBottle: (map["REQUIRED_BOTTLES"] is int)
-            ? map["REQUIRED_BOTTLES"] as int
-            : int.tryParse(map["REQUIRED_BOTTLES"]?.toString() ?? "") ?? 0,
-        serialNumber: startSerialNumber + i,
-        remark: map["CANCELLED_REMARKS"] as String? ?? "",
-        addedByPhone: map['ADDED_BY_PHONE']as String? ?? "",
-        serviceDay: map['DELIVERY_DAY']as String? ?? "",
-        streetName: map['STREET']as String? ?? "",
-      );
-
-      serviceAgreementReportList.add(model);
-      filterServiceAgreementReportList.add(model);
+    } else {
+      print("Previous page $pendingTaskCurrentPageIndex not cached; refetching...");
+      fetchActivityAtPage(pendingTaskCurrentPageIndex, selectedServiceAgreementFilter);
+      return;
     }
 
     notifyListeners();
   }
+
+  Future<void> fetchNextActivity(String callType) async {
+    print("Next activity fetch started");
+    print("pendingTaskDocCount: $pendingTaskDocCount");
+    print("pendingTaskPageSize: $pendingTaskPageSize");
+
+    int totalPages = (pendingTaskDocCount / pendingTaskPageSize).ceil();
+    print(
+        "Total pages: $totalPages, Current page: $pendingTaskCurrentPageIndex");
+    if (pendingTaskCurrentPageIndex >= totalPages) {
+      print("Reached end of pages");
+      return;
+    }
+
+    isLoadingFetchPendingTask = true;
+    notifyListeners();
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String userID = prefs.getString('id') ?? 'Unknown';
+      print("User ID: $userID");
+
+      var query = db
+          .collection("SERVICE_AGREEMENTS")
+          .where("AGREEMENT_TYPE", isEqualTo: callType);
+      // .where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
+
+      if (agreementSearchController.text.isNotEmpty) {
+        query = query.where("SEARCHABLE_FIELD",
+            arrayContainsAny: [agreementSearchController.text]);
+        print("Applied search filter: ${agreementSearchController.text}");
+      }
+
+      // if (fromDate != null) {
+      //   query = query.where("ADDED_BY_DATE", isGreaterThanOrEqualTo: fromDate);
+      //   print("Applied fromDate filter: $fromDate");
+      // }
+      // if (toDate != null) {
+      //   DateTime endOfDay =
+      //   DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+      //   query = query.where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      //   print("Applied toDate filter: $endOfDay");
+      // }
+
+      // if (selectedPendingTaskRegion.value != null &&
+      //     selectedPendingTaskRegion.value!.isNotEmpty &&
+      //     selectedPendingTaskRegion.value != "Select Region") {
+      //   query =
+      //       query.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+      //   print("Applied region filter: ${selectedPendingTaskRegion.value}");
+      // }
+      //
+      // if (selectedPendingTaskRoute.value != null &&
+      //     selectedPendingTaskRoute.value!.isNotEmpty &&
+      //     selectedPendingTaskRoute.value != "Select Route") {
+      //   query = query.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+      //   print("Applied route filter: ${selectedPendingTaskRoute.value}");
+      // }
+
+      query = query
+          .orderBy("ADDED_BY_DATE", descending: true)
+          .startAfterDocument(pendingTaskLastDocument!)
+          .limit(pendingTaskPageSize);
+
+      final value = await query.get();
+      List<QueryDocumentSnapshot> matchedDocs = value.docs;
+      print("Fetched ${matchedDocs.length} documents");
+
+      if (matchedDocs.isNotEmpty) {
+        pendingTaskPages.add(matchedDocs);
+        pendingTaskLastDocument = matchedDocs.last;
+        pendingTaskCurrentPageIndex++;
+        processFetchedActivities(matchedDocs);
+        print(
+            "Fetched ${matchedDocs.length} documents for page $pendingTaskCurrentPageIndex");
+      } else {
+        print("No more documents to load");
+      }
+    } catch (error) {
+      print("Failed to fetch next activity: $error");
+    } finally {
+      isLoadingFetchPendingTask = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchActivityAtPage(int pageIndex, String callType) async {
+    // Validate pageIndex
+    if (pageIndex < 0 ||
+        pageIndex >= (pendingTaskDocCount / pendingTaskPageSize).ceil()) {
+      print("Invalid pageIndex: $pageIndex, max pages: ${(pendingTaskDocCount / pendingTaskPageSize).ceil()}");
+      return;
+    }
+
+    print("Fetching page: $pageIndex, PageSize: $pendingTaskPageSize, CallType: $callType");
+
+    // Check if the page is already cached and has data
+    if (pageIndex < pendingTaskPages.length &&
+        pendingTaskPages[pageIndex].isNotEmpty) {
+      print("Using cached page $pageIndex");
+      isLoadingFetchPendingTask = true;
+      notifyListeners();
+      pendingTaskCurrentPageIndex = pageIndex;
+      await processFetchedActivities(pendingTaskPages[pageIndex]);
+      isLoadingFetchPendingTask = false;
+      notifyListeners();
+      return;
+    } else if (pageIndex < pendingTaskPages.length &&
+        pendingTaskPages[pageIndex].isEmpty) {
+      print("Cached page $pageIndex is empty, refetching...");
+      // Remove the empty cached page so it gets refetched
+      pendingTaskPages[pageIndex] = [];
+    }
+
+    // Prevent concurrent fetches
+    if (isLoadingFetchPendingTask) {
+      print("Fetch skipped: Already loading for page $pageIndex");
+      return;
+    }
+
+    isLoadingFetchPendingTask = true;
+    notifyListeners();
+
+    try {
+      // Fetch the specific page directly
+      await fetchSpecificPage(pageIndex, callType);
+
+      // Check if the page was successfully fetched
+      if (pageIndex < pendingTaskPages.length) {
+        pendingTaskCurrentPageIndex = pageIndex;
+        await processFetchedActivities(pendingTaskPages[pageIndex]);
+      } else {
+        print("Failed to fetch page $pageIndex: Not added to pendingTaskPages");
+      }
+    } catch (e) {
+      print("Error fetching page $pageIndex: $e");
+    } finally {
+      isLoadingFetchPendingTask = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchSpecificPage(int pageIndex, String callType) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String userID = prefs.getString('id') ?? 'Unknown';
+      print("Fetching specific page: $pageIndex for callType: $callType");
+
+      // Build the base query with all filters (same as fetchNextActivity)
+      var query = db
+          .collection("SERVICE_AGREEMENTS")
+          .where("AGREEMENT_TYPE", isEqualTo: callType);
+
+      // Apply search filter
+      if (agreementSearchController.text.isNotEmpty) {
+        query = query.where("SEARCHABLE_FIELD",
+            arrayContainsAny: [agreementSearchController.text]);
+      }
+
+      // Apply date filters
+      // if (fromDate != null) {
+      //   query = query.where("ADDED_BY_DATE", isGreaterThanOrEqualTo: fromDate);
+      // }
+      // if (toDate != null) {
+      //   DateTime endOfDay =
+      //   DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+      //   query = query.where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      // }
+
+      // Apply region filter
+      // if (selectedPendingTaskRegion.value != null &&
+      //     selectedPendingTaskRegion.value!.isNotEmpty &&
+      //     selectedPendingTaskRegion.value != "Select Region") {
+      //   query =
+      //       query.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+      // }
+
+      // Apply route filter
+      // if (selectedPendingTaskRoute.value != null &&
+      //     selectedPendingTaskRoute.value!.isNotEmpty &&
+      //     selectedPendingTaskRoute.value != "Select Route") {
+      //   query = query.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+      // }
+
+      // Order by date descending
+      query = query.orderBy("ADDED_BY_DATE", descending: true);
+
+      // For direct page navigation, we need to skip to the specific page
+      // Calculate how many documents to skip
+      int documentsToSkip = pageIndex * pendingTaskPageSize;
+
+      if (documentsToSkip > 0) {
+        // Get a cursor document by fetching documents up to the skip position
+        var cursorQuery = query.limit(documentsToSkip);
+        var cursorSnapshot = await cursorQuery.get();
+
+        if (cursorSnapshot.docs.length == documentsToSkip) {
+          // Use the last document as cursor for the actual query
+          query = query.startAfterDocument(cursorSnapshot.docs.last);
+        } else {
+          // Not enough documents to skip to this page
+          print("Not enough documents to reach page $pageIndex");
+          return;
+        }
+      }
+
+      // Limit to page size
+      query = query.limit(pendingTaskPageSize);
+
+      // Execute the query
+      final snapshot = await query.get();
+      final documents = snapshot.docs;
+      print("Fetched ${documents.length} documents for page $pageIndex");
+
+      // Ensure pendingTaskPages has enough slots
+      while (pendingTaskPages.length <= pageIndex) {
+        pendingTaskPages.add([]); // Add empty lists for unfetched pages
+      }
+
+      // Store the fetched documents
+      pendingTaskPages[pageIndex] = documents;
+    } catch (e) {
+      print("Error fetching specific page $pageIndex: $e");
+      throw e;
+    }
+  }
+
 
 
 }
