@@ -614,12 +614,14 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                   final first = DateTime(date.year, date.month, date.day);
                   final last = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-                  await managerPro.fetchTodayDeliveriesCountSalesMen(
-                    widget.staffRegionId,
+                  await managerPro.fetchSalesGraphDataForSalesMen(
+                      first,
+                      last,
+                    widget.routeId??'',
                     widget.staffRoutes,
-                    first,
-                    last,
-                    form: "salesMen",
+                    widget.staffRegionId,
+                    widget.staffId,
+                    widget.staffSection,
                   );
 
                   if (context.mounted) Navigator.of(context).pop();

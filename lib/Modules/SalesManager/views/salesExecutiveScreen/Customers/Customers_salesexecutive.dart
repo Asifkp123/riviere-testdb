@@ -71,19 +71,18 @@ class Customers_salesexecutive extends StatelessWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                child:  customerProvider.filteredCustomerListForExecutiveCurtomer.isEmpty &&
-                    customerProvider.isSearchingForExecutive
-                    ? Center(
-                  child: Text(
-                    "No Customer",
-                    style: TextStyle(
-                      color: grey5454,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
+                  child: customerProvider.filteredCustomerListForExecutiveCurtomer.isEmpty
+                      ? Center(
+                    child: Text(
+                      "No Data Found",
+                      style: TextStyle(
+                        color: grey5454,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  ),
-                )
-                    :
+                  )
+                      :
                 ListView.builder(
                     shrinkWrap: true,
                     itemCount: provider.filteredCustomerListForExecutiveCurtomer.length,

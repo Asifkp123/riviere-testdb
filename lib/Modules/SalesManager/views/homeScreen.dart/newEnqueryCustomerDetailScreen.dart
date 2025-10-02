@@ -418,42 +418,42 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                            children: [
                           Row(
                             children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                          Text_Widget(
-                              text: "Credit Limit",
-                              color: grey9B9B,
-                              fontSize: font12),
-                          sizedBoxHT5,
-                          Text_Widget(text:enquiry.creditLimit, fontSize: font14),
-                        ],),
-                      ),
+                      // Expanded(
+                      //   child: Column(
+                      //     crossAxisAlignment: CrossAxisAlignment.start,
+                      //     children: [
+                      //     Text_Widget(
+                      //         text: "Credit Limit",
+                      //         color: grey9B9B,
+                      //         fontSize: font12),
+                      //     sizedBoxHT5,
+                      //     Text_Widget(text:enquiry.creditLimit, fontSize: font14),
+                      //   ],),
+                      // ),
 
-                   Expanded(
-                   child: Column(
-                     crossAxisAlignment: CrossAxisAlignment.start,
-                     children: [
-                       Text_Widget(
-                           text: "Payment Mode",
-                           color: grey9B9B,
-                           fontSize: font12),
-                       sizedBoxHT5,
-                       Text_Widget(text:enquiry.paymentMode, fontSize: font14),
-                     ],
-                   ),
-                 )
+                 //   Expanded(
+                 //   child: Column(
+                 //     crossAxisAlignment: CrossAxisAlignment.start,
+                 //     children: [
+                 //       Text_Widget(
+                 //           text: "Payment Mode",
+                 //           color: grey9B9B,
+                 //           fontSize: font12),
+                 //       sizedBoxHT5,
+                 //       Text_Widget(text:enquiry.paymentMode, fontSize: font14),
+                 //     ],
+                 //   ),
+                 // )
                             ],
                           ),
-                             sizedBoxHT10,
-                             Text_Widget(
-                                 text: "Payment Terms",
-                                 color: grey9B9B,
-                                 fontSize: font12),
-                             sizedBoxHT5,
-                             Text_Widget(text:enquiry.paymentTerm, fontSize: font14),
-                             sizedBoxHT10,
+                             // sizedBoxHT10,
+                             // Text_Widget(
+                             //     text: "Payment Terms",
+                             //     color: grey9B9B,
+                             //     fontSize: font12),
+                             // sizedBoxHT5,
+                             // Text_Widget(text:enquiry.paymentTerm, fontSize: font14),
+                             // sizedBoxHT10,
                            ],
                          ),
                             Text_Widget(

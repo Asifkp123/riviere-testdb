@@ -57,7 +57,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-      // await smHomePro.fetchAllTabsCount(addedById, regionId, firstDate, endDate);
+      await smHomePro.fetchAllTabsCount(addedById, regionId, firstDate, endDate);
       // await smHomePro.fetchTodayDeliveriesCount(regionId, firstDate, endDate);
       smMainPro.fetchProductSalesReportForSm(regionId: regionId, regionName: addedRegion, startDate: firstDate, endDate: endDate);
       smMainPro.finalTotalProductSales(regionId,addedRegion,firstDate,endDate);
