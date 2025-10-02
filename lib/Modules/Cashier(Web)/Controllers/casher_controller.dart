@@ -189,11 +189,8 @@ class CashierProvider with ChangeNotifier {
     totalSalesProductsHistory.clear();
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
-      actualGrandTotal += (data["GRAND_TOTAL"] ?? 0).toDouble();
-
       totalDsrBottles+= (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       totalDsrBottlesAmount+=(data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble()*(data["CUSTOMER_PRICE"] ?? 0).toDouble();
-
       if (data['PRODUCTS'] is Map<String, dynamic>) {
         final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
 
@@ -204,30 +201,66 @@ class CashierProvider with ChangeNotifier {
           final price = (productData["PRICE"] ?? 0).toDouble();
           final category = (productData["CATEGORY"] ?? "").toString();
 
-          if (name.isNotEmpty) {
+          final productAgreementType = (productData["AGREEMENT_TYPE"] ?? "").toString();
+
+          if (name.isNotEmpty && (productAgreementType == "NEW" || productAgreementType == "EXTRA" || productAgreementType == "NIL")) {
             if (!productMap.containsKey(name)) {
               productMap[name] = {
                 'name': name,
                 'count': 0.0,
                 'totalAmount': 0.0,
                 'category':category,
+
+              };
+            }
+            productMap[name]!['count'] += quantity;
+            final plan = (productData["PLAN"] ?? "").toString();
+
+            if (category.toLowerCase() == "facility" || plan.toLowerCase() == "facility") {
+              productMap[name]!['totalAmount'] += 0;
+            } else {
+              productMap[name]!['totalAmount'] += quantity * price;
+            }
+          }
+        }
+      }
+      // --- FIVE_GALLON_BOTTLE ---
+      if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
+        final bottleData = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+
+        // totalDeposit += (bottleData["DEPOSIT"] ?? 0).toDouble();
+
+        final agreementType = (data["AGREEMENT_TYPE"] ?? "").toString();
+        if (agreementType == "NEW" || agreementType == "EXTRA") {
+          totalDeposit += (bottleData["DEPOSIT"] ?? 0).toDouble();
+          totalDepositPrice = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
+          totalFacility += (bottleData["FACILITY"] ?? 0).toDouble();
+        }
+
+
+      }
+      if (data["COUPON_DATA"] is Map<String, dynamic>) {
+        final couponMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
+
+        for (var entry in couponMap.entries) {
+          final couponData = Map<String, dynamic>.from(entry.value);
+          final name = (couponData["NAME"] ?? "").toString();
+          final quantity = (couponData["QUANTITY"] ?? 0).toDouble();
+          final price = (couponData["PRICE"] ?? 0).toDouble();
+
+          if (name.isNotEmpty) {
+            if (!productMap.containsKey(name)) {
+              productMap[name] = {
+                'name': name,
+                'count': 0.0,
+                'totalAmount': 0.0,
+                'category': 'Coupon',
               };
             }
             productMap[name]!['count'] += quantity;
             productMap[name]!['totalAmount'] += quantity * price;
           }
         }
-      }
-
-      // --- FIVE_GALLON_BOTTLE ---
-      if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
-        final bottleData = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-
-        totalDeposit += (bottleData["DEPOSIT"] ?? 0).toDouble();
-        totalDepositPrice = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
-        totalFacility += (bottleData["FACILITY"] ?? 0).toDouble();
-        print("DocID: ${doc.id}, Deposit: $totalDeposit, DepositPrice: $totalDepositPrice");
-        print("RunningTotalDeposit: $totalDeposit, CurrentDepositPrice: $totalDepositPrice");
       }
     }
 
@@ -239,14 +272,12 @@ class CashierProvider with ChangeNotifier {
       'totalAmount': totalDsrBottlesAmount,
       'category': 'Water',
     });
-
     totalSalesProductsHistory.add({
       'name': 'Five Gallon Bottle Deposit',
       'count': totalDeposit,
       'totalAmount': totalDeposit*totalDepositPrice,
       'category': 'Five Gallon Deposit',
     });
-
     totalSalesProductsHistory.add({
       'name': 'Five Gallon Bottle Facility',
       'count': totalFacility,
@@ -254,25 +285,22 @@ class CashierProvider with ChangeNotifier {
       'category': 'Five Gallon Facility',
     });
 
-
     totalSalesProductsHistory.add({
       'name': 'Total',
-      'count': totalSalesProductsHistory.fold(0.0, (price, item) => price + (item['count']??0.0)),
-      'totalAmount': actualGrandTotal,
+      'count': totalSalesProductsHistory.fold(0.0, (price, item) => price + item['count']??0.0),
+      'totalAmount': totalSalesProductsHistory.fold(0.0, (price, item) => price + item['totalAmount']??0.0),
       'category': 'Total',
     });
-
-    totalSalesAmount = actualGrandTotal;
-
     List<String> customOrder = [
       "Water",
       "Five Gallon Deposit",
       "Five Gallon Facility",
+      "Coupon",
       "Accessories",
       "Pet Bottles",
+      'Others',
       "Total",
     ];
-
     totalSalesProductsHistory.sort((a, b) {
       int indexA = customOrder.indexOf(a['category']);
       int indexB = customOrder.indexOf(b['category']);
@@ -281,7 +309,6 @@ class CashierProvider with ChangeNotifier {
 
       return indexA.compareTo(indexB);
     });
-
     notifyListeners();
   }
   Future<void> fetchCustomersByCashReceivedForHC(String regionId,BuildContext context) async {
@@ -1074,8 +1101,53 @@ String searchFieldName(String fieldName){
       debugPrint("Error fetching deposit returns: $e");
     }
   }
+  Future<void> fetchDepositReturnsHeadCash(String regionId) async {
 
+    depositReturnList.clear();
+    DateTime startDate = DateTime(
+      selectedCashierDateTime.year,
+      selectedCashierDateTime.month,
+      selectedCashierDateTime.day,
+    );
+    DateTime endDate = DateTime(
+      selectedCashierDateTime.year,
+      selectedCashierDateTime.month,
+      selectedCashierDateTime.day,
+      23, 59, 59, 999,
+    );
 
+    try {
+      QuerySnapshot<Map<String, dynamic>> snapshot = await db
+          .collection("SERVICE_AGREEMENTS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+          .where("RETURN_AMOUNT", isLessThan: 0)
+          .get();
+
+      totalDepositReturnAmount = 0;
+      totalDepositReturnCount = snapshot.docs.length;
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
+        totalDepositReturnAmount += amount;
+        depositReturnList.add({
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
+          'totalAmount': amount,
+          'time': (data["ADDED_BY_DATE"] as Timestamp).toDate(),
+          'payment_type': data["PAYMENT_TYPE"] ?? [],
+        });
+      }
+      notifyListeners();
+      debugPrint("Listeners notified, function completed");
+    } catch (e) {
+      debugPrint("Error fetching deposit returns: $e");
+    }
+  }
 
 
 
@@ -2205,6 +2277,7 @@ bool isLoadingDailySettlement=false;
 
   List<Map<String, dynamic>> totalSalesProductsHistory = [];
   Future<void> fetchTotalProductsFromTotalSales(String staffId) async {
+    print("sataffid"+staffId);
     final Map<String, Map<String, dynamic>> productMap = {};
     double totalDeposit = 0.0;
     double totalDepositPrice = 0.0;
@@ -2236,7 +2309,7 @@ bool isLoadingDailySettlement=false;
 
           final productAgreementType = (productData["AGREEMENT_TYPE"] ?? "").toString();
 
-          if (name.isNotEmpty && (productAgreementType == "NEW" || productAgreementType == "EXTRA")) {
+          if (name.isNotEmpty && (productAgreementType == "NEW" || productAgreementType == "EXTRA"|| productAgreementType == "NIL")) {
             if (!productMap.containsKey(name)) {
               productMap[name] = {
                 'name': name,
@@ -2516,6 +2589,63 @@ bool isLoadingDailySettlement=false;
     notifyListeners();
     print("Total credit sales: $totalSalesByCreditAmount");
     print("${customersCreditList.length} customers found for staff $staffId");
+  }
+
+  Future<void> fetchCustomersCreditDash(String regionId, DateTime startDate, DateTime endDate) async {
+    customersCreditList.clear();
+    totalSalesByCreditAmount = 0; // Reset before fetch
+    totalCreditCount = 0;
+
+
+    final countSnapshot = await db
+        .collection("BILLS")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .count()
+        .get();
+
+    totalCreditCount = countSnapshot.count ?? 0;
+
+    final billsSnapshot = await db
+        .collection("BILLS")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .orderBy('ADDED_BY_DATE', descending: true)
+        .get();
+
+    for (var doc in billsSnapshot.docs) {
+      final data = doc.data();
+
+      final grandTotal = data["GRAND_TOTAL"];
+      double grandTotalAmount = 0;
+      if (grandTotal is int) {
+        grandTotalAmount = grandTotal.toDouble();
+      } else if (grandTotal is double) {
+        grandTotalAmount = grandTotal;
+      } else if (grandTotal is String) {
+        grandTotalAmount = double.tryParse(grandTotal) ?? 0.0;
+      }
+
+      totalSalesByCreditAmount += grandTotalAmount;
+
+      customersCreditList.add({
+        'customer name': data["CUSTOMER_NAME"] ?? "",
+        'customer phone': data["CUSTOMER_PHONE"] ?? "",
+        'customer id': data["CUSTOMER_ID"] ?? "",
+        'by cash': data["CASH"] ?? 0,
+        'by card': data["CARD"] ?? 0,
+        'totalAmount': grandTotalAmount,
+        'time': data["ADDED_BY_DATE"].toDate(),
+      });
+    }
+
+    notifyListeners();
+    print("Total credit sales: $totalSalesByCreditAmount");
+    print("${customersCreditList.length} customers found for region $regionId");
   }
 
   /// fetch coupons
@@ -2937,7 +3067,6 @@ clearSearchTabInHome(String queryId,String userId) async {
     print("Final customersByPaymentTypeList length: ${customersByPaymentTypeList.length}");
     notifyListeners();
   }
-
 
 
 

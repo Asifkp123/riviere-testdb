@@ -8,8 +8,10 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/views/Service%20Agreement%20For%20PhoneOrder.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../Constants/my_functions.dart';
+import '../../../Service Technician/views/homeScreen/scanQr_Screen.dart';
 import '../../controllers/ServiceRequestControllers.dart';
 import '../../models/serviceRequestSalesman.dart';
 import '../homeScreen/views/phoneOrderScreen/replace_screen.dart';
@@ -17,7 +19,7 @@ import '../homeScreen/views/phoneOrderScreen/service_screen_for_phone_orders.dar
 import '../homeScreen/views/phoneOrderScreen/serviced_for_servicedList.dart';
 import '../../controllers/salesmanHomeScreenController.dart';
 
-class Pendingservicerequestlist extends StatefulWidget {
+class Pendingservicerequestlist extends StatelessWidget {
   final String addedById;
   final String addedByName;
   final String addedByPhone;
@@ -36,26 +38,11 @@ class Pendingservicerequestlist extends StatefulWidget {
   });
 
   @override
-  _PendingservicerequestlistState createState() => _PendingservicerequestlistState();
-}
-
-class _PendingservicerequestlistState extends State<Pendingservicerequestlist> {
-  @override
-  void initState() {
-    super.initState();
-    // Schedule fetch after the build phase
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<Servicerequestcontrollers>(context, listen: false)
-          .fetchPendingServiceRequests(widget.addedRoute,widget.regionId,);
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     return IssueListScreen(
-      addedById: widget.addedById,
-      addedByName: widget.addedByName,
-      addedByPhone: widget.addedByPhone, region: widget.region, regionId: widget.regionId,
+      addedById: addedById,
+      addedByName: addedByName,
+      addedByPhone: addedByPhone, region: region, regionId: regionId,
     );
   }
 }
@@ -97,7 +84,7 @@ class IssueListScreen extends StatelessWidget {
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
-                onTap: () {
+                onTap: () async {
                   if (request.requestStatus == 'PENDING') {
                     Navigator.push(
                       context,
@@ -108,11 +95,28 @@ class IssueListScreen extends StatelessWidget {
 
                   }
                   else if (request.requestStatus  == 'SERVICED') {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) =>  ServicedForServicedList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request:request, regionId: regionId,)),
-                    );
+                    print("skkkkkkkkkkkkk ${request.serviceRequestId}");
+                    final prefs = await SharedPreferences.getInstance();
+                    controller.clearSerialNumber();
+                    String route =  prefs.getString('route')??"";
+                    String jobRole = prefs.getString('job_role')??"";
+                    callNext(ScanQrScreen(
+                      userId: addedById,
+                      userName: addedByName,
+                      userPhone: addedByPhone,
+                      userRouteNumber: route,
+                      userRegionId: regionId,
+                      userRegion: region,
+                      userDesignation: jobRole,
+                      userPhoto: '',request: request,from:'Sales', fromWhere: 'SERVICED',
+
+                    ), context);
+
+                    // Navigator.push(
+                    //   context,
+                    //   MaterialPageRoute(
+                    //       builder: (context) =>  ServicedForServicedList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request:request, regionId: regionId,)),
+                    // );
                   }
                   else if (request.requestStatus == 'RETURNED FROM STORE') {
                     Navigator.push(
@@ -122,7 +126,6 @@ class IssueListScreen extends StatelessWidget {
                               ServiceAgreementForStandBySecond(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:request.serviceRequestId)),
                     );
                   }
-
                 },
                 child: IssueCard(
                   request: request,

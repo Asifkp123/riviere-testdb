@@ -34,7 +34,10 @@ class CorporateCustomersForCashier extends StatelessWidget {
                               onTap: () {
                                 if(fromWhere=="CASHIER"){
                                   back(context);
-                                }else{
+                                } else if(fromWhere=="HC"){
+                                  hcDPro.showSalesByCashScreenHCBck();
+                                }
+                                else{
                                   hcDPro.showBackHeadCashierInfo();
                                 }
 

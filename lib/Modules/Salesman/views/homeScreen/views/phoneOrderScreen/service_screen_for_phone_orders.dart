@@ -396,7 +396,7 @@ class IssueCard extends StatelessWidget {
                                     requestId: request.serviceRequestId,request: request,), context);
                                 }else if( index == 2){
                                   callNextReplacement( ScanQrScreen(request:request,userPhone:addedByPhone,userName:addedByName,userId:addedById,userRouteNumber: request.routeno,userRegion: '',
-                                    from: 'Standby',userPhoto:'' ,userRegionId: regionId,userDesignation: ''), context);
+                                    from: 'Standby',userPhoto:'' ,userRegionId: regionId,userDesignation: '', fromWhere: '',), context);
                                 }else if(index == 3){
                                   callNextReplacement(
                                       ReplaceScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:request.serviceRequestId,), context);

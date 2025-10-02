@@ -7,6 +7,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/FORTESTING/ProviderForTest/TestProvider.dart';
 
 import '../Modules/Admin(web)/controllers/admin_controllers.dart';
+import '../Providers/MainProvider.dart';
 import 'loopCustomers.dart';
 
 class LoopScreen extends StatefulWidget {
@@ -278,10 +279,10 @@ class _LoopScreenState extends State<LoopScreen> {
       );
     }
   }
+
   void deleteCustomers1() async {
     FirebaseFirestore firestore = FirebaseFirestore.instance;
-    await firestore.collection('CUSTOMERS').where("CUSTOMER_ID", isGreaterThanOrEqualTo: "CT1744779292374").
-    where("CUSTOMER_ID", isLessThanOrEqualTo: "CT1745056049949").get().then((value) async {
+    await firestore.collection('CUSTOMERS').where("ROUTE_NUMBER", isEqualTo: "").get().then((value) async {
       if(value.docs.isNotEmpty){
         for(var element in value.docs){
           print('element docs count');
@@ -290,6 +291,23 @@ class _LoopScreenState extends State<LoopScreen> {
         }
       }
       
+    });
+  }
+
+  void shuffleCustomers() async {
+    FirebaseFirestore firestore = FirebaseFirestore.instance;
+    await firestore.collection('CUSTOMERS').where("ROUTE_NUMBER", isEqualTo: "2211").get().then((value) async {
+      if(value.docs.isNotEmpty){
+        for(var element in value.docs){
+          print('element docs count');
+          Map<dynamic,dynamic>map=element.data();
+          map["SECTION"]??"";
+          map["DELIVERY_DAY"]??"";
+           await firestore.collection('CUSTOMERS').doc(element.id).set({},);
+
+        }
+      }
+
     });
   }
 
@@ -766,11 +784,38 @@ class _LoopScreenState extends State<LoopScreen> {
                       // clearStockById("1749710106477");
                       // clearStockById("1749710106477");
                       // deleteProduct("1752650742112");
-                      deleteBillsByRoute("8181");
+                      deleteUnwantedRoutes();
+                      // deleteBillsByRoute("8181");
                       // addRegionForAllProducts("Test Region");
 
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
+                        color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
+                    ),),
+                  ),
+                );
+              }
+          ),
+          Consumer<MainProvider>(
+              builder: (context15,testPro,child) {
+                return Center(
+                  child: ElevatedButton(
+                    style: const ButtonStyle(
+                        backgroundColor:WidgetStatePropertyAll(Colors.blueAccent)
+                    ),
+                    onPressed: (){
+                      print("cliked...............");
+                      // resetAllStockValues();
+                      // clearStockById("Route1755322966011");
+                      // clearStockById("1749710106477");
+                      // clearStockById("1749710106477");
+                      // deleteProduct("1752650742112");
+                      testPro.addProductsToStocksSubcollection();
+                      // deleteBillsByRoute("8181");
+                      // addRegionForAllProducts("Test Region");
+
+                    },
+                    child: const Text('Clear all stock one click',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
                     ),),
                   ),
@@ -787,9 +832,10 @@ class _LoopScreenState extends State<LoopScreen> {
                         backgroundColor:WidgetStatePropertyAll(Color(0xff2C3F9D))
                     ),
                     onPressed: (){
-                    testPro.importBulkFixedOtp([
-                "501501501501","502502502502","503503503503","504504504504"
-                    ]);
+                //     testPro.importBulkFixedOtp([
+                // "501501501501","502502502502","503503503503","504504504504"
+                //     ]);
+                      deleteCustomers1();
                     },
                     child: const Text('Import Fixed Otp',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
@@ -1137,6 +1183,38 @@ Future<void> deleteProduct(String productId) async {
   }
 }
 
+final List<String> keepRoutes = ["001", "9977", "9966", "9955", "9944","9048","4070","8086"];
+
+Future<void> deleteUnwantedRoutes() async {
+  try {
+    CollectionReference routesRef = FirebaseFirestore.instance.collection('ROUTES');
+
+    QuerySnapshot snapshot = await routesRef.get();
+    for (var doc in snapshot.docs) {
+      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+      String routeNo = data['ROUTE_NO'] ?? '';
+
+      if (!keepRoutes.contains(routeNo)) {
+        await doc.reference.delete();
+        print('Deleted Route: $routeNo');
+      }
+    }
+
+    print('Delete completed!');
+
+  } catch (e) {
+    print('Error: $e');
+  }
+}
+
+
+
+
+bool _isClearing = false;
+String _message = '';
+
+bool get isClearing => _isClearing;
+String get message => _message;
 
 
 
@@ -1570,5 +1648,6 @@ loopProductImage(){
     }
   });
 
-  
+
 }
+

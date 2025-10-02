@@ -2064,6 +2064,7 @@ if(fromWhere == "NEW"){
     isExistingCustomer = false;
     isCreditCustomer = false;
     isBachelor = false;
+    _localSerialNumbers.clear();
     customerPhoneControllers.clear();
     for (final controller in customerPhoneControllers) {
       controller.dispose(); // Dispose each controller
@@ -8157,6 +8158,7 @@ loadingNotification(bool value) {
           map["NOTIFICATION_ADDED_BY"] ?? "",
           addedDate,
         ));
+
       }
     }
 

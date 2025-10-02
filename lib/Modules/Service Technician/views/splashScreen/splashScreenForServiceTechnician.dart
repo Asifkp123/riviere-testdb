@@ -7,6 +7,7 @@ import 'package:riviere/Modules/Service%20Technician/views/loginScreen/loginScre
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/my_functions.dart';
+import '../../../Sales Executive/controller/authProviderForSE.dart';
 import '../../../Salesman/controllers/ServiceRequestControllers.dart';
 
 class SplashScreenForServiceTechnician extends StatefulWidget {
@@ -34,6 +35,9 @@ class _SplashScreenForServiceTechnicianState
       Provider.of<AuthProviderForServiceTechnician>(context, listen: false);
       // Check OTP setup
       authProvider.fixedOtpChecking();
+      AuthProviderForSE authProviderForSE=Provider.of<AuthProviderForSE>(context,listen: false);
+      authProviderForSE.lockApp();
+      authProviderForSE.getAppVersion();
 
       // Delay for splash duration
       await Future.delayed(const Duration(seconds: 2));
@@ -79,7 +83,7 @@ class _SplashScreenForServiceTechnicianState
       final userRegion = prefs.getString('region') ?? '';// Replace with actual data if available
       const userRegionId = ''; // Replace with actual data if available
       // serReq.fetchServiceRequestCount(userRouteNumber,userRegion);
-      serReq.fetchAndSetNotifications(userRouteNumber,userRegion);
+      // serReq.fetchAndSetNotifications(userRouteNumber,userRegion);
       // Navigate to ServiceTechnicianHomeScreen
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(

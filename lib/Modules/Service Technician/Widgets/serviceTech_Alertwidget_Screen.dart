@@ -316,70 +316,64 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId
   );
 }
 
-void servicedSuccessAlertDialog(BuildContext context,  String userId,
-     String userName,
-     String userPhone,
-     String userRouteNumber,
-     String userRegionId,
-     String userRegion,
-     String userDesignation,
-     String userPhoto,
-    ) {
+void showServicedSuccessDialog({
+  required BuildContext context,
+  required VoidCallback onDismiss,
+  String title = "Serviced",
+  String message =
+  "Your assigned task has been completed successfully. Keep up the excellent work!",
+  String imagePath = "assets/images/Comfirm_Successfull.gif",
+}) {
   showDialog(
     context: context,
-    builder: (context) {
-      var height = MediaQuery.of(context).size.height;
-      var width = MediaQuery.of(context).size.width;
+    barrierDismissible: false,
+    builder: (dialogContext) {
+      final width = MediaQuery.of(context).size.width;
 
+      // Use the screen context, not dialogContext
       Future.delayed(const Duration(seconds: 3), () {
-
-        Navigator.of(context).pop();
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (context) =>  ServiceTechnicianHomeScreen(selectedServiceCategory: "SERVICED",userId: userId,
-              userName: userName,
-              userPhone: userPhone,
-              userRouteNumber: userRouteNumber,
-              userRegionId: userRegionId,
-              userRegion: userRegion,
-              userDesignation: userDesignation,userPhoto: userPhoto),
-        ));
+        if (Navigator.of(context).mounted) {
+          Navigator.of(context).pop(); // close dialog
+          onDismiss();
+        }
       });
 
       return AlertDialog(
-        backgroundColor: greyF3F3,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 15),
+        backgroundColor: const Color(0xFFF3F3F3),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
-        content: Container(
-          // height: height/3,
+        content: SizedBox(
+          width: width * 0.7,
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Image.asset(
-                "assets/images/Comfirm_Successfull.gif",
-                scale: 7,
+                imagePath,
+                width: width * 0.3,
+                height: width * 0.3,
+                fit: BoxFit.contain,
               ),
-               Text(
-                'Serviced',
+              const SizedBox(height: 15),
+              Text(
+                title,
                 style: GoogleFonts.poppins(
                   fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                  color: black1111
+                  fontSize: 16,
+                  color: Colors.black,
                 ),
               ),
-              Text_Widget(
-                  text: "Your assigned task has been completed successfully."
-                      " Keep up the excellent work!",
-                  fontSize: 12,
-                fontweight: FontWeight.w400,
-                color: grey5454,
+              const SizedBox(height: 8),
+              Text(
+                message,
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w400,
+                  fontSize: 14,
+                  color: const Color(0xFF545454),
+                ),
                 textAlign: TextAlign.center,
-              )
-
+              ),
             ],
           ),
         ),
@@ -387,6 +381,8 @@ void servicedSuccessAlertDialog(BuildContext context,  String userId,
     },
   );
 }
+
+
 void servicedSuccessAlertDialogForSales(BuildContext context, String userName,
 String userId,
 String userPhone,
@@ -832,40 +828,6 @@ void alertDialogForPostponed(
     ];
   }
 
-  Future<void> _selectDate(BuildContext context) async {
-    final homeProvider = Provider.of<ServiceTechProvider>(context, listen: false);
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: homeProvider.selectedDate ?? DateTime.now(),
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme:const ColorScheme.light(primary: blue3F9D),
-          ),
-          child: child!,
-        );
-      },
-    );
-
-    if (picked != null && picked != homeProvider.selectedDate) {
-      homeProvider.updateDate(picked);
-    }
-  }
-
-  Future<void> _selectTime(BuildContext context) async {
-    final homeProvider = Provider.of<ServiceTechProvider>(context, listen: false);
-    final TimeOfDay? picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.now(),
-    );
-
-    if (picked != null) {
-      homeProvider.updateTime(picked);
-    }
-  }
-
   // Controller for the Autocomplete reason field
   final TextEditingController reasonController = TextEditingController();
 
@@ -951,7 +913,7 @@ void alertDialogForPostponed(
                         ),
                       ),
                       InkWell(
-                        onTap: () => _selectDate(context),
+                        onTap: () => serTechPro.selectDate(context),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                               vertical: 10.5, horizontal: 12),
@@ -1023,7 +985,7 @@ void alertDialogForPostponed(
                         ),
                       ),
                       InkWell(
-                        onTap: () => _selectTime(context),
+                        onTap: () => serTechPro.selectTime(context),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                               vertical: 9.5, horizontal: 11),
@@ -1130,7 +1092,7 @@ void alertDialogForPostponed(
                           alignment: Alignment.topLeft,
                           child: Material(
                             child: Container(
-                              width: width - 30,
+                              width: width*.77,
                               height: 200,
                               color: Colors.white,
                               child: ListView.builder(

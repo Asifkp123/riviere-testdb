@@ -131,11 +131,12 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                           ),
                           Expanded(
                             child: Text_Widget(
+                              textAlign: TextAlign.right,
                               // text: requestId,
                               text: products.serialNumber,
-                              fontSize: font12,
+                              fontSize: font14,
                               color: Colors.black,
-                              fontweight: wt400,
+                              fontweight: wt500,
                             ),
                           ),
                         ],

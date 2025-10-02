@@ -67,6 +67,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../Constants/myColors.dart';
 import '../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../../Salesman/models/serviceRequestSalesman.dart';
 
@@ -86,6 +87,86 @@ class ServiceTechProvider with ChangeNotifier {
 
   DateTime get selectedDate => _selectedDate;
   TimeOfDay get selectedTime =>_selectedTime;
+
+  Future<void> selectDate(BuildContext context) async {
+
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedDate,
+      lastDate: DateTime(2200),
+      firstDate: DateTime.now(),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme:const ColorScheme.light(primary: blue3F9D),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null && picked != selectedDate) {
+      updateDate(picked);
+      selectedTimeController.clear();
+      notifyListeners();
+    }
+  }
+
+  // Future<void> selectTime(BuildContext context) async {
+  //   final TimeOfDay? picked = await showTimePicker(
+  //     context: context,
+  //     initialTime: TimeOfDay.now(),
+  //   );
+  //
+  //   if (picked != null) {
+  //     updateTime(picked);
+  //     notifyListeners();
+  //   }
+  // }
+
+
+
+  Future<void> selectTime(BuildContext context) async {
+    final TimeOfDay nowTime = TimeOfDay.now();
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: _selectedTime ?? nowTime,
+    );
+
+    if (picked != null) {
+      // Convert picked time to DateTime with the selected date
+      final DateTime pickedDateTime = DateTime(
+        _selectedDate.year,
+        _selectedDate.month,
+        _selectedDate.day,
+        picked.hour,
+        picked.minute,
+      );
+
+      // Current date + time
+      final DateTime nowDateTime = DateTime(
+        DateTime.now().year,
+        DateTime.now().month,
+        DateTime.now().day,
+        nowTime.hour,
+        nowTime.minute,
+      );
+
+      // ✅ Block past times if selected date is today
+      if (_selectedDate.year == DateTime.now().year &&
+          _selectedDate.month == DateTime.now().month &&
+          _selectedDate.day == DateTime.now().day &&
+          pickedDateTime.isBefore(nowDateTime)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("You can't select a past time today")),
+        );
+        return; // stop here
+      }
+
+      // Valid → update
+      updateTime(picked);
+    }
+  }
 
 
   fetchEstimateDateTime(ServiceRequestSalesMan request) {

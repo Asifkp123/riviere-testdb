@@ -120,8 +120,7 @@ class LoginScreenForServiceTechnician extends StatelessWidget {
           onPressed: authProvider.isLoading
               ? null
               : () {
-                  authProvider
-                      .updateMobileNumber(authProvider.mobileController.text);
+                  authProvider.updateMobileNumber(authProvider.mobileController.text);
                   authProvider.sendOTP(context);
                 },
           child: authProvider.isLoading

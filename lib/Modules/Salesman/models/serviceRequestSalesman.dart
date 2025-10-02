@@ -118,7 +118,7 @@ class ServiceRequestSalesManOld {
       serviceRequestId: data['SERVICE_REQUEST_ID'] ?? '',
       customerId: data['CUSTOMER_ID'] ?? '',
       requestStatus: data['REQUEST_STATUS'] ?? '',
-      createdDate: data['CREATED_DATE'] ?? Timestamp.now(),
+      createdDate: data['CREATED_AT'] ?? Timestamp.now(),
       pickedupDate: data['PICKED_UP_TIMESTAMP'] ?? Timestamp.now(),
       serviceDate: data['ESTIMATED_SERVICE_TIME'] ?? Timestamp.now(),
       returnDate: data['ESTIMATED_RETURN_TIME'] ?? Timestamp.now(),
@@ -171,7 +171,7 @@ class ServiceRequestSalesManOld {
       'SERVICE_REQUEST_ID': serviceRequestId,
       'CUSTOMER_ID': customerId,
       'REQUEST_STATUS': requestStatus,
-      'CREATED_DATE': createdDate,
+      'CREATED_AT': createdDate,
       'ESTIMATED_SERVICE_TIME': serviceDate,
       'ESTIMATED_RETURN_TIME': returnDate,
       'PICKED_UP_TIMESTAMP': pickedupDate,
@@ -253,6 +253,8 @@ class ServiceRequestSalesMan {
   // final Map<String, ProductsModelServiceRequest>? products;
   final List<String>? customerPhoneNumbers;// Made nullable and typed
   Uint8List? serviceProductImage;
+  final String postponedReason;
+     Timestamp statusDate;
 
   ServiceRequestSalesMan({
     required this.serviceRequestId,
@@ -297,6 +299,8 @@ class ServiceRequestSalesMan {
     // this.products,
     this.customerPhoneNumbers,
     this.serviceProductImage,// Optional
+    required this.postponedReason,// Optional
+    required this.statusDate,// Optional
   });
 
   // Factory method to create a ServiceRequest from Firestore document
@@ -328,7 +332,7 @@ class ServiceRequestSalesMan {
         serviceRequestId: data['SERVICE_REQUEST_ID'] ?? '',
         customerId: data['CUSTOMER_ID'] ?? '',
         requestStatus: data['REQUEST_STATUS'] ?? '',
-        createdDate: data['CREATED_DATE'] ?? Timestamp.now(),
+        createdDate: data['CREATED_AT'] ?? Timestamp.now(),
         pickedupDate: data['PICKED_UP_TIMESTAMP'] ?? Timestamp.now(),
         serviceDate: data['ESTIMATED_SERVICE_TIME'] ?? Timestamp.now(),
         returnDate: data['ESTIMATED_RETURN_TIME'] ?? Timestamp.now(),
@@ -344,7 +348,7 @@ class ServiceRequestSalesMan {
         servicePhoto: data['SERVICE_PHOTO'] ?? '',
         customerName: data['CUSTOMER_NAME'] ?? '',
         customerPhone: data['CUSTOMER_PHONE'] ?? '',
-        customerType: data['CUSTOMER_TYPE'] ?? '',
+        customerType: data['CUSTOMER_CATEGORY'] ?? '',
         buildingname: data['BUILDING_NAME'] ?? '',
         buildingno: data['ROOM_NUMBER'] ?? '',
         routeno: data['ROUTE_NUMBER'] ?? '',
@@ -371,8 +375,9 @@ class ServiceRequestSalesMan {
         //     MapEntry(key, ProductsModelServiceRequest.fromMap(value as Map<String, dynamic>)))
         //     : null,
         customerPhoneNumbers: customerPhoneNumbersList.isNotEmpty ? customerPhoneNumbersList : null,
-        serviceProductImage:serviceProductImage
-
+        serviceProductImage:serviceProductImage,
+      postponedReason: data['POSTPONED_REASON'] ?? '',
+      statusDate: data['STATUS_DATE'] ?? Timestamp.now(),
     );
   }
 
@@ -382,7 +387,7 @@ class ServiceRequestSalesMan {
       'SERVICE_REQUEST_ID': serviceRequestId,
       'CUSTOMER_ID': customerId,
       'REQUEST_STATUS': requestStatus,
-      'CREATED_DATE': createdDate,
+      'CREATED_AT': createdDate,
       'ESTIMATED_SERVICE_TIME': serviceDate,
       'ESTIMATED_RETURN_TIME': returnDate,
       'PICKED_UP_TIMESTAMP': pickedupDate,
@@ -398,7 +403,7 @@ class ServiceRequestSalesMan {
       'SERVICE_PHOTO': servicePhoto,
       'CUSTOMER_NAME': customerName,
       'CUSTOMER_PHONE': customerPhone,
-      'CUSTOMER_TYPE': customerType,
+      'CUSTOMER_CATEGORY': customerType,
       'BUILDING_NAME': buildingname,
       'ROOM_NUMBER': buildingno,
       'ROUTE_NUMBER': routeno,
@@ -417,6 +422,8 @@ class ServiceRequestSalesMan {
       'DELIVERY_DAY':deliveryDay,
       'SERIAL_NUMBER':serialNumber,
       'image': serviceProductImage != null ? Blob(serviceProductImage!) : null,
+      'POSTPONED_REASON':postponedReason,
+      'STATUS_DATE':statusDate
     };
   }
 }
@@ -432,9 +439,9 @@ class ServiceReport {
   final String region;
   final String route;
   final String salesman;
-  final String initiationDate;
-  final String servicedDate;
-  final String returnedDate;
+  final DateTime initiationDate;
+  final DateTime? servicedDate;
+  final DateTime? returnedDate;
 
   ServiceReport({
     required this.sl,
@@ -447,27 +454,35 @@ class ServiceReport {
     required this.route,
     required this.salesman,
     required this.initiationDate,
-    required this.servicedDate,
-    required this.returnedDate,
+    this.servicedDate,
+     this.returnedDate,
   });
 
-  // Factory method to create a ServiceReport from Firestore data
-  factory ServiceReport.fromJson(Map<String, dynamic> json) {
+
+
+  factory ServiceReport.fromMap(Map<String, dynamic> data) {
     return ServiceReport(
-      sl: json['sl'] ?? '',
-      serialNumber: json['serialNumber'] ?? '',
-      complaint: json['complaint'] ?? '',
-      complaintBrief: json['complaintBrief'] ?? '',
-      customer: json['customer'] ?? '',
-      customerId: json['customerId'] ?? '',
-      region: json['region'] ?? '',
-      route: json['route'] ?? '',
-      salesman: json['salesman'] ?? '',
-      initiationDate: json['initiationDate'] ?? '',
-      servicedDate: json['servicedDate'] ?? '',
-      returnedDate: json['returnedDate'] ?? '',
+      sl: '',
+      serialNumber:data['SERIAL_NUMBER']??"",
+        complaint:data['MAIN_ISSUE']??"",
+        complaintBrief:data['COMPLAINT_BRIEF']??"",
+        customer:data['CUSTOMER_NAME']??"",
+        customerId:data['CUSTOMER_ID']??"",
+        region:data['REGION']??"",
+        route:data['ROUTE_NUMBER']??"",
+        salesman: '',
+      initiationDate: (data['CREATED_AT'] is Timestamp)
+          ? (data['CREATED_AT'] as Timestamp).toDate()
+          : DateTime.now(),
+      servicedDate: (data['SERVICE_TIME'] is Timestamp)
+          ? (data['SERVICE_TIME'] as Timestamp).toDate()
+          :null,
+      returnedDate: (data['RETURNED_TIME'] is Timestamp)
+          ? (data['RETURNED_TIME'] as Timestamp).toDate()
+          :null,
     );
   }
+
 }
 class ServiceTechNotificationModel {
   final String id;

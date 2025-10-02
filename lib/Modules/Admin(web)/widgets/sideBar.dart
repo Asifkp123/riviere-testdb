@@ -11,6 +11,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/Admin(web)/widgets/sideBarItem.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../controllers/admin_controllers.dart';
 import '../views/LoginScreen/loginScreen.dart';
 
 class SidebarForAdmin extends StatelessWidget {
@@ -422,8 +423,8 @@ class IconSidebarForAdmin extends StatelessWidget {
 class ReportSidebarForAdmin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider =
-        Provider.of<DashboardScreenProviderForAdmin>(context);
+    final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(context);
+    final adminPro = Provider.of<AdminProvider>(context,listen: false);
 
     return Container(
       height: double.infinity,
@@ -486,12 +487,16 @@ class ReportSidebarForAdmin extends StatelessWidget {
             ReportSidebarItemForAdmin(
               label: 'All Customers Report',
               selected: sidebarProvider.selectedReportIndex == 0,
-              onTap: () => sidebarProvider.setSelectedReportIndex(0),
+              onTap: (){adminPro.fetchInitialCustomersReport();
+                sidebarProvider.setSelectedReportIndex(0);
+              },
             ),
             ReportSidebarItemForAdmin(
               label: 'Service Agreements Report',
               selected: sidebarProvider.selectedReportIndex == 1,
-              onTap: () => sidebarProvider.setSelectedReportIndex(1),
+              onTap: () { sidebarProvider.setSelectedReportIndex(1);
+                adminPro.setSelectedServiceAgreementFilter("NEW",context);
+              },
             ),
             ReportSidebarItemForAdmin(
               label: 'Company Adjustment Report',

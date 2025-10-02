@@ -499,7 +499,7 @@ String categoryToRequestStatus(String category) {
     'In Progress': "IN_PROGRESS",
     'Postponed': "POSTPONED",
     'Serviced': "SERVICED",
-    'Return': "RETURN",
+    'Return': "RETURNED_FROM_STORE",
     'All': "All",
   };
 

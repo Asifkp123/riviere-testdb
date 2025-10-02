@@ -31,12 +31,14 @@ class SalesByCashForCashier extends StatelessWidget {
                     children: [
                       Consumer<HeadCashierDashboardScreenProvider>(
                           builder: (context21,hcDPro,child) {
+                            print("frome............"+fromWhere);
                             return InkWell(
                               onTap: () {
                                 if(fromWhere=="CASHIER"){
                                   back(context);
-                                }else if(fromWhere=="HC"){
-                                  hcDPro.showBackHeadCashierInfo();
+                                }
+                                else if(fromWhere=="HC"){
+                                  hcDPro.showSalesByCashScreenHCBck();
                                 }else{
                                   hcDPro.backToPreviousScreen();
                                 }
@@ -506,7 +508,7 @@ class DepositReturn extends StatelessWidget {
                                   if(fromWhere=="CASHIER"){
                                     back(context);
                                   }else if(fromWhere=="HC"){
-                                    hcDPro.showBackHeadCashierInfo();
+                                    back(context);
                                   }else{
                                     hcDPro.backToPreviousScreen();
                                   }
@@ -712,13 +714,13 @@ class DepositReturn extends StatelessWidget {
           ),
           const SizedBox(height: 15),
           fromWhere == "HC"
-              ? Consumer<CashierProvider>(
+              ? Consumer<HeadCashierMainProvider>(
             builder: (context21, cashierPro, child) {
               return Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildSummaryColumn('${cashierPro.totalDepositReturnCount}', 'Count'),
-                  _buildSummaryColumn('${amountFormat(cashierPro.totalDepositReturnAmount)} AED', 'Payments'),
+                  _buildSummaryColumn('${cashierPro.depositReturnedCount}', 'Count'),
+                  _buildSummaryColumn('${amountFormat(cashierPro.depositReturnedAmount)} AED', 'Payments'),
                 ],
               );
             },

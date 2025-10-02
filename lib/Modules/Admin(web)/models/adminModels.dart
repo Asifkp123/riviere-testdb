@@ -815,44 +815,44 @@ class CustomerReportModel {
       this.hotAndCoolDispenserCount,
       );
 
-  // Dummy Data Constructor
-  factory CustomerReportModel.dummy() {
-    return CustomerReportModel(
-        "12345",
-        "Residence Customer",
-        "1234567890",
-        "Dummy Building",
-        "John Doe",
-        "1234567890",
-        "CT1740056145380",
-        "188",
-        "101",
-        "NO",
-        "NO",
-        "NO",
-        "SAVED",
-        "NOT_VIEWED",
-        "201",
-        "2",
-        5,
-        5,
-        10.0,
-        DateTime.now(),
-        DateTime.now().add(const Duration(days: 7)),
-        "+4444444443"
-            "MONDAY",
-        "abc@gmail.com",
-        "Dubai",
-        "tfdfdf",
-        "hgggggg",
-        "hgggggg",
-        "testtt",
-        "tesdd1",
-        2.43333333,
-        3.555555,  "Salesman",'Dubai','Near Mosque',"Ssasddd","","Section A",2,2,2
-
-    );
-  }
+  // // Dummy Data Constructor
+  // factory CustomerReportModel.dummy() {
+  //   return CustomerReportModel(
+  //       "12345",
+  //       "Residence Customer",
+  //       "1234567890",
+  //       "Dummy Building",
+  //       "John Doe",
+  //       "1234567890",
+  //       "CT1740056145380",
+  //       "188",
+  //       "101",
+  //       "NO",
+  //       "NO",
+  //       "NO",
+  //       "SAVED",
+  //       "NOT_VIEWED",
+  //       "201",
+  //       "2",
+  //       5,
+  //       5,
+  //       10.0,
+  //       DateTime.now(),
+  //       DateTime.now().add(const Duration(days: 7)),
+  //       "+4444444443"
+  //           "MONDAY",
+  //       "abc@gmail.com",
+  //       "Dubai",
+  //       "tfdfdf",
+  //       "hgggggg",
+  //       "hgggggg",
+  //       "testtt",
+  //       "tesdd1",
+  //       2.43333333,
+  //       3.555555,  "Salesman",'Dubai','Near Mosque',"Ssasddd","","Section A",2,2,2
+  //
+  //   );
+  // }
 
 
 
@@ -879,8 +879,8 @@ class CustomerReportModel {
         _parseInt(map["REQUIRED_BOTTLES"]),
         _parseInt(map["DSR_BOTTLES"]),
         _parseDouble(map["CUSTOMER_PRICE"]),
-        (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-        (map["FOLLOWUP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        _parseDate(map["ENQUIRY_DATE"]),
+        _parseDate(map["ADDED_DATE"]),
         _parseString(map["WHATSAPP_NUMBER"]),
         _parseString(map["DELIVERY_DAY"]),
         _parseString(map["EMAIL_ID"]),
@@ -888,16 +888,18 @@ class CustomerReportModel {
         _parseString(map["STREET_NAME"]),
         _parseString(map["MAIN_ROAD"]),
         _parseString(map["ADDED_BY_NAME"]),
-        _parseString(map["SALESEXECUTIVE"]),
-        _parseDouble(map["LATITUDE"]), // Parse as double
-        _parseDouble(map["LONGITUDE"]), _parseString(map["ADDED_ADMIN_TYPE"]),
+        _parseString(map["ADDED_BY_NAME"]),
+        _parseDouble(map["LATITUDE"]),
+        _parseDouble(map["LONGITUDE"]),
+        _parseString(map["ADDED_ADMIN_TYPE"]),
         _parseString(map["REGION"]),
         _parseString(map["LAND_MARK"]),
-        _parseString(map["ADDED_BY_NAME"]),// Parse as double
+        _parseString(map["ADDED_BY_NAME"]),
         _parseString(map["REMARKS"]),
-        _parseString(map["SECTION"]),  _parseInt(map["REQUIRED_BOTTLES"]),
-        _parseInt(map["DSR_BOTTLES"]),  _parseInt(map["REQUIRED_BOTTLES"]),
-
+        _parseString(map["SECTION"]),
+        _parseInt(map["REQUIRED_BOTTLES"]),
+        _parseInt(map["DSR_BOTTLES"]),
+        _parseInt(map["REQUIRED_BOTTLES"]),
       );
     } catch (e, st) {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
@@ -910,13 +912,26 @@ class CustomerReportModel {
     }
   }
 
+
   static String _parseString(dynamic value) {
     if (value == null) return '';
     if (value is String) return value;
     if (value is int || value is double) return value.toString();
     return value.toString(); // Fallback for other types
   }
+  static DateTime _parseDate(dynamic value) {
+    if (value == null) return DateTime.now();
 
+    if (value is Timestamp) return value.toDate();
+    if (value is int) return DateTime.fromMillisecondsSinceEpoch(value);
+    if (value is String) {
+      // try parse ISO8601 or epoch stored as string
+      return DateTime.tryParse(value) ??
+          DateTime.fromMillisecondsSinceEpoch(int.tryParse(value) ?? 0);
+    }
+
+    return DateTime.now(); // fallback
+  }
   static int _parseInt(dynamic value) {
     if (value == null) return 0;
     if (value is int) return value;
@@ -962,3 +977,4 @@ class CustomerReportModel {
     };
   }
 }
+
