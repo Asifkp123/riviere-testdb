@@ -17,7 +17,7 @@ import '../../../../Constants/my_functions.dart';
 import '../../Widgets/AssignCheckBoxForCustomer.dart';
 import '../../modalClass/jobRoles.dart';
 
-class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
+class PhoneOrderPage_CustomerCareWeb extends StatefulWidget {
   String region, cusID, docID, routeId,routeNo;
   int cusDsrBottles;
   bool isEdit;
@@ -33,13 +33,33 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
     required this.cusDsrBottles,
   });
 
+  @override
+  State<PhoneOrderPage_CustomerCareWeb> createState() => _PhoneOrderPageCustomerCareWebState();
+}
+
+class _PhoneOrderPageCustomerCareWebState extends State<PhoneOrderPage_CustomerCareWeb> {
+
   final _formKey = GlobalKey<FormState>();
 
   @override
+  void initState() {
+    super.initState();
+    print("📱 initState - isEdit=${widget.isEdit}");
+    
+    // Small delay to ensure provider data is ready
+    if (widget.isEdit) {
+      Future.delayed(const Duration(milliseconds: 100), () {
+        if (mounted) {
+          setState(() {
+            print("📱 initState - Forcing rebuild after delay");
+          });
+        }
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    print(cusDsrBottles);
-    print("cusDsrBottlescusDsrBottles");
-    print(routeNo);
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -52,6 +72,17 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
       child: Consumer<AdminProvider>(builder: (context2, admin, child) {
         return Consumer<CustomerCareWebMainProvider>(
             builder: (context1, value, child) {
+              print("📱 PhoneOrderPage BUILD - isEdit=${widget.isEdit}");
+              print("📱 _selectedDate1111111111: ${value.selectedDate}");
+              print("📱 messageController: ${value.messageController.text}");
+              print("📱 radioVal: ${value.radioVal}");
+              print("📱 isUrgentOrderSelected: ${value.isUrgentOrderSelected}");
+              print("📱 selectedProductsForCC count: ${value.selectedProductsForCC.length}");
+              if (value.selectedProductsForCC.isNotEmpty) {
+                for (int i = 0; i < value.selectedProductsForCC.length; i++) {
+                  print("📱 Product ${i}: ${value.selectedProductsForCC[i].productName}, Controller: '${value.selectedProductsForCC[i].proQuantity.text}'");
+                }
+              }
               return Scaffold(
                 backgroundColor: whiteF7F7,
                 body: SingleChildScrollView(
@@ -227,18 +258,29 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                     .where((product) => product.productName != "Empty Five Gallon Bottle")
                                     .map((product) {
                                   final index = value.selectedProductsForCC.indexOf(product);
+                                  print(value.selectedProductsForCC.map((e) => e.productName).toList());
+                                  print(value.selectedProductsForCC.map((e) => e.proQuantity.text).toList());
+                                  print("value.selectedProductsForCC.map((e) => e.productName).toList()");
                                   print(value.selectedProducts[index].productName);
+                                  print("value.selectedProducts[index].productName");
                                   print(value.selectedProducts[index].price);
                                   print(value.selectedProducts[index].displayPrice);
-                                  print("value.selectedProducts  cusDsrBottles=$cusDsrBottles");
-                                  print("value.selectedProducts[index].proQuantity.text ${value.selectedProducts[index].proQuantity.text}");
+                                  print("value.selectedProducts  cusDsrBottles=${widget.cusDsrBottles}");
+                                  print("value.selectedProducts[index].proQuantity.text22222222 ${value.selectedProducts[index].proQuantity.text}");
+                                  print(value.selectedRole);
+                                  print("🔍 DEBUG: isEdit=${widget.isEdit}, productName=${product.productName}, cusDsrBottles=${widget.cusDsrBottles}, proQuantity='${value.selectedProducts[index].proQuantity.text}'");
 
                                   // Set default quantity for "Filled Five Gallon Bottle" if conditions are met
-                                  if (product.productName == "Filled Five Gallon Bottle" &&
-                                      cusDsrBottles == 0 &&
+                                  // Skip this logic when editing (isEdit == true) to preserve existing quantities
+                                  if (!widget.isEdit && 
+                                      product.productName == "Filled Five Gallon Bottle" &&
+                                      widget.cusDsrBottles == 0 &&
                                       (value.selectedProducts[index].proQuantity.text.isEmpty ||
                                           value.selectedProducts[index].proQuantity.text == '0')) {
+                                    print("⚠️ RESETTING QUANTITY TO 1 - This should NOT happen when editing!");
                                     value.selectedProducts[index].proQuantity.text = '1';
+                                  } else {
+                                    print("✅ Skipped reset logic - isEdit=${widget.isEdit}");
                                   }
 
                                   return Container(
@@ -328,7 +370,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                                       final selectedProduct = value.selectedProducts[index];
 
                                                       if (selectedProduct.productName == "Filled Five Gallon Bottle") {
-                                                        int maxAllowed = cusDsrBottles == 0 ? 1 : cusDsrBottles;
+                                                        int maxAllowed = widget.cusDsrBottles == 0 ? 1 : widget.cusDsrBottles;
 
                                                         if (enteredValue < 1) {
                                                           enteredValue = 1;
@@ -353,7 +395,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                               )
                                   : const Text("No Products"),
                               sizedBoxHT10,
-                              AddOtherProductDropDown(region: region, from: 'phoneorder'),
+                              AddOtherProductDropDown(region: widget.region, from: 'phoneorder'),
                               sizedBoxHT10,
                               const PaymentType_Widget(),
                               value.radioVal == "Bank Transfer"
@@ -567,7 +609,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                               color: const Color(0xfff545454),
                             ),
                             sizedBoxHT10,
-                             AssigncheckboxforcustomerPhoneOrder(routeId: routeId,routeNo: routeNo,),
+                             AssigncheckboxforcustomerPhoneOrder(routeId: widget.routeId,routeNo: widget.routeNo,),
                           ],
                         ),
                       ),
@@ -673,8 +715,8 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                       );
                                     }
                                     else {
-                                      print("isEdit    $isEdit");
-                                      value.addCustomerPhoneOrder(isEdit, docID, cusID, context, routeId, cusDsrBottles);
+                                      print("isEdit    ${widget.isEdit}");
+                                      value.addCustomerPhoneOrder(widget.isEdit, widget.docID, widget.cusID, context, widget.routeId, widget.cusDsrBottles);
                                     }
                                   }
                                   else{

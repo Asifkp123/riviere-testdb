@@ -150,6 +150,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
+
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                   decoration: BoxDecoration(
                     image: const DecorationImage(
@@ -308,54 +309,58 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                       Expanded(
-                        child: TextField(
-                                    readOnly: false, // default
-                                    focusNode: FocusNode(),
-                                    onChanged: (value) {
-                                      serreq.filterServiceRequests(value);
-                                    },
-                                    decoration: InputDecoration(
-                                    contentPadding: const EdgeInsets.only(bottom: 11),
-                                    filled: true,
-                                    fillColor: Colors.white,
-                                    hintText: "Search Serial Number",
-                                    hintStyle: GoogleFonts.poppins(
-                                    textStyle: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                    color: Colors.grey,
-                                    ),
-                                    ),
-                                    prefixIcon: const Icon(
-                                    Icons.search,
-                                    color: Colors.black,
-                                    size: 24,
-                                    ),
-                                    suffixIcon: null, // default: no suffix icon
-                                    border: OutlineInputBorder(
-                                    borderSide: const BorderSide(
-                                    color: Colors.white,
-                                    width: 1.0,
-                                    ),
-                                    borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    enabledBorder: OutlineInputBorder(
-                                    borderSide: const BorderSide(
-                                    color: Colors.white,
-                                    width: 1.0,
-                                    ),
-                                    borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    borderSide: const BorderSide(
-                                    color: Colors.white,
-                                    width: 1,
-                                    ),
-                                    ),
-                                    ),
-                                    ),
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 5),
+                          child: TextField(
+                                      readOnly: false, // default
+                                      focusNode: FocusNode(),
+                                      onChanged: (value) {
+                                        serreq.filterServiceRequests(value);
+                                      },
+                                      decoration: InputDecoration(
+                                      contentPadding: const EdgeInsets.only(bottom: 11),
+                                      filled: true,
+                                      fillColor: Colors.white,
+                                      hintText: "Search Serial Number",
+                                      hintStyle: GoogleFonts.poppins(
+                                      textStyle: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.grey,
+                                      ),
+                                      ),
+                                      prefixIcon: const Icon(
+                                      Icons.search,
+                                      color: Colors.black,
+                                      size: 24,
+                                      ),
+                                      suffixIcon: null, // default: no suffix icon
+                                      border: OutlineInputBorder(
+                                      borderSide: const BorderSide(
+                                      color: Colors.white,
+                                      width: 1.0,
+                                      ),
+                                      borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      enabledBorder: OutlineInputBorder(
+                                      borderSide: const BorderSide(
+                                      color: Colors.white,
+                                      width: 1.0,
+                                      ),
+                                      borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(
+                                      color: Colors.white,
+                                      width: 1,
+                                      ),
+                                      ),
+                                      ),
+                                      ),
+                        ),
                       ),
+                    if(mainPro.selectedServiceTechCategory=="Serviced"||mainPro.selectedServiceTechCategory=="Return")
                     InkWell(
                       onTap: () {
                         final now = DateTime.now();
@@ -364,7 +369,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                         serreq.setHomeToDate(now);
                       },
                       child: Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 5),
+                        margin: const EdgeInsets.only(right: 5),
                         padding:
                             const EdgeInsets.symmetric(vertical: 10.5, horizontal: 10),
                         decoration: BoxDecoration(
@@ -413,7 +418,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 16,),
-                if (serreq.showDateRowHomeScreen)
+                if (serreq.showDateRowHomeScreen&&(mainPro.selectedServiceTechCategory=="Serviced"||mainPro.selectedServiceTechCategory=="Return"))
                   Column(
                     children: [
                       Consumer2<MainProvider,ServiceTechProvider>(

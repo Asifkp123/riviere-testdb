@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:core';
 import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_database/firebase_database.dart';
+import 'package:firebase_database/firebase_database.dart' as rtdb;
 import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -20,7 +20,7 @@ import '../views/homeScreen/views/phoneOrderScreen/service_screen_for_phone_orde
 
 class Servicerequestcontrollers extends ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
-  final DatabaseReference mRootReference = FirebaseDatabase.instance.ref();
+  final rtdb.DatabaseReference mRootReference = rtdb.FirebaseDatabase.instance.ref();
   final ImagePicker picker = ImagePicker(); // Initialize ImagePicker
   String _selectedCategory = "Pending";
 
@@ -613,12 +613,66 @@ class Servicerequestcontrollers extends ChangeNotifier {
   int totalPendingCount = 0;
   int totalServicedCount = 0;
 
-  Future<void> fetchServiceRequestCount(String serviceTechRoute, String regionId,
-      {String statusFilter = 'ALL'}) async {
+  // Future<void> fetchServiceRequestCount(String serviceTechRoute, String regionId,) async {
+  //   _isLoading = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     // Reset counts
+  //     totalServicedCount = 0;
+  //     totalPendingCount = 0;
+  //     totalServiceProductsCount = 0;
+  //
+  //     // Base query for the region
+  //     var baseQuery = FirebaseFirestore.instance
+  //         .collection('SERVICE_REQUEST')
+  //         .where('REGION_ID', isEqualTo: regionId);
+  //
+  //     // Run all aggregation queries in parallel using Future.wait
+  //     final results = await Future.wait([
+  //       // Pending requests
+  //       baseQuery
+  //           .where("REQUEST_STATUS", whereIn: ['PICKED_UP','IN_PROGRESS', 'SERVICE_PENDING', 'POSTPONED'])
+  //           .count()
+  //           .get(),
+  //       // Serviced requests
+  //       baseQuery
+  //           .where("REQUEST_STATUS", whereIn: ['SERVICED','RETURNED_FROM_STORE'])
+  //           .count()
+  //           .get(),
+  //       // Total requests
+  //       baseQuery.count().get(),
+  //     ]);
+  //
+  //     // Assign results
+  //     totalPendingCount = results[0].count ?? 0;
+  //     totalServicedCount = results[1].count ?? 0;
+  //     totalServiceProductsCount = results[2].count ?? 0;
+  //
+  //     debugPrint('Counts -> Pending: $totalPendingCount, Serviced: $totalServicedCount, Total: $totalServiceProductsCount');
+  //   } catch (e) {
+  //     debugPrint('Error fetching service request counts: $e');
+  //   } finally {
+  //     _isLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
+
+
+
+// Add these as class members
+  StreamSubscription<QuerySnapshot>? _pendingSubscription;
+  StreamSubscription<QuerySnapshot>? _servicedSubscription;
+  StreamSubscription<QuerySnapshot>? _totalSubscription;
+
+  Future<void> fetchServiceRequestCount(String serviceTechRoute, String regionId) async {
     _isLoading = true;
     notifyListeners();
 
     try {
+      // Cancel existing subscriptions if any
+      await _cancelSubscriptions();
+
       // Reset counts
       totalServicedCount = 0;
       totalPendingCount = 0;
@@ -629,34 +683,58 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .collection('SERVICE_REQUEST')
           .where('REGION_ID', isEqualTo: regionId);
 
-      // Run all aggregation queries in parallel using Future.wait
-      final results = await Future.wait([
-        // Pending requests
-        baseQuery
-            .where("REQUEST_STATUS", whereIn: ['PICKED_UP','IN_PROGRESS', 'SERVICE_PENDING', 'POSTPONED'])
-            .count()
-            .get(),
-        // Serviced requests
-        baseQuery
-            .where("REQUEST_STATUS", isEqualTo: 'SERVICED')
-            .count()
-            .get(),
-        // Total requests
-        baseQuery.count().get(),
-      ]);
+      // Subscribe to pending requests - real-time
+      _pendingSubscription = baseQuery
+          .where("REQUEST_STATUS", whereIn: ['PICKED_UP', 'IN_PROGRESS', 'SERVICE_PENDING', 'POSTPONED'])
+          .snapshots()
+          .listen((snapshot) {
+        totalPendingCount = snapshot.size;
+        notifyListeners();
+        debugPrint('Pending count updated: $totalPendingCount');
+      }, onError: (e) {
+        debugPrint('Error in pending count stream: $e');
+      });
 
-      // Assign results
-      totalPendingCount = results[0].count ?? 0;
-      totalServicedCount = results[1].count ?? 0;
-      totalServiceProductsCount = results[2].count ?? 0;
+      // Subscribe to serviced requests - real-time
+      _servicedSubscription = baseQuery
+          .where("REQUEST_STATUS", whereIn: ['SERVICED', 'RETURNED_FROM_STORE'])
+          .snapshots()
+          .listen((snapshot) {
+        totalServicedCount = snapshot.size;
+        notifyListeners();
+        debugPrint('Serviced count updated: $totalServicedCount');
+      }, onError: (e) {
+        debugPrint('Error in serviced count stream: $e');
+      });
 
-      debugPrint('Counts -> Pending: $totalPendingCount, Serviced: $totalServicedCount, Total: $totalServiceProductsCount');
+      // Subscribe to total requests - real-time
+      _totalSubscription = baseQuery
+          .snapshots()
+          .listen((snapshot) {
+        totalServiceProductsCount = snapshot.size;
+        notifyListeners();
+        debugPrint('Total count updated: $totalServiceProductsCount');
+      }, onError: (e) {
+        debugPrint('Error in total count stream: $e');
+      });
+
     } catch (e) {
-      debugPrint('Error fetching service request counts: $e');
+      debugPrint('Error setting up service request count streams: $e');
     } finally {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+// Helper method to cancel subscriptions
+  Future<void> _cancelSubscriptions() async {
+    await _pendingSubscription?.cancel();
+    await _servicedSubscription?.cancel();
+    await _totalSubscription?.cancel();
+
+    _pendingSubscription = null;
+    _servicedSubscription = null;
+    _totalSubscription = null;
   }
 
 
@@ -1208,48 +1286,52 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
 
-  Future<void> fetchAllServiceRequests(String regionId, String status, String category,DateTime startDate,DateTime endDate) async {
-
+  Future<void> fetchAllServiceRequests(
+      String regionId,
+      String status,
+      String category,
+      DateTime startDate,
+      DateTime endDate) async {
     try {
       _isLoading = true;
       _error = null;
       notifyListeners();
+
       allServiceRequests.clear();
       allServiceRequestsList.clear();
 
-      final db = FirebaseFirestore.instance;
-      // final dateField = getStatusDates(status);
-      // Fetch service requests
-      QuerySnapshot querySnapshot;
-      if (status == "All") {
-        querySnapshot = await db
-            .collection('SERVICE_REQUEST')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('SALE_TYPE', isEqualTo: category)
-            .where('STATUS_DATE', isGreaterThanOrEqualTo: startDate)
-            .where('STATUS_DATE', isLessThanOrEqualTo: endDate)
-            .get();
-      } else {
-        querySnapshot = await db
-            .collection('SERVICE_REQUEST')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('REQUEST_STATUS', isEqualTo: status)
-            .where('SALE_TYPE', isEqualTo: category)
-            .where('STATUS_DATE', isGreaterThanOrEqualTo: startDate)
-            .where('STATUS_DATE', isLessThanOrEqualTo: endDate)
-            .get();
+      Query query = db
+          .collection('SERVICE_REQUEST')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('SALE_TYPE', isEqualTo: category);
+
+      // Add conditions based on status
+      if (status != "All") {
+        query = query.where('REQUEST_STATUS', isEqualTo: status);
       }
+
+      // Add date filters only for specific statuses
+      if (status == "SERVICED" || status == "RETURNED_FROM_STORE") {
+        query = query
+            .where('STATUS_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('STATUS_DATE', isLessThanOrEqualTo: endDate);
+      }
+
+      // Execute query
+      QuerySnapshot querySnapshot = await query.get();
 
       if (querySnapshot.docs.isNotEmpty) {
         allServiceRequests.clear();
         allServiceRequestsList.clear();
+
         for (var element in querySnapshot.docs) {
           final data = element.data() as Map<String, dynamic>;
-          allServiceRequestsList.add(ServiceRequestSalesMan.fromFirestore(data));
+          allServiceRequestsList
+              .add(ServiceRequestSalesMan.fromFirestore(data));
         }
-        allServiceRequests=allServiceRequestsList;
-        notifyListeners();
 
+        allServiceRequests = allServiceRequestsList;
+        notifyListeners();
       } else {
         print("No service requests found.");
       }
@@ -1261,6 +1343,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       notifyListeners();
     }
   }
+
 
 
 
@@ -1820,6 +1903,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
   @override
   void dispose() {
+    _cancelSubscriptions();
     customerNameController.dispose();
     customerIdController.dispose();
     routeController.dispose();
@@ -2363,6 +2447,7 @@ clearSerialNumber(){
       final querySnapshot = await db
           .collection("SERVICE_REQUEST")
           .where("SERIAL_NUMBER", isEqualTo: serialNumber.trim()) // only if STATUS exists for products
+          .where("REQUEST_STATUS", isEqualTo: "PICKED_UP") // only if STATUS exists for products
           .limit(1)
           .get();
 
