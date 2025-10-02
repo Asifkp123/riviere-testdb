@@ -75,8 +75,7 @@ class AllCustomersScreen extends StatelessWidget {
           ),
         );
       }
-    final paginationProvider = Provider.of<PaginationProvider>(context);
-    final paginatedRows = paginationProvider.getPaginatedData(rows);
+
 
 
 
@@ -123,14 +122,14 @@ class AllCustomersScreen extends StatelessWidget {
                     )),
               ],
               rows: List.generate(
-                paginatedRows.length,
+                rows.length,
                 (index) => DataRow(
                   color: MaterialStateProperty.all(
                     index.isEven ? Colors.white : whiteF5F5,
                   ),
                   cells: [
 
-                    ...paginatedRows[index].map((cell) => DataCell(Text(
+                    ...rows[index].map((cell) => DataCell(Text(
                           cell,
                           style: const TextStyle(
                               color: Color(0xFF545454),

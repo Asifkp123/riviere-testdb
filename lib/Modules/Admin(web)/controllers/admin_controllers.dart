@@ -11298,6 +11298,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   ///reports functions
+
   ///fetch customer reports
   List<CustomerReportModel> customersReportList = [];
   List<CustomerReportModel> filterCustomersReportList = [];
@@ -11306,6 +11307,7 @@ class AdminProvider with ChangeNotifier {
   int customersTotalPages = 0;
   int customersDocCount = 0;
   bool isUsingAlgolia = false;
+
 
   bool hasActiveFilters({
     String? queryText,
@@ -11333,13 +11335,14 @@ class AdminProvider with ChangeNotifier {
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
-// Process Data
+
 
   void _processFetchedDataForCustomers(List<CustomerReportModel> results) {
     customersReportList = results;
     filterCustomersReportList = List<CustomerReportModel>.from(results);
     notifyListeners();
   }
+
   void  assignSerialNumbers(List<CustomerReportModel> list, {int start = 1}) {
     for (int i = 0; i < list.length; i++) {
       list[i].serialNo = start + i;
@@ -11419,13 +11422,11 @@ class AdminProvider with ChangeNotifier {
   String? customerTypeQuery,
   String? serviceDayQuery,
   String? statusQuery,
-  String? routeNumber,
-        String? dsrBottlesQuery,
+  String? routeNumber, String? dsrBottlesQuery,
   DateTime? fromDate,
-  DateTime? toDate,
-  }
+  DateTime? toDate,}
   ) async {
-    if (!isUsingAlgolia) return; // Only filtered mode allowed
+    if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
 
     isLoadingCustomers = true;
@@ -11479,7 +11480,7 @@ class AdminProvider with ChangeNotifier {
     int page = 0,
   }) async {
     try {
-      // ✅ Step 1: Build filters
+      //  Step 1: Build filters
       final filterableFields = {
         'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Selected Route") ? null : routeNumber,
         'REGION': (regionQuery == null || regionQuery == "Selected Region") ? null : regionQuery,
@@ -11502,7 +11503,7 @@ class AdminProvider with ChangeNotifier {
         }
       });
 
-      // ✅ Step 2: Date filter
+      //  Step 2: Date filter
       if (fromDate != null && toDate != null) {
         filtersList.add(
           'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
@@ -11510,8 +11511,6 @@ class AdminProvider with ChangeNotifier {
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-
-      // 🚫 Skip Algolia if no filters & no query
       if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
         print("⚠️ No filters and no queryText — skipping Algolia request.");
         return [];
@@ -11519,7 +11518,7 @@ class AdminProvider with ChangeNotifier {
 
       print("📌 Final Filters sent to Algolia: $filters");
 
-      // ✅ Step 3: Build request
+      //  Step 3: Build request
       final searchParams = SearchForHits(
         indexName: 'customer care advanced search',
         query: queryText?.trim() ?? "",
@@ -11535,12 +11534,12 @@ class AdminProvider with ChangeNotifier {
       final result = response.results.first;
       final hits = result['hits'] as List;
 
-      // ✅ Step 4: Pagination meta
+      //  Step 4: Pagination meta
       customersDocCount = result['nbHits'] ?? hits.length;
       customersTotalPages = result['nbPages'] ?? 1;
       customersCurrentPageIndex = result['page'] ?? 0;
 
-      // ✅ Step 5: Map results safely
+      //  Step 5: Map results safely
       return hits.map((hit) =>
           CustomerReportModel.fromMap(Map<String, dynamic>.from(hit as Map))
       ).toList();
@@ -11553,7 +11552,7 @@ class AdminProvider with ChangeNotifier {
 
 
 
-
+///
 
 
 
