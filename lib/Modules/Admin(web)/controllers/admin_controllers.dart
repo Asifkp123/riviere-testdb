@@ -11307,10 +11307,43 @@ class AdminProvider with ChangeNotifier {
   int customersDocCount = 0;
   bool isUsingAlgolia = false;
 
+  bool hasActiveFilters({
+    String? queryText,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    String? routeNumber,
+    String? dsrBottlesQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      queryText,
+      regionQuery,
+      salesExecutiveQuery,
+      customerTypeQuery,
+      serviceDayQuery,
+      statusQuery,
+      routeNumber,
+      dsrBottlesQuery,
+      fromDate,
+      toDate,
+    ].any((e) => e != null && e.toString().trim().isNotEmpty);
+  }
+
+// Process Data
+
   void _processFetchedDataForCustomers(List<CustomerReportModel> results) {
     customersReportList = results;
     filterCustomersReportList = List<CustomerReportModel>.from(results);
     notifyListeners();
+  }
+  void  assignSerialNumbers(List<CustomerReportModel> list, {int start = 1}) {
+    for (int i = 0; i < list.length; i++) {
+      list[i].serialNo = start + i;
+    }
   }
 
   Future<void> fetchInitialCustomersReport({
@@ -11327,21 +11360,22 @@ class AdminProvider with ChangeNotifier {
   }) async {
     isLoadingCustomers = true;
     notifyListeners();
-     try {
-      final hasFilters = [
-        queryText,
-        regionQuery,
-        salesExecutiveQuery,
-        customerTypeQuery,
-        serviceDayQuery,
-        statusQuery,
-        dsrBottlesQuery,
-        fromDate,
-        toDate
-      ].any((e) => e != null && e.toString().isNotEmpty);
+
+    try {
+      final hasFilters = hasActiveFilters(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        statusQuery: statusQuery,
+        routeNumber: routeNumber,
+        dsrBottlesQuery: dsrBottlesQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
 
       if (!hasFilters) {
-        // No filters: optionally clear data
         isUsingAlgolia = false;
         customersReportList.clear();
         filterCustomersReportList.clear();
@@ -11349,25 +11383,23 @@ class AdminProvider with ChangeNotifier {
         customersTotalPages = 0;
         customersDocCount = 0;
       } else {
-        // Filtered mode: use Algolia
         isUsingAlgolia = true;
         customersCurrentPageIndex = 0;
 
         final results = await searchAllCustomers(
-
           queryText: queryText,
-          routeNumber: routeNumber,
           regionQuery: regionQuery,
           salesExecutiveQuery: salesExecutiveQuery,
           customerTypeQuery: customerTypeQuery,
           serviceDayQuery: serviceDayQuery,
           statusQuery: statusQuery,
+          routeNumber: routeNumber,
           dsrBottlesQuery: dsrBottlesQuery,
           fromDate: fromDate,
           toDate: toDate,
           page: 0,
         );
-
+        assignSerialNumbers(results, start: customersCurrentPageIndex * customersPageSize + 1);
         _processFetchedDataForCustomers(results);
       }
     } catch (e, st) {
@@ -11377,6 +11409,7 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
 
   Future<void> fetchCustomersReportAtPage(
   int pageIndex,{
@@ -11412,7 +11445,10 @@ class AdminProvider with ChangeNotifier {
         fromDate: fromDate,
         toDate: toDate,
       );
+      assignSerialNumbers(results, start: pageIndex * customersPageSize + 1,
+      );
       customersCurrentPageIndex = pageIndex;
+
       _processFetchedDataForCustomers(results);
     } catch (e) {
       print("Error fetching Algolia page $pageIndex: $e");
@@ -11443,7 +11479,7 @@ class AdminProvider with ChangeNotifier {
     int page = 0,
   }) async {
     try {
-      // ✅ Step 1: Build filters dynamically, skipping placeholders like "Customer Type"
+      // ✅ Step 1: Build filters
       final filterableFields = {
         'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Selected Route") ? null : routeNumber,
         'REGION': (regionQuery == null || regionQuery == "Selected Region") ? null : regionQuery,
@@ -11466,7 +11502,7 @@ class AdminProvider with ChangeNotifier {
         }
       });
 
-      // ✅ Step 2: Date filter (only if ADDED_DATE is numeric in Algolia)
+      // ✅ Step 2: Date filter
       if (fromDate != null && toDate != null) {
         filtersList.add(
           'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
@@ -11475,12 +11511,18 @@ class AdminProvider with ChangeNotifier {
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
+      // 🚫 Skip Algolia if no filters & no query
+      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+        print("⚠️ No filters and no queryText — skipping Algolia request.");
+        return [];
+      }
+
       print("📌 Final Filters sent to Algolia: $filters");
 
       // ✅ Step 3: Build request
       final searchParams = SearchForHits(
         indexName: 'customer care advanced search',
-        query: queryText?.trim() ?? "", // text search
+        query: queryText?.trim() ?? "",
         hitsPerPage: customersPageSize,
         page: page,
         filters: filters,
@@ -11950,7 +11992,7 @@ class AdminProvider with ChangeNotifier {
 
   void refreshCustomerReport(BuildContext context) {
     _selectedRouteNoForReport='Selected Route';
-    onRegionChanged('Selected Region'); // ✅ uses setter with notifyListeners
+    onRegionChanged('Selected Region');
     setSelectedRouteForCustomerReport('Selected Route');
     setSelectedCustomerStatusForReport('Active');
     updateSelectedValue('Sales Executive');
@@ -11961,10 +12003,12 @@ class AdminProvider with ChangeNotifier {
     toCustomerReportDate = null;
     searchControllerforCustomerReport.clear();
     dsrbottlecontroller.clear();
-
-    // fetchCustomersReport();
-    print(
-        'Refreshing with selectedCityRegion: $selectedRegionForCustomerReport');
+    filterCustomersReportList.clear();
+    customersReportList.clear();
+    customersCurrentPageIndex = 0;
+    customersTotalPages = 0;
+    customersDocCount = 0;
+    isUsingAlgolia = false;
     notifyListeners();
   }
 
