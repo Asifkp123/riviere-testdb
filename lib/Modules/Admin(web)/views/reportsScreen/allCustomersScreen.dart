@@ -29,6 +29,7 @@ class AllCustomersScreen extends StatelessWidget {
   // }
 
   List<String> headingsForCustomerConsumption = [
+    'SL',
     'Region',
     'Route',
     'Customer Type',
@@ -74,11 +75,9 @@ class AllCustomersScreen extends StatelessWidget {
           ),
         );
       }
-    final paginationProvider = Provider.of<PaginationProvider>(context);
-    final paginatedRows = paginationProvider.getPaginatedData(rows);
 
-    final startIndex =
-        (paginationProvider.currentPage - 1) * paginationProvider.itemsPerPage;
+
+
 
     return SizedBox(
       width: double.infinity,
@@ -111,15 +110,7 @@ class AllCustomersScreen extends StatelessWidget {
                 color: Colors.white,
               ),
               columns: [
-                const DataColumn(
-                  label: Text(
-                    'SL',
-                    style: TextStyle(
-                        color: black1111,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600),
-                  ),
-                ),
+
                 ...columns.map((column) => DataColumn(
                       label: Text(
                         column,
@@ -131,20 +122,14 @@ class AllCustomersScreen extends StatelessWidget {
                     )),
               ],
               rows: List.generate(
-                paginatedRows.length,
+                rows.length,
                 (index) => DataRow(
                   color: MaterialStateProperty.all(
                     index.isEven ? Colors.white : whiteF5F5,
                   ),
                   cells: [
-                    DataCell(Text(
-                      '${startIndex + index + 1}',
-                      style: const TextStyle(
-                          color: Color(0xFF545454),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600),
-                    )),
-                    ...paginatedRows[index].map((cell) => DataCell(Text(
+
+                    ...rows[index].map((cell) => DataCell(Text(
                           cell,
                           style: const TextStyle(
                               color: Color(0xFF545454),
@@ -164,12 +149,7 @@ class AllCustomersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
-    final sidebarProvider =
-        Provider.of<DashboardScreenProviderForAdmin>(context);
-    final homeProvider = Provider.of<AdminProviderTwo>(context);
-    final adminPro = Provider.of<AdminProvider>(context);
+    final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
       body: SingleChildScrollView(
@@ -732,8 +712,6 @@ class AllCustomersScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-
-                  // Data Table
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Column(
@@ -1006,10 +984,11 @@ class AllCustomersScreen extends StatelessWidget {
     );
   }
 }
-List<List<String>> convertCustomerReportToRows(List<CustomerReportModel> reports) {
-  final dateFormat = DateFormat('dd/MM/yyyy');
+List<List<String>> convertCustomerReportToRows(List<CustomerReportModel> reports,) {
+
   return reports.map((report) {
     return [
+      report.serialNo?.toString() ?? '-',
       report.region,
       report.route,
       report.customerCategory,
