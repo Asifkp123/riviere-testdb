@@ -747,7 +747,7 @@ class RouteDetailsScreen extends StatelessWidget {
                     agreementType: "NEW",
                     staffId: executive.staffId,
                   );
-                  await managerProvider.fetchTodayDeliveriesCountSalesMen(regionId,routeNumber, first, last,form: "salesMen",userId:executive.staffId );
+                  await managerProvider.fetchSalesGraphDataForSalesMen(first,last,executive.staffRouteId.first,executive.staffRoute.first,executive.staffRegionId,executive.staffId,executive.section);
                   print("222222222222222"+executive.staffId);
 
                   Navigator.of(context).pop();
