@@ -11853,6 +11853,7 @@ class AdminProvider with ChangeNotifier {
 
   DateTime? fromCustomerReportDate;
   DateTime? toCustomerReportDate;
+
   void selectFromDateCustomerReport(BuildContext context) async {
     DateTime? picked = await showDatePicker(
       context: context,
