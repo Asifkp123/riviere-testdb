@@ -1,0 +1,134 @@
+import 'package:flutter/foundation.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class NewEnquiryReportModel {
+   int? serialNo;
+  final String region;
+  final String route;
+  final DateTime dateTime;
+  final String staff;
+  final String salesExecutive;
+  final String customerType;
+  final String customerName;
+  final String customerId;
+  final String phoneNumber;
+  final String serviceDay;
+  final int dsrBottles;
+  final String address;
+  final String buildingName;
+  final String buildingNumber;
+  final String floor;
+  final String roomNumber;
+
+  NewEnquiryReportModel({
+    required this.region,
+    required this.route,
+    required this.dateTime,
+    required this.staff,
+    required this.salesExecutive,
+    required this.customerType,
+    required this.customerName,
+    required this.customerId,
+    required this.phoneNumber,
+    required this.serviceDay,
+    required this.dsrBottles,
+    required this.address,
+    required this.buildingName,
+    required this.buildingNumber,
+    required this.floor,
+    required this.roomNumber,
+   this.serialNo
+  });
+
+  /// Factory to create model from Firestore/Map
+  factory NewEnquiryReportModel.fromMap(Map<String, dynamic> map) {
+    try {
+      return NewEnquiryReportModel(
+        region: _parseString(map["REGION"]),
+        route: _parseString(map["ROUTE_NUMBER"]),
+        dateTime: _parseDate(map["ENQUIRY_DATE"]),
+        staff: _parseString(map["ADDED_ADMIN_TYPE"]),
+        salesExecutive: _parseString(map["ADDED_BY_NAME"]),
+        customerType: _parseString(map["CUSTOMER_CATEGORY"]),
+        customerName: _parseString(map["CUSTOMER_NAME"]),
+        customerId: _parseString(map["CUSTOMER_ID"]),
+        phoneNumber: _parseString(map["CUSTOMER_PHONE"]),
+        serviceDay: _parseString(map["DELIVERY_DAY"]),
+        dsrBottles: _parseInt(map["DSR_BOTTLES"]),
+        address: _parseString(map["BUILDING_LOCATION"]),
+        buildingName: _parseString(map["BUILDING_NAME"]),
+        buildingNumber: _parseString(map["BUILDING_NUMBER"]),
+        floor: _parseString(map["FLOOR"]),
+        roomNumber: _parseString(map["ROOM_NUMBER"]),
+      );
+    } catch (e, st) {
+      debugPrint('CustomerConsumptionModel.fromMap error: $e\n$st');
+      return NewEnquiryReportModel(
+        region: "",
+        route: "",
+        dateTime: DateTime.now(),
+        staff: "",
+        salesExecutive: "",
+        customerType: "",
+        customerName: "",
+        customerId: "",
+        phoneNumber: "",
+        serviceDay: "",
+        dsrBottles: 0,
+        address: "",
+        buildingName: "",
+        buildingNumber: "",
+        floor: "",
+        roomNumber: "",
+      );
+    }
+  }
+
+  /// Convert model back to Map for Firestore/Export
+  Map<String, dynamic> toMap() {
+    return {
+      "REGION": region,
+      "ROUTE_NUMBER": route,
+      "ENQUIRY_DATE": dateTime,
+      "ADDED_ADMIN_TYPE": staff,
+      "ADDED_BY_NAME": salesExecutive,
+      "CUSTOMER_CATEGORY": customerType,
+      "CUSTOMER_NAME": customerName,
+      "CUSTOMER_ID": customerId,
+      "CUSTOMER_PHONE": phoneNumber,
+      "DELIVERY_DAY": serviceDay,
+      "DSR_BOTTLES": dsrBottles,
+      "BUILDING_LOCATION": address,
+      "BUILDING_NAME": buildingName,
+      "BUILDING_NUMBER": buildingNumber,
+      "FLOOR": floor,
+      "ROOM_NUMBER": roomNumber,
+    };
+  }
+
+  // ---------- Parsing Helpers ----------
+  static String _parseString(dynamic value) {
+    if (value == null) return '';
+    if (value is String) return value;
+    return value.toString();
+  }
+
+  static int _parseInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is double) return value.toInt();
+    if (value is String) return int.tryParse(value) ?? 0;
+    return 0;
+  }
+
+  static DateTime _parseDate(dynamic value) {
+    if (value == null) return DateTime.now();
+    if (value is Timestamp) return value.toDate();
+    if (value is int) return DateTime.fromMillisecondsSinceEpoch(value);
+    if (value is String) {
+      return DateTime.tryParse(value) ??
+          DateTime.fromMillisecondsSinceEpoch(int.tryParse(value) ?? 0);
+    }
+    return DateTime.now();
+  }
+}

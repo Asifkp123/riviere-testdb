@@ -526,7 +526,10 @@ class ReportSidebarForAdmin extends StatelessWidget {
             ReportSidebarItemForAdmin(
               label: 'New Enquiries Report',
               selected: sidebarProvider.selectedReportIndex == 7,
-              onTap: () => sidebarProvider.setSelectedReportIndex(7),
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(7);
+                adminPro.enquirySearchController.clear();
+              }
             ),
             ReportSidebarItemForAdmin(
               label: 'New Refferals Report',

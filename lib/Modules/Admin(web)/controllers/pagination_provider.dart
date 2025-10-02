@@ -65,7 +65,7 @@ class PaginationProvider extends ChangeNotifier {
     if (_currentTableType != tableType) {
       _currentTableType = tableType;
       _currentPage = 1;
-      notifyListeners();
+      // notifyListeners();
     }
   }
 
