@@ -96,6 +96,10 @@ class PendingTasksProvider with ChangeNotifier {
   String? selectedMonth;
   String? selectedRegion;
   String? selectedRoute;
+  
+  // Additional filter variables
+  String? selectedChannelFilter;
+  String? selectedAgentFilter;
 
   // Date range for week/month filters
   DateTime? weekStart;
@@ -144,6 +148,17 @@ class PendingTasksProvider with ChangeNotifier {
     selectedPendingTaskRoute.value = route;
 
     selectedRoute = route;
+    notifyListeners();
+  }
+  
+  // Methods to set additional filter values
+  void setChannelFilter(String? channel) {
+    selectedChannelFilter = channel;
+    notifyListeners();
+  }
+  
+  void setAgentFilter(String? agent) {
+    selectedAgentFilter = agent;
     notifyListeners();
   }
   // Date picker methods
@@ -978,10 +993,14 @@ print("Cancelled & Rescheduled Phone Orders Count: ${callTypeCounts['Cancelled &
             .where("CALL_TYPE", isEqualTo: "PHONEORDER").
         where("PHONE_ORDER_STATUS",isEqualTo: "Rescheduled").where("RESCHEDULED_BY_DESIGNATION",isNotEqualTo: "Customer Care");
       }
-      else       if( callType == "PHONEORDER") {
+      else   if( callType == "PHONEORDER") {
         baseQuery = db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .where("CALL_TYPE", isEqualTo: "PHONEORDER").where("PHONE_ORDER_STATUS",isNotEqualTo: "CANCELLED");
+      }
+      else   if( callType == "ALL") {
+        baseQuery = db
+            .collection("CUSTOMER_CARE_PENDING_TASKS");
       }
 
       else{
@@ -1129,9 +1148,16 @@ print("Cancelled & Rescheduled Phone Orders Count: ${callTypeCounts['Cancelled &
       final prefs = await SharedPreferences.getInstance();
       String userID = prefs.getString('id') ?? 'Unknown';
       print(userID+"FDDFDFFDFFF");
-      var baseQuery = db
-          .collection("CUSTOMER_CARE_PENDING_TASKS")
-          .where("CALL_TYPE", isEqualTo: callType);
+      
+      var baseQuery;
+      // Handle "ALL" call type - fetch all documents without CALL_TYPE filter
+      if (callType == "ALL") {
+        baseQuery = db.collection("CUSTOMER_CARE_PENDING_TASKS");
+      } else {
+        baseQuery = db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .where("CALL_TYPE", isEqualTo: callType);
+      }
 
       // if (callType == "CALL_BACK") {
       //   baseQuery = baseQuery.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
@@ -2438,7 +2464,7 @@ print("pro.selectedComplaintType");
         map["ROOM_NUMBER"]?.toString() ?? "-",
         formattedVacationFromDate,
         formattedVacationToDate,
-          vacationTo!,
+          vacationTo ?? DateTime.now(),
         map["ASSIGNED_TO"]?.toString() ?? "-",
         map["DELIVERY_DAY"]?.toString() ?? "-",
         map["DSR_IN_SHIFT"]?.toString() ?? "-",
@@ -4333,6 +4359,10 @@ finish(context);
     selectedWeek = "Select Week";
     selectedMonth = "Select Month";
     isPendingTskFilterActive = false;
+    
+    // Reset additional filters
+    selectedChannelFilter = null;
+    selectedAgentFilter = null;
     // Reset region and route selections
     if (selectedPendingTaskRegion != null) {
       selectedPendingTaskRegion.value = null;
