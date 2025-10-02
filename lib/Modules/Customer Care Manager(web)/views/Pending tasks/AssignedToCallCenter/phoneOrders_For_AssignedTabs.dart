@@ -1053,7 +1053,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   alignment: Alignment.centerLeft,
                                                                   child: InkWell(
                                                                     onTap: () async {
-                                                                      val2.updatePhoneOrder(activity);
+                                                                        val2.updatePhoneOrder(activity);
                                                                       val3.selectedCustomerRegion = activity.customerRegion;
                                                                       val3.selectedCustomerID = activity.customerId;
                                                                       val3.selectedCustomerRouteId = activity.customerRoute;

@@ -66,6 +66,8 @@ class BuildingsSMData {
         hasYesStatus: hasYes,
         isExpanded: false,
         floors: floors,
+        routeNumber: floorsMap.values.first.first.route ?? '',
+        section: floorsMap.values.first.first.section ?? '',
       );
     });
 
@@ -118,6 +120,8 @@ class Building {
   final bool hasYesStatus;
   final bool isExpanded;
   final Map<String, Floor> floors;
+  final String routeNumber;
+  final String section;
 
   Building({
     required this.name,
@@ -125,6 +129,8 @@ class Building {
     required this.hasYesStatus,
     required this.isExpanded,
     required this.floors,
+    this.routeNumber = '',
+    this.section = '',
   });
 
   int get totalBottles =>
@@ -149,6 +155,8 @@ class Building {
     bool? hasYesStatus,
     bool? isExpanded,
     Map<String, Floor>? floors,
+    String? routeNumber,
+    String? section,
   }) {
     return Building(
       name: name ?? this.name,
@@ -156,6 +164,8 @@ class Building {
       hasYesStatus: hasYesStatus ?? this.hasYesStatus,
       isExpanded: isExpanded ?? this.isExpanded,
       floors: floors ?? this.floors,
+      routeNumber: routeNumber ?? this.routeNumber,
+      section: section ?? this.section,
     );
   }
 }

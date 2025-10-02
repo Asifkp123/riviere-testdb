@@ -588,7 +588,8 @@ notifyListeners();
        String routeNumber,
        String regionId,
        String section
-       ) async {
+       )
+   async {
      isBuildingLoad = true;
      filterSalesBuildingsData = null;
      salesBuildingsData = null;
@@ -759,7 +760,8 @@ notifyListeners();
       String routeNumber,
       String regionId,
       String section,
-      ) async {
+      )
+  async {
     isBuildingLoad = true;
     filterSalesBuildingsData = null;
     salesBuildingsData = null;

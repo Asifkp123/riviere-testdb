@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -298,9 +299,28 @@ class BuildingTileForSm extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          building.name,
-                          style: const TextStyle(color: Colors.white, fontSize: 14),
+                        Row(
+                          children: [
+                            Text(
+                              // "${building.routeNumber} ${building.section.replaceFirst('Section ', '')} - "+building.name,
+                              "${building.routeNumber} ${building.section.replaceFirst('Section ', '')}",
+                              style: const TextStyle(color: Colors.white, fontSize: 14),
+                            ),
+                            sizedBoxWT10,
+                            Expanded(
+                              child: Text(
+                                building.name,
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                  fontWeight: wt600,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                              ),
+                            ),
+
+                          ],
                         ),
                         const SizedBox(height: 10),
                         Row(

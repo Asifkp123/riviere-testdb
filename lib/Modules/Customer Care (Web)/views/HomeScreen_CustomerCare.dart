@@ -542,8 +542,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                 mainPro.selectFirstIndex(0,"Call Back");
                                                 pendingTaskPro.isPendingTskFilterActive = false;
 
-                                                // callNext(const PendingTasksHomeForCustomerCare(), context);
-                                                callNext(const PendingTasksDashboard(), context);
+                                                callNext(const PendingTasksHomeForCustomerCare(), context);
+                                                // callNext(const PendingTasksDashboard(), context);
                                               },
                                               child: Stack(
                                                 clipBehavior: Clip.none,
@@ -573,6 +573,89 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                         sizedBoxWT5,
                                                         Text_Widget(
                                                           text: "Pending Task",
+                                                          fontSize: font14,
+                                                          fontweight: wt700,
+                                                          color: black0000,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+
+                                                  // Positioned badge
+                                                  if (pendingTaskPro.totalallCount > 0)
+                                                    Positioned(
+                                                      top: 0,
+                                                      right: 1,
+                                                      child: Container(
+                                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                                        constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                                                        decoration: const BoxDecoration(
+                                                          color: Colors.red,
+                                                          borderRadius: BorderRadius.only(
+                                                            topRight: Radius.circular(10),
+                                                            bottomLeft: Radius.circular(10),),),
+                                                        child: Text(
+                                                          '${pendingTaskPro.totalallCount}',
+                                                          style: const TextStyle(
+                                                            color: Colors.white,
+                                                            fontSize: 10,
+                                                            fontWeight: FontWeight.bold,
+                                                          ),
+                                                          textAlign: TextAlign.center,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                ],
+                                              )
+
+                                          );
+                                        }
+                                    ),
+
+
+                                    Consumer2<MainProvider,PendingTasksProvider>(
+                                        builder: (context1,mainPro,pendingTaskPro,child) {
+                                          return InkWell(
+                                              onTap: () async {
+
+                                                mainPro.setSelectedCategory('Call Back');
+                                                await pendingTaskPro. getPendingTasksHeaderCount();
+                                                pendingTaskPro.fetchInitalPendingTasks("CALL_BACK",context);
+                                                mainPro.setSecondFilter("Tickets Raised",0);
+                                                pendingTaskPro.setCallBackAsselectedCallTypeNotifier();
+                                                mainPro.selectFirstIndex(0,"Call Back");
+                                                pendingTaskPro.isPendingTskFilterActive = false;
+
+                                                callNext(const PendingTasksDashboard(), context);
+                                              },
+                                              child: Stack(
+                                                clipBehavior: Clip.none,
+                                                children: [
+                                                  Container(
+                                                    width: width / 6.8,
+                                                    height: height / 16,
+                                                    decoration: BoxDecoration(
+                                                      color: whiteFFFF,
+                                                      borderRadius: BorderRadius.circular(8),
+                                                      boxShadow: [
+                                                        BoxShadow(
+                                                          color: Colors.grey.withOpacity(0.5),
+                                                          spreadRadius: -4,
+                                                          blurRadius: 13,
+                                                          offset: const Offset(0, 5),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisAlignment: MainAxisAlignment.center,
+                                                      children: [
+                                                        Image.asset(
+                                                          "assets/icons/pendingTaskBlue.png",
+                                                          scale: 5.5,
+                                                        ),
+                                                        sizedBoxWT5,
+                                                        Text_Widget(
+                                                          text: "Pending Task Demo",
                                                           fontSize: font14,
                                                           fontweight: wt700,
                                                           color: black0000,

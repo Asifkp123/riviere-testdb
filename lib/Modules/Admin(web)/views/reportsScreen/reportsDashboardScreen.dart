@@ -78,7 +78,7 @@ class ReportsDashboardScreen extends StatelessWidget {
           AnimatedContainer(
               duration: Duration(milliseconds: 800),
               curve: Curves.easeInOut,
-              width: sidebarProvider.isReportSidebarVisible ? 320.0 : 0.0,
+              width: sidebarProvider.isReportSidebarVisible ? 260.0 : 0.0,
               child: ReportSidebarForAdmin()),
 
           sizedBoxWT10,

@@ -801,6 +801,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   // clear phone order field..........
 
   void clearPhoneOrder() {
+    print("🔴 clearPhoneOrder CALLED!");
+    print("🔴 Stack trace:");
+    print(StackTrace.current);
+    
     for (int i = 0; i < jobRollsList.length; i++) {
       jobRollsList[i].isJobRollSelected = false;
     }
@@ -822,6 +826,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     isCallCenterSelected = false;
     selectedAgents.clear();
     selectedAll = false;
+    
+    // Reset the editing flag
+    _isEditingPhoneOrder = false;
 
     notifyListeners();
   }
@@ -2058,10 +2065,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   void clearSelectedProducts() {
+    print("🔴 clearSelectedProducts CALLED - About to filter to only Five Gallon Bottle!");
+    print("🔴 Current products: ${selectedProductsForCC.map((e) => e.productName).toList()}");
+    print("🔴 Stack trace:");
+    print(StackTrace.current);
+    
     selectedProductsForCC
         .removeWhere((item) => item.productID != '1748939318013');
     isUrgentOrderSelected = false;
     notifyListeners();
+    
+    print("🔴 After clear - products left: ${selectedProductsForCC.map((e) => e.productName).toList()}");
   }
 
   void clearSelectedStaffIDs() {
@@ -14171,6 +14185,7 @@ print("data['DSR_BOTTLES']");
       'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
       'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
       'REGION': customerData['REGION'] ?? '',
+      'REGION_ID': customerData['REGION_ID'] ?? '-',
       'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
       'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
       'CUSTOMER_PRICE': customerData['CUSTOMER_PRICE'] ?? 0,
@@ -14967,7 +14982,15 @@ print("data['DSR_BOTTLES']");
       accessoriesListNew.clear();
       petBottlesListNew.clear();
       fiveGallonListNew.clear();
-      selectedProductsForCC.clear(); // Clear to avoid duplicates
+      
+      // DON'T clear selectedProductsForCC when editing a phone order!
+      if (_isEditingPhoneOrder) {
+        print("🟡 getAllProducts - Preserving selectedProductsForCC (${selectedProductsForCC.length} products - EDIT MODE)");
+      } else {
+        selectedProductsForCC.clear(); // Clear to avoid duplicates
+        print("🟢 getAllProducts - Cleared selectedProductsForCC (new order mode)");
+      }
+      
       allProductNames.clear();
       for (var doc in snapshot.docs) {
         NewProduct product = NewProduct.fromFirestore(
@@ -15038,11 +15061,31 @@ print("data['DSR_BOTTLES']");
   //     notifyListeners();
   //   }
   // }
-  void updatePhoneOrder(ActivityModel item) {
+  bool _isEditingPhoneOrder = false;
+  bool get isEditingPhoneOrder => _isEditingPhoneOrder;
+
+  Future<void> updatePhoneOrder(ActivityModel item) async {
     print("Updateeeeeeeeeee");
+    print(item);
     print(item.phoneOrderDeliveryDate);
+    print("item.phoneOrderDeliveryDate");
+    
+    // Set flag to indicate we're editing a phone order
+    _isEditingPhoneOrder = true;
+    
     _selectedDate = DateTime.parse(item.phoneOrderDeliveryDate);
+    
+    // Set selectedProductsForCC from the activity model
     selectedProductsForCC = item.productModel;
+
+    // ALWAYS update the TextEditingController for each product's quantity
+    for (int i = 0; i < selectedProductsForCC.length; i++) {
+      // Force update the controller text to match the quantity (don't check if empty)
+      final correctQuantity = selectedProductsForCC[i].quantity.toStringAsFixed(0);
+      selectedProductsForCC[i].proQuantity.text = correctQuantity;
+      print("✅ FORCE SET Product ${i}: ${selectedProductsForCC[i].productName}, Quantity: ${selectedProductsForCC[i].quantity}, Controller text NOW: '${selectedProductsForCC[i].proQuantity.text}'");
+    }
+    
     messageController.text = item.customerMessage;
     // customerMessageController.text =  item.customerMessage;
 
@@ -15095,6 +15138,17 @@ print("data['DSR_BOTTLES']");
     print("klasmdals,d;lasd");
 
     notifyListeners();
+    
+    // Final verification that all data is set
+    print("🟢 updatePhoneOrder COMPLETE - Final state:");
+    print("🟢   _selectedDate: $_selectedDate");
+    print("🟢   messageController: ${messageController.text}");
+    print("🟢   _radioVal: $_radioVal");
+    print("🟢   isUrgentOrderSelected: $isUrgentOrderSelected");
+    print("🟢   selectedProductsForCC count: ${selectedProductsForCC.length}");
+    if (selectedProductsForCC.isNotEmpty && selectedProductsForCC.length > 2) {
+      print("🟢   Five Gallon Bottle controller: '${selectedProductsForCC[2].proQuantity.text}'");
+    }
   }
 
   void updateActivityPhoneOrder(ActivityModel item) {
