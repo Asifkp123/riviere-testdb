@@ -1249,7 +1249,7 @@ class NewAgreementTable extends StatelessWidget {
     if (agreementProvider.isLoadingFetchPendingTask) {
       return const Padding(
         padding: EdgeInsets.all(32.0),
-        child: Center(child: CircularProgressIndicator()),
+        child: Center(child: CircularProgressIndicator(color: Color(0xFF3F9DFF),),),
       );
     }
 
@@ -1480,7 +1480,7 @@ class ExtraAgreementTable extends StatelessWidget {
     final paginationProvider = Provider.of<PaginationProvider>(context);
 
     if (agreementProvider.isLoadingFetchPendingTask) {
-      return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator()));
+      return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator(color: Color(0xFF3F9DFF),)));
     }
 
     if (agreementProvider.filterServiceAgreementReportList.isEmpty) {
@@ -1610,7 +1610,7 @@ class ReturnAgreementTable extends StatelessWidget {
     final paginationProvider = Provider.of<PaginationProvider>(context);
 
     if (agreementProvider.isLoadingFetchPendingTask) {
-      return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator()));
+      return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator(color: Color(0xFF3F9DFF),)));
     }
 
     if (agreementProvider.filterServiceAgreementReportList.isEmpty) {
@@ -1747,7 +1747,7 @@ class LostAgreementTable extends StatelessWidget {
     final paginationProvider = Provider.of<PaginationProvider>(context);
 
     if (agreementProvider.isLoadingFetchPendingTask) {
-      return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator()));
+      return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator(color: Color(0xFF3F9DFF),)));
     }
 
     if (agreementProvider.filterServiceAgreementReportList.isEmpty) {
@@ -1886,7 +1886,7 @@ class CancelAgreementTable extends StatelessWidget {
     final paginationProvider = Provider.of<PaginationProvider>(context);
 
     if (agreementProvider.isLoadingFetchPendingTask) {
-      return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator()));
+      return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator(color: Color(0xFF3F9DFF),)));
     }
 
     if (agreementProvider.filterServiceAgreementReportList.isEmpty) {
