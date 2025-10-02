@@ -3143,4 +3143,19 @@ class MainProvider with ChangeNotifier {
     }
   }
 
+
+
+  String _selectedShortageSubTab = "Pending";
+
+  String get selectedShortageSubTab => _selectedShortageSubTab;
+
+  void setShortageSubTab(String tab) {
+    _selectedShortageSubTab = tab;
+    notifyListeners();
+  }
+
+  void resetShortageToDefault() {
+    _selectedShortageSubTab = "Pending";
+    notifyListeners();
+  }
 }

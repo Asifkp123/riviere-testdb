@@ -1180,6 +1180,185 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                 },
               ),
 
+              // Consumer<SalesManagerMainProvider>(
+              //   builder: (context15, provider, _) {
+              //     if (provider.pendingProgressItemsSalesMen.isEmpty ||
+              //         provider.cancelledProgressItemsSalesMen.isEmpty ||
+              //         provider.deliveredProgressItemsSalesMen.isEmpty) {
+              //       return Image.asset('assets/loading.gif', scale: 4.5);
+              //     }
+              //
+              //     return ListView.separated(
+              //       separatorBuilder: (_, __) => const SizedBox(height: 10),
+              //       itemCount: productType.length,
+              //       shrinkWrap: true,
+              //       physics: const NeverScrollableScrollPhysics(),
+              //       itemBuilder: (_, index) {
+              //         if (provider.totalProgressItemsSalesMen[index] <= 0.0) {
+              //           return const SizedBox.shrink();
+              //         }
+              //
+              //         // Get original values
+              //         final currentDelivered = provider.deliveredProgressItemsSalesMen[index];
+              //         final currentCancelled = provider.cancelledProgressItemsSalesMen[index];
+              //         final currentPending = provider.pendingProgressItemsSalesMen[index];
+              //
+              //         // Calculate minimum value for 5% width
+              //         final total = currentDelivered + currentCancelled + currentPending;
+              //
+              //         final minValueFor8Percent = total * 0.08;
+              //
+              //         final adjustedCancelled = currentCancelled > 0 && currentCancelled < minValueFor8Percent
+              //             ? minValueFor8Percent
+              //             : currentCancelled;
+              //
+              //         // Build chart data with adjusted value
+              //         final chartData = [
+              //           ChartData(
+              //             delivered: currentDelivered,
+              //             cancelled: adjustedCancelled.toInt(),
+              //             pending: currentPending,
+              //           ),
+              //         ];
+              //
+              //         // Check which segments exist
+              //         bool hasDelivered = currentDelivered > 0;
+              //         bool hasCancelled = currentCancelled > 0;
+              //         bool hasPending = currentPending > 0;
+              //
+              //         // Determine if only one segment exists
+              //         bool onlyDelivered = hasDelivered && !hasCancelled && !hasPending;
+              //         bool onlyCancelled = !hasDelivered && hasCancelled && !hasPending;
+              //         bool onlyPending = !hasDelivered && !hasCancelled && hasPending;
+              //
+              //         return Container(
+              //           width: width,
+              //           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+              //           decoration: BoxDecoration(
+              //             borderRadius: BorderRadius.circular(6),
+              //             color: whiteFFFF,
+              //           ),
+              //           child: Row(
+              //             children: [
+              //               SizedBox(
+              //                 width: 50,
+              //                 child: Column(
+              //                   children: [
+              //                     Image.asset(listItems[index], scale: 3.9, color: blue2C3F),
+              //                     const SizedBox(height: 3),
+              //                     Text(
+              //                       productType[index],
+              //                       style: GoogleFonts.inter(
+              //                         color: grey5454,
+              //                         fontWeight: FontWeight.w500,
+              //                         fontSize: 7.34,
+              //                       ),
+              //                       maxLines: 1,
+              //                     ),
+              //                   ],
+              //                 ),
+              //               ),
+              //               const SizedBox(width: 10),
+              //
+              //               SizedBox(
+              //                 width: MediaQuery.of(context).size.width * 0.54,
+              //                 height: 36,
+              //                 child: SfCartesianChart(
+              //                   margin: EdgeInsets.zero,
+              //                   plotAreaBorderWidth: 0,
+              //                   primaryXAxis: const CategoryAxis(isVisible: false),
+              //                   primaryYAxis: const NumericAxis(isVisible: false, maximum: 100),
+              //                   series: <CartesianSeries>[
+              //                     StackedBar100Series<ChartData, String>(
+              //                       dataSource: chartData,
+              //                       xValueMapper: (ChartData d, _) => '',
+              //                       yValueMapper: (ChartData d, _) => d.delivered,
+              //                       pointColorMapper: (_, __) => green34C7,
+              //                       borderRadius: onlyDelivered
+              //                           ? BorderRadius.circular(4)
+              //                           : const BorderRadius.horizontal(left: Radius.circular(4)),
+              //                       dataLabelSettings: DataLabelSettings(
+              //                         isVisible: hasDelivered,
+              //                         showZeroValue: false,
+              //                         labelPosition: ChartDataLabelPosition.outside,
+              //                         labelAlignment: ChartDataLabelAlignment.middle,
+              //                         textStyle: GoogleFonts.inter(
+              //                           color: whiteFFFF,
+              //                           fontWeight: FontWeight.w600,
+              //                           fontSize: 8,
+              //                         ),
+              //                       ),
+              //                     ),
+              //
+              //                     StackedBar100Series<ChartData, String>(
+              //                       dataSource: chartData,
+              //                       xValueMapper: (ChartData d, _) => '',
+              //                       yValueMapper: (ChartData d, _) => d.cancelled,
+              //                       pointColorMapper: (_, __) => Colors.red.shade400,
+              //                       borderRadius: onlyCancelled
+              //                           ? BorderRadius.circular(4)
+              //                           : BorderRadius.zero,
+              //                       dataLabelSettings: DataLabelSettings(
+              //                         isVisible: hasCancelled,
+              //                         showZeroValue: false,
+              //                         labelPosition: ChartDataLabelPosition.inside,
+              //                         labelAlignment: ChartDataLabelAlignment.middle,
+              //                         textStyle: GoogleFonts.inter(
+              //                           color: whiteFFFF,
+              //                           fontWeight: FontWeight.w600,
+              //                           fontSize: 2,
+              //                         ),
+              //                       ),
+              //                     ),
+              //
+              //                     StackedBar100Series<ChartData, String>(
+              //                       dataSource: chartData,
+              //                       xValueMapper: (ChartData d, _) => '',
+              //                       yValueMapper: (ChartData d, _) => d.pending,
+              //                       pointColorMapper: (_, __) => blue32AD,
+              //                       borderRadius: onlyPending
+              //                           ? BorderRadius.circular(4)
+              //                           : const BorderRadius.horizontal(right: Radius.circular(4)),
+              //                       dataLabelSettings: DataLabelSettings(
+              //                         isVisible: hasPending,
+              //                         showZeroValue: false,
+              //                         labelPosition: ChartDataLabelPosition.outside,
+              //                         labelAlignment: ChartDataLabelAlignment.middle,
+              //                         textStyle: GoogleFonts.inter(
+              //                           color: whiteFFFF,
+              //                           fontWeight: FontWeight.w600,
+              //                           fontSize: 8,
+              //                         ),
+              //                       ),
+              //                     ),
+              //                   ],
+              //                 ),
+              //               ),
+              //
+              //               const SizedBox(width: 5),
+              //               Container(
+              //                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+              //                 decoration: BoxDecoration(
+              //                   borderRadius: BorderRadius.circular(5),
+              //                   color: blueDBF3,
+              //                 ),
+              //                 child: Text(
+              //                   provider.totalProgressItemsSalesMen[index].toString(),
+              //                   style: GoogleFonts.inter(
+              //                     color: black1111,
+              //                     fontWeight: FontWeight.w500,
+              //                     fontSize: 12,
+              //                   ),
+              //                 ),
+              //               ),
+              //             ],
+              //           ),
+              //         );
+              //       },
+              //     );
+              //   },
+              // ),
+
 
               sizedBoxHT20,
               InkWell(
@@ -1339,6 +1518,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                               print(widget.staffRoutes+"route salesMen");
 
                               provider.getCustomers(widget.staffId!, false, widget.staffRegionId,'SAVED');
+                              provider.getExecutiveCounts(widget.staffId);
                             // }
                             callNext(CustomersSalesman_salesManager(addedById: widget.addedById, addedByName: widget.addedByName, addedByPhone: widget.addedByPhone,staffRoute: widget.staffRoutes,staffId:widget.staffId ,staffRegion: widget.staffRegionId,), context);
                           },

@@ -471,7 +471,7 @@ class _CustomTabBarForCustomerEnquiriesState
                     color: isSelected ? Colors.white : Colors.black,
                   ),
                 ),
-                if (isSelected && count > 0) ...[
+                if (count > 0) ...[
                   const SizedBox(width: 10),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10),

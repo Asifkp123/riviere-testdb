@@ -98,7 +98,7 @@ class FocRequestsScreen extends StatelessWidget {
       SalesManagerMainProvider salesManagerPro) async {
     try {
       if (salesManagerPro.isLoadingForFoc) {
-        print("⏳ Still loading... ignoring duplicate click");
+        print("Still loading... ignoring duplicate click");
         return;
       }
       salesManagerPro.setLoading(true);
