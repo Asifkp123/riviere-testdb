@@ -76,6 +76,7 @@ class AdminProvider with ChangeNotifier {
     // fetchCustomersReport();
     fetchRegionsFromFirestore();
     fetchAndAddSalesExecutiveNames();
+    fetchAndAddSalesExecutiveAndSalesmanNames();
     fetchAndAddSalesManNames();
     getAllregions();
 
@@ -11581,10 +11582,7 @@ class AdminProvider with ChangeNotifier {
     String? regionQuery,
     String? salesExecutiveQuery,
     String? customerTypeQuery,
-    String? serviceDayQuery,
-    String? statusQuery,
     String? routeNumber,
-    String? dsrBottlesQuery,
     DateTime? fromDate,
     DateTime? toDate,
   }) {
@@ -11593,10 +11591,7 @@ class AdminProvider with ChangeNotifier {
       regionQuery,
       salesExecutiveQuery,
       customerTypeQuery,
-      serviceDayQuery,
-      statusQuery,
       routeNumber,
-      dsrBottlesQuery,
       fromDate,
       toDate,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
@@ -11619,10 +11614,7 @@ class AdminProvider with ChangeNotifier {
     String? regionQuery,
     String? salesExecutiveQuery,
     String? customerTypeQuery,
-    String? serviceDayQuery,
-    String? statusQuery,
     String? routeNumber,
-    String? dsrBottlesQuery,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -11635,10 +11627,7 @@ class AdminProvider with ChangeNotifier {
         regionQuery: regionQuery,
         salesExecutiveQuery: salesExecutiveQuery,
         customerTypeQuery: customerTypeQuery,
-        serviceDayQuery: serviceDayQuery,
-        statusQuery: statusQuery,
         routeNumber: routeNumber,
-        dsrBottlesQuery: dsrBottlesQuery,
         fromDate: fromDate,
         toDate: toDate,
       );
@@ -11659,10 +11648,7 @@ class AdminProvider with ChangeNotifier {
           regionQuery: regionQuery,
           salesExecutiveQuery: salesExecutiveQuery,
           customerTypeQuery: customerTypeQuery,
-          serviceDayQuery: serviceDayQuery,
-          statusQuery: statusQuery,
           routeNumber: routeNumber,
-          dsrBottlesQuery: dsrBottlesQuery,
           fromDate: fromDate,
           toDate: toDate,
           page: 0,
@@ -11684,9 +11670,7 @@ class AdminProvider with ChangeNotifier {
         String? regionQuery,
         String? salesExecutiveQuery,
         String? customerTypeQuery,
-        String? serviceDayQuery,
-        String? statusQuery,
-        String? routeNumber, String? dsrBottlesQuery,
+        String? routeNumber,
         DateTime? fromDate,
         DateTime? toDate,}
       ) async {
@@ -11700,15 +11684,12 @@ class AdminProvider with ChangeNotifier {
       final results = await searchNewEnquiry(
         page: pageIndex,
         queryText: queryText,
-        // routeNumber: routeNumber,
-        // regionQuery: regionQuery,
-        // salesExecutiveQuery: salesExecutiveQuery,
-        // customerTypeQuery: customerTypeQuery,
-        // serviceDayQuery: serviceDayQuery,
-        // statusQuery: statusQuery,
-        // dsrBottlesQuery: dsrBottlesQuery!,
-        // fromDate: fromDate,
-        // toDate: toDate,
+        routeNumber: routeNumber,
+        regionQuery: regionQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerTypeQuery: customerTypeQuery,
+        fromDate: fromDate,
+        toDate: toDate,
       );
       assignNewEnquirySerialNumbers(results, start: pageIndex * newEnquiryPageSize + 1,);
       newEnquiryCurrentPageIndex = pageIndex;
@@ -11727,52 +11708,41 @@ class AdminProvider with ChangeNotifier {
     String? regionQuery,
     String? salesExecutiveQuery,
     String? customerTypeQuery,
-    String? serviceDayQuery,
-    String? statusQuery,
     String? routeNumber,
-    String? dsrBottlesQuery,
     DateTime? fromDate,
     DateTime? toDate,
     int page = 0,
   }) async {
     try {
-      // //  Step 1: Build filters
-      // final filterableFields = {
-      //   'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Selected Route") ? null : routeNumber,
-      //   'REGION': (regionQuery == null || regionQuery == "Selected Region") ? null : regionQuery,
-      //   'ADDED_BY_NAME': (salesExecutiveQuery == null || salesExecutiveQuery == "Sales Executive") ? null : salesExecutiveQuery,
-      //   'CUSTOMER_CATEGORY': (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
-      //   'DELIVERY_DAY': (serviceDayQuery == null || serviceDayQuery == "Service Day") ? null : serviceDayQuery,
-      //   'CUSTOMER_STATUS': (statusQuery == null || statusQuery == "Status") ? null : statusQuery,
-      //   'DSR_BOTTLES': (dsrBottlesQuery?.isEmpty ?? true) ? null : dsrBottlesQuery,
-      // };
+      //  Step 1: Build filters
+      final filterableFields = {
+        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
+        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
+        'ADDED_BY_NAME': (salesExecutiveQuery == null || salesExecutiveQuery == 'Staff Name') ? null : salesExecutiveQuery,
+        'CUSTOMER_CATEGORY': (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
+      };
 
-      // List<String> filtersList = [];
-      //
-      // filterableFields.forEach((key, value) {
-      //   if (value != null && value.toString().trim().isNotEmpty) {
-      //     if (key == 'DSR_BOTTLES') {
-      //       filtersList.add('$key = $value'); // numeric filter
-      //     } else {
-      //       filtersList.add('$key:"$value"');
-      //     }
-      //   }
-      // });
+      List<String> filtersList = [];
+      filterableFields.forEach((key, value) {
+        if (value != null && value.toString().trim().isNotEmpty) {
+            filtersList.add('$key:"$value"');
+        }
+      });
 
       //  Step 2: Date filter
-      // if (fromDate != null && toDate != null) {
-      //   filtersList.add(
-      //     'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
-      //   );
-      // }
+      if (fromDate != null && toDate != null) {
+        filtersList.add(
+          'ENQUIRY_DATE >= ${fromDate.millisecondsSinceEpoch} AND ENQUIRY_DATE <= ${toDate.millisecondsSinceEpoch}',
+        );
+      }
 
-      // final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-      if ( (queryText == null || queryText.trim().isEmpty)) {
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+      if ( filters==null&& (queryText == null || queryText.trim().isEmpty)) {
         print("⚠️ No filters and no queryText — skipping Enquiry Algolia request.");
         return [];
       }
 
-      // print("📌 Final Filters sent to Enquiry Algolia: $filters");
+      print("📌 Final Filters sent to Enquiry Algolia: $filters");
 
       //  Step 3: Build request
       final searchParams = SearchForHits(
@@ -11780,7 +11750,7 @@ class AdminProvider with ChangeNotifier {
         query: queryText?.trim() ?? "",
         hitsPerPage: newEnquiryPageSize,
         page: page,
-        // filters: filters,
+        filters: filters,
       );
 
       final response = await _enquiry.search(
@@ -11809,6 +11779,70 @@ class AdminProvider with ChangeNotifier {
 
   ///
 
+///date filter
+  DateTime? fromEnquiryReportDate;
+  DateTime? toEnquiryReportDate;
+
+  /// Helper to show a date picker
+  Future<DateTime?> pickDate(
+      BuildContext context, {
+        required DateTime initialDate,
+        DateTime? firstDate,
+        DateTime? lastDate,
+      }) async {
+    return await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: firstDate ?? DateTime(2000),
+      lastDate: lastDate ?? DateTime.now(),
+    );
+  }
+
+  /// Select "From Date"
+  Future<void> selectFromDateEnquiryReport(BuildContext context) async {
+    final picked = await pickDate(
+      context,
+      initialDate: fromEnquiryReportDate ?? DateTime.now(),
+    );
+
+    if (picked == null) return;
+
+    final normalizedFrom = DateTime(picked.year, picked.month, picked.day, 0, 0, 0);
+
+    if (toEnquiryReportDate != null && normalizedFrom.isAfter(toEnquiryReportDate!)) {
+      _showError(context, 'From date cannot be after To date');
+      return;
+    }
+
+    fromEnquiryReportDate = normalizedFrom;
+    notifyListeners();
+  }
+
+  /// Select "To Date"
+  Future<void> selectToDateEnquiryReport(BuildContext context) async {
+    final picked = await pickDate(
+      context,
+      initialDate: toEnquiryReportDate ?? DateTime.now(),
+    );
+    if (picked == null) return;
+
+    final normalizedTo = DateTime(picked.year, picked.month, picked.day, 23, 59, 59, 999);
+
+    if (fromEnquiryReportDate != null && normalizedTo.isBefore(fromEnquiryReportDate!)) {
+      _showError(context, 'To date cannot be before From date');
+      return;
+    }
+
+    toEnquiryReportDate = normalizedTo;
+    notifyListeners();
+  }
+
+  /// Reusable snackBar
+  void _showError(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
 
 
 
@@ -12038,6 +12072,12 @@ class AdminProvider with ChangeNotifier {
     notifyListeners(); // ✅ This tells all listeners to rebuild
     print('$selectedRegionForCustomerReport regionnnn');
   }
+ void onRegionNewEnquiryChanged(String region) {
+    selectedRegionForCustomerReport = region;
+    fetchAndAddSalesExecutiveAndSalesmanNames();
+    notifyListeners();
+    print('$selectedRegionForCustomerReport regionnnn');
+  }
 
   void onRegionChangedServiceAgreement(String region) {
     selectedRegionForCustomerReport = region;
@@ -12126,7 +12166,33 @@ class AdminProvider with ChangeNotifier {
       salesExecutiveNames = [];
     }
   }
+  Future<void> fetchAndAddSalesExecutiveAndSalesmanNames() async {
+    try {
+      Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
 
+      if (selectedRegionForCustomerReport != 'Region' &&
+          selectedRegionForCustomerReport != 'All') {
+        query = query.where('STAFF_REGION',
+            isEqualTo: selectedRegionForCustomerReport);
+      }
+
+      query = query.where('STAFF_JOB_ROLE', whereIn:[ 'Sales Executive',"Salesman"]);
+
+      final querySnapshot = await query.get();
+
+      salesExecutiveNames = [
+        'Staff Name',
+        ...querySnapshot.docs
+            .map((doc) => doc['STAFF_NAME']?.toString() ?? '')
+            .where((name) => name.isNotEmpty)
+      ];
+      notifyListeners();
+      print('Filtered Sale Man and  Executives: $salesExecutiveNames');
+    } catch (e) {
+      print('Error fetching filtered sales Man and executives: $e');
+      salesExecutiveNames = [];
+    }
+  }
   Future<void> fetchAndAddSalesManNames() async {
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');

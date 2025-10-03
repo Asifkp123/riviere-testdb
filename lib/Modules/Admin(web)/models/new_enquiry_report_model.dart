@@ -108,7 +108,7 @@ class NewEnquiryReportModel {
 
   // ---------- Parsing Helpers ----------
   static String _parseString(dynamic value) {
-    if (value == null) return '';
+    if (value == null) return '-';
     if (value is String) return value;
     return value.toString();
   }

@@ -29,6 +29,8 @@ class TotalRaisedTickets extends StatelessWidget {
   }
 
   Widget _buildDataTable(BuildContext context) {
+    BranchManagerProvider bmProvider = Provider.of<BranchManagerProvider>(
+        context, listen: false);
     final double tableWidth = MediaQuery.of(context).size.width - 32;
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -317,7 +319,7 @@ class TotalRaisedTickets extends StatelessWidget {
                             ),
                           );
                         }
-                        else if (tValue.activityBranchList.isEmpty) {
+                        else if (tValue.filterBranchActivityList.isEmpty) {
                           return Container(
                             height: height / 2,
                             width: width,
@@ -360,8 +362,8 @@ class TotalRaisedTickets extends StatelessWidget {
                               18: FixedColumnWidth(width / 10),
                               19: FixedColumnWidth(width / 10),
                             },
-                            children: List.generate(tValue.activityBranchList.length, (index) {
-                              var activity = tValue.activityBranchList[index];
+                            children: List.generate(tValue.filterBranchActivityList.length, (index) {
+                              var activity = tValue.filterBranchActivityList[index];
                               Color colorRow = index.isEven ? Colors.white : whiteF4F4;
                               return TableRow(
                                 decoration: BoxDecoration(
@@ -423,6 +425,8 @@ class TotalRaisedTickets extends StatelessWidget {
   }
   @override
   Widget build(BuildContext context) {
+    BranchManagerProvider bmProvider = Provider.of<BranchManagerProvider>(
+        context, listen: false);
     final provider = Provider.of<DashboardScreenProviderForBM>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -486,7 +490,7 @@ class TotalRaisedTickets extends StatelessWidget {
 
                       sizedBoxHT20,
 
-                      Consumer<CRMProvider>(
+                      Consumer<BranchManagerProvider>(
                         builder: (context, crmPro, child) {
                           return Row(
                             children: [
@@ -500,7 +504,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                         width: 300,
                                         child: InkWell(
                                           onTap: () {
-                                            crmPro.selectFromDate(context);
+                                            crmPro.selectFromDate(context,'TICKET');
                                           },
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(
@@ -523,7 +527,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                                 ),
                                                 SizedBox(width: 5),
                                                 Text(
-                                                  "From Date",
+                                                  crmPro.fromDateTextView,
                                                   style: TextStyle(
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w400,
@@ -546,7 +550,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                         width: 300,
                                         child: InkWell(
                                           onTap: () {
-                                            crmPro.selectToDate(context);
+                                            crmPro.selectToDate(context,'TICKET');
                                           },
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(
@@ -569,7 +573,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                                 ),
                                                 SizedBox(width: 5),
                                                 Text(
-                                                  "To Date",
+                                                  crmPro.toDateTextView,
                                                   style: TextStyle(
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w400,
@@ -592,7 +596,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                         width: 300,
                                         child: InkWell(
                                           onTap: () {
-                                            crmPro.selectWeek(context);
+                                            crmPro.selectWeek(context,'TICKET');
                                           },
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(
@@ -615,7 +619,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                                 ),
                                                 SizedBox(width: 5),
                                                 Text(
-                                                  "Select Week",
+                                                  crmPro.selectedWeek,
                                                   style: TextStyle(
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w400,
@@ -638,7 +642,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                         width: 300,
                                         child: InkWell(
                                           onTap: () {
-                                            crmPro.selectMonth(context);
+                                            crmPro.selectMonth(context,'TICKET');
                                           },
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(
@@ -661,7 +665,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                                 ),
                                                 SizedBox(width: 5),
                                                 Text(
-                                                  "Select Month",
+                                                crmPro.selectedMonth,
                                                   style: TextStyle(
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w400,
@@ -676,6 +680,10 @@ class TotalRaisedTickets extends StatelessWidget {
                                         ),
                                       ),
                                     ),
+                                    IconButton(onPressed: (){
+                                      bmProvider.clearDate();
+
+                                    }, icon: Icon(Icons.refresh)),
                                     // SizedBox(width: 16.0),
                                     // Expanded(
                                     //   child: Container(
@@ -807,40 +815,47 @@ class TotalRaisedTickets extends StatelessWidget {
                       ),
 
                       sizedBoxHT25,
-                      Container(
-                        width: 550, // Fixed width to make the container smaller
-                        height: 50,
-                        decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: grey),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.withOpacity(0.1),
-                              spreadRadius: 1,
-                              blurRadius: 2,
-                              offset: const Offset(
-                                  0, 4), // Changes position of shadow
+                      Consumer<BranchManagerProvider>(
+                        builder: (context,value,child) {
+                          return Container(
+                            width: 550, // Fixed width to make the container smaller
+                            height: 50,
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: grey),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.1),
+                                  spreadRadius: 1,
+                                  blurRadius: 2,
+                                  offset: const Offset(
+                                      0, 4), // Changes position of shadow
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                        child: TextField(
-                          decoration: InputDecoration(
-                            prefixIcon:
-                                Icon(Icons.search, color: grey9B9B, size: 20),
-                            hintText: "Search Customer Name,Id",
-                            hintStyle: TextStyle(color: grey9B9B, fontSize: 16),
-                            filled: true,
-                            fillColor: Colors.white,
-                            contentPadding: const EdgeInsets.symmetric(
-                                vertical: 0, horizontal: 16),
-                            alignLabelWithHint: true,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(30),
-                              borderSide: BorderSide.none,
+                            child: TextField(
+                              onChanged: (data){
+                                value.searchBranchActivities(data);
+                              },
+                              decoration: InputDecoration(
+                                prefixIcon:
+                                    Icon(Icons.search, color: grey9B9B, size: 20),
+                                hintText: "Search Customer Name,Id",
+                                hintStyle: TextStyle(color: grey9B9B, fontSize: 16),
+                                filled: true,
+                                fillColor: Colors.white,
+                                contentPadding: const EdgeInsets.symmetric(
+                                    vertical: 0, horizontal: 16),
+                                alignLabelWithHint: true,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(30),
+                                  borderSide: BorderSide.none,
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
+                          );
+                        }
                       ),
                       sizedBoxHT25,
                       Consumer<BranchManagerProvider>(
