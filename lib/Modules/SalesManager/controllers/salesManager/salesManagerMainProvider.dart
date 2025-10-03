@@ -5126,9 +5126,6 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     // Get all customers grouped by building (CORRECTED BUILDING LOGIC)
     Map<String, List<Map<String, dynamic>>> buildingCustomers = {};
     for (final doc in customersQuery.docs) {
-      // print("Total customers fetched: ${customersQuery.docs.length}");
-      // print("Unique buildings: ${buildingCustomers.keys.length}");
-      // print("Building IDs: ${buildingCustomers.keys.toList()}");
       final data = doc.data() as Map<String, dynamic>?;
       final bid = data?['BUILDING_ID'] as String?;
       final customerId = data?['CUSTOMER_ID'] as String?;
@@ -5167,7 +5164,16 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       }
     }
 
-    // Count delivered buildings (only when ALL customers in building are completed)
+    cancelledCustomersCount = cancelledCustomerIds.length;
+
+    for (final doc in cancelledBillsQuery.docs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data != null) {
+        final cancelledBottles = data['DSR_BOTTLES'] as int? ?? 0;
+        totalCancelledBottlesCount += cancelledBottles;
+      }
+    }
+
     totalDeliveredBuilding = 0;
     for (String buildingId in buildingCustomers.keys) {
       List<String> buildingCustomerIds = buildingCustomers[buildingId]!
@@ -5202,23 +5208,10 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     // Calculate pending buildings
     totalPendingBuilding = totalBuildings - totalDeliveredBuilding - totalCancelledBuildings;
 
-    // final Set<String> uniqueTotalCustomers = {};
-    // for (final doc in customersQuery.docs) {
-    //   final data = doc.data() as Map<String, dynamic>?;
-    //   final customerId = data?['CUSTOMER_ID'] as String?;
-    //   print("cutomers totel .........."+customerId!);
-    //   if (customerId != null && customerId.isNotEmpty) {
-    //     uniqueTotalCustomers.add(customerId);
-    //   }
-    // }
-    // totalCustomersCount = uniqueTotalCustomers.length;
-
     final Set<String> uniqueCustomers = {};
     for (final doc in completedBillsQuery.docs) {
-      // print("cutomers..........."+doc.id);
       final data = doc.data() as Map<String, dynamic>?;
       final customerId = data?['CUSTOMER_ID'] as String?;
-      // print("curomerid.........."+customerId!);
       if (customerId != null && customerId.isNotEmpty) {
         if (!uniqueCustomers.contains(customerId)) {
           uniqueCustomers.add(customerId);
@@ -5294,6 +5287,10 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       0
     ];
 
+    print("✅ UPDATED PROGRESS ITEMS:");
+    print("Cancelled: $cancelledProgressItems");
+    print("Delivered: $deliveredProgressItems");
+    print("Pending: $pendingProgressItems");
     print(pendingProgressItems.length);
     print(cancelledProgressItems.length);
     print(deliveredProgressItems.length);
@@ -5497,7 +5494,7 @@ bool isDeliveryLoading = false;
       billsCompletedQuery.get(),
       billsCompletedBottlesQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get(),
       billsCancelledQuery.get(),
-      billsCancelledBottlesQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get(),
+      billsCancelledBottlesQuery.aggregate(sum('DSR_BOTTLES')).get(),
       phoneOrdersTotalQuery.count().get(),
       phoneOrdersCompletedQuery.count().get(),
       phoneOrdersCancelledQuery.count().get(),
@@ -5554,12 +5551,11 @@ bool isDeliveryLoading = false;
     completedCustomersCount = filteredCustomers.length;
     totalCompletedBottlesCount = billCompletedBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
     cancelledCustomersCount = cancelFilteredCustomers.length;
-    totalCancelledBottlesCount = cancelBillCancelledBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+    totalCancelledBottlesCount = cancelBillCancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0;
 
     updatePercentage();
     await fetchTodayOverView(regionId,rote, startDate, endDate, form: form, userId: userId);
     await fetchPetBottlesOverview(regionId,rote, form: form, userId: userId);
-
     isDeliveryLoading = false;
     notifyListeners();
   }
@@ -6269,7 +6265,6 @@ bool isDeliveryLoading = false;
       pendingPhoneOrdersSalesMen,
       0
     ];
-
     notifyListeners();
   }
   fetchPetBottlesOverviewSalesMen(String regionId, String route, {String? form, String? userId}) async {
@@ -11368,7 +11363,7 @@ bool isDeliveryLoading = false;
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             .where("ADDED_BY_ID", isEqualTo: addedById)
-            .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
+            .where("STATUS", isEqualTo: "CANCELLED")
             .where("SECTION", isEqualTo: section)
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
@@ -11379,11 +11374,11 @@ bool isDeliveryLoading = false;
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             .where("ADDED_BY_ID", isEqualTo: addedById)
-            .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
+            .where("STATUS", isEqualTo: "CANCELLED")
             .where("SECTION", isEqualTo: section)
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-            .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+            .aggregate(sum('DSR_BOTTLES'))
             .get(),
 
         // 9. Total Bottles - CUSTOMERS collection
@@ -11481,7 +11476,7 @@ bool isDeliveryLoading = false;
       num? completedBottlesNum = completedBottlesAggSnapshot.getSum('FILLED_FIVE_GALLON_BOTTLE');
       totalCompletedBottlesCountSalesMen = (completedBottlesNum ?? 0).toDouble();
 
-      num? cancelledBottlesNum = cancelledBottlesAggSnapshot.getSum('FILLED_FIVE_GALLON_BOTTLE');
+      num? cancelledBottlesNum = cancelledBottlesAggSnapshot.getSum('DSR_BOTTLES');
       totalCancelledBottlesCountSalesMen = (cancelledBottlesNum ?? 0).toDouble();
 
       double pendingBottlesCountSalesMen = totalBottlesCountSalesMen -
@@ -11523,13 +11518,13 @@ bool isDeliveryLoading = false;
         pendingPhoneOrdersSalesMen,
         0,
       ];
-
-      print("✅ Buildings - Total: $totalBuildingsSalesMen, Completed: $totalDeliveredBuildingSalesMen, Pending: $totalPendingBuildingSalesMen, Cancelled: $totalCancelledBuildingsSalesMen");
-      print("✅ Customers - Total: $totalCustomersCountSalesMen, Completed: $completedCustomersCountSalesMen, Pending: $pendingCustomersCountSalesMen, Cancelled: $cancelledCustomersCountSalesMen");
-      print("✅ Bottles - Total: $totalBottlesCountSalesMen, Completed: $totalCompletedBottlesCountSalesMen, Pending: $pendingBottlesCountSalesMen, Cancelled: $totalCancelledBottlesCountSalesMen");
+      //
+      // print("✅ Buildings - Total: $totalBuildingsSalesMen, Completed: $totalDeliveredBuildingSalesMen, Pending: $totalPendingBuildingSalesMen, Cancelled: $totalCancelledBuildingsSalesMen");
+      // print("✅ Customers - Total: $totalCustomersCountSalesMen, Completed: $completedCustomersCountSalesMen, Pending: $pendingCustomersCountSalesMen, Cancelled: $cancelledCustomersCountSalesMen");
+      // print("✅ Bottles - Total: $totalBottlesCountSalesMen, Completed: $totalCompletedBottlesCountSalesMen, Pending: $pendingBottlesCountSalesMen, Cancelled: $totalCancelledBottlesCountSalesMen");
 
     } catch (e) {
-      print('❌ Error fetching sales graph data: $e');
+      print('Error fetching sales graph data: $e');
       rethrow;
     } finally {
       isBuildingLoad = false;
