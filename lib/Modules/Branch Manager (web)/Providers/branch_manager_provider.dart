@@ -1194,6 +1194,7 @@ class BranchManagerProvider extends ChangeNotifier{
             activity.customerRoute.toLowerCase().contains(query) ||
             activity.complaintBrief.toLowerCase().contains(query) ||
             activity.issue.toLowerCase().contains(query) ||
+            activity.agentName.toLowerCase().contains(query) ||
             activity.remarks.toLowerCase().contains(query);
       }).toList();
     }
