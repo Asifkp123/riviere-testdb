@@ -11368,7 +11368,7 @@ bool isDeliveryLoading = false;
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             .where("ADDED_BY_ID", isEqualTo: addedById)
-            .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
+            .where("STATUS", isEqualTo: "CANCELLED")
             .where("SECTION", isEqualTo: section)
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
@@ -11379,11 +11379,11 @@ bool isDeliveryLoading = false;
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             .where("ADDED_BY_ID", isEqualTo: addedById)
-            .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
+            .where("STATUS", isEqualTo: "CANCELLED")
             .where("SECTION", isEqualTo: section)
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-            .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+            .aggregate(sum('DSR_BOTTLES'))
             .get(),
 
         // 9. Total Bottles - CUSTOMERS collection
@@ -11481,7 +11481,7 @@ bool isDeliveryLoading = false;
       num? completedBottlesNum = completedBottlesAggSnapshot.getSum('FILLED_FIVE_GALLON_BOTTLE');
       totalCompletedBottlesCountSalesMen = (completedBottlesNum ?? 0).toDouble();
 
-      num? cancelledBottlesNum = cancelledBottlesAggSnapshot.getSum('FILLED_FIVE_GALLON_BOTTLE');
+      num? cancelledBottlesNum = cancelledBottlesAggSnapshot.getSum('DSR_BOTTLES');
       totalCancelledBottlesCountSalesMen = (cancelledBottlesNum ?? 0).toDouble();
 
       double pendingBottlesCountSalesMen = totalBottlesCountSalesMen -
