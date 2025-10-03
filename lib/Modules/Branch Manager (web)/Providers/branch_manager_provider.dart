@@ -1174,6 +1174,33 @@ class BranchManagerProvider extends ChangeNotifier{
     excelForBranchTickets(ticketsList,);
   }
 
+  void searchBranchActivities(String query) {
+    print(query+' RL FRMF ');
+    if (query.isEmpty) {
+      // If search box is empty, reset to full list
+      filterBranchActivityList = List.from(activityBranchList);
+    } else {
+      query = query.toLowerCase();
+
+      filterBranchActivityList = activityBranchList.where((activity) {
+        // Convert phone list to string for searching
+        final phoneNumbers = activity.customerPhoneNumber.join(",").toLowerCase();
+
+        return activity.customerName.toLowerCase().contains(query) ||
+            activity.customerMainPhoneNumber.toLowerCase().contains(query) ||
+            phoneNumbers.contains(query) ||
+            activity.id.toLowerCase().contains(query) ||
+            activity.customerRegion.toLowerCase().contains(query) ||
+            activity.customerRoute.toLowerCase().contains(query) ||
+            activity.complaintBrief.toLowerCase().contains(query) ||
+            activity.issue.toLowerCase().contains(query) ||
+            activity.remarks.toLowerCase().contains(query);
+      }).toList();
+    }
+
+    notifyListeners(); // If inside a Provider
+  }
+
 
 
 }
