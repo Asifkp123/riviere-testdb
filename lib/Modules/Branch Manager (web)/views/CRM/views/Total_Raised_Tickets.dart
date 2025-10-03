@@ -29,6 +29,8 @@ class TotalRaisedTickets extends StatelessWidget {
   }
 
   Widget _buildDataTable(BuildContext context) {
+    BranchManagerProvider bmProvider = Provider.of<BranchManagerProvider>(
+        context, listen: false);
     final double tableWidth = MediaQuery.of(context).size.width - 32;
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -423,6 +425,8 @@ class TotalRaisedTickets extends StatelessWidget {
   }
   @override
   Widget build(BuildContext context) {
+    BranchManagerProvider bmProvider = Provider.of<BranchManagerProvider>(
+        context, listen: false);
     final provider = Provider.of<DashboardScreenProviderForBM>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -523,7 +527,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                                 ),
                                                 SizedBox(width: 5),
                                                 Text(
-                                                  "From Date",
+                                                  crmPro.fromDateTextView,
                                                   style: TextStyle(
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w400,
@@ -569,7 +573,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                                 ),
                                                 SizedBox(width: 5),
                                                 Text(
-                                                  "To Date",
+                                                  crmPro.toDateTextView,
                                                   style: TextStyle(
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w400,
@@ -676,6 +680,10 @@ class TotalRaisedTickets extends StatelessWidget {
                                         ),
                                       ),
                                     ),
+                                    IconButton(onPressed: (){
+                                      bmProvider.clearDate();
+
+                                    }, icon: Icon(Icons.refresh)),
                                     // SizedBox(width: 16.0),
                                     // Expanded(
                                     //   child: Container(
