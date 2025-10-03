@@ -921,7 +921,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                   onTap: () {
                     pro.setSubmittingRequest(false);
                     showServiceRequestForSMDialog(context,customerData!.customerId,customerData!.customerName,
-                        customerData!.customerPhone,customerData!.designation,customerData!.route,addedByName);
+                        customerData!.customerPhone,customerData!.classification,customerData!.route,addedByName,customerData);
                   },
                   child: Container(
                     margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

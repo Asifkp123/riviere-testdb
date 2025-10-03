@@ -85,187 +85,49 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import '../../Providers/branch_manager_provider.dart';
 
-// class DashboardScreenForBM extends StatelessWidget {
-//   final List<Widget> sections = [
-//     HomeScreen(),
-//     ReportScreen_BM(),
-//     NormalAndStatic(),
-//     SalesExecutiveToggle(),
-//     SalesMenToggle(),
-//     DriverToggle(),
-//     CustomersScreenBm(),
-//     NewCustomerScreen(),
-//     CreateRoutesScreen(),
-//     DashboardScreenForCMR(),
-//     TotalRaisedTickets(),
-//     PhoneOrders(),
-//     ServiceStatusTabbar(),
-//     SplitAccountscreencrmBm(),
-//     NewCustomerScreencrmBm(),
-//     CustomerOnVacationScreenBm(),
-//     LocationShiftedScreenBm(),
-//     Center(
-//       child: Text('other call'),
-//     ),
-//     Center(
-//       child: Text('Existing customer'),
-//     ),
-//     PendingTaskScreenCRMBM(),
-//     AgentScreen(),
-//     DashboardScreenForAccInBM(),
-//     HeadCashierScreenBM(),
-//     SettlementreportBranch(),
-//     CreditsettlementBranch(),
-//     CorporateCustomersScreen(),
-//     BranchRouteScreenBm(),
-//     CurrentStatusScreenBm(),
-//     InventoryscreenTabbar(),
-//     StoreOperatorsScreenBranch(),
-//   ];
 
-//   @override
-//   Widget build(BuildContext context) {
-//     final sidebarProvider =
-//         Provider.of<DashboardScreenControllerForBM>(context);
+class DashboardScreenForBM extends StatefulWidget {
+  @override
+  State<DashboardScreenForBM> createState() => _DashboardScreenForBMState();
+}
 
-//     return Scaffold(
-//       backgroundColor: whiteF7F7,
-//       body: Padding(
-//         padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 15),
-//         child: Row(
-//           crossAxisAlignment: CrossAxisAlignment.start,
-//           children: [
-//             SidebarForBM(),
-//             sizedBoxWT10,
-//             // Main Content
-//             Expanded(
-//               child: sidebarProvider.showPhoneOrder == true &&
-//                       sidebarProvider.selectedIndex == 0
-//                   ? PhoneOrders()
-//                   : sidebarProvider.showTotalRaisedTickets == true &&
-//                           sidebarProvider.selectedIndex == 0
-//                       ? TotalRaisedTickets()
-//                       : sidebarProvider.showPhoneOrder == true &&
-//                               sidebarProvider.selectedIndex == 0
-//                           ? TotalSalesAmountDetailScreenForBM()
-//                           : sidebarProvider.showTotalSalesAmountDetailScreen == true &&
-//                                   sidebarProvider.selectedIndex == 0
-//                               ? TotalSalesAmountDetailScreenForBM()
-//                               : sidebarProvider.showTotalReceivedDetailScreen == true &&
-//                                       sidebarProvider.selectedIndex == 0
-//                                   ? TotalRecievedAmountDetailScreenForBM()
-//                                   : sidebarProvider.showProductWiseSalesReport == true &&
-//                                           sidebarProvider.selectedIndex == 0
-//                                       ? ProductWiseSalesReport()
-//                                       : sidebarProvider.showNewCustomer == true &&
-//                                               sidebarProvider.selectedIndex == 0
-//                                           ? NewCustomer()
-//                                           : sidebarProvider.showServiceAgreement ==
-//                                                       true &&
-//                                                   sidebarProvider.selectedIndex ==
-//                                                       0
-//                                               ? ServiceAgreementTabBar()
-//                                               : sidebarProvider.showMissingAdjustment ==
-//                                                           true &&
-//                                                       sidebarProvider.selectedIndex ==
-//                                                           0
-//                                                   ? MissingAdjustmentAndExcessTabBar()
-//                                                   : sidebarProvider.showSalesExecutiveActive ==
-//                                                               true &&
-//                                                           sidebarProvider.selectedIndex ==
-//                                                               3
-//                                                       ? SalesExecutiveviewActive()
-//                                                       : sidebarProvider.showSalesExecutiveVacation ==
-//                                                                   true &&
-//                                                               sidebarProvider.selectedIndex ==
-//                                                                   3
-//                                                           ? SalesExecutiveviewVacation()
-//                                                           : sidebarProvider.showSalesExecutiveLeave ==
-//                                                                       true &&
-//                                                                   sidebarProvider.selectedIndex == 3
-//                                                               ? SalesExecutiveViewLeave()
-//                                                               : sidebarProvider.showSalesmanActive == true && sidebarProvider.selectedIndex == 4
-//                                                                   ? SalesMenviewActive()
-//                                                                   : sidebarProvider.showSalesmanVacation == true && sidebarProvider.selectedIndex == 4
-//                                                                       ? SalesMenViewVacation()
-//                                                                       : sidebarProvider.showSalesmanLeave == true && sidebarProvider.selectedIndex == 4
-//                                                                           ? SalesMenViewLeave()
-//                                                                           : sidebarProvider.showDriverActive == true && sidebarProvider.selectedIndex == 5
-//                                                                               ? DriverViewActive()
-//                                                                               : sidebarProvider.showDriverVacation == true && sidebarProvider.selectedIndex == 5
-//                                                                                   ? DriverViewLeave()
-//                                                                                   : sidebarProvider.showDriverLeave == true && sidebarProvider.selectedIndex == 5
-//                                                                                       ? DriverViewVacation()
-//                                                                                       : sidebarProvider.showReportScreen == true && sidebarProvider.selectedIndex == 12
-//                                                                                           ? ServiceReportScreenBm()
-//                                                                                           : sidebarProvider.showSalesByCard == true && sidebarProvider.selectedIndex == 21
-//                                                                                               ? SalesByCardDetailScreen()
-//                                                                                               : sidebarProvider.showSalesByCash == true && sidebarProvider.selectedIndex == 21
-//                                                                                                   ? SalesByCashDetailScreen()
-//                                                                                                   : sidebarProvider.showSalesByCreditDetailScreen == true && sidebarProvider.selectedIndex == 21
-//                                                                                                       ? SalesByCreditDetailScreen()
-//                                                                                                       : sidebarProvider.showSalesByOnlineCouponDetailScreen == true && sidebarProvider.selectedIndex == 21
-//                                                                                                           ? SalesByOnlineDetailScreen()
-//                                                                                                           : sidebarProvider.showCompanyAdjustmentDetailScreen == true && sidebarProvider.selectedIndex == 21
-//                                                                                                               ? CompanyAdjustmentDetailScreen()
-//                                                                                                               : sidebarProvider.showPenaltyDetailScreen == true && sidebarProvider.selectedIndex == 21
-//                                                                                                                   ? PenaltyDetailScreen()
-//                                                                                                                   : sidebarProvider.showSalesByOfflineCouponDetailScreen == true && sidebarProvider.selectedIndex == 21
-//                                                                                                                       ? SalesByOfflineDetailScreen()
-//                                                                                                                       : sidebarProvider.showCorporateCustomersDetailScreen == true && sidebarProvider.selectedIndex == 21
-//                                                                                                                           ? CorporateCustomerDetailScreen()
-//                                                                                                                           : sidebarProvider.showMaintenanceChargeDetailScreen == true && sidebarProvider.selectedIndex == 21
-//                                                                                                                               ? MaintenanceChargeDetailScreen()
-//                                                                                                                               : sidebarProvider.showCouponBookSaleDetailScreen == true && sidebarProvider.selectedIndex == 21
-//                                                                                                                                   ? CouponBookSaleDetailScreen()
-//                                                                                                                                   : sidebarProvider.showTotalSalesAmountDetailScreen == true && sidebarProvider.selectedIndex == 21
-//                                                                                                                                       ? TotalSalesAmountDetailScreenForBM()
-//                                                                                                                                       : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 21
-//                                                                                                                                           ? TotalRecievedAmountDetailScreenForBM()
-//                                                                                                                                           : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 22
-//                                                                                                                                               ? TotalSalesAmountForHeadCashiers()
-//                                                                                                                                               : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 22
-//                                                                                                                                                   ? TotalRecievedAmountAll()
-//                                                                                                                                                   : sidebarProvider.showSalesByCardHC == true && sidebarProvider.selectedIndex == 22
-//                                                                                                                                                       ? SalesByCardDetailScreenHC()
-//                                                                                                                                                       : sidebarProvider.showSalesByCashHC == true && sidebarProvider.selectedIndex == 22
-//                                                                                                                                                           ? SalesByCashDetailScreenHC()
-//                                                                                                                                                           : sidebarProvider.showSalesByCreditDetailScreenHC == true && sidebarProvider.selectedIndex == 22
-//                                                                                                                                                               ? SalesByCreditDetailScreenHC()
-//                                                                                                                                                               : sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 22
-//                                                                                                                                                                   ? SalesByOnlineDetailScreenHC()
-//                                                                                                                                                                   : sidebarProvider.showCompanyAdjustmentDetailScreenHC == true && sidebarProvider.selectedIndex == 22
-//                                                                                                                                                                       ? CompanyAdjustmentDetailScreenHC()
-//                                                                                                                                                                       : sidebarProvider.showPenaltyDetailScreenHC == true && sidebarProvider.selectedIndex == 22
-//                                                                                                                                                                           ? PenaltyDetailScreenHC()
-//                                                                                                                                                                           : sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 22
-//                                                                                                                                                                               ? SalesByOfflineDetailScreenHC()
-//                                                                                                                                                                               : sidebarProvider.showCorporateCustomersDetailScreenHC == true && sidebarProvider.selectedIndex == 22
-//                                                                                                                                                                                   ? CorporateCustomerDetailScreenHC()
-//                                                                                                                                                                                   : sidebarProvider.showMaintenanceChargeDetailScreenHC == true && sidebarProvider.selectedIndex == 22
-//                                                                                                                                                                                       ? MaintenanceChargeDetailScreenHC()
-//                                                                                                                                                                                       : sidebarProvider.showCouponBookSaleDetailScreenHC == true && sidebarProvider.selectedIndex == 22
-//                                                                                                                                                                                           ? CouponBookSaleDetailScreenHC()
-//                                                                                                                                                                                           : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 22
-//                                                                                                                                                                                               ? HeadCashiersInfo()
-//                                                                                                                                                                                               : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 25
-//                                                                                                                                                                                                   ? PaymentHistory()
-//                                                                                                                                                                                                   : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 25
-//                                                                                                                                                                                                       ? CorporateCustomer2DetailScreen()
-//                                                                                                                                                                                                       : sections[sidebarProvider.selectedIndex],
-//               //     Center(
-//               //   child: Text('Main Content'),
-//               // ),
-//             ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }
+class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
+  @override
+  void initState() {
+    super.initState();
+    // Delay listening until provider is available
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context, listen: false);
+      sidebarProvider.addListener(_onSidebarIndexChanged);
+    });
+  }
 
-class DashboardScreenForBM extends StatelessWidget {
+  void _onSidebarIndexChanged() {
+    final sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context, listen: false);
+    BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
+    int index = sidebarProvider.selectedIndex;
+    print(sidebarProvider.selectedIndex.toString()+' FRKFJRF ');
+    // ✅ Call function only once on selection
+    switch (index) {
+      case 0:
+        break;
+      case 2:
+
+      case 9:
+        print(' TICKET RAISING SCREEN');
+        branchProvider.fetchAllActivitiesTicketRaisedCount();
+        branchProvider.fetchBranchInitalActivities('TICKET');
+        break;
+      case 20:
+
+        break;
+    // add other cases if needed
+    }
+  }
+
   final List<Widget> sections = [
     HomeScreenForBranchManager(),
     ReportScreen_BM(),
@@ -275,7 +137,6 @@ class DashboardScreenForBM extends StatelessWidget {
     DriverToggle(),
     CustomersScreenBm(),
     NewCustomerScreen(), //pending
-
     DashboardScreenForCMR(),
     TotalRaisedTickets(),
     PhoneOrders(),
@@ -306,8 +167,9 @@ class DashboardScreenForBM extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context);
+    CustomerCareWebMainProvider custPro = Provider.of<CustomerCareWebMainProvider>(context,listen: false);
 
-    Widget getMainContent() {
+      Widget getMainContent() {
       switch (sidebarProvider.selectedIndex) {
         case 0:
           if (sidebarProvider.showPhoneOrder == true) return PhoneOrders();

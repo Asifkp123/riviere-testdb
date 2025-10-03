@@ -292,7 +292,7 @@ Future<void> _showCustomBottomSheetAndNavigate(BuildContext context,String added
       if (customerDetailsModel != null) {
         final billId = DateTime.now().microsecondsSinceEpoch.toString();
         final userData = await salesmanPro.getUserData();
-        salesmanPro.productReturnAgreement(customerDetailsModel,billId,'',"SERVICE_REQUEST",products);
+        salesmanPro.productReturnAgreement(customerDetailsModel,billId,'',"SERVICE_REQUEST","RETURN",products);
         salesmanPro.notifyAgreementPdf(true);
         callNextReplacement(
           ProductServiceReturnAgreementScreen(

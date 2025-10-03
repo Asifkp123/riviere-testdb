@@ -17,8 +17,8 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../controllers/saleReportScreenController.dart';
 
 class ProductWiseSaleScreen extends StatelessWidget {
-  String userId;
-   ProductWiseSaleScreen({super.key,required this.userId});
+  String userId,routeId;
+   ProductWiseSaleScreen({super.key,required this.userId,required this.routeId,});
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +51,7 @@ class ProductWiseSaleScreen extends StatelessWidget {
                             onDateSelected: (DateTime selectedDate) async {
                               DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                               DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
-                              salesReportPro.fetchProductCounts(userId: userId, startDate: firstDate, endDate: endDate);
+                              salesReportPro.fetchProductCounts(userId: userId, startDate: firstDate, endDate: endDate, routeId: routeId);
                             },
                           );
                         },

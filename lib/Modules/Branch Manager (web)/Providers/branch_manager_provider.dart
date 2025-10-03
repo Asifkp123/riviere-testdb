@@ -1,0 +1,1179 @@
+import 'package:ant_design_flutter/ant_design_flutter.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
+import 'dart:typed_data';
+import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../Customer Care (Web)/modalClass/activityModel.dart';
+import '../../Customer Care (Web)/modalClass/modals.dart';
+import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
+import 'package:universal_html/html.dart' as web_file;
+
+class BranchManagerProvider extends ChangeNotifier{
+
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+
+
+  int activityBranchPageSize = 10;
+  DocumentSnapshot? activityBranchLastDocument;
+  List<List<DocumentSnapshot>> activityBranchpages = [];
+  int activityBranchCurrentPageIndex = -1;
+  bool isLoadingBranchFetchActivity = false;
+  int activityBranchDocCount = 0;
+  List<ActivityModel> activityBranchList = [];
+  List<ActivityModel> completeBranchActivityList = [];
+
+  List<ActivityModel> filterBranchActivityList = [];
+
+  TextEditingController activityBranchSearchController = TextEditingController();
+
+
+  Future<void> fetchBranchInitalActivities(String callType) async {
+    print("Activity fetch started for call type: $callType");
+    activityBranchpages.clear();
+    activityBranchList.clear();
+    filterBranchActivityList.clear();
+    activityBranchCurrentPageIndex = 0;
+    isLoadingBranchFetchActivity = true;
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    
+   String regionID= prefs.getString('regionId').toString();
+    notifyListeners();
+
+    try {
+      dynamic collectionRef;
+
+      if (callType == "Pending" || callType == "") {
+        collectionRef = db.collection("CUSTOMER_CARE_LOGS")
+            .where('REGION_ID',isEqualTo: regionID);
+      }
+      else if (callType == "MARK VACATION") {
+        print("Fetching MARK VACATION activities");
+        collectionRef = db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('REGION_ID',isEqualTo: regionID)
+            .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+            .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
+      }
+      else {
+        collectionRef = db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('REGION_ID',isEqualTo: regionID)
+            .where("CALL_TYPE", isEqualTo: callType);
+      }
+
+      final countQuery = collectionRef.count();
+      final snapshot = await countQuery.get();
+      activityBranchDocCount = snapshot.count!;
+      print(activityBranchDocCount);
+      print("activityDocCount");
+      notifyListeners();
+
+      // Modify query to avoid duplicate "where" condition
+// Fetch query
+      dynamic query;
+      if (callType == "Pending" || callType == "") {
+        query = db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('REGION_ID',isEqualTo: regionID)
+            .orderBy("CREATED_AT", descending: true)
+            .limit(activityBranchPageSize);
+      }
+      else if (callType == "MARK VACATION") {
+        query = db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('REGION_ID',isEqualTo: regionID)
+            .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+            .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
+            .orderBy("CREATED_AT", descending: true)
+            .limit(activityBranchPageSize);
+      } else if (callType == "PRODUCT RETURN") {
+        query = db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('REGION_ID',isEqualTo: regionID)
+            .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN")
+            .orderBy("CREATED_AT", descending: true)
+            .limit(activityBranchPageSize);
+      }else if (callType == "TICKET") {
+        query = db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('REGION_ID',isEqualTo: regionID)
+            .where("CALL_TYPE", isEqualTo: "TICKET")
+            .orderBy("CREATED_AT", descending: true)
+            .limit(activityBranchPageSize); // 👈 set a small limit for testing pagination
+      }
+      else {
+        query = db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('REGION_ID',isEqualTo: regionID)
+            .where("CALL_TYPE", isEqualTo: callType)
+            .orderBy("CREATED_AT", descending: true)
+            .limit(activityBranchPageSize);
+      }
+      final value1 = await query.get();
+
+      if (value1.docs.isNotEmpty) {
+        activityBranchpages.clear();
+        activityBranchList.clear();
+        filterBranchActivityList.clear();
+        activityBranchpages = [value1.docs];
+        activityBranchCurrentPageIndex = 0;
+        activityBranchLastDocument = value1.docs.last;
+        processFetchedActivities(value1.docs);
+        print("Fetched ${value1.docs.length} documentssssssssssssssssss");
+      } else {
+        activityBranchList.clear();
+        filterBranchActivityList.clear();
+        print("No documents found for CALL_TYPE: $callType");
+      }
+    } catch (e) {
+      print("Unable to fetch the activities: $e");
+    } finally {
+      isLoadingBranchFetchActivity = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> processFetchedActivities(List<DocumentSnapshot> docs) async {
+    print("Fetch data");
+    activityBranchList.clear();
+    filterBranchActivityList.clear();
+
+    // Correctly calculate the start serial number
+    int startSerialNumber =
+        activityBranchCurrentPageIndex * activityBranchPageSize + 1;
+
+    // Counters
+    int newCustomerFiveGallonTotal = 0;
+    int existingCustomerFiveGallonTotal = 0;
+    int phoneOrderCustomerFiveGallonTotal = 0;
+    int newCustomerMiniDispenserTotal = 0;
+    int existingCustomerMiniDispenserTotal = 0;
+    int phoneOrderCustomerMiniDispenserTotal = 0;
+
+    for (int i = 0; i < docs.length; i++) {
+      try {
+        var doc = docs[i];
+        print(doc.id+' FOKMRFKMRFR ');
+        Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+
+        ///shib commented dont delete
+        //fetching dsr bottle count
+        String dsrCount = '-';
+        // if(map["CUSTOMER_ID"] != null){
+        //   String customerId = map["CUSTOMER_ID"];
+        //   await db.collection("CUSTOMERS").doc(customerId).get().then((value){
+        //     if(value.exists){
+        //       Map<String, dynamic> custMap = value.data() as Map<String, dynamic>;
+        //       if(custMap['DSR_BOTTLES'] != null){
+        //         dsrCount = custMap['DSR_BOTTLES'].toString();
+        //       }
+        //     }
+        //   });
+        // }
+
+        if (map['DSR_BOTTLES'] != null) {
+          dsrCount = map['DSR_BOTTLES'].toString();
+        }
+
+        String callType =
+            map["CALL_TYPE"]?.toString().toUpperCase() ?? "EXISTING CUSTOMER";
+
+        String createdAt = "-";
+        if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
+          createdAt = (map["CREATED_AT"] as Timestamp).toDate().toString();
+        }
+        String formattedTime = "-";
+        if (map["TIME"] != null && map["TIME"] is String) {
+          try {
+            DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
+            formattedTime = DateFormat('hh:mm a').format(parsedTime);
+          } catch (e) {
+            formattedTime =
+            map["TIME"]; // Fallback to raw value if parsing fails
+          }
+        }
+        String formattedDate = "-";
+        if (map["DATE"] != null) {
+          if (map["DATE"] is Timestamp) {
+            formattedDate = DateFormat('dd-MM-yyyy')
+                .format((map["DATE"] as Timestamp).toDate());
+          } else if (map["DATE"] is String) {
+            try {
+              DateTime parsedDate = DateTime.parse(map["DATE"]);
+              formattedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+            } catch (e) {
+              formattedDate = map["DATE"]; // Fallback if parsing fails
+            }
+          }
+        }
+        String formattedVacationFromDate = "-";
+        if (map["VACATION_FROM"] != null) {
+          if (map["VACATION_FROM"] is Timestamp) {
+            formattedVacationFromDate = DateFormat('dd-MM-yyyy')
+                .format((map["VACATION_FROM"] as Timestamp).toDate());
+          } else if (map["VACATION_FROM"] is String) {
+            try {
+              DateTime parsedDate = DateTime.parse(map["VACATION_FROM"]);
+              formattedVacationFromDate =
+                  DateFormat('dd-MM-yyyy').format(parsedDate);
+            } catch (e) {
+              formattedVacationFromDate =
+              map["VACATION_FROM"]; // Fallback if parsing fails
+            }
+          }
+        }
+        String formattedNextDeliveryDate = "-";
+        if (map["VACATION_NEXT_DELIVERY_DATE"] != null) {
+          if (map["VACATION_NEXT_DELIVERY_DATE"] is Timestamp) {
+            formattedNextDeliveryDate = DateFormat('dd-MM-yyyy').format(
+                (map["VACATION_NEXT_DELIVERY_DATE"] as Timestamp).toDate());
+          } else if (map["VACATION_NEXT_DELIVERY_DATE"] is String) {
+            try {
+              DateTime parsedDate =
+              DateTime.parse(map["VACATION_NEXT_DELIVERY_DATE"]);
+              formattedNextDeliveryDate =
+                  DateFormat('dd-MM-yyyy').format(parsedDate);
+            } catch (e) {
+              formattedNextDeliveryDate = map[
+              "VACATION_NEXT_DELIVERY_DATE"]; // Fallback if parsing fails
+            }
+          }
+        }
+        String formattedVacationToDate = "-";
+        DateTime? vacationTo;
+        if (map["VACATION_TO"] != null) {
+          if (map["VACATION_TO"] is Timestamp) {
+            vacationTo = (map["VACATION_TO"] as Timestamp).toDate();
+            formattedVacationToDate = DateFormat('dd-MM-yyyy')
+                .format((map["VACATION_TO"] as Timestamp).toDate());
+          } else if (map["VACATION_TO"] is String) {
+            try {
+              DateTime parsedDate = DateTime.parse(map["VACATION_TO"]);
+              vacationTo = parsedDate;
+              formattedVacationToDate =
+                  DateFormat('dd-MM-yyyy').format(parsedDate);
+            } catch (e) {
+              formattedVacationToDate =
+              map["VACATION_TO"]; // Fallback if parsing fails
+            }
+          }
+        }
+        String shiftedDate = "-";
+        if (map["SHIFTING_DATE"] != null) {
+          if (map["SHIFTING_DATE"] is Timestamp) {
+            shiftedDate = DateFormat('dd-MM-yyyy')
+                .format((map["SHIFTING_DATE"] as Timestamp).toDate());
+          } else if (map["SHIFTING_DATE"] is String) {
+            try {
+              DateTime parsedDate = DateTime.parse(map["SHIFTING_DATE"]);
+              shiftedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+            } catch (e) {
+              shiftedDate = map["SHIFTING_DATE"]; // Fallback if parsing fails
+            }
+          }
+        }
+
+        String deliveryDate = "-";
+        if (map["DELIVARY_DATE"] != null) {
+          deliveryDate = map["DELIVARY_DATE"] ?? "-";
+        }
+
+        // String phoneOrderDeliveryDate = "-";
+        // if (map["PHONE_ORDER_DELIVERY_DATE"] != null) {
+        //   if (map["PHONE_ORDER_DELIVERY_DATE"] is Timestamp) {
+        //     phoneOrderDeliveryDate = DateFormat('dd-MM-yyyy')
+        //         .format(
+        //         (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate());
+        //   } else if (map["PHONE_ORDER_DELIVERY_DATE"] is String) {
+        //     try {
+        //       DateTime parsedDate = DateTime.parse(
+        //           map["PHONE_ORDER_DELIVERY_DATE"]);
+        //       phoneOrderDeliveryDate =
+        //           DateFormat('dd-MM-yyyy').format(parsedDate);
+        //     } catch (e) {
+        //       phoneOrderDeliveryDate =
+        //       map["PHONE_ORDER_DELIVERY_DATE"]; // Fallback if parsing fails
+        //     }
+        //   }
+        // }
+        String phoneOrderDeliveryDate = "-";
+        if (map["PHONE_ORDER_DELIVERY_DATE"] != null) {
+          phoneOrderDeliveryDate =
+              (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp)
+                  .toDate()
+                  .toString();
+        }
+        String calledStatus = "";
+        if (map["CALLED_STATUS"] != null) {
+          calledStatus = map["CALLED_STATUS"] ?? "-";
+        }
+
+        String calledBy = "";
+        if (map["CALLED_BY"] != null) {
+          calledBy = map["CALLED_BY"] ?? "-";
+        }
+        String calledDate = "";
+        if (map["CALLED_DATE"] != null) {
+          calledDate = map["CALLED_DATE"] ?? "-";
+        }
+        String calledTime = "";
+        if (map["CALLED_TIME"] != null) {
+          calledTime = map["CALLED_TIME"] ?? "-";
+        }
+
+        String subIssue = "";
+        if (map["SUB_ISSUE"] != null) {
+          subIssue = map["SUB_ISSUE"] ?? "-";
+        }
+        String subDetaiIssue = "";
+        if (map["SUB_DETAILS_ISSUE"] != null) {
+          subDetaiIssue = map["SUB_DETAILS_ISSUE"] ?? "-";
+        }
+
+        String mainIssue = "";
+        if (map["MAIN_ISSUE"] != null) {
+          mainIssue = map["MAIN_ISSUE"] ?? "-";
+        }
+        String phoneOrderStatus = map["PHONE_ORDER_STATUS"]?.toString() ?? "-";
+        String phoneOrderPaymentStatus =
+            map["PHONE_ORDER_PAYMENT_STATUS"]?.toString() ?? "-";
+
+        // Handle CREATED_AT as DateTime
+        DateTime createdAtDateTime =
+        DateTime.now(); // Default to current time if null
+        if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
+          createdAtDateTime = (map["CREATED_AT"] as Timestamp).toDate();
+        }
+
+        // IMPROVED: Comprehensive Five Gallon Bottle Count handling
+        String fiveGallonCount = "0"; // Default to "0"
+
+        // Method 1: Direct FIVE_GALLON_BOTTLE map (for phone orders)
+        if (map.containsKey("FIVE_GALLON_BOTTLE") &&
+            map["FIVE_GALLON_BOTTLE"] != null) {
+          try {
+            var fiveGallonData = map["FIVE_GALLON_BOTTLE"];
+            if (fiveGallonData is Map && fiveGallonData.containsKey("COUNT")) {
+              var count = fiveGallonData["COUNT"];
+              fiveGallonCount = count?.toString() ?? "0";
+              print(
+                  "Five Gallon Bottle Quantity from direct map: $fiveGallonCount");
+            }
+          } catch (e) {
+            print("Error processing direct Five Gallon data: $e");
+          }
+        }
+        // Method 2: Look in PRODUCTS for five gallon bottles (for new and existing customers)
+        else if (map.containsKey("PRODUCTS") && map["PRODUCTS"] is Map) {
+          try {
+            Map<String, dynamic> products =
+            Map<String, dynamic>.from(map["PRODUCTS"]);
+
+            // Look for products with "five" and "gallon" or "5" and "gallon" in the name/key
+            products.forEach((key, value) {
+              String productKey = key.toString().toLowerCase();
+              String productName = "";
+
+              if (value is Map && value.containsKey("NAME")) {
+                productName = value["NAME"]?.toString().toLowerCase() ?? "";
+              }
+
+              // Check both key and name for five gallon
+              bool isFiveGallon = (productKey.contains("five") &&
+                  productKey.contains("gallon")) ||
+                  (productKey.contains("5") && productKey.contains("gallon")) ||
+                  (productName.contains("five") &&
+                      productName.contains("gallon")) ||
+                  (productName.contains("5") && productName.contains("gallon"));
+
+              if (isFiveGallon &&
+                  value is Map &&
+                  value.containsKey("QUANTITY")) {
+                String qty = value["QUANTITY"]?.toString() ?? "0";
+                // Only update if we found something
+                if (qty != "0") {
+                  fiveGallonCount = qty;
+                  print(
+                      "Five Gallon Bottle Quantity from products: $fiveGallonCount (Product: $key)");
+                }
+              }
+            });
+          } catch (e) {
+            print("Error finding Five Gallon in products: $e");
+          }
+        }
+
+        // Method 3: Check for direct fields
+        if (fiveGallonCount == "0") {
+          List<String> possibleFieldNames = [
+            "FIVE_GALLON_COUNT",
+            "FIVE_GALLON",
+            "5_GALLON_COUNT",
+            "5_GALLON",
+            "BOTTLE_COUNT",
+            "FIVEGALLON"
+          ];
+
+          for (String fieldName in possibleFieldNames) {
+            if (map.containsKey(fieldName) && map[fieldName] != null) {
+              fiveGallonCount = map[fieldName].toString();
+              print(
+                  "Five Gallon Bottle Quantity from direct field $fieldName: $fiveGallonCount");
+              break;
+            }
+          }
+        }
+
+        // Method 4: Look for a REQUIRED_BOTTLES field
+        if (fiveGallonCount == "0" &&
+            map.containsKey("REQUIRED_BOTTLES") &&
+            map["REQUIRED_BOTTLES"] != null) {
+          fiveGallonCount = map["REQUIRED_BOTTLES"].toString();
+          print(
+              "Five Gallon Bottle Quantity from REQUIRED_BOTTLES: $fiveGallonCount");
+        }
+
+        // Method 5: Look for WEEKLY_CONSUMPTION as a fallback
+        if (fiveGallonCount == "0" &&
+            map.containsKey("WEEKLY_CONSUMPTION") &&
+            map["WEEKLY_CONSUMPTION"] != null) {
+          String weeklyConsumption = map["WEEKLY_CONSUMPTION"].toString();
+          if (weeklyConsumption != "-" && weeklyConsumption.isNotEmpty) {
+            fiveGallonCount = weeklyConsumption;
+            print(
+                "Five Gallon Bottle Quantity from WEEKLY_CONSUMPTION: $fiveGallonCount");
+          }
+        }
+
+        // If we still have no value, keep it as "0"
+        if (fiveGallonCount == "0") {
+          print("No Five Gallon Bottle data found.");
+        }
+
+        bool isUrgentOrder = false;
+        if (map["URGENT_ORDER"] != null) {
+          if (map["URGENT_ORDER"] is bool) {
+            isUrgentOrder = map["URGENT_ORDER"];
+          } else {
+            isUrgentOrder =
+                map["URGENT_ORDER"]?.toString().toLowerCase() == "yes" ||
+                    map["URGENT_ORDER"]?.toString().toLowerCase() == "true";
+          }
+        }
+
+        List<SelectedProduct> selectedProductsForCC = [];
+        if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
+          Map<String, dynamic> productsMap =
+          Map<String, dynamic>.from(map["PRODUCTS"]);
+          productsMap.forEach((productId, productData) {
+            if (productData is Map) {
+              try {
+                selectedProductsForCC.add(
+                  SelectedProduct.fromMap(
+                      productId, Map<String, dynamic>.from(productData)),
+                );
+              } catch (e) {
+                print("Error processing product $productId: $e");
+              }
+            }
+          });
+        }
+
+        dynamic imageData = map["image"];
+        String? imageUrl;
+        Uint8List? imageBytes;
+
+        if (imageData != null) {
+          try {
+            if (imageData is Blob) {
+              imageBytes =
+                  (imageData as Blob).bytes; // Convert Blob to Uint8List
+            } else if (imageData is String) {
+              imageUrl = imageData; // It's already a URL
+            }
+          } catch (e) {
+            print("Error handling image data: $e");
+          }
+        }
+
+        String custMessage = "";
+
+        if (map["CUSTOMER_MESSAGE"] != null) {
+          custMessage = map["CUSTOMER_MESSAGE"].toString();
+        }
+        print("kfhvkjskjvskd" + custMessage);
+
+        // Product counting logic with error handling
+        int miniDispenserCount = 0;
+        int bottleRack = 0;
+        int hotcoolDispenser = 0;
+
+        if (map.containsKey("PRODUCTS") && map["PRODUCTS"] is Map) {
+          try {
+            var products = map["PRODUCTS"];
+            products.forEach((key, value) {
+              if (value is Map) {
+                String productName = "";
+                String quantityStr = "0";
+
+                // Get product name
+                if (value.containsKey("NAME")) {
+                  productName = value["NAME"]?.toString().toLowerCase() ?? "";
+                } else {
+                  productName = key.toString().toLowerCase();
+                }
+
+                // Get quantity AS STRING first
+                if (value.containsKey("QUANTITY")) {
+                  quantityStr = value["QUANTITY"]?.toString() ?? "0";
+
+                  // Parse from string to int safely
+                  try {
+                    int quantity = int.parse(quantityStr);
+
+                    // Categorize products
+                    if (productName.contains("mini") &&
+                        productName.contains("dispenser")) {
+                      miniDispenserCount = quantity;
+                    } else if (productName.contains("hot") &&
+                        productName.contains("cool")) {
+                      hotcoolDispenser = quantity;
+                    } else if (productName.contains("bottle") &&
+                        productName.contains("rack")) {
+                      bottleRack = quantity;
+                    }
+                  } catch (e) {
+                    print(
+                        "Error parsing quantity '$quantityStr' for $productName: $e");
+                    // Keep the default 0 value
+                  }
+                }
+              }
+            });
+          } catch (e) {
+            print("Error processing products: $e");
+          }
+        }
+
+        String addedByRegion = map["ADDED_BY_REGION"]?.toString() ?? "-";
+        String addedByRoute =
+        (map["ADDED_BY_ROUTE"]?.toString().isEmpty ?? true)
+            ? (map["ADDED_BY_ROUTE_NUMBER"]?.toString() ?? "-")
+            : (map["ADDED_BY_ROUTE"]?.toString() ?? "-");
+
+        String addedByCustomerType =
+        (map["ADDED_BY_CUSTOMER_TYPE"]?.toString().isEmpty ?? true)
+            ? (map["ADDED_BY_CUSTOMER_CATEGORY"]?.toString() ?? "-")
+            : (map["ADDED_BY_CUSTOMER_TYPE"]?.toString() ?? "-");
+
+        String addedByCustomerName =
+            map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
+        String addedByBuildingName =
+            map["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-";
+        // Update totals based on call type
+        try {
+          int fiveGallonCountInt = int.tryParse(fiveGallonCount) ?? 0;
+
+          if (callType == "NEW CUSTOMER") {
+            newCustomerFiveGallonTotal += fiveGallonCountInt;
+            newCustomerMiniDispenserTotal += miniDispenserCount;
+          } else if (callType == "EXISTING CUSTOMER") {
+            existingCustomerFiveGallonTotal += fiveGallonCountInt;
+            existingCustomerMiniDispenserTotal += miniDispenserCount;
+          } else if (callType == "PHONEORDER") {
+            phoneOrderCustomerFiveGallonTotal += fiveGallonCountInt;
+            phoneOrderCustomerMiniDispenserTotal += miniDispenserCount;
+          }
+        } catch (e) {
+          print("Error updating totals: $e");
+        }
+
+        double shiftLocLat = (map["SHIFTED_STREET_LAT"]) ?? 0;
+        double shiftLocLong = (map["SHIFTED_STREET_LONG"]) ?? 0;
+        String shiftedStatus = map["SHIFTED_STATUS"]?.toString() ?? "-";
+
+        // Handle SCHEDULED DATE
+        String rescheduledDate = "-";
+        if (map["PHONE_ORDER_SCHEDULED_DATE"] != null &&
+            map["PHONE_ORDER_SCHEDULED_DATE"] != null) {
+          if (map["PHONE_ORDER_SCHEDULED_DATE"] is Timestamp) {
+            rescheduledDate = DateFormat('dd-MM-yyyy').format(
+                (map["PHONE_ORDER_SCHEDULED_DATE"] as Timestamp).toDate());
+          } else if (map["PHONE_ORDER_SCHEDULED_DATE"] is String) {
+            try {
+              DateTime parsedDate =
+              DateTime.parse(map["PHONE_ORDER_SCHEDULED_DATE"]);
+              rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+            } catch (e) {
+              rescheduledDate = map["PHONE_ORDER_SCHEDULED_DATE"];
+            }
+          }
+        }
+
+        String cancelledOrderStatus =
+            map["CANCELLED_ORDER_STATUS"]?.toString() ?? "-";
+
+        // Handle image
+        Uint8List? transactionBytes;
+        if (map["TRANSACTION_IMAGE"] != null) {
+          try {
+            if (map["TRANSACTION_IMAGE"] is Blob) {
+              transactionBytes = (map["TRANSACTION_IMAGE"] as Blob).bytes;
+            }
+          } catch (e) {
+            print("Error handling image data: $e");
+          }
+        }
+
+        Map<String, dynamic>? productReturnData;
+        if (map["PRODUCT_RETURN_DATA"] != null &&
+            map["PRODUCT_RETURN_DATA"] is Map) {
+          productReturnData =
+          Map<String, dynamic>.from(map["PRODUCT_RETURN_DATA"]);
+          // Ensure nested structure is preserved
+          if (productReturnData!['fiveGallonBottle'] != null &&
+              productReturnData!['fiveGallonBottle'] is Map) {
+            productReturnData!['fiveGallonBottle'] = Map<String, dynamic>.from(
+                productReturnData!['fiveGallonBottle']);
+          }
+          if (productReturnData!['products'] != null &&
+              productReturnData!['products'] is Map) {
+            productReturnData!['products'] =
+            Map<String, dynamic>.from(productReturnData!['products']);
+          }
+        }
+
+        Uint8List? transactionImage;
+        if (map["TRANSACTION_IMAGE"] != null) {
+          try {
+            if (map["TRANSACTION_IMAGE"] is Blob) {
+              transactionImage = (map["TRANSACTION_IMAGE"] as Blob).bytes;
+            }
+          } catch (e) {
+            print("Error handling image data: $e");
+          }
+        }
+        DateTime? returnDate;
+        if (map["RETURN_DATE"] != null) {
+          if (map["RETURN_DATE"] is Timestamp) {
+            returnDate = (map["RETURN_DATE"] as Timestamp).toDate();
+          } else if (map["RETURN_DATE"] is String) {
+            try {
+              returnDate = DateTime.parse(map["RETURN_DATE"]);
+            } catch (e) {
+              returnDate = null;
+            }
+          }
+        }
+        // Add to activity list
+        activityBranchList.add(ActivityModel(
+          startSerialNumber + i,
+          // Correct serial number calculation
+          doc.id,
+          map["CALL_TYPE"] ?? "-",
+          map["COMPLAINT_BRIEF"] ?? "-",
+          createdAt,
+          map["CUSTOMER_ID"] ?? "-",
+          custMessage,
+          map["CUSTOMER_NAME"] ?? "-",
+          map["CUSTOMER_PHONE_NUMBERS"] ?? [],
+          map["REGION"] ?? "-",
+          map["ROUTE"] ?? map["ROUTE_NUMBER"] ?? "-",
+          formattedDate,
+          map["FORWARDED_BY_ID"] ?? "-",
+          map["ADDED_BY_NAME"] ?? "-",
+          map["ISSUE"] ?? "-",
+          map["ROLE"] ?? "-",
+          formattedTime,
+          map["BUILDING_NAME"] ?? "-",
+          map["CUSTOMER_CATEGORY"] ?? "-",
+          map["DELIVARY_DAY"] ?? "-",
+          map["FLOOR"] ?? "-",
+          map["ROOM_NUMBER"] ?? "-",
+          formattedVacationFromDate,
+          formattedVacationToDate,
+          vacationTo,
+          map["ASSIGNED_TO"] ?? "-",
+          map["DELIVERY_DAY"] ?? "-",
+          map["DSR_IN_SHIFT"] ?? "-",
+          map["LAND_MARK"] ?? "-",
+          shiftedDate,
+          map["SHIFTED_BUILDING_NAME"] ?? "-",
+          map["SHIFTED_BUILDING_NUMBER"] ?? "-",
+          map["SHIFTED_FLOOR"] ?? "-",
+          map["SHIFTED_LAND_MARK"] ?? "-",
+          map["SHIFTED_ROOM_NUMBER"] ?? "-",
+          map["SHIFTED_STREET_NAME"] ?? "-",
+          map["SHIFTED_REGION"] ?? "-",
+          map["SHIFTED_ROUTE"] ?? "-",
+          //map["WEEKLY_CONSUMPTION"] ?? "-",
+          dsrCount,
+          map["LOCATION"] ?? "-",
+          map["STREET_NAME"] ?? "-",
+          map["MAIN_ROAD"] ?? "-",
+          fiveGallonCount,
+          miniDispenserCount.toString(),
+          bottleRack.toString(),
+          hotcoolDispenser.toString(),
+          deliveryDate,
+          // map["COMPLAINT_STATUS"] ?? "-",
+          map["COMPLAINT_STATUS"] ??
+              map["CUSTOMER_STATUS"]?.toString() ??
+              "PENDING",
+          formattedNextDeliveryDate,
+          imageBytes,
+          map["PAYMENT_TYPE"] ?? "-",
+          map["REQUIRED_BOTTLES"] ?? 0,
+          map["NEW_REGION"] ?? "-",
+          map["NEW_ROUTE"] ?? "-",
+          map["NEW_CUSTOMERCATEGORY"] ?? "-",
+          map["NEW_BUILDINGNAME"] ?? "-",
+          map["NEW_CUSTOMERNAME"] ?? "-",
+          selectedProductsForCC,
+          isUrgentOrder,
+          phoneOrderDeliveryDate,
+          calledStatus,
+          calledBy,
+          calledDate,
+          calledTime,
+          subIssue,
+          subDetaiIssue,
+          mainIssue,
+          createdAtDateTime,
+          phoneOrderStatus,
+          phoneOrderPaymentStatus,
+          map["CUSTOMER_PHONE"],
+          map["SHIFTING_LOCATION"]?.toString() ?? "No Location selected",
+          map["CANCELLATION_REASON"] ?? "",
+          shiftLocLat,
+          shiftLocLong,
+          shiftedStatus,
+          addedByRegion,
+          addedByRoute,
+          addedByCustomerType,
+          addedByCustomerName,
+          addedByBuildingName,
+          map["VACATION_STATUS"] ?? "",
+          map["COMPLAINT_STATUS"] ?? "",
+          rescheduledDate,
+          map["DSR_BOTTLES"] ?? 0,
+          map["ATTENDED_BY_NAME"] ?? "",
+          cancelledOrderStatus,
+          map["ASSIGNED_ROUTE"] ?? "",
+          map["RETURN_STATUS"] ?? "PENDING",
+          productReturnData,
+          map['CALL_TYPE_STATUS'] ?? "PENDING",
+          transactionBytes,
+          returnDate,
+          map["remark"]?.toString() ??"-",
+        ));
+      } catch (e, stacktrace) {
+        print("Unable to fetch activity data: $e");
+        print("Stack trace: $stacktrace");
+      }
+    }
+
+    filterBranchActivityList = List.from(activityBranchList);
+    print('${filterBranchActivityList.length} filterActivityList LIST LENGTH');
+    notifyListeners();
+  }
+
+  bool isFetching=false;
+  void fetchPreviousActivity() {
+    print("Previous activity");
+
+    // Ensure we don't go below the first page
+    if (activityBranchCurrentPageIndex <= 1) return;
+
+    // Decrement page index
+    activityBranchCurrentPageIndex--;
+
+    // Clear existing list
+    activityBranchList.clear();
+    filterBranchActivityList.clear();
+
+    // If we have the page in our loaded pages, use it
+    if (activityBranchpages.isNotEmpty &&
+        activityBranchCurrentPageIndex - 1 < activityBranchpages.length) {
+      // Update last document to the last document of the previous page
+      activityBranchLastDocument = activityBranchpages[activityBranchCurrentPageIndex - 1].last;
+
+      // Process the documents for this page, replacing existing data
+      processFetchedActivities(activityBranchpages[activityBranchCurrentPageIndex - 1]);
+    }
+
+    notifyListeners();
+  }
+
+  bool _isBranchFetching = false;
+
+  bool get isBranchFetching => _isBranchFetching;
+
+  Future<void> fetchNextActivity(String callType) async {
+    if (_isBranchFetching) return; // Prevent multiple fetches
+    _isBranchFetching = true;
+    print("Next activity fetch started");
+
+    // Check if we've reached the total number of pages
+    int totalPages = (activityBranchDocCount / activityBranchPageSize).ceil();
+    if (activityBranchCurrentPageIndex >= totalPages) {
+      print("Reached end of pages");
+      return;
+    }
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+
+    String regionID= prefs.getString('regionId').toString();
+    isLoadingBranchFetchActivity = true;
+    notifyListeners();
+
+    try {
+      // Use startAfterDocument to ensure we get the next set of documents
+      dynamic query = db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where('REGION_ID',isEqualTo: regionID)
+          .where("CALL_TYPE", isEqualTo: callType)
+          .orderBy("CREATED_AT", descending: true)
+          .startAfterDocument(activityBranchLastDocument!)
+          .limit(activityBranchPageSize);
+
+      final value1 = await query.get();
+
+      if (value1.docs.isNotEmpty) {
+        // Clear the existing activity list instead of appending
+        // activityList.clear();
+        // filterActivityList.clear();
+
+        // Add the new page of documents to activityPages
+        activityBranchpages.add(value1.docs);
+
+        // Update the last document for subsequent pagination
+        activityBranchLastDocument = value1.docs.last;
+
+        // Increment current page index
+        activityBranchCurrentPageIndex++;
+
+        // Process the new documents, replacing the existing data
+        processFetchedActivities(value1.docs);
+
+        print(
+            "Fetched ${value1.docs.length} documents for page $activityBranchCurrentPageIndex");
+      } else {
+        print("No more documents to load");
+      }
+    } catch (error) {
+      print("Failed to fetch next activity: $error");
+    } finally {
+      isLoadingBranchFetchActivity = false;
+      _isBranchFetching = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchActivityAtPage(int pageIndex, String callType) async {
+    if (pageIndex < 0 ||
+        pageIndex >= (activityBranchDocCount / activityBranchPageSize).ceil()) {
+      print("Invalid pageIndex: $pageIndex, max pages: ${(activityBranchDocCount / activityBranchPageSize).ceil()}");
+      return;
+    }
+
+    print("Fetching page: $pageIndex, PageSize: $activityBranchPageSize, CallType: $callType");
+
+    // Check if the page is already cached and has data
+    if (pageIndex < activityBranchpages.length &&
+        activityBranchpages[pageIndex].isNotEmpty) {
+      print("Using cached page $pageIndex");
+      isLoadingBranchFetchActivity = true;
+      notifyListeners();
+      activityBranchCurrentPageIndex = pageIndex;
+      processFetchedActivities(activityBranchpages[pageIndex]);
+      isLoadingBranchFetchActivity = false;
+      notifyListeners();
+      return;
+    } else if (pageIndex < activityBranchpages.length &&
+        activityBranchpages[pageIndex].isEmpty) {
+      print("Cached page $pageIndex is empty, refetching...");
+      // Remove the empty cached page so it gets refetched
+      activityBranchpages[pageIndex] = [];
+    }
+
+    // Prevent concurrent fetches
+    if (isLoadingBranchFetchActivity) {
+      print("Fetch skipped: Already loading for page $pageIndex");
+      return;
+    }
+
+    isLoadingBranchFetchActivity = true;
+    notifyListeners();
+
+    try {
+      // Fetch the specific page directly
+      await fetchSpecificActivityPage(pageIndex, callType);
+
+      // Check if the page was successfully fetched
+      if (pageIndex < activityBranchpages.length) {
+        activityBranchCurrentPageIndex = pageIndex;
+        processFetchedActivities(activityBranchpages[pageIndex]);
+      } else {
+        print("Failed to fetch page $pageIndex: Not added to activityBranchpages");
+      }
+    } catch (e) {
+      print("Error fetching page $pageIndex: $e");
+    } finally {
+      isLoadingBranchFetchActivity = false;
+      notifyListeners();
+    }
+  }
+
+  DateTime? fromDate;
+  DateTime? toDate;
+  ValueNotifier<String?> selectedActivityRegion = ValueNotifier<String?>(null);
+  ValueNotifier<String?> selectedActivityRoute = ValueNotifier<String?>(null);
+
+  Future<void> fetchSpecificActivityPage(int pageIndex, String callType) async {
+    try {
+      print("Fetching specific activity page: $pageIndex for callType: $callType");
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+
+      String regionID= prefs.getString('regionId').toString();
+      // Build the base query with filters
+      firestore.Query<Map<String, dynamic>> query = db.collection("CUSTOMER_CARE_LOGS").where('REGION_ID',isEqualTo: regionID);
+
+      // Apply call type filter
+      if (callType == "Pending") {
+        // No additional filter for pending
+      } else if (callType == "MARK VACATION") {
+        query = query
+            .where('REGION_ID',isEqualTo: regionID)
+            .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+            .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
+      } else if (callType == "PRODUCT RETURN") {
+        query = query.where("CALL_TYPE", isEqualTo: "PRODUCT RETURN").where('REGION_ID',isEqualTo: regionID);
+      } else {
+        query = query.where("CALL_TYPE", isEqualTo: callType).where('REGION_ID',isEqualTo: regionID);
+      }
+
+      // Apply search filter
+      if (activityBranchSearchController.text.isNotEmpty) {
+        query = query.where("SEARCHABLE_FIELD",
+            arrayContainsAny: [activityBranchSearchController.text]);
+      }
+
+      // Apply date filters
+      if (fromDate != null) {
+        query = query.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+      }
+      if (toDate != null) {
+        DateTime endOfDay =
+        DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        query = query.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+      }
+
+      // Apply region filter
+      if (selectedActivityRegion.value != null &&
+          selectedActivityRegion.value!.isNotEmpty &&
+          selectedActivityRegion.value != "Select Region") {
+        query = query.where("REGION", isEqualTo: selectedActivityRegion.value);
+      }
+
+      // Apply route filter
+      if (selectedActivityRoute.value != null &&
+          selectedActivityRoute.value!.isNotEmpty &&
+          selectedActivityRoute.value != "Select Route") {
+        query = query.where("ROUTE", isEqualTo: selectedActivityRoute.value);
+      }
+
+      // Order by date descending
+      query = query.orderBy("CREATED_AT", descending: true);
+
+      // For direct page navigation, we need to skip to the specific page
+      // Calculate how many documents to skip
+      int documentsToSkip = pageIndex * activityBranchPageSize;
+
+      if (documentsToSkip > 0) {
+        // Get a cursor document by fetching documents up to the skip position
+        var cursorQuery = query.limit(documentsToSkip);
+        var cursorSnapshot = await cursorQuery.get();
+
+        if (cursorSnapshot.docs.length == documentsToSkip) {
+          // Use the last document as cursor for the actual query
+          query = query.startAfterDocument(cursorSnapshot.docs.last);
+        } else {
+          // Not enough documents to skip to this page
+          print("Not enough documents to reach page $pageIndex");
+          return;
+        }
+      }
+
+      // Limit to page size
+      query = query.limit(activityBranchPageSize);
+
+      // Execute the query
+      final snapshot = await query.get();
+      final documents = snapshot.docs;
+      print("Fetched ${documents.length} documents for page $pageIndex");
+
+      // Ensure activityPages has enough slots
+      while (activityBranchpages.length <= pageIndex) {
+        activityBranchpages.add([]); // Add empty lists for unfetched pages
+      }
+
+      // Store the fetched documents
+      activityBranchpages[pageIndex] = documents;
+    } catch (e) {
+      print("Error fetching specific activity page $pageIndex: $e");
+      throw e;
+    }
+  }
+
+  int ticketRaisedBranchResolvedCount = 0;
+  int ticketRaisedBranchPendingCount = 0;
+  int totalTicketsRaisedBranchWise = 0;
+  Future<void> fetchAllActivitiesTicketRaisedCount() async {
+    ticketRaisedBranchResolvedCount = 0;
+    ticketRaisedBranchPendingCount = 0;
+    totalTicketsRaisedBranchWise = 0;
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String regionID= prefs.getString('regionId').toString();
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS").where('REGION_ID',isEqualTo: regionID);
+
+    // ✅ Prepare queries
+    final completedCountFuture = collection
+        .where("CALL_TYPE", isEqualTo: 'TICKET')
+        .where("COMPLAINT_STATUS", isEqualTo: 'COMPLETED')
+        .count()
+        .get();
+
+    final pendingCountFuture = collection
+        .where("CALL_TYPE", isEqualTo: 'TICKET')
+          .where("COMPLAINT_STATUS", isEqualTo: 'PENDING')
+        .count()
+        .get();
+
+    final totalCountFuture = collection
+        .where("CALL_TYPE", isEqualTo: 'TICKET')
+        .count()
+        .get();
+
+    // ✅ Execute in parallel
+    final results = await Future.wait([
+      totalCountFuture,
+      pendingCountFuture,
+      completedCountFuture,
+    ]);
+
+    // ✅ Assign values safely
+    totalTicketsRaisedBranchWise  = results[0].count ?? 0;
+    ticketRaisedBranchPendingCount  = results[1].count ?? 0;
+    ticketRaisedBranchResolvedCount = results[2].count ?? 0;
+
+
+    notifyListeners();
+  }
+
+
+  void excelForBranchTickets(List<ActivityModel> payedList) async {
+    notifyListeners();
+    print('jjJJJnFJRNF jrf');
+    final xlsio.Workbook workbook = xlsio.Workbook();
+    final xlsio.Worksheet sheet = workbook.worksheets[0];
+    final List<Object> list = [
+      'SL NO',
+      'Agent',
+      'Region',
+      'Route',
+      'Customer Name',
+      'Customer ID',
+      'Mobile Number',
+      'Service Day',
+      'DSR',
+      '5 Gallon Bottle',
+      'Mini Dispenser',
+      'Address',
+      'Building Name',
+      'Floor Number',
+      'Room Number',
+      'Customer Message',
+      'Assigned to',
+      'Date',
+      'Time'
+
+
+    ];
+    const int firstRow = 1;
+
+    const int firstColumn = 1;
+
+    const bool isVertical = false;
+
+    sheet.importList(list, firstRow, firstColumn, isVertical);
+    int i = 1;
+    for (var element in payedList) {
+      double amount = 0;
+
+      i++;
+      final List<Object> list = [
+      element.sl,
+        element.agentName,
+        element.customerRegion,
+        element.customerRoute,
+        element.customerName,
+        element.customerId,
+        "${element.customerPhoneNumber[0]?? '-'}",
+        element.deliveryDay,
+        element.dsrBottles,
+        element.fiveGallon,
+        element.minidispenser,
+        "${element.streetName},${element.mainRoad},${element.landMark}",
+        element.customerBuildingName,
+        element.customerFloorNo,
+        element.customerRoomNo,
+        element.customerMessage,
+        element.assignedTo,
+        element.date,
+        element.time,
+      ];
+      final int firstRow = i;
+
+      const int firstColumn = 1;
+
+      const bool isVertical = false;
+
+      sheet.importList(list, firstRow, firstColumn, isVertical);
+    }
+
+    sheet.getRangeByIndex(1, 1, 1, 4).autoFitColumns();
+    final List<int> bytes = workbook.saveAsStream();
+    // workbook.dispose();
+    if (!kIsWeb) {
+      /// Need to un comment for web
+    } else {
+      print('FRIFRFR');
+
+      /// comment  below code if debugg error in mobile app - also comment import web_file
+
+      var blob = web_file.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          'native');
+
+      var anchorElement = web_file.AnchorElement(
+        href: web_file.Url.createObjectUrlFromBlob(blob).toString(),
+      )
+        ..setAttribute("download", "BranchRaisedTickets.xlsx")
+        ..click();
+
+      /// comment end
+    }
+  }
+  void generateTicketExcel(List<ActivityModel> ticketsList){
+    excelForBranchTickets(ticketsList,);
+  }
+
+
+
+}

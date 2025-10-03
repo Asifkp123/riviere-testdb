@@ -6675,6 +6675,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN")
             .orderBy("CREATED_AT", descending: true)
             .limit(activityPageSize);
+      }else if (callType == "TICKET") {
+        query = db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "TICKET")
+            .orderBy("CREATED_AT", descending: true)
+            .limit(activityPageSize); // 👈 set a small limit for testing pagination
       }
       else {
         query = db
@@ -8487,6 +8493,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     filterActivityList = List.from(activityList);
+    print('${filterActivityList.length} filterActivityList LIST LENGTH');
     notifyListeners();
   }
 
