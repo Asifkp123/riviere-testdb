@@ -1281,8 +1281,14 @@ class BranchManagerProvider extends ChangeNotifier{
 
   String fromDateTextView='From Date';
   String toDateTextView='To Date';
+  String selectedMonth='Select Month';
+  String selectedWeek='Select Week';
 
   void clearDate(){
+    selectedMonth='Select Month';
+    selectedWeek='Select Week';
+    _selectedWeekStartDate=null;
+    _selectedMonthDate=null;
     _selectedFromDate=null;
     _selectedToDate=null;
     fromDateTextView='From Date';
@@ -1305,6 +1311,8 @@ class BranchManagerProvider extends ChangeNotifier{
       fromDateTextView=outputFormat.format(_selectedFromDate!).toString();
       toDateTextView='To Date';
       _selectedToDate=null;
+      selectedMonth='Select Month';
+      _selectedMonthDate=null;
       notifyListeners();
 
       // 👇 trigger fetch with new date filter
@@ -1346,6 +1354,7 @@ class BranchManagerProvider extends ChangeNotifier{
       pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
 
       _selectedWeekStartDate = startOfWeek;
+      selectedWeek=getWeekWithMonthYear(_selectedWeekStartDate!);
       notifyListeners();
 
       // 👇 trigger fetch with the new filter
@@ -1364,11 +1373,36 @@ class BranchManagerProvider extends ChangeNotifier{
 
     if (pickedDate != null) {
       _selectedMonthDate = pickedDate;
+      selectedMonth= DateFormat('MMM').format(_selectedMonthDate!);
       notifyListeners();
 
       // 👇 trigger fetch with the new filter
       await fetchBranchInitalActivities(callType);
     }
+  }
+  String getWeekWithMonthYear(DateTime date) {
+    // Get week number of the month
+    int weekOfMonth = ((date.day - 1) / 7).floor() + 1;
+
+    // Get month name
+    String monthName = DateFormat('MMMM').format(date);
+
+    // Get year
+    int year = date.year;
+
+    // Add suffix for week number (1st, 2nd, 3rd, 4th...)
+    String suffix;
+    if (weekOfMonth == 1) {
+      suffix = "1st";
+    } else if (weekOfMonth == 2) {
+      suffix = "2nd";
+    } else if (weekOfMonth == 3) {
+      suffix = "3rd";
+    } else {
+      suffix = "${weekOfMonth}th";
+    }
+
+    return "$suffix week of $monthName $year";
   }
 
 

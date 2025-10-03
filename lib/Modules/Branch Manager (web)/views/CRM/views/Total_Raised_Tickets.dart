@@ -619,7 +619,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                                 ),
                                                 SizedBox(width: 5),
                                                 Text(
-                                                  "Select Week",
+                                                  crmPro.selectedWeek,
                                                   style: TextStyle(
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w400,
@@ -665,7 +665,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                                 ),
                                                 SizedBox(width: 5),
                                                 Text(
-                                                  "Select Month",
+                                                crmPro.selectedMonth,
                                                   style: TextStyle(
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w400,
