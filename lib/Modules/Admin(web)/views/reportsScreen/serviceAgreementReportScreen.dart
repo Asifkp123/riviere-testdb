@@ -383,7 +383,8 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                           queryText: adPro.agreementSearchController.text,
                                           regionQuery: adPro.selectedRegionForCustomerReport,
                                           routeNumber: adPro.selectedRouteNoForReport,
-                                          serviceDayQuery: adPro.selectedServiceDayForReport,);
+                                          serviceDayQuery: adPro.selectedServiceDayForReport,
+                                        );
                                       },
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(
@@ -674,7 +675,7 @@ class NewAgreementTable extends StatelessWidget {
     final agreementProvider = Provider.of<AdminProvider>(context);
     final paginationProvider = Provider.of<PaginationProvider>(context);
 
-    if (agreementProvider.isLoadingFetchPendingTask) {
+    if (agreementProvider.isLoadingServiceAgreements) {
       return const Padding(
         padding: EdgeInsets.all(32.0),
         child: Center(child: CircularProgressIndicator(color: Color(0xFF3F9DFF),),),
@@ -861,10 +862,10 @@ Widget _buildProductAndQuantityCell(ServiceAgreementModel model) {
     productNames.add("Five Gallon - Facility");
     productQuantities.add(model.fiveGallonBottle?['FACILITY'].toString() ?? "0");
   }
-  if ((model.fiveGallonBottle?['TOTAL_COUNT'] ?? 0) > 0) {
-    productNames.add("Five Gallon - Sales");
-    productQuantities.add(model.fiveGallonBottle?['TOTAL_COUNT'].toString() ?? "0");
-  }
+  // if ((model.fiveGallonBottle?['TOTAL_COUNT'] ?? 0) > 0) {
+  //   productNames.add("Five Gallon - Sales");
+  //   productQuantities.add(model.fiveGallonBottle?['TOTAL_COUNT'].toString() ?? "0");
+  // }
 
   /// Other Products
   if ((model.products?['HOT_COOL_DISPENSER'] ?? 0) > 0) {
@@ -907,7 +908,7 @@ class ExtraAgreementTable extends StatelessWidget {
     final agreementProvider = Provider.of<AdminProvider>(context);
     final paginationProvider = Provider.of<PaginationProvider>(context);
 
-    if (agreementProvider.isLoadingFetchPendingTask) {
+    if (agreementProvider.isLoadingServiceAgreements) {
       return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator(color: Color(0xFF3F9DFF),)));
     }
 
@@ -1037,7 +1038,7 @@ class ReturnAgreementTable extends StatelessWidget {
     final agreementProvider = Provider.of<AdminProvider>(context);
     final paginationProvider = Provider.of<PaginationProvider>(context);
 
-    if (agreementProvider.isLoadingFetchPendingTask) {
+    if (agreementProvider.isLoadingServiceAgreements) {
       return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator(color: Color(0xFF3F9DFF),)));
     }
 
@@ -1174,7 +1175,7 @@ class LostAgreementTable extends StatelessWidget {
     final agreementProvider = Provider.of<AdminProvider>(context);
     final paginationProvider = Provider.of<PaginationProvider>(context);
 
-    if (agreementProvider.isLoadingFetchPendingTask) {
+    if (agreementProvider.isLoadingServiceAgreements) {
       return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator(color: Color(0xFF3F9DFF),)));
     }
 
@@ -1313,7 +1314,7 @@ class CancelAgreementTable extends StatelessWidget {
     final agreementProvider = Provider.of<AdminProvider>(context);
     final paginationProvider = Provider.of<PaginationProvider>(context);
 
-    if (agreementProvider.isLoadingFetchPendingTask) {
+    if (agreementProvider.isLoadingServiceAgreements) {
       return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator(color: Color(0xFF3F9DFF),)));
     }
 
@@ -1645,12 +1646,13 @@ class paginationWidget extends StatelessWidget {
           },
           onNextPage: (callType) {
             provider.fetchServiceAgreementsAtPage(
-              provider.serviceAgreementCurrentPageIndex - 1,
+              provider.serviceAgreementCurrentPageIndex + 1,
               customerTypeQuery:provider.selectedCustomerType,
               queryText: provider.agreementSearchController.text,
               regionQuery: provider.selectedRegionForCustomerReport,
               routeNumber: provider.selectedRouteNoForReport,
-              serviceDayQuery: provider.selectedServiceDayForReport,);
+              serviceDayQuery: provider.selectedServiceDayForReport,
+                );
           },
           // Optional: Customize colors
           selectedColor: const Color(0xFF3F9DFF),

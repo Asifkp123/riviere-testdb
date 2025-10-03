@@ -11465,10 +11465,17 @@ class AdminProvider with ChangeNotifier {
 
   ///search customers
 
-  static final SearchClient _client = SearchClient(
+    static final SearchClient _client = SearchClient(
     appId: 'Z1LKBOALVV',
     apiKey: 'f164031d32ef57a50209bebddca37df1',
   );
+
+  static final SearchClient _service = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: 'd0a20899f1be38ea6ce4d1e6fb5b2d2a',
+  );
+
+
 
   Future<List<CustomerReportModel>> searchAllCustomers({
     String? queryText,
@@ -13671,7 +13678,7 @@ class AdminProvider with ChangeNotifier {
 
   void setSelectedServiceAgreementFilter(String filter,BuildContext context) {
     _selectedServiceAgreementFilter = filter;
-    fetchInitialServiceAgreements();
+    // fetchInitialServiceAgreements();
     notifyListeners();
   }
 
@@ -14386,12 +14393,12 @@ class AdminProvider with ChangeNotifier {
         final results = await searchAllServiceAgreements(
           queryText: queryText,
           regionQuery: regionQuery,
-          salesManQuery: salesManQuery,
-          customerTypeQuery: customerTypeQuery,
-          serviceDayQuery: serviceDayQuery,
-          routeNumber: routeNumber,
-          fromDate: fromDate,
-          toDate: toDate,
+          // salesManQuery: salesManQuery,
+          // customerTypeQuery: customerTypeQuery,
+          // serviceDayQuery: serviceDayQuery,
+          // routeNumber: routeNumber,
+          // fromDate: fromDate,
+          // toDate: toDate,
           page: 0,
         );
 
@@ -14430,12 +14437,12 @@ class AdminProvider with ChangeNotifier {
         page: pageIndex,
         queryText: queryText,
         regionQuery: regionQuery,
-        salesManQuery: salesManQuery,
-        customerTypeQuery: customerTypeQuery,
-        serviceDayQuery: serviceDayQuery,
-        routeNumber: routeNumber,
-        fromDate: fromDate,
-        toDate: toDate,
+        // salesManQuery: salesManQuery,
+        // customerTypeQuery: customerTypeQuery,
+        // serviceDayQuery: serviceDayQuery,
+        // routeNumber: routeNumber,
+        // fromDate: fromDate,
+        // toDate: toDate,
       );
 
       assignSerialNumbersAgreements(
@@ -14466,13 +14473,15 @@ class AdminProvider with ChangeNotifier {
     DateTime? toDate,
     int page = 0,
   }) async {
+    print(regionQuery);
+    print("regionQueryregionQueryregionQuery");
     try {
       final filterableFields = {
-        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
+        // 'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
         'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
-        'ADDED_BY_NAME': (salesManQuery == null || salesManQuery == "Salesman") ? null : salesManQuery,
-        'CUSTOMER_CATEGORY': (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
-        'DELIVERY_DAY': (serviceDayQuery == null || serviceDayQuery == "Service Day") ? null : serviceDayQuery,
+        // 'ADDED_BY_NAME': (salesManQuery == null || salesManQuery == "Salesman") ? null : salesManQuery,
+        // 'CUSTOMER_CATEGORY': (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
+        // 'DELIVERY_DAY': (serviceDayQuery == null || serviceDayQuery == "Service Day") ? null : serviceDayQuery,
       };
 
       List<String> filtersList = [];
@@ -14481,30 +14490,34 @@ class AdminProvider with ChangeNotifier {
           filtersList.add('$key:"$value"');
         }
       });
-
-      if (fromDate != null && toDate != null) {
-        filtersList.add(
-          'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
-        );
-      }
+      //
+      // if (fromDate != null && toDate != null) {
+      //   filtersList.add(
+      //     'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
+      //   );
+      // }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+      if (
+      filters == null &&
+          (queryText == null || queryText.trim().isEmpty)) {
         print("⚠️ No filters and no queryText — skipping Algolia request.");
         return [];
       }
-
+print(queryText);
+print("queryTextqueryTextqueryTextqueryText");
       final searchParams = SearchForHits(
-        indexName: 'customer care advanced search',
+        indexName: 'service agreement advanced search',
         query: queryText?.trim() ?? "",
         hitsPerPage: serviceAgreementPageSize,
         page: page,
         filters: filters,
       );
 
-      final response = await _client.search(
+      SearchResponses response = await _service.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
+      print(response);
 
       final result = response.results.first;
       final hits = result['hits'] as List;
