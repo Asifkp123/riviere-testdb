@@ -2936,8 +2936,7 @@ DateTime selectedDateForCashier=DateTime.now();
   List<double> cashierSalesReportAmountList = [];
   List<int> cashierSalesReportCountList = [];
 
-  Future<void> fetchSeOrRouteSalesReportForHeadCashier(
-      String regionId,DateTime startDate, DateTime endDate)
+  Future<void> fetchSeOrRouteSalesReportForHeadCashier(String regionId,DateTime startDate, DateTime endDate)
   async {
     if (isFetchingSalesReport) {
       return;

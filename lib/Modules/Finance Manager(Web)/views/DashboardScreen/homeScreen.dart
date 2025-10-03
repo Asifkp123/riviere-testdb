@@ -40,6 +40,8 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Cashier(Web)/Views/total_recieved_amount_for_cashier.dart';
+import '../../../Cashier(Web)/Views/total_sales_amount_for_cashier.dart';
 import '../../Controllers/loginScreenController.dart';
 import '../credit_settlement.dart';
 import '../finance_routes.dart';
@@ -474,9 +476,9 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                                                     sidebarProvider.selectedIndex == 0
                                                                 ? CouponBookSaleDetailScreen()
                                                                 : sidebarProvider.showTotalSalesAmountDetailScreen == true && sidebarProvider.selectedIndex == 0
-                                                                    ? TotalSalesAmountDetailScreenForFM()
+                                                                    ? TotalSalesAmountForCashier(fromWhere: 'FINANCE',) /// total sale amount
                                                                     : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0
-                                                                        ? TotalRecievedAmountDetailScreenForFM()
+                                                                        ? TotalReceivedAmountForCashier(fromWhere:"FINANCE",) /// total received amount
                                                                         : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
                                                                             ? PaymentHistory(customer: sidebarProvider.selectedStaffForPaymentHisto!,)
                                                                             : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 5
