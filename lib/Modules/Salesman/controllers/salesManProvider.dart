@@ -7226,13 +7226,13 @@ notifyListeners();
 
   }
 
-productReturnAgreement(CustomerDetailsModel customerData,String key,String taskId,String fromWhere,ServiceProductModel products) async {
+productReturnAgreement(CustomerDetailsModel customerData,String key,String taskId,String fromWhere,String agreementType,ServiceProductModel products) async {
   final userData = await getUserData();
   Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
   Map<String, dynamic> returnProductsMap = {};
   Map<String, dynamic> salesMap = {};
   Map<String, dynamic> returnAgreementMap = {};
-    salesMap["AGREEMENTS"]=["RETURN"];
+    salesMap["AGREEMENTS"]=[agreementType];
     salesMap["AGREEMENTS_ID"]=["Rt$key"];
   String routeIdString = userData["routeId"]?? "";
   String loginUserId = userData["userId"] ?? "";
@@ -7244,7 +7244,7 @@ productReturnAgreement(CustomerDetailsModel customerData,String key,String taskI
     Map<String,dynamic>productMap={};
     if(fromWhere=="SERVICE_REQUEST"){
       productMap={
-        'AGREEMENT_TYPE': "RETURN",
+        'AGREEMENT_TYPE': agreementType,
   'BILL_ID': "${userData["route"]?? ""}_$key",
   'PRODUCT_ID': products.productId,
   'NAME': products.productName,
@@ -7270,7 +7270,7 @@ productReturnAgreement(CustomerDetailsModel customerData,String key,String taskI
     updateFiveGallonBottle(updateReturnFiveGallonBottleMap, fiveGallonReturnDeposit, fiveGallonReturnFacility, returnFiveGallonTotalPrice, false);
 
     // salesMap["PRODUCTS"]=returnProductsMap;
-    await createAgreement(salesMap, returnAgreementMap, updateReturnFiveGallonBottleMap, returnProductsMap, customerData, key, userData, "RETURN", "Rt", "PRODUCT_RETURN",'',returnAgreementGrandTotal);
+    await createAgreement(salesMap, returnAgreementMap, updateReturnFiveGallonBottleMap, returnProductsMap, customerData, key, userData, agreementType, "Rt", "PRODUCT_RETURN",'',returnAgreementGrandTotal);
   // addOtherCallCompletedStatus(taskId);
   await db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
   await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);

@@ -355,15 +355,20 @@ void showServiceRequestForSMDialog(
                                 : PrimaryButton_Widget(
                               onPressed: () async {
                                 if (_formKey.currentState!.validate()) {
-                                  pro. setSubmittingRequest(true);
-                                  String key = DateTime.now().microsecondsSinceEpoch.toString();
-                                  await pro.addServiceRequestSalesman(
-                                    context,
-                                    customerId,
-                                    customerName,
-                                    customerPhone,
-                                    customerType,customerRoute,salesmanName,key,customerData
-                                  );
+                                  if( pro.serviceRequestPhotoFile != null){
+                                    pro. setSubmittingRequest(true);
+                                    String key = DateTime.now().microsecondsSinceEpoch.toString();
+                                    await pro.addServiceRequestSalesman(
+                                        context,
+                                        customerId,
+                                        customerName,
+                                        customerPhone,
+                                        customerType,customerRoute,salesmanName,key,customerData
+                                    );
+                                  }else{
+                                    showSnackbar(context, 'Please upload a photo');
+                                  }
+
 
                                   // Removed finish(context) as it's not standard; dialog is popped in provider
                                 }

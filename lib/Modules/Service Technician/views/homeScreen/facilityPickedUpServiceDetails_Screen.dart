@@ -12,9 +12,11 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Models/productModel.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Salesman/controllers/ServiceRequestControllers.dart';
+import '../../../Salesman/controllers/salesManProvider.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../Salesman/models/serviceRequestSalesman.dart';
 import '../../controllers/serviceTech_Provider.dart';
@@ -34,6 +36,23 @@ class ServiceDetailsScreen2 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ServiceProductModel? productModel;
+    if ( request.products!.isNotEmpty) {
+      final firstProduct = request.products!.values.first;
+      productModel = ServiceProductModel(
+        firstProduct.productId,
+        firstProduct.productName,
+        firstProduct.price,
+        firstProduct.plans,
+        firstProduct.productCategory,
+        request.region,
+        request.serialNumber,
+        firstProduct.returnProductId,
+      );
+    }
+
+    print(",vddddddddddddddddddddd ${productModel!.serialNumber}");
+    print(",fffffffffffffff ${request.products!.values}");
     String formatDate(Timestamp timestamp) {
       final date = timestamp.toDate();
       return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
@@ -673,7 +692,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
             Consumer<MainProvider>(
                 builder: (context,mainPro,_) {
                 return InkWell(
-                  onTap: (){
+                  onTap: () async {
                     callNextReplacement(ServiceTechnicianHomeScreen(
                         userName: userName,
                         userId: userId,
@@ -683,6 +702,27 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                       userRegion: userRegion,
                       userDesignation: userDesignation,userPhoto: userPhoto), context);
                     serviceReqPro.pendingServicedRequest(request.serviceRequestId,request.serialNumber);
+
+    final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+    final customerDetailsModel = await salesmanPro.getCustomerDetails(request.customerId);
+                    ServiceProductModel? productModel;
+                    if (request.products != null && request.products!.isNotEmpty) {
+                      final firstProduct = request.products!.values.first;
+                        productModel = ServiceProductModel(
+                        firstProduct.productId,
+                        firstProduct.productName,
+                        firstProduct.price,
+                        firstProduct.plans,
+                        firstProduct.productCategory,
+                          request.region,
+                          request.serialNumber,
+                        firstProduct.returnProductId,
+                      );
+                    }
+                  if (customerDetailsModel != null) {
+      final billId = DateTime.now().microsecondsSinceEpoch.toString();
+      salesmanPro.productReturnAgreement(customerDetailsModel, billId, '', "SERVICE_REQUEST", "NIL", productModel!);
+    }
                     // serviceReqPro.fetchServicePendingRequests(userRegionId);
                     // mainPro.setServiceTechCategory("Pending");
 
@@ -760,10 +800,6 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                       );
                       return;
                     }
-
-                    await serviceReqPro.inProgressRequest(request.serviceRequestId,request.serialNumber ,estimateDateTime);
-                    // await serviceReqPro.fetchInProgressServiceRequests(userRouteNumber);
-                    // mainPro.setServiceTechCategory("In Progress");
                     callNextReplacement(
                       ServiceTechnicianHomeScreen(
                         // selectedServiceCategory: "In Progress",
@@ -778,6 +814,31 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                       ),
                       context,
                     );
+                    await serviceReqPro.inProgressRequest(request.serviceRequestId,request.serialNumber ,estimateDateTime);
+                    final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+                    final customerDetailsModel = await salesmanPro.getCustomerDetails(request.customerId);
+                    ServiceProductModel? productModel;
+                    if (request.products != null && request.products!.isNotEmpty) {
+                      final firstProduct = request.products!.values.first;
+                      productModel = ServiceProductModel(
+                        firstProduct.productId,
+                        firstProduct.productName,
+                        firstProduct.price,
+                        firstProduct.plans,
+                        firstProduct.productCategory,
+                        request.region,
+                        request.serialNumber,
+                        firstProduct.returnProductId,
+                      );
+                    }
+                    if (customerDetailsModel != null) {
+                      final billId = DateTime.now().microsecondsSinceEpoch.toString();
+                      final userData = await salesmanPro.getUserData();
+                      salesmanPro.productReturnAgreement(customerDetailsModel, billId, '', "SERVICE_REQUEST", "NIL", productModel!);
+                    }
+                    // await serviceReqPro.fetchInProgressServiceRequests(userRouteNumber);
+                    // mainPro.setServiceTechCategory("In Progress");
+
                     // mainPro.setServiceTechCategory("In Progress");
                   },
                   child: Container(
