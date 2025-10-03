@@ -362,29 +362,46 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                               Expanded(
                                   flex: 1,
                                   child: Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: DropdownButtonExample(
-                                      options: [
-                                        'Selected Region',
-                                        'All',
-                                        'Dubai',
-                                        'Sharjah',
-                                        'Al Ain',
-                                        'Ajman',
-                                        'Abu Dhabi'
-                                      ],
-                                      initialValue: 'Selected Region',
-                                    ),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(30),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.grey.withOpacity(0.5),
+                                            spreadRadius: 1,
+                                            blurRadius: 2,
+                                            offset: const Offset(0, 1),
+                                          ),
+                                        ],
+                                      ),
+                                      child: CustomAutocomplete(
+                                        key: ValueKey(
+                                            adminPro.selectedRegionForCustomerReport),
+                                        showTitle: false,
+                                        onChanged: (v){
+                                          if(v!=null||v.isNotEmpty){
+                                            adminPro. setSelectedRouteForCustomerReport(v);
+                                          }else{
+
+                                            adminPro. setSelectedRouteForCustomerReport('Selected Route');
+                                          }
+                                        },
+                                        title: "",
+                                        hintText: "Select Routes",
+                                        hintTextSize: 16,
+                                        options: adminPro.getRoutesByRegion(
+                                            context,
+                                            adminPro.selectedRegionForCustomerReport),
+                                        onSelected: (String? selection) {
+                                          if (selection != null) {
+                                            adminPro.setSelectedRouteForCustomerReport(
+                                                selection);
+                                            print('Selected Route: $selection');
+                                          }
+                                        },
+                                        borderRadius: 30,
+                                        borderColor: grey9B9B,
+                                        showShadow: true,
+                                      )
                                   )),
                               SizedBox(width: 16.0),
                               Expanded(
@@ -660,7 +677,7 @@ class PaginationCustomerWidget extends StatelessWidget {
           onPreviousPage: () {
             provider.fetchNewEnquiryReportAtPage(
               provider.newEnquiryCurrentPageIndex - 1,
-              // routeNumber: provider.selectedRouteNoForReport,
+              routeNumber: provider.selectedRouteNoForReport,
               //
               // serviceDayQuery: provider.selectedServiceDayForReport,
               // regionQuery: provider.selectedRegionForCustomerReport,
@@ -673,7 +690,7 @@ class PaginationCustomerWidget extends StatelessWidget {
           onNextPage: (callType) {
             provider.fetchNewEnquiryReportAtPage(
               provider.newEnquiryCurrentPageIndex + 1,
-              // routeNumber: provider.selectedRouteNoForReport,
+              routeNumber: provider.selectedRouteNoForReport,
               //
               // serviceDayQuery: provider.selectedServiceDayForReport,
               // regionQuery: provider.selectedRegionForCustomerReport,
