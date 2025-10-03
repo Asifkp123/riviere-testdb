@@ -88,13 +88,14 @@ class ServiceTechProvider with ChangeNotifier {
   DateTime get selectedDate => _selectedDate;
   TimeOfDay get selectedTime =>_selectedTime;
 
-  Future<void> selectDate(BuildContext context) async {
+  Future<void> selectDate(BuildContext context,String fromWhere) async {
 
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: selectedDate,
+      // initialDate: selectedDate,
+      initialDate: fromWhere=="Postponed"?DateTime.now().add(const Duration(days: 1)):DateTime.now(),
       lastDate: DateTime(2200),
-      firstDate: DateTime.now(),
+      firstDate:fromWhere=="Postponed"?DateTime.now().add(const Duration(days: 1)):DateTime.now(),
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
@@ -105,7 +106,7 @@ class ServiceTechProvider with ChangeNotifier {
       },
     );
 
-    if (picked != null && picked != selectedDate) {
+    if (picked != null) {
       updateDate(picked);
       selectedTimeController.clear();
       notifyListeners();

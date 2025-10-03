@@ -280,7 +280,6 @@ class RouteDetailsScreen extends StatelessWidget {
                     }
                 ),
                 sizedBoxHT10,
-
                 Consumer<SalesManagerMainProvider>(
                   builder: (context, provider, _) {
                     if (provider.pendingProgressItems.isEmpty ||

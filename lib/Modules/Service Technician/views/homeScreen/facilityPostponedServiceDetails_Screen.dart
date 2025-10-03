@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
@@ -619,6 +620,7 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                       );
                     }),
                 const SizedBox(height: 16,),
+
                 Container(
                   decoration: BoxDecoration(
                     color: Colors.white,
@@ -711,6 +713,33 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                             ),
                           ],
                         ),
+                      ),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Container(
+                              margin: const EdgeInsets.symmetric(horizontal: 8),
+                              padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
+                              decoration: BoxDecoration(
+                                color: whiteF4F5,
+                                borderRadius: BorderRadius.circular(42),
+                              ),
+                              child:  Align(
+                                alignment: Alignment.centerLeft,
+                                child:  Text(
+                                  request.postponedReason,
+                                  softWrap: true,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w400,
+                                    color: yellowF395,
+                                  ),
+                                  maxLines: 3,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 8),

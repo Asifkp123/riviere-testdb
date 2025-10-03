@@ -7,8 +7,19 @@ import '../../Constants/myColors.dart';
 import '../../Widgets/petBottlesWidget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 
-class Homescreen extends StatelessWidget {
+class Homescreen extends StatefulWidget {
   const Homescreen({super.key});
+
+  @override
+  State<Homescreen> createState() => _HomescreenState();
+}
+
+class _HomescreenState extends State<Homescreen> {
+  // Add your progress value here (0.0 to 1.0)
+  double _getProgressValue() {
+    // Example: return 0.6 for 60% progress
+    return 0.6; // You can make this dynamic based on your data
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -320,6 +331,27 @@ class Homescreen extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+          // Progress bar positioned above bottom navigation
+          Positioned(
+            bottom: 60, // Position above the bottom navigation bar
+            left: 0,
+            right: 0,
+            child: Container(
+              height: 6,
+              decoration: BoxDecoration(
+                color: Colors.red.withOpacity(0.3),
+              ),
+              child: FractionallySizedBox(
+                alignment: Alignment.centerLeft,
+                widthFactor: _getProgressValue(),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.red,
+                  ),
+                ),
+              ),
             ),
           ),
         ],
