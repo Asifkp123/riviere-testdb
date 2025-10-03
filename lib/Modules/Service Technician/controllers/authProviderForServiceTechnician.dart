@@ -807,7 +807,7 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
     final List<dynamic> staffRouteList = data['STAFF_ROUTE'] as List<dynamic>? ?? [];
     final String serviceTechinicianRouteNumber =
     staffRouteList.isNotEmpty ? staffRouteList.first.toString() : "";
-
+    final staffRouteId = List<String>.from(data["STAFF_ROUTE_ID"] ?? []);
     debugPrint("Loaded technician: $serviceTechinicianName ($serviceTechinicianId)");
 
     // Save to SharedPreferences in batch
@@ -823,8 +823,9 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
       prefs.setString('job_role', serviceTechinicianDesignation),
       prefs.setString('userimage', serviceTechinicianPhoto),
       prefs.setString('route', serviceTechinicianRouteNumber),
+      prefs.setStringList('routeId', staffRouteId),
     ]);
-
+print("djkffuuffufu $staffRouteId");
     // Get current location and update Firestore
     try {
       if (await Geolocator.isLocationServiceEnabled()) {

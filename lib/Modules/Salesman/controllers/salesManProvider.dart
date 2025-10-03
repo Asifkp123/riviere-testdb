@@ -54,7 +54,7 @@ class SalesManProvider extends ChangeNotifier{
      String? userName = prefs.getString('userName');
      String? phoneNumber = prefs.getString('phoneNumber');
      String? route =  prefs.getString('route');
-     List<String>? routeId = prefs.getStringList('routeId');
+     List<String>? routeId = prefs.getStringList('routeId')??[];
      String? region =   prefs.getString('region');
      String? regionId = prefs.getString('regionId');
      String? jobRole = prefs.getString('job_role');
@@ -65,7 +65,7 @@ class SalesManProvider extends ChangeNotifier{
        'userName': userName,
        'phoneNumber': phoneNumber,
        'route': route,
-       'routeId': routeId!.first,
+       'routeId':routeId.isNotEmpty?routeId.first:'',
        'region': region,
        'regionId': regionId,
        'job_role': jobRole,
@@ -7278,6 +7278,12 @@ productReturnAgreement(CustomerDetailsModel customerData,String key,String taskI
   if(userData["job_role"]=="Sales Executive"){
     await db.collection("STOCKS").doc(loginUserId).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
     await salesExecutiveProvider.updateFiveGallonStock(loginUserId: loginUserId, billId:"${customerData.route}_$key");
+  }else if(userData["job_role"]=="Service Technician"){
+    String routeId = await fetchCustomerRouteId(customerData.route);
+    print("job_role ID: ${userData["job_role"]}");
+    print("Route ID: $routeId");
+    await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
+    await decrementInStocks(routeId, userData["regionId"] ?? "", customerData.route,"${customerData.route}_$key");
   }else{
     await db.collection("STOCKS").doc(routeIdString).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
     await decrementInStocks(routeIdString, userData["regionId"] ?? "", customerData.route,"${customerData.route}_$key");
@@ -7285,6 +7291,19 @@ productReturnAgreement(CustomerDetailsModel customerData,String key,String taskI
 
 
 }
+
+  Future<String> fetchCustomerRouteId(String routeNumber) async {
+    final query = await db.collection("ROUTES")
+        .where("ROUTE_NO", isEqualTo: routeNumber)
+        .get();
+
+    if (query.docs.isNotEmpty) {
+      Map<String, dynamic> map = query.docs.first.data();
+      return map["ROUTE_ID"]?.toString() ?? "";
+    }
+    return "";
+  }
+
 
 /// service product pick up
 
