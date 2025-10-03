@@ -16,6 +16,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart'
 
 import '../../../Customer Care (Web)/modalClass/modals.dart';
 import '../../controllers/admin_controllers.dart';
+import 'allCustomersScreen.dart';
 
 class ServiceAgreementReportScreen extends StatelessWidget {
   ServiceAgreementReportScreen({super.key});
@@ -50,7 +51,7 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Container(
-                      padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                       decoration: BoxDecoration(
                         color: whiteFFFF,
                         boxShadow: [
@@ -86,8 +87,8 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                   )),
                             ),
                           )
-                              : SizedBox(),
-                          SizedBox(width: 16),
+                              : const SizedBox(),
+                          const SizedBox(width: 16),
                           Text_Widget(
                             text: "Service Agreement Report",
                             fontSize: 22,
@@ -124,7 +125,7 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                   ),
                                   child:  TextField(
                                     controller: adPro.agreementSearchController,
-                                    decoration: InputDecoration(
+                                    decoration: const InputDecoration(
                                       fillColor: whiteFFFF,
                                       filled: true,
                                       hintText: 'Search Name,ID,Building Name',
@@ -190,16 +191,16 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                         mainAxisAlignment:
                                         MainAxisAlignment.center,
                                         children: [
-                                          Icon(
+                                          const Icon(
                                             Icons.calendar_month,
                                             color: grey5454,
                                             size: 24,
                                           ),
-                                          SizedBox(width: 5),
+                                          const SizedBox(width: 5),
                                           Text(
                                             homeProvider
                                                 .formattedSelectedFromDate,
-                                            style: TextStyle(
+                                            style: const TextStyle(
                                               fontSize: 15,
                                             ),
                                             overflow: TextOverflow.ellipsis,
@@ -209,7 +210,7 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                SizedBox(width: 16.0),
+                                const SizedBox(width: 16.0),
                                 Expanded(
                                   flex: 1,
                                   child: InkWell(
@@ -236,15 +237,15 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                         mainAxisAlignment:
                                         MainAxisAlignment.center,
                                         children: [
-                                          Icon(
+                                          const Icon(
                                             Icons.calendar_month,
                                             color: grey5454,
                                             size: 24,
                                           ),
-                                          SizedBox(width: 5),
+                                          const SizedBox(width: 5),
                                           Text(
                                             homeProvider.formattedSelectedToDate,
-                                            style: TextStyle(
+                                            style: const TextStyle(
                                               fontSize: 15,
                                             ),
                                             overflow: TextOverflow.ellipsis,
@@ -254,7 +255,87 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                SizedBox(width: 16.0),
+                                const SizedBox(width: 16.0),
+                                Consumer<AdminProvider>(
+                                  builder: (context,adminPro,_) {
+                                    return Expanded(
+                                        flex: 1,
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(30),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.grey.withOpacity(0.5),
+                                                spreadRadius: 1,
+                                                blurRadius: 2,
+                                                offset: const Offset(0, 1),
+                                              ),
+                                            ],
+                                          ),
+                                          child:DropdownButtonExample(
+                                            options: adminPro.regionListForRepost,
+                                            initialValue: adminPro.selectedRegionForCustomerReport,
+                                            onChanged: (region) => adminPro.onRegionChangedServiceAgreement(region),
+                                          ),
+                                        ));
+                                  }
+                                ),
+                                const SizedBox(width: 16.0),
+                                Consumer<AdminProvider>(
+                                  builder: (context,adminPro,_) {
+                                    return Expanded(
+                                        flex: 1,
+                                        child: Container(
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(30),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.grey.withOpacity(0.5),
+                                                  spreadRadius: 1,
+                                                  blurRadius: 2,
+                                                  offset: const Offset(0, 1),
+                                                ),
+                                              ],
+                                            ),
+                                            child: CustomAutocomplete(
+                                              key: ValueKey(
+                                                  adminPro.selectedRegionForCustomerReport),
+                                              showTitle: false,
+                                              onChanged: (v){
+                                                if(v!=null||v.isNotEmpty){
+                                                  adminPro. setSelectedRouteForCustomerReport(v);
+                                                }else{
+
+                                                  adminPro. setSelectedRouteForCustomerReport('Route');
+                                                }
+                                              },
+                                              title: "",
+                                              hintText: "Routes",
+                                              hintTextSize: 14,
+                                              hintTextColor: black1111,
+                                              options: adminPro.getRoutesByRegion(
+                                                  context,
+                                                  adminPro.selectedRegionForCustomerReport),
+                                              onSelected: (String? selection) {
+                                                if (selection != null) {
+                                                  adminPro.setSelectedRouteForCustomerReport(
+                                                      selection);
+                                                  print('Selected Route: $selection');
+                                                }
+                                              },
+                                              borderRadius: 30,
+                                              borderColor: grey9B9B,
+                                              showShadow: true,
+                                              titleStyle: TextStyle(
+                                                  color: black1111,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 14
+                                              ),
+                                            )
+                                        ));
+                                  }
+                                ),
+                                const SizedBox(width: 16.0),
                                 Expanded(
                                     flex: 1,
                                     child: Container(
@@ -269,67 +350,7 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                           ),
                                         ],
                                       ),
-                                      child: DropdownButtonExample(
-                                        options: [
-                                          'Region',
-                                          'All',
-                                          'Dubai',
-                                          'Sharjah',
-                                          'Al Ain',
-                                          'Ajman',
-                                          'Abu Dhabi'
-                                        ],
-                                        initialValue: 'Region',
-                                      ),
-                                    )),
-                                SizedBox(width: 16.0),
-                                Expanded(
-                                    flex: 1,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(30),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.grey.withOpacity(0.5),
-                                            spreadRadius: 1,
-                                            blurRadius: 2,
-                                            offset: const Offset(0, 1),
-                                          ),
-                                        ],
-                                      ),
-                                      child: CustomAutocomplete(
-                                        showTitle: false,
-                                        title: "",
-                                        hintText: "Route",
-                                        options: const [
-                                          '101',
-                                          '102',
-                                          '103',
-                                          '104',
-                                          '105',
-                                          '106'
-                                        ],
-                                        onSelected: (String selection) {},
-                                        borderRadius: 30,
-                                        borderColor: grey,
-                                      ),
-                                    )),
-                                SizedBox(width: 16.0),
-                                Expanded(
-                                    flex: 1,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(30),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.grey.withOpacity(0.5),
-                                            spreadRadius: 1,
-                                            blurRadius: 2,
-                                            offset: const Offset(0, 1),
-                                          ),
-                                        ],
-                                      ),
-                                      child: DropdownButtonExample(
+                                      child: const DropdownButtonExample(
                                         options: [
                                           'Product',
                                           'All',
@@ -348,7 +369,7 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                             ),
                           ),
 
-                          SizedBox(width: 10.0),
+                          const SizedBox(width: 10.0),
                           // Expanded(flex: 2, child: SizedBox()),
                           Row(
                             children: [
@@ -356,10 +377,16 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                   builder: (context1,adPro,_) {
                                     return InkWell(
                                       onTap: (){
-                                        adPro.applyInitialPendingFilter(adPro.selectedServiceAgreementFilter,context);
+                                        // adPro.applyInitialPendingFilter(adPro.selectedServiceAgreementFilter,context);
+                                        adPro.fetchInitialServiceAgreements(
+                                          customerTypeQuery:adPro.selectedCustomerType,
+                                          queryText: adPro.agreementSearchController.text,
+                                          regionQuery: adPro.selectedRegionForCustomerReport,
+                                          routeNumber: adPro.selectedRouteNoForReport,
+                                          serviceDayQuery: adPro.selectedServiceDayForReport,);
                                       },
                                       child: Container(
-                                        padding: EdgeInsets.symmetric(
+                                        padding: const EdgeInsets.symmetric(
                                             vertical: 12, horizontal: 15),
                                         decoration: BoxDecoration(
                                             color: blue3F9D,
@@ -367,12 +394,12 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                         child: Row(
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
-                                            Icon(
+                                            const Icon(
                                               Icons.search,
                                               color: whiteFFFF,
                                             ),
                                             sizedBoxWT5,
-                                            Text_Widget(
+                                            const Text_Widget(
                                               text: 'Search',
                                               fontSize: 15,
                                               fontweight: FontWeight.w500,
@@ -388,12 +415,12 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                               Container(
                                   height: 50,
                                   width: 50,
-                                  padding: EdgeInsets.all(10),
+                                  padding: const EdgeInsets.all(10),
                                   decoration: BoxDecoration(
                                     border: Border.all(color: grey),
                                     shape: BoxShape.circle,
                                   ),
-                                  child: Center(
+                                  child: const Center(
                                     child: Icon(
                                       Icons.replay,
                                       size: 30,
@@ -410,7 +437,7 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                     adminPro.getDownLoadExcelForFilter(adminPro.selectedServiceAgreementFilter,context);
                                   },
                                   child: Container(
-                                    padding: EdgeInsets.symmetric(
+                                    padding: const EdgeInsets.symmetric(
                                         vertical: 12, horizontal: 12),
                                     decoration: BoxDecoration(
                                         color: whiteFFFF,
@@ -502,28 +529,77 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                           ),
                           Expanded(
                               flex: 1,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(30),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.grey.withOpacity(0.5),
-                                      spreadRadius: 1,
-                                      blurRadius: 2,
-                                      offset: const Offset(0, 1),
+                              child: Consumer<AdminProvider>(
+                                builder: (context,adminPro,_) {
+                                  return Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.5),
+                                          spreadRadius: 1,
+                                          blurRadius: 2,
+                                          offset: const Offset(0, 1),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                                child: DropdownButtonExample(
-                                  options: [
-                                    'Customer Type',
-                                    'Residence Customer',
-                                    'Corporate customer',
-                                    'Watch Man',
-                                    'Shop',
-                                  ],
-                                  initialValue: 'Customer Type',
-                                ),
+                                    child: DropdownButtonExample(
+                                      options: [
+                                        'Customer Type',
+                                        'Residence Customer',
+                                        'Corporate customer',
+                                        'Watchman',
+                                        'Shop',
+                                      ],
+                                      initialValue: 'Customer Type',
+                                        onChanged: (String? selection) {
+                                          if (selection != null) {
+                                            adminPro.setSelecteedCustomerTypeForCustomerReport(
+                                                selection);
+                                            print('Selected type: $selection');
+                                          }}
+                                    ),
+                                  );
+                                }
+                              )),
+                          sizedBoxWT10,
+                          Expanded(
+                              flex: 1,
+                              child: Consumer<AdminProvider>(
+                                builder: (context,adminPro,_) {
+                                  return Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.5),
+                                          spreadRadius: 1,
+                                          blurRadius: 2,
+                                          offset: const Offset(0, 1),
+                                        ),
+                                      ],
+                                    ),
+                                    child:   DropdownNewButtonExample(
+                                        options: [
+                                          'Service Day',
+                                          'Monday',
+                                          'Tuesday',
+                                          'Wednesday',
+                                          'Thursday',
+                                          'Saturday',
+                                          'Sunday',
+                                        ],
+                                        initialValue: 'Service Day',
+                                        onChanged: (String? selection) {
+                                          if (selection != null) {
+                                            adminPro.setSelectedServiceDayForCustomerReport(
+                                                selection);
+                                            print('Selected Route: $selection');
+                                          }
+                                        }
+                                    ),
+                                  );
+                                }
                               )),
                           sizedBoxWT10,
                           Expanded(
@@ -540,81 +616,7 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                child: DropdownButtonExample(
-                                  options: [
-                                    'Service Day',
-                                    'Monday',
-                                    'Tuesday',
-                                    'Wednesday',
-                                    'Thursday',
-                                    'Saturday',
-                                    'Sunday',
-                                  ],
-                                  initialValue: 'Service Day',
-                                ),
-                              )),
-                          sizedBoxWT10,
-                          Expanded(
-                              flex: 1,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(30),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.grey.withOpacity(0.5),
-                                      spreadRadius: 1,
-                                      blurRadius: 2,
-                                      offset: const Offset(0, 1),
-                                    ),
-                                  ],
-                                ),
-                                child: DropdownButtonExample(
-                                  options: [
-                                    'Sales Executive',
-                                    'John Doe',
-                                    'Jane Smith',
-                                    'Michael Brown',
-                                    'Emily Davis',
-                                    'Chris Green',
-                                    'David Wilson',
-                                    'Patricia White',
-                                    'Daniel Martinez',
-                                    'Linda Lewis',
-                                    'Paul Walker',
-                                  ],
-                                  initialValue: 'Sales Executive',
-                                ),
-                              )),
-                          sizedBoxWT10,
-                          Expanded(
-                              flex: 1,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(30),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.grey.withOpacity(0.5),
-                                      spreadRadius: 1,
-                                      blurRadius: 2,
-                                      offset: const Offset(0, 1),
-                                    ),
-                                  ],
-                                ),
-                                child: DropdownButtonExample(
-                                  options: [
-                                    'Salesman',
-                                    'George King',
-                                    'Sarah Hall',
-                                    'Henry Scott',
-                                    'Laura Young',
-                                    'Irene Baker',
-                                    'Kevin Nelson',
-                                    'Jackie Perez',
-                                    'Louis Turner',
-                                    'Karen Roberts',
-                                    'Mark Phillips',
-                                    'Jackie Evans'
-                                  ],
+                                child:  DropdownButtonReportSalesMan(
                                   initialValue: 'Salesman',
                                 ),
                               )),
@@ -636,580 +638,6 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // Container(
-                        //   padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                        //   decoration: BoxDecoration(
-                        //     color: whiteFFFF,
-                        //     boxShadow: [
-                        //       BoxShadow(
-                        //         color: Colors.grey.withOpacity(0.1),
-                        //         spreadRadius: 1,
-                        //         blurRadius: 2,
-                        //         offset:
-                        //             const Offset(0, 4), // changes position of shadow
-                        //       ),
-                        //     ],
-                        //   ),
-                        //   child: Row(
-                        //     mainAxisAlignment: MainAxisAlignment.start,
-                        //     children: [
-                        //       sidebarProvider.isReportSidebarVisible == false
-                        //           ? Container(
-                        //               height: 40,
-                        //               width: 40,
-                        //               decoration: BoxDecoration(
-                        //                 color: whiteF4F5,
-                        //                 borderRadius: BorderRadius.circular(10),
-                        //               ),
-                        //               child: Center(
-                        //                 child: InkWell(
-                        //                     onTap: () {
-                        //                       sidebarProvider
-                        //                           .toggleReportSidebarVisibility();
-                        //                     },
-                        //                     child: Image.asset(
-                        //                       'assets/arrow-right-double.png',
-                        //                       scale: 4,
-                        //                     )),
-                        //               ),
-                        //             )
-                        //           : SizedBox(),
-                        //       SizedBox(width: 16),
-                        //       Text_Widget(
-                        //         text: "Service Agreement Report",
-                        //         fontSize: 22,
-                        //         fontweight: wt500,
-                        //       ),
-                        //     ],
-                        //   ),
-                        // ),
-                        // sizedBoxHT10,
-                        // // Filter Chips
-                        //
-                        // Padding(
-                        //   padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                        //   child: Row(
-                        //     children: [
-                        //       Consumer<AdminProvider>(
-                        //         builder: (context,adPro,_) {
-                        //           return Container(
-                        //             width: 250,
-                        //             decoration: BoxDecoration(
-                        //               borderRadius: const BorderRadius.all(
-                        //                 Radius.circular(30.0),
-                        //               ),
-                        //               // color: whiteFFFF,
-                        //               boxShadow: [
-                        //                 BoxShadow(
-                        //                   color: Colors.grey.withOpacity(0.5),
-                        //                   spreadRadius: 1,
-                        //                   blurRadius: 2,
-                        //                   offset: const Offset(
-                        //                       0, 1), // changes position of shadow
-                        //                 ),
-                        //               ],
-                        //             ),
-                        //             child:  TextField(
-                        //               controller: adPro.agreementSearchController,
-                        //               decoration: InputDecoration(
-                        //                 fillColor: whiteFFFF,
-                        //                 filled: true,
-                        //                 hintText: 'Search Name,ID,Building Name',
-                        //                 prefixIcon: Padding(
-                        //                   padding: EdgeInsets.only(left: 10.0),
-                        //                   child: Icon(Icons.search),
-                        //                 ),
-                        //                 border: OutlineInputBorder(
-                        //                   borderSide: BorderSide(color: grey),
-                        //                   borderRadius: BorderRadius.all(
-                        //                     Radius.circular(30.0),
-                        //                   ),
-                        //                 ),
-                        //                 enabledBorder: OutlineInputBorder(
-                        //                   borderSide: BorderSide(color: grey),
-                        //                   borderRadius: BorderRadius.all(
-                        //                     Radius.circular(30.0),
-                        //                   ),
-                        //                 ),
-                        //                 disabledBorder: OutlineInputBorder(
-                        //                   borderSide: BorderSide(color: grey),
-                        //                   borderRadius: BorderRadius.all(
-                        //                     Radius.circular(30.0),
-                        //                   ),
-                        //                 ),
-                        //                 focusedBorder: OutlineInputBorder(
-                        //                   borderRadius:
-                        //                       BorderRadius.all(Radius.circular(30.0)),
-                        //                 ),
-                        //               ),
-                        //             ),
-                        //           );
-                        //         }
-                        //       ),
-                        //       sizedBoxWT10,
-                        //       Expanded(
-                        //         flex: 14,
-                        //         child: Row(
-                        //           children: [
-                        //             Expanded(
-                        //               flex: 1,
-                        //               child: InkWell(
-                        //                 onTap: () {
-                        //                   homeProvider.selectFromDate(context);
-                        //                 },
-                        //                 child: Container(
-                        //                   padding: const EdgeInsets.symmetric(
-                        //                       vertical: 12),
-                        //                   decoration: BoxDecoration(
-                        //                     borderRadius: BorderRadius.circular(30),
-                        //                     color: Colors.white,
-                        //                     border: Border.all(color: Colors.grey),
-                        //                     boxShadow: [
-                        //                       BoxShadow(
-                        //                         color: Colors.grey.withOpacity(0.5),
-                        //                         spreadRadius: 1,
-                        //                         blurRadius: 2,
-                        //                         offset: const Offset(0, 0),
-                        //                       ),
-                        //                     ],
-                        //                   ),
-                        //                   child: Row(
-                        //                     mainAxisAlignment:
-                        //                         MainAxisAlignment.center,
-                        //                     children: [
-                        //                       Icon(
-                        //                         Icons.calendar_month,
-                        //                         color: grey5454,
-                        //                         size: 24,
-                        //                       ),
-                        //                       SizedBox(width: 5),
-                        //                       Text(
-                        //                         homeProvider
-                        //                             .formattedSelectedFromDate,
-                        //                         style: TextStyle(
-                        //                           fontSize: 15,
-                        //                         ),
-                        //                         overflow: TextOverflow.ellipsis,
-                        //                       ),
-                        //                     ],
-                        //                   ),
-                        //                 ),
-                        //               ),
-                        //             ),
-                        //             SizedBox(width: 16.0),
-                        //             Expanded(
-                        //               flex: 1,
-                        //               child: InkWell(
-                        //                 onTap: () {
-                        //                   homeProvider.selectToDate(context);
-                        //                 },
-                        //                 child: Container(
-                        //                   padding: const EdgeInsets.symmetric(
-                        //                       vertical: 12),
-                        //                   decoration: BoxDecoration(
-                        //                     borderRadius: BorderRadius.circular(30),
-                        //                     color: Colors.white,
-                        //                     border: Border.all(color: Colors.grey),
-                        //                     boxShadow: [
-                        //                       BoxShadow(
-                        //                         color: Colors.grey.withOpacity(0.5),
-                        //                         spreadRadius: 1,
-                        //                         blurRadius: 2,
-                        //                         offset: const Offset(0, 0),
-                        //                       ),
-                        //                     ],
-                        //                   ),
-                        //                   child: Row(
-                        //                     mainAxisAlignment:
-                        //                         MainAxisAlignment.center,
-                        //                     children: [
-                        //                       Icon(
-                        //                         Icons.calendar_month,
-                        //                         color: grey5454,
-                        //                         size: 24,
-                        //                       ),
-                        //                       SizedBox(width: 5),
-                        //                       Text(
-                        //                         homeProvider.formattedSelectedToDate,
-                        //                         style: TextStyle(
-                        //                           fontSize: 15,
-                        //                         ),
-                        //                         overflow: TextOverflow.ellipsis,
-                        //                       ),
-                        //                     ],
-                        //                   ),
-                        //                 ),
-                        //               ),
-                        //             ),
-                        //             SizedBox(width: 16.0),
-                        //             Expanded(
-                        //                 flex: 1,
-                        //                 child: Container(
-                        //                   decoration: BoxDecoration(
-                        //                     borderRadius: BorderRadius.circular(30),
-                        //                     boxShadow: [
-                        //                       BoxShadow(
-                        //                         color: Colors.grey.withOpacity(0.5),
-                        //                         spreadRadius: 1,
-                        //                         blurRadius: 2,
-                        //                         offset: const Offset(0, 1),
-                        //                       ),
-                        //                     ],
-                        //                   ),
-                        //                   child: DropdownButtonExample(
-                        //                     options: [
-                        //                       'Region',
-                        //                       'All',
-                        //                       'Dubai',
-                        //                       'Sharjah',
-                        //                       'Al Ain',
-                        //                       'Ajman',
-                        //                       'Abu Dhabi'
-                        //                     ],
-                        //                     initialValue: 'Region',
-                        //                   ),
-                        //                 )),
-                        //             SizedBox(width: 16.0),
-                        //             Expanded(
-                        //                 flex: 1,
-                        //                 child: Container(
-                        //                   decoration: BoxDecoration(
-                        //                     borderRadius: BorderRadius.circular(30),
-                        //                     boxShadow: [
-                        //                       BoxShadow(
-                        //                         color: Colors.grey.withOpacity(0.5),
-                        //                         spreadRadius: 1,
-                        //                         blurRadius: 2,
-                        //                         offset: const Offset(0, 1),
-                        //                       ),
-                        //                     ],
-                        //                   ),
-                        //                   child: CustomAutocomplete(
-                        //                     showTitle: false,
-                        //                     title: "",
-                        //                     hintText: "Route",
-                        //                     options: const [
-                        //                       '101',
-                        //                       '102',
-                        //                       '103',
-                        //                       '104',
-                        //                       '105',
-                        //                       '106'
-                        //                     ],
-                        //                     onSelected: (String selection) {},
-                        //                     borderRadius: 30,
-                        //                     borderColor: grey,
-                        //                   ),
-                        //                 )),
-                        //             SizedBox(width: 16.0),
-                        //             Expanded(
-                        //                 flex: 1,
-                        //                 child: Container(
-                        //                   decoration: BoxDecoration(
-                        //                     borderRadius: BorderRadius.circular(30),
-                        //                     boxShadow: [
-                        //                       BoxShadow(
-                        //                         color: Colors.grey.withOpacity(0.5),
-                        //                         spreadRadius: 1,
-                        //                         blurRadius: 2,
-                        //                         offset: const Offset(0, 1),
-                        //                       ),
-                        //                     ],
-                        //                   ),
-                        //                   child: DropdownButtonExample(
-                        //                     options: [
-                        //                       'Product',
-                        //                       'All',
-                        //                       'Pet Bottles',
-                        //                       'Five Gallon',
-                        //                       'Hot & Cool Dispenser',
-                        //                       'Bottle Rack',
-                        //                       'Manual Pump',
-                        //                       'Tissue',
-                        //                       'Mini Water Dispenser'
-                        //                     ],
-                        //                     initialValue: 'Product',
-                        //                   ),
-                        //                 )),
-                        //           ],
-                        //         ),
-                        //       ),
-                        //
-                        //       SizedBox(width: 10.0),
-                        //       // Expanded(flex: 2, child: SizedBox()),
-                        //       Row(
-                        //         children: [
-                        //           Consumer<AdminProvider>(
-                        //             builder: (context1,adPro,_) {
-                        //               return InkWell(
-                        //                 onTap: (){
-                        //                   adPro.applyInitialPendingFilter(adPro.selectedServiceAgreementFilter,context);
-                        //                 },
-                        //                 child: Container(
-                        //                   padding: EdgeInsets.symmetric(
-                        //                       vertical: 12, horizontal: 15),
-                        //                   decoration: BoxDecoration(
-                        //                       color: blue3F9D,
-                        //                       borderRadius: BorderRadius.circular(27)),
-                        //                   child: Row(
-                        //                     mainAxisAlignment: MainAxisAlignment.center,
-                        //                     children: [
-                        //                       Icon(
-                        //                         Icons.search,
-                        //                         color: whiteFFFF,
-                        //                       ),
-                        //                       sizedBoxWT5,
-                        //                       Text_Widget(
-                        //                         text: 'Search',
-                        //                         fontSize: 15,
-                        //                         fontweight: FontWeight.w500,
-                        //                         color: whiteF4F4,
-                        //                       )
-                        //                     ],
-                        //                   ),
-                        //                 ),
-                        //               );
-                        //             }
-                        //           ),
-                        //           const SizedBox(width: 10.0),
-                        //           Container(
-                        //               height: 50,
-                        //               width: 50,
-                        //               padding: EdgeInsets.all(10),
-                        //               decoration: BoxDecoration(
-                        //                 border: Border.all(color: grey),
-                        //                 shape: BoxShape.circle,
-                        //               ),
-                        //               child: Center(
-                        //                 child: Icon(
-                        //                   Icons.replay,
-                        //                   size: 30,
-                        //                   color: black0000,
-                        //                 ),
-                        //               )),
-                        //         ],
-                        //       ),
-                        //       sizedBoxWT10,
-                        //       Consumer<AdminProvider>(
-                        //         builder: (context1,adminPro,_) {
-                        //           return InkWell(
-                        //             onTap: (){
-                        //               adminPro.getDownLoadExcelForFilter(adminPro.selectedServiceAgreementFilter,context);
-                        //             },
-                        //             child: Container(
-                        //               padding: EdgeInsets.symmetric(
-                        //                   vertical: 12, horizontal: 12),
-                        //               decoration: BoxDecoration(
-                        //                   color: whiteFFFF,
-                        //                   borderRadius: BorderRadius.circular(30),
-                        //                   border: Border.all(color: blue3F9D)),
-                        //               child: Row(
-                        //                 mainAxisAlignment: MainAxisAlignment.center,
-                        //                 children: [
-                        //                   Image.asset(
-                        //                     'assets/icons/excel.png',
-                        //                     scale: 4,
-                        //                     color: blue3F9D,
-                        //                   ),
-                        //                 ],
-                        //               ),
-                        //             ),
-                        //           );
-                        //         }
-                        //       ),
-                        //     ],
-                        //   ),
-                        // ),
-                        // sizedBoxHT10,
-                        // Padding(
-                        //   padding: const EdgeInsets.only(
-                        //       left: 16.0, bottom: 16.0, right: 16.0),
-                        //   child: Row(
-                        //     children: [
-                        //       Row(
-                        //         children: ['New', 'Extra', 'Return', 'Lost', 'Cancel']
-                        //             .map((filter) {
-                        //           return Padding(
-                        //             padding:
-                        //                 const EdgeInsets.symmetric(horizontal: 4),
-                        //             child: InkWell(
-                        //               onTap: () {
-                        //                 filterProvider
-                        //                     .setSelectedServiceAgreementFilter(
-                        //                         filter == 'New'?'NEW':filter == 'Extra'?'EXTRA':filter == 'Return'?'RETURN'
-                        //                             :filter == 'Lost'?'LOST':filter == 'Cancel'?'CANCEL':'NEW', context);
-                        //               },
-                        //               child: Container(
-                        //                 height: 45,
-                        //                 width: 100,
-                        //                 padding: const EdgeInsets.only(
-                        //                     top: 8, bottom: 8, left: 16, right: 16),
-                        //                 decoration: BoxDecoration(
-                        //                   color: filterProvider.selectedServiceAgreementFilter =='NEW'? filter == 'New'? const Color(0xFF3F9DE0) : Colors.white
-                        //                       :filterProvider.selectedServiceAgreementFilter =='EXTRA'? filter == 'Extra'? const Color(0xFF3F9DE0) : Colors.white
-                        //                       :filterProvider.selectedServiceAgreementFilter =='RETURN'? filter == 'Return'? const Color(0xFF3F9DE0) : Colors.white
-                        //                       :filterProvider.selectedServiceAgreementFilter =='LOST'? filter == 'Lost'? const Color(0xFF3F9DE0) : Colors.white
-                        //                       :filterProvider.selectedServiceAgreementFilter =='CANCEL'? filter == 'Cancel' ? const Color(0xFF3F9DE0) : Colors.white
-                        //                       :Colors.white,
-                        //                   boxShadow: [
-                        //                     BoxShadow(
-                        //                       color: Colors.black.withOpacity(0.2),
-                        //                       blurRadius: 6,
-                        //                       spreadRadius: -0.25,
-                        //                       offset: const Offset(0, 4),
-                        //                     ),
-                        //                   ],
-                        //                   borderRadius: BorderRadius.circular(16),
-                        //                 ),
-                        //                 child: Row(
-                        //                   mainAxisAlignment: MainAxisAlignment.center,
-                        //                   crossAxisAlignment:
-                        //                       CrossAxisAlignment.center,
-                        //                   children: [
-                        //                     Text(
-                        //                       filter,
-                        //                       textAlign: TextAlign.center,
-                        //                       style: TextStyle(
-                        //                         color: filterProvider.selectedServiceAgreementFilter =='NEW'? filter == 'New'? Colors.white : Colors.black
-                        //                             :filterProvider.selectedServiceAgreementFilter =='EXTRA'? filter == 'Extra'? Colors.white : Colors.black
-                        //                             :filterProvider.selectedServiceAgreementFilter =='RETURN'? filter == 'Return'? Colors.white : Colors.black
-                        //                             :filterProvider.selectedServiceAgreementFilter =='LOST'? filter == 'Lost'? Colors.white : Colors.black
-                        //                             :filterProvider.selectedServiceAgreementFilter =='CANCEL'? filter == 'Cancel' ? Colors.white : Colors.black
-                        //                             :Colors.black,
-                        //                         fontSize: 14,
-                        //                         fontWeight: FontWeight.w600,
-                        //                       ),
-                        //                     ),
-                        //                   ],
-                        //                 ),
-                        //               ),
-                        //             ),
-                        //           );
-                        //         }).toList(),
-                        //       ),
-                        //       Expanded(
-                        //           flex: 1,
-                        //           child: Container(
-                        //             decoration: BoxDecoration(
-                        //               borderRadius: BorderRadius.circular(30),
-                        //               boxShadow: [
-                        //                 BoxShadow(
-                        //                   color: Colors.grey.withOpacity(0.5),
-                        //                   spreadRadius: 1,
-                        //                   blurRadius: 2,
-                        //                   offset: const Offset(0, 1),
-                        //                 ),
-                        //               ],
-                        //             ),
-                        //             child: DropdownButtonExample(
-                        //               options: [
-                        //                 'Customer Type',
-                        //                 'Residence Customer',
-                        //                 'Corporate customer',
-                        //                 'Watch Man',
-                        //                 'Shop',
-                        //               ],
-                        //               initialValue: 'Customer Type',
-                        //             ),
-                        //           )),
-                        //       sizedBoxWT10,
-                        //       Expanded(
-                        //           flex: 1,
-                        //           child: Container(
-                        //             decoration: BoxDecoration(
-                        //               borderRadius: BorderRadius.circular(30),
-                        //               boxShadow: [
-                        //                 BoxShadow(
-                        //                   color: Colors.grey.withOpacity(0.5),
-                        //                   spreadRadius: 1,
-                        //                   blurRadius: 2,
-                        //                   offset: const Offset(0, 1),
-                        //                 ),
-                        //               ],
-                        //             ),
-                        //             child: DropdownButtonExample(
-                        //               options: [
-                        //                 'Service Day',
-                        //                 'Monday',
-                        //                 'Tuesday',
-                        //                 'Wednesday',
-                        //                 'Thursday',
-                        //                 'Saturday',
-                        //                 'Sunday',
-                        //               ],
-                        //               initialValue: 'Service Day',
-                        //             ),
-                        //           )),
-                        //       sizedBoxWT10,
-                        //       Expanded(
-                        //           flex: 1,
-                        //           child: Container(
-                        //             decoration: BoxDecoration(
-                        //               borderRadius: BorderRadius.circular(30),
-                        //               boxShadow: [
-                        //                 BoxShadow(
-                        //                   color: Colors.grey.withOpacity(0.5),
-                        //                   spreadRadius: 1,
-                        //                   blurRadius: 2,
-                        //                   offset: const Offset(0, 1),
-                        //                 ),
-                        //               ],
-                        //             ),
-                        //             child: DropdownButtonExample(
-                        //               options: [
-                        //                 'Sales Executive',
-                        //                 'John Doe',
-                        //                 'Jane Smith',
-                        //                 'Michael Brown',
-                        //                 'Emily Davis',
-                        //                 'Chris Green',
-                        //                 'David Wilson',
-                        //                 'Patricia White',
-                        //                 'Daniel Martinez',
-                        //                 'Linda Lewis',
-                        //                 'Paul Walker',
-                        //               ],
-                        //               initialValue: 'Sales Executive',
-                        //             ),
-                        //           )),
-                        //       sizedBoxWT10,
-                        //       Expanded(
-                        //           flex: 1,
-                        //           child: Container(
-                        //             decoration: BoxDecoration(
-                        //               borderRadius: BorderRadius.circular(30),
-                        //               boxShadow: [
-                        //                 BoxShadow(
-                        //                   color: Colors.grey.withOpacity(0.5),
-                        //                   spreadRadius: 1,
-                        //                   blurRadius: 2,
-                        //                   offset: const Offset(0, 1),
-                        //                 ),
-                        //               ],
-                        //             ),
-                        //             child: DropdownButtonExample(
-                        //               options: [
-                        //                 'Salesman',
-                        //                 'George King',
-                        //                 'Sarah Hall',
-                        //                 'Henry Scott',
-                        //                 'Laura Young',
-                        //                 'Irene Baker',
-                        //                 'Kevin Nelson',
-                        //                 'Jackie Perez',
-                        //                 'Louis Turner',
-                        //                 'Karen Roberts',
-                        //                 'Mark Phillips',
-                        //                 'Jackie Evans'
-                        //               ],
-                        //               initialValue: 'Salesman',
-                        //             ),
-                        //           )),
-                        //     ],
-                        //   ),
-                        // ),
-
-                        // Data Table
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: _getTableForFilter(
@@ -1226,9 +654,9 @@ class ServiceAgreementReportScreen extends StatelessWidget {
           Container(
             width: width,
             color: clFFFFFF,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 10.0),
-              child: Center(child: const paginationWidget()),
+            child: const Padding(
+              padding: EdgeInsets.only(top: 10.0),
+              child: Center(child: paginationWidget()),
             ),
           ),
         ],
@@ -1457,7 +885,7 @@ Widget _buildProductAndQuantityCell(ServiceAgreementModel model) {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: productNames.isEmpty
-          ? [Text("")]
+          ? [const Text("")]
           : List.generate(productNames.length, (i) {
         return Text("${productNames[i]} (${productQuantities[i]})",
           style: const TextStyle(
@@ -2190,19 +1618,39 @@ class paginationWidget extends StatelessWidget {
     return Consumer<AdminProvider>(
       builder: (context, provider, child) {
         return FirestorePaginationWidget(
-          totalDocCount: provider.pendingTaskDocCount,
-          pageSize: provider.pendingTaskPageSize,
-          currentPageIndex: provider.pendingTaskCurrentPageIndex,
-          isLoading: provider.isLoadingFetchPendingTask,
+          totalDocCount: provider.serviceAgreementDocCount,
+          pageSize: provider.serviceAgreementPageSize,
+          currentPageIndex: provider.serviceAgreementCurrentPageIndex,
+          isLoading: provider.isLoadingServiceAgreements,
           callType: provider.selectedServiceAgreementFilter,
           onPageSelected: (pageIndex, callType) {
-            provider.fetchActivityAtPage(pageIndex, callType);
+            provider.fetchServiceAgreementsAtPage(
+                pageIndex,
+                customerTypeQuery:provider.selectedCustomerType,
+                queryText: provider.agreementSearchController.text,
+                regionQuery: provider.selectedRegionForCustomerReport,
+                routeNumber: provider.selectedRouteNoForReport,
+              serviceDayQuery: provider.selectedServiceDayForReport,
+            );
           },
           onPreviousPage: () {
-            provider.fetchPreviousActivity();
+            provider.fetchServiceAgreementsAtPage(
+              provider.serviceAgreementCurrentPageIndex - 1,
+              customerTypeQuery:provider.selectedCustomerType,
+              queryText: provider.agreementSearchController.text,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              routeNumber: provider.selectedRouteNoForReport,
+              serviceDayQuery: provider.selectedServiceDayForReport,
+            );
           },
           onNextPage: (callType) {
-            provider.fetchNextActivity(callType);
+            provider.fetchServiceAgreementsAtPage(
+              provider.serviceAgreementCurrentPageIndex - 1,
+              customerTypeQuery:provider.selectedCustomerType,
+              queryText: provider.agreementSearchController.text,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              routeNumber: provider.selectedRouteNoForReport,
+              serviceDayQuery: provider.selectedServiceDayForReport,);
           },
           // Optional: Customize colors
           selectedColor: const Color(0xFF3F9DFF),
@@ -2214,4 +1662,75 @@ class paginationWidget extends StatelessWidget {
       },
     );
   }
+}
+
+class DropdownButtonReportSalesMan extends StatelessWidget {
+  final String initialValue;
+  final ValueChanged<String>? onChanged;
+
+  const DropdownButtonReportSalesMan({
+    Key? key,
+    required this.initialValue,
+    this.onChanged,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AdminProvider>(
+      builder: (context, dropdownProvider, child) {
+        return Container(
+          decoration: BoxDecoration(
+            color: whiteFFFF,
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: grey9B9B),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: DropdownButton<String>(
+            dropdownColor: whiteFFFF,
+            value: getValidDropdownValue(
+              dropdownProvider.salesManNames,
+              dropdownProvider.selectedSalesMan.isEmpty
+                  ? initialValue
+                  : dropdownProvider.selectedSalesMan,
+              initialValue,
+            ),
+            onChanged: (String? value) {
+              if (value != null) {
+                dropdownProvider.updateSelectedSalesManValue(value);
+                if (onChanged != null) {
+                  onChanged!(value);
+                }
+              }
+            },
+            underline: const SizedBox(),
+            isExpanded: true,
+            style: const TextStyle(color: Colors.black),
+            icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
+            selectedItemBuilder: (BuildContext context) {
+              return dropdownProvider.salesManNames.map((String value) {
+                return Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    dropdownProvider.selectedSalesMan.isEmpty
+                        ? initialValue
+                        : dropdownProvider.selectedSalesMan,
+                  ),
+                );
+              }).toList();
+            },
+            items: dropdownProvider.salesManNames
+                .map<DropdownMenuItem<String>>((String value) {
+              return DropdownMenuItem<String>(
+                value: value,
+                child: Text(value),
+              );
+            }).toList(),
+          ),
+        );
+      },
+    );
+  }
+}
+String getValidDropdownValue(List<String> list, String value, String fallback) {
+  return list.contains(value) ? value : fallback;
 }

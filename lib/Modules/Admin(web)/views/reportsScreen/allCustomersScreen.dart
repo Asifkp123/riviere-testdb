@@ -418,11 +418,11 @@ class AllCustomersScreen extends StatelessWidget {
                                           adminPro. setSelectedRouteForCustomerReport(v);
                                         }else{
 
-                                          adminPro. setSelectedRouteForCustomerReport('Selected Route');
+                                          adminPro. setSelectedRouteForCustomerReport('Route');
                                         }
                                       },
                                       title: "",
-                                      hintText: "Select Routes",
+                                      hintText: "Routes",
                                       hintTextSize: 16,
                                       options: adminPro.getRoutesByRegion(
                                           context,
@@ -607,7 +607,7 @@ class AllCustomersScreen extends StatelessWidget {
                               initialValue: 'Service Day',
                               onChanged: (String? selection) {
                                  if (selection != null) {
-                          adminPro.setSelecteedServiceDayForCustomerReport(
+                          adminPro.setSelectedServiceDayForCustomerReport(
                             selection);
                                     print('Selected Route: $selection');
                                 }
@@ -1151,6 +1151,53 @@ Widget _subscriberPageButton(int page, int currentPage, AdminProvider va, double
   );
 }
 
+// class DropdownNewButtonExample extends StatefulWidget {
+//   final List<String> options;
+//   final String initialValue;
+//   final ValueChanged<String?> onChanged;
+//
+//   const DropdownNewButtonExample({
+//     Key? key,
+//     required this.options,
+//     required this.initialValue,
+//     required this.onChanged,
+//   }) : super(key: key);
+//
+//   @override
+//   State<DropdownNewButtonExample> createState() => _DropdownNewButtonExampleState();
+// }
+//
+// class _DropdownNewButtonExampleState extends State<DropdownNewButtonExample> {
+//   late String selectedValue;
+//
+//   @override
+//   void initState() {
+//     super.initState();
+//     selectedValue = widget.initialValue;
+//   }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return DropdownButton<String>(
+//       value: selectedValue,
+//       items: widget.options.map((String option) {
+//         return DropdownMenuItem<String>(
+//           value: option,
+//           child: Text(option),
+//         );
+//       }).toList(),
+//       onChanged: (String? newValue) {
+//         if (newValue != null) {
+//           setState(() {
+//             selectedValue = newValue;
+//           });
+//           widget.onChanged(newValue); // notify parent
+//         }
+//       },
+//     );
+//   }
+// }
+
 class DropdownNewButtonExample extends StatefulWidget {
   final List<String> options;
   final String initialValue;
@@ -1178,25 +1225,56 @@ class _DropdownNewButtonExampleState extends State<DropdownNewButtonExample> {
 
   @override
   Widget build(BuildContext context) {
-    return DropdownButton<String>(
-      value: selectedValue,
-      items: widget.options.map((String option) {
-        return DropdownMenuItem<String>(
-          value: option,
-          child: Text(option),
-        );
-      }).toList(),
-      onChanged: (String? newValue) {
-        if (newValue != null) {
-          setState(() {
-            selectedValue = newValue;
-          });
-          widget.onChanged(newValue); // notify parent
-        }
-      },
+    return Container(
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: grey9B9B),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: DropdownButton<String>(
+        dropdownColor: whiteFFFF,
+        value: selectedValue,
+        underline: const SizedBox(),
+        isExpanded: true,
+        style: const TextStyle(color: Colors.black),
+        icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
+
+        // 🔹 Selected item builder (for consistent style)
+        selectedItemBuilder: (BuildContext context) {
+          return widget.options.map((String value) {
+            return Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                selectedValue,
+                style: const TextStyle(color: Colors.black),
+              ),
+            );
+          }).toList();
+        },
+
+        items: widget.options.map((String option) {
+          return DropdownMenuItem<String>(
+            value: option,
+            child: Text(option),
+          );
+        }).toList(),
+
+        onChanged: (String? newValue) {
+          if (newValue != null) {
+            setState(() {
+              selectedValue = newValue;
+            });
+            widget.onChanged(newValue); // notify parent
+          }
+        },
+      ),
     );
   }
 }
+
+
+
 class PaginationCustomerWidget extends StatelessWidget {
   const PaginationCustomerWidget({Key? key}) : super(key: key);
 
@@ -1258,4 +1336,76 @@ class PaginationCustomerWidget extends StatelessWidget {
       },
     );
   }
+}
+
+
+class DropdownButtonReportExample extends StatelessWidget {
+  final String initialValue;
+  final ValueChanged<String>? onChanged;
+
+  const DropdownButtonReportExample({
+    Key? key,
+    required this.initialValue,
+    this.onChanged,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AdminProvider>(
+      builder: (context, dropdownProvider, child) {
+        return Container(
+          decoration: BoxDecoration(
+            color: whiteFFFF,
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: grey9B9B),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: DropdownButton<String>(
+            dropdownColor: whiteFFFF,
+            value: getValidDropdownValue(
+              dropdownProvider.salesExecutiveNames,
+              dropdownProvider.selectedValueforreport.isEmpty
+                  ? initialValue
+                  : dropdownProvider.selectedValueforreport,
+              initialValue,
+            ),
+            onChanged: (String? value) {
+              if (value != null) {
+                dropdownProvider.updateSelectedValue(value);
+                if (onChanged != null) {
+                  onChanged!(value);
+                }
+              }
+            },
+            underline: const SizedBox(),
+            isExpanded: true,
+            style: const TextStyle(color: Colors.black),
+            icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
+            selectedItemBuilder: (BuildContext context) {
+              return dropdownProvider.salesExecutiveNames.map((String value) {
+                return Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    dropdownProvider.selectedValueforreport.isEmpty
+                        ? initialValue
+                        : dropdownProvider.selectedValueforreport,
+                  ),
+                );
+              }).toList();
+            },
+            items: dropdownProvider.salesExecutiveNames
+                .map<DropdownMenuItem<String>>((String value) {
+              return DropdownMenuItem<String>(
+                value: value,
+                child: Text(value),
+              );
+            }).toList(),
+          ),
+        );
+      },
+    );
+  }
+}
+String getValidDropdownValue(List<String> list, String value, String fallback) {
+  return list.contains(value) ? value : fallback;
 }

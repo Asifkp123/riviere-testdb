@@ -141,7 +141,7 @@ class PhoneOrderDetailsClass {
 }
 
 class ServiceAgreementModel {
-  final int serialNumber;
+  int serialNumber;
   final String? roomNumber;
   final String? floorNumber;
   final String agreementId;
