@@ -13,15 +13,16 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Widgets/CustomTabBar_ForRoute.dart';
 import '../../controllers/Route_Controllers.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../modalClass/MissingAndExcessModel.dart';
 
 Widget missingViewScreen(BuildContext context,String regionId) {
 
-  final provider = Provider.of<SalesManagerHomeScreenProvider>(
-    context,
-  );
+  final value = Provider.of<MainProvider>(context, listen: false);
+  final sales = Provider.of<SalesManagerMainProvider>(context, listen: false);
+  String selectedCategory = value.selectedRouteCategoryForMissingOrExcessAdjust;
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
 
@@ -49,7 +50,7 @@ Widget missingViewScreen(BuildContext context,String regionId) {
                               DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
 
                               salesManagerPro.setMissingFromDate(selectedDate);
-                                salesManagerPro.fetchMissingProducts(firstDate,endDate,regionId,salesManagerPro.selectedRoute);
+                                salesManagerPro.fetchMissingProducts(firstDate,endDate,regionId,salesManagerPro.selectedRoute,"Pending");
 
                             },
                           );
@@ -80,7 +81,8 @@ Widget missingViewScreen(BuildContext context,String regionId) {
               const SizedBox(width: 20,),
               Expanded(
                 flex: 1,
-                child: Consumer<SalesManagerMainProvider>(builder: (context44, salesManagerPro, child) {
+                child: Consumer<SalesManagerMainProvider>(
+                    builder: (context44, salesManagerPro, child) {
                   return InkWell(
                     onTap: (){
                       selectDateDialogue(
@@ -95,7 +97,7 @@ Widget missingViewScreen(BuildContext context,String regionId) {
                             if (!selectedDate.isBefore(salesManagerPro.missingFromDateTime!)) {
                               DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                               salesManagerPro.setMissingTodDate(selectedDate);
-                              salesManagerPro.fetchMissingProducts(salesManagerPro.missingFromDateTime!,endDate,regionId,salesManagerPro.selectedRoute);
+                              salesManagerPro.fetchMissingProducts(salesManagerPro.missingFromDateTime!,endDate,regionId,salesManagerPro.selectedRoute,"Pending");
                             }else{
                               showSnackbar(context,"Please select a To Date that is after the From Date");
                             }
@@ -130,98 +132,59 @@ Widget missingViewScreen(BuildContext context,String regionId) {
             ],
           ),
         ),
-        sizedBoxHT15,
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Container(
-              width: width / 2.25,
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 15),
-              decoration: BoxDecoration(
-                  color: blueDAEE, borderRadius: BorderRadius.circular(10)),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Image.asset(
-                    "assets/images/playlist.png",
-                    scale: 4,
-                    color: blue008E,
-                  ),
-                  const SizedBox(
-                    width: 6,
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Consumer<SalesManagerMainProvider>(builder:
-                          (context58, salesManagerPro, child) {
-                          return Text(salesManagerPro.totalMissingRequestsCount.toString(),
-                              style: GoogleFonts.inter(
-                                color: black1111,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 16,
-                              ));
-                        }
-                      ),
-                      Text("Total Missing Requests",
-                          style: GoogleFonts.inter(
-                            color: grey5454,
-                            fontWeight: FontWeight.w500,
-                            fontSize: 9,
-                          )),
-                    ],
-                  )
-                ],
-              ),
-            ),
-            Container(
-              width: width / 2.25,
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 15),
-              decoration: BoxDecoration(
-                  color: blueDAEE, borderRadius: BorderRadius.circular(10)),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Image.asset(
-                    "assets/images/playlist_add_check.png",
-                    scale: 4,
-                    color: blue008E,
-                  ),
-                  const SizedBox(
-                    width: 6,
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Consumer<SalesManagerMainProvider>(builder:
-                          (context58, salesManagerPro, child) {
-                        return Text(salesManagerPro.totalCompanyAdjustedCount.toString(),
-                              style: GoogleFonts.inter(
-                                color: black1111,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 16,
-                              ));
-                        }
-                      ),
-                      Text("Company Adjusted",
-                          style: GoogleFonts.inter(
-                            color: grey5454,
-                            fontWeight: FontWeight.w500,
-                            fontSize: 9,
-                          )),
-                    ],
-                  )
-                ],
-              ),
-            ),
-          ],
-        ),
+        if (selectedCategory == "Missing") ...[
+          const SizedBox(height: 5),
+          Consumer<SalesManagerMainProvider>(
+              builder: (context59,sales,child) {
+                return CustomToggleSwitchWithCountForNew(
+                  categories: const ['Pending', 'Approved', 'Reject'],
+                  counts: [sales.totalPendingCount, sales.totalApprovedCount, sales.totalRejectCount],
+                  selectedCategory: value.selectedShortageSubTab,
+                  onCategorySelected: (subTab) {
+                    if (sales.isLoadingMissing) {
+                      print("Still loading... ignoring duplicate click");
+                      return;
+                    }
+                    sales.clearMissingControllers();
+                    value.setShortageSubTab(subTab);
+
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                    sales.fetchMissingCounts(firstDate,endDate,regionId,"All");
+
+                    String routeNumber = sales.selectedRoute.isNotEmpty
+                        ? sales.selectedRoute
+                        : 'All';
+
+                    sales.fetchMissingProducts(
+                        firstDate,
+                        endDate,
+                        regionId,
+                        routeNumber,
+                        subTab
+                    );
+                  },
+                  onToggleIndexChanged: (index) {},
+                );
+              }
+          ),
+          const SizedBox(height: 5),
+        ],
         const SizedBox(
-          height: 20,
+          height: 10,
         ),
         Expanded(
           child: Consumer<SalesManagerMainProvider>(builder:
               (context58, salesManagerPro, child) {
+                if (salesManagerPro.isLoadingMissing) {
+                  return Center(
+                    child: CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(const Color(0xFF008ED0)),
+                      strokeWidth: 2.0,
+                    ),
+                  );
+                }
             return salesManagerPro.missingProductsList.isNotEmpty?
               ListView.separated(
                 separatorBuilder: (BuildContext context58, int index) {
@@ -309,6 +272,7 @@ Widget missingViewScreen(BuildContext context,String regionId) {
                           itemCount: item.productsList.length,
                           physics: const NeverScrollableScrollPhysics(),
                           itemBuilder: (BuildContext context58, int index2) {
+                            bool hideIcons = item.approvalStatus == "APPROVED" || item.approvalStatus == "REJECT";
                             ProductsForSalesManagerModel item2=item.productsList[index2];
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 8.0),
@@ -328,6 +292,7 @@ Widget missingViewScreen(BuildContext context,String regionId) {
                                       return Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
+                                          if (!hideIcons)
                                           InkWell(
                                             onTap: () {
                                               value1.decrementMissing(item2,context58);
@@ -348,6 +313,7 @@ Widget missingViewScreen(BuildContext context,String regionId) {
                                             fontSize: 17,
                                             fontweight: wt500,
                                           ),
+                                          if (!hideIcons)
                                           InkWell(
                                             onTap: () {
                                               value1.incrementMissing(item2,context58);
@@ -374,64 +340,80 @@ Widget missingViewScreen(BuildContext context,String regionId) {
                         const SizedBox(
                           height: 20,
                         ),
-                      item.orderStatus=="APPROVED"
-                            ? Container(
-                                width: width,
-                                padding: const EdgeInsets.symmetric(vertical: 8),
-                                decoration: BoxDecoration(
-                                    color: clr34c759.withOpacity(0.10),
-                                    borderRadius: BorderRadius.circular(28)),
-                                child: Center(
-                                  child: Text(
-                                    "Request Approved",
-                                    style: GoogleFonts.poppins(
-                                      color: clr34c759,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ),
-                              ):
-                      item.orderStatus=="IN_REVIEW"
-                            ? Container(
-                                width: width,
-                                padding: const EdgeInsets.symmetric(vertical: 8),
-                                decoration: BoxDecoration(
-                                    color: blueF3FF,
-                                    borderRadius: BorderRadius.circular(28)),
-                                child: Center(
-                                  child: Text(
-                                    "In Review",
-                                    style: GoogleFonts.poppins(
-                                      color: blue2C3F,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 13,
-                                    ),
-                                  ),
+                        if (!(item.approvalStatus == "APPROVED" || item.approvalStatus == "REJECT"))
+                          sales.approvingDocId == item.docId || sales.rejectingDocId == item.docId
+                              ? Center(
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.blue,
                                 ),
                               )
-                            : InkWell(
-                                onTap: () {
-                                  salesManagerPro.sendMissingApprovalRequest(item.docId);
+                              :
+                        Row(
+                          children: [
+                            // Reject Button
+                            Expanded(
+                              child: InkWell(
+                                onTap: () async {
+                                  await salesManagerPro.sendMissingRejectRequest(item.docId);
+                                  // clicked item remove from list
+                                  salesManagerPro.missingProductsList.removeWhere((e) => e.docId == item.docId);
+                                  salesManagerPro.notifyListeners();
                                 },
                                 child: Container(
-                                  width: width,
                                   padding: const EdgeInsets.symmetric(vertical: 8),
                                   decoration: BoxDecoration(
-                                      color: blue008E,
-                                      borderRadius: BorderRadius.circular(28)),
+                                    color: Colors.red,
+                                    borderRadius: BorderRadius.circular(28),
+
+                                  ),
                                   child: Center(
-                                    child: Text(
-                                      "Send Approval Request",
+                                    child:  Text(
+                                      "Reject",
                                       style: GoogleFonts.poppins(
-                                        color: whiteFFFF,
+                                        color: Colors.white,
                                         fontWeight: FontWeight.w500,
                                         fontSize: 13,
                                       ),
                                     ),
                                   ),
                                 ),
-                              )
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            // Approve Button
+                            Expanded(
+                              child: InkWell(
+                                onTap: () async {
+                                  await salesManagerPro.sendMissingApprovalRequest(item.docId);
+                                  // clicked item remove from list
+                                  salesManagerPro.missingProductsList.removeWhere((e) => e.docId == item.docId);
+                                  salesManagerPro.notifyListeners();
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 8),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF008ED0),
+                                    borderRadius: BorderRadius.circular(28),
+                                  ),
+                                  child: Center(
+                                    child:Text(
+                                      "Approve",
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                          ],
+                        ),
+
+
                       ],
                     ),
                   );

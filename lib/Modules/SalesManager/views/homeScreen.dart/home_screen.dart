@@ -1008,9 +1008,10 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               DateTime day = DateTime.now();
                               DateTime firstDate = DateTime(day.year, day.month, day.day);
                               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                              mainPro.resetShortageToDefault();
                               mainPro.setRouteCategoryForMissingOrExcessAdjust("Missing");
-                              salesManagerPro.fetchMissingProducts(firstDate,endDate,regionId,"All");
-                              salesManagerPro.fetchExcessProducts(firstDate,endDate,regionId,'All');
+                              salesManagerPro.fetchMissingProducts(firstDate,endDate,regionId,"All","Pending");
+                              salesManagerPro.fetchMissingCounts(firstDate,endDate,regionId,'All');
                               callNext(MissingExcessAdjustmentScreen(regionId: regionId,), context);
                             },
                             child: Container(

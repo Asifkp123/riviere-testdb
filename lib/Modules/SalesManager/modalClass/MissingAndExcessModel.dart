@@ -3,6 +3,7 @@ class MissingAndExcessModel {
   String routeNumber;
   String orderStatus;
   String type;
+  String approvalStatus;
   List<ProductsForSalesManagerModel>productsList;
   DateTime addedDate;
 
@@ -11,6 +12,7 @@ class MissingAndExcessModel {
       this.routeNumber,
       this.orderStatus,
       this.type,
+      this.approvalStatus,
       this.productsList,
       this.addedDate,
    );

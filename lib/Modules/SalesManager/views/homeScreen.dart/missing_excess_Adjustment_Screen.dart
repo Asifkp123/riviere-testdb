@@ -55,6 +55,13 @@ class MissingExcessAdjustmentScreen extends StatelessWidget {
                         categories: const ['Missing','Excess'],
                         selectedCategory: selectedCategory,
                         onCategorySelected: (category) {
+                          if (salesManagerPro.isLoadingMissing) {
+                            print("Still loading... ignoring duplicate click");
+                            return;
+                          }
+                          if (category == "Missing") {
+                            value.resetShortageToDefault();
+                          }
                           value.setRouteCategoryForMissingOrExcessAdjust(category);
                           DateTime day = DateTime.now();
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -64,7 +71,7 @@ class MissingExcessAdjustmentScreen extends StatelessWidget {
                             salesManagerPro.clearExcessControllers();
                           }else{
                             salesManagerPro.clearMissingControllers();
-                            salesManagerPro.fetchMissingProducts(firstDate,endDate,regionId,'All');
+                            salesManagerPro.fetchMissingProducts(firstDate,endDate,regionId,'All',"Pending");
                           }
                         },
                         onToggleIndexChanged: (index) {
@@ -160,7 +167,7 @@ class MissingExcessAdjustmentScreen extends StatelessWidget {
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                             if (value.selectedRouteCategoryForMissingOrExcessAdjust == "Missing") {
-                              salesManagerPro.fetchMissingProducts(firstDate, endDate, regionId, suggestion.routeName);
+                              salesManagerPro.fetchMissingProducts(firstDate, endDate, regionId, suggestion.routeName,"Pending");
                             } else {
                               salesManagerPro.fetchExcessProducts(firstDate, endDate, regionId, suggestion.routeName);
                             }
@@ -190,7 +197,6 @@ class MissingExcessAdjustmentScreen extends StatelessWidget {
                       );
                     },
                   ),
-                  const SizedBox(height: 5,),
                   _getContentForSelectedCategoryForMissingOrExcess(value.selectedRouteCategoryForMissingOrExcessAdjust,regionId,context)
 
                 ],
@@ -353,3 +359,4 @@ class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
     );
   }
 }
+
