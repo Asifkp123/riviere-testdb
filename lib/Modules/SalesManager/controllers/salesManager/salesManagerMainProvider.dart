@@ -1862,16 +1862,21 @@ print("dfbuybrgrebyue : $regionId");
   int followUpCount = 0;
   int enquiriesCount = 0;
 
-  Future<void> getExecutiveCounts(String staffId,
-      {bool filterByFollowUpDate = false}) async {
+  Future<void> getExecutiveCounts(String staffId, {bool filterByFollowUpDate = false})
+  async {
     salesCount = 0;
     followUpCount = 0;
     enquiriesCount = 0;
     String selectedDate = this.selectedDate;
     // Get SALE count
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
     QuerySnapshot salesSnapshot = await db
         .collection("ENQUIRIES")
         .where("ADDED_BY_ID", isEqualTo: staffId)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
         .where("ENQUIRY_STATUS", isEqualTo: "SALE")
         .get();
 
@@ -1880,6 +1885,8 @@ print("dfbuybrgrebyue : $regionId");
     QuerySnapshot followUpSnapshot = await db
         .collection("ENQUIRIES")
         .where("ADDED_BY_ID", isEqualTo: staffId)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
         .where("ENQUIRY_STATUS", isEqualTo: "FOLLOW_UP")
 
         .get();
@@ -1890,6 +1897,8 @@ print("dfbuybrgrebyue : $regionId");
     QuerySnapshot enruiriesSnapShot = await db
         .collection("ENQUIRIES")
         .where("ADDED_BY_ID", isEqualTo: staffId)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
         .where("ENQUIRY_STATUS", isEqualTo: "SAVED")
 
         .get();
@@ -3449,8 +3458,13 @@ notifyListeners();
   List<MissingAndExcessModel>missingProductsList=[];
 int totalMissingRequestsCount=0;
 int totalCompanyAdjustedCount=0;
-
-  Future<void> fetchMissingProducts(DateTime? startDate, DateTime? endDate, String regionId, String routeNumber) async {
+  int totalPendingCount = 0;
+  int totalApprovedCount = 0;
+  int totalRejectCount = 0;
+bool isLoadingMissing = false;
+  Future<void> fetchMissingProducts(DateTime? startDate, DateTime? endDate, String regionId, String routeNumber, String status) async {
+    isLoadingMissing = true;
+    notifyListeners();
     totalMissingRequestsCount = 0;
     totalCompanyAdjustedCount = 0;
     try {
@@ -3460,7 +3474,9 @@ int totalCompanyAdjustedCount=0;
       if (startDate != null && endDate != null) {
         Query countQuery = db.collection('SHORTAGE_OR_EXCESS')
             .where("REGION_ID", isEqualTo: regionId)
+            .where("APPROVAL_STATUS", isEqualTo: status.toUpperCase())
             .where("TYPE", isEqualTo: "Shortage");
+
 
         if (routeNumber != "All" && routeNumber.isNotEmpty) {
           countQuery = countQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
@@ -3474,7 +3490,7 @@ int totalCompanyAdjustedCount=0;
           countQuery.count().get(),
           db.collection('SHORTAGE_OR_EXCESS')
               .where("REGION_ID", isEqualTo: regionId)
-              .where("ORDER_STATUS", isEqualTo: "APPROVED")
+              .where("APPROVAL_STATUS", isEqualTo: status.toUpperCase())
               .where("APPROVAL_REQUEST_DATE", isGreaterThanOrEqualTo: startDate)
               .where("APPROVAL_REQUEST_DATE", isLessThanOrEqualTo: endDate)
               .count().get(),
@@ -3486,6 +3502,7 @@ int totalCompanyAdjustedCount=0;
 
       Query query = db.collection('SHORTAGE_OR_EXCESS')
           .where("REGION_ID", isEqualTo: regionId)
+          .where("APPROVAL_STATUS", isEqualTo: status.toUpperCase())
           .where("TYPE", isEqualTo: "Shortage");
 
       if (routeNumber != "All" && routeNumber.isNotEmpty) {
@@ -3538,17 +3555,67 @@ int totalCompanyAdjustedCount=0;
           routeNumber,
           data["ORDER_STATUS"] ?? "",
           data["TYPE"] ?? "",
+          data["APPROVAL_STATUS"] ?? "",
           productList,
           addedDate,
         );
         missingProductsList.add(model);
         setInitialQuantities(model);
       }
+      isLoadingMissing = false;
       notifyListeners();
     } catch (e, stacktrace) {
       debugPrint('Error in fetchMissingAndExcess: $e');
     }
   }
+  Future<void> fetchMissingCounts(DateTime? startDate, DateTime? endDate, String regionId, String routeNumber) async {
+    try {
+      var pendingQuery = db.collection('SHORTAGE_OR_EXCESS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("APPROVAL_STATUS", isEqualTo: "PENDING")
+          .where("TYPE", isEqualTo: "Shortage");
+
+      var approvedQuery = db.collection('SHORTAGE_OR_EXCESS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("APPROVAL_STATUS", isEqualTo: "APPROVED")
+          .where("TYPE", isEqualTo: "Shortage");
+
+      var rejectQuery = db.collection('SHORTAGE_OR_EXCESS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("APPROVAL_STATUS", isEqualTo: "REJECT")
+          .where("TYPE", isEqualTo: "Shortage");
+
+      if (routeNumber != "All" && routeNumber.isNotEmpty) {
+        pendingQuery = pendingQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        approvedQuery = approvedQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        rejectQuery = rejectQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+      }
+
+      if (startDate != null && endDate != null) {
+        pendingQuery = pendingQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+        approvedQuery = approvedQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+        rejectQuery = rejectQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+      }
+
+      final results = await Future.wait([
+        pendingQuery.count().get(),
+        approvedQuery.count().get(),
+        rejectQuery.count().get()
+      ]);
+
+      totalPendingCount = results[0].count ?? 0;
+      totalApprovedCount = results[1].count ?? 0;
+      totalRejectCount = results[2].count ?? 0;
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error fetching counts: $e");
+    }
+  }
+
   String missingToDate="";
   setMissingTodDate(DateTime date){
     missingToDate=DateFormat('dd-MM-yyyy').format(date);
@@ -3574,6 +3641,8 @@ int totalCompanyAdjustedCount=0;
   List<MissingAndExcessModel>excessProductsList=[];
   Future<void> fetchExcessProducts(DateTime startDate, DateTime endDate, String regionId,String routeNumber) async {
     try {
+      isLoadingMissing = true;
+      notifyListeners();
       excessProductsList.clear();
       var querySnapshot;
       if(routeNumber=="All"){
@@ -3635,11 +3704,13 @@ int totalCompanyAdjustedCount=0;
             routeNumber,
             data["ORDER_STATUS"] ?? "",
             data["TYPE"] ?? "",
+            data["APPROVAL_STATUS"] ?? "",
             productList,
             addedDate,
           ),
         );
       }
+      isLoadingMissing = false;
       notifyListeners();
     }catch(e){}
   }
@@ -4353,9 +4424,18 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   // }
 
 
-
+  String? approvingDocId;
+  String? rejectingDocId;
   Future<void> sendMissingApprovalRequest(String docId) async {
     try {
+      approvingDocId = docId;
+      notifyListeners();
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String regionId = prefs.getString('regionId') ?? '';
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       int index = missingProductsList.indexWhere((e) => e.docId == docId);
       if (index == -1) {
         print("Document with ID $docId not found.");
@@ -4372,6 +4452,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
         "APPROVAL_REQUEST_ADDED_BY_NAME": userData["userName"] ?? "",
         "APPROVAL_REQUEST_ADDED_BY_ID": userData["userId"] ?? "",
         "ORDER_STATUS": "IN_REVIEW",
+        "APPROVAL_STATUS": "APPROVED",
         "OTHER_PRODUCTS": missingProductsList[index].productsList
             .map((product) => {
           "productId": product.productId,
@@ -4380,12 +4461,55 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           "quantity": product.quantity,
           "PRICE": product.price,
         })
-            .toList(), // Convert to List<Map<String, dynamic>>
+            .toList(),
       };
       await db.collection("SHORTAGE_OR_EXCESS").doc(docId).update(map);
+      fetchMissingCounts(firstDate,endDate,regionId,"All");
+      approvingDocId = null;
       notifyListeners();
     } catch (e) {
       print("Error sending approval request: $e");
+    }
+  }
+  Future<void> sendMissingRejectRequest(String docId) async {
+    rejectingDocId = docId;
+    notifyListeners();
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String regionId = prefs.getString('regionId') ?? '';
+    DateTime day = DateTime.now();
+    DateTime firstDate = DateTime(day.year, day.month, day.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+    try {
+      int index = missingProductsList.indexWhere((e) => e.docId == docId);
+      if (index == -1) return;
+
+      missingProductsList[index].orderStatus = "REJECT";
+      DateTime now = DateTime.now();
+      final userData = await getUserData();
+      final map = <String, dynamic>{
+        "REJECTED_DATE": now,
+        "REJECTED_DATE_MILLI": now.millisecondsSinceEpoch,
+        "REJECTED_BY_PHONE": userData["phoneNumber"] ?? "",
+        "REJECTED_BY_NAME": userData["userName"] ?? "",
+        "REJECTED_ADDED_BY_ID": userData["userId"] ?? "",
+        "ORDER_STATUS": "REJECT",
+        "APPROVAL_STATUS": "REJECT",
+        "OTHER_PRODUCTS": missingProductsList[index].productsList
+            .map((product) => {
+          "productId": product.productId,
+          "productCategory": product.category,
+          "productName": product.productName,
+          "quantity": product.quantity,
+          "PRICE": product.price,
+        })
+            .toList(),
+      };
+      await db.collection("SHORTAGE_OR_EXCESS").doc(docId).update(map);
+      fetchMissingCounts(firstDate,endDate,regionId,"All");
+      rejectingDocId = null;
+      notifyListeners();
+    } catch (e) {
+      print("Error sending reject request: $e");
     }
   }
 
@@ -5002,9 +5126,6 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     // Get all customers grouped by building (CORRECTED BUILDING LOGIC)
     Map<String, List<Map<String, dynamic>>> buildingCustomers = {};
     for (final doc in customersQuery.docs) {
-      // print("Total customers fetched: ${customersQuery.docs.length}");
-      // print("Unique buildings: ${buildingCustomers.keys.length}");
-      // print("Building IDs: ${buildingCustomers.keys.toList()}");
       final data = doc.data() as Map<String, dynamic>?;
       final bid = data?['BUILDING_ID'] as String?;
       final customerId = data?['CUSTOMER_ID'] as String?;
@@ -5043,7 +5164,16 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       }
     }
 
-    // Count delivered buildings (only when ALL customers in building are completed)
+    cancelledCustomersCount = cancelledCustomerIds.length;
+
+    for (final doc in cancelledBillsQuery.docs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data != null) {
+        final cancelledBottles = data['DSR_BOTTLES'] as int? ?? 0;
+        totalCancelledBottlesCount += cancelledBottles;
+      }
+    }
+
     totalDeliveredBuilding = 0;
     for (String buildingId in buildingCustomers.keys) {
       List<String> buildingCustomerIds = buildingCustomers[buildingId]!
@@ -5078,23 +5208,10 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     // Calculate pending buildings
     totalPendingBuilding = totalBuildings - totalDeliveredBuilding - totalCancelledBuildings;
 
-    // final Set<String> uniqueTotalCustomers = {};
-    // for (final doc in customersQuery.docs) {
-    //   final data = doc.data() as Map<String, dynamic>?;
-    //   final customerId = data?['CUSTOMER_ID'] as String?;
-    //   print("cutomers totel .........."+customerId!);
-    //   if (customerId != null && customerId.isNotEmpty) {
-    //     uniqueTotalCustomers.add(customerId);
-    //   }
-    // }
-    // totalCustomersCount = uniqueTotalCustomers.length;
-
     final Set<String> uniqueCustomers = {};
     for (final doc in completedBillsQuery.docs) {
-      // print("cutomers..........."+doc.id);
       final data = doc.data() as Map<String, dynamic>?;
       final customerId = data?['CUSTOMER_ID'] as String?;
-      // print("curomerid.........."+customerId!);
       if (customerId != null && customerId.isNotEmpty) {
         if (!uniqueCustomers.contains(customerId)) {
           uniqueCustomers.add(customerId);
@@ -5170,6 +5287,10 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       0
     ];
 
+    print("✅ UPDATED PROGRESS ITEMS:");
+    print("Cancelled: $cancelledProgressItems");
+    print("Delivered: $deliveredProgressItems");
+    print("Pending: $pendingProgressItems");
     print(pendingProgressItems.length);
     print(cancelledProgressItems.length);
     print(deliveredProgressItems.length);
@@ -5373,7 +5494,7 @@ bool isDeliveryLoading = false;
       billsCompletedQuery.get(),
       billsCompletedBottlesQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get(),
       billsCancelledQuery.get(),
-      billsCancelledBottlesQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get(),
+      billsCancelledBottlesQuery.aggregate(sum('DSR_BOTTLES')).get(),
       phoneOrdersTotalQuery.count().get(),
       phoneOrdersCompletedQuery.count().get(),
       phoneOrdersCancelledQuery.count().get(),
@@ -5430,12 +5551,11 @@ bool isDeliveryLoading = false;
     completedCustomersCount = filteredCustomers.length;
     totalCompletedBottlesCount = billCompletedBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
     cancelledCustomersCount = cancelFilteredCustomers.length;
-    totalCancelledBottlesCount = cancelBillCancelledBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+    totalCancelledBottlesCount = cancelBillCancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0;
 
     updatePercentage();
     await fetchTodayOverView(regionId,rote, startDate, endDate, form: form, userId: userId);
     await fetchPetBottlesOverview(regionId,rote, form: form, userId: userId);
-
     isDeliveryLoading = false;
     notifyListeners();
   }
@@ -6145,7 +6265,6 @@ bool isDeliveryLoading = false;
       pendingPhoneOrdersSalesMen,
       0
     ];
-
     notifyListeners();
   }
   fetchPetBottlesOverviewSalesMen(String regionId, String route, {String? form, String? userId}) async {
@@ -11259,7 +11378,7 @@ bool isDeliveryLoading = false;
             .where("SECTION", isEqualTo: section)
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-            .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+            .aggregate(sum('DSR_BOTTLES'))
             .get(),
 
         // 9. Total Bottles - CUSTOMERS collection
@@ -11357,7 +11476,7 @@ bool isDeliveryLoading = false;
       num? completedBottlesNum = completedBottlesAggSnapshot.getSum('FILLED_FIVE_GALLON_BOTTLE');
       totalCompletedBottlesCountSalesMen = (completedBottlesNum ?? 0).toDouble();
 
-      num? cancelledBottlesNum = cancelledBottlesAggSnapshot.getSum('FILLED_FIVE_GALLON_BOTTLE');
+      num? cancelledBottlesNum = cancelledBottlesAggSnapshot.getSum('DSR_BOTTLES');
       totalCancelledBottlesCountSalesMen = (cancelledBottlesNum ?? 0).toDouble();
 
       double pendingBottlesCountSalesMen = totalBottlesCountSalesMen -
@@ -11399,13 +11518,13 @@ bool isDeliveryLoading = false;
         pendingPhoneOrdersSalesMen,
         0,
       ];
-
-      print("✅ Buildings - Total: $totalBuildingsSalesMen, Completed: $totalDeliveredBuildingSalesMen, Pending: $totalPendingBuildingSalesMen, Cancelled: $totalCancelledBuildingsSalesMen");
-      print("✅ Customers - Total: $totalCustomersCountSalesMen, Completed: $completedCustomersCountSalesMen, Pending: $pendingCustomersCountSalesMen, Cancelled: $cancelledCustomersCountSalesMen");
-      print("✅ Bottles - Total: $totalBottlesCountSalesMen, Completed: $totalCompletedBottlesCountSalesMen, Pending: $pendingBottlesCountSalesMen, Cancelled: $totalCancelledBottlesCountSalesMen");
+      //
+      // print("✅ Buildings - Total: $totalBuildingsSalesMen, Completed: $totalDeliveredBuildingSalesMen, Pending: $totalPendingBuildingSalesMen, Cancelled: $totalCancelledBuildingsSalesMen");
+      // print("✅ Customers - Total: $totalCustomersCountSalesMen, Completed: $completedCustomersCountSalesMen, Pending: $pendingCustomersCountSalesMen, Cancelled: $cancelledCustomersCountSalesMen");
+      // print("✅ Bottles - Total: $totalBottlesCountSalesMen, Completed: $totalCompletedBottlesCountSalesMen, Pending: $pendingBottlesCountSalesMen, Cancelled: $totalCancelledBottlesCountSalesMen");
 
     } catch (e) {
-      print('❌ Error fetching sales graph data: $e');
+      print('Error fetching sales graph data: $e');
       rethrow;
     } finally {
       isBuildingLoad = false;
