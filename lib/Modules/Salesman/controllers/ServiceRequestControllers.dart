@@ -967,7 +967,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       serviceAgreementMap["ORDERED_PRODUCTS"] = customerData["ORDERED_PRODUCTS"] ?? {};
     }
     if (customerData.containsKey("FIVE_GALLON_BOTTLE")) {
-      serviceAgreementMap["FIVE_GALLON_BOTTLE"] = customerData["FIVE_GALLON_BOTTLE"] ?? {};
+      // serviceAgreementMap["FIVE_GALLON_BOTTLE"] = customerData["FIVE_GALLON_BOTTLE"] ?? {};
     }
     if (customerData.containsKey("PRODUCTS")) {
       serviceAgreementMap["PRODUCTS"] = customerData["PRODUCTS"] ?? {};
@@ -975,7 +975,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
     print('customerId is snackbar $customerId');
     try {
-      await db.collection("SERVICE_AGREEMENTS").doc('Rt$customerId').set(serviceAgreementMap, SetOptions(merge: true));
+      // await db.collection("SERVICE_AGREEMENTS").doc('Rt$customerId').set(serviceAgreementMap, SetOptions(merge: true));
       // ScaffoldMessenger.of(context).showSnackBar(
       //   SnackBar(content: Text("Return agreement added successfully for customer ID: $customerId")),
       // );
@@ -1339,20 +1339,12 @@ class Servicerequestcontrollers extends ChangeNotifier {
             const targetStatus = "PICKED_UP";
             final bool isaPickedup = a.requestStatus == targetStatus;
             final bool isbPickedup = b.requestStatus == targetStatus;
-            if (isaPickedup && isbPickedup) {
-              return 0;
-            }
-            else if (isaPickedup) {
-              return -1;
-            }
-            else if (isbPickedup) {
-              return 1;
-            }
-            else {
-              return 0;
-            }
+            if (isaPickedup && !isbPickedup) return -1;
+            if (!isaPickedup && isbPickedup) return 1;
+            return b.createdDate.compareTo(a.createdDate);
           });
         }
+
         notifyListeners();
       } else {
         print("No service requests found.");
