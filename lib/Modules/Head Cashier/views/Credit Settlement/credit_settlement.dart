@@ -96,35 +96,35 @@ class HeadCashierCreditSettlement extends StatelessWidget {
                   ),
                 ),
                 sizedBoxWT8,
-                Expanded(
-                  child: Container(
-                    height: height / 15,
-                    decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(4),
-                        color: blueDBF3),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          "Debit Amount",
-                          style: GoogleFonts.poppins(
-                            color: grey5454,
-                            fontWeight: FontWeight.w400,
-                            fontSize: width / 100,
-                          ),
-                        ),
-                        Text(
-                          "15,000",
-                          style: GoogleFonts.poppins(
-                            color: blue2C3F,
-                            fontWeight: FontWeight.w700,
-                            fontSize: width / 100,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                // Expanded(
+                //   child: Container(
+                //     height: height / 15,
+                //     decoration: BoxDecoration(
+                //         borderRadius: BorderRadius.circular(4),
+                //         color: blueDBF3),
+                //     child: Column(
+                //       mainAxisAlignment: MainAxisAlignment.center,
+                //       children: [
+                //         Text(
+                //           "Debit Amount",
+                //           style: GoogleFonts.poppins(
+                //             color: grey5454,
+                //             fontWeight: FontWeight.w400,
+                //             fontSize: width / 100,
+                //           ),
+                //         ),
+                //         Text(
+                //           "15,000",
+                //           style: GoogleFonts.poppins(
+                //             color: blue2C3F,
+                //             fontWeight: FontWeight.w700,
+                //             fontSize: width / 100,
+                //           ),
+                //         ),
+                //       ],
+                //     ),
+                //   ),
+                // ),
                 sizedBoxWT8,
                 Expanded(
                   child: Container(
