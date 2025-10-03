@@ -97,6 +97,10 @@ class FocRequestsScreen extends StatelessWidget {
   void _fetchDataForCategory(BuildContext context, String category,
       SalesManagerMainProvider salesManagerPro) async {
     try {
+      if (salesManagerPro.isLoadingForFoc) {
+        print("Still loading... ignoring duplicate click");
+        return;
+      }
       salesManagerPro.setLoading(true);
       salesManagerPro.clearFocData(); // Clear previous data
       salesManagerPro.errorMessage = ''; // Reset error message

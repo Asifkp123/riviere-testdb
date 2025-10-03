@@ -120,8 +120,9 @@ class BuildingTile extends StatelessWidget {
                             Row(
                               children: [
                                 Text(
-                                  '${building.buildingNumber} -',
-                                  style: GoogleFonts.poppins(color: Colors.white, fontSize: 15, fontWeight: wt600),
+                                  // "${building.routeNumber} ${building.section.replaceFirst('Section ', '')} - "+building.name,
+                                  "${building.routeNumber} ${building.section.replaceFirst('Section ', '')}",
+                                  style: const TextStyle(color: Colors.white, fontSize: 14),
                                 ),
                                 sizedBoxWT10,
                                 Expanded(

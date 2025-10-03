@@ -256,7 +256,7 @@ class IconSidebarForAdmin extends StatelessWidget {
 
     return Container(
       height: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 15),
+      padding: EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
@@ -428,7 +428,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
 
     return Container(
       height: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 20),
+      padding: EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
@@ -450,7 +450,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: SizedBox(
-                  width: 280,
+                  width: 250,
                   child: Row(
                     mainAxisSize: MainAxisSize.max,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -526,7 +526,10 @@ class ReportSidebarForAdmin extends StatelessWidget {
             ReportSidebarItemForAdmin(
               label: 'New Enquiries Report',
               selected: sidebarProvider.selectedReportIndex == 7,
-              onTap: () => sidebarProvider.setSelectedReportIndex(7),
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(7);
+                adminPro.enquirySearchController.clear();
+              }
             ),
             ReportSidebarItemForAdmin(
               label: 'New Refferals Report',

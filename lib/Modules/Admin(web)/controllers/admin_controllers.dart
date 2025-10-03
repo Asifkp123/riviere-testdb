@@ -35,6 +35,7 @@ import '../../SalesManager/modelsScreen/percentage_Model.dart';
 import '../../Salesman/models/salesDetailsModel.dart';
 import '../models/RoutesModel.dart';
 import '../models/adminModels.dart';
+import '../models/new_enquiry_report_model.dart';
 import '../models/phoneOrderModel.dart';
 import '../views/routes/routeDetailScreen_for_admin.dart';
 import '../widgets/filter_buttons_for_admin.dart';
@@ -11298,6 +11299,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   ///reports functions
+
   ///fetch customer reports
   List<CustomerReportModel> customersReportList = [];
   List<CustomerReportModel> filterCustomersReportList = [];
@@ -11307,10 +11309,45 @@ class AdminProvider with ChangeNotifier {
   int customersDocCount = 0;
   bool isUsingAlgolia = false;
 
+
+  bool hasActiveFilters({
+    String? queryText,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    String? routeNumber,
+    String? dsrBottlesQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      queryText,
+      regionQuery,
+      salesExecutiveQuery,
+      customerTypeQuery,
+      serviceDayQuery,
+      statusQuery,
+      routeNumber,
+      dsrBottlesQuery,
+      fromDate,
+      toDate,
+    ].any((e) => e != null && e.toString().trim().isNotEmpty);
+  }
+
+
+
   void _processFetchedDataForCustomers(List<CustomerReportModel> results) {
     customersReportList = results;
     filterCustomersReportList = List<CustomerReportModel>.from(results);
     notifyListeners();
+  }
+
+  void  assignSerialNumbers(List<CustomerReportModel> list, {int start = 1}) {
+    for (int i = 0; i < list.length; i++) {
+      list[i].serialNo = start + i;
+    }
   }
 
   Future<void> fetchInitialCustomersReport({
@@ -11327,21 +11364,22 @@ class AdminProvider with ChangeNotifier {
   }) async {
     isLoadingCustomers = true;
     notifyListeners();
-     try {
-      final hasFilters = [
-        queryText,
-        regionQuery,
-        salesExecutiveQuery,
-        customerTypeQuery,
-        serviceDayQuery,
-        statusQuery,
-        dsrBottlesQuery,
-        fromDate,
-        toDate
-      ].any((e) => e != null && e.toString().isNotEmpty);
+
+    try {
+      final hasFilters = hasActiveFilters(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        statusQuery: statusQuery,
+        routeNumber: routeNumber,
+        dsrBottlesQuery: dsrBottlesQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
 
       if (!hasFilters) {
-        // No filters: optionally clear data
         isUsingAlgolia = false;
         customersReportList.clear();
         filterCustomersReportList.clear();
@@ -11349,25 +11387,23 @@ class AdminProvider with ChangeNotifier {
         customersTotalPages = 0;
         customersDocCount = 0;
       } else {
-        // Filtered mode: use Algolia
         isUsingAlgolia = true;
         customersCurrentPageIndex = 0;
 
         final results = await searchAllCustomers(
-
           queryText: queryText,
-          routeNumber: routeNumber,
           regionQuery: regionQuery,
           salesExecutiveQuery: salesExecutiveQuery,
           customerTypeQuery: customerTypeQuery,
           serviceDayQuery: serviceDayQuery,
           statusQuery: statusQuery,
+          routeNumber: routeNumber,
           dsrBottlesQuery: dsrBottlesQuery,
           fromDate: fromDate,
           toDate: toDate,
           page: 0,
         );
-
+        assignSerialNumbers(results, start: customersCurrentPageIndex * customersPageSize + 1);
         _processFetchedDataForCustomers(results);
       }
     } catch (e, st) {
@@ -11378,6 +11414,7 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+
   Future<void> fetchCustomersReportAtPage(
   int pageIndex,{
   String? queryText,
@@ -11386,13 +11423,11 @@ class AdminProvider with ChangeNotifier {
   String? customerTypeQuery,
   String? serviceDayQuery,
   String? statusQuery,
-  String? routeNumber,
-        String? dsrBottlesQuery,
+  String? routeNumber, String? dsrBottlesQuery,
   DateTime? fromDate,
-  DateTime? toDate,
-  }
+  DateTime? toDate,}
   ) async {
-    if (!isUsingAlgolia) return; // Only filtered mode allowed
+    if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
 
     isLoadingCustomers = true;
@@ -11412,7 +11447,10 @@ class AdminProvider with ChangeNotifier {
         fromDate: fromDate,
         toDate: toDate,
       );
+      assignSerialNumbers(results, start: pageIndex * customersPageSize + 1,
+      );
       customersCurrentPageIndex = pageIndex;
+
       _processFetchedDataForCustomers(results);
     } catch (e) {
       print("Error fetching Algolia page $pageIndex: $e");
@@ -11443,7 +11481,7 @@ class AdminProvider with ChangeNotifier {
     int page = 0,
   }) async {
     try {
-      // ✅ Step 1: Build filters dynamically, skipping placeholders like "Customer Type"
+      //  Step 1: Build filters
       final filterableFields = {
         'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Selected Route") ? null : routeNumber,
         'REGION': (regionQuery == null || regionQuery == "Selected Region") ? null : regionQuery,
@@ -11466,7 +11504,7 @@ class AdminProvider with ChangeNotifier {
         }
       });
 
-      // ✅ Step 2: Date filter (only if ADDED_DATE is numeric in Algolia)
+      //  Step 2: Date filter
       if (fromDate != null && toDate != null) {
         filtersList.add(
           'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
@@ -11474,13 +11512,17 @@ class AdminProvider with ChangeNotifier {
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+        print("⚠️ No filters and no queryText — skipping Algolia request.");
+        return [];
+      }
 
       print("📌 Final Filters sent to Algolia: $filters");
 
-      // ✅ Step 3: Build request
+      //  Step 3: Build request
       final searchParams = SearchForHits(
         indexName: 'customer care advanced search',
-        query: queryText?.trim() ?? "", // text search
+        query: queryText?.trim() ?? "",
         hitsPerPage: customersPageSize,
         page: page,
         filters: filters,
@@ -11493,12 +11535,12 @@ class AdminProvider with ChangeNotifier {
       final result = response.results.first;
       final hits = result['hits'] as List;
 
-      // ✅ Step 4: Pagination meta
+      //  Step 4: Pagination meta
       customersDocCount = result['nbHits'] ?? hits.length;
       customersTotalPages = result['nbPages'] ?? 1;
       customersCurrentPageIndex = result['page'] ?? 0;
 
-      // ✅ Step 5: Map results safely
+      //  Step 5: Map results safely
       return hits.map((hit) =>
           CustomerReportModel.fromMap(Map<String, dynamic>.from(hit as Map))
       ).toList();
@@ -11509,9 +11551,252 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+///new enquiry report section
+  TextEditingController enquirySearchController = TextEditingController();
+  List<NewEnquiryReportModel> newEnquiryReportList = [];
+  List<NewEnquiryReportModel> filterNewEnquiryReportList = [];
+  int newEnquiryPageSize = 10;
+  int newEnquiryCurrentPageIndex = 0;
+  int newEnquiryTotalPages = 0;
+  int newEnquiryDocCount = 0;
+  bool isUsingNewEnquiryAlgolia = false;
+  bool isLoadingEnquiry = false;
 
+  static final SearchClient _enquiry = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: 'd015ad1a7b7ac9600a1cb621c8b83fb9',
+  );
+  bool hasNewEnquiryActiveFilters({
+    String? queryText,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    String? routeNumber,
+    String? dsrBottlesQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      queryText,
+      regionQuery,
+      salesExecutiveQuery,
+      customerTypeQuery,
+      serviceDayQuery,
+      statusQuery,
+      routeNumber,
+      dsrBottlesQuery,
+      fromDate,
+      toDate,
+    ].any((e) => e != null && e.toString().trim().isNotEmpty);
+  }
 
+  void _processFetchedDataForNewEnquiry(List<NewEnquiryReportModel> results) {
+    newEnquiryReportList = results;
+    filterNewEnquiryReportList = List<NewEnquiryReportModel>.from(results);
+    notifyListeners();
+  }
 
+  void  assignNewEnquirySerialNumbers(List<NewEnquiryReportModel> list, {int start = 1}) {
+    for (int i = 0; i < list.length; i++) {
+      list[i].serialNo = start + i;
+    }
+  }
+
+  Future<void> fetchInitialNewEnquiryReport({
+    String? queryText,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    String? routeNumber,
+    String? dsrBottlesQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    isLoadingEnquiry = true;
+    notifyListeners();
+
+    try {
+      final hasFilters = hasNewEnquiryActiveFilters(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        statusQuery: statusQuery,
+        routeNumber: routeNumber,
+        dsrBottlesQuery: dsrBottlesQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      if (!hasFilters) {
+        isUsingNewEnquiryAlgolia = false;
+        newEnquiryReportList.clear();
+        filterNewEnquiryReportList.clear();
+        newEnquiryCurrentPageIndex = 0;
+        newEnquiryTotalPages = 0;
+        newEnquiryDocCount = 0;
+      } else {
+        isUsingNewEnquiryAlgolia = true;
+        newEnquiryCurrentPageIndex = 0;
+
+        final results = await searchNewEnquiry(
+          queryText: queryText,
+          regionQuery: regionQuery,
+          salesExecutiveQuery: salesExecutiveQuery,
+          customerTypeQuery: customerTypeQuery,
+          serviceDayQuery: serviceDayQuery,
+          statusQuery: statusQuery,
+          routeNumber: routeNumber,
+          dsrBottlesQuery: dsrBottlesQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+          page: 0,
+        );
+        assignNewEnquirySerialNumbers(results, start: newEnquiryCurrentPageIndex * newEnquiryPageSize + 1);
+        _processFetchedDataForNewEnquiry(results);
+      }
+    } catch (e, st) {
+      print("Error in fetchInitialNewEnquiryReport: $e\n$st");
+    } finally {
+      isLoadingEnquiry = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchNewEnquiryReportAtPage(
+      int pageIndex,{
+        String? queryText,
+        String? regionQuery,
+        String? salesExecutiveQuery,
+        String? customerTypeQuery,
+        String? serviceDayQuery,
+        String? statusQuery,
+        String? routeNumber, String? dsrBottlesQuery,
+        DateTime? fromDate,
+        DateTime? toDate,}
+      ) async {
+    if (!isUsingNewEnquiryAlgolia) return;
+    if (pageIndex < 0 || pageIndex >= newEnquiryTotalPages) return;
+
+    isLoadingEnquiry = true;
+    notifyListeners();
+
+    try {
+      final results = await searchNewEnquiry(
+        page: pageIndex,
+        queryText: queryText,
+        // routeNumber: routeNumber,
+        // regionQuery: regionQuery,
+        // salesExecutiveQuery: salesExecutiveQuery,
+        // customerTypeQuery: customerTypeQuery,
+        // serviceDayQuery: serviceDayQuery,
+        // statusQuery: statusQuery,
+        // dsrBottlesQuery: dsrBottlesQuery!,
+        // fromDate: fromDate,
+        // toDate: toDate,
+      );
+      assignNewEnquirySerialNumbers(results, start: pageIndex * newEnquiryPageSize + 1,);
+      newEnquiryCurrentPageIndex = pageIndex;
+      _processFetchedDataForNewEnquiry(results);
+    } catch (e) {
+      print("Error fetching Enquiry Algolia page $pageIndex: $e");
+    } finally {
+      isLoadingEnquiry = false;
+      notifyListeners();
+    }
+  }
+
+//enquiry search and filter function
+  Future<List<NewEnquiryReportModel>> searchNewEnquiry({
+    String? queryText,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    String? routeNumber,
+    String? dsrBottlesQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+  }) async {
+    try {
+      // //  Step 1: Build filters
+      // final filterableFields = {
+      //   'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Selected Route") ? null : routeNumber,
+      //   'REGION': (regionQuery == null || regionQuery == "Selected Region") ? null : regionQuery,
+      //   'ADDED_BY_NAME': (salesExecutiveQuery == null || salesExecutiveQuery == "Sales Executive") ? null : salesExecutiveQuery,
+      //   'CUSTOMER_CATEGORY': (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
+      //   'DELIVERY_DAY': (serviceDayQuery == null || serviceDayQuery == "Service Day") ? null : serviceDayQuery,
+      //   'CUSTOMER_STATUS': (statusQuery == null || statusQuery == "Status") ? null : statusQuery,
+      //   'DSR_BOTTLES': (dsrBottlesQuery?.isEmpty ?? true) ? null : dsrBottlesQuery,
+      // };
+
+      // List<String> filtersList = [];
+      //
+      // filterableFields.forEach((key, value) {
+      //   if (value != null && value.toString().trim().isNotEmpty) {
+      //     if (key == 'DSR_BOTTLES') {
+      //       filtersList.add('$key = $value'); // numeric filter
+      //     } else {
+      //       filtersList.add('$key:"$value"');
+      //     }
+      //   }
+      // });
+
+      //  Step 2: Date filter
+      // if (fromDate != null && toDate != null) {
+      //   filtersList.add(
+      //     'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
+      //   );
+      // }
+
+      // final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+      if ( (queryText == null || queryText.trim().isEmpty)) {
+        print("⚠️ No filters and no queryText — skipping Enquiry Algolia request.");
+        return [];
+      }
+
+      // print("📌 Final Filters sent to Enquiry Algolia: $filters");
+
+      //  Step 3: Build request
+      final searchParams = SearchForHits(
+        indexName: 'new enquiry reports filter base',
+        query: queryText?.trim() ?? "",
+        hitsPerPage: newEnquiryPageSize,
+        page: page,
+        // filters: filters,
+      );
+
+      final response = await _enquiry.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      //  Step 4: Pagination meta
+      newEnquiryDocCount = result['nbHits'] ?? hits.length;
+      newEnquiryTotalPages = result['nbPages'] ?? 1;
+      newEnquiryCurrentPageIndex = result['page'] ?? 0;
+
+      //  Step 5: Map results safely
+      return hits.map((hit) =>
+          NewEnquiryReportModel.fromMap(Map<String, dynamic>.from(hit as Map))
+      ).toList();
+
+    } catch (e, st) {
+      print("Algolia Enquiry search error: $e\n$st");
+      return [];
+    }
+  }
+
+  ///
 
 
 
@@ -11812,6 +12097,7 @@ class AdminProvider with ChangeNotifier {
 
   DateTime? fromCustomerReportDate;
   DateTime? toCustomerReportDate;
+
   void selectFromDateCustomerReport(BuildContext context) async {
     DateTime? picked = await showDatePicker(
       context: context,
@@ -11950,7 +12236,7 @@ class AdminProvider with ChangeNotifier {
 
   void refreshCustomerReport(BuildContext context) {
     _selectedRouteNoForReport='Selected Route';
-    onRegionChanged('Selected Region'); // ✅ uses setter with notifyListeners
+    onRegionChanged('Selected Region');
     setSelectedRouteForCustomerReport('Selected Route');
     setSelectedCustomerStatusForReport('Active');
     updateSelectedValue('Sales Executive');
@@ -11961,10 +12247,12 @@ class AdminProvider with ChangeNotifier {
     toCustomerReportDate = null;
     searchControllerforCustomerReport.clear();
     dsrbottlecontroller.clear();
-
-    // fetchCustomersReport();
-    print(
-        'Refreshing with selectedCityRegion: $selectedRegionForCustomerReport');
+    filterCustomersReportList.clear();
+    customersReportList.clear();
+    customersCurrentPageIndex = 0;
+    customersTotalPages = 0;
+    customersDocCount = 0;
+    isUsingAlgolia = false;
     notifyListeners();
   }
 
@@ -12782,6 +13070,7 @@ class AdminProvider with ChangeNotifier {
             routeNumber,
             data["ORDER_STATUS"] ?? "",
             data["TYPE"] ?? "",
+            data["APPROVAL_STATUS"] ?? "",
             productList,
             addedDate,
           ),
@@ -12877,6 +13166,7 @@ class AdminProvider with ChangeNotifier {
             routeNumber,
             data["ORDER_STATUS"] ?? "",
             data["TYPE"] ?? "",
+            data["APPROVAL_STATUS"] ?? "",
             productList,
             addedDate,
           ),
