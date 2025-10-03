@@ -169,7 +169,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       String customerName,
       String customerPhone,
       String customerType,
-      String customerRoute, String salesmanName,String key) async {
+      String customerRoute, String salesmanName,String key,CustomerDetailsModel customerModel
+      ) async {
     print("Service request started");
     final db = FirebaseFirestore.instance;
 
@@ -241,7 +242,12 @@ class Servicerequestcontrollers extends ChangeNotifier {
           return;
         }
       }
-
+      final prefs = await SharedPreferences.getInstance();
+      final userId = prefs.getString('userId') ?? "Unknown";
+      final userName = prefs.getString('userName') ?? "Unknown";
+      final userPhone = prefs.getString('phoneNumber') ?? "Unknown";
+      final region = prefs.getString('region') ?? "Unknown";
+      final regionId = prefs.getString('regionId') ?? "Unknown";
       Map<String, dynamic> serviceRequestMap = {
         "image": serviceProductImage,
         "SERVICE_REQUEST_ID": serviceRequestId,
@@ -259,11 +265,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "CUSTOMER_TYPE": customerType,
         "ROUTE": customerRoute,
         "ROUTE_NUMBER": customerRoute,
+        "REGION_ID":customerData["REGION_ID"],
+        "REGION":customerData["REGION"],
         "ROOM_NUMBER": customerData['ROOM_NUMBER'] ?? '',
         "FLOOR": customerData['FLOOR'] ?? '',
         "BUILDING_NAME": customerData['BUILDING_NAME'] ?? '',
         "ADDED_ADMIN_TYPE": 'SALESMAN',
         "ADDED_ADMIN_NAME": salesmanName,
+        "ADDED_ADMIN_ID": userId,
 
       };
 
@@ -329,12 +338,6 @@ class Servicerequestcontrollers extends ChangeNotifier {
         duration: Duration(seconds: 3),
       ));
 
-      final prefs = await SharedPreferences.getInstance();
-      final userName = prefs.getString('userName') ?? "Unknown";
-      final userId = prefs.getString('userId') ?? "Unknown";
-      final userPhone = prefs.getString('phoneNumber') ?? "Unknown";
-      final region = prefs.getString('region') ?? "Unknown";
-      final regionId = prefs.getString('regionId') ?? "Unknown";
 
       print("sadkjanskdjnaklsd");
 
@@ -964,7 +967,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       serviceAgreementMap["ORDERED_PRODUCTS"] = customerData["ORDERED_PRODUCTS"] ?? {};
     }
     if (customerData.containsKey("FIVE_GALLON_BOTTLE")) {
-      serviceAgreementMap["FIVE_GALLON_BOTTLE"] = customerData["FIVE_GALLON_BOTTLE"] ?? {};
+      // serviceAgreementMap["FIVE_GALLON_BOTTLE"] = customerData["FIVE_GALLON_BOTTLE"] ?? {};
     }
     if (customerData.containsKey("PRODUCTS")) {
       serviceAgreementMap["PRODUCTS"] = customerData["PRODUCTS"] ?? {};
@@ -972,7 +975,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
     print('customerId is snackbar $customerId');
     try {
-      await db.collection("SERVICE_AGREEMENTS").doc('Rt$customerId').set(serviceAgreementMap, SetOptions(merge: true));
+      // await db.collection("SERVICE_AGREEMENTS").doc('Rt$customerId').set(serviceAgreementMap, SetOptions(merge: true));
       // ScaffoldMessenger.of(context).showSnackBar(
       //   SnackBar(content: Text("Return agreement added successfully for customer ID: $customerId")),
       // );
@@ -1331,6 +1334,17 @@ class Servicerequestcontrollers extends ChangeNotifier {
         }
 
         allServiceRequests = allServiceRequestsList;
+        if (status == "All") {
+          allServiceRequests.sort((a, b) {
+            const targetStatus = "PICKED_UP";
+            final bool isaPickedup = a.requestStatus == targetStatus;
+            final bool isbPickedup = b.requestStatus == targetStatus;
+            if (isaPickedup && !isbPickedup) return -1;
+            if (!isaPickedup && isbPickedup) return 1;
+            return b.createdDate.compareTo(a.createdDate);
+          });
+        }
+
         notifyListeners();
       } else {
         print("No service requests found.");

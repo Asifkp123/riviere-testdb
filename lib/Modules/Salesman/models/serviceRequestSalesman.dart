@@ -250,7 +250,7 @@ class ServiceRequestSalesMan {
   final String serialNumber;
   final List<Map<String, dynamic>> charges;
   // final FiveGallonBottleModelServiceRequest? fiveGallonBottle; // Made nullable
-  // final Map<String, ProductsModelServiceRequest>? products;
+  final Map<String, ProductsModelServiceRequest>? products;
   final List<String>? customerPhoneNumbers;// Made nullable and typed
   Uint8List? serviceProductImage;
   final String postponedReason;
@@ -296,7 +296,7 @@ class ServiceRequestSalesMan {
     required this.serialNumber,
     required this.charges,
     // this.fiveGallonBottle, // Optional
-    // this.products,
+    this.products,
     this.customerPhoneNumbers,
     this.serviceProductImage,// Optional
     required this.postponedReason,// Optional
@@ -370,6 +370,18 @@ class ServiceRequestSalesMan {
         // fiveGallonBottle: data['FIVE_GALLON_BOTTLE'] != null
         //     ? FiveGallonBottleModelServiceRequest.fromMap(data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>)
         //     : null,
+      products:data['PRODUCTS'] != null && data['PRODUCTS'] is Map<String, dynamic>
+        ? (data['PRODUCTS'] as Map<String, dynamic>).map((key, value) {
+      if (value is Map<String, dynamic>) {
+        print('if is worked');
+        return MapEntry(key, ProductsModelServiceRequest.fromMap(value));
+      } else {
+        print('else is worked');
+        // fallback if it's stored as just a string or something else
+        return MapEntry(key, ProductsModelServiceRequest.empty());
+      }
+    })
+        : null,
         // products: data['PRODUCTS'] != null
         //     ? (data['PRODUCTS'] as Map<String, dynamic>).map((key, value) =>
         //     MapEntry(key, ProductsModelServiceRequest.fromMap(value as Map<String, dynamic>)))
@@ -566,6 +578,7 @@ class ProductsModelServiceRequest {
   String plans;
   String productCategory;
   int salesCount;
+  final String returnProductId;
 
   ProductsModelServiceRequest({
     required this.productId,
@@ -575,20 +588,33 @@ class ProductsModelServiceRequest {
     this.plans = '',
     this.productCategory = '',
     this.salesCount = 0,
+    required this.returnProductId,
   });
 
   factory ProductsModelServiceRequest.fromMap(Map<String, dynamic> map) {
     return ProductsModelServiceRequest(
       productId: map['PRODUCT_ID'] as String? ?? '',
-      productName: map['NAME'] as String? ?? '',
-      price: (map['PRICE'] as num? ?? 0).toDouble(),
+      productName: map['PRODUCT_NAME'] as String? ?? '',
+      price: (map['PRODUCT_PRICE'] as num? ?? 0).toDouble(),
       quantity: (map['QUANTITY'] as num? ?? 1).toInt(),
-      plans: map['PLAN'] as String? ?? '',
-      productCategory: map['CATEGORY'] as String? ?? '',
+      plans: map['SALE_TYPE'] as String? ?? '',
+      productCategory: map['PRODUCT_CATEGORY_NAME'] as String? ?? '',
       salesCount: 0,
+      returnProductId: map['RETURN_PRODUCT_ID'] as String? ?? '',
     );
   }
-
+  factory ProductsModelServiceRequest.empty() {
+    return ProductsModelServiceRequest(
+      productId: '',
+      productName: '',
+      price: 0.0,
+      quantity: 0,
+      salesCount: 0,
+      plans: '',
+      productCategory: '',
+      returnProductId: '',
+    );
+  }
   Map<String, dynamic> toMap() {
     return {
       'PRODUCT_ID': productId,
@@ -598,6 +624,7 @@ class ProductsModelServiceRequest {
       'PLAN': plans,
       'CATEGORY': productCategory,
       'SALE_COUNT': salesCount,
+      'RETURN_PRODUCT_ID': returnProductId,
     };
   }
 
@@ -609,6 +636,7 @@ class ProductsModelServiceRequest {
     String? plans,
     String? category,
     int? saleCount,
+    String? returnProductId,
   }) {
     return ProductsModelServiceRequest(
       productId: productId ?? this.productId,
@@ -618,10 +646,13 @@ class ProductsModelServiceRequest {
       plans: plans ?? this.plans,
       productCategory: category ?? this.productCategory,
       salesCount: saleCount ?? this.salesCount,
+      returnProductId: returnProductId ?? this.returnProductId,
     );
   }
 
+
 }
+
 class ReturnAgreementItem {
   final String productName;
   final int salesCount;

@@ -397,6 +397,7 @@ for(var element in filterSalesByCardList){
 
   Future<void> fetchProductCounts({
     required String userId,
+    required String routeId,
     required DateTime startDate,
     required DateTime endDate,
   })
@@ -410,7 +411,7 @@ for(var element in filterSalesByCardList){
       notifyListeners();
 
 
-      final fiveGallonQuery = await db.collection("BILLS")
+      final fiveGallonQuery = await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -439,6 +440,7 @@ for(var element in filterSalesByCardList){
 
       // Populate products with initial count of 0
       for (var doc in productCategories.docs) {
+
         String categoryName = doc['PRODUCT_CATEGORY_NAME'];
         var productDetail = ProductDetail(
           productName: doc['PRODUCT_NAME'],
@@ -465,8 +467,7 @@ for(var element in filterSalesByCardList){
       }
 
       // Fetch bills
-      QuerySnapshot billSnapshot = await db
-          .collection("BILLS")
+      QuerySnapshot billSnapshot = await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
