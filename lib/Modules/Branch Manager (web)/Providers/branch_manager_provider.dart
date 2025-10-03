@@ -1,9 +1,11 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
+import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../Customer Care (Web)/modalClass/activityModel.dart';
 import '../../Customer Care (Web)/modalClass/modals.dart';
@@ -1201,6 +1203,73 @@ class BranchManagerProvider extends ChangeNotifier{
 
     notifyListeners(); // If inside a Provider
   }
+
+  DateTime? _selectedFromDate;
+  DateTime? _selectedToDate;
+  DateTime? _selectedWeekStartDate;
+  DateTime? _selectedMonthDate;
+
+  Future<void> selectFromDate(BuildContext context,String from) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedFromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedFromDate = pickedDate;
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectToDate(BuildContext context,String from) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedToDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedToDate = pickedDate;
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectWeek(BuildContext context,String from) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedWeekStartDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      // Calculate the start of the week (e.g., Monday of the selected week)
+      DateTime startOfWeek =
+      pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
+
+      // Set the selected start of the week
+      _selectedWeekStartDate = startOfWeek;
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectMonth(BuildContext context,String from) async {
+    DateTime? pickedDate = await showMonthPicker(
+      context: context,
+      initialDate: _selectedMonthDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedMonthDate = pickedDate;
+      notifyListeners();
+    }
+  }
+
 
 
 

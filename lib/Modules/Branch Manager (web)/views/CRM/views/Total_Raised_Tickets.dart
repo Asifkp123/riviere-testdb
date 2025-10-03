@@ -486,7 +486,7 @@ class TotalRaisedTickets extends StatelessWidget {
 
                       sizedBoxHT20,
 
-                      Consumer<CRMProvider>(
+                      Consumer<BranchManagerProvider>(
                         builder: (context, crmPro, child) {
                           return Row(
                             children: [
@@ -500,7 +500,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                         width: 300,
                                         child: InkWell(
                                           onTap: () {
-                                            crmPro.selectFromDate(context);
+                                            crmPro.selectFromDate(context,'TICKET');
                                           },
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(
@@ -546,7 +546,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                         width: 300,
                                         child: InkWell(
                                           onTap: () {
-                                            crmPro.selectToDate(context);
+                                            crmPro.selectToDate(context,'TICKET');
                                           },
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(
@@ -592,7 +592,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                         width: 300,
                                         child: InkWell(
                                           onTap: () {
-                                            crmPro.selectWeek(context);
+                                            crmPro.selectWeek(context,'TICKET');
                                           },
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(
@@ -638,7 +638,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                         width: 300,
                                         child: InkWell(
                                           onTap: () {
-                                            crmPro.selectMonth(context);
+                                            crmPro.selectMonth(context,'TICKET');
                                           },
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(
