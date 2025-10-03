@@ -374,7 +374,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                                 ),
                               ),
                               InkWell(
-                                onTap: () => SerTechPro.selectDate(context),
+                                onTap: () => SerTechPro.selectDate(context,'Pending'),
                                 child: Container(
                                   padding:
                                   const EdgeInsets.symmetric(vertical: 9.5, horizontal: 11),

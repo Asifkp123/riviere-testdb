@@ -31,39 +31,6 @@ class ServiceDetailsScreen2 extends StatelessWidget {
    String from;
   final ServiceRequestSalesMan request;
    ServiceDetailsScreen2({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,required this.from,required this.request});
-  Future<void> _selectDate(BuildContext context) async {
-    final homeProvider = Provider.of<ServiceTechProvider>(context, listen: false);
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: homeProvider.selectedDate,
-      lastDate: DateTime(2200),
-      firstDate: DateTime.now(),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme:const ColorScheme.light(primary: blue3F9D),
-          ),
-          child: child!,
-        );
-      },
-    );
-
-    if (picked != null && picked != homeProvider.selectedDate) {
-      homeProvider.updateDate(picked);
-    }
-  }
-
-  Future<void> _selectTime(BuildContext context) async {
-    final homeProvider = Provider.of<ServiceTechProvider>(context, listen: false);
-    final TimeOfDay? picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.now(),
-    );
-
-    if (picked != null) {
-      homeProvider.updateTime(picked);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -135,7 +102,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                     ),
                                     child: Row(
                                       children: [
-                                        Text_Widget(
+                                        const Text_Widget(
                                           text: 'Picked Up',
                                           fontSize: 12,
                                           fontweight: FontWeight.w400,
@@ -418,7 +385,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                               ),
                             ),
                             InkWell(
-                              onTap: () => _selectDate(context),
+                              onTap: () => SerTechPro.selectDate(context,'Picked'),
                               child: Container(
                                 padding:
                                 const EdgeInsets.symmetric(vertical: 9.5, horizontal: 11),
@@ -488,7 +455,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                               ),
                             ),
                             InkWell(
-                              onTap: ()=>_selectTime(context),
+                              onTap: ()=>SerTechPro.selectTime(context),
                               child: Container(
                                 padding:
                                 const EdgeInsets.symmetric(vertical: 9.5, horizontal: 11),
