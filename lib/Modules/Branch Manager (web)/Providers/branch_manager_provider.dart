@@ -1092,7 +1092,7 @@ class BranchManagerProvider extends ChangeNotifier{
   }
 
 
-  void excelForBranchTickets(List<ActivityModel> payedList) async {
+  void excelForBranchTickets(List<ActivityModel> payedList,String from) async {
     notifyListeners();
     print('jjJJJnFJRNF jrf');
     final xlsio.Workbook workbook = xlsio.Workbook();
@@ -1177,17 +1177,24 @@ class BranchManagerProvider extends ChangeNotifier{
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
           'native');
 
+      String fileName='Excel';
+      if(from=='TICKET'){
+        fileName='BranchRaisedTickets';
+      }else{
+        fileName='PhoneOrderTickets';
+      }
+
       var anchorElement = web_file.AnchorElement(
         href: web_file.Url.createObjectUrlFromBlob(blob).toString(),
       )
-        ..setAttribute("download", "BranchRaisedTickets.xlsx")
+        ..setAttribute("download", "${fileName}.xlsx")
         ..click();
 
       /// comment end
     }
   }
-  void generateTicketExcel(List<ActivityModel> ticketsList){
-    excelForBranchTickets(ticketsList,);
+  void generateTicketExcel(List<ActivityModel> ticketsList,String from){
+    excelForBranchTickets(ticketsList,from);
   }
 
   void searchBranchActivities(String query) {

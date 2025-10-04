@@ -572,7 +572,9 @@ class PhoneOrders extends StatelessWidget {
                           ),
                           sizedBoxWT16,
                           ElevatedButton(
-                            onPressed: () {},
+                            onPressed: () {
+                              value.generateTicketExcel(value.filterBranchActivityList,'PHONEORDER');
+                            },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: blue3F9D,
                               fixedSize: Size(200, 57),

@@ -853,7 +853,7 @@ class TotalRaisedTickets extends StatelessWidget {
                               buildInfoCard(title: "Pending", subtitle:  '${value.ticketRaisedBranchPendingCount}'),
                               sizedBoxWT10,
                               InkWell(onTap: (){
-                                value.generateTicketExcel(value.filterBranchActivityList);
+                                value.generateTicketExcel(value.filterBranchActivityList,'TICKET');
                               },
                                   child: buildDownloadButton())
                             ],
