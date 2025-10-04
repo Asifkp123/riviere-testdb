@@ -37,6 +37,7 @@ import '../models/RoutesModel.dart';
 import '../models/adminModels.dart';
 import '../models/new_enquiry_report_model.dart';
 import '../models/phoneOrderModel.dart';
+import '../models/shifted_customers_model.dart';
 import '../views/routes/routeDetailScreen_for_admin.dart';
 import '../widgets/filter_buttons_for_admin.dart';
 import 'dashboardScreenControllerForAdmin.dart';
@@ -11776,6 +11777,320 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  void refreshNewEnquiryReport(BuildContext context) {
+    onRegionNewEnquiryChanged('Region');
+    setSelectedRouteForCustomerReport('Route');
+    updateSelectedValue('Staff Name');
+    setSelecteedCustomerTypeForCustomerReport('Customer Type');
+    fromEnquiryReportDate = null;
+    toEnquiryReportDate = null;
+    enquirySearchController.clear();
+    newEnquiryReportList.clear();
+    filterNewEnquiryReportList.clear();
+    newEnquiryCurrentPageIndex = 0;
+    newEnquiryTotalPages = 0;
+    newEnquiryDocCount = 0;
+    isUsingNewEnquiryAlgolia = false;
+    notifyListeners();
+  }
+
+  Future<void> downloadFilteredNewEnquiryAsExcelWeb(
+      List<NewEnquiryReportModel> enquiryList,
+      DateTime? fromEnquiryReportDate,
+      DateTime? toEnquiryReportDate,
+      ) async {
+    final excel = Excel.createExcel();
+    final customSheet = excel['New Enquiries'];
+
+    // Report Title
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value = 'New Enquiries Report';
+
+    // Date Range
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+        .value =
+    'Date Range: ${fromEnquiryReportDate != null && toEnquiryReportDate != null
+        ? '${DateFormat('dd/MM/yyyy').format(fromEnquiryReportDate)} - ${DateFormat('dd/MM/yyyy').format(toEnquiryReportDate)}'
+        : '-'}';
+
+    // Headers
+    final headers = [
+      'Region',
+      'Route',
+      'Date&Time',
+      'Staff Type',
+      'Staff Name',
+      'Customer Type',
+      'Customer Name',
+      'Customer ID',
+      'Phone Number',
+      'Service Day',
+      'DSR Bottles',
+      'Address',
+      'Building Name',
+      'Building Number',
+      'Floor',
+      'Room Number',
+    ];
+
+    for (var i = 0; i < headers.length; i++) {
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
+          .value = headers[i];
+
+      // Style headers
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
+          .cellStyle = CellStyle(
+        bold: true,
+        horizontalAlign: HorizontalAlign.Center,
+        backgroundColorHex: "#D9D9D9",
+      );
+
+      // Autofit column
+      customSheet.setColAutoFit(i);
+    }
+
+    // Fill Data
+    var row = 4;
+    for (var enquiry in enquiryList) {
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = enquiry.region ?? '-';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = enquiry.route ??'-';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = enquiry.dateTime != null ? DateFormat('dd/MM/yyyy hh:mm a').format(enquiry.dateTime!) : '';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = enquiry.staff ?? '-';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value = enquiry.salesExecutive ?? '-';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value = enquiry.customerType ??'-';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value = enquiry.customerName ??'-';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value = enquiry.customerId ??'-';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value = enquiry.phoneNumber ?? '-';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value = enquiry.serviceDay ?? '-';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row)).value = enquiry.dsrBottles.toString() ?? '-';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row)).value = enquiry.address ?? '-';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row)).value = enquiry.buildingName ?? '-';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row)).value = enquiry.buildingNumber ?? '-';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row)).value = enquiry.floor ?? '-';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row)).value = enquiry.roomNumber ?? '-';
+      row++;
+    }
+
+    try {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
+        final fileName =
+            "new_enquiry_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
+
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e) {
+      print('❌ Error generating Excel: $e');
+    }
+  }
+///shifted customers report
+  TextEditingController shiftedCustomerSearchController = TextEditingController();
+  List<ShiftedCustomerReportModel> shiftedCustomerReportList = [];
+  List<ShiftedCustomerReportModel> filterShiftedCustomerReportList = [];
+  int shiftedCustomerPageSize = 10;
+  int shiftedCustomerCurrentPageIndex = 0;
+  int shiftedCustomerTotalPages = 0;
+  int shiftedCustomerDocCount = 0;
+  bool isUsingShiftedCustomerAlgolia = false;
+  bool isLoadingShiftedCustomer = false;
+
+  static final SearchClient _shifted = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: 'a636b6e723c7180ead590d0fc1ef3bc9',
+  );
+  bool hasShiftedCustomerActiveFilters({
+    String? queryText,
+    String? regionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      queryText,
+      regionQuery,
+      customerTypeQuery,
+      routeNumber,
+      fromDate,
+      toDate,
+    ].any((e) => e != null && e.toString().trim().isNotEmpty);
+  }
+
+  void _processFetchedDataForShiftedCustomer(
+      List<ShiftedCustomerReportModel> results) {
+    shiftedCustomerReportList = results;
+    filterShiftedCustomerReportList =
+    List<ShiftedCustomerReportModel>.from(results);
+    notifyListeners();
+  }
+
+  void assignShiftedCustomerSerialNumbers(
+      List<ShiftedCustomerReportModel> list,
+      {int start = 1}) {
+    for (int i = 0; i < list.length; i++) {
+      list[i].serialNo = start + i;
+    }
+  }
+  Future<void> fetchInitialShiftedCustomerReport({
+    String? queryText,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    isLoadingShiftedCustomer = true;
+    notifyListeners();
+
+    try {
+      final hasFilters = hasShiftedCustomerActiveFilters(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        // customerTypeQuery: customerTypeQuery,
+        // routeNumber: routeNumber,
+        // fromDate: fromDate,
+        // toDate: toDate,
+      );
+
+      if (!hasFilters) {
+        isUsingShiftedCustomerAlgolia = false;
+        shiftedCustomerReportList.clear();
+        filterShiftedCustomerReportList.clear();
+        shiftedCustomerCurrentPageIndex = 0;
+        shiftedCustomerTotalPages = 0;
+        shiftedCustomerDocCount = 0;
+      } else {
+        isUsingShiftedCustomerAlgolia = true;
+        shiftedCustomerCurrentPageIndex = 0;
+
+        final results = await searchShiftedCustomer(
+          queryText: queryText,
+          regionQuery: regionQuery,
+          // customerTypeQuery: customerTypeQuery,
+          // routeNumber: routeNumber,
+          // fromDate: fromDate,
+          // toDate: toDate,
+          page: 0,
+        );
+        assignShiftedCustomerSerialNumbers(results,
+            start: shiftedCustomerCurrentPageIndex * shiftedCustomerPageSize + 1);
+        _processFetchedDataForShiftedCustomer(results);
+      }
+    } finally {
+      isLoadingShiftedCustomer = false;
+      notifyListeners();
+    }
+  }
+  Future<void> fetchShiftedCustomerReportAtPage(
+      int pageIndex, {
+        String? queryText,
+        String? regionQuery,
+        String? salesExecutiveQuery,
+        String? customerTypeQuery,
+        String? routeNumber,
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
+    if (!isUsingShiftedCustomerAlgolia) return;
+    if (pageIndex < 0 || pageIndex >= shiftedCustomerTotalPages) return;
+
+    isLoadingShiftedCustomer = true;
+    notifyListeners();
+
+    try {
+      final results = await searchShiftedCustomer(
+        page: pageIndex,
+        queryText: queryText,
+        routeNumber: routeNumber,
+        regionQuery: regionQuery,
+        customerTypeQuery: customerTypeQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+      assignShiftedCustomerSerialNumbers(results,
+          start: pageIndex * shiftedCustomerPageSize + 1);
+      shiftedCustomerCurrentPageIndex = pageIndex;
+      _processFetchedDataForShiftedCustomer(results);
+    } finally {
+      isLoadingShiftedCustomer = false;
+      notifyListeners();
+    }
+  }
+  Future<List<ShiftedCustomerReportModel>> searchShiftedCustomer({
+    String? queryText,
+    String? regionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+  }) async {
+    try {
+
+      List<String> filtersList = [];
+      //
+      // // fixed filters
+      filtersList.add('CALL_TYPE:"SHIFT_LOCATION"');
+      filtersList.add('CALLED_STATUS:"Completed"');
+
+      // // dynamic filters
+      // if (routeNumber != null && routeNumber != "Route") {filtersList.add('ROUTE_NUMBER:"$routeNumber"');}
+      if (regionQuery != null && regionQuery != "Region") {filtersList.add('REGION:"$regionQuery"');}
+      // if (customerTypeQuery != null && customerTypeQuery != "Customer Type") {filtersList.add('CUSTOMER_CATEGORY:"$customerTypeQuery"');}
+      // if (fromDate != null && toDate != null) {
+      //   filtersList.add(
+      //       'SHIFT_DATE >= ${fromDate.millisecondsSinceEpoch} AND SHIFT_DATE <= ${toDate.millisecondsSinceEpoch}');
+      // }
+
+      final filters = filtersList.join(' AND ');
+      if (filters.isEmpty && (queryText == null || queryText.trim().isEmpty)) {
+        print("⚠️ No filters and no queryText — skipping Algolia shifted customers request.");
+
+        return [];
+      }
+      print("📌 Final Filters sent to shifted customers Algolia: $filters");
+
+      final searchParams = SearchForHits(
+        indexName: 'shifted customer report search',
+        query: queryText?.trim() ?? "",
+        hitsPerPage: shiftedCustomerPageSize,
+        page: page,
+        filters: filters,
+      );
+
+      final response = await _shifted.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      shiftedCustomerDocCount = result['nbHits'] ?? hits.length;
+      shiftedCustomerTotalPages = result['nbPages'] ?? 1;
+      shiftedCustomerCurrentPageIndex = result['page'] ?? 0;
+
+      return hits
+          .map((hit) =>
+          ShiftedCustomerReportModel.fromMap(Map<String, dynamic>.from(hit)))
+          .toList();
+    } catch (e, st) {
+      print("Algolia ShiftedCustomer search error: $e\n$st");
+      return [];
+    }
+  }
 
   ///
 
