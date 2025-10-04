@@ -5992,7 +5992,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
          db.collection('STOCK_TRANSFER')
              .where('REGION_ID', isEqualTo: regionId)
              .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER','SERVICE TECHNICIAN'])
              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
              .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
              .get(),
@@ -7050,7 +7050,7 @@ void selectCoupon(String couponId) {
       ])
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-          .where("CALLED_STATUS", isEqualTo: "Pending")
+            .where("CALLED_STATUS", isEqualTo: "Pending")
           .get();
     }
     else {
@@ -7111,6 +7111,7 @@ print('task id  $taskId');
     if (queryCcpt.exists) {
       await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(taskId).set(taskMap, SetOptions(merge: true));
     }
+
     notifyListeners();
   }
 
