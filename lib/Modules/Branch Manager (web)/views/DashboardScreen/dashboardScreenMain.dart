@@ -126,6 +126,11 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         branchProvider.fetchAllActivitiesPhoneOrderCount();
         branchProvider.fetchBranchInitalActivities('PHONEORDER');
         break;
+      case 12:
+        branchProvider.clearDate('SHIFT_LOCATION');
+        branchProvider.fetchAllActivitiesLocationShiftedCount();
+        branchProvider.fetchBranchInitalActivities('SHIFT_LOCATION');
+        break;
       case 20:
 
         break;
@@ -146,10 +151,10 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     TotalRaisedTickets(),
     PhoneOrders(),
     ServiceStatusTabbar(),
-    SplitAccountscreencrmBm(),
+    LocationShiftedScreenBm(), /// to
     NewCustomerScreencrmBm(),
     CustomerOnVacationScreenBm(),
-    LocationShiftedScreenBm(),
+    SplitAccountscreencrmBm(),  /// from
     othercallBM(), //pending
     existingcustomersBM(), //pending
     PendingTaskScreenCRMBM(),

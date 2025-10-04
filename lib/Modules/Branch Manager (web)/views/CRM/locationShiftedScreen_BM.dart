@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -617,62 +618,70 @@ class LocationShiftedScreenBm extends StatelessWidget {
                       ),
                       sizedBoxWT16,
                       Expanded(
-                        child: Container(
-                          padding:
-                              EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                          decoration: BoxDecoration(
-                              color: blueDAEE,
-                              borderRadius: BorderRadius.circular(8)),
-                          child: Flexible(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text_Widget(
-                                  text: 'Verified',
-                                  fontSize: 10,
-                                  color: grey5454,
-                                  textOverflow: TextOverflow.ellipsis,
+                        child: Consumer<BranchManagerProvider>(
+                          builder: (context,value,child) {
+                            return Container(
+                              padding:
+                                  EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                              decoration: BoxDecoration(
+                                  color: blueDAEE,
+                                  borderRadius: BorderRadius.circular(8)),
+                              child: Flexible(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Verified',
+                                      fontSize: 10,
+                                      color: grey5454,
+                                      textOverflow: TextOverflow.ellipsis,
+                                    ),
+                                    Text_Widget(
+                                      text: "${value.locationShiftedBranchVerifiedCount}",
+                                      textOverflow: TextOverflow.ellipsis,
+                                      fontSize: font16,
+                                      color: blue3F9D,
+                                      fontweight: wt700,
+                                    ),
+                                  ],
                                 ),
-                                Text_Widget(
-                                  text: "50",
-                                  textOverflow: TextOverflow.ellipsis,
-                                  fontSize: font16,
-                                  color: blue3F9D,
-                                  fontweight: wt700,
-                                ),
-                              ],
-                            ),
-                          ),
+                              ),
+                            );
+                          }
                         ),
                       ),
                       sizedBoxWT16,
                       Expanded(
-                        child: Container(
-                          padding:
-                              EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                          decoration: BoxDecoration(
-                              color: blueDAEE,
-                              borderRadius: BorderRadius.circular(8)),
-                          child: Flexible(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text_Widget(
-                                  text: 'Pending',
-                                  fontSize: 10,
-                                  color: grey5454,
-                                  textOverflow: TextOverflow.ellipsis,
+                        child: Consumer<BranchManagerProvider>(
+                            builder: (context,value,child) {
+                            return Container(
+                              padding:
+                                  EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                              decoration: BoxDecoration(
+                                  color: blueDAEE,
+                                  borderRadius: BorderRadius.circular(8)),
+                              child: Flexible(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Pending',
+                                      fontSize: 10,
+                                      color: grey5454,
+                                      textOverflow: TextOverflow.ellipsis,
+                                    ),
+                                    Text_Widget(
+                                      text: "${value.locationShiftedBranchPendingCount}",
+                                      textOverflow: TextOverflow.ellipsis,
+                                      fontSize: font16,
+                                      color: blue3F9D,
+                                      fontweight: wt700,
+                                    ),
+                                  ],
                                 ),
-                                Text_Widget(
-                                  text: "10",
-                                  textOverflow: TextOverflow.ellipsis,
-                                  fontSize: font16,
-                                  color: blue3F9D,
-                                  fontweight: wt700,
-                                ),
-                              ],
-                            ),
-                          ),
+                              ),
+                            );
+                          }
                         ),
                       ),
                       sizedBoxWT16,

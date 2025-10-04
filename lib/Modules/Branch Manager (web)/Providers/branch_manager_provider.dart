@@ -1470,5 +1470,51 @@ class BranchManagerProvider extends ChangeNotifier{
 
 
 
+  ///activities location shifted counts
+  int locationShiftedBranchVerifiedCount = 0;
+  int locationShiftedBranchPendingCount = 0;
+  int locationShiftedBranchTotalCount = 0;
+  Future<void> fetchAllActivitiesLocationShiftedCount() async {
+    locationShiftedBranchVerifiedCount = 0;
+    locationShiftedBranchPendingCount = 0;
+    locationShiftedBranchTotalCount = 0;
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String regionID = prefs.getString('regionId').toString();
+
+    final collection = FirebaseFirestore.instance
+        .collection("CUSTOMER_CARE_LOGS")
+        .where('REGION_ID', isEqualTo: regionID);
+
+    final results = await Future.wait([
+      // ✅ Verified (COMPLETED)
+      collection
+          .where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
+          .where("SHIFTED_STATUS", isEqualTo: 'COMPLETED')
+          .count()
+          .get(),
+
+      // ✅ Pending
+      collection
+          .where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
+          .where("SHIFTED_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+
+      // ✅ Total (All SHIFT_LOCATION regardless of status)
+      collection
+          .where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
+          .count()
+          .get(),
+    ]);
+
+    // ✅ Assign safely (avoid nulls)
+    locationShiftedBranchVerifiedCount = results[0].count ?? 0;
+    locationShiftedBranchPendingCount = results[1].count ?? 0;
+    locationShiftedBranchTotalCount = results[2].count ?? 0;
+
+    notifyListeners();
+  }
+
 
 }
