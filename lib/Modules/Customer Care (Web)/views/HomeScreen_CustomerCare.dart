@@ -37,6 +37,7 @@ import '../../Salesman/controllers/customerDetailScreenController.dart';
 import '../Controllers/authProviderForCustomerCare.dart';
 import '../Controllers/callback_alert_provider.dart';
 import '../Controllers/home_screen_provider.dart';
+import '../Controllers/pendingTaskProviderNew.dart';
 import '../modalClass/customerSearch.dart';
 import 'Pending_task_CC_new_design/callType_description_widgets.dart';
 import 'activities_custom_tab_care_web.dart';
@@ -488,6 +489,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                         carePro.fetchInitalActivities("PHONEORDER");
                                         carePro.fetchTicketCounts();
                                         carePro.fetchAllActivitiesTicketRaisedCount();
+                                        carePro.fetchAgentsData("",context);
                                         carePro. selectedTabIndex = 0;
                                         carePro.isActivityFilterActive = false;
                                         // callNext(const ActivitiesCustomTabCareWeb(), context);
@@ -613,19 +615,23 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                     ),
 
 
-                                    Consumer2<MainProvider,PendingTasksProvider>(
-                                        builder: (context1,mainPro,pendingTaskPro,child) {
+                                    Consumer3<MainProvider,PendingTasksProvider,PendingTaskProviderNew>(
+
+                                        builder: (context1,mainPro,pendingTaskPro,pendingTaskProNew,child) {
                                           return InkWell(
                                               onTap: () async {
 
-                                                mainPro.setSelectedCategory('Call Back');
-                                                await pendingTaskPro. getPendingTasksHeaderCount();
-                                                pendingTaskPro.fetchInitalPendingTasks("CALL_BACK",context);
-                                                mainPro.setSecondFilter("Tickets Raised",0);
-                                                pendingTaskPro.setCallBackAsselectedCallTypeNotifier();
-                                                mainPro.selectFirstIndex(0,"Call Back");
+                                                // Reset filters
                                                 pendingTaskPro.isPendingTskFilterActive = false;
+                                                carePro.fetchAgentsData("",context);
 
+                                                await pendingTaskPro.getPendingTasksHeaderCount();
+                                                await pendingTaskPro.fetchAllStatusCounts(); // Fetch all status counts for dashboard
+
+                                                // Trigger initial data fetch
+                                                await pendingTaskProNew.selectCategory('All', context);
+                                                
+                                                // Navigate to dashboard
                                                 callNext(const PendingTasksDashboard(), context);
                                               },
                                               child: Stack(

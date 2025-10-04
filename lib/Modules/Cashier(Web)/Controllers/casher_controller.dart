@@ -881,6 +881,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
           .collection("SHORTAGE_OR_EXCESS")
           .where("ADDED_BY", isEqualTo: userId)
           .where("TYPE", isEqualTo: "Shortage")
+          .where("APPROVAL_STATUS", isEqualTo:"PENDING")
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
@@ -2072,12 +2073,7 @@ String searchFieldName(String fieldName){
   void calculateDailySettlementPendingAmount(String enterAmount) {
     final parsedAmount = double.tryParse(enterAmount.trim());
 
-    double receivableAmount = (
-        totalSalesByCashAmount
-        // + totalPenalty
-        // + totalSalesByCardAmount
-        + excessAmount)
-        - (depositReturnedAmount.abs() + shortageAmount);
+    double receivableAmount = (totalSalesByCashAmount + shortageAmount) - depositReturnedAmount.abs();
 
     if (parsedAmount == null || parsedAmount > receivableAmount) {
       salesPendingAmount = receivableAmount;
@@ -2494,10 +2490,8 @@ bool isLoadingDailySettlement=false;
         'customer name': data["CUSTOMER_NAME"]??"",
         'customer phone': data["CUSTOMER_PHONE"]??"",
         'customer id': data["CUSTOMER_ID"]??"",
-        'customer category': data["CUSTOMER_CATEGORY"] ?? "",
         'totalAmount': totalAmount,
         'time': data["ADDED_BY_DATE"].toDate(),
-        'payment_type': data["PAYMENT_TYPE"] ?? [],
       });
     }
   }

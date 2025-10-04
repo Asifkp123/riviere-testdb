@@ -1,0 +1,798 @@
+import 'package:flutter/cupertino.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTasksProvider.dart';
+
+import '../../Salesman/controllers/customerDetailScreenController.dart';
+import '../Widgets/serviceRequestForCustomerCare.dart';
+import '../Widgets/showDialogs/ShiftCustomer_showDialogue.dart';
+import '../Widgets/showDialogs/raise_a_ticket.dart';
+import '../Widgets/showDialogs/returnProduct_showDialog.dart';
+import '../modalClass/activityModel.dart';
+import '../views/PendingTasksForCustomerCare/editPendingTasks.dart';
+import '../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
+import 'CustomerCareWebMainProvider.dart';
+
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../../Constants/myColors.dart' as myColors;
+import '../../../../Constants/my_functions.dart';
+import '../../../../Providers/MainProvider.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+import 'activityLogsProvider.dart';
+
+
+class PendingTaskProviderNew extends ChangeNotifier {
+  String _selectedCategory = 'All';
+  int _currentPage = 1;
+  int _totalPages = 10;
+  String _searchQuery = '';
+  bool _isCollapsed = false;
+
+  String get selectedCategory => _selectedCategory;
+  int get currentPage => _currentPage;
+  int get totalPages => _totalPages;
+  String get searchQuery => _searchQuery;
+  bool get isCollapsed => _isCollapsed;
+
+  int selectedTaskIndex = 0;
+
+  ValueNotifier<String> thisPage = ValueNotifier("listing");
+
+  // Tab options with fetch actions
+  final List<Map<String, dynamic>> tabOptions = [
+    {
+      'label': 'Tickets Raised',
+      'Image': 'assets/icons/ticketRaiseBlackColor.png',
+      'tab': 'TICKET',
+      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
+        carePro.fetchActivityRegions();
+        carePro.fetchTicketCounts();
+        pendingPro.fetchInitalPendingTasks("TICKET", context);
+      },
+    },
+    {
+      'label': 'Phone Orders',
+      'Image': 'assets/icons/phoneoRDERbLACKcOLOR.png',
+      'tab': 'PHONEORDER',
+      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
+        // carePro.fetchActivityRegions();
+        pendingPro.fetchInitalPendingTasks("PHONEORDER", context);
+      },
+    },
+    {
+      'label': 'Location Shifted',
+      'Image': 'assets/icons/locationShiftedBlbColor.jpg',
+      'tab': 'SHIFT_LOCATION',
+      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
+        carePro.fetchActivityRegions();
+        pendingPro.fetchInitalPendingTasks("SHIFT_LOCATION", context);
+      },
+    },
+    {
+      'label': 'Other',
+      'Image': 'assets/icons/otherIconBlkColor.png',
+      'tab': 'OTHERCALL',
+      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
+        carePro.fetchActivityRegions();
+        pendingPro.fetchInitalPendingTasks("OTHERCALL", context);
+      },
+    },
+    {
+      'label': 'New Customer',
+      'Image': 'assets/icons/newCusBlkColor.jpg',
+      'tab': 'NEW CUSTOMER',
+      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
+        carePro.fetchActivityRegions();
+        carePro.fetchAllActivitiesNewCustomerCount();
+        pendingPro.fetchInitalPendingTasks("NEW CUSTOMER", context);
+      },
+    },
+    {
+      'label': 'Return Product',
+      'Image': 'assets/icons/newCusBlkColor.jpg',
+      'tab': 'PRODUCT RETURN',
+      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
+        carePro.fetchActivityRegions();
+        pendingPro.fetchInitalPendingTasks("PRODUCT RETURN", context);
+      },
+    },
+    {
+      'label': 'Service Request',
+      'Image':'assets/icons/serviceBlKcOLORIcons.jpg',
+      'tab': 'SERVICE_REQUEST',
+      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
+        carePro.fetchActivityRegions();
+        carePro.fetchAllActivitiesServiceRequestCount();
+        pendingPro.fetchInitalPendingTasks("SERVICE_REQUEST", context);
+      },
+    },
+    {
+      'label': 'New Connection',
+      'Image': 'assets/icons/newCustomerBlkColor.png',
+      'tab': 'NEW_CONNECTION',
+      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
+        carePro.fetchActivityRegions();
+        pendingPro.fetchInitalPendingTasks("NEW_CONNECTION", context);
+      },
+    },
+  ];
+
+  changeThisPageValue(String page){
+    thisPage.value = page.toLowerCase();
+    if(page == 'description' ){
+      _isCollapsed = true;
+    }
+    // Remove notifyListeners() since we're using ValueNotifier
+    // The ValueNotifier will automatically notify its listeners
+  }
+
+  Future<void> selectCategory(String category, BuildContext context) async {
+    thisPage.value = 'listing';
+    _selectedCategory = category;
+    _currentPage = 1;
+
+    // Execute fetch action for the selected category
+    await executeFetchAction(category, context);
+
+    // Only notify listeners for ChangeNotifier properties, not ValueNotifier
+    notifyListeners();
+  }
+
+  void setCurrentPage(int page) {
+    _currentPage = page;
+    notifyListeners();
+  }
+
+  void setSearchQuery(String query) {
+    _searchQuery = query;
+    notifyListeners();
+  }
+
+  void toggleCollapse() {
+    _isCollapsed = !_isCollapsed;
+    notifyListeners();
+  }
+
+  void selectTask(int index) {
+    // Validate index before setting
+    if (index >= 0) {
+      selectedTaskIndex = index;
+      notifyListeners();
+    }
+  }
+
+  // Helper method to safely get string values with fallbacks
+  String getSafeString(String? value, String fallback) {
+    return (value?.isNotEmpty == true) ? value! : fallback;
+  }
+
+  // Method to execute fetch actions for a specific category
+  Future<void> executeFetchAction(String category, BuildContext context) async {
+    try {
+      // Debug: Print the category being processed
+      print('executeFetchAction called with category: "$category"');
+
+      // Get the providers
+      final carePro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      final pendingPro = Provider.of<PendingTasksProvider>(context, listen: false);
+
+      // Handle special cases
+      if (category == 'All' || category.trim() == 'All') {
+        // For "All", fetch all pending tasks without filtering by call type
+        print('Processing All category - fetching all tasks');
+        pendingPro.selectedCallTypeNotifier.value = 'ALL';
+        print('Set selectedCallTypeNotifier to: ${pendingPro.selectedCallTypeNotifier.value}');
+        await pendingPro.fetchInitalPendingTasks("ALL", context);
+        print('Fetch action executed for All categories');
+        return;
+      }
+
+      if (category == 'Call Back') {
+        pendingPro.selectedCallTypeNotifier.value = 'CALL_BACK';
+        await pendingPro.fetchInitalPendingTasks("CALL_BACK", context);
+        print('Fetch action executed for Call Back');
+        return;
+      }
+
+      if (category == 'Cancelled Orders') {
+        pendingPro.selectedCallTypeNotifier.value = 'Cancelled';
+        await pendingPro.fetchInitalPendingTasks("Cancelled", context);
+        print('Fetch action executed for Cancelled Orders');
+        return;
+      }
+
+      if (category == 'Rescheduled Orders') {
+        pendingPro.selectedCallTypeNotifier.value = 'Rescheduled';
+        await pendingPro.fetchInitalPendingTasks("Rescheduled", context);
+        print('Fetch action executed for Rescheduled Orders');
+        return;
+      }
+
+      if (category == 'Assigned to Call Centre') {
+        // This is handled by the sub-menu items
+        print('Assigned to Call Centre selected - sub-menu will handle specific actions');
+        return;
+      }
+
+      // Find the tab option for the selected category
+      final tabOption = tabOptions.firstWhere(
+            (option) => option['label'] == category,
+        orElse: () => {},
+      );
+
+      if (tabOption.isNotEmpty && tabOption['action'] != null) {
+        // Set the call type based on the tab
+        final tab = tabOption['tab'] as String;
+        pendingPro.selectedCallTypeNotifier.value = tab;
+
+        // Execute the fetch action
+        final action = tabOption['action'] as Function;
+        await action(carePro, pendingPro, context);
+
+        print('Fetch action executed for category: $category');
+      } else {
+        print('No fetch action found for category: $category');
+      }
+    } catch (e, stackTrace) {
+      print('Error executing fetch action for $category: $e');
+      print('Stack trace: $stackTrace');
+
+      // Show error to user if context is still mounted
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error loading $category tasks: ${e.toString()}'),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    }
+  }
+
+
+
+
+  // Method to get icon asset path for call types
+  String getIconForCallType(String callType) {
+    switch (callType.toUpperCase()) {
+      case 'TICKET':
+        return 'assets/icons/ticketRaiseBlackColor.png';
+      case 'PHONEORDER':
+        return 'assets/icons/phoneoRDERbLACKcOLOR.png';
+      case 'SHIFT_LOCATION':
+        return 'assets/icons/locationShiftedBlbColor.jpg';
+      case 'OTHERCALL':
+        return 'assets/icons/otherIconBlkColor.png';
+      case 'NEW CUSTOMER':
+        return 'assets/icons/newCusBlkColor.jpg';
+      case 'PRODUCT RETURN':
+        return 'assets/icons/return_product_img.png';
+      case 'SERVICE_REQUEST':
+        return 'assets/icons/serviceBlKcOLORIcons.jpg';
+      case 'NEW_CONNECTION':
+        return 'assets/icons/newCustomerBlkColor.png';
+      case 'CALL_BACK':
+        return 'assets/icons/call.png';
+      case 'CANCELLED':
+        return 'assets/icons/canceldsricon.png';
+      case 'RESCHEDULED':
+        return 'assets/icons/reschedule.png';
+      default:
+        return 'assets/icons/otherIconBlkColor.png';
+    }
+  }
+
+  // Method to get color for call types
+  Color getColorForCallType(String callType) {
+    switch (callType.toUpperCase()) {
+      case 'TICKET':
+        return Colors.orange[600]!;
+      case 'PHONEORDER':
+        return Colors.blue[600]!;
+      case 'SHIFT_LOCATION':
+        return Colors.green[600]!;
+      case 'OTHERCALL':
+        return Colors.grey[600]!;
+      case 'NEW CUSTOMER':
+        return Colors.blue[600]!;
+      case 'PRODUCT RETURN':
+        return Colors.green[600]!;
+      case 'SERVICE_REQUEST':
+        return Colors.orange[600]!;
+      case 'NEW_CONNECTION':
+        return Colors.purple[600]!;
+      case 'CALL_BACK':
+        return Colors.indigo[600]!;
+      case 'CANCELLED':
+        return Colors.red[600]!;
+      case 'RESCHEDULED':
+        return Colors.amber[600]!;
+      default:
+        return Colors.grey[600]!;
+    }
+  }
+
+  // Method to get display friendly call type text
+  String getDisplayCallType(String callType) {
+    switch (callType.toUpperCase()) {
+      case 'TICKET':
+        return 'Tickets Raised';
+      case 'PHONEORDER':
+        return 'Phone Order';
+      case 'SHIFT_LOCATION':
+        return 'Location Shifted';
+      case 'OTHERCALL':
+        return 'Other';
+      case 'NEW CUSTOMER':
+        return 'New Customer';
+      case 'PRODUCT RETURN':
+        return 'Return Product';
+      case 'SERVICE_REQUEST':
+        return 'Service Request';
+      case 'NEW_CONNECTION':
+        return 'New Connection';
+      case 'CALL_BACK':
+        return 'Call Back';
+      case 'CANCELLED':
+        return 'Cancelled Orders';
+      case 'RESCHEDULED':
+        return 'Rescheduled Orders';
+      default:
+        return callType;
+    }
+  }
+
+  // Build assignee chip
+  Widget buildAssigneeChip(String assignee) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.blue[50],
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.blue[200]!),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.account_circle, size: 14, color: Colors.blue[600]),
+          const SizedBox(width: 4),
+          Text(
+            assignee,
+            style: GoogleFonts.poppins(
+              color: Colors.blue[700],
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Build status chip
+  Widget buildStatusChip(String status) {
+    Color backgroundColor;
+    Color textColor;
+    Color borderColor;
+    IconData icon;
+
+    switch (status.toLowerCase()) {
+      case 'pending':
+        backgroundColor = Colors.orange[50]!;
+        textColor = Colors.orange[700]!;
+        borderColor = Colors.orange[200]!;
+        icon = Icons.pending;
+        break;
+      case 'attending':
+        backgroundColor = Colors.purple[50]!;
+        textColor = Colors.purple[700]!;
+        borderColor = Colors.purple[200]!;
+        icon = Icons.person;
+        break;
+      case 'completed':
+        backgroundColor = Colors.green[50]!;
+        textColor = Colors.green[700]!;
+        borderColor = Colors.green[200]!;
+        icon = Icons.check_circle;
+        break;
+      default:
+        backgroundColor = Colors.grey[50]!;
+        textColor = Colors.grey[700]!;
+        borderColor = Colors.grey[200]!;
+        icon = Icons.info;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: borderColor),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: textColor),
+          const SizedBox(width: 4),
+          Text(
+            status,
+            style: GoogleFonts.poppins(
+              color: textColor,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Icon(Icons.keyboard_arrow_down, size: 14, color: textColor),
+        ],
+      ),
+    );
+  }
+
+  // Build edit button with activity parameter for different call type flows
+  Widget buildEditButton(ActivityModel activity, BuildContext context) {
+    return Consumer<CustomerCareWebMainProvider>(
+      builder: (context, provider1, child) {
+        // Determine button color based on customer status (for new connection)
+        Color buttonColor = Colors.blue[600]!;
+        Color textColor = Colors.white;
+
+        if (activity.callType == "NEW_CONNECTION") {
+          buttonColor = activity.customerStatus.trim().toLowerCase() == "resolved"
+              ? const Color(0xFFFC7C7C) // webFC7 equivalent
+              : const Color(0xFFBCBCBC); // webBC8 equivalent
+          textColor = Colors.black;
+        }
+
+        return Consumer<CustomerCareWebMainProvider>(
+            builder: (context,value10,child) {
+              return InkWell(
+                  onTap: () async {
+                    // _handleEditFlow(activity, context, value10);
+                    print('Handling edit flow for call type: ${activity.callType}');
+
+                    switch (activity.callType.toUpperCase()) {
+                    // case 'TICKET':
+                    //   _handleTicketEdit(activity, context, value10);
+                    //   break;
+                      default:
+                        _handleEditFlow(activity, context, value10);
+                    }
+                  },
+
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: buttonColor,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.edit, size: 14, color: textColor),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Edit',
+                          style: GoogleFonts.poppins(
+                            color: textColor,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+              );
+            }
+        );
+      },
+    );
+  }
+
+  // Handle different edit flows based on call type
+  void _handleEditFlow(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
+    print('Handling edit flow for call type: ${activity.callType}');
+
+    switch (activity.callType.toUpperCase()) {
+      case 'TICKET':
+        _handleTicketEdit(activity, context, provider);
+        break;
+      case 'PHONEORDER':
+        _handlePhoneOrderEdit(activity, context, provider);
+        break;
+      case 'SHIFT_LOCATION':
+        _handleLocationShiftEdit(activity, context, provider);
+        break;
+      case 'SERVICE_REQUEST':
+        _handleServiceRequestEdit(activity, context, provider);
+        break;
+      case 'NEW CUSTOMER':
+        _handleNewCustomerEdit(activity, context, provider);
+        break;
+      case 'PRODUCT RETURN':
+        _handleProductReturnEdit(activity, context, provider);
+        break;
+      case 'NEW_CONNECTION':
+        _handleNewConnectionEdit(activity, context, provider);
+        break;
+      case 'OTHERCALL':
+        _handleOtherCallEdit(activity, context, provider);
+        break;
+      case 'CALL_BACK':
+        _handleCallBackEdit(activity, context, provider);
+        break;
+      default:
+        _showDefaultEditDialog(activity, context);
+    }
+  }
+
+  // TICKET edit flow - using raise_a_ticket dialog
+  void _handleTicketEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
+    provider.initializeTicketData(
+      mainIssue: activity.mainIssue,
+      subIssue: activity.subIssue,
+      subDetailsIssue: activity.subDetailIssue,
+      briefComplaint: activity.complaintBrief,
+      customerMessage: activity.customerMessage,
+      assignedTo: activity.assignedTo,
+      photo: activity.photo,
+    );
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return raise_a_ticket(
+          id: activity.id,
+          customerMessage: activity.customerMessage,
+          mainIssue: activity.mainIssue,
+          subIssue: activity.subIssue,
+          subDetailsIssue: activity.subDetailIssue,
+          briefComplaint: activity.complaintBrief,
+          assignedTo: activity.assignedTo,
+          photo: activity.photo,
+        );
+      },
+    );
+  }
+
+  // Phone Order edit flow - using PhoneOrderPage_CustomerCareWeb
+  void _handlePhoneOrderEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) async {
+    print("🔵 Step 1: Starting phone order edit");
+
+    // Update phone order data in provider
+    await provider.updatePhoneOrder(activity);
+    print("🔵 Step 2: updatePhoneOrder completed");
+
+    // Verify the data is actually set
+    if (provider.selectedProductsForCC.isNotEmpty) {
+      for (int i = 0; i < provider.selectedProductsForCC.length; i++) {
+        print("🔵 Product ${i}: ${provider.selectedProductsForCC[i].productName}, Controller: '${provider.selectedProductsForCC[i].proQuantity.text}'");
+      }
+    }
+
+    // Force multiple notifyListeners to ensure all consumers update
+    provider.notifyListeners();
+    await Future.delayed(const Duration(milliseconds: 50));
+    provider.notifyListeners();
+    await Future.delayed(const Duration(milliseconds: 50));
+    provider.notifyListeners();
+
+    print("🔵 Step 3: Multiple notifyListeners called");
+
+    // Get ActivityLogsProvider and set selected customer details
+    final activityPro = Provider.of<ActivityLogsProvider>(context, listen: false);
+    activityPro.selectedCustomerRegion = activity.customerRegion;
+    activityPro.selectedCustomerID = activity.customerId;
+    activityPro.selectedCustomerRouteId = activity.customerRoute;
+
+    print("🔵 Step 4: About to navigate - final check:");
+    if (provider.selectedProductsForCC.length > 2) {
+      print("🔵 Five Gallon Bottle quantity before nav: '${provider.selectedProductsForCC[2].proQuantity.text}'");
+    }
+
+    // Navigate to phone order edit screen
+    callNext(
+      PhoneOrderPage_CustomerCareWeb(
+        region: activity.customerRegion,
+        cusID: activity.customerId,
+        docID: activity.id,
+        isEdit: true,
+        routeId: activity.customerRoute,
+        cusDsrBottles: activity.customerDsrBottles ?? 0,
+        routeNo: activity.customerRoute,
+      ),
+      context,
+    );
+  }
+
+  // Shift Location edit flow - using ShiftCustomer_showDialogue
+  void _handleLocationShiftEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
+    print("Tapped  shiftlocation ");
+    print("dddddd+${activity.id}");
+    print("agfsgshgjshassigned to+${activity.assignedTo}");
+    print("dddddd-----------+${activity.customerId}");
+
+    // Update shift location data in provider
+    provider.updateShiftLocation(activity);
+    provider.isEditing = true;
+    provider.fetchShiftLocationJobRoles();
+
+    // Show shift customer dialog
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return ShiftCustomer_showDialogue(
+          cusID: activity.customerId,
+          docId: activity.id,
+          isEditing: true,
+          region: activity.customerRegion!,
+          routeId: activity.assignedRoute,
+        );
+      },
+    );
+  }
+
+  // Service Request edit flow - using ServiceRequestForCustomerCare
+  void _handleServiceRequestEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
+    // Fetch complaint categories and service request data for editing
+    provider.fetchComplaintCategories();
+    provider.fetchServiceRequestDataToEdit(activity.id);
+
+    // Navigate to ServiceRequestForCustomerCare screen
+    callNext(
+      ServiceRequestForCustomerCare(
+        cusID: activity.customerId,
+        requestId: activity.id,
+      ),
+      context,
+    );
+
+    print("Service request edit initiated for: ${activity.id}");
+  }
+
+  // New Customer edit flow - using CustomerFormScreen
+  void _handleNewCustomerEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) async {
+    // Fetch data for editing the customer
+    await provider.fetchDataForEdit(context, activity.id);
+
+    // Print debug information
+    print("${activity.id} trestttttttttt ${provider.bottlePriceController.text}  ${provider.weeklyConsumptionController.text}   ${provider.regionName}");
+
+    // Fetch routes for the selected region
+    provider.fetchRoutes(context, provider.regionName);
+
+    // Fetch bottle price calculation based on weekly consumption
+    provider.fetchBottlePriceCalculation(provider.weeklyConsumptionController.text);
+
+    // Navigate to CustomerFormScreen for editing
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CustomerFormScreen(
+          id: activity.id,
+          from: "New",
+          isEditing: true,
+          existingMobileNumbers: provider.fetchedMobileNumbers,
+          existingWhatsAppIndexes: {}, // First mobile number is WhatsApp
+          existingManualWhatsApp: provider.fetchedWhatsAppNumbers,
+        ),
+      ),
+    );
+  }
+
+  // Product Return edit flow - using ReturnProductShowDialog
+  void _handleProductReturnEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) async {
+    // Check if editing is allowed for completed orders
+    if (activity.phoneOrderDeliveryStatus.toUpperCase() == "COMPLETED") {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text("Editing is not allowed for completed orders."),
+          backgroundColor: Colors.redAccent,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+      return; // Exit early
+    }
+
+    // Load in-hand product data and initialize return product
+    final custPro = Provider.of<CustomerDetailsProvider>(context, listen: false);
+    await custPro.loadInHandProductData(activity.customerId);
+    provider.initializeReturnProduct(activity.customerId, activity.id, activity);
+
+    // Show return product dialog
+    showDialog(
+      context: context,
+      builder: (context) {
+        return ReturnProductShowDialog(
+          routeID: activity.assignedRoute,
+          customerId: activity.customerId,
+          docId: activity.id,
+          routeNo: activity.customerRoute,
+        );
+      },
+    );
+  }
+
+  // New Connection edit flow - using CustomerFormScreen
+  void _handleNewConnectionEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
+    // Fetch data for editing the new connection
+    provider.fetchDataForEdit(context, activity.id);
+
+    // Print debug information
+    print(activity.id + "trestttttttttt");
+
+    // Fetch bottle price calculation
+    provider.fetchBottlePriceCalculation(provider.bottlePriceController.text);
+
+    // Navigate to CustomerFormScreen for new connection editing
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CustomerFormScreen(
+          id: activity.id,
+          from: "New Connection",
+          isEditing: true,
+          existingMobileNumbers: provider.fetchedMobileNumbers,
+          existingWhatsAppIndexes: {}, // First mobile number is WhatsApp
+          existingManualWhatsApp: provider.fetchedWhatsAppNumbers,
+        ),
+      ),
+    );
+  }
+
+  void _handleOtherCallEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
+    // TODO: Implement other call edit flow
+    _showComingSoonDialog(context, 'Other Call Edit');
+  }
+
+  void _handleCallBackEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
+    // TODO: Implement call back edit flow
+    _showComingSoonDialog(context, 'Call Back Edit');
+  }
+
+  void _showDefaultEditDialog(ActivityModel activity, BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Edit Task'),
+        content: Text('Edit functionality for ${activity.callType} is not yet implemented.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showComingSoonDialog(BuildContext context, String feature) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Coming Soon'),
+        content: Text('$feature functionality will be implemented soon.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+}
