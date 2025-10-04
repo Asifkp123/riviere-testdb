@@ -741,36 +741,22 @@ class TotalRaisedTickets extends StatelessWidget {
                                     // DropDownButton Widget
 
                                     Expanded(
-                                      child: Container(
-                                        height: 50,
-                                        width: 200,
-                                        decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(20),
-                                          color: whiteFFFF,
-                                          border: Border.all(color: grey),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color:
-                                                  Colors.grey.withOpacity(0.1),
-                                              spreadRadius: 1,
-                                              blurRadius: 2,
-                                              offset: const Offset(0, 4),
-                                            ),
-                                          ],
-                                        ),
-                                        child: DropDownButton_Widget(
-                                          items: [
-                                            'Category1',
-                                            'Category2',
-                                            'Category3',
-                                            'Category4'
-                                          ],
-                                          label: 'Select Category',
-                                          fontSize: 12,
-                                          fontWeight: wt400,
-                                          textColor: black1111,
-                                        ),
+                                      child:  buildDropdownField(
+                                        ' Category',
+                                        bmPro.customerCategoriesList,
+                                        bmPro.selectedActivityCategory,
+                                            (value) {
+                                          bmPro.selectedCategory = value;
+
+
+                                          bmProvider.fetchBranchInitalActivities('TICKET');
+
+
+                                        },
+                                        100,
+                                        height / 17,
+                                        width / 125,
+                                        16,
                                       ),
                                     ),
                                     SizedBox(width: 16.0),
