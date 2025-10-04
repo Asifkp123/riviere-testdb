@@ -87,6 +87,7 @@ import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/activityLogsProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/callback_alert_provider.dart';
+import 'Modules/Customer Care (Web)/Controllers/pendingTaskProviderNew.dart';
 import 'Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/testPaginationProvider.dart';
 import 'Modules/Customer Care (Web)/views/AdvancedSearch.dart';
@@ -488,6 +489,8 @@ void main() async {
     ),
     ChangeNotifierProvider(
       create: (context) => PendingTasksProvider(),
+    ), ChangeNotifierProvider(
+      create: (context) => PendingTaskProviderNew(),
     ),
     ChangeNotifierProvider(
       create: (context) => ServiceAgreementProvider(),
