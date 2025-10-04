@@ -713,7 +713,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                     }
                   if (customerDetailsModel != null) {
       final billId = DateTime.now().microsecondsSinceEpoch.toString();
-      salesmanPro.productReturnAgreement(customerDetailsModel, billId, '', "SERVICE_REQUEST", "NIL", productModel!);
+      salesmanPro.productReturnAgreement(customerDetailsModel, billId, '', "SERVICE_REQUEST", "WITH_TECHNICIAN", productModel!);
     }
                     // serviceReqPro.fetchServicePendingRequests(userRegionId);
                     // mainPro.setServiceTechCategory("Pending");
@@ -831,7 +831,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                     if (customerDetailsModel != null) {
                       final billId = DateTime.now().microsecondsSinceEpoch.toString();
                       final userData = await salesmanPro.getUserData();
-                      salesmanPro.productReturnAgreement(customerDetailsModel, billId, '', "SERVICE_REQUEST", "NIL", productModel!);
+                      salesmanPro.productReturnAgreement(customerDetailsModel, billId, '', "SERVICE_REQUEST", "WITH_TECHNICIAN", productModel!);
                     }
                     // await serviceReqPro.fetchInProgressServiceRequests(userRouteNumber);
                     // mainPro.setServiceTechCategory("In Progress");

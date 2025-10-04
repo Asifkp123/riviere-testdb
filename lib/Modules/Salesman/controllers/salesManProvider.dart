@@ -6194,7 +6194,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
                if (productId.isNotEmpty && agreementType.isNotEmpty) {
                String targetProductId = productId;
 
-               if ((agreementType == "RETURN" || agreementType == "CANCEL") && returnProductId.isNotEmpty) {
+               if ((agreementType == "RETURN" || agreementType == "CANCEL"|| agreementType == "WITH_TECHNICIAN") && returnProductId.isNotEmpty) {
                  targetProductId = returnProductId;
                }
                allBillProducts[targetProductId] = agreementType;
@@ -6205,7 +6205,11 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
                switch (agreementType) {
                  case "RETURN":
                  case "CANCEL":
+                 case "WITH_TECHNICIAN":
                    productSalesMap[targetProductId] = currentSales - quantity;
+                   if(agreementType=="WITH_TECHNICIAN"){
+                     productSalesMap[targetProductId] = currentSales + quantity;
+                   }
                    break;
                  case "EXTRA":
                  case "NIL":
