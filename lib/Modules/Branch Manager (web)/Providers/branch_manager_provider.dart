@@ -1482,6 +1482,7 @@ class BranchManagerProvider extends ChangeNotifier{
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String regionID = prefs.getString('regionId').toString();
 
+    print(regionID+' KFMKMFRKFRF ');
     final collection = FirebaseFirestore.instance
         .collection("CUSTOMER_CARE_LOGS")
         .where('REGION_ID', isEqualTo: regionID);
