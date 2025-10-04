@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../Models/newProductModel.dart';
 import '../../Customer Care (Web)/modalClass/activityModel.dart';
 import '../../Customer Care (Web)/modalClass/modals.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
@@ -31,6 +32,11 @@ class BranchManagerProvider extends ChangeNotifier{
 
   TextEditingController activityBranchSearchController = TextEditingController();
 
+  List<NewProduct> accessoriesBranchListNew = [];
+  List<NewProduct> petBottlesListNew = [];
+  List<NewProduct> fiveGallonListNew = [];
+  bool isLoadingProducts = false;
+  List<CouponModelNew> couponsListNewForPhoneOrder = [];
 
   Future<void> fetchBranchInitalActivities(String callType) async {
     print("Activity fetch started for call type: $callType");
@@ -43,6 +49,8 @@ class BranchManagerProvider extends ChangeNotifier{
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String regionID = prefs.getString('regionId').toString();
     notifyListeners();
+
+    print(regionID+' RFMRKFRMF ');
 
     try {
       // -------------------------------
@@ -1202,12 +1210,74 @@ class BranchManagerProvider extends ChangeNotifier{
             activity.complaintBrief.toLowerCase().contains(query) ||
             activity.issue.toLowerCase().contains(query) ||
             activity.agentName.toLowerCase().contains(query) ||
+            activity.customerCategory.toLowerCase().contains(query) ||
             activity.remarks.toLowerCase().contains(query);
       }).toList();
     }
 
     notifyListeners(); // If inside a Provider
   }
+
+  int phoneOrdersBranchDeliveredCount = 0;
+  int phoneOrdersBranchPendingCount = 0;
+  int phoneOrdersBranchCancelledCount = 0;
+  int phoneOrdersBranchRecheduledCount = 0;
+  int totalBranchPhoneOrders = 0;
+
+  Future<void> fetchAllActivitiesPhoneOrderCount() async {
+    phoneOrdersBranchDeliveredCount = 0;
+    phoneOrdersBranchPendingCount = 0;
+    phoneOrdersBranchCancelledCount = 0;
+    phoneOrdersBranchRecheduledCount = 0;
+    totalBranchPhoneOrders = 0;
+
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String regionID= prefs.getString('regionId').toString();
+
+    final collection =
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+
+    final results = await Future.wait([
+      collection
+          .where('REGION_ID', isEqualTo: regionID)
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'COMPLETED')
+          .count()
+          .get(),
+      collection
+          .where('REGION_ID', isEqualTo: regionID)
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+      collection
+          .where('REGION_ID', isEqualTo: regionID)
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
+          .count()
+          .get(),
+      collection
+          .where('REGION_ID', isEqualTo: regionID)
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
+          .count()
+          .get(),
+      collection
+          .where('REGION_ID', isEqualTo: regionID)
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .count()
+          .get(),
+    ]);
+
+    phoneOrdersBranchDeliveredCount = results[0].count ?? 0;
+    phoneOrdersBranchPendingCount = results[1].count ?? 0;
+    phoneOrdersBranchCancelledCount = results[2].count ?? 0;
+    phoneOrdersBranchRecheduledCount = results[3].count ?? 0;
+    totalBranchPhoneOrders = results[4].count ?? 0;
+    notifyListeners();
+  }
+
 
   DateTime? _selectedFromDate;
   DateTime? _selectedToDate;

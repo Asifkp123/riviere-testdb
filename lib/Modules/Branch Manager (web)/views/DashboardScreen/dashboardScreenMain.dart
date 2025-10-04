@@ -117,9 +117,14 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       case 2:
 
       case 9:
-        print(' TICKET RAISING SCREEN');
+        branchProvider.clearDate();
         branchProvider.fetchAllActivitiesTicketRaisedCount();
         branchProvider.fetchBranchInitalActivities('TICKET');
+        break;
+      case 10:
+        branchProvider.clearDate();
+        branchProvider.fetchAllActivitiesPhoneOrderCount();
+        branchProvider.fetchBranchInitalActivities('PHONEORDER');
         break;
       case 20:
 
