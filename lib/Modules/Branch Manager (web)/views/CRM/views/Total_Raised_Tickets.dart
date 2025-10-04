@@ -505,7 +505,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                         width: 300,
                                         child: InkWell(
                                           onTap: () {
-                                            bmPro.selectFromDate(context,'TICKET');
+                                            bmPro.selectFromDate(context,'PHONEORDER');
                                           },
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(
@@ -685,7 +685,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                       ),
                                     ),
                                     IconButton(onPressed: (){
-                                      bmProvider.clearDate();
+                                      bmProvider.clearDate('TICKET');
 
                                     }, icon: Icon(Icons.refresh)),
                                     // SizedBox(width: 16.0),

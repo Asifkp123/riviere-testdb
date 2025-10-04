@@ -105,6 +105,7 @@ class BranchManagerProvider extends ChangeNotifier{
         query = query.where("CREATED_AT", isGreaterThanOrEqualTo: startDate)
             .where("CREATED_AT", isLessThanOrEqualTo: endDate);
       } else if (_selectedFromDate != null) {
+        print(_selectedFromDate.toString()+' RKFRKFRFRF ');
         DateTime startOfDay = DateTime(_selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day, 0, 0, 0);
         DateTime endOfDay = startOfDay.add(const Duration(days: 1));
         query = query.where("CREATED_AT", isGreaterThanOrEqualTo: startOfDay)
@@ -1289,7 +1290,7 @@ class BranchManagerProvider extends ChangeNotifier{
   String selectedMonth='Select Month';
   String selectedWeek='Select Week';
 
-  void clearDate(){
+  void clearDate(String classType){
     selectedActivityCategory.value=null;
     selectedCategory=null;
     selectedActivityRoutee=null;
@@ -1302,8 +1303,29 @@ class BranchManagerProvider extends ChangeNotifier{
     _selectedToDate=null;
     fromDateTextView='From Date';
     toDateTextView='To Date';
-    fetchAllActivitiesTicketRaisedCount();
-    fetchBranchInitalActivities('TICKET');
+
+    switch (classType){
+      case 'TICKET':
+        fetchAllActivitiesTicketRaisedCount();
+        fetchBranchInitalActivities(classType);
+        break;
+      case 'PHONEORDER':
+        fetchAllActivitiesPhoneOrderCount();
+        fetchBranchInitalActivities('PHONEORDER');
+
+    }
+
+    notifyListeners();
+  }
+
+  void clearRouteFilter(String from){
+    if(from=='Category'){
+      selectedActivityRoute.value=null;
+      selectedActivityRoutee=null;
+    }else{
+      selectedActivityCategory.value=null;
+      selectedCategory=null;
+    }
     notifyListeners();
   }
 
@@ -1341,6 +1363,10 @@ class BranchManagerProvider extends ChangeNotifier{
     if (pickedDate != null) {
       _selectedToDate = pickedDate;
       toDateTextView=outputFormat.format(_selectedToDate!).toString();
+      _selectedWeekStartDate=null;
+      _selectedMonthDate=null;
+      selectedMonth='Select Month';
+      selectedWeek='Select Week';
       notifyListeners();
 
       // 👇 trigger fetch with the new filter
@@ -1362,6 +1388,9 @@ class BranchManagerProvider extends ChangeNotifier{
       DateTime startOfWeek =
       pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
 
+
+      _selectedMonthDate=null;
+      selectedMonth='Select Month';
       _selectedWeekStartDate = startOfWeek;
       selectedWeek=getWeekWithMonthYear(_selectedWeekStartDate!);
       notifyListeners();

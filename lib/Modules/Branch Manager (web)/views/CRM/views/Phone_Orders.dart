@@ -14,6 +14,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Customer Care (Web)/modalClass/modals.dart';
+import '../../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../../Providers/branch_manager_provider.dart';
 import '../branchManagerPagination.dart';
 
@@ -31,7 +32,8 @@ class PhoneOrders extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenProviderForBM>(context);
-
+    BranchManagerProvider bmProvider = Provider.of<BranchManagerProvider>(
+        context, listen: false);
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -95,11 +97,51 @@ class PhoneOrders extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Consumer<MainProvider>(builder: (context, value, child) {
+                      Consumer<BranchManagerProvider>(builder: (context, value, child) {
                         return Expanded(
                           child: InkWell(
                             onTap: () {
-                              value.fromDatePhoneOrderGM(context);
+                              value.selectFromDate(context,'PHONEORDER');
+                              },
+                            child: Container(
+                              height: 50,
+                              decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(25),
+                                  border: Border.all(color: grey9B9B),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: grey9B9B.withOpacity(0.3),
+                                      spreadRadius: 0,
+                                      blurRadius: 1,
+                                      offset: const Offset(
+                                          1, 3), // Changes position of shadow
+                                    ),
+                                  ]),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.calendar_month,
+                                      color: grey5454, size: 20.6),
+                                  SizedBox(width: 8),
+                                  Text_Widget(
+                                    text: value.fromDateTextView,
+                                    color: grey5454,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                  )
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                      sizedBoxWT12,
+                      Consumer<BranchManagerProvider>(builder: (context, value, child) {
+                        return Expanded(
+                          child: InkWell(
+                            onTap: () {
+                              value.selectToDate(context,'PHONEORDER');
                             },
                             child: Container(
                               height: 50,
@@ -123,9 +165,7 @@ class PhoneOrders extends StatelessWidget {
                                       color: grey5454, size: 20.6),
                                   SizedBox(width: 8),
                                   Text_Widget(
-                                    text: value.selectedPhOrdFromDateGM != null
-                                        ? "${value.selectedPhOrdFromDateGM!.day} - ${value.selectedPhOrdFromDateGM!.month} - ${value.selectedPhOrdFromDateGM!.year}"
-                                        : "From date",
+                                    text: value.toDateTextView,
                                     color: grey5454,
                                     fontSize: 14,
                                     fontweight: FontWeight.w500,
@@ -137,177 +177,102 @@ class PhoneOrders extends StatelessWidget {
                         );
                       }),
                       sizedBoxWT12,
-                      Consumer<MainProvider>(builder: (context, value, child) {
-                        return Expanded(
-                          child: InkWell(
-                            onTap: () {
-                              value.toDatePhOrdGM(context);
-                            },
-                            child: Container(
-                              height: 50,
-                              decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(25),
-                                  border: Border.all(color: grey9B9B),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: grey9B9B.withOpacity(0.3),
-                                      spreadRadius: 0,
-                                      blurRadius: 1,
-                                      offset: const Offset(
-                                          1, 3), // Changes position of shadow
-                                    ),
-                                  ]),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.calendar_month,
-                                      color: grey5454, size: 20.6),
-                                  SizedBox(width: 8),
-                                  Text_Widget(
-                                    text: value.selectedPhOrdToDateGM != null
-                                        ? "${value.selectedPhOrdToDateGM!.day} - ${value.selectedPhOrdToDateGM!.month} - ${value.selectedPhOrdToDateGM!.year}"
-                                        : "To date",
-                                    color: grey5454,
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w500,
-                                  )
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                      sizedBoxWT12,
-                      Consumer<MainProvider>(builder: (context, value, child) {
-                        return Expanded(
-                          child: InkWell(
-                            onTap: () {
-                              if (value.selectedPhoneOrderMonthDateGM != null) {
-                                // Get weeks for the selected month
-                                List<String> weeks =
-                                    value.calculatePhoneOrderWeeks(
-                                        value.selectedPhoneOrderMonthDateGM!);
-
-                                // Display the weeks in a dialog
-                                showDialog(
-                                  context: context,
-                                  builder: (context) => AlertDialog(
-                                    title: Text(
-                                        "Weeks in ${DateFormat.MMMM().format(value.selectedPhoneOrderMonthDateGM!)}"),
-                                    content: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: weeks.map((week) {
-                                        return ListTile(
-                                          title: Text(week),
-                                          onTap: () {
-                                            // Set the selected week when a week is tapped
-                                            value.setSelectedPhoneOrderWeek(
-                                                week);
-
-                                            // Close the dialog after selecting a week
-                                            Navigator.pop(context);
-                                          },
-                                        );
-                                      }).toList(),
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () => Navigator.pop(context),
-                                        child: Text("Close"),
+                      Expanded(
+                        child: Consumer<BranchManagerProvider>(builder: (context, value, child) {
+                            return SizedBox(
+                              width: 300,
+                              child: InkWell(
+                                onTap: () {
+                                  value.selectWeek(context,'PHONEORDER');
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 12),
+                                  decoration: BoxDecoration(
+                                    borderRadius:
+                                    BorderRadius.circular(20),
+                                    color: Colors.white,
+                                    border: Border.all(
+                                        color: Colors.grey),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                    MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.calendar_month,
+                                        color: black5454,
+                                        size: 24,
+                                      ),
+                                      SizedBox(width: 5),
+                                      SizedBox(width:80,
+                                        child: Text(
+                                          value.selectedWeek,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w400,
+                                            color: black1111,
+                                          ),
+                                          maxLines: 2,
+                                          overflow:
+                                          TextOverflow.ellipsis,
+                                        ),
                                       ),
                                     ],
                                   ),
-                                );
-                              } else {
-                                // Show a message if no month is selected
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                      content:
-                                          Text("Please select a month first!"),
-                                      backgroundColor: Colors.red),
-                                );
-                              }
-                            },
-                            child: Container(
-                              height: 50,
-                              decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(25),
-                                border: Border.all(color: grey9B9B),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: grey9B9B.withOpacity(0.3),
-                                    spreadRadius: 0,
-                                    blurRadius: 1,
-                                    offset: const Offset(
-                                        1, 3), // Changes position of shadow
-                                  ),
-                                ],
+                                ),
                               ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.calendar_month,
-                                      color: grey5454, size: 20.6),
-                                  SizedBox(width: 8),
-                                  Text_Widget(
-                                    text: value.selectedPhoneOrderWeek != null
-                                        ? value.selectedPhoneOrderWeek!
-                                        : "Select week", // Display the selected week
-                                    color: grey5454,
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w500,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
+                            );
+                          }
+                        ),
+                      ),
                       sizedBoxWT12,
-                      Consumer<MainProvider>(builder: (context, value, child) {
-                        return Expanded(
-                          child: InkWell(
-                            onTap: () {
-                              value.phoneOrderMonthPicker(context);
-                            },
-                            child: Container(
-                              height: 50,
-                              decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(25),
-                                  border: Border.all(color: grey9B9B),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: grey9B9B.withOpacity(0.3),
-                                      spreadRadius: 0,
-                                      blurRadius: 1,
-                                      offset: const Offset(
-                                          1, 3), // Changes position of shadow
-                                    ),
-                                  ]),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.calendar_month,
-                                      color: grey5454, size: 20.6),
-                                  SizedBox(width: 8),
-                                  Text_Widget(
-                                    text: value.selectedPhoneOrderMonthDateGM !=
-                                            null
-                                        ? "${DateFormat.MMMM().format(value.selectedPhoneOrderMonthDateGM!)} ${value.selectedPhoneOrderMonthDateGM!.year}"
-                                        : "Month date",
-                                    color: grey5454,
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w500,
-                                  )
-                                ],
+                      Expanded(
+                        child: Consumer<BranchManagerProvider>(builder: (context, value, child) {
+                            return SizedBox(
+                              width: 300,
+                              child: InkWell(
+                                onTap: () {
+                                  value.selectMonth(context,'PHONEORDER');
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 12),
+                                  decoration: BoxDecoration(
+                                    borderRadius:
+                                    BorderRadius.circular(20),
+                                    color: Colors.white,
+                                    border: Border.all(
+                                        color: Colors.grey),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                    MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.calendar_month,
+                                        color: black5454,
+                                        size: 24,
+                                      ),
+                                      SizedBox(width: 5),
+                                      Text(
+                                        value.selectedMonth,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w400,
+                                          color: black1111,
+                                        ),
+                                        overflow:
+                                        TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                        );
-                      }),
+                            );
+                          }
+                        ),
+                      ),
                       // sizedBoxWT12,
                       // Expanded(
                       //     child: Container(
@@ -341,34 +306,52 @@ class PhoneOrders extends StatelessWidget {
                       // )),
                       sizedBoxWT12,
                       Expanded(
-                          child: DropDownButton_Widget(
-                        height: 50,
-                        borderRadius: 25,
-                        borderColor: grey9B9B,
-                        items: [
-                          '102',
-                          '104',
-                          '106',
-                          '206',
-                        ],
-                        label: 'Select Route',
-                        textColor: black0000,
-                      )),
+                        child:  Consumer<BranchManagerProvider>(
+                          builder: (context,bmPro,child) {
+                            return buildDropdownField(
+                              ' Route',
+                              bmPro.routeList,
+                              bmPro.selectedActivityRoute,
+                                  (value) {
+                                    bmPro.clearRouteFilter('Route');
+                                bmPro.selectedActivityRoutee = value;
+
+
+                                bmProvider.fetchBranchInitalActivities('PHONEORDER');
+
+
+                              },
+                              100,
+                              height / 17,
+                              width / 125,
+                              16,
+                            );
+                          }
+                        ),
+                      ),
                       sizedBoxWT12,
                       Expanded(
-                          child: DropDownButton_Widget(
-                        height: 50,
-                        borderRadius: 25,
-                        borderColor: grey9B9B,
-                        items: [
-                          '5 Gallon Bottles',
-                          'Dispenser',
-                          'C',
-                          'D',
-                        ],
-                        label: 'Select Product',
-                        textColor: black0000,
-                      )),
+                        child:  Consumer<BranchManagerProvider>(
+                          builder: (context,bmPro,child) {
+                            return buildDropdownField(
+                              ' Category',
+                              bmPro.customerCategoriesList,
+                              bmPro.selectedActivityCategory,
+                                  (value) {
+                                bmPro.selectedCategory = value;
+                                bmPro.clearRouteFilter('Category');
+                                bmProvider.fetchBranchInitalActivities('PHONEORDER');
+
+
+                              },
+                              100,
+                              height / 17,
+                              width / 125,
+                              16,
+                            );
+                          }
+                        ),
+                      ),
                       sizedBoxWT12,
                       Expanded(
                         child: Container(
@@ -411,7 +394,9 @@ class PhoneOrders extends StatelessWidget {
                         backgroundColor: blue3F9D,
                         radius: 25,
                         child: IconButton(
-                            onPressed: () {},
+                            onPressed: () {
+                              bmProvider.clearDate('PHONEORDER');
+                            },
                             icon: Icon(
                               CupertinoIcons.restart,
                               color: whiteFFFF,
@@ -615,7 +600,7 @@ class PhoneOrders extends StatelessWidget {
                     }
                   ),
 
-
+                  SizedBox(height: 15,),
                   // Pagination
                   Container(
                       height: height*0.5,width: width*0.8,
