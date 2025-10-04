@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -6,16 +7,20 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/das
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/widgets/buildDownloadButton.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/widgets/buildInfoCard.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/paginationForCustomerCare/paginationForCustomerCare.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
+import '../../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../Branch Controller/crmProvider.dart';
-import '../widgets/buildPagination.dart';
+import '../../../Providers/branch_manager_provider.dart';
+import '../branchManagerPagination.dart';
 
 class TotalRaisedTickets extends StatelessWidget {
   TotalRaisedTickets({super.key});
-
+  final ValueNotifier<String?> selectedRouteNotifier = ValueNotifier<String?>(null);
+  final ValueNotifier<String?> selectedStatus = ValueNotifier<String?>('Select Status');
+  final ScrollController verticalScrollCT = ScrollController();
   List<String> generateRoutes() {
     return List.generate(
       55,
@@ -23,214 +28,405 @@ class TotalRaisedTickets extends StatelessWidget {
     );
   }
 
-  List<String> allColumns = [
-    'Region',
-    'Route',
-    'Agent Name',
-    'Customer Type',
-    'Customer Name',
-    'Customer ID',
-    'Mobile Number',
-    'Service Day'
-  ];
-  List<List<String>> allRows = [
-    [
-      'Dubai',
-      '106',
-      'Muhammed Faris',
-      'Residence Customer',
-      'Aflah Shadil',
-      '10265',
-      '+9712-8765432',
-      'Monday'
-    ],
-    [
-      'Abu Dhabi',
-      '108',
-      'Adil Rahman',
-      'Residence Customer',
-      'Adil Rahman',
-      '10265',
-      '+9712-8765432',
-      'Tuesday'
-    ],
-    [
-      'Ajman',
-      '109',
-      'Muhammed Faris',
-      'Residence Customer',
-      'Muhammed Faris',
-      '10265',
-      '+9712-8765432',
-      'Wenesday'
-    ],
-    [
-      'Ajman',
-      '106',
-      'Rahman',
-      'Residence Customer',
-      'Rahman',
-      '10265',
-      '+9712-8765432',
-      'Thursday'
-    ],
-    [
-      'Ajman',
-      '104',
-      'Muhammed Faris',
-      'Residence Customer',
-      'Muhammed',
-      '10265',
-      '+9712-8765432',
-      'Friday'
-    ],
-    [
-      'Ajman',
-      '102',
-      'Muhammed Faris',
-      'Residence Customer',
-      'Muhammed Faris',
-      '10265',
-      '+9712-8765432',
-      'Saturday'
-    ],
-    [
-      'Ajman',
-      '109',
-      'Muhammed Faris',
-      'Residence Customer',
-      'Muhammed Faris',
-      '10265',
-      '+9712-8765432',
-      'Sunday'
-    ],
-    [
-      'Ajman',
-      '109',
-      'Muhammed Faris',
-      'Residence Customer',
-      'Muhammed Faris',
-      '10265',
-      '+9712-8765432',
-      'Sunday'
-    ],
-    [
-      'Ajman',
-      '109',
-      'Muhammed Faris',
-      'Residence Customer',
-      'Muhammed Faris',
-      '10265',
-      '+9712-8765432',
-      'Sunday'
-    ],
-  ];
-  Widget _buildDataTable(
-      List<String> columns, List<List<String>> rows, BuildContext context) {
+  Widget _buildDataTable(BuildContext context) {
+    BranchManagerProvider bmProvider = Provider.of<BranchManagerProvider>(
+        context, listen: false);
     final double tableWidth = MediaQuery.of(context).size.width - 32;
-
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     // Filter out the "Total" row from the rows data permanently
-    final filteredRows = rows.where((row) => row[0] != 'Total').toList();
-
-    return SizedBox(
-      width: double.infinity,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minWidth: tableWidth),
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              dataTableTheme: DataTableThemeData(
-                headingTextStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
+    return               Flexible(
+      fit: FlexFit.tight,
+      child: Container(
+        height: height / 1.2,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          color: Colors.white,
+        ),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: tableblue,
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                dataTextStyle: const TextStyle(fontSize: 14),
-                horizontalMargin: 12,
-                columnSpacing: 20,
-                dividerThickness: 0.5,
-                headingRowColor: MaterialStateProperty.all(blueF0FA),
-              ),
-            ),
-            child: DataTable(
-              border: TableBorder.all(
-                color: Colors.white,
-                width: 1.5,
-              ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-              ),
-              columns: [
-                const DataColumn(
-                  label: Text(
-                    'SL.No',
-                    style: TextStyle(
-                        color: black2129,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500),
-                  ),
-                ),
-                ...columns.map((column) {
-                  return DataColumn(
-                    label: Text(
-                      column,
-                      style: const TextStyle(
-                          color: black2129,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500),
-                    ),
-                  );
-                }),
-              ],
-              rows: List.generate(
-                filteredRows.length,
-                (index) {
-                  // Normal rows with SL number
-                  return DataRow(
-                    color: MaterialStateProperty.all(
-                      index.isEven ? Colors.white : whiteF5F5,
-                    ),
-                    cells: [
-                      DataCell(Text(
-                        '${index + 1}',
-                        style: const TextStyle(
-                          color: Color(0xFF545454),
-                          fontSize: 12,
+                height: 54,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: width / 19,
+                      child: Text(
+                        "  SL.No",
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
                           fontWeight: FontWeight.w500,
+                          fontSize: width / 120,
                         ),
-                      )),
-                      ...filteredRows[index].asMap().entries.map((entry) {
-                        final cell = entry.value;
-                        final columnIndex = entry.key;
-                        return DataCell(
+                      ),
+                    ),
+                    SizedBox(
+                      width: width / 8,
+                      child: Text(
+                        "Agent",
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500,
+                          fontSize: width / 120,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width / 9,
+                      child: Text(
+                        "Region",
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500,
+                          fontSize: width / 120,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width / 9,
+                      child: Text(
+                        "Route",
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500,
+                          fontSize: width / 120,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width / 7,
+                      child: Text(
+                        "Customer Name",
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500,
+                          fontSize: width / 120,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width / 10,
+                      child: Text(
+                        "Customer ID",
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500,
+                          fontSize: width / 120,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width / 9,
+                      child: Text(
+                        "Mobile Number",
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500,
+                          fontSize: width / 120,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width / 9,
+                      child: Text(
+                        "Service Day",
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500,
+                          fontSize: width / 120,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width / 9.5,
+                      child: Text(
+                        "DSR",
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500,
+                          fontSize: width / 120,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width / 9.5,
+                      child: Row(
+                        children: [
                           Text(
-                            cell,
-                            textAlign: columnIndex == 3 || columnIndex == 4
-                                ? TextAlign
-                                    .end // Aligning columns for 'Loaded' and 'UnLoaded'
-                                : TextAlign.start, // Default alignment
-                            style: const TextStyle(
-                              color: black2129,
-                              fontSize: 12,
+                            "5 Gallon Bottle",
+                            style: GoogleFonts.poppins(
+                              color: Colors.black,
                               fontWeight: FontWeight.w500,
+                              fontSize: width / 120,
                             ),
                           ),
-                        );
-                      }).toList(),
-                    ],
-                  );
-                },
+                          SizedBox(width: 8),
+                          Image.asset("assets/images/sort icon.png", scale: height / 125),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      width: width / 9,
+                      child: Row(
+                        children: [
+                          Text(
+                            "Mini Dispenser",
+                            style: GoogleFonts.poppins(
+                              color: Colors.black,
+                              fontWeight: FontWeight.w500,
+                              fontSize: width / 120,
+                            ),
+                          ),
+                          SizedBox(width: 8),
+                          Image.asset("assets/images/sort icon.png", scale: height / 125),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      width: width / 8,
+                      child: Text(
+                        "Address",
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500,
+                          fontSize: width / 120,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width / 9,
+                      child: Text(
+                        "Building Name",
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500,
+                          fontSize: width / 120,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width / 7,
+                      child: Text(
+                        "Floor Number",
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500,
+                          fontSize: width / 120,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width / 9,
+                      child: Text(
+                        "Room Number",
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500,
+                          fontSize: width / 120,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width / 8.5,
+                      child: Text(
+                        "Customer Message",
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500,
+                          fontSize: width / 120,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width / 9,
+                      child: Text(
+                        "Assigned to",
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500,
+                          fontSize: width / 120,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width / 10,
+                      child: Text(
+                        "Date",
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500,
+                          fontSize: width / 120,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width / 10,
+                      child: Text(
+                        "Time",
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500,
+                          fontSize: width / 120,
+                        ),
+                      ),
+                    )
+                    // SizedBox(
+                    //   width: width / 10,
+                    //   child: Text(
+                    //     "Status",
+                    //     style: GoogleFonts.poppins(
+                    //       color: Colors.black,
+                    //       fontWeight: FontWeight.w500,
+                    //       fontSize: width / 120,
+                    //     ),
+                    //   ),
+                    // ),
+                  ],
+                ),
               ),
-            ),
+              Flexible(
+                fit: FlexFit.tight,
+                child: Scrollbar(
+                  controller: verticalScrollCT,
+                  thumbVisibility: true,
+                  thickness: 8,
+                  child: SingleChildScrollView(
+                    controller: verticalScrollCT,
+                    scrollDirection: Axis.vertical,
+                    physics: const BouncingScrollPhysics(),
+                    child: Consumer<BranchManagerProvider>(
+                      builder: (context, tValue, _) {
+                        if (tValue.isLoadingBranchFetchActivity) {
+                          return Container(
+                            height: height / 2,
+                            width: width,
+                            alignment: Alignment.center,
+                            child: const Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Center(
+                                  child: CircularProgressIndicator(color: Colors.blue,),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+                        else if (tValue.filterBranchActivityList.isEmpty) {
+                          return Container(
+                            height: height / 2,
+                            width: width,
+                            alignment: Alignment.center,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  "No records found",
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.black54,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: width / 80,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        } else {
+                          return Table(
+                            columnWidths: {
+                              0: FixedColumnWidth(width / 19),
+                              1: FixedColumnWidth(width / 8),
+                              2: FixedColumnWidth(width / 9),
+                              3: FixedColumnWidth(width / 9),
+                              4: FixedColumnWidth(width / 7),
+                              5: FixedColumnWidth(width / 10),
+                              6: FixedColumnWidth(width / 9),
+                              7: FixedColumnWidth(width / 9),
+                              8: FixedColumnWidth(width / 9.5),
+                              9: FixedColumnWidth(width / 9.5),
+                              10: FixedColumnWidth(width / 9),
+                              11: FixedColumnWidth(width / 8),
+                              12: FixedColumnWidth(width / 9),
+                              13: FixedColumnWidth(width / 7),
+                              14: FixedColumnWidth(width / 9),
+                              15: FixedColumnWidth(width / 8.5),
+                              16: FixedColumnWidth(width / 9),
+                              17: FixedColumnWidth(width / 10),
+                              18: FixedColumnWidth(width / 10),
+                              19: FixedColumnWidth(width / 10),
+                            },
+                            children: List.generate(tValue.filterBranchActivityList.length, (index) {
+                              var activity = tValue.filterBranchActivityList[index];
+                              Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+                              return TableRow(
+                                decoration: BoxDecoration(
+                                  color: colorRow,
+                                ),
+                                children: [
+                                  tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 20),
+                                  tableCellText(activity.agentName, width, height),
+                                  tableCellText(activity.customerRegion, width, height),
+                                  tableCellText(activity.customerRoute, width, height),
+                                  tableCellText(activity.customerName, width, height),
+                                  tableCellText(activity.customerId, width, height),
+                                  tableCellText("${activity.customerPhoneNumber[0]?? '-'}", width, height),
+                                  tableCellText(activity.deliveryDay, width, height),
+                                  tableCellText(activity.dsrBottles, width, height),
+                                  tableCellText(activity.fiveGallon, width, height),
+                                  tableCellText(activity.minidispenser, width, height),
+                                  tableCellText("${activity.streetName},${activity.mainRoad},${activity.landMark}", width, height),
+                                  tableCellText(activity.customerBuildingName, width, height),
+                                  tableCellText(activity.customerFloorNo, width, height),
+                                  tableCellText(activity.customerRoomNo, width, height),
+                                  tableCellText(activity.customerMessage, width, height),
+                                  tableCellText(activity.assignedTo, width, height),
+                                  tableCellText(activity.date, width, height),
+                                  tableCellText(activity.time, width, height),
+                                ],
+                              );
+                            }),
+                          );
+                        }
+
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
+  Widget tableCellText(String text, double width, double height, {double? customHeight}) {
+    return TableCell(
+      child: Container(
+        alignment: Alignment.centerLeft,
+        height: customHeight ?? height / 15,
+        child: Text(
+          text,
+          style: GoogleFonts.poppins(
+            color: Colors.black,
+            fontWeight: FontWeight.w500,
+            fontSize: width / 135,
+          ),
+        ),
+      ),
+    );
+  }
   @override
   Widget build(BuildContext context) {
+    BranchManagerProvider bmProvider = Provider.of<BranchManagerProvider>(
+        context, listen: false);
     final provider = Provider.of<DashboardScreenProviderForBM>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -294,7 +490,7 @@ class TotalRaisedTickets extends StatelessWidget {
 
                       sizedBoxHT20,
 
-                      Consumer<CRMProvider>(
+                      Consumer<BranchManagerProvider>(
                         builder: (context, crmPro, child) {
                           return Row(
                             children: [
@@ -308,7 +504,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                         width: 300,
                                         child: InkWell(
                                           onTap: () {
-                                            crmPro.selectFromDate(context);
+                                            crmPro.selectFromDate(context,'TICKET');
                                           },
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(
@@ -331,7 +527,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                                 ),
                                                 SizedBox(width: 5),
                                                 Text(
-                                                  "From Date",
+                                                  crmPro.fromDateTextView,
                                                   style: TextStyle(
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w400,
@@ -354,7 +550,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                         width: 300,
                                         child: InkWell(
                                           onTap: () {
-                                            crmPro.selectToDate(context);
+                                            crmPro.selectToDate(context,'TICKET');
                                           },
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(
@@ -377,7 +573,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                                 ),
                                                 SizedBox(width: 5),
                                                 Text(
-                                                  "To Date",
+                                                  crmPro.toDateTextView,
                                                   style: TextStyle(
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w400,
@@ -400,7 +596,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                         width: 300,
                                         child: InkWell(
                                           onTap: () {
-                                            crmPro.selectWeek(context);
+                                            crmPro.selectWeek(context,'TICKET');
                                           },
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(
@@ -422,15 +618,18 @@ class TotalRaisedTickets extends StatelessWidget {
                                                   size: 24,
                                                 ),
                                                 SizedBox(width: 5),
-                                                Text(
-                                                  "Select Week",
-                                                  style: TextStyle(
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w400,
-                                                    color: black1111,
+                                                SizedBox(width:80,
+                                                  child: Text(
+                                                    crmPro.selectedWeek,
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      fontWeight: FontWeight.w400,
+                                                      color: black1111,
+                                                    ),
+                                                    maxLines: 2,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
                                                   ),
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
                                                 ),
                                               ],
                                             ),
@@ -446,7 +645,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                         width: 300,
                                         child: InkWell(
                                           onTap: () {
-                                            crmPro.selectMonth(context);
+                                            crmPro.selectMonth(context,'TICKET');
                                           },
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(
@@ -469,7 +668,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                                 ),
                                                 SizedBox(width: 5),
                                                 Text(
-                                                  "Select Month",
+                                                crmPro.selectedMonth,
                                                   style: TextStyle(
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w400,
@@ -484,6 +683,10 @@ class TotalRaisedTickets extends StatelessWidget {
                                         ),
                                       ),
                                     ),
+                                    IconButton(onPressed: (){
+                                      bmProvider.clearDate();
+
+                                    }, icon: Icon(Icons.refresh)),
                                     // SizedBox(width: 16.0),
                                     // Expanded(
                                     //   child: Container(
@@ -615,66 +818,82 @@ class TotalRaisedTickets extends StatelessWidget {
                       ),
 
                       sizedBoxHT25,
-                      Container(
-                        width: 550, // Fixed width to make the container smaller
-                        height: 50,
-                        decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: grey),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.withOpacity(0.1),
-                              spreadRadius: 1,
-                              blurRadius: 2,
-                              offset: const Offset(
-                                  0, 4), // Changes position of shadow
+                      Consumer<BranchManagerProvider>(
+                        builder: (context,value,child) {
+                          return Container(
+                            width: 550, // Fixed width to make the container smaller
+                            height: 50,
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: grey),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.1),
+                                  spreadRadius: 1,
+                                  blurRadius: 2,
+                                  offset: const Offset(
+                                      0, 4), // Changes position of shadow
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                        child: TextField(
-                          decoration: InputDecoration(
-                            prefixIcon:
-                                Icon(Icons.search, color: grey9B9B, size: 20),
-                            hintText: "Search Customer Name,Id",
-                            hintStyle: TextStyle(color: grey9B9B, fontSize: 16),
-                            filled: true,
-                            fillColor: Colors.white,
-                            contentPadding: const EdgeInsets.symmetric(
-                                vertical: 0, horizontal: 16),
-                            alignLabelWithHint: true,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(30),
-                              borderSide: BorderSide.none,
+                            child: TextField(
+                              onChanged: (data){
+                                value.searchBranchActivities(data);
+                              },
+                              decoration: InputDecoration(
+                                prefixIcon:
+                                    Icon(Icons.search, color: grey9B9B, size: 20),
+                                hintText: "Search Customer Name,Id",
+                                hintStyle: TextStyle(color: grey9B9B, fontSize: 16),
+                                filled: true,
+                                fillColor: Colors.white,
+                                contentPadding: const EdgeInsets.symmetric(
+                                    vertical: 0, horizontal: 16),
+                                alignLabelWithHint: true,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(30),
+                                  borderSide: BorderSide.none,
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
+                          );
+                        }
                       ),
                       sizedBoxHT25,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          buildInfoCard(
-                              title: "Total Tickets Raised", subtitle: "60"),
-                          sizedBoxWT10,
-                          buildInfoCard(
-                              title: "Resolved Balance", subtitle: "40"),
-                          sizedBoxWT10,
-                          buildInfoCard(title: "Pending", subtitle: "20"),
-                          sizedBoxWT10,
-                          buildDownloadButton()
-                        ],
+                      Consumer<BranchManagerProvider>(
+                        builder: (context,value,child) {
+                          return Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              buildInfoCard(
+                                  title: "Total Tickets Raised", subtitle: '${value.totalTicketsRaisedBranchWise}'),
+                              sizedBoxWT10,
+                              buildInfoCard(
+                                  title: "Resolved Balance", subtitle: '${value.ticketRaisedBranchResolvedCount}'),
+                              sizedBoxWT10,
+                              buildInfoCard(title: "Pending", subtitle:  '${value.ticketRaisedBranchPendingCount}'),
+                              sizedBoxWT10,
+                              InkWell(onTap: (){
+                                value.generateTicketExcel(value.filterBranchActivityList);
+                              },
+                                  child: buildDownloadButton())
+                            ],
+                          );
+                        }
                       ),
 
                       sizedBoxHT10,
 
                       // Data Table
-                      _buildDataTable(allColumns, allRows, context),
+                      Container(
+                          height: height*0.5,width: width*0.8,
+                          child: _buildDataTable( context)),
 
                       // Pagination
                       Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: buildPagination(),
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: BranchManagerPaginationWidget(callType: "TICKET"),
                       ),
                     ],
                   ),

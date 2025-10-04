@@ -257,6 +257,13 @@ class DashboardScreenProvider with ChangeNotifier {
   }
 
 
+  void backSale(){
+    showTotalSalesAmountDetailScreen = false;
+    showTotalReceivedDetailScreen = false;
+    notifyListeners();
+  }
+
+
   /// Search Funciton ......
   TextEditingController? getSearchController(sidebarProvider, value) {
     switch (sidebarProvider.selectedIndex) {

@@ -5,6 +5,8 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScre
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/statCard.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/totalAmountCard.dart';
 
+import '../../../../../Constants/my_functions.dart';
+import '../../../../Head Cashier/views/DashboardScreen/widgets/totalAmountCard.dart';
 import '../../../Controllers/financeManagerMainProvider.dart';
 
 class StatsGrid extends StatelessWidget {
@@ -14,6 +16,8 @@ class StatsGrid extends StatelessWidget {
       builder: (context2,value2,child) {
         return Consumer<FinanaceManagerMainProvider>(
           builder: (context, provider, child) {
+            double totalReceivedAmount = (provider.totalSalesByCashAmount + provider.totalSalesByCardAmount +
+                provider.shortageAmount) - provider.depositReturnedAmount.abs();
             return GridView(
               shrinkWrap: true,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -22,22 +26,29 @@ class StatsGrid extends StatelessWidget {
                   crossAxisSpacing: 16,
                   mainAxisExtent: 120),
               children: [
+
                 InkWell(
                   onTap: () {
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                    provider.fetchTotalProductsFromTotalSalesForHC(firstDate,endDate);
                     value2.showTotalSalesAmountScreen();
                   },
-                  child: TotalAmountCard(
+                  child: TotalAmountCardForHeadCashier(
                       title: "Total Sales Amount",
-                      amount: provider.totalSaleAmount?.toStringAsFixed(1) ?? '0',
+                      amount: amountFormat(provider.totalSalesAmount),
                       amountColor: blue3F9D),
                 ),
+
                 InkWell(
                   onTap: () {
                     value2.showTotalReceivedScreen();
                   },
-                  child: TotalAmountCard(
+                  child: TotalAmountCardForHeadCashier(
                       title: "Total Received Amount",
-                      amount: provider.cashReceived?.toStringAsFixed(1) ?? '0',
+                      amount: totalReceivedAmount.toString(),
                       amountColor: Colors.green),
                 ),
                 InkWell(

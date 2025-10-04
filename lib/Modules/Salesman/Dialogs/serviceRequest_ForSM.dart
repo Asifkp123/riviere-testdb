@@ -14,6 +14,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../General Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
+import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../controllers/ServiceRequestControllers.dart';
 import '../views/homeScreen/views/phoneOrderScreen/service_screen_for_phone_orders.dart';
 
@@ -157,7 +158,8 @@ void showDeactivateCustomersForSMDialog(BuildContext context) {
 }
 
 void showServiceRequestForSMDialog(
-    BuildContext context, String customerId, String customerName, String customerPhone, String customerType,String customerRoute,String salesmanName) {
+    BuildContext context, String customerId, String customerName, String customerPhone,
+    String customerType,String customerRoute,String salesmanName,CustomerDetailsModel customerData) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   final _formKey = GlobalKey<FormState>();
@@ -353,15 +355,20 @@ void showServiceRequestForSMDialog(
                                 : PrimaryButton_Widget(
                               onPressed: () async {
                                 if (_formKey.currentState!.validate()) {
-                                  pro. setSubmittingRequest(true);
-                                  String key = DateTime.now().microsecondsSinceEpoch.toString();
-                                  await pro.addServiceRequestSalesman(
-                                    context,
-                                    customerId,
-                                    customerName,
-                                    customerPhone,
-                                    customerType,customerRoute,salesmanName,key
-                                  );
+                                  if( pro.serviceRequestPhotoFile != null){
+                                    pro. setSubmittingRequest(true);
+                                    String key = DateTime.now().microsecondsSinceEpoch.toString();
+                                    await pro.addServiceRequestSalesman(
+                                        context,
+                                        customerId,
+                                        customerName,
+                                        customerPhone,
+                                        customerType,customerRoute,salesmanName,key,customerData
+                                    );
+                                  }else{
+                                    showSnackbar(context, 'Please upload a photo');
+                                  }
+
 
                                   // Removed finish(context) as it's not standard; dialog is popped in provider
                                 }

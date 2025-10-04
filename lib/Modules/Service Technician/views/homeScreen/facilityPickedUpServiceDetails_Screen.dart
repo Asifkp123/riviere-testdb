@@ -12,9 +12,11 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Models/productModel.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Salesman/controllers/ServiceRequestControllers.dart';
+import '../../../Salesman/controllers/salesManProvider.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../Salesman/models/serviceRequestSalesman.dart';
 import '../../controllers/serviceTech_Provider.dart';
@@ -31,42 +33,11 @@ class ServiceDetailsScreen2 extends StatelessWidget {
    String from;
   final ServiceRequestSalesMan request;
    ServiceDetailsScreen2({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,required this.from,required this.request});
-  Future<void> _selectDate(BuildContext context) async {
-    final homeProvider = Provider.of<ServiceTechProvider>(context, listen: false);
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: homeProvider.selectedDate,
-      lastDate: DateTime(2200),
-      firstDate: DateTime.now(),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme:const ColorScheme.light(primary: blue3F9D),
-          ),
-          child: child!,
-        );
-      },
-    );
-
-    if (picked != null && picked != homeProvider.selectedDate) {
-      homeProvider.updateDate(picked);
-    }
-  }
-
-  Future<void> _selectTime(BuildContext context) async {
-    final homeProvider = Provider.of<ServiceTechProvider>(context, listen: false);
-    final TimeOfDay? picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.now(),
-    );
-
-    if (picked != null) {
-      homeProvider.updateTime(picked);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
+
+
     String formatDate(Timestamp timestamp) {
       final date = timestamp.toDate();
       return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
@@ -135,7 +106,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                     ),
                                     child: Row(
                                       children: [
-                                        Text_Widget(
+                                        const Text_Widget(
                                           text: 'Picked Up',
                                           fontSize: 12,
                                           fontweight: FontWeight.w400,
@@ -418,7 +389,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                               ),
                             ),
                             InkWell(
-                              onTap: () => _selectDate(context),
+                              onTap: () => SerTechPro.selectDate(context,'Picked'),
                               child: Container(
                                 padding:
                                 const EdgeInsets.symmetric(vertical: 9.5, horizontal: 11),
@@ -488,7 +459,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                               ),
                             ),
                             InkWell(
-                              onTap: ()=>_selectTime(context),
+                              onTap: ()=>SerTechPro.selectTime(context),
                               child: Container(
                                 padding:
                                 const EdgeInsets.symmetric(vertical: 9.5, horizontal: 11),
@@ -706,7 +677,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
             Consumer<MainProvider>(
                 builder: (context,mainPro,_) {
                 return InkWell(
-                  onTap: (){
+                  onTap: () async {
                     callNextReplacement(ServiceTechnicianHomeScreen(
                         userName: userName,
                         userId: userId,
@@ -716,6 +687,34 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                       userRegion: userRegion,
                       userDesignation: userDesignation,userPhoto: userPhoto), context);
                     serviceReqPro.pendingServicedRequest(request.serviceRequestId,request.serialNumber);
+
+    final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+    final customerDetailsModel = await salesmanPro.getCustomerDetails(request.customerId);
+                    ServiceProductModel? productModel;
+                    final products = request.products;
+                    if (products != null && products.isNotEmpty) {
+                      final firstProduct = products.values.first;
+
+                      final firstPlan = firstProduct.plans.isNotEmpty
+                          ? firstProduct.plans
+                          : ''; // or empty string ''
+
+                      productModel = ServiceProductModel(
+                        firstProduct.productId,
+                        firstProduct.productName,
+                        firstProduct.price,
+                        firstPlan, // always a String now
+                        firstProduct.productCategory,
+                        request.region,
+                        request.serialNumber,
+                        firstProduct.returnProductId,
+                      );
+
+                    }
+                  if (customerDetailsModel != null) {
+      final billId = DateTime.now().microsecondsSinceEpoch.toString();
+      salesmanPro.productReturnAgreement(customerDetailsModel, billId, '', "SERVICE_REQUEST", "NIL", productModel!);
+    }
                     // serviceReqPro.fetchServicePendingRequests(userRegionId);
                     // mainPro.setServiceTechCategory("Pending");
 
@@ -793,10 +792,6 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                       );
                       return;
                     }
-
-                    await serviceReqPro.inProgressRequest(request.serviceRequestId,request.serialNumber ,estimateDateTime);
-                    // await serviceReqPro.fetchInProgressServiceRequests(userRouteNumber);
-                    // mainPro.setServiceTechCategory("In Progress");
                     callNextReplacement(
                       ServiceTechnicianHomeScreen(
                         // selectedServiceCategory: "In Progress",
@@ -811,6 +806,36 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                       ),
                       context,
                     );
+                    await serviceReqPro.inProgressRequest(request.serviceRequestId,request.serialNumber ,estimateDateTime);
+                    final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+                    final customerDetailsModel = await salesmanPro.getCustomerDetails(request.customerId);
+                    ServiceProductModel? productModel;
+                    final products = request.products;
+                    if (products != null && products.isNotEmpty) {
+                      final firstProduct = products.values.first;
+                      final firstPlan = firstProduct.plans.isNotEmpty
+                          ? firstProduct.plans
+                          : '';
+                      productModel = ServiceProductModel(
+                        firstProduct.productId,
+                        firstProduct.productName,
+                        firstProduct.price,
+                        firstPlan, // always a String now
+                        firstProduct.productCategory,
+                        request.region,
+                        request.serialNumber,
+                        firstProduct.returnProductId,
+                      );
+
+                    }
+                    if (customerDetailsModel != null) {
+                      final billId = DateTime.now().microsecondsSinceEpoch.toString();
+                      final userData = await salesmanPro.getUserData();
+                      salesmanPro.productReturnAgreement(customerDetailsModel, billId, '', "SERVICE_REQUEST", "NIL", productModel!);
+                    }
+                    // await serviceReqPro.fetchInProgressServiceRequests(userRouteNumber);
+                    // mainPro.setServiceTechCategory("In Progress");
+
                     // mainPro.setServiceTechCategory("In Progress");
                   },
                   child: Container(

@@ -25,7 +25,7 @@ import '../model/CorpurateCustomerListModel.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:path_provider/path_provider.dart';
 import 'dart:typed_data';
-// import 'package:universal_html/html.dart' as html;
+import 'package:universal_html/html.dart' as html;
 
 import '../model/modelClass.dart';
 
@@ -2324,14 +2324,14 @@ DateTime selectedDateForCashier=DateTime.now();
       },
     ));
 
-    // final bytes = await pdf.save();
-    // final blob = html.Blob([bytes], 'application/pdf');
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    // final anchor = html.AnchorElement(href: url)
-    //   ..setAttribute("download",
-    //       "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf")
-    //   ..click();
-    // html.Url.revokeObjectUrl(url);
+    final bytes = await pdf.save();
+    final blob = html.Blob([bytes], 'application/pdf');
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute("download",
+          "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf")
+      ..click();
+    html.Url.revokeObjectUrl(url);
   }
 
   /// excel  corporate customers
@@ -2395,20 +2395,20 @@ DateTime selectedDateForCashier=DateTime.now();
 
     try {
       final bytes = excel.save();
-      // if (bytes != null) {
-      //   final blob = html.Blob(
-      //       [bytes],
-      //       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      //   final url = html.Url.createObjectUrlFromBlob(blob);
-      //   final anchor = html.AnchorElement(href: url)
-      //     ..setAttribute("download",
-      //         "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-      //     ..style.display = 'none';
-      //   html.document.body?.children.add(anchor);
-      //   anchor.click();
-      //   html.document.body?.children.remove(anchor);
-      //   html.Url.revokeObjectUrl(url);
-      // }
+      if (bytes != null) {
+        final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download",
+              "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
+          ..style.display = 'none';
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        html.document.body?.children.remove(anchor);
+        html.Url.revokeObjectUrl(url);
+      }
     } catch (e) {
       print('Error downloading Excel: $e');
     }
@@ -2553,14 +2553,14 @@ DateTime selectedDateForCashier=DateTime.now();
       },
     ));
     //
-    // final bytes = await pdf.save();
-    // final blob = html.Blob([bytes], 'application/pdf');
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    // final anchor = html.AnchorElement(href: url)
-    //   ..setAttribute("download",
-    //       "corporate_customers_Request${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf")
-    //   ..click();
-    // html.Url.revokeObjectUrl(url);
+    final bytes = await pdf.save();
+    final blob = html.Blob([bytes], 'application/pdf');
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute("download",
+          "corporate_customers_Request${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf")
+      ..click();
+    html.Url.revokeObjectUrl(url);
   }
 
   /// excel  corporate customers request
@@ -2623,18 +2623,18 @@ DateTime selectedDateForCashier=DateTime.now();
     try {
       final bytes = excel.save();
       if (bytes != null) {
-        // final blob = html.Blob(
-        //     [bytes],
-        //     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        // final url = html.Url.createObjectUrlFromBlob(blob);
-        // final anchor = html.AnchorElement(href: url)
-        //   ..setAttribute("download",
-        //       "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-        //   ..style.display = 'none';
-        // html.document.body?.children.add(anchor);
-        // anchor.click();
-        // html.document.body?.children.remove(anchor);
-        // html.Url.revokeObjectUrl(url);
+        final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download",
+              "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
+          ..style.display = 'none';
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        html.document.body?.children.remove(anchor);
+        html.Url.revokeObjectUrl(url);
       }
     } catch (e) {
       print('Error downloading Excel:$e');
@@ -2900,13 +2900,13 @@ DateTime selectedDateForCashier=DateTime.now();
         rowIndex += 2; // Add space after each row
       }
 
-      // final bytes = Uint8List.fromList(excel.encode()!);
-      // final blob = html.Blob([bytes]);
-      // final url = html.Url.createObjectUrlFromBlob(blob);
-      // final anchor = html.AnchorElement(href: url)
-      //   ..setAttribute('download', 'customer_payments.xlsx')
-      //   ..click();
-      // html.Url.revokeObjectUrl(url);
+      final bytes = Uint8List.fromList(excel.encode()!);
+      final blob = html.Blob([bytes]);
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute('download', 'customer_payments.xlsx')
+        ..click();
+      html.Url.revokeObjectUrl(url);
     } catch (e) {
       print("Error exporting to Excel (Web): $e");
     }
@@ -2936,8 +2936,7 @@ DateTime selectedDateForCashier=DateTime.now();
   List<double> cashierSalesReportAmountList = [];
   List<int> cashierSalesReportCountList = [];
 
-  Future<void> fetchSeOrRouteSalesReportForHeadCashier(
-      String regionId,DateTime startDate, DateTime endDate)
+  Future<void> fetchSeOrRouteSalesReportForHeadCashier(String regionId,DateTime startDate, DateTime endDate)
   async {
     if (isFetchingSalesReport) {
       return;
@@ -3018,14 +3017,14 @@ DateTime selectedDateForCashier=DateTime.now();
             .count()
             .get(),
         db
-            .collection("BILLS")
+            .collection("SERVICE_AGREEMENTS")
             .where("REGION_ID", isEqualTo: regionId)
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('LOST_AMOUNT'))
+            .aggregate(sum('TOTAL_PRICE'))
             .get(),
-        db.collection("BILLS")
+        db.collection("SERVICE_AGREEMENTS")
             .where("REGION_ID", isEqualTo: regionId)
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -3122,7 +3121,35 @@ DateTime selectedDateForCashier=DateTime.now();
           excessCount += qty;
         }
       }
+      debugPrint("==== DEBUG LOST AMOUNT FETCH ====");
+      debugPrint("Lost Amount (TOTAL_PRICE sum): ${results[7].getSum('TOTAL_PRICE')}");
+      debugPrint("Lost Amount Count: ${results[8].count}");
+      debugPrint("Assigned totalPenalty: $totalPenalty");
+      debugPrint("Assigned totalPenaltyCount: $totalPenaltyCount");
 
+// Debug: Fetch and print actual documents
+      QuerySnapshot<Map<String, dynamic>> lostDocsSnapshot = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      debugPrint("------------------------------------------");
+      debugPrint("Total LOST documents found: ${lostDocsSnapshot.docs.length}");
+
+      for (var doc in lostDocsSnapshot.docs) {
+        final data = doc.data();
+        debugPrint("------------------------------------------");
+        debugPrint("Document ID: ${doc.id}");
+        debugPrint("TOTAL_PRICE: ${data['TOTAL_PRICE']}");
+        debugPrint("AGREEMENT_TYPE: ${data['AGREEMENT_TYPE']}");
+        debugPrint("ADDED_BY_DATE: ${data['ADDED_BY_DATE']}");
+        debugPrint("REGION_ID: ${data['REGION_ID']}");
+      }
+
+      debugPrint("====================================");
 
       totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
@@ -3131,7 +3158,7 @@ DateTime selectedDateForCashier=DateTime.now();
       totalSalesByCorporateCustomersCount = results[4].count ?? 0;
       totalSalesByCashAmount = results[5].getSum('CASH') ?? 0;
       totalSalesByCashAmountCount = results[6].count ?? 0;
-      totalPenalty = results[7].getSum('LOST_AMOUNT') ?? 0;
+      totalPenalty = results[7].getSum('TOTAL_PRICE') ?? 0;
       totalPenaltyCount = results[8].count ?? 0;
       totalStaffCount = results[9].count ?? 0;
       totalCompletedStaffCount = results[10].count ?? 0;
@@ -3327,7 +3354,7 @@ DateTime selectedDateForCashier=DateTime.now();
         // }
         double totalAmount=0;
         if(fromWhere=="LOST"){
-          totalAmount=data["GRAND_TOTAL"]??0;
+          totalAmount=data["TOTAL_PRICE"]??0;
         }else if(fromWhere=="CREDIT"){
           totalAmount=data["GRAND_TOTAL"]??0;
         }else{

@@ -1835,7 +1835,7 @@ int salesmanServiceAgreementsCount = 0;
     } else {
       serviceAgreementsCount = 0;
       final queryCount=await  db.collection("SERVICE_AGREEMENTS")
-          .where("ADDED_ADMIN_TYPE", whereIn: ["SALES EXECUTIVE", "SALESMAN"])
+          .where("ADDED_ADMIN_TYPE", whereIn: ["SALES EXECUTIVE", "SALESMAN","DRIVER"])
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startTimestamp)
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endTimestamp)
           .where('ROUTE_NUMBER', isEqualTo: route)
@@ -1844,7 +1844,7 @@ int salesmanServiceAgreementsCount = 0;
       notifyListeners();
       query = db
           .collection("SERVICE_AGREEMENTS")
-          .where("ADDED_ADMIN_TYPE", whereIn: ["SALES EXECUTIVE", "SALESMAN"])
+          .where("ADDED_ADMIN_TYPE", whereIn: ["SALES EXECUTIVE", "SALESMAN","DRIVER"])
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startTimestamp)
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endTimestamp)
           .where('ROUTE_NUMBER', isEqualTo: route)
@@ -1853,7 +1853,6 @@ int salesmanServiceAgreementsCount = 0;
           .orderBy('ADDED_BY_DATE', descending: true);
     }
 
-    // ✅ Execute query
     final QuerySnapshot snapshot = await query.get();
 
     if (snapshot.docs.isNotEmpty) {

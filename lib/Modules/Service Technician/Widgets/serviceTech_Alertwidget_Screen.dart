@@ -913,7 +913,7 @@ void alertDialogForPostponed(
                         ),
                       ),
                       InkWell(
-                        onTap: () => serTechPro.selectDate(context),
+                        onTap: () => serTechPro.selectDate(context,'Postponed'),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                               vertical: 10.5, horizontal: 12),
@@ -1017,116 +1017,157 @@ void alertDialogForPostponed(
                       ),
                     ),
                   ),
-                  Container(
-                    decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.all(Radius.circular(12)),
-                      color: greyEBEB,
-                    ),
-                    child: Autocomplete<String>(
-                      optionsBuilder: (TextEditingValue textEditingValue) {
-                        return generateReasons()
-                            .where((String place) => place
-                            .toLowerCase()
-                            .contains(textEditingValue.text.toLowerCase()))
-                            .toList();
-                      },
-                      displayStringForOption: (String option) => option,
-                      fieldViewBuilder: (BuildContext context,
-                          TextEditingController fieldTextEditingController,
-                          FocusNode fieldFocusNode,
-                          VoidCallback onFieldSubmitted) {
-                        // Initialize once with your external controller's value
-                        fieldTextEditingController.text = reasonController.text;
-
-                        // Keep both controllers in sync safely
-                        fieldTextEditingController.addListener(() {
-                          if (reasonController.text != fieldTextEditingController.text) {
-                            reasonController.text = fieldTextEditingController.text;
-                          }
-                        });
-
-                        return TextField(
-                          textAlign: TextAlign.left,
-                          focusNode: fieldFocusNode,
-                          controller: fieldTextEditingController,
-                          decoration: InputDecoration(
-                            contentPadding:
-                            const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                            border: const OutlineInputBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(8)),
-                              borderSide: BorderSide.none,
-                            ),
-                            focusedBorder: const OutlineInputBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(8)),
-                              borderSide: BorderSide.none,
-                            ),
-                            enabledBorder: const OutlineInputBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(8)),
-                              borderSide: BorderSide.none,
-                            ),
-                            hintText: "Type here",
-                            hintStyle: GoogleFonts.poppins(
-                              color: grey9B9B,
-                              fontSize: 13,
-                              fontWeight: wt500,
-                              height: 0,
-                            ),
-                            suffixIcon: GestureDetector(
-                              onTap: () {
-                                fieldFocusNode.requestFocus();
-                              },
-                              child: const Icon(Icons.keyboard_arrow_down,
-                                  size: 17, color: black0000),
-                            ),
+                  // Container(
+                  //   decoration: const BoxDecoration(
+                  //     borderRadius: BorderRadius.all(Radius.circular(12)),
+                  //     color: greyEBEB,
+                  //   ),
+                  //   child: Autocomplete<String>(
+                  //     optionsBuilder: (TextEditingValue textEditingValue) {
+                  //       return generateReasons()
+                  //           .where((String place) => place
+                  //           .toLowerCase()
+                  //           .contains(textEditingValue.text.toLowerCase()))
+                  //           .toList();
+                  //     },
+                  //     displayStringForOption: (String option) => option,
+                  //     fieldViewBuilder: (BuildContext context,
+                  //         TextEditingController fieldTextEditingController,
+                  //         FocusNode fieldFocusNode,
+                  //         VoidCallback onFieldSubmitted) {
+                  //       // Initialize once with your external controller's value
+                  //       fieldTextEditingController.text = reasonController.text;
+                  //
+                  //       // Keep both controllers in sync safely
+                  //       fieldTextEditingController.addListener(() {
+                  //         if (reasonController.text != fieldTextEditingController.text) {
+                  //           reasonController.text = fieldTextEditingController.text;
+                  //         }
+                  //       });
+                  //
+                  //       return TextField(
+                  //         textAlign: TextAlign.left,
+                  //         focusNode: fieldFocusNode,
+                  //         controller: fieldTextEditingController,
+                  //         decoration: InputDecoration(
+                  //           contentPadding:
+                  //           const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  //           border: const OutlineInputBorder(
+                  //             borderRadius: BorderRadius.all(Radius.circular(8)),
+                  //             borderSide: BorderSide.none,
+                  //           ),
+                  //           focusedBorder: const OutlineInputBorder(
+                  //             borderRadius: BorderRadius.all(Radius.circular(8)),
+                  //             borderSide: BorderSide.none,
+                  //           ),
+                  //           enabledBorder: const OutlineInputBorder(
+                  //             borderRadius: BorderRadius.all(Radius.circular(8)),
+                  //             borderSide: BorderSide.none,
+                  //           ),
+                  //           hintText: "Type here",
+                  //           hintStyle: GoogleFonts.poppins(
+                  //             color: grey9B9B,
+                  //             fontSize: 13,
+                  //             fontWeight: wt500,
+                  //             height: 0,
+                  //           ),
+                  //           suffixIcon: GestureDetector(
+                  //             onTap: () {
+                  //               fieldFocusNode.requestFocus();
+                  //             },
+                  //             child: const Icon(Icons.keyboard_arrow_down,
+                  //                 size: 17, color: black0000),
+                  //           ),
+                  //         ),
+                  //         style: TextStyle(fontWeight: wt400, fontSize: 14),
+                  //       );
+                  //     },
+                  //     onSelected: (String selection) {
+                  //       reasonController.text = selection; // Safe update
+                  //     },
+                  //     optionsViewBuilder: (BuildContext context,
+                  //         AutocompleteOnSelected<String> onSelected,
+                  //         Iterable<String> options) {
+                  //       return Align(
+                  //         alignment: Alignment.topLeft,
+                  //         child: Material(
+                  //           child: Container(
+                  //             width: width*.77,
+                  //             height: 200,
+                  //             color: Colors.white,
+                  //             child: ListView.builder(
+                  //               padding: const EdgeInsets.all(10.0),
+                  //               itemCount: options.length,
+                  //               itemBuilder: (BuildContext context, int index) {
+                  //                 final String option = options.elementAt(index);
+                  //                 return GestureDetector(
+                  //                   onTap: () {
+                  //                     onSelected(option);
+                  //                   },
+                  //                   child: Container(
+                  //                     color: Colors.white,
+                  //                     height: 50,
+                  //                     width: width - 30,
+                  //                     child: Column(
+                  //                       crossAxisAlignment: CrossAxisAlignment.start,
+                  //                       children: [
+                  //                         Text(option,
+                  //                             style: TextStyle(
+                  //                                 fontWeight: wt500, color: grey5454)),
+                  //                         const SizedBox(height: 10),
+                  //                       ],
+                  //                     ),
+                  //                   ),
+                  //                 );
+                  //               },
+                  //             ),
+                  //           ),
+                  //         ),
+                  //       );
+                  //     },
+                  //   ),
+                  //
+                  // ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          height: 45,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            color: greyEBEB,
                           ),
-                          style: TextStyle(fontWeight: wt400, fontSize: 14),
-                        );
-                      },
-                      onSelected: (String selection) {
-                        reasonController.text = selection; // Safe update
-                      },
-                      optionsViewBuilder: (BuildContext context,
-                          AutocompleteOnSelected<String> onSelected,
-                          Iterable<String> options) {
-                        return Align(
-                          alignment: Alignment.topLeft,
-                          child: Material(
-                            child: Container(
-                              width: width*.77,
-                              height: 200,
-                              color: Colors.white,
-                              child: ListView.builder(
-                                padding: const EdgeInsets.all(10.0),
-                                itemCount: options.length,
-                                itemBuilder: (BuildContext context, int index) {
-                                  final String option = options.elementAt(index);
-                                  return GestureDetector(
-                                    onTap: () {
-                                      onSelected(option);
-                                    },
-                                    child: Container(
-                                      color: Colors.white,
-                                      height: 50,
-                                      width: width - 30,
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(option,
-                                              style: TextStyle(
-                                                  fontWeight: wt500, color: grey5454)),
-                                          const SizedBox(height: 10),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                },
+                          child: TextFormField(
+                            controller:reasonController,
+                            readOnly: false, // Prevent manual editing
+                            decoration: InputDecoration(
+                              hintText: "Type here",
+                              hintStyle: GoogleFonts.poppins(
+                                fontWeight: FontWeight.w400,
+                                fontSize: 14,
+                                color: grey9B9B,
+                              ),
+                              border: const OutlineInputBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(12)),
+                                borderSide: BorderSide(color: Colors.transparent),
+                              ),
+                              enabledBorder: const OutlineInputBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(12)),
+                                borderSide: BorderSide(color: Colors.transparent),
+                              ),
+                              focusedBorder: const OutlineInputBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(12)),
+                                borderSide: BorderSide(color: Colors.transparent),
+                              ),
+                              disabledBorder: const OutlineInputBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(12)),
+                                borderSide: BorderSide(color: Colors.transparent),
                               ),
                             ),
                           ),
-                        );
-                      },
-                    ),
-
+                        ),
+                      ),
+                    ],
                   ),
                   sizedBoxHT15,
                   SizedBox(
