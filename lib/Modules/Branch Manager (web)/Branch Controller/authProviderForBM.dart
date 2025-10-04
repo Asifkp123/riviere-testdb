@@ -314,6 +314,7 @@ class AuthProviderForBM with ChangeNotifier {
       prefs.setString('region', staffRegion);
       prefs.setString('regionId', staffRegionId);
       prefs.setString('job_role', staffJobRole);
+      prefs.setString('phoneNumber', phoneNumber!);
       callNextReplacement(DashboardScreenForBM(), context);
 
 

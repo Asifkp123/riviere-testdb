@@ -1,9 +1,11 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
+import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../Customer Care (Web)/modalClass/activityModel.dart';
 import '../../Customer Care (Web)/modalClass/modals.dart';
@@ -13,7 +15,7 @@ import 'package:universal_html/html.dart' as web_file;
 class BranchManagerProvider extends ChangeNotifier{
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
-
+  final outputFormat = DateFormat('dd-MM-yyyy');
 
   int activityBranchPageSize = 10;
   DocumentSnapshot? activityBranchLastDocument;
@@ -38,8 +40,7 @@ class BranchManagerProvider extends ChangeNotifier{
     isLoadingBranchFetchActivity = true;
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    
-   String regionID= prefs.getString('regionId').toString();
+    String regionID = prefs.getString('regionId').toString();
     notifyListeners();
 
     try {
@@ -47,20 +48,20 @@ class BranchManagerProvider extends ChangeNotifier{
 
       if (callType == "Pending" || callType == "") {
         collectionRef = db.collection("CUSTOMER_CARE_LOGS")
-            .where('REGION_ID',isEqualTo: regionID);
+            .where('REGION_ID', isEqualTo: regionID);
       }
       else if (callType == "MARK VACATION") {
         print("Fetching MARK VACATION activities");
         collectionRef = db
             .collection("CUSTOMER_CARE_LOGS")
-            .where('REGION_ID',isEqualTo: regionID)
+            .where('REGION_ID', isEqualTo: regionID)
             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
             .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
       }
       else {
         collectionRef = db
             .collection("CUSTOMER_CARE_LOGS")
-            .where('REGION_ID',isEqualTo: regionID)
+            .where('REGION_ID', isEqualTo: regionID)
             .where("CALL_TYPE", isEqualTo: callType);
       }
 
@@ -71,48 +72,119 @@ class BranchManagerProvider extends ChangeNotifier{
       print("activityDocCount");
       notifyListeners();
 
-      // Modify query to avoid duplicate "where" condition
-// Fetch query
+      // =============================
+      // Build fetch query (your original logic preserved)
+      // =============================
       dynamic query;
       if (callType == "Pending" || callType == "") {
         query = db
             .collection("CUSTOMER_CARE_LOGS")
-            .where('REGION_ID',isEqualTo: regionID)
+            .where('REGION_ID', isEqualTo: regionID)
             .orderBy("CREATED_AT", descending: true)
             .limit(activityBranchPageSize);
       }
       else if (callType == "MARK VACATION") {
         query = db
             .collection("CUSTOMER_CARE_LOGS")
-            .where('REGION_ID',isEqualTo: regionID)
+            .where('REGION_ID', isEqualTo: regionID)
             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
             .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
             .orderBy("CREATED_AT", descending: true)
             .limit(activityBranchPageSize);
-      } else if (callType == "PRODUCT RETURN") {
+      }
+      else if (callType == "PRODUCT RETURN") {
         query = db
             .collection("CUSTOMER_CARE_LOGS")
-            .where('REGION_ID',isEqualTo: regionID)
+            .where('REGION_ID', isEqualTo: regionID)
             .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN")
             .orderBy("CREATED_AT", descending: true)
             .limit(activityBranchPageSize);
-      }else if (callType == "TICKET") {
+      }
+      else if (callType == "TICKET") {
         query = db
             .collection("CUSTOMER_CARE_LOGS")
-            .where('REGION_ID',isEqualTo: regionID)
+            .where('REGION_ID', isEqualTo: regionID)
             .where("CALL_TYPE", isEqualTo: "TICKET")
             .orderBy("CREATED_AT", descending: true)
-            .limit(activityBranchPageSize); // 👈 set a small limit for testing pagination
+            .limit(activityBranchPageSize); // pagination limit
       }
       else {
         query = db
             .collection("CUSTOMER_CARE_LOGS")
-            .where('REGION_ID',isEqualTo: regionID)
+            .where('REGION_ID', isEqualTo: regionID)
             .where("CALL_TYPE", isEqualTo: callType)
             .orderBy("CREATED_AT", descending: true)
             .limit(activityBranchPageSize);
       }
+// =============================
+// 🔹 Apply Date Filters (Day, Week, Month, Range)
+// =============================
+
+// ✅ If both From & To are selected → highest priority
+      if (_selectedFromDate != null && _selectedToDate != null) {
+        DateTime startDate = DateTime(
+            _selectedFromDate!.year,
+            _selectedFromDate!.month,
+            _selectedFromDate!.day,
+            0, 0, 0);
+        DateTime endDate = DateTime(
+            _selectedToDate!.year,
+            _selectedToDate!.month,
+            _selectedToDate!.day,
+            23, 59, 59);
+
+        query = query
+            .where("CREATED_AT", isGreaterThanOrEqualTo: startDate)
+            .where("CREATED_AT", isLessThanOrEqualTo: endDate);
+      }
+// ✅ Else if Single Day is selected
+      else if (_selectedFromDate != null) {
+        DateTime startOfDay = DateTime(
+            _selectedFromDate!.year,
+            _selectedFromDate!.month,
+            _selectedFromDate!.day,
+            0, 0, 0);
+        DateTime endOfDay = startOfDay.add(const Duration(days: 1));
+
+        query = query
+            .where("CREATED_AT", isGreaterThanOrEqualTo: startOfDay)
+            .where("CREATED_AT", isLessThan: endOfDay);
+      }
+// ✅ Else if Week filter is selected
+      else if (_selectedWeekStartDate != null) {
+        DateTime startOfWeek = DateTime(
+            _selectedWeekStartDate!.year,
+            _selectedWeekStartDate!.month,
+            _selectedWeekStartDate!.day,
+            0, 0, 0);
+        DateTime endOfWeek = startOfWeek.add(const Duration(days: 7));
+
+        query = query
+            .where("CREATED_AT", isGreaterThanOrEqualTo: startOfWeek)
+            .where("CREATED_AT", isLessThan: endOfWeek);
+      }
+// ✅ Else if Month filter is selected
+      else if (_selectedMonthDate != null) {
+        DateTime startOfMonth = DateTime(
+            _selectedMonthDate!.year,
+            _selectedMonthDate!.month,
+            1,
+            0, 0, 0);
+        DateTime endOfMonth = DateTime(
+            _selectedMonthDate!.year,
+            _selectedMonthDate!.month + 1,
+            1);
+
+        query = query
+            .where("CREATED_AT", isGreaterThanOrEqualTo: startOfMonth)
+            .where("CREATED_AT", isLessThan: endOfMonth);
+      }
+
+// =============================
+// Fetch results
+// =============================
       final value1 = await query.get();
+
 
       if (value1.docs.isNotEmpty) {
         activityBranchpages.clear();
@@ -1173,6 +1245,156 @@ class BranchManagerProvider extends ChangeNotifier{
   void generateTicketExcel(List<ActivityModel> ticketsList){
     excelForBranchTickets(ticketsList,);
   }
+
+  void searchBranchActivities(String query) {
+    print(query+' RL FRMF ');
+    if (query.isEmpty) {
+      // If search box is empty, reset to full list
+      filterBranchActivityList = List.from(activityBranchList);
+    } else {
+      query = query.toLowerCase();
+
+      filterBranchActivityList = activityBranchList.where((activity) {
+        // Convert phone list to string for searching
+        final phoneNumbers = activity.customerPhoneNumber.join(",").toLowerCase();
+
+        return activity.customerName.toLowerCase().contains(query) ||
+            activity.customerMainPhoneNumber.toLowerCase().contains(query) ||
+            phoneNumbers.contains(query) ||
+            activity.id.toLowerCase().contains(query) ||
+            activity.customerRegion.toLowerCase().contains(query) ||
+            activity.customerRoute.toLowerCase().contains(query) ||
+            activity.complaintBrief.toLowerCase().contains(query) ||
+            activity.issue.toLowerCase().contains(query) ||
+            activity.agentName.toLowerCase().contains(query) ||
+            activity.remarks.toLowerCase().contains(query);
+      }).toList();
+    }
+
+    notifyListeners(); // If inside a Provider
+  }
+
+  DateTime? _selectedFromDate;
+  DateTime? _selectedToDate;
+  DateTime? _selectedWeekStartDate;
+  DateTime? _selectedMonthDate;
+
+  String fromDateTextView='From Date';
+  String toDateTextView='To Date';
+  String selectedMonth='Select Month';
+  String selectedWeek='Select Week';
+
+  void clearDate(){
+    selectedMonth='Select Month';
+    selectedWeek='Select Week';
+    _selectedWeekStartDate=null;
+    _selectedMonthDate=null;
+    _selectedFromDate=null;
+    _selectedToDate=null;
+    fromDateTextView='From Date';
+    toDateTextView='To Date';
+    fetchAllActivitiesTicketRaisedCount();
+    fetchBranchInitalActivities('TICKET');
+    notifyListeners();
+  }
+
+  Future<void> selectFromDate(BuildContext context, String callType) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedFromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedFromDate = pickedDate;
+      fromDateTextView=outputFormat.format(_selectedFromDate!).toString();
+      toDateTextView='To Date';
+      _selectedToDate=null;
+      selectedMonth='Select Month';
+      _selectedMonthDate=null;
+      notifyListeners();
+
+      // 👇 trigger fetch with new date filter
+      await fetchBranchInitalActivities(callType);
+    }
+  }
+
+  /// 🔹 Select To Date
+  Future<void> selectToDate(BuildContext context, String callType) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedToDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedToDate = pickedDate;
+      toDateTextView=outputFormat.format(_selectedToDate!).toString();
+      notifyListeners();
+
+      // 👇 trigger fetch with the new filter
+      await fetchBranchInitalActivities(callType);
+    }
+  }
+
+  /// 🔹 Select Week (start of the selected week = Monday)
+  Future<void> selectWeek(BuildContext context, String callType) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedWeekStartDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      // Calculate the start of the week (Monday of that week)
+      DateTime startOfWeek =
+      pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
+
+      _selectedWeekStartDate = startOfWeek;
+      selectedWeek=getWeekWithMonthYear(_selectedWeekStartDate!);
+      notifyListeners();
+
+      // 👇 trigger fetch with the new filter
+      await fetchBranchInitalActivities(callType);
+    }
+  }
+
+  /// 🔹 Select Month
+  Future<void> selectMonth(BuildContext context, String callType) async {
+    DateTime? pickedDate = await showMonthPicker(
+      context: context,
+      initialDate: _selectedMonthDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedMonthDate = pickedDate;
+      selectedMonth= DateFormat('MMM').format(_selectedMonthDate!);
+      notifyListeners();
+
+      // 👇 trigger fetch with the new filter
+      await fetchBranchInitalActivities(callType);
+    }
+  }
+  String getWeekWithMonthYear(DateTime date) {
+    // Find the first day of the week (Monday)
+    DateTime startOfWeek = date.subtract(Duration(days: date.weekday - 1));
+
+    // Last day of the week (Sunday)
+    DateTime endOfWeek = startOfWeek.add(const Duration(days: 6));
+
+    // Format dates
+    String start = DateFormat('dd/MM/yyyy').format(startOfWeek);
+    String end = DateFormat('dd/MM/yyyy').format(endOfWeek);
+
+    return "$start - $end";
+  }
+
+
 
 
 

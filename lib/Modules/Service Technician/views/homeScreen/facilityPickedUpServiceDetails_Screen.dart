@@ -36,23 +36,8 @@ class ServiceDetailsScreen2 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    ServiceProductModel? productModel;
-    if ( request.products!.isNotEmpty) {
-      final firstProduct = request.products!.values.first;
-      productModel = ServiceProductModel(
-        firstProduct.productId,
-        firstProduct.productName,
-        firstProduct.price,
-        firstProduct.plans,
-        firstProduct.productCategory,
-        request.region,
-        request.serialNumber,
-        firstProduct.returnProductId,
-      );
-    }
 
-    print(",vddddddddddddddddddddd ${productModel!.serialNumber}");
-    print(",fffffffffffffff ${request.products!.values}");
+
     String formatDate(Timestamp timestamp) {
       final date = timestamp.toDate();
       return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
@@ -706,18 +691,25 @@ class ServiceDetailsScreen2 extends StatelessWidget {
     final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
     final customerDetailsModel = await salesmanPro.getCustomerDetails(request.customerId);
                     ServiceProductModel? productModel;
-                    if (request.products != null && request.products!.isNotEmpty) {
-                      final firstProduct = request.products!.values.first;
-                        productModel = ServiceProductModel(
+                    final products = request.products;
+                    if (products != null && products.isNotEmpty) {
+                      final firstProduct = products.values.first;
+
+                      final firstPlan = firstProduct.plans.isNotEmpty
+                          ? firstProduct.plans
+                          : ''; // or empty string ''
+
+                      productModel = ServiceProductModel(
                         firstProduct.productId,
                         firstProduct.productName,
                         firstProduct.price,
-                        firstProduct.plans,
+                        firstPlan, // always a String now
                         firstProduct.productCategory,
-                          request.region,
-                          request.serialNumber,
+                        request.region,
+                        request.serialNumber,
                         firstProduct.returnProductId,
                       );
+
                     }
                   if (customerDetailsModel != null) {
       final billId = DateTime.now().microsecondsSinceEpoch.toString();
@@ -818,18 +810,23 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                     final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
                     final customerDetailsModel = await salesmanPro.getCustomerDetails(request.customerId);
                     ServiceProductModel? productModel;
-                    if (request.products != null && request.products!.isNotEmpty) {
-                      final firstProduct = request.products!.values.first;
+                    final products = request.products;
+                    if (products != null && products.isNotEmpty) {
+                      final firstProduct = products.values.first;
+                      final firstPlan = firstProduct.plans.isNotEmpty
+                          ? firstProduct.plans
+                          : '';
                       productModel = ServiceProductModel(
                         firstProduct.productId,
                         firstProduct.productName,
                         firstProduct.price,
-                        firstProduct.plans,
+                        firstPlan, // always a String now
                         firstProduct.productCategory,
                         request.region,
                         request.serialNumber,
                         firstProduct.returnProductId,
                       );
+
                     }
                     if (customerDetailsModel != null) {
                       final billId = DateTime.now().microsecondsSinceEpoch.toString();

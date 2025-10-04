@@ -203,6 +203,7 @@ class _LoginForm extends StatelessWidget {
     );
 
     return Pinput(
+      autofocus: true,
       length: 6,
       defaultPinTheme: defaultPinTheme,
       focusedPinTheme: defaultPinTheme.copyWith(
