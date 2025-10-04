@@ -13118,7 +13118,8 @@ class AdminProvider with ChangeNotifier {
       Future<void> updateRouteDetails(
         BuildContext context,
         String routeId,
-      ) async {
+      )
+      async {
         try {
           String routeNumber = addNewRouteController.text.trim();
           String description = addNewRouteDescriptionController.text.trim();
