@@ -39,6 +39,7 @@ class _SplashScreenForBranchManager extends State<SplashScreenForBranchManager> 
 
       authProviderForBM.fixedOtpChecking();
       var user = prefs.getString("phoneNumber");
+      print(user.toString()+' RFRJFNR ');
       if (user == null) {
         callNextReplacement(LoginScreenForBM(), context);
       }else{
