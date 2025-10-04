@@ -595,7 +595,7 @@ class AllCustomersScreen extends StatelessWidget {
                               ],
                             ),
                             child: DropdownNewButtonExample(
-                              options: [
+                              options: const [
                                 'Service Day',
                                 'Monday',
                                 'Tuesday',

@@ -23,7 +23,7 @@ class _SplashScreenForBranchManager extends State<SplashScreenForBranchManager> 
   late SharedPreferences prefs;
   Future<void> localDB() async {
     prefs = await SharedPreferences.getInstance();
-    prefs.clear();
+    // prefs.clear();
   }
 
   @override
@@ -34,8 +34,9 @@ class _SplashScreenForBranchManager extends State<SplashScreenForBranchManager> 
   }
 
   Future<void> _initializeApp() async {
-    Timer(const Duration(seconds: 4), ()  {
+    Timer(const Duration(seconds: 3), ()  {
       AuthProviderForBM authProviderForBM=Provider.of<AuthProviderForBM>(context,listen: false);
+
       authProviderForBM.fixedOtpChecking();
       var user = prefs.getString("phoneNumber");
       if (user == null) {

@@ -12,6 +12,7 @@ import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Providers/branch_manager_provider.dart';
 
 class CustomerOnVacationScreenBm extends StatelessWidget {
   CustomerOnVacationScreenBm({super.key});
@@ -163,7 +164,7 @@ class CustomerOnVacationScreenBm extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+              margin: const EdgeInsets.symmetric(horizontal: 30, vertical: 10),
               padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
                   color: whiteFFFF,
@@ -300,88 +301,33 @@ class CustomerOnVacationScreenBm extends StatelessWidget {
                         );
                       }),
                       sizedBoxWT12,
-                      Consumer<MainProvider>(builder: (context, value, child) {
-                        return Expanded(
-                          child: Container(
-                            height: 37.8,
-                            decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(25),
-                                border: Border.all(color: grey9B9B),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: grey9B9B.withOpacity(0.3),
-                                    spreadRadius: 0,
-                                    blurRadius: 1,
-                                    offset: const Offset(
-                                        1, 3), // Changes position of shadow
-                                  ),
-                                ]),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                IconButton(
-                                    onPressed: () {
-                                      value.weekFromDateOnVacation(context);
-                                    },
-                                    icon: Icon(Icons.calendar_month,
-                                        color: grey5454, size: 20.6)),
-                                SizedBox(width: 8),
-                                Text_Widget(
-                                  text: value.selectedStartDate1 != null &&
-                                          value.selectedEndDate1 != null
-                                      ? "${value.selectedStartDate1!.day} - ${value.selectedStartDate1!.month} - ${value.selectedStartDate1!.year}  to  ${value.selectedEndDate1!.day} - ${value.selectedEndDate1!.month} - ${value.selectedEndDate1!.year}"
-                                      : "Week date",
-                                  color: grey5454,
-                                  fontSize: 14,
-                                  fontweight: FontWeight.w500,
-                                )
-                              ],
-                            ),
-                          ),
-                        );
-                      }),
-                      sizedBoxWT12,
-                      Consumer<MainProvider>(builder: (context, value, child) {
-                        return Expanded(
-                          child: Container(
-                            height: 37.8,
-                            decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(25),
-                                border: Border.all(color: grey9B9B),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: grey9B9B.withOpacity(0.3),
-                                    spreadRadius: 0,
-                                    blurRadius: 1,
-                                    offset: const Offset(
-                                        1, 3), // Changes position of shadow
-                                  ),
-                                ]),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                IconButton(
-                                    onPressed: () {
-                                      value.monthDateOnVacation(context);
-                                    },
-                                    icon: Icon(Icons.calendar_month,
-                                        color: grey5454, size: 20.6)),
-                                SizedBox(width: 8),
-                                Text_Widget(
-                                  text: value.selectedMonthDate1 != null
-                                      ? "${value.getMonthStartDate1().day} - ${value.getMonthStartDate1().month} - ${value.getMonthStartDate1().year}  to   ${value.getMonthEndDate1().day} - ${value.getMonthEndDate1().month} - ${value.getMonthEndDate1().year}"
-                                      : "Month date",
-                                  color: grey5454,
-                                  fontSize: 14,
-                                  fontweight: FontWeight.w500,
-                                )
-                              ],
-                            ),
-                          ),
-                        );
-                      }),
+                      Expanded(
+                          child: Consumer<BranchManagerProvider>(
+                              builder: (context32,bmPro,child) {
+                              return Container(
+                                height: 37.8,
+                                decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(25),
+                                    border: Border.all(color: grey9B9B),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: grey9B9B.withOpacity(0.3),
+                                        spreadRadius: 0,
+                                        blurRadius: 1,
+                                        offset: const Offset(
+                                            1, 3), // Changes position of shadow
+                                      ),
+                                    ]),
+                                child:  DropDownButton_Widget(
+                                  height: 35,
+                                  items: bmPro.regionListForRepost,
+                                  label: 'Select Region',
+                                  textColor: black0000,
+                                ),
+                              );
+                            }
+                          )),
                       sizedBoxWT12,
                       Expanded(
                           child: Container(
@@ -413,38 +359,49 @@ class CustomerOnVacationScreenBm extends StatelessWidget {
                       )),
                       sizedBoxWT12,
                       Expanded(
-                        child: Container(
-                          width: 154,
-                          padding: EdgeInsets.symmetric(
-                            vertical: 9.5,
-                          ),
-                          margin: EdgeInsets.symmetric(horizontal: 8),
-                          decoration: BoxDecoration(
-                            color: blue3F9D, // Background color
-                            borderRadius:
-                                BorderRadius.circular(28), // Rounded corners
-                            boxShadow: [
-                              BoxShadow(
-                                color: greyDADA,
-                                blurRadius: 1,
-                                offset: Offset(0, 1),
+                        child: Consumer<BranchManagerProvider>(
+                          builder: (context32,bmPro,child) {
+                            return IconButton(
+                              onPressed: (){
+                                bmPro.fetchInitialVacationCustomersReport(
+
+                                );
+                              },
+                              icon: Container(
+                                width: 154,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 9.5,
+                                ),
+                                margin: const EdgeInsets.symmetric(horizontal: 8),
+                                decoration: BoxDecoration(
+                                  color: blue3F9D, // Background color
+                                  borderRadius:
+                                      BorderRadius.circular(28), // Rounded corners
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: greyDADA,
+                                      blurRadius: 1,
+                                      offset: Offset(0, 1),
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(Icons.search_outlined,
+                                        color: whiteFFFF), // Location icon
+                                    SizedBox(width: 8),
+                                    Text_Widget(
+                                      text: 'Search',
+                                      fontSize: font14,
+                                      color: whiteFFFF,
+                                    )
+                                  ],
+                                ),
                               ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.search_outlined,
-                                  color: whiteFFFF), // Location icon
-                              SizedBox(width: 8),
-                              Text_Widget(
-                                text: 'Search',
-                                fontSize: font14,
-                                color: whiteFFFF,
-                              )
-                            ],
-                          ),
+                            );
+                          }
                         ),
                       ),
                       sizedBoxWT12,
@@ -582,7 +539,7 @@ class CustomerOnVacationScreenBm extends StatelessWidget {
             data: Theme.of(context).copyWith(
               dataTableTheme: DataTableThemeData(
                 headingTextStyle: GoogleFonts.poppins(
-                  textStyle: TextStyle(
+                  textStyle: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     color: black0000,

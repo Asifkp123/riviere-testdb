@@ -1,3 +1,4 @@
+import 'package:algolia_client_search/algolia_client_search.dart';
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
@@ -7,6 +8,7 @@ import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../Admin(web)/models/adminModels.dart';
 import '../../Customer Care (Web)/modalClass/activityModel.dart';
 import '../../Customer Care (Web)/modalClass/modals.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
@@ -1363,6 +1365,244 @@ class BranchManagerProvider extends ChangeNotifier{
   }
 
 
+/// fetch on vacation customers
+  bool isLoadingVacationCustomers = false;
+  int vacationCustomersPageSize = 10;
+  int vacationCustomersCurrentPageIndex = 0;
+  int vacationCustomersTotalPages = 0;
+  int vacationCustomersDocCount = 0;
+  bool isUsingAlgolia = false;
 
+  static final SearchClient credential = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: 'f164031d32ef57a50209bebddca37df1',
+  );
+
+  bool hasActiveFilters({
+    String? queryText,
+    String? regionQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? routeNumber,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      queryText,
+      regionQuery,
+      customerTypeQuery,
+      serviceDayQuery,
+      routeNumber,
+      fromDate,
+      toDate,
+    ].any((e) => e != null && e.toString().trim().isNotEmpty);
+  }
+
+  Future<void> fetchInitialVacationCustomersReport({
+    String? queryText,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    String? routeNumber,
+    String? dsrBottlesQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    isLoadingVacationCustomers = true;
+    notifyListeners();
+
+    try {
+      final hasFilters = hasActiveFilters(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        routeNumber: routeNumber,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      if (!hasFilters) {
+        isUsingAlgolia = false;
+        // customersReportList.clear();
+        // filterCustomersReportList.clear();
+        vacationCustomersCurrentPageIndex = 0;
+        vacationCustomersTotalPages = 0;
+        vacationCustomersDocCount = 0;
+      } else {
+        isUsingAlgolia = true;
+        vacationCustomersCurrentPageIndex = 0;
+
+        final results = await searchAllCustomers(
+          queryText: queryText,
+          regionQuery: regionQuery,
+          salesExecutiveQuery: salesExecutiveQuery,
+          customerTypeQuery: customerTypeQuery,
+          serviceDayQuery: serviceDayQuery,
+          statusQuery: statusQuery,
+          routeNumber: routeNumber,
+          dsrBottlesQuery: dsrBottlesQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+          page: 0,
+        );
+        // assignSerialNumbers(results, start: customersCurrentPageIndex * customersPageSize + 1);
+        // _processFetchedDataForCustomers(results);
+      }
+    } catch (e, st) {
+      print("Error in fetchInitialCustomersReport: $e\n$st");
+    } finally {
+      isLoadingVacationCustomers = false;
+      notifyListeners();
+    }
+  }
+
+
+  Future<List<CustomerReportModel>> searchAllCustomers({
+    String? queryText,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    String? routeNumber,
+    String? dsrBottlesQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+  }) async {
+    try {
+      //  Step 1: Build filters
+      final filterableFields = {
+        'CUSTOMER_STATUS': 'VACATION',
+        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
+        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
+        'ADDED_BY_NAME': (salesExecutiveQuery == null || salesExecutiveQuery == "Sales Executive") ? null : salesExecutiveQuery,
+        'CUSTOMER_CATEGORY': (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
+        'DELIVERY_DAY': (serviceDayQuery == null || serviceDayQuery == "Service Day") ? null : serviceDayQuery,
+        // 'CUSTOMER_STATUS': (statusQuery == null || statusQuery == "Status") ? null : statusQuery,
+        // 'DSR_BOTTLES': (dsrBottlesQuery?.isEmpty ?? true) ? null : dsrBottlesQuery,
+      };
+
+      List<String> filtersList = [];
+      filterableFields.forEach((key, value) {
+        if (value != null && value.toString().trim().isNotEmpty) {
+          filtersList.add('$key:"$value"');
+        }
+      });
+
+      //  Step 2: Date filter
+      if (fromDate != null && toDate != null) {
+        filtersList.add(
+          'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
+        );
+      }
+
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+        print("⚠️ No filters and no queryText — skipping Algolia request.");
+        return [];
+      }
+
+      print("📌 Final Filters sent to Algolia: $filters");
+
+      //  Step 3: Build request
+      final searchParams = SearchForHits(
+        indexName: 'customer care advanced search',
+        query: queryText?.trim() ?? "",
+        hitsPerPage: vacationCustomersPageSize,
+        page: page,
+        filters: filters,
+      );
+
+      final response = await credential.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      //  Step 4: Pagination meta
+      vacationCustomersDocCount = result['nbHits'] ?? hits.length;
+      vacationCustomersTotalPages = result['nbPages'] ?? 1;
+      vacationCustomersCurrentPageIndex = result['page'] ?? 0;
+
+      //  Step 5: Map results safely
+      return hits.map((hit) =>
+          CustomerReportModel.fromMap(Map<String, dynamic>.from(hit as Map))
+      ).toList();
+
+    } catch (e, st) {
+      print("Algolia search error: $e\n$st");
+      return [];
+    }
+  }
+  Future<void> fetchVacationCustomersReportAtPage(
+      int pageIndex,{
+        String? queryText,
+        String? regionQuery,
+        String? salesExecutiveQuery,
+        String? customerTypeQuery,
+        String? serviceDayQuery,
+        String? statusQuery,
+        String? routeNumber, String? dsrBottlesQuery,
+        DateTime? fromDate,
+        DateTime? toDate,}
+      ) async {
+    if (!isUsingAlgolia) return;
+    if (pageIndex < 0 || pageIndex >= vacationCustomersTotalPages) return;
+
+    isLoadingVacationCustomers = true;
+    notifyListeners();
+
+    try {
+      final results = await searchAllCustomers(
+        page: pageIndex,
+        queryText: queryText,
+        routeNumber: routeNumber,
+        regionQuery: regionQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        statusQuery: statusQuery,
+        dsrBottlesQuery: dsrBottlesQuery!,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      // assignSerialNumbers(results, start: pageIndex * vacationCustomersPageSize + 1,);
+
+      vacationCustomersCurrentPageIndex = pageIndex;
+
+      // _processFetchedDataForCustomers(results);
+    } catch (e) {
+      print("Error fetching Algolia page $pageIndex: $e");
+    } finally {
+      isLoadingVacationCustomers = false;
+      notifyListeners();
+    }
+  }
+
+  List<String> regionListForRepost = ['Region'];
+
+  Future<void> fetchRegions() async {
+    try {
+      final snapshot = await db.collection('REGIONS').get();
+      regionListForRepost = ['Region'];
+   if(snapshot.docs.isNotEmpty){
+     for (var doc in snapshot.docs) {
+       final name = doc.data()['REGION_NAME'] as String?;
+       if (name != null && name.isNotEmpty) {
+         regionListForRepost.add(name);
+       }
+     }
+     notifyListeners();
+      }
+    } catch (e) {
+      regionListForRepost = ['Region']; // Keep default on error
+    }
+  }
 
 }
