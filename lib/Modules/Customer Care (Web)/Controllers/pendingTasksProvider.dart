@@ -156,7 +156,9 @@ class PendingTasksProvider with ChangeNotifier {
     selectedChannelFilter = channel;
     notifyListeners();
   }
-  
+
+
+
   void setAgentFilter(String? agent) {
     selectedAgentFilter = agent;
     notifyListeners();
@@ -718,8 +720,15 @@ print("hrer reachedddddd calltype= $type");
       //   return true;
       // }).toList();
 
+      // Set combined count
       callTypeCounts['Cancelled & Rescheduled Phone Orders'] = cancelledSnapshot.docs.length+recheduleSnapshot.docs.length;
-print("Cancelled & Rescheduled Phone Orders Count: ${callTypeCounts['Cancelled & Rescheduled Phone Orders']}");
+      print("Cancelled & Rescheduled Phone Orders Count: ${callTypeCounts['Cancelled & Rescheduled Phone Orders']}");
+      
+      // Set individual counts for dashboard
+      callTypeCounts['Cancelled'] = cancelledSnapshot.docs.length;
+      callTypeCounts['Rescheduled'] = recheduleSnapshot.docs.length;
+      print("Cancelled Count: ${callTypeCounts['Cancelled']}");
+      print("Rescheduled Count: ${callTypeCounts['Rescheduled']}");
       // Calculate totals
       totalAssignToCallCenterCount = callTypeCounts.entries
           .where((e) =>
@@ -738,6 +747,28 @@ print("Cancelled & Rescheduled Phone Orders Count: ${callTypeCounts['Cancelled &
   }
 
   int getCountForCallType(String type) => callTypeCounts[type] ?? 0;
+  
+  int getCancelledAndRescheduledCount() => callTypeCounts['Cancelled & Rescheduled Phone Orders'] ?? 0;
+
+  // Fetch all status counts for dashboard
+  Future<void> fetchAllStatusCounts() async {
+    try {
+      await Future.wait([
+        fetchAllPendingCallBackCount(),
+        fetchAllPendingTaskTicketRaisedCount(),
+        fetchAllPendingTaskPhoneOrderCount(),
+        fetchAllPendingTaskLocationShiftedCount(),
+        fetchAllPendingTaskNewCustomerCount(),
+        fetchAllPendingServiceRequestCount(),
+        fetchAllPendingOtherCallCount(),
+        fetchAllPendingReturnProductCount(),
+        fetchAllPendingNewConnectionCount(),
+      ]);
+      print("All status counts fetched successfully");
+    } catch (e) {
+      print("Error fetching status counts: $e");
+    }
+  }
 
 
   // Future<void> getPendingTasksHeaderCount() async {
@@ -4618,24 +4649,9 @@ finish(context);
     final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
      final results = await Future.wait([
-       // collection
-       //     .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-       //     .where("PHONE_ORDER_STATUS", isEqualTo: 'COMPLETED')
-       //     .count()
-       //     .get(),
-       // collection
-       //     .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-       //     .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
-       //     .count()
-       //     .get(),
-       // collection
-       //     .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-       //     .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
-       //     .count()
-       //     .get(),
        collection
            .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-           .where("CALLED_STATUS", isEqualTo: 'ATTENDING')
+           .where("PHONE_ORDER_STATUS", isEqualTo: 'COMPLETED')
            .count()
            .get(),
        collection
@@ -4643,13 +4659,22 @@ finish(context);
            .where("CALLED_STATUS", isEqualTo: 'Pending')
            .count()
            .get(),
+       collection
+           .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+           .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
+           .count()
+           .get(),
+       collection
+           .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+           .where("CALLED_STATUS", isEqualTo: 'ATTENDING')
+           .count()
+           .get(),
      ]);
 
-     // phoneOrders_DeliveredCount = results[0].count??0;
-     // phoneOrders_PendingCount = results[1].count??0;
-     // phoneOrders_CancelledCount = results[2].count??0;
-     phoneOrders_AttendingCount = results[0].count??0;
+     phoneOrders_DeliveredCount = results[0].count??0;
      phoneOrders_PendingCount = results[1].count??0;
+     phoneOrders_CancelledCount = results[2].count??0;
+     phoneOrders_AttendingCount = results[3].count??0;
      notifyListeners();
   }
 
@@ -4772,16 +4797,16 @@ print("serviceRequest_AttendingCount");
           .where("CALLED_STATUS", isEqualTo: 'Attending')
           .count()
           .get(),
-      // collection
-      //     .where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
-      //     .where("CALLED_STATUS", isEqualTo: 'Completed')
-      //     .count()
-      //     .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
+          .where("CALLED_STATUS", isEqualTo: 'Completed')
+          .count()
+          .get(),
     ]);
 
     returnProduct_PendingCount = results[0].count??0;
     returnProduct_AttentingCount = results[1].count??0;
-    // returnProduct_CompletedCount = results[2].count??0;
+    returnProduct_CompletedCount = results[2].count??0;
     print("pending,......................."+returnProduct_PendingCount.toString());
     print("attent,,,,,,,,,,,,,,,,,,,"+returnProduct_AttentingCount.toString());
 

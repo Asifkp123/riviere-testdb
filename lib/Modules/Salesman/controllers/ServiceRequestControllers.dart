@@ -1343,6 +1343,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
             if (!isaPickedup && isbPickedup) return 1;
             return b.createdDate.compareTo(a.createdDate);
           });
+        }else{
+          allServiceRequests.sort((a, b) {
+            return b.statusDate.compareTo(a.statusDate);
+          });
         }
 
         notifyListeners();

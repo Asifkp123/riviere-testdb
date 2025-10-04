@@ -16,6 +16,7 @@ class BranchManagerProvider extends ChangeNotifier{
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final outputFormat = DateFormat('dd-MM-yyyy');
+  List<String> customerCategoriesList = ["Residence Customer", "Watchman", "Corporate Customer", "Shop"];
 
   int activityBranchPageSize = 10;
   DocumentSnapshot? activityBranchLastDocument;
@@ -44,157 +45,90 @@ class BranchManagerProvider extends ChangeNotifier{
     notifyListeners();
 
     try {
-      dynamic collectionRef;
+      // -------------------------------
+      // Base Query for Count + Fetch
+      // -------------------------------
+      Query baseQuery = db.collection("CUSTOMER_CARE_LOGS")
+          .where('REGION_ID', isEqualTo: regionID);
 
       if (callType == "Pending" || callType == "") {
-        collectionRef = db.collection("CUSTOMER_CARE_LOGS")
-            .where('REGION_ID', isEqualTo: regionID);
-      }
-      else if (callType == "MARK VACATION") {
-        print("Fetching MARK VACATION activities");
-        collectionRef = db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where('REGION_ID', isEqualTo: regionID)
+        // No CALL_TYPE filter for pending
+      } else if (callType == "MARK VACATION") {
+        baseQuery = baseQuery
             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
             .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
-      }
-      else {
-        collectionRef = db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where('REGION_ID', isEqualTo: regionID)
-            .where("CALL_TYPE", isEqualTo: callType);
+      } else {
+        baseQuery = baseQuery.where("CALL_TYPE", isEqualTo: callType);
       }
 
-      final countQuery = collectionRef.count();
+      // ✅ Apply ROUTE filter
+      if (selectedActivityRoutee != null && selectedActivityRoutee!.isNotEmpty) {
+        baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedActivityRoutee);
+        print("Filtering by ROUTE_NUMBER: $selectedActivityRoutee");
+      }
+
+      // ✅ Apply CATEGORY filter
+      if (selectedCategory != null && selectedCategory!.isNotEmpty) {
+        baseQuery = baseQuery.where("CUSTOMER_CATEGORY", isEqualTo: selectedCategory);
+        print("Filtering by CUSTOMER_CATEGORY: $selectedCategory");
+      }
+
+      // -------------------------------
+      // Count Query
+      // -------------------------------
+      final countQuery = baseQuery.count();
       final snapshot = await countQuery.get();
       activityBranchDocCount = snapshot.count!;
-      print(activityBranchDocCount);
-      print("activityDocCount");
+      print("Total count: $activityBranchDocCount");
       notifyListeners();
 
-      // =============================
-      // Build fetch query (your original logic preserved)
-      // =============================
-      dynamic query;
-      if (callType == "Pending" || callType == "") {
-        query = db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where('REGION_ID', isEqualTo: regionID)
-            .orderBy("CREATED_AT", descending: true)
-            .limit(activityBranchPageSize);
-      }
-      else if (callType == "MARK VACATION") {
-        query = db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where('REGION_ID', isEqualTo: regionID)
-            .where("CALL_TYPE", isEqualTo: "MARK VACATION")
-            .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
-            .orderBy("CREATED_AT", descending: true)
-            .limit(activityBranchPageSize);
-      }
-      else if (callType == "PRODUCT RETURN") {
-        query = db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where('REGION_ID', isEqualTo: regionID)
-            .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN")
-            .orderBy("CREATED_AT", descending: true)
-            .limit(activityBranchPageSize);
-      }
-      else if (callType == "TICKET") {
-        query = db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where('REGION_ID', isEqualTo: regionID)
-            .where("CALL_TYPE", isEqualTo: "TICKET")
-            .orderBy("CREATED_AT", descending: true)
-            .limit(activityBranchPageSize); // pagination limit
-      }
-      else {
-        query = db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where('REGION_ID', isEqualTo: regionID)
-            .where("CALL_TYPE", isEqualTo: callType)
-            .orderBy("CREATED_AT", descending: true)
-            .limit(activityBranchPageSize);
-      }
-// =============================
-// 🔹 Apply Date Filters (Day, Week, Month, Range)
-// =============================
+      // -------------------------------
+      // Build Fetch Query (with sorting & limit)
+      // -------------------------------
+      Query query = baseQuery.orderBy("CREATED_AT", descending: true)
+          .limit(activityBranchPageSize);
 
-// ✅ If both From & To are selected → highest priority
+      // -------------------------------
+      // Apply Date Filters
+      // -------------------------------
       if (_selectedFromDate != null && _selectedToDate != null) {
-        DateTime startDate = DateTime(
-            _selectedFromDate!.year,
-            _selectedFromDate!.month,
-            _selectedFromDate!.day,
-            0, 0, 0);
-        DateTime endDate = DateTime(
-            _selectedToDate!.year,
-            _selectedToDate!.month,
-            _selectedToDate!.day,
-            23, 59, 59);
-
-        query = query
-            .where("CREATED_AT", isGreaterThanOrEqualTo: startDate)
+        DateTime startDate = DateTime(_selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day, 0, 0, 0);
+        DateTime endDate = DateTime(_selectedToDate!.year, _selectedToDate!.month, _selectedToDate!.day, 23, 59, 59);
+        query = query.where("CREATED_AT", isGreaterThanOrEqualTo: startDate)
             .where("CREATED_AT", isLessThanOrEqualTo: endDate);
-      }
-// ✅ Else if Single Day is selected
-      else if (_selectedFromDate != null) {
-        DateTime startOfDay = DateTime(
-            _selectedFromDate!.year,
-            _selectedFromDate!.month,
-            _selectedFromDate!.day,
-            0, 0, 0);
+      } else if (_selectedFromDate != null) {
+        DateTime startOfDay = DateTime(_selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day, 0, 0, 0);
         DateTime endOfDay = startOfDay.add(const Duration(days: 1));
-
-        query = query
-            .where("CREATED_AT", isGreaterThanOrEqualTo: startOfDay)
+        query = query.where("CREATED_AT", isGreaterThanOrEqualTo: startOfDay)
             .where("CREATED_AT", isLessThan: endOfDay);
-      }
-// ✅ Else if Week filter is selected
-      else if (_selectedWeekStartDate != null) {
-        DateTime startOfWeek = DateTime(
-            _selectedWeekStartDate!.year,
-            _selectedWeekStartDate!.month,
-            _selectedWeekStartDate!.day,
-            0, 0, 0);
+      } else if (_selectedWeekStartDate != null) {
+        DateTime startOfWeek = DateTime(_selectedWeekStartDate!.year, _selectedWeekStartDate!.month, _selectedWeekStartDate!.day, 0, 0, 0);
         DateTime endOfWeek = startOfWeek.add(const Duration(days: 7));
-
-        query = query
-            .where("CREATED_AT", isGreaterThanOrEqualTo: startOfWeek)
+        query = query.where("CREATED_AT", isGreaterThanOrEqualTo: startOfWeek)
             .where("CREATED_AT", isLessThan: endOfWeek);
-      }
-// ✅ Else if Month filter is selected
-      else if (_selectedMonthDate != null) {
-        DateTime startOfMonth = DateTime(
-            _selectedMonthDate!.year,
-            _selectedMonthDate!.month,
-            1,
-            0, 0, 0);
-        DateTime endOfMonth = DateTime(
-            _selectedMonthDate!.year,
-            _selectedMonthDate!.month + 1,
-            1);
-
-        query = query
-            .where("CREATED_AT", isGreaterThanOrEqualTo: startOfMonth)
+      } else if (_selectedMonthDate != null) {
+        DateTime startOfMonth = DateTime(_selectedMonthDate!.year, _selectedMonthDate!.month, 1, 0, 0, 0);
+        DateTime endOfMonth = DateTime(_selectedMonthDate!.year, _selectedMonthDate!.month + 1, 1);
+        query = query.where("CREATED_AT", isGreaterThanOrEqualTo: startOfMonth)
             .where("CREATED_AT", isLessThan: endOfMonth);
       }
 
-// =============================
-// Fetch results
-// =============================
+      // -------------------------------
+      // Fetch Results
+      // -------------------------------
       final value1 = await query.get();
-
 
       if (value1.docs.isNotEmpty) {
         activityBranchpages.clear();
         activityBranchList.clear();
         filterBranchActivityList.clear();
+
         activityBranchpages = [value1.docs];
         activityBranchCurrentPageIndex = 0;
         activityBranchLastDocument = value1.docs.last;
+
         processFetchedActivities(value1.docs);
-        print("Fetched ${value1.docs.length} documentssssssssssssssssss");
+        print("Fetched ${value1.docs.length} docs");
       } else {
         activityBranchList.clear();
         filterBranchActivityList.clear();
@@ -1003,6 +937,7 @@ class BranchManagerProvider extends ChangeNotifier{
   DateTime? toDate;
   ValueNotifier<String?> selectedActivityRegion = ValueNotifier<String?>(null);
   ValueNotifier<String?> selectedActivityRoute = ValueNotifier<String?>(null);
+  ValueNotifier<String?> selectedActivityCategory = ValueNotifier<String?>(null);
 
   Future<void> fetchSpecificActivityPage(int pageIndex, String callType) async {
     try {
@@ -1285,6 +1220,10 @@ class BranchManagerProvider extends ChangeNotifier{
   String selectedWeek='Select Week';
 
   void clearDate(){
+    selectedActivityCategory.value=null;
+    selectedCategory=null;
+    selectedActivityRoutee=null;
+    selectedActivityRoute.value=null;
     selectedMonth='Select Month';
     selectedWeek='Select Week';
     _selectedWeekStartDate=null;
@@ -1394,6 +1333,34 @@ class BranchManagerProvider extends ChangeNotifier{
     return "$start - $end";
   }
 
+  String? selectedActivityRoutee;
+  String? selectedCategory;
+  List<String> routeList = [];
+  Future<void> fetchRoutesByRegion(String regionName) async {
+    if (regionName.isEmpty) {
+      print("No region selected, no routes to display");
+      return;
+    }
+    try {
+      final querySnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: regionName)
+          .get();
+
+      routeList.clear();
+      for (var doc in querySnapshot.docs) {
+        String routeNo = doc.data()["ROUTE_NO"];
+        routeList.add(routeNo);
+      }
+
+      print("Routes for region $regionName: $routeList");
+      // Reset the selected route to avoid inconsistencies
+      selectedActivityRoute.value = null;
+      notifyListeners(); // Update the UI
+    } catch (e) {
+      print("Error fetching routes for region $regionName: $e");
+    }
+  }
 
 
 
