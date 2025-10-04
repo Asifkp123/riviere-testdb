@@ -141,7 +141,6 @@ class NewEnquiriesReportScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(context);
-    final homeProvider = Provider.of<AdminProviderTwo>(context);
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
       body: SingleChildScrollView(
@@ -154,7 +153,7 @@ class NewEnquiriesReportScreen extends StatelessWidget {
             ),
           ),
           child: Consumer<AdminProvider>(
-            builder: (context, adminPro, child) {
+            builder: (context1, adminPro, child) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -168,7 +167,7 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                           spreadRadius: 1,
                           blurRadius: 2,
                           offset:
-                              const Offset(0, 4), // changes position of shadow
+                              const Offset(0, 4),
                         ),
                       ],
                     ),
@@ -435,7 +434,7 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                         SizedBox(width: 10.0),
                         // Expanded(flex: 2, child: SizedBox()),
                         Consumer<AdminProvider>(
-                          builder: (context,v,child) {
+                          builder: (context1,v,child) {
                             return Row(
                               children: [
                                 InkWell(
@@ -476,42 +475,50 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(width: 10.0),
-                                Container(
-                                    height: 50,
-                                    width: 50,
-                                    padding: EdgeInsets.all(10),
-                                    decoration: BoxDecoration(
-                                      border: Border.all(color: grey),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Center(
-                                      child: Icon(
-                                        Icons.replay,
-                                        size: 30,
-                                        color: black0000,
+                                InkWell(
+                                  onTap: () => adminPro.refreshNewEnquiryReport(context),
+                                  child: Container(
+                                      height: 50,
+                                      width: 50,
+                                      padding: EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        border: Border.all(color: grey),
+                                        shape: BoxShape.circle,
                                       ),
-                                    )),
+                                      child: Center(
+                                        child: Icon(
+                                          Icons.replay,
+                                          size: 30,
+                                          color: black0000,
+                                        ),
+                                      )),
+                                ),
                               ],
                             );
                           }
                         ),
                         sizedBoxWT10,
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 12),
-                          decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(30),
-                              border: Border.all(color: blue3F9D)),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                'assets/icons/excel.png',
-                                scale: 4,
-                                color: blue3F9D,
-                              ),
-                            ],
+                        InkWell(
+                          onTap: (){
+                            adminPro.downloadFilteredNewEnquiryAsExcelWeb(adminPro.filterNewEnquiryReportList,adminPro.fromEnquiryReportDate,adminPro.toEnquiryReportDate);
+                          },
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                                vertical: 12, horizontal: 12),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(30),
+                                border: Border.all(color: blue3F9D)),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/icons/excel.png',
+                                  scale: 4,
+                                  color: blue3F9D,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -578,38 +585,7 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                               );
                             }
                         ),
-                        sizedBoxWT10,
-                        Container(
-                          width: 200,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: DropdownButtonExample(
-                            options: [
-                              'Salesman',
-                              'George King',
-                              'Sarah Hall',
-                              'Henry Scott',
-                              'Laura Young',
-                              'Irene Baker',
-                              'Kevin Nelson',
-                              'Jackie Perez',
-                              'Louis Turner',
-                              'Karen Roberts',
-                              'Mark Phillips',
-                              'Jackie Evans'
-                            ],
-                            initialValue: 'Salesman',
-                          ),
-                        ),
+
                       ],
                     ),
                   ),
@@ -667,31 +643,40 @@ class PaginationEnquiryWidget extends StatelessWidget {
             provider.fetchNewEnquiryReportAtPage(
               pageIndex,
               salesExecutiveQuery: provider.selectedValueforreport,
-              routeNumber: provider.selectedRouteNoForReport,
-              regionQuery: provider.selectedRegionForCustomerReport,
-              queryText: provider.enquirySearchController.text,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,
+              queryText: provider.enquirySearchController.text,
+              regionQuery:provider.selectedRegionForCustomerReport,
+              routeNumber: provider.selectedRouteNoForReport,
+              customerTypeQuery:provider.selectedCustomerTypeForReport,
+
+
             );
           },
           onPreviousPage: () {
             provider.fetchNewEnquiryReportAtPage(
               provider.newEnquiryCurrentPageIndex - 1,
-              routeNumber: provider.selectedRouteNoForReport,
-              regionQuery: provider.selectedRegionForCustomerReport,
-              queryText: provider.enquirySearchController.text,
+              salesExecutiveQuery: provider.selectedValueforreport,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,
+              queryText: provider.enquirySearchController.text,
+              regionQuery:provider.selectedRegionForCustomerReport,
+              routeNumber: provider.selectedRouteNoForReport,
+              customerTypeQuery:provider.selectedCustomerTypeForReport,
+
             );
           },
           onNextPage: (callType) {
             provider.fetchNewEnquiryReportAtPage(
               provider.newEnquiryCurrentPageIndex + 1,
-              routeNumber: provider.selectedRouteNoForReport,
-              regionQuery: provider.selectedRegionForCustomerReport,
-              queryText: provider.enquirySearchController.text,
+              salesExecutiveQuery: provider.selectedValueforreport,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,
+              queryText: provider.enquirySearchController.text,
+              regionQuery:provider.selectedRegionForCustomerReport,
+              routeNumber: provider.selectedRouteNoForReport,
+              customerTypeQuery:provider.selectedCustomerTypeForReport,
+
             );
           },
           // Optional: Customize colors

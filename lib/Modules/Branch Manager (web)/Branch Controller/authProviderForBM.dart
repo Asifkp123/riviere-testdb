@@ -321,8 +321,8 @@ class AuthProviderForBM with ChangeNotifier {
       prefs.setString('job_role', staffJobRole);
       prefs.setString('phoneNumber', phoneNumber!);
       bmProvider.fetchRoutesByRegion(staffRegion);
+      bmProvider.fetchRegions();
       callNextReplacement(DashboardScreenForBM(), context);
-
 
     }
 
