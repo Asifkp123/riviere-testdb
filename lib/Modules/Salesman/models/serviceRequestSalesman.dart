@@ -597,7 +597,7 @@ class ProductsModelServiceRequest {
       productName: map['PRODUCT_NAME']?.toString() ?? '',
       productCategory: map['PRODUCT_CATEGORY_NAME']?.toString() ?? '',
       returnProductId: map['RETURN_PRODUCT_ID']?.toString() ?? '', // if exists
-      plans: map['PLAN'] ?? '',
+      plans: map['SALE_TYPE'] ?? '',
       price: (map['PRODUCT_PRICE'] != null) ? double.tryParse(map['PRODUCT_PRICE'].toString()) ?? 0 : 0,
     );
   }
