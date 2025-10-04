@@ -15,6 +15,8 @@ import '../../Customer Care (Web)/modalClass/modals.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:universal_html/html.dart' as web_file;
 
+import '../views/CRM/Model/vacationCustomer_model.dart';
+
 class BranchManagerProvider extends ChangeNotifier{
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -48,6 +50,21 @@ class BranchManagerProvider extends ChangeNotifier{
   int vacationCustomersTotalPages = 0;
   int vacationCustomersDocCount = 0;
   bool isUsingAlgolia = false;
+String vacationCustomerRegion="";
+String vacationCustomerRoute="";
+  TextEditingController vacationCustomerSearchCt = TextEditingController();
+  List<VacationCustomerReportModel> vacationCustomersReportList = [];
+  List<VacationCustomerReportModel> filterVacationCustomersReportList = [];
+selectedRegionForVacationCustomer(String region){
+  vacationCustomerRegion=region;
+  notifyListeners();
+}
+
+selectedRouteForVacationCustomer(String route){
+    vacationCustomerRoute=route;
+  notifyListeners();
+}
+
 
   static final SearchClient credential = SearchClient(
     appId: 'Z1LKBOALVV',
@@ -124,8 +141,8 @@ class BranchManagerProvider extends ChangeNotifier{
           toDate: toDate,
           page: 0,
         );
-        // assignSerialNumbers(results, start: customersCurrentPageIndex * customersPageSize + 1);
-        // _processFetchedDataForCustomers(results);
+        assignSerialNumbers(results, start: vacationCustomersCurrentPageIndex * vacationCustomersPageSize + 1);
+        _processFetchedDataForCustomers(results);
       }
     } catch (e, st) {
       print("Error in fetchInitialCustomersReport: $e\n$st");
@@ -134,9 +151,24 @@ class BranchManagerProvider extends ChangeNotifier{
       notifyListeners();
     }
   }
+  void  assignSerialNumbers(List<VacationCustomerReportModel> list, {int start = 1}) {
+    for (int i = 0; i < list.length; i++) {
+      list[i].serialNo = start + i;
+    }
+  }
 
+  void _processFetchedDataForCustomers(List<VacationCustomerReportModel> results) {
+    vacationCustomersReportList = results;
+    filterVacationCustomersReportList = List<VacationCustomerReportModel>.from(results);
+    notifyListeners();
+  }
+  void assignSerialNumbersAgreements(List<ServiceAgreementModel> list, {int start = 1}) {
+    for (int i = 0; i < list.length; i++) {
+      list[i].serialNumber = start + i;
+    }
+  }
 
-  Future<List<CustomerReportModel>> searchAllCustomers({
+  Future<List<VacationCustomerReportModel>> searchAllCustomers({
     String? queryText,
     String? regionQuery,
     String? salesExecutiveQuery,
@@ -207,7 +239,7 @@ class BranchManagerProvider extends ChangeNotifier{
 
       //  Step 5: Map results safely
       return hits.map((hit) =>
-          CustomerReportModel.fromMap(Map<String, dynamic>.from(hit as Map))
+          VacationCustomerReportModel.fromMap(Map<String, dynamic>.from(hit as Map))
       ).toList();
 
     } catch (e, st) {
@@ -278,6 +310,24 @@ class BranchManagerProvider extends ChangeNotifier{
       }
     } catch (e) {
       regionListForRepost = ['Region']; // Keep default on error
+    }
+  }
+  List<String> routesListForRepost = ['Route'];
+  void fetchRoutes(String regionName) async {
+    try {
+      final snapshot = await db.collection('ROUTES').where("REGION_NAME",isEqualTo:regionName).get();
+      routesListForRepost = ['Route'];
+      if(snapshot.docs.isNotEmpty){
+        for (var doc in snapshot.docs) {
+          final name = doc.data()['ROUTE_NO'] as String?;
+          if (name != null && name.isNotEmpty) {
+            routesListForRepost.add(name);
+          }
+        }
+        notifyListeners();
+      }
+    } catch (e) {
+      routesListForRepost = ['Route']; // Keep default on error
     }
   }
 
