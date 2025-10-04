@@ -1426,8 +1426,10 @@ class BranchManagerProvider extends ChangeNotifier{
       String fileName='Excel';
       if(from=='TICKET'){
         fileName='BranchRaisedTickets';
+      }else if(from=='SHIFT_LOCATION'){
+        fileName='ShiftLocationBranchExcel';
       }else{
-        fileName='PhoneOrderTickets';
+        fileName='PhoneOrderBranchExcel';
       }
 
       var anchorElement = web_file.AnchorElement(

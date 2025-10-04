@@ -507,29 +507,36 @@ class LocationShiftedScreenBm extends StatelessWidget {
                         ),
                       ),
                       sizedBoxWT16,
-                      ElevatedButton(
-                        onPressed: () {},
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: blue3F9D,
-                          fixedSize: Size(200, 57),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              'assets/icons/downloadicon.png',
-                              width: 24.0,
-                              height: 24.0,
+                      Consumer<BranchManagerProvider>(
+                        builder: (context,value,child) {
+                          return ElevatedButton(
+                            onPressed: () {
+                              value.generateTicketExcel(value.filterBranchActivityList,'SHIFT_LOCATION');
+
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: blue3F9D,
+                              fixedSize: Size(200, 57),
                             ),
-                            sizedBoxWT8,
-                            Text_Widget(
-                              text: 'Download',
-                              fontSize: font16,
-                              fontweight: wt500,
-                              color: whiteFFFF,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/icons/downloadicon.png',
+                                  width: 24.0,
+                                  height: 24.0,
+                                ),
+                                sizedBoxWT8,
+                                Text_Widget(
+                                  text: 'Download',
+                                  fontSize: font16,
+                                  fontweight: wt500,
+                                  color: whiteFFFF,
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          );
+                        }
                       )
                     ],
                   ),
