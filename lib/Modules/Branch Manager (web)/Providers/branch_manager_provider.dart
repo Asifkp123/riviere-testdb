@@ -1381,28 +1381,17 @@ class BranchManagerProvider extends ChangeNotifier{
     }
   }
   String getWeekWithMonthYear(DateTime date) {
-    // Get week number of the month
-    int weekOfMonth = ((date.day - 1) / 7).floor() + 1;
+    // Find the first day of the week (Monday)
+    DateTime startOfWeek = date.subtract(Duration(days: date.weekday - 1));
 
-    // Get month name
-    String monthName = DateFormat('MMMM').format(date);
+    // Last day of the week (Sunday)
+    DateTime endOfWeek = startOfWeek.add(const Duration(days: 6));
 
-    // Get year
-    int year = date.year;
+    // Format dates
+    String start = DateFormat('dd/MM/yyyy').format(startOfWeek);
+    String end = DateFormat('dd/MM/yyyy').format(endOfWeek);
 
-    // Add suffix for week number (1st, 2nd, 3rd, 4th...)
-    String suffix;
-    if (weekOfMonth == 1) {
-      suffix = "1st";
-    } else if (weekOfMonth == 2) {
-      suffix = "2nd";
-    } else if (weekOfMonth == 3) {
-      suffix = "3rd";
-    } else {
-      suffix = "${weekOfMonth}th";
-    }
-
-    return "$suffix week of $monthName $year";
+    return "$start - $end";
   }
 
 

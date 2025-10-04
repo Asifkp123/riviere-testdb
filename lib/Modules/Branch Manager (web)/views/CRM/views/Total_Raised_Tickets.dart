@@ -618,15 +618,18 @@ class TotalRaisedTickets extends StatelessWidget {
                                                   size: 24,
                                                 ),
                                                 SizedBox(width: 5),
-                                                Text(
-                                                  crmPro.selectedWeek,
-                                                  style: TextStyle(
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w400,
-                                                    color: black1111,
+                                                SizedBox(width:80,
+                                                  child: Text(
+                                                    crmPro.selectedWeek,
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      fontWeight: FontWeight.w400,
+                                                      color: black1111,
+                                                    ),
+                                                    maxLines: 2,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
                                                   ),
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
                                                 ),
                                               ],
                                             ),
