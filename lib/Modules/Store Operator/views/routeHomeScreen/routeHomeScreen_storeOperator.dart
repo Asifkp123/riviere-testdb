@@ -571,11 +571,12 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
   String addedByPhone;
   String addedByName;
   String regionId;
+  String? region;
   routeHomeScreen_storeOperator(
       {super.key,
       required this.addedById,
       required this.addedByName,
-      required this.addedByPhone,required this.regionId});
+      required this.addedByPhone,required this.regionId,this.region});
 
   @override
   Widget build(BuildContext context) {
@@ -630,12 +631,14 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                       addedByPhone: addedByPhone,
                       currentStaffDetails: value.currentStaffDetails,
                       regionId: regionId,
+                      region: region??'',
                     ),
                     SalesExecutiveList(
                       addedByName: addedByName,
                       addedById: addedById,
                       addedByPhone: addedByPhone,
                       regionId: regionId,
+                      region: region??'',
                     ),
                   ],
                 ),
@@ -655,6 +658,7 @@ class RouteListWidget extends StatefulWidget {
   final String addedByName;
   final String addedByPhone;
   final String regionId;
+  final String region;
 
   RouteListWidget({
     this.currentStaffDetails,
@@ -663,6 +667,7 @@ class RouteListWidget extends StatefulWidget {
     required this.addedByName,
     required this.addedByPhone,
     required this.regionId,
+    required this.region,
   });
 
   @override
@@ -716,8 +721,8 @@ class _RouteListWidgetState extends State<RouteListWidget> {
 
   Future<void> _loadData() async {
     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-    String? userRegion = widget.currentStaffDetails?.staffRegion;
-
+    String? userRegion = widget.region;
+    print("🟢 DEBUG: _loadData() started at ${DateTime.now()} for region: $userRegion");
     Map<String, int> counts = {
       provider.pendingStatus: 0,
       provider.closedStatus: 0
@@ -1121,6 +1126,7 @@ class SalesExecutiveList extends StatefulWidget {
   String addedByName;
   String addedByPhone;
   String regionId;
+  String region;
 
   SalesExecutiveList({
     Key? key,
@@ -1128,6 +1134,7 @@ class SalesExecutiveList extends StatefulWidget {
     required this.addedByPhone,
     required this.addedByName,
     required this.regionId,
+    required this.region,
   }) : super(key: key);
 
   @override
@@ -1170,9 +1177,9 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
   }
   Future<void> _loadData() async {
     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+    // String? currentRegion = widget.region;
     String currentRegion = provider.currentStaffDetails?.staffRegion ?? '';
     List<StaffDetailsClass> regionExecutives = provider.regionSalesExecutives[currentRegion] ?? [];
-
     if (regionExecutives.isNotEmpty) {
       for (var executive in regionExecutives) {
         provider.dailyClosingStatusChange(executiveId: executive.staffId,).listen((status) {

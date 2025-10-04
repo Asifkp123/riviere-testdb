@@ -25,11 +25,12 @@ class NavBar_storeOparator extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String regionId;
+  String? regionName;
   NavBar_storeOparator(
       {super.key,
       required this.addedById,
       required this.addedByName,
-      required this.addedByPhone, required this.regionId});
+      required this.addedByPhone, required this.regionId,this.regionName});
 
   @override
 
@@ -40,7 +41,7 @@ class NavBar_storeOparator extends StatelessWidget {
       routeHomeScreen_storeOperator(
         addedByName: addedByName,
         addedById: addedById,
-        addedByPhone: addedByPhone,regionId: regionId,
+        addedByPhone: addedByPhone,regionId: regionId,region: regionName,
       ),
 
       stockTranscferWithContinue2_ForStoreOperator(

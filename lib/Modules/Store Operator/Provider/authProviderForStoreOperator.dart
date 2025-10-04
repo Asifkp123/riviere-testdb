@@ -691,7 +691,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
       prefs.setString('operatorName', operatorName);
       prefs.setString('operatorStoreId', operatorStoreId);
       prefs.setString('operatorStoreName', operatorStoreName);
-
+print("region.........."+operatorRegion);
       final endPrefs = DateTime.now();
       // debugPrint("✅ SharedPreferences saved at $endPrefs , took: ${endPrefs.difference(startPrefs).inMilliseconds} ms");
 
@@ -712,6 +712,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
                 addedByName: operatorName,
                 addedByPhone: operatorPhone,
                 regionId: operatorRegionId,
+                regionName: operatorRegion,
               )));
 
       // debugPrint("🚀 Navigation started at ${DateTime.now()}");
