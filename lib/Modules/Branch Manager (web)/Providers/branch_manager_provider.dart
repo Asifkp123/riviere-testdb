@@ -367,7 +367,7 @@ selectedRouteForVacationCustomer(String route){
 
       // ✅ Apply ROUTE filter
       if (selectedActivityRoutee != null && selectedActivityRoutee!.isNotEmpty) {
-        baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedActivityRoutee);
+        baseQuery = baseQuery.where("ROUTE", isEqualTo: selectedActivityRoutee);
         print("Filtering by ROUTE_NUMBER: $selectedActivityRoutee");
       }
 
@@ -1476,8 +1476,10 @@ selectedRouteForVacationCustomer(String route){
       String fileName='Excel';
       if(from=='TICKET'){
         fileName='BranchRaisedTickets';
+      }else if(from=='SHIFT_LOCATION'){
+        fileName='ShiftLocationBranchExcel';
       }else{
-        fileName='PhoneOrderTickets';
+        fileName='PhoneOrderBranchExcel';
       }
 
       var anchorElement = web_file.AnchorElement(
@@ -1713,6 +1715,8 @@ selectedRouteForVacationCustomer(String route){
     );
 
     if (pickedDate != null) {
+      selectedWeek='Select Week';
+      _selectedWeekStartDate=null;
       _selectedMonthDate = pickedDate;
       selectedMonth= DateFormat('MMM').format(_selectedMonthDate!);
       notifyListeners();
