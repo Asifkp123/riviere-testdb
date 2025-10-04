@@ -317,7 +317,7 @@ class BranchManagerProvider extends ChangeNotifier{
 
       // ✅ Apply ROUTE filter
       if (selectedActivityRoutee != null && selectedActivityRoutee!.isNotEmpty) {
-        baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedActivityRoutee);
+        baseQuery = baseQuery.where("ROUTE", isEqualTo: selectedActivityRoutee);
         print("Filtering by ROUTE_NUMBER: $selectedActivityRoutee");
       }
 
@@ -1663,6 +1663,8 @@ class BranchManagerProvider extends ChangeNotifier{
     );
 
     if (pickedDate != null) {
+      selectedWeek='Select Week';
+      _selectedWeekStartDate=null;
       _selectedMonthDate = pickedDate;
       selectedMonth= DateFormat('MMM').format(_selectedMonthDate!);
       notifyListeners();

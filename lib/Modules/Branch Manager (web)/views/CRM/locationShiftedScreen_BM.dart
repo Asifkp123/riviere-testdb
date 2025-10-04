@@ -27,6 +27,8 @@ class LocationShiftedScreenBm extends StatelessWidget {
     final provider = Provider.of<DashboardScreenProviderForBM>(context);
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
+    BranchManagerProvider bmProvider = Provider.of<BranchManagerProvider>(
+        context, listen: false);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(
@@ -353,7 +355,9 @@ class LocationShiftedScreenBm extends StatelessWidget {
                         backgroundColor: blue3F9D,
                         radius: 22,
                         child: IconButton(
-                            onPressed: () {},
+                            onPressed: () {
+                              bmProvider.clearDate('SHIFT_LOCATION');
+                            },
                             icon: Icon(
                               CupertinoIcons.restart,
                               color: whiteFFFF,
