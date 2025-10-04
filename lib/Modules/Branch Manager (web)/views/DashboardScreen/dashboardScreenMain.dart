@@ -117,9 +117,19 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       case 2:
 
       case 9:
-        print(' TICKET RAISING SCREEN');
+        branchProvider.clearDate('TICKET');
         branchProvider.fetchAllActivitiesTicketRaisedCount();
         branchProvider.fetchBranchInitalActivities('TICKET');
+        break;
+      case 10:
+        branchProvider.clearDate('PHONEORDER');
+        branchProvider.fetchAllActivitiesPhoneOrderCount();
+        branchProvider.fetchBranchInitalActivities('PHONEORDER');
+        break;
+      case 12:
+        branchProvider.clearDate('SHIFT_LOCATION');
+        branchProvider.fetchAllActivitiesLocationShiftedCount();
+        branchProvider.fetchBranchInitalActivities('SHIFT_LOCATION');
         break;
       case 20:
 
@@ -141,10 +151,10 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     TotalRaisedTickets(),
     PhoneOrders(),
     ServiceStatusTabbar(),
-    SplitAccountscreencrmBm(),
+    LocationShiftedScreenBm(), /// to
     NewCustomerScreencrmBm(),
     CustomerOnVacationScreenBm(),
-    LocationShiftedScreenBm(),
+    SplitAccountscreencrmBm(),  /// from
     othercallBM(), //pending
     existingcustomersBM(), //pending
     PendingTaskScreenCRMBM(),

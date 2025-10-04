@@ -328,6 +328,19 @@ class ServiceRequestSalesMan {
         print("Error handling image data: $e");
       }
     }
+
+    final Map<String, dynamic>? productRaw = data['PRODUCTS'] as Map<String, dynamic>?;
+
+    ProductsModelServiceRequest? productModel;
+    if (productRaw != null) {
+      productModel = ProductsModelServiceRequest.fromMap(productRaw);
+    }
+
+// 2️⃣ Wrap the single product in a map for the `products` field
+    final Map<String, ProductsModelServiceRequest>? productsMap =
+    productModel != null ? {'product1': productModel} : null;
+    print("ProductModel: $productsMap");
+
     return ServiceRequestSalesMan(
         serviceRequestId: data['SERVICE_REQUEST_ID'] ?? '',
         customerId: data['CUSTOMER_ID'] ?? '',
@@ -370,19 +383,10 @@ class ServiceRequestSalesMan {
         // fiveGallonBottle: data['FIVE_GALLON_BOTTLE'] != null
         //     ? FiveGallonBottleModelServiceRequest.fromMap(data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>)
         //     : null,
-      products:data['PRODUCTS'] != null && data['PRODUCTS'] is Map<String, dynamic>
-        ? (data['PRODUCTS'] as Map<String, dynamic>).map((key, value) {
-      if (value is Map<String, dynamic>) {
-        print('if is worked');
-        return MapEntry(key, ProductsModelServiceRequest.fromMap(value));
-      } else {
-        print('else is worked');
-        // fallback if it's stored as just a string or something else
-        return MapEntry(key, ProductsModelServiceRequest.empty());
-      }
-    })
-        : null,
-        // products: data['PRODUCTS'] != null
+      products: productsMap,
+
+
+      // products: data['PRODUCTS'] != null
         //     ? (data['PRODUCTS'] as Map<String, dynamic>).map((key, value) =>
         //     MapEntry(key, ProductsModelServiceRequest.fromMap(value as Map<String, dynamic>)))
         //     : null,
@@ -438,6 +442,7 @@ class ServiceRequestSalesMan {
       'STATUS_DATE':statusDate
     };
   }
+
 }
 
 
@@ -569,89 +574,51 @@ class FiveGallonBottleModelServiceRequest {
   }
 }
 
-// ProductsModelServiceRequest Class
 class ProductsModelServiceRequest {
   final String productId;
   final String productName;
-  final double price;
-  int quantity;
-  String plans;
-  String productCategory;
-  int salesCount;
+  final String productCategory;
   final String returnProductId;
+  final String plans;
+  final double price;
 
   ProductsModelServiceRequest({
     required this.productId,
     required this.productName,
-    required this.price,
-    this.quantity = 0,
-    this.plans = '',
-    this.productCategory = '',
-    this.salesCount = 0,
+    required this.productCategory,
     required this.returnProductId,
+    required this.plans,
+    required this.price,
   });
 
   factory ProductsModelServiceRequest.fromMap(Map<String, dynamic> map) {
     return ProductsModelServiceRequest(
-      productId: map['PRODUCT_ID'] as String? ?? '',
-      productName: map['PRODUCT_NAME'] as String? ?? '',
-      price: (map['PRODUCT_PRICE'] as num? ?? 0).toDouble(),
-      quantity: (map['QUANTITY'] as num? ?? 1).toInt(),
-      plans: map['SALE_TYPE'] as String? ?? '',
-      productCategory: map['PRODUCT_CATEGORY_NAME'] as String? ?? '',
-      salesCount: 0,
-      returnProductId: map['RETURN_PRODUCT_ID'] as String? ?? '',
+      productId: map['PRODUCT_ID']?.toString() ?? '',
+      productName: map['PRODUCT_NAME']?.toString() ?? '',
+      productCategory: map['PRODUCT_CATEGORY_NAME']?.toString() ?? '',
+      returnProductId: map['RETURN_PRODUCT_ID']?.toString() ?? '', // if exists
+      plans: map['SALE_TYPE'] ?? '',
+      price: (map['PRODUCT_PRICE'] != null) ? double.tryParse(map['PRODUCT_PRICE'].toString()) ?? 0 : 0,
     );
   }
+
   factory ProductsModelServiceRequest.empty() {
     return ProductsModelServiceRequest(
       productId: '',
       productName: '',
-      price: 0.0,
-      quantity: 0,
-      salesCount: 0,
-      plans: '',
       productCategory: '',
       returnProductId: '',
-    );
-  }
-  Map<String, dynamic> toMap() {
-    return {
-      'PRODUCT_ID': productId,
-      'NAME': productName,
-      'PRICE': price,
-      'QUANTITY': quantity,
-      'PLAN': plans,
-      'CATEGORY': productCategory,
-      'SALE_COUNT': salesCount,
-      'RETURN_PRODUCT_ID': returnProductId,
-    };
-  }
-
-  ProductsModelServiceRequest copyWith({
-    String? productId,
-    String? productName,
-    double? price,
-    int? quantity,
-    String? plans,
-    String? category,
-    int? saleCount,
-    String? returnProductId,
-  }) {
-    return ProductsModelServiceRequest(
-      productId: productId ?? this.productId,
-      productName: productName ?? this.productName,
-      price: price ?? this.price,
-      quantity: quantity ?? this.quantity,
-      plans: plans ?? this.plans,
-      productCategory: category ?? this.productCategory,
-      salesCount: saleCount ?? this.salesCount,
-      returnProductId: returnProductId ?? this.returnProductId,
+      plans: '',
+      price: 0,
     );
   }
 
-
+  @override
+  String toString() {
+    return 'ProductsModelServiceRequest(productId: $productId, name: $productName, category: $productCategory, price: $price)';
+  }
 }
+
 
 class ReturnAgreementItem {
   final String productName;

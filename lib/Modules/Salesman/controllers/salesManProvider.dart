@@ -54,7 +54,7 @@ class SalesManProvider extends ChangeNotifier{
      String? userName = prefs.getString('userName');
      String? phoneNumber = prefs.getString('phoneNumber');
      String? route =  prefs.getString('route');
-     List<String>? routeId = prefs.getStringList('routeId');
+     List<String>? routeId = prefs.getStringList('routeId')??[];
      String? region =   prefs.getString('region');
      String? regionId = prefs.getString('regionId');
      String? jobRole = prefs.getString('job_role');
@@ -65,7 +65,7 @@ class SalesManProvider extends ChangeNotifier{
        'userName': userName,
        'phoneNumber': phoneNumber,
        'route': route,
-       'routeId': routeId!.first,
+       'routeId':routeId.isNotEmpty?routeId.first:'',
        'region': region,
        'regionId': regionId,
        'job_role': jobRole,
@@ -5992,7 +5992,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
          db.collection('STOCK_TRANSFER')
              .where('REGION_ID', isEqualTo: regionId)
              .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER','SERVICE TECHNICIAN'])
              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
              .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
              .get(),
@@ -6194,7 +6194,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
                if (productId.isNotEmpty && agreementType.isNotEmpty) {
                String targetProductId = productId;
 
-               if ((agreementType == "RETURN" || agreementType == "CANCEL") && returnProductId.isNotEmpty) {
+               if ((agreementType == "RETURN" || agreementType == "CANCEL"|| agreementType == "WITH_TECHNICIAN") && returnProductId.isNotEmpty) {
                  targetProductId = returnProductId;
                }
                allBillProducts[targetProductId] = agreementType;
@@ -6205,7 +6205,11 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
                switch (agreementType) {
                  case "RETURN":
                  case "CANCEL":
+                 case "WITH_TECHNICIAN":
                    productSalesMap[targetProductId] = currentSales - quantity;
+                   if(agreementType=="WITH_TECHNICIAN"){
+                     productSalesMap[targetProductId] = currentSales + quantity;
+                   }
                    break;
                  case "EXTRA":
                  case "NIL":
@@ -7050,7 +7054,7 @@ void selectCoupon(String couponId) {
       ])
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-          .where("CALLED_STATUS", isEqualTo: "Pending")
+            .where("CALLED_STATUS", isEqualTo: "Pending")
           .get();
     }
     else {
@@ -7111,6 +7115,7 @@ print('task id  $taskId');
     if (queryCcpt.exists) {
       await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(taskId).set(taskMap, SetOptions(merge: true));
     }
+
     notifyListeners();
   }
 
@@ -7278,6 +7283,12 @@ productReturnAgreement(CustomerDetailsModel customerData,String key,String taskI
   if(userData["job_role"]=="Sales Executive"){
     await db.collection("STOCKS").doc(loginUserId).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
     await salesExecutiveProvider.updateFiveGallonStock(loginUserId: loginUserId, billId:"${customerData.route}_$key");
+  }else if(userData["job_role"]=="Service Technician"){
+    String routeId = await fetchCustomerRouteId(customerData.route);
+    print("job_role ID: ${userData["job_role"]}");
+    print("Route ID: $routeId");
+    await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
+    await decrementInStocks(routeId, userData["regionId"] ?? "", customerData.route,"${customerData.route}_$key");
   }else{
     await db.collection("STOCKS").doc(routeIdString).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
     await decrementInStocks(routeIdString, userData["regionId"] ?? "", customerData.route,"${customerData.route}_$key");
@@ -7285,6 +7296,19 @@ productReturnAgreement(CustomerDetailsModel customerData,String key,String taskI
 
 
 }
+
+  Future<String> fetchCustomerRouteId(String routeNumber) async {
+    final query = await db.collection("ROUTES")
+        .where("ROUTE_NO", isEqualTo: routeNumber)
+        .get();
+
+    if (query.docs.isNotEmpty) {
+      Map<String, dynamic> map = query.docs.first.data();
+      return map["ROUTE_ID"]?.toString() ?? "";
+    }
+    return "";
+  }
+
 
 /// service product pick up
 

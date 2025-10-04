@@ -74,6 +74,7 @@ import 'package:riviere/add_customer.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/pendingTaskNewSctructure/pending_tasks_new_dashboard.dart';
 
 import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
+import 'Constants/comingSoon_view.dart';
 import 'FORTESTING/ProviderForTest/TestProvider.dart';
 import 'FORTESTING/loopScreen.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
@@ -560,7 +561,8 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
             // home: SplashScreenForSalesMan(),
-            // home: SplashScreenForServiceTechnician(),
+            home: SplashScreenForServiceTechnician(),
+            // home: ComingSoonScreen(),
             // home:SplashScreenForCashier(),
             // home:SplashScreenForBranchManager(),
             // home:DashboardScreenForBM(),

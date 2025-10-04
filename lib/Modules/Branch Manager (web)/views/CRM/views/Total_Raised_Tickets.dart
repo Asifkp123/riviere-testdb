@@ -12,6 +12,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import '../../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../../Branch Controller/crmProvider.dart';
 import '../../../Providers/branch_manager_provider.dart';
 import '../branchManagerPagination.dart';
@@ -29,6 +30,8 @@ class TotalRaisedTickets extends StatelessWidget {
   }
 
   Widget _buildDataTable(BuildContext context) {
+    BranchManagerProvider bmProvider = Provider.of<BranchManagerProvider>(
+        context, listen: false);
     final double tableWidth = MediaQuery.of(context).size.width - 32;
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -423,6 +426,8 @@ class TotalRaisedTickets extends StatelessWidget {
   }
   @override
   Widget build(BuildContext context) {
+    BranchManagerProvider bmProvider = Provider.of<BranchManagerProvider>(
+        context, listen: false);
     final provider = Provider.of<DashboardScreenProviderForBM>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -487,7 +492,7 @@ class TotalRaisedTickets extends StatelessWidget {
                       sizedBoxHT20,
 
                       Consumer<BranchManagerProvider>(
-                        builder: (context, crmPro, child) {
+                        builder: (context, bmPro, child) {
                           return Row(
                             children: [
                               Expanded(
@@ -500,7 +505,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                         width: 300,
                                         child: InkWell(
                                           onTap: () {
-                                            crmPro.selectFromDate(context,'TICKET');
+                                            bmPro.selectFromDate(context,'PHONEORDER');
                                           },
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(
@@ -523,7 +528,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                                 ),
                                                 SizedBox(width: 5),
                                                 Text(
-                                                  "From Date",
+                                                  bmPro.fromDateTextView,
                                                   style: TextStyle(
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w400,
@@ -546,7 +551,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                         width: 300,
                                         child: InkWell(
                                           onTap: () {
-                                            crmPro.selectToDate(context,'TICKET');
+                                            bmPro.selectToDate(context,'TICKET');
                                           },
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(
@@ -569,7 +574,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                                 ),
                                                 SizedBox(width: 5),
                                                 Text(
-                                                  "To Date",
+                                                  bmPro.toDateTextView,
                                                   style: TextStyle(
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w400,
@@ -592,7 +597,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                         width: 300,
                                         child: InkWell(
                                           onTap: () {
-                                            crmPro.selectWeek(context,'TICKET');
+                                            bmPro.selectWeek(context,'TICKET');
                                           },
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(
@@ -614,15 +619,18 @@ class TotalRaisedTickets extends StatelessWidget {
                                                   size: 24,
                                                 ),
                                                 SizedBox(width: 5),
-                                                Text(
-                                                  "Select Week",
-                                                  style: TextStyle(
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w400,
-                                                    color: black1111,
+                                                SizedBox(width:80,
+                                                  child: Text(
+                                                    bmPro.selectedWeek,
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      fontWeight: FontWeight.w400,
+                                                      color: black1111,
+                                                    ),
+                                                    maxLines: 2,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
                                                   ),
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
                                                 ),
                                               ],
                                             ),
@@ -638,7 +646,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                         width: 300,
                                         child: InkWell(
                                           onTap: () {
-                                            crmPro.selectMonth(context,'TICKET');
+                                            bmPro.selectMonth(context,'TICKET');
                                           },
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(
@@ -661,7 +669,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                                 ),
                                                 SizedBox(width: 5),
                                                 Text(
-                                                  "Select Month",
+                                                bmPro.selectedMonth,
                                                   style: TextStyle(
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w400,
@@ -676,6 +684,10 @@ class TotalRaisedTickets extends StatelessWidget {
                                         ),
                                       ),
                                     ),
+                                    IconButton(onPressed: (){
+                                      bmProvider.clearDate('TICKET');
+
+                                    }, icon: Icon(Icons.refresh)),
                                     // SizedBox(width: 16.0),
                                     // Expanded(
                                     //   child: Container(
@@ -707,67 +719,44 @@ class TotalRaisedTickets extends StatelessWidget {
                                     SizedBox(width: 150),
 
                                     Expanded(
-                                      child: Container(
-                                        height: 50,
-                                        width: 200,
-                                        decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(20),
-                                          color: whiteFFFF,
-                                          border: Border.all(color: grey),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color:
-                                                  Colors.grey.withOpacity(0.1),
-                                              spreadRadius: 1,
-                                              blurRadius: 2,
-                                              offset: const Offset(0, 4),
-                                            ),
-                                          ],
-                                        ),
-                                        child: DropDownButton_Widget(
-                                          items: ['106', '108', '109'],
-                                          label: 'Select Route',
-                                          fontSize: 12,
-                                          fontWeight: wt400,
-                                          textColor: black1111,
-                                        ),
+                                      child:  buildDropdownField(
+                                        ' Route',
+                                        bmPro.routeList,
+                                        bmPro.selectedActivityRoute,
+                                            (value) {
+                                              bmPro.selectedActivityRoutee = value;
+
+
+                                              bmProvider.fetchBranchInitalActivities('TICKET');
+
+
+                                        },
+                                        100,
+                                        height / 17,
+                                        width / 125,
+                                        16,
                                       ),
                                     ),
                                     SizedBox(width: 16.0),
                                     // DropDownButton Widget
 
                                     Expanded(
-                                      child: Container(
-                                        height: 50,
-                                        width: 200,
-                                        decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(20),
-                                          color: whiteFFFF,
-                                          border: Border.all(color: grey),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color:
-                                                  Colors.grey.withOpacity(0.1),
-                                              spreadRadius: 1,
-                                              blurRadius: 2,
-                                              offset: const Offset(0, 4),
-                                            ),
-                                          ],
-                                        ),
-                                        child: DropDownButton_Widget(
-                                          items: [
-                                            'Category1',
-                                            'Category2',
-                                            'Category3',
-                                            'Category4'
-                                          ],
-                                          label: 'Select Category',
-                                          fontSize: 12,
-                                          fontWeight: wt400,
-                                          textColor: black1111,
-                                        ),
+                                      child:  buildDropdownField(
+                                        ' Category',
+                                        bmPro.customerCategoriesList,
+                                        bmPro.selectedActivityCategory,
+                                            (value) {
+                                          bmPro.selectedCategory = value;
+
+
+                                          bmProvider.fetchBranchInitalActivities('TICKET');
+
+
+                                        },
+                                        100,
+                                        height / 17,
+                                        width / 125,
+                                        16,
                                       ),
                                     ),
                                     SizedBox(width: 16.0),
@@ -864,7 +853,7 @@ class TotalRaisedTickets extends StatelessWidget {
                               buildInfoCard(title: "Pending", subtitle:  '${value.ticketRaisedBranchPendingCount}'),
                               sizedBoxWT10,
                               InkWell(onTap: (){
-                                value.generateTicketExcel(value.filterBranchActivityList);
+                                value.generateTicketExcel(value.filterBranchActivityList,'TICKET');
                               },
                                   child: buildDownloadButton())
                             ],

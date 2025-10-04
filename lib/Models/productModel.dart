@@ -239,6 +239,7 @@ class ServiceProductModel {
       'PRODUCT_CATEGORY_NAME': productCategory,
       'CUSTOMER_REGION': region,
       'SERIAL_NUMBER': serialNumber,
+      'RETURN_PRODUCT_ID': returnProductId,
     };
   }
 
@@ -246,6 +247,7 @@ class ServiceProductModel {
   factory ServiceProductModel.empty() {
     return ServiceProductModel("", "", 0.0, "", "", "", '','');
   }
+
 
   @override
   bool operator ==(Object other) =>
@@ -256,6 +258,11 @@ class ServiceProductModel {
 
   @override
   int get hashCode => productId.hashCode;
+
+  @override
+  String toString() {
+    return 'ProductsModelServiceRequest(productId: $productId, name: $productName, category: $productCategory, price: $price)';
+  }
 }
 
 

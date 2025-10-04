@@ -430,7 +430,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                                 onTap: () async {
                                   selectDateDialogue(
                                     context: context,
-                                    lastDate: DateTime(2200),
+                                    lastDate: DateTime.now(),
                                     firstDate: DateTime(2025),
                                     initialDate:DateTime.now(),
                                     iconColor: blue3F9D,
@@ -480,7 +480,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                                 onTap: (){
                                   selectDateDialogue(
                                     context: context,
-                                    lastDate: DateTime(2200),
+                                    lastDate: DateTime.now(),
                                     firstDate: DateTime(2025),
                                     initialDate:DateTime.now(),
                                     iconColor: blue3F9D,

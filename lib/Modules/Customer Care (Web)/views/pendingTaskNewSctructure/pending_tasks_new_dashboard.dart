@@ -17,6 +17,7 @@ import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_man
 import '../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Controllers/activityLogsProvider.dart';
+import '../../Controllers/pendingTaskProviderNew.dart';
 import '../../Controllers/pendingTasksProvider.dart';
 import '../../Widgets/showDialogs/raise_a_ticket.dart';
 import '../../Widgets/showDialogs/ShiftCustomer_showDialogue.dart';
@@ -53,772 +54,6 @@ class PendingTask {
 }
 
 // Provider for state management
-class PendingTaskProvider extends ChangeNotifier {
-  String _selectedCategory = 'All';
-  int _currentPage = 1;
-  int _totalPages = 10;
-  String _searchQuery = '';
-  bool _isCollapsed = false;
-
-  String get selectedCategory => _selectedCategory;
-  int get currentPage => _currentPage;
-  int get totalPages => _totalPages;
-  String get searchQuery => _searchQuery;
-  bool get isCollapsed => _isCollapsed;
-
-  int selectedTaskIndex = 0;
-
-  ValueNotifier<String> thisPage = ValueNotifier("listing");
-
-  // Tab options with fetch actions
-  final List<Map<String, dynamic>> tabOptions = [
-    {
-      'label': 'Tickets Raised',
-      'Image': 'assets/icons/ticketRaiseBlackColor.png',
-      'tab': 'TICKET',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
-        carePro.fetchActivityRegions();
-        carePro.fetchTicketCounts();
-        pendingPro.fetchInitalPendingTasks("TICKET", context);
-      },
-    },
-    {
-      'label': 'Phone Orders',
-      'Image': 'assets/icons/phoneoRDERbLACKcOLOR.png',
-      'tab': 'PHONEORDER',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
-        // carePro.fetchActivityRegions();
-        pendingPro.fetchInitalPendingTasks("PHONEORDER", context);
-      },
-    },
-    {
-      'label': 'Location Shifted',
-      'Image': 'assets/icons/locationShiftedBlbColor.jpg',
-      'tab': 'SHIFT_LOCATION',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
-        carePro.fetchActivityRegions();
-        pendingPro.fetchInitalPendingTasks("SHIFT_LOCATION", context);
-      },
-    },
-    {
-      'label': 'Other',
-      'Image': 'assets/icons/otherIconBlkColor.png',
-      'tab': 'OTHERCALL',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
-        carePro.fetchActivityRegions();
-        pendingPro.fetchInitalPendingTasks("OTHERCALL", context);
-      },
-    },
-    {
-      'label': 'New Customer',
-      'Image': 'assets/icons/newCusBlkColor.jpg',
-      'tab': 'NEW CUSTOMER',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
-        carePro.fetchActivityRegions();
-        carePro.fetchAllActivitiesNewCustomerCount();
-        pendingPro.fetchInitalPendingTasks("NEW CUSTOMER", context);
-      },
-    },
-    {
-      'label': 'Return Product',
-      'Image': 'assets/icons/newCusBlkColor.jpg',
-      'tab': 'PRODUCT RETURN',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
-        carePro.fetchActivityRegions();
-        pendingPro.fetchInitalPendingTasks("PRODUCT RETURN", context);
-      },
-    },
-    {
-      'label': 'Service Request',
-      'Image':'assets/icons/serviceBlKcOLORIcons.jpg',
-      'tab': 'SERVICE_REQUEST',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
-        carePro.fetchActivityRegions();
-        carePro.fetchAllActivitiesServiceRequestCount();
-        pendingPro.fetchInitalPendingTasks("SERVICE_REQUEST", context);
-      },
-    },
-    {
-      'label': 'New Connection',
-      'Image': 'assets/icons/newCustomerBlkColor.png',
-      'tab': 'NEW_CONNECTION',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
-        carePro.fetchActivityRegions();
-        pendingPro.fetchInitalPendingTasks("NEW_CONNECTION", context);
-      },
-    },
-  ];
-
-  changeThisPageValue(String page){
-    thisPage.value = page.toLowerCase();
-    if(page == 'description' ){
-      _isCollapsed = true;
-    }
-    // Remove notifyListeners() since we're using ValueNotifier
-    // The ValueNotifier will automatically notify its listeners
-  }
-
-  void selectCategory(String category, BuildContext context) {
-    thisPage.value = 'listing';
-    _selectedCategory = category;
-    _currentPage = 1;
-
-    // Execute fetch action for the selected category
-    executeFetchAction(category, context);
-
-    // Only notify listeners for ChangeNotifier properties, not ValueNotifier
-    notifyListeners();
-  }
-
-  void setCurrentPage(int page) {
-    _currentPage = page;
-    notifyListeners();
-  }
-
-  void setSearchQuery(String query) {
-    _searchQuery = query;
-    notifyListeners();
-  }
-
-  void toggleCollapse() {
-    _isCollapsed = !_isCollapsed;
-    notifyListeners();
-  }
-
-  void selectTask(int index) {
-    // Validate index before setting
-    if (index >= 0) {
-      selectedTaskIndex = index;
-      notifyListeners();
-    }
-  }
-
-  // Helper method to safely get string values with fallbacks
-  String getSafeString(String? value, String fallback) {
-    return (value?.isNotEmpty == true) ? value! : fallback;
-  }
-
-  // Method to execute fetch actions for a specific category
-  Future<void> executeFetchAction(String category, BuildContext context) async {
-    try {
-      // Debug: Print the category being processed
-      print('executeFetchAction called with category: "$category"');
-      
-      // Get the providers
-      final carePro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-      final pendingPro = Provider.of<PendingTasksProvider>(context, listen: false);
-      
-      // Handle special cases
-      if (category == 'All' || category.trim() == 'All') {
-        // For "All", fetch all pending tasks without filtering by call type
-        print('Processing All category - fetching all tasks');
-        pendingPro.selectedCallTypeNotifier.value = 'ALL';
-        print('Set selectedCallTypeNotifier to: ${pendingPro.selectedCallTypeNotifier.value}');
-        await pendingPro.fetchInitalPendingTasks("ALL", context);
-        print('Fetch action executed for All categories');
-        return;
-      }
-      
-      if (category == 'Call Back') {
-        pendingPro.selectedCallTypeNotifier.value = 'CALL_BACK';
-        await pendingPro.fetchInitalPendingTasks("CALL_BACK", context);
-        print('Fetch action executed for Call Back');
-        return;
-      }
-      
-      if (category == 'Cancelled Orders') {
-        pendingPro.selectedCallTypeNotifier.value = 'Cancelled';
-        await pendingPro.fetchInitalPendingTasks("Cancelled", context);
-        print('Fetch action executed for Cancelled Orders');
-        return;
-      }
-      
-      if (category == 'Rescheduled Orders') {
-        pendingPro.selectedCallTypeNotifier.value = 'Rescheduled';
-        await pendingPro.fetchInitalPendingTasks("Rescheduled", context);
-        print('Fetch action executed for Rescheduled Orders');
-        return;
-      }
-      
-      if (category == 'Assigned to Call Centre') {
-        // This is handled by the sub-menu items
-        print('Assigned to Call Centre selected - sub-menu will handle specific actions');
-        return;
-      }
-      
-      // Find the tab option for the selected category
-      final tabOption = tabOptions.firstWhere(
-        (option) => option['label'] == category,
-        orElse: () => {},
-      );
-
-      if (tabOption.isNotEmpty && tabOption['action'] != null) {
-        // Set the call type based on the tab
-        final tab = tabOption['tab'] as String;
-        pendingPro.selectedCallTypeNotifier.value = tab;
-        
-        // Execute the fetch action
-        final action = tabOption['action'] as Function;
-        await action(carePro, pendingPro, context);
-        
-        print('Fetch action executed for category: $category');
-      } else {
-        print('No fetch action found for category: $category');
-      }
-    } catch (e, stackTrace) {
-      print('Error executing fetch action for $category: $e');
-      print('Stack trace: $stackTrace');
-      
-      // Show error to user if context is still mounted
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error loading $category tasks: ${e.toString()}'),
-            backgroundColor: Colors.red,
-            duration: const Duration(seconds: 3),
-          ),
-        );
-      }
-    }
-  }
-
-
-
-
-  // Method to get icon asset path for call types
-  String getIconForCallType(String callType) {
-    switch (callType.toUpperCase()) {
-      case 'TICKET':
-        return 'assets/icons/ticketRaiseBlackColor.png';
-      case 'PHONEORDER':
-        return 'assets/icons/phoneoRDERbLACKcOLOR.png';
-      case 'SHIFT_LOCATION':
-        return 'assets/icons/locationShiftedBlbColor.jpg';
-      case 'OTHERCALL':
-        return 'assets/icons/otherIconBlkColor.png';
-      case 'NEW CUSTOMER':
-        return 'assets/icons/newCusBlkColor.jpg';
-      case 'PRODUCT RETURN':
-        return 'assets/icons/return_product_img.png';
-      case 'SERVICE_REQUEST':
-        return 'assets/icons/serviceBlKcOLORIcons.jpg';
-      case 'NEW_CONNECTION':
-        return 'assets/icons/newCustomerBlkColor.png';
-      case 'CALL_BACK':
-        return 'assets/icons/call.png';
-      case 'CANCELLED':
-        return 'assets/icons/canceldsricon.png';
-      case 'RESCHEDULED':
-        return 'assets/icons/reschedule.png';
-      default:
-        return 'assets/icons/otherIconBlkColor.png';
-    }
-  }
-
-  // Method to get color for call types
-  Color getColorForCallType(String callType) {
-    switch (callType.toUpperCase()) {
-      case 'TICKET':
-        return Colors.orange[600]!;
-      case 'PHONEORDER':
-        return Colors.blue[600]!;
-      case 'SHIFT_LOCATION':
-        return Colors.green[600]!;
-      case 'OTHERCALL':
-        return Colors.grey[600]!;
-      case 'NEW CUSTOMER':
-        return Colors.blue[600]!;
-      case 'PRODUCT RETURN':
-        return Colors.green[600]!;
-      case 'SERVICE_REQUEST':
-        return Colors.orange[600]!;
-      case 'NEW_CONNECTION':
-        return Colors.purple[600]!;
-      case 'CALL_BACK':
-        return Colors.indigo[600]!;
-      case 'CANCELLED':
-        return Colors.red[600]!;
-      case 'RESCHEDULED':
-        return Colors.amber[600]!;
-      default:
-        return Colors.grey[600]!;
-    }
-  }
-
-  // Method to get display friendly call type text
-  String _getDisplayCallType(String callType) {
-    switch (callType.toUpperCase()) {
-      case 'TICKET':
-        return 'Tickets Raised';
-      case 'PHONEORDER':
-        return 'Phone Order';
-      case 'SHIFT_LOCATION':
-        return 'Location Shifted';
-      case 'OTHERCALL':
-        return 'Other';
-      case 'NEW CUSTOMER':
-        return 'New Customer';
-      case 'PRODUCT RETURN':
-        return 'Return Product';
-      case 'SERVICE_REQUEST':
-        return 'Service Request';
-      case 'NEW_CONNECTION':
-        return 'New Connection';
-      case 'CALL_BACK':
-        return 'Call Back';
-      case 'CANCELLED':
-        return 'Cancelled Orders';
-      case 'RESCHEDULED':
-        return 'Rescheduled Orders';
-      default:
-        return callType;
-    }
-  }
-
-  // Build assignee chip
-  Widget _buildAssigneeChip(String assignee) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.blue[50],
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.blue[200]!),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.account_circle, size: 14, color: Colors.blue[600]),
-          const SizedBox(width: 4),
-          Text(
-            assignee,
-            style: GoogleFonts.poppins(
-              color: Colors.blue[700],
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Build status chip
-  Widget _buildStatusChip(String status) {
-    Color backgroundColor;
-    Color textColor;
-    Color borderColor;
-    IconData icon;
-
-    switch (status.toLowerCase()) {
-      case 'pending':
-        backgroundColor = Colors.orange[50]!;
-        textColor = Colors.orange[700]!;
-        borderColor = Colors.orange[200]!;
-        icon = Icons.pending;
-        break;
-      case 'attending':
-        backgroundColor = Colors.purple[50]!;
-        textColor = Colors.purple[700]!;
-        borderColor = Colors.purple[200]!;
-        icon = Icons.person;
-        break;
-      case 'completed':
-        backgroundColor = Colors.green[50]!;
-        textColor = Colors.green[700]!;
-        borderColor = Colors.green[200]!;
-        icon = Icons.check_circle;
-        break;
-      default:
-        backgroundColor = Colors.grey[50]!;
-        textColor = Colors.grey[700]!;
-        borderColor = Colors.grey[200]!;
-        icon = Icons.info;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: textColor),
-          const SizedBox(width: 4),
-          Text(
-            status,
-            style: GoogleFonts.poppins(
-              color: textColor,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(width: 4),
-          Icon(Icons.keyboard_arrow_down, size: 14, color: textColor),
-        ],
-      ),
-    );
-  }
-
-  // Build edit button with activity parameter for different call type flows
-  Widget _buildEditButton(ActivityModel activity, BuildContext context) {
-    return Consumer<CustomerCareWebMainProvider>(
-      builder: (context, provider1, child) {
-        // Determine button color based on customer status (for new connection)
-        Color buttonColor = Colors.blue[600]!;
-        Color textColor = Colors.white;
-        
-        if (activity.callType == "NEW_CONNECTION") {
-          buttonColor = activity.customerStatus.trim().toLowerCase() == "resolved" 
-              ? const Color(0xFFFC7C7C) // webFC7 equivalent
-              : const Color(0xFFBCBCBC); // webBC8 equivalent
-          textColor = Colors.black;
-        }
-        
-        return Consumer<CustomerCareWebMainProvider>(
-          builder: (context,value10,child) {
-            return InkWell(
-              onTap: () async {
-                // _handleEditFlow(activity, context, value10);
-                print('Handling edit flow for call type: ${activity.callType}');
-
-                switch (activity.callType.toUpperCase()) {
-                  // case 'TICKET':
-                  //   _handleTicketEdit(activity, context, value10);
-                  //   break;
-                   default:
-                     _handleEditFlow(activity, context, value10);
-                 }
-              },
-
-                child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                color: buttonColor,
-                borderRadius: BorderRadius.circular(6),
-                ),
-                child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                Icon(Icons.edit, size: 14, color: textColor),
-                const SizedBox(width: 4),
-                Text(
-                'Edit',
-                style: GoogleFonts.poppins(
-                color: textColor,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                ),
-                ),
-                ],
-                ),
-                )
-            );
-          }
-        );
-      },
-    );
-  }
-
-  // Handle different edit flows based on call type
-  void _handleEditFlow(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
-    print('Handling edit flow for call type: ${activity.callType}');
-
-    switch (activity.callType.toUpperCase()) {
-      case 'TICKET':
-        _handleTicketEdit(activity, context, provider);
-        break;
-      case 'PHONEORDER':
-        _handlePhoneOrderEdit(activity, context, provider);
-        break;
-      case 'SHIFT_LOCATION':
-        _handleLocationShiftEdit(activity, context, provider);
-        break;
-      case 'SERVICE_REQUEST':
-        _handleServiceRequestEdit(activity, context, provider);
-        break;
-      case 'NEW CUSTOMER':
-        _handleNewCustomerEdit(activity, context, provider);
-        break;
-      case 'PRODUCT RETURN':
-        _handleProductReturnEdit(activity, context, provider);
-        break;
-      case 'NEW_CONNECTION':
-        _handleNewConnectionEdit(activity, context, provider);
-        break;
-      case 'OTHERCALL':
-        _handleOtherCallEdit(activity, context, provider);
-        break;
-      case 'CALL_BACK':
-        _handleCallBackEdit(activity, context, provider);
-        break;
-      default:
-        _showDefaultEditDialog(activity, context);
-    }
-  }
-
-  // TICKET edit flow - using raise_a_ticket dialog
-  void _handleTicketEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
-    provider.initializeTicketData(
-      mainIssue: activity.mainIssue,
-      subIssue: activity.subIssue,
-      subDetailsIssue: activity.subDetailIssue,
-      briefComplaint: activity.complaintBrief,
-      customerMessage: activity.customerMessage,
-      assignedTo: activity.assignedTo,
-      photo: activity.photo,
-    );
-
-    showDialog(
-      context: context,
-      builder: (context) {
-        return raise_a_ticket(
-          id: activity.id,
-          customerMessage: activity.customerMessage,
-          mainIssue: activity.mainIssue,
-          subIssue: activity.subIssue,
-          subDetailsIssue: activity.subDetailIssue,
-          briefComplaint: activity.complaintBrief,
-          assignedTo: activity.assignedTo,
-          photo: activity.photo,
-        );
-      },
-    );
-  }
-
-  // Phone Order edit flow - using PhoneOrderPage_CustomerCareWeb
-  void _handlePhoneOrderEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) async {
-    print("🔵 Step 1: Starting phone order edit");
-    
-    // Update phone order data in provider
-    await provider.updatePhoneOrder(activity);
-    print("🔵 Step 2: updatePhoneOrder completed");
-    
-    // Verify the data is actually set
-    if (provider.selectedProductsForCC.isNotEmpty) {
-      for (int i = 0; i < provider.selectedProductsForCC.length; i++) {
-        print("🔵 Product ${i}: ${provider.selectedProductsForCC[i].productName}, Controller: '${provider.selectedProductsForCC[i].proQuantity.text}'");
-      }
-    }
-    
-    // Force multiple notifyListeners to ensure all consumers update
-    provider.notifyListeners();
-    await Future.delayed(const Duration(milliseconds: 50));
-    provider.notifyListeners();
-    await Future.delayed(const Duration(milliseconds: 50));
-    provider.notifyListeners();
-    
-    print("🔵 Step 3: Multiple notifyListeners called");
-    
-    // Get ActivityLogsProvider and set selected customer details
-    final activityPro = Provider.of<ActivityLogsProvider>(context, listen: false);
-    activityPro.selectedCustomerRegion = activity.customerRegion;
-    activityPro.selectedCustomerID = activity.customerId;
-    activityPro.selectedCustomerRouteId = activity.customerRoute;
-
-    print("🔵 Step 4: About to navigate - final check:");
-    if (provider.selectedProductsForCC.length > 2) {
-      print("🔵 Five Gallon Bottle quantity before nav: '${provider.selectedProductsForCC[2].proQuantity.text}'");
-    }
-
-    // Navigate to phone order edit screen
-    callNext(
-      PhoneOrderPage_CustomerCareWeb(
-        region: activity.customerRegion,
-        cusID: activity.customerId,
-        docID: activity.id,
-        isEdit: true,
-        routeId: activity.customerRoute,
-        cusDsrBottles: activity.customerDsrBottles ?? 0,
-        routeNo: activity.customerRoute,
-      ),
-      context,
-    );
-  }
-
-  // Shift Location edit flow - using ShiftCustomer_showDialogue
-  void _handleLocationShiftEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
-    print("Tapped  shiftlocation ");
-    print("dddddd+${activity.id}");
-    print("agfsgshgjshassigned to+${activity.assignedTo}");
-    print("dddddd-----------+${activity.customerId}");
-    
-    // Update shift location data in provider
-    provider.updateShiftLocation(activity);
-    provider.isEditing = true;
-    provider.fetchShiftLocationJobRoles();
-
-    // Show shift customer dialog
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return ShiftCustomer_showDialogue(
-          cusID: activity.customerId,
-          docId: activity.id,
-          isEditing: true,
-          region: activity.customerRegion!,
-          routeId: activity.assignedRoute,
-        );
-      },
-    );
-  }
-
-  // Service Request edit flow - using ServiceRequestForCustomerCare
-  void _handleServiceRequestEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
-    // Fetch complaint categories and service request data for editing
-    provider.fetchComplaintCategories();
-    provider.fetchServiceRequestDataToEdit(activity.id);
-    
-    // Navigate to ServiceRequestForCustomerCare screen
-    callNext(
-      ServiceRequestForCustomerCare(
-        cusID: activity.customerId,
-        requestId: activity.id,
-      ),
-      context,
-    );
-    
-    print("Service request edit initiated for: ${activity.id}");
-  }
-
-  // New Customer edit flow - using CustomerFormScreen
-  void _handleNewCustomerEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) async {
-    // Fetch data for editing the customer
-    await provider.fetchDataForEdit(context, activity.id);
-    
-    // Print debug information
-    print("${activity.id} trestttttttttt ${provider.bottlePriceController.text}  ${provider.weeklyConsumptionController.text}   ${provider.regionName}");
-    
-    // Fetch routes for the selected region
-    provider.fetchRoutes(context, provider.regionName);
-    
-    // Fetch bottle price calculation based on weekly consumption
-    provider.fetchBottlePriceCalculation(provider.weeklyConsumptionController.text);
-    
-    // Navigate to CustomerFormScreen for editing
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => CustomerFormScreen(
-          id: activity.id,
-          from: "New",
-          isEditing: true,
-          existingMobileNumbers: provider.fetchedMobileNumbers,
-          existingWhatsAppIndexes: {}, // First mobile number is WhatsApp
-          existingManualWhatsApp: provider.fetchedWhatsAppNumbers,
-        ),
-      ),
-    );
-  }
-
-  // Product Return edit flow - using ReturnProductShowDialog
-  void _handleProductReturnEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) async {
-    // Check if editing is allowed for completed orders
-    if (activity.phoneOrderDeliveryStatus.toUpperCase() == "COMPLETED") {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text("Editing is not allowed for completed orders."),
-          backgroundColor: Colors.redAccent,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-          duration: const Duration(seconds: 2),
-        ),
-      );
-      return; // Exit early
-    }
-
-    // Load in-hand product data and initialize return product
-    final custPro = Provider.of<CustomerDetailsProvider>(context, listen: false);
-    await custPro.loadInHandProductData(activity.customerId);
-    provider.initializeReturnProduct(activity.customerId, activity.id, activity);
-
-    // Show return product dialog
-    showDialog(
-      context: context,
-      builder: (context) {
-        return ReturnProductShowDialog(
-          routeID: activity.assignedRoute,
-          customerId: activity.customerId,
-          docId: activity.id,
-          routeNo: activity.customerRoute,
-        );
-      },
-    );
-  }
-
-  // New Connection edit flow - using CustomerFormScreen
-  void _handleNewConnectionEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
-    // Fetch data for editing the new connection
-    provider.fetchDataForEdit(context, activity.id);
-    
-    // Print debug information
-    print(activity.id + "trestttttttttt");
-    
-    // Fetch bottle price calculation
-    provider.fetchBottlePriceCalculation(provider.bottlePriceController.text);
-    
-    // Navigate to CustomerFormScreen for new connection editing
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => CustomerFormScreen(
-          id: activity.id,
-          from: "New Connection",
-          isEditing: true,
-          existingMobileNumbers: provider.fetchedMobileNumbers,
-          existingWhatsAppIndexes: {}, // First mobile number is WhatsApp
-          existingManualWhatsApp: provider.fetchedWhatsAppNumbers,
-        ),
-      ),
-    );
-  }
-
-  void _handleOtherCallEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
-    // TODO: Implement other call edit flow
-    _showComingSoonDialog(context, 'Other Call Edit');
-  }
-
-  void _handleCallBackEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
-    // TODO: Implement call back edit flow
-    _showComingSoonDialog(context, 'Call Back Edit');
-  }
-
-  void _showDefaultEditDialog(ActivityModel activity, BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Edit Task'),
-        content: Text('Edit functionality for ${activity.callType} is not yet implemented.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showComingSoonDialog(BuildContext context, String feature) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Coming Soon'),
-        content: Text('$feature functionality will be implemented soon.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 // Demo data
 
@@ -830,10 +65,12 @@ class PendingTasksDashboard extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => PendingTaskProvider()),
+        // Use existing PendingTaskProviderNew from parent instead of creating new instance
+        ChangeNotifierProvider.value(value: Provider.of<PendingTaskProviderNew>(context, listen: false)),
         // Use existing CustomerCareWebMainProvider from parent instead of creating new instance
         ChangeNotifierProvider.value(value: Provider.of<CustomerCareWebMainProvider>(context, listen: false)),
-        ChangeNotifierProvider(create: (_) => PendingTasksProvider()),
+        // Use existing PendingTasksProvider from parent instead of creating new instance
+        ChangeNotifierProvider.value(value: Provider.of<PendingTasksProvider>(context, listen: false)),
       ],
       child: const PendingTasksScreen(),
     );
@@ -852,7 +89,7 @@ class PendingTasksScreen extends StatelessWidget {
           // Left Sidebar
           const LeftSidebar(),
           // Main Content
-          Consumer<PendingTaskProvider>(
+          Consumer<PendingTaskProviderNew>(
             builder: (context1, provider, child) {
               return ValueListenableBuilder<String>(
                 valueListenable: provider.thisPage,
@@ -864,7 +101,6 @@ class PendingTasksScreen extends StatelessWidget {
                         // Top Header
                         const TopHeader(),
                         // Status Summary Bar
-                        const StatusSummaryBar(),
                         // Main Content Area
                         Expanded(
                           child: Container(
@@ -904,7 +140,7 @@ class LeftSidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<PendingTaskProvider>(
+    return Consumer<PendingTaskProviderNew>(
       builder: (context, provider, child) {
         return AnimatedContainer(
           duration: const Duration(milliseconds: 300),
@@ -932,7 +168,13 @@ class LeftSidebar extends StatelessWidget {
                         // width: provider.isCollapsed ? 0 : 20,
                         child: InkWell(
                           onTap: () {
-                            provider.changeThisPageValue('listing');
+                            if(provider.thisPage.value == 'listing'){
+                              Navigator.pop(context);
+                            }
+                            else{
+                              provider.changeThisPageValue('listing');
+
+                            }
 
                           },
                             child: Icon(Icons.arrow_back, color: Colors.grey[700], size: 20)),
@@ -1002,13 +244,17 @@ class LeftSidebar extends StatelessWidget {
                 child: ListView(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   children: [
-                      _buildMenuItem(
-                      icon: "assets/icons/all.png",
-                      title: 'All',
-                      count: 150,
-                      isSelected: provider.selectedCategory == 'All',
-                      onTap: () => provider.selectCategory('All', context),
-                    ),
+                      Consumer<PendingTasksProvider>(
+                        builder: (context, pendingTasksProvider, child) {
+                          return _buildMenuItem(
+                            icon: "assets/icons/all.png",
+                            title: 'All',
+                            count: pendingTasksProvider.totalallCount,
+                            isSelected: provider.selectedCategory == 'All',
+                            onTap: () async => await provider.selectCategory('All', context),
+                          );
+                        }
+                      ),
 
                     Container(
                       decoration: BoxDecoration(
@@ -1022,72 +268,108 @@ borderRadius: BorderRadius.circular(8
 
                       child: Column(
                         children: [
-                          _buildMenuItem(
-                            icon: "assets/icons/pendingTaskSupport.png",
-                            title: 'Assigned to Call Centre',
-                            count: 90,
-                            isSelected: provider.selectedCategory == 'Assigned to Call Centre',
-                            onTap: () => provider.selectCategory('Assigned to Call Centre', context),
+                          Consumer<PendingTasksProvider>(
+                            builder: (context, pendingTasksProvider, child) {
+                              return _buildMenuItem(
+                                icon: "assets/icons/pendingTaskSupport.png",
+                                title: 'Assigned to Call Centre',
+                                count: pendingTasksProvider.totalAssignToCallCenterCount,
+                                isSelected: provider.selectedCategory == 'Assigned to Call Centre',
+                                onTap: () async => await provider.selectCategory('Assigned to Call Centre', context),
+                              );
+                            }
                           ),
                           const Divider(height: 2),
 
-                          _buildMenuItem(
-                            icon: "assets/icons/phoneoRDERbLACKcOLOR.png",
-                            title: 'Phone Orders',
-                            count: 10,
-                            isSelected: provider.selectedCategory == 'Phone Orders',
-                            onTap: () => provider.selectCategory('Phone Orders', context),
+                          Consumer<PendingTasksProvider>(
+                            builder: (context, pendingTasksProvider, child) {
+                              return _buildMenuItem(
+                                icon: "assets/icons/phoneoRDERbLACKcOLOR.png",
+                                title: 'Phone Orders',
+                                count: pendingTasksProvider.getCountForCallType('PHONEORDER'),
+                                isSelected: provider.selectedCategory == 'Phone Orders',
+                                onTap: () async => await provider.selectCategory('Phone Orders', context),
+                              );
+                            }
                           ),
 
 
-                          _buildMenuItem(
-                            icon: "assets/icons/ticket.png",
-                            title: 'Tickets Raised',
-                            count: 10,
-                            isSelected: provider.selectedCategory == 'Tickets Raised',
-                            onTap: () => provider.selectCategory('Tickets Raised', context),
+                          Consumer<PendingTasksProvider>(
+                            builder: (context, pendingTasksProvider, child) {
+                              return _buildMenuItem(
+                                icon: "assets/icons/ticket.png",
+                                title: 'Tickets Raised',
+                                count: pendingTasksProvider.getCountForCallType('TICKET'),
+                                isSelected: provider.selectedCategory == 'Tickets Raised',
+                                onTap: () async => await provider.selectCategory('Tickets Raised', context),
+                              );
+                            }
                           ),
-                          _buildMenuItem(
-                            icon: "assets/icons/locationShiftedBlbColor.jpg",
-                            title: 'Shift Location',
-                            count: 10,
-                            isSelected: provider.selectedCategory == 'Location Shifted',
-                            onTap: () => provider.selectCategory('Location Shifted', context),
+                          Consumer<PendingTasksProvider>(
+                            builder: (context, pendingTasksProvider, child) {
+                              return _buildMenuItem(
+                                icon: "assets/icons/locationShiftedBlbColor.jpg",
+                                title: 'Shift Location',
+                                count: pendingTasksProvider.getCountForCallType('SHIFT_LOCATION'),
+                                isSelected: provider.selectedCategory == 'Location Shifted',
+                                onTap: () async => await provider.selectCategory('Location Shifted', context),
+                              );
+                            }
                           ),
-                          _buildMenuItem(
-                            icon: "assets/icons/return_product_img.png",
-                            title: 'Return Product',
-                            count: 10,
-                            isSelected: provider.selectedCategory == 'Return Product',
-                            onTap: () => provider.selectCategory('Return Product', context),
+                          Consumer<PendingTasksProvider>(
+                            builder: (context, pendingTasksProvider, child) {
+                              return _buildMenuItem(
+                                icon: "assets/icons/return_product_img.png",
+                                title: 'Return Product',
+                                count: pendingTasksProvider.getCountForCallType('PRODUCT RETURN'),
+                                isSelected: provider.selectedCategory == 'Return Product',
+                                onTap: () async => await provider.selectCategory('Return Product', context),
+                              );
+                            }
                           ),
-                          _buildMenuItem(
-                            icon: "assets/icons/serviceBlKcOLORIcons.jpg",
-                            title: 'Service Request',
-                            count: 10,
-                            isSelected: provider.selectedCategory == 'Service Request',
-                            onTap: () => provider.selectCategory('Service Request', context),
+                          Consumer<PendingTasksProvider>(
+                            builder: (context, pendingTasksProvider, child) {
+                              return _buildMenuItem(
+                                icon: "assets/icons/serviceBlKcOLORIcons.jpg",
+                                title: 'Service Request',
+                                count: pendingTasksProvider.getCountForCallType('SERVICE_REQUEST'),
+                                isSelected: provider.selectedCategory == 'Service Request',
+                                onTap: () async => await provider.selectCategory('Service Request', context),
+                              );
+                            }
                           ),
-                          _buildMenuItem(
-                            icon: "assets/icons/newCustomerBlkColor.png",
-                            title: 'New Customer',
-                            count: 10,
-                            isSelected: provider.selectedCategory == 'New Customer',
-                            onTap: () => provider.selectCategory('New Customer', context),
+                          Consumer<PendingTasksProvider>(
+                            builder: (context, pendingTasksProvider, child) {
+                              return _buildMenuItem(
+                                icon: "assets/icons/newCustomerBlkColor.png",
+                                title: 'New Customer',
+                                count: pendingTasksProvider.getCountForCallType('NEW CUSTOMER'),
+                                isSelected: provider.selectedCategory == 'New Customer',
+                                onTap: () async => await provider.selectCategory('New Customer', context),
+                              );
+                            }
                           ),
-                          _buildMenuItem(
-                            icon: "assets/icons/newCusBlkColor.jpg",
-                            title: 'New Connection',
-                            count: 10,
-                            isSelected: provider.selectedCategory == 'New Connection',
-                            onTap: () => provider.selectCategory('New Connection', context),
+                          Consumer<PendingTasksProvider>(
+                            builder: (context, pendingTasksProvider, child) {
+                              return _buildMenuItem(
+                                icon: "assets/icons/newCusBlkColor.jpg",
+                                title: 'New Connection',
+                                count: pendingTasksProvider.getCountForCallType('NEW_CONNECTION'),
+                                isSelected: provider.selectedCategory == 'New Connection',
+                                onTap: () async => await provider.selectCategory('New Connection', context),
+                              );
+                            }
                           ),
-                          _buildMenuItem(
-                            icon: "assets/icons/otherIconBlkColor.png",
-                            title: 'Other',
-                            count: 10,
-                            isSelected: provider.selectedCategory == 'Other',
-                            onTap: () => provider.selectCategory('Other', context),
+                          Consumer<PendingTasksProvider>(
+                            builder: (context, pendingTasksProvider, child) {
+                              return _buildMenuItem(
+                                icon: "assets/icons/otherIconBlkColor.png",
+                                title: 'Other',
+                                count: pendingTasksProvider.getCountForCallType('OTHERCALL'),
+                                isSelected: provider.selectedCategory == 'Other',
+                                onTap: () async => await provider.selectCategory('Other', context),
+                              );
+                            }
                           ),
                           // _buildMenuItem(
                           //   icon: "assets/icons/all.png",
@@ -1096,30 +378,42 @@ borderRadius: BorderRadius.circular(8
                           //   isSelected: provider.selectedCategory == 'Split Account',
                           //   onTap: () => provider.selectCategory('Split Account'),
                           // ),
-                          _buildMenuItem(
-                            icon: "assets/icons/call.png",
-                            title: 'Call Back',
-                            count: 20,
-                            isSelected: provider.selectedCategory == 'Call Back',
-                            onTap: () => provider.selectCategory('Call Back', context),
+                          Consumer<PendingTasksProvider>(
+                            builder: (context, pendingTasksProvider, child) {
+                              return _buildMenuItem(
+                                icon: "assets/icons/call.png",
+                                title: 'Call Back',
+                                count: pendingTasksProvider.getCountForCallType('CALL_BACK'),
+                                isSelected: provider.selectedCategory == 'Call Back',
+                                onTap: () async => await provider.selectCategory('Call Back', context),
+                              );
+                            }
                           ),
 
                         ],
                       ),
                     ),
-                    _buildMenuItem(
-                      icon: "assets/icons/canceldsricon.png",
-                      title: 'Cancelled Orders',
-                      count: 20,
-                      isSelected: provider.selectedCategory == 'Cancelled Orders',
-                      onTap: () => provider.selectCategory('Cancelled Orders', context),
+                    Consumer<PendingTasksProvider>(
+                      builder: (context, pendingTasksProvider, child) {
+                        return _buildMenuItem(
+                          icon: "assets/icons/canceldsricon.png",
+                          title: 'Cancelled Orders',
+                          count: pendingTasksProvider.getCountForCallType('Cancelled'),
+                          isSelected: provider.selectedCategory == 'Cancelled Orders',
+                          onTap: () async => await provider.selectCategory('Cancelled Orders', context),
+                        );
+                      }
                     ),
-                    _buildMenuItem(
-                      icon: "assets/icons/reschedule.png",
-                      title: 'Rescheduled Orders',
-                      count: 20,
-                      isSelected: provider.selectedCategory == 'Rescheduled Orders',
-                      onTap: () => provider.selectCategory('Rescheduled Orders', context),
+                    Consumer<PendingTasksProvider>(
+                      builder: (context, pendingTasksProvider, child) {
+                        return _buildMenuItem(
+                          icon: "assets/icons/reschedule.png",
+                          title: 'Rescheduled Orders',
+                          count: pendingTasksProvider.getCountForCallType('Rescheduled'),
+                          isSelected: provider.selectedCategory == 'Rescheduled Orders',
+                          onTap: () async => await provider.selectCategory('Rescheduled Orders', context),
+                        );
+                      }
                     ),
                   ],
                 ),
@@ -1138,7 +432,7 @@ borderRadius: BorderRadius.circular(8
     bool isSelected = false,
     required VoidCallback onTap,
   }) {
-    return Consumer<PendingTaskProvider>(
+    return Consumer<PendingTaskProviderNew>(
       builder: (context, provider, child) {
         return InkWell(
           onTap: onTap,
@@ -1443,15 +737,19 @@ class TopHeader extends StatelessWidget {
                             const SizedBox(width: 10),
 
                             // Agent Filter
-                            Consumer<PendingTasksProvider>(
-                              builder: (context, pendingProvider, child) {
+                            Consumer2<PendingTasksProvider, CustomerCareWebMainProvider>(
+                              builder: (context, pendingProvider, careProvider, child) {
                                 final selectedValueNotifier = ValueNotifier<String>(
                                   pendingProvider.selectedAgentFilter ?? 'Agent',
                                 );
 
+                                // Create dynamic items list from fetched agents
+                                final List<String> agentItems = ['Agent'] + 
+                                  careProvider.agentsList.map((agent) => agent.agentName).toList();
+
                                 return buildDropdownFieldService(
                                   label: 'Agent',
-                                  items: const ['Agent', 'Rashid', 'Muhammed Raheem K', 'Dilshad C', 'Jasim CT'],
+                                  items: agentItems,
                                   selectedValueNotifier: selectedValueNotifier,
                                   onChanged: (String? value) {
                                     selectedValueNotifier.value = value!;
@@ -1591,168 +889,258 @@ class StatusSummaryBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     double width = MediaQuery.of(context).size.width;
     double height = MediaQuery.of(context).size.height;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      color: Colors.white,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Container(
-            height: height/16.5,
-            width: width/6,
-            decoration: BoxDecoration(
-                color: myColors.blueF3FF,
-                borderRadius: BorderRadius.circular(8)
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(5),
-              child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Center(child: Text_Widget(text: "Total Tickets Raised", fontSize: width/100,fontweight: FontWeight.w500,)),
-                  sizedBoxWT30,
-                  // Text_Widget(text: val.ticketRaisedCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                  Text_Widget(text:"7", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                ],
-              ),
-            ),
-          ),
-          sizedBoxWT5,
-          Container(
-            height: height/16.5,
-            width: width/5,
-            decoration: BoxDecoration(
-                color: blueF3FF,
-                borderRadius: BorderRadius.circular(8)
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(5),
-              child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Center(child: Text_Widget(text: "Completed", fontSize: width/100,fontweight: FontWeight.w500,)),
-                  sizedBoxWT30,
-                  // Text_Widget(text: val.ticketRaised_ResolvedCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                  Text_Widget(text:"6", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                ],
-              ),
-            ),
-          ),
-          sizedBoxWT5,
-          Container(
-            height: height/16.5,
-            width: width/6,
-            decoration: BoxDecoration(
-                color: blueF3FF,
-                borderRadius: BorderRadius.circular(8)
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(5),
-              child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Center(child: Text_Widget(text: "Attending", fontSize: width/100,fontweight: FontWeight.w500,)),
-                  sizedBoxWT30,
-                  // Text_Widget(text: val.ticketRaised_AttendingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                  Text_Widget(text: "5", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                ],
-              ),
-            ),
-          ),
-          sizedBoxWT5,
-          Container(
-            height: height/16.5,
-            width: width/6,
-            decoration: BoxDecoration(
-                color: blueF3FF,
-                borderRadius: BorderRadius.circular(8)
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(5),
-              child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Center(child: Text_Widget(text: "Pending", fontSize: width/100,fontweight: FontWeight.w500,)),
-                  sizedBoxWT30,
-                  // Text_Widget(text:  pendingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                  Text_Widget(text:
+    return Consumer2<PendingTaskProviderNew, PendingTasksProvider>(
+      builder: (context, taskProvider, pendingProvider, child) {
+        // Get the currently selected category
+        String selectedCategory = taskProvider.selectedCategory;
+        
+        // Map category to appropriate status counts
+        Map<String, int> statusCounts = _getStatusCountsForCategory(selectedCategory, pendingProvider);
+        
+        int completedCount = statusCounts['completed'] ?? 0;
+        int attendingCount = statusCounts['attending'] ?? 0;
+        int pendingCount = statusCounts['pending'] ?? 0;
 
-                  "2",
-
-                    fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                ],
+        return Container(
+          padding: const EdgeInsets.all(16),
+          color: Colors.white,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // Completed Container
+              Container(
+                height: height/16.5,
+                width: width/5,
+                decoration: BoxDecoration(
+                  color: blueF3FF,
+                  borderRadius: BorderRadius.circular(8)
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(5),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Center(child: Text_Widget(text: "Completed", fontSize: width/100, fontweight: FontWeight.w500)),
+                      sizedBoxWT30,
+                      Text_Widget(text: completedCount.toString(), fontSize: width/98, fontweight: FontWeight.w700, color: blue3F9D),
+                    ],
+                  ),
+                ),
               ),
-            ),
+              sizedBoxWT5,
+              
+              // Attending Container
+              Container(
+                height: height/16.5,
+                width: width/6,
+                decoration: BoxDecoration(
+                  color: blueF3FF,
+                  borderRadius: BorderRadius.circular(8)
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(5),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Center(child: Text_Widget(text: "Attending", fontSize: width/100, fontweight: FontWeight.w500)),
+                      sizedBoxWT30,
+                      Text_Widget(text: attendingCount.toString(), fontSize: width/98, fontweight: FontWeight.w700, color: blue3F9D),
+                    ],
+                  ),
+                ),
+              ),
+              sizedBoxWT5,
+              
+              // Pending Container
+              Container(
+                height: height/16.5,
+                width: width/6,
+                decoration: BoxDecoration(
+                  color: blueF3FF,
+                  borderRadius: BorderRadius.circular(8)
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(5),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Center(child: Text_Widget(text: "Pending", fontSize: width/100, fontweight: FontWeight.w500)),
+                      sizedBoxWT30,
+                      Text_Widget(text: pendingCount.toString(), fontSize: width/98, fontweight: FontWeight.w700, color: blue3F9D),
+                    ],
+                  ),
+                ),
+              ),
+              sizedBoxWT5,
+              
+              // Download button
+              InkWell(
+                onTap: () {
+                  print("dowmloadddd..");
+                  // val.exportActivityReportToExcel("TICKET",context);
+                },
+                child: Container(
+                  height: height/16.5,
+                  width: width/10,
+                  decoration: BoxDecoration(
+                    color: clFFFFFF,
+                    borderRadius: BorderRadius.circular(8),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.2),
+                        blurRadius: 6,
+                        spreadRadius: -0.25,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Image.asset("assets/images/excel icon.png", scale: 4.5, color: const Color(0xff238D3E)),
+                      sizedBoxWT5,
+                      Text_Widget(
+                        text: "Download",
+                        fontSize: width/108,
+                        fontweight: wt500,
+                        color: const Color(0xff238D3E),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-          sizedBoxWT5,
-          InkWell(
-            onTap: () {
-              print("dowmloadddd..");
-              // val.exportActivityReportToExcel("TICKET",context);
-            },
-            child: Container(
-              height: height/16.5,
-              width: width/10,
-              decoration: BoxDecoration(
-                color: clFFFFFF,
-                borderRadius: BorderRadius.circular(8),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.2),
-                    blurRadius: 6,
-                    spreadRadius: -0.25,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Image.asset("assets/images/excel icon.png",scale:4.5,                  color: const Color(0xff238D3E),
-                  ),
-                  sizedBoxWT5,
-                  Text_Widget(
-                    text: "Download",
-                    fontSize: width/108,
-                    fontweight: wt500,
-                    color: const Color(0xff238D3E),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
-  Widget _buildStatusChip(String label, String count, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Text(
-        '$label $count',
-        style: GoogleFonts.poppins(
-          color: color == Colors.blue[600] ? Colors.white : Colors.blue[800],
-          fontSize: 12,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-    );
+  // Helper method to get status counts based on selected category
+  Map<String, int> _getStatusCountsForCategory(String category, PendingTasksProvider provider) {
+    print("categorycategory: $category");
+
+    switch (category) {
+      case 'Tickets Raised':
+        return {
+          'completed': provider.ticketRaised_ResolvedCount,
+          'attending': provider.ticketRaised_AttendingCount,
+          'pending': provider.ticketRaised_PendingCount,
+        };
+        
+      case 'Phone Orders':
+        return {
+          'completed': provider.phoneOrders_DeliveredCount,
+          'attending': provider.phoneOrders_AttendingCount,
+          'pending': provider.phoneOrders_PendingCount,
+        };
+        
+      case 'Location Shifted':
+        return {
+          'completed': provider.locationShifted_VerifiedCount,
+          'attending': provider.locationShifted_AttentingCount,
+          'pending': provider.locationShifted_PendingCount,
+        };
+        
+      case 'Return Product':
+        return {
+          'completed': provider.returnProduct_CompletedCount,
+          'attending': provider.returnProduct_AttentingCount,
+          'pending': provider.returnProduct_PendingCount,
+        };
+        
+      case 'Service Request':
+        return {
+          'completed': provider.serviceRequest_ResolvedCount,
+          'attending': provider.serviceRequest_AttendingCount,
+          'pending': provider.serviceRequest_PendingCount,
+        };
+        
+      case 'New Customer':
+        return {
+          'completed': provider.newCustomer_ActiveCount,
+          'attending': provider.newCustomer_AttendingCount,
+          'pending': provider.newCustomer_PendingCount,
+        };
+        
+      case 'New Connection':
+        return {
+          'completed': 0, // No completed count available
+          'attending': provider.newConnection_AttentingCount,
+          'pending': provider.newConnection_PendingCount,
+        };
+        
+      case 'Call Back':
+        return {
+          'completed': provider.callBack_ResolvedCount,
+          'attending': provider.callBack_AttendinglCount,
+          'pending': provider.callBack_PendingCount,
+        };
+        
+      case 'Other':
+        return {
+          'completed': 0, // No completed count available
+          'attending': provider.otherCall_AttentingCount,
+          'pending': provider.otherCall_PendingCount,
+        };
+        
+      case 'Cancelled Orders':
+      case 'Rescheduled Orders':
+        return {
+          'completed': 0,
+          'attending': 0,
+          'pending': 0,
+        };
+        
+      case 'All':
+        // For 'All', show totals across all call types
+        return {
+          'completed': provider.ticketRaised_ResolvedCount + 
+                       provider.callBack_ResolvedCount + 
+                       provider.serviceRequest_ResolvedCount +
+                       provider.returnProduct_CompletedCount,
+          'attending': provider.ticketRaised_AttendingCount + 
+                       provider.callBack_AttendinglCount + 
+                       provider.phoneOrders_AttendingCount +
+                       provider.locationShifted_AttentingCount +
+                       provider.newCustomer_AttendingCount +
+                       provider.serviceRequest_AttendingCount +
+                       provider.otherCall_AttentingCount +
+                       provider.returnProduct_AttentingCount +
+                       provider.newConnection_AttentingCount,
+          'pending': provider.ticketRaised_PendingCount + 
+                     provider.callBack_PendingCount + 
+                     provider.phoneOrders_PendingCount +
+                     provider.locationShifted_PendingCount +
+                     provider.newCustomer_PendingCount +
+                     provider.serviceRequest_PendingCount +
+                     provider.otherCall_PendingCount +
+                     provider.returnProduct_PendingCount +
+                     provider.newConnection_PendingCount,
+        };
+        
+      default:
+        return {
+          'completed': 0,
+          'attending': 0,
+          'pending': 0,
+        };
+    }
   }
 }
+
+
 
 // Tasks List Panel
 class TasksListPanel extends StatelessWidget {
@@ -1762,6 +1150,8 @@ class TasksListPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<PendingTasksProvider>(
       builder: (context, pendingTasksProvider, child) {
+
+
         // Show loading state
         if (pendingTasksProvider.isLoadingFetchpendingTask) {
           return const Center(
@@ -1806,16 +1196,18 @@ class TasksListPanel extends StatelessWidget {
         
         return Column(
           children: [
-            // List
+            const StatusSummaryBar(),
+
+        // List
             Expanded(
               child: ListView.builder(
                 itemCount: pendingTasksProvider.pendingTaskList.length,
                 itemBuilder: (context, index) {
                   final task = pendingTasksProvider.pendingTaskList[index];
-                  final taskProvider = Provider.of<PendingTaskProvider>(context, listen: false);
+                  final taskProvider = Provider.of<PendingTaskProviderNew>(context, listen: false);
                   return InkWell(
                     onTap: (){
-                      // Get the PendingTaskProvider to update selection
+                      // Get the PendingTaskProviderNew to update selection
                       taskProvider.selectTask(index);
                       taskProvider.changeThisPageValue('description');
                     },
@@ -1895,7 +1287,7 @@ class TasksListPanel extends StatelessWidget {
                                     
                                     // Call Type
                                     Text(
-                                      taskProvider._getDisplayCallType(task.callType),
+                                      taskProvider.getDisplayCallType(task.callType),
                                 style: GoogleFonts.poppins(
                                         color: Colors.grey[600],
                                   fontWeight: FontWeight.w400,
@@ -1963,17 +1355,17 @@ class TasksListPanel extends StatelessWidget {
                           const SizedBox(width: 16),
                           
                           // Assignee
-                          taskProvider._buildAssigneeChip((task.agentName?.isNotEmpty == true) ? task.agentName! : ""),
+                          taskProvider.buildAssigneeChip((task.agentName?.isNotEmpty == true) ? task.agentName! : ""),
                           
                           const SizedBox(width: 12),
                           
                           // Status Button
-                          taskProvider._buildStatusChip("Pending"),
+                          taskProvider.buildStatusChip("Pending"),
                           
                           const SizedBox(width: 12),
                           
                           // Edit Button
-                          taskProvider._buildEditButton(task, context),
+                          taskProvider.buildEditButton(task, context),
                         ],
                       ),
                     ),
@@ -2133,7 +1525,7 @@ class TaskListItem extends StatelessWidget {
     }
 
     // Get the icon path and color using the existing methods
-    final provider = PendingTaskProvider();
+    final provider = PendingTaskProviderNew();
     iconPath = provider.getIconForCallType(callType);
     color = provider.getColorForCallType(callType);
 
@@ -2294,7 +1686,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
               /// LEFT PANEL - List of tasks
               Expanded(
                 flex: 1,
-                child: Consumer<PendingTaskProvider>(
+                child: Consumer<PendingTaskProviderNew>(
                   builder: (context1, val, child) {
                     return Consumer<PendingTasksProvider>(
                       builder: (context, pendingTasksProvider, child) {
@@ -2524,7 +1916,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
               /// RIGHT PANEL - Task details
               Expanded(
                 flex: 3,
-                child: Consumer<PendingTaskProvider>(
+                child: Consumer<PendingTaskProviderNew>(
                   builder: (context11, val, child) {
                     return Container(
                       color: clFFFFFF,
@@ -2599,7 +1991,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         children: [
           Row(
             children: [
-              Consumer<PendingTaskProvider>(
+              Consumer<PendingTaskProviderNew>(
                 builder: (context, taskProvider, child) {
                   return Container(
                 padding: const EdgeInsets.all(8),
