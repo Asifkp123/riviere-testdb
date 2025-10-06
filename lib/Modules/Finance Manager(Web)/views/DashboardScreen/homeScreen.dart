@@ -40,6 +40,12 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Cashier(Web)/Views/corporate_ customers_for_cashier.dart';
+import '../../../Cashier(Web)/Views/coupon_book_sale_for_cashier.dart';
+import '../../../Cashier(Web)/Views/penalty_for_cashier.dart';
+import '../../../Cashier(Web)/Views/sales_by_card_for_cashier.dart';
+import '../../../Cashier(Web)/Views/sales_by_cash_for_cashier.dart';
+import '../../../Cashier(Web)/Views/sales_by_creditCustomers.dart';
 import '../../../Cashier(Web)/Views/total_recieved_amount_for_cashier.dart';
 import '../../../Cashier(Web)/Views/total_sales_amount_for_cashier.dart';
 import '../../Controllers/loginScreenController.dart';
@@ -436,36 +442,36 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                       Expanded(
                         child: sidebarProvider.showSalesByCard == true &&
                                 sidebarProvider.selectedIndex == 0
-                            ? SalesByCardDetailScreen()
+                            ? BottleLossForCashier(fromWhere: 'FINANCE')/// corporateCutomer
                             : sidebarProvider.showSalesByCash == true &&
                                     sidebarProvider.selectedIndex == 0
-                                ? SalesByCashDetailScreen()
+                                ? SalesByCashForCashier(fromWhere: "FINANCE",)/// salesBy cash
                                 : sidebarProvider.showSalesByCreditDetailScreen == true &&
                                         sidebarProvider.selectedIndex == 0
-                                    ? SalesByCreditDetailScreen()
+                                    ? SalesByCreditCutomersForCashier(fromWhere: 'FINANCE')/// credit sale
                                     : sidebarProvider.showSalesByOnlineCouponDetailScreen ==
                                                 true &&
                                             sidebarProvider.selectedIndex == 0
-                                        ? SalesByOnlineDetailScreen()
+                                        ? CorporateCustomersForCashier(fromWhere: 'FINANCE')
                                         : sidebarProvider.showCompanyAdjustmentDetailScreen ==
                                                     true &&
                                                 sidebarProvider.selectedIndex == 0
-                                            ? CompanyAdjustmentDetailScreen()
+                                            ? CouponBookSaleForCashier(fromWhere: 'FINANCE',) /// coupon sale
                                             : sidebarProvider.showPenaltyDetailScreen ==
                                                         true &&
                                                     sidebarProvider.selectedIndex ==
                                                         0
-                                                ? PenaltyDetailScreen()
+                                                ? shortageExcess(fromWhere: 'FINANCE', dataType: 'Shortage') /// shortage
                                                 : sidebarProvider.showSalesByOfflineCouponDetailScreen ==
                                                             true &&
                                                         sidebarProvider.selectedIndex ==
                                                             0
-                                                    ? SalesByOfflineDetailScreen()
+                                                     ? SalesByCardForCashier(fromWhere: "FINANCE",)/// salesBy card
                                                     : sidebarProvider.showCorporateCustomersDetailScreen ==
                                                                 true &&
                                                             sidebarProvider.selectedIndex ==
                                                                 0
-                                                        ? CorporateCustomerDetailScreen()
+                                                        ? DepositReturn(fromWhere: 'FINANCE')/// depositReturn
                                                         : sidebarProvider.showMaintenanceChargeDetailScreen ==
                                                                     true &&
                                                                 sidebarProvider.selectedIndex ==

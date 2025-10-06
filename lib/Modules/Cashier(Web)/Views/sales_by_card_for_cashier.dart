@@ -7,6 +7,8 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Finance Manager(Web)/Controllers/dashboardScreenController.dart';
+import '../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 import '../Controllers/casher_controller.dart';
@@ -27,14 +29,16 @@ class SalesByCardForCashier extends StatelessWidget {
 
                   Row(
                     children: [
-                      Consumer<HeadCashierDashboardScreenProvider>(
-                          builder: (context21,hcDPro,child) {
+                      Consumer2<HeadCashierDashboardScreenProvider,DashboardScreenProvider>(
+                          builder: (context21,hcDPro,dashPro,child) {
                             return InkWell(
                               onTap: () {
                                 if(fromWhere=="CASHIER"){
                                   back(context);
                                 }  else if(fromWhere=="HC"){
                                   hcDPro.showSalesByCashScreenHCBck();
+                                }else if(fromWhere=="FINANCE"){
+                                  dashPro.backSale();
                                 }
                                 else{
                                   hcDPro.showBackHeadCashierInfo();
@@ -259,6 +263,17 @@ class SalesByCardForCashier extends StatelessWidget {
                 ],
               );
             },
+          ): fromWhere=="FINANCE"
+              ? Consumer<FinanaceManagerMainProvider>(
+            builder: (context, hcProvider, child) {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildSummaryColumn('${hcProvider.totalCountByCard}', 'Count'),
+                  _buildSummaryColumn('${hcProvider.totalSalesByCardAmount} AED', 'Payments'),
+                ],
+              );
+            },
           ):
           Consumer<CashierProvider>(
               builder: (context21,cashierPro,child) {
@@ -351,6 +366,28 @@ class SalesByCardForCashier extends StatelessWidget {
     return Column(
       children: [
         _buildTableHeader(),
+        fromWhere=="FINANCE"?
+        Expanded(
+          child: Consumer<FinanaceManagerMainProvider>(
+              builder: (context34,cashierPro,child) {
+                return cashierPro.customersByPaymentTypeList.isNotEmpty?
+                  ListView.separated(
+                  itemCount: cashierPro.customersByPaymentTypeList.length,
+                  separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
+                  itemBuilder: (context, index) => _buildPaymentRow(cashierPro.customersByPaymentTypeList[index],index),
+                ):Container(
+                height: height/2,
+                alignment:Alignment.center,
+                child:  Text_Widget(
+                text: "No Data found",
+                fontSize: font14,
+                fontweight: wt500,
+                color: Colors.black,
+                ),
+                );
+              }
+          ),
+        ):
         Expanded(
           child: Consumer<CashierProvider>(
               builder: (context34,cashierPro,child) {
