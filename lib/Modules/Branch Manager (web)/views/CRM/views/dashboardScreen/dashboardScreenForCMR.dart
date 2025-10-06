@@ -8,6 +8,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/views/agentOverViewScreenTwo.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -17,8 +18,7 @@ class DashboardScreenForCMR extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenProviderForBM>(context);
-
-    ;
+    final bmPro = Provider.of<BranchManagerProvider>(context);
     return Scaffold(
       body: Container(
         color: whiteFFFF,
@@ -273,7 +273,10 @@ class DashboardScreenForCMR extends StatelessWidget {
                       ),
                     ),
                     InkWell(
-                      onTap: () => provider.showCustomerOnvacationScreen(),
+                      // onTap: () => provider.showCustomerOnvacationScreen(),
+                      onTap: (){
+                        provider.showCustomerOnvacationScreen();
+                      },
                       child: const CategoryContainer(
                         completedVisibility: false,
                         scale: 1,

@@ -85,6 +85,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Providers/MainProvider.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../Providers/branch_manager_provider.dart';
 
@@ -111,6 +112,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     int index = sidebarProvider.selectedIndex;
     print(sidebarProvider.selectedIndex.toString()+' FRKFJRF ');
     // ✅ Call function only once on selection
+    print("sjjjjjjjjjjj $index");
     switch (index) {
       case 0:
         break;
@@ -131,8 +133,12 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         branchProvider.fetchAllActivitiesLocationShiftedCount();
         branchProvider.fetchBranchInitalActivities('SHIFT_LOCATION');
         break;
+      case 14:
+        print("entered to 14 index");
+        final mainProvider = Provider.of<MainProvider>(context, listen: false);
+        branchProvider.refreshVacationCustomerReport(mainProvider);
+        break;
       case 20:
-
         break;
     // add other cases if needed
     }
