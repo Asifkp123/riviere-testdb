@@ -374,6 +374,7 @@ void selectStaffList(BuildContext context, String customer) {
                         onTap: () {
                           if (provider.jobRollsList.isNotEmpty) {
                             provider.jobRollsList[0].isJobRollSelected = false;
+
                             provider.selectedAgents.clear();
                             provider.selectedAll = false;
                             provider.notifyListeners();

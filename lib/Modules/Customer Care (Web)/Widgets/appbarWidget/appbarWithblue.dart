@@ -113,8 +113,10 @@ class appbarWithblue extends StatelessWidget {
 
                                     String? region = customers.first['REGION']?.toString() ?? '-';
                                     String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
-                                    String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
-                                    String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
+                                    String? routeID = (customers.first['ROUTE_ID'] != null &&
+                                        customers.first['ROUTE_ID'].toString().isNotEmpty)
+                                        ? customers.first['ROUTE_ID'].toString()
+                                        : customers.first['ROUTE_NUMBER']?.toString() ?? '-';                                    String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
                                     String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '-';
                                     // String? customerDsrBottles = customers.first['DSR_BOTTLES']?.toString() ?? '-';
                                     int? dstBottles = customers.first['DSR_BOTTLES'] ?? '0';
@@ -127,7 +129,7 @@ class appbarWithblue extends StatelessWidget {
                                       cusID,
                                       context,
                                       (region.isNotEmpty ? region ?? '-' : '-'),
-                                      (routID.isNotEmpty ? routID ?? '-' : '-'),
+                                      (routeID.isNotEmpty ? routeID ?? '-' : '-'),
                                       (routNumber.isNotEmpty ?routNumber ?? '-' : '-'),
                                       (customerPrice.isNotEmpty ?customerPrice ?? '-' : '-'),
                                       (dstBottles != null ?dstBottles ?? 0 : 0),
