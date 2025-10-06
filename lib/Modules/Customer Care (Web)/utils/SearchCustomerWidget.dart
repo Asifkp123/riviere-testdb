@@ -32,22 +32,9 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _focusNode.requestFocus();
     });
-    _focusNode.addListener(() {
-      if (!_focusNode.hasFocus) {
-        print("TextFormField lost focus");
-
-        // Check if this widget is still the current active route
-        if (ModalRoute.of(context)?.isCurrent ?? false) {
-          print("Still on SearchCustomerWidget page, requesting focus again");
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            _focusNode.requestFocus();
-          });
-        } else {
-          print("Not on this page anymore, skipping focus request");
-        }
-      }
-    });
-
+    
+    // Remove the aggressive focus listener that was causing JS errors
+    // The focus will be handled naturally by user interaction
   }
 
   @override
@@ -159,10 +146,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
         ),
       );
     }
-    // Re-request focus after search
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _focusNode.requestFocus();
-    });
+    // Focus will be handled naturally by the user interaction
   }
 
   @override

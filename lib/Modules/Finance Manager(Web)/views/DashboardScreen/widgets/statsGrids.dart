@@ -5,6 +5,9 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScre
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/statCard.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/totalAmountCard.dart';
 
+import '../../../../../Constants/my_functions.dart';
+import '../../../../Head Cashier/views/DashboardScreen/widgets/statCard.dart';
+import '../../../../Head Cashier/views/DashboardScreen/widgets/totalAmountCard.dart';
 import '../../../Controllers/financeManagerMainProvider.dart';
 
 class StatsGrid extends StatelessWidget {
@@ -14,6 +17,8 @@ class StatsGrid extends StatelessWidget {
       builder: (context2,value2,child) {
         return Consumer<FinanaceManagerMainProvider>(
           builder: (context, provider, child) {
+            double totalReceivedAmount = (provider.totalSalesByCashAmount + provider.totalSalesByCardAmount +
+                provider.shortageAmount) - provider.depositReturnedAmount.abs();
             return GridView(
               shrinkWrap: true,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -22,150 +27,199 @@ class StatsGrid extends StatelessWidget {
                   crossAxisSpacing: 16,
                   mainAxisExtent: 120),
               children: [
+
                 InkWell(
                   onTap: () {
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                    provider.fetchTotalProductsFromTotalSalesForHC(firstDate,endDate);
                     value2.showTotalSalesAmountScreen();
                   },
-                  child: TotalAmountCard(
+                  child: TotalAmountCardForHeadCashier(
                       title: "Total Sales Amount",
-                      amount: provider.totalSaleAmount?.toStringAsFixed(1) ?? '0',
+                      amount: amountFormat(provider.totalSalesAmount),
                       amountColor: blue3F9D),
                 ),
+
                 InkWell(
                   onTap: () {
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                    provider.fetchCustomersByCashReceivedForHC(firstDate,endDate);
                     value2.showTotalReceivedScreen();
                   },
-                  child: TotalAmountCard(
+                  child: TotalAmountCardForHeadCashier(
                       title: "Total Received Amount",
-                      amount: provider.cashReceived?.toStringAsFixed(1) ?? '0',
+                      amount: totalReceivedAmount.toString(),
                       amountColor: Colors.green),
                 ),
                 InkWell(
                   onTap: () {
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                    provider.fetchCustomersByPaymentType(firstDate,endDate,'CASH');
                     value2.showSalesByCashScreen();
                   },
-                  child: StatCard(
+                  child:  StatCardForHeadCashier(
                     color: Color(0xFFFFF7F1),
                     title: 'Sales By Cash',
-                    count: provider.salesByCashCount?.toString() ?? '0',
-                    amount: provider.salesByCash?.toStringAsFixed(1) ?? '0',
+                    count: provider.totalSalesByCashAmountCount.toString(),
+                    amount: provider.totalSalesByCashAmount.toString(),
                     icon: "assets/finantialManager/salesbycash.png",
                     themeColor: orange770A,
                   ),
                 ),
                 InkWell(
                   onTap: () {
-                    value2.showOfflineCouponScreen();
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                    provider.fetchCustomersByPaymentType(firstDate,endDate,'CARD');
+                    value2.showCardScreen();
                   },
-                  child: StatCard(
-                    color: Color(0xFFFDFAFF),
-                    title: 'Sales By Offline Coupon',
-                    count: provider.salesByOfflineCouponCount?.toString() ?? '0',
-                    amount: provider.salesByOfflineCoupon?.toStringAsFixed(1) ?? '0',
-                    icon: "assets/finantialManager/salesbyofflinecoupon.png",
-                    themeColor: blue51C2,
-                  ),
-                ),
-                InkWell(
-                  onTap: () {
-                    value2.showOnlineCouponScreen();
-                  },
-                  child: StatCard(
-                    color: Color(0xFFFBF6F3),
-                    title: 'Sales By Online Coupon',
-                    count: provider.salesByOnlineCouponCount?.toString() ?? '0',
-                    amount: provider.salesByOnlineCoupon?.toStringAsFixed(1) ?? '0',
-                    icon: "assets/finantialManager/salesbyonlinecoupon.png",
-                    themeColor: yellowB500,
-                  ),
-                ),
-                InkWell(
-                  onTap: () {
-                    value2.showSalesByCardScreen();
-                  },
-                  child: StatCard(
+                  child: StatCardForHeadCashier(
                     color: Color(0xFFE6FAFF),
                     title: 'Sales By Card',
-                    count: provider.salesByCardCount?.toString() ?? '0',
-                    amount: provider.salesByCard?.toStringAsFixed(1) ?? '0',
+                    count: provider.totalCountByCard.toString(),
+                    amount: provider.totalSalesByCardAmount.toString(),
                     icon: "assets/finantialManager/salesbycard.png",
                     themeColor: green7100,
                   ),
                 ),
                 InkWell(
                   onTap: () {
-                    value2.showPenaltyScreen();
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                    provider.fetchCustomersByPaymentType(firstDate,endDate,'CREDIT');
+                    value2.showCorporateCutomerScreen();
                   },
-                  child: StatCard(
-                      icon: "assets/finantialManager/penalty.png",
-                      themeColor: red70000,
-                      title: 'Bottle Loose',
-                      count: provider.penaltyCount?.toString() ?? '0',
-                      amount: provider.penalty?.toStringAsFixed(1) ?? '0',
-                      color: Color(0xFFFFF0F0)),
-                ),
-                InkWell(
-                  onTap: () {
-                    value2.showCompanyAdjustmentScreen();
-                  },
-                  child: StatCard(
-                      color: Color(0xFFF7FFFF),
-                      icon: "assets/finantialManager/companyadjustment.png",
-                      themeColor: greenC500,
-                      title: 'Company Adjustment',
-                      count: provider.companyAdjustmentCount?.toString() ?? '0',
-                      amount: provider.companyAdjustment?.toStringAsFixed(1) ?? '0'),
-                ),
-                InkWell(
-                  onTap: () {
-                    value2.showSalesByCreditScreen();
-                  },
-                  child: StatCard(
-                      color: Color(0xFFF0F0FF),
-                      icon: "assets/finantialManager/salesbycredit.png",
-                      themeColor: blueAFC2,
-                      title: 'Sales By Credit',
-                      count: provider.salesByCreditCount?.toString() ?? '0',
-                      amount: provider.salesByCredit?.toStringAsFixed(1) ?? '0'),
-                ),
-                InkWell(
-                  onTap: () {
-                    value2.showCorporateCustomersScreen();
-                  },
-                  child: StatCard(
+                  child: StatCardForHeadCashier(
                       color: Color(0xFFF0FCFF),
                       icon: "assets/finantialManager/corporatecustomer.png",
                       themeColor: blue8ED0,
                       title: 'Corporate Customers',
-                      subTitle2: 'Bottle Quantity',
-                      count: provider.corporateCustomerCount?.toString() ?? '0',
+                      count: provider.totalSalesByCorporateCustomersCount.toString(),
                       notShowAED: true,
-                      amount: provider.corporateCustomerAmount?.toStringAsFixed(1) ?? '0'),
+                      amount: provider.totalSalesByCorporateCustomers.toString()),
                 ),
                 InkWell(
                   onTap: () {
-                    value2.showMaintenanceChargeScreen();
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                    provider.fetchCustomersByPaymentType(firstDate,endDate,'LOST');
+                    value2.showBottleLoseScreen();
                   },
-                  child: StatCard(
-                      color: Color(0xFFFDf8FE),
-                      icon: "assets/finantialManager/maintenancecharge.png",
-                      themeColor: greenA500,
-                      title: 'Maintenance Charge',
-                      count: provider.maintenanceChargeCount?.toString() ?? '0',
-                      amount: provider.maintenanceChargeAmount?.toStringAsFixed(1) ?? '0'),
+                  child: StatCardForHeadCashier(
+                      icon: "assets/finantialManager/penalty.png",
+                      themeColor: red70000,
+                      title: 'Bottle Lost',
+                      count: provider.totalPenaltyCount.toString(),
+                      amount: provider.totalPenalty.toString(),
+                      color: Color(0xFFFFF0F0)),
                 ),
                 InkWell(
                   onTap: () {
-                    value2.showCouponBookSaleScreen();
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                    provider.fetchShortageOrExcess(firstDate,endDate,'Shortage');
+                    value2.showShortageScreen();
                   },
-                  child: StatCard(
-                      color: Color(0xFFFDFAFE),
-                      icon: 'assets/icons/coupan.png',
-                      themeColor: Color(0xFF9913A2),
-                      title: 'Coupon Book Sale',
-                      count: provider.couponBookSaleCount?.toString() ?? '0',
-                      amount: '${provider.couponBookSaleAmount?.toStringAsFixed(1) ?? '0'} AED'),
+                  child: StatCardForHeadCashier(
+                      icon: "assets/finantialManager/penalty.png",
+                      themeColor: Colors.redAccent,
+                      title: 'Shortage',
+                      count: provider.shortageCount.toString(),
+                      amount: provider.shortageAmount.toString(),
+                      color: Color(0xFFFFF5F5)),
                 ),
+                InkWell(
+                  onTap: () {
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                    provider.fetchCouponSales(firstDate,endDate,);
+                    value2.showCouponSale();
+                  },
+                  child: StatCardForHeadCashier(
+                    color: Color(0xFFF5F0FF),
+                    title: 'Sales By Coupon',
+                    count: provider.totalSalesCouponCount.toString(),
+                    amount: provider.totalSalesCouponAmount.toString(),
+                    icon: "assets/finantialManager/couponbooksale.png",
+                    themeColor: violet13A2,
+                  ),
+                ),
+                InkWell(
+                  onTap: () {
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                    provider.fetchCustomersCredit(firstDate,endDate,);
+                    value2.showSalesByCreditScreen();
+                  },
+                  child:  StatCardForHeadCashier(
+                    icon: "assets/images/company-enterprise-icon 1.png",
+                    themeColor: Colors.blueAccent,
+                    title: "Sales By Credit",
+                    count: provider.salesByCreditCountInfo.toString(),
+                    amount: provider.salesByCreditInfo.toString(),
+                    color: const Color(0xFFEFF6FF),
+                  ),
+                ),
+                InkWell(
+                  onTap: () {
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                    provider.fetchDepositReturns('',firstDate,endDate);
+                    value2.showDepositReturnScreen();
+                  },
+                  child: StatCardForHeadCashier(
+                    icon: "assets/images/company-enterprise-icon 1.png",
+                    themeColor: Colors.blueAccent,
+                    title: 'Deposit Returned',
+                    count: provider.depositReturnedCount.toString(),
+                    amount: provider.depositReturnedAmount.toString(),
+                    color: const Color(0xFFEFF6FF), // light background
+                  ),
+                ),
+                // InkWell(
+                //   onTap: () {
+                //     value2.showMaintenanceChargeScreen();
+                //   },
+                //   child: StatCard(
+                //       color: Color(0xFFFDf8FE),
+                //       icon: "assets/finantialManager/maintenancecharge.png",
+                //       themeColor: greenA500,
+                //       title: 'Maintenance Charge',
+                //       count: provider.maintenanceChargeCount?.toString() ?? '0',
+                //       amount: provider.maintenanceChargeAmount?.toStringAsFixed(1) ?? '0'),
+                // ),
+                // InkWell(
+                //   onTap: () {
+                //     value2.showCouponBookSaleScreen();
+                //   },
+                //   child: StatCard(
+                //       color: Color(0xFFFDFAFE),
+                //       icon: 'assets/icons/coupan.png',
+                //       themeColor: Color(0xFF9913A2),
+                //       title: 'Coupon Book Sale',
+                //       count: provider.couponBookSaleCount?.toString() ?? '0',
+                //       amount: '${provider.couponBookSaleAmount?.toStringAsFixed(1) ?? '0'} AED'),
+                // ),
               ],
             );
           },

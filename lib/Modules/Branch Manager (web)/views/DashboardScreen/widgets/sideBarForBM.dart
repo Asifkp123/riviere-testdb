@@ -46,7 +46,7 @@ class SidebarForBM extends StatelessWidget {
           sizedBoxHT25,
           ExpansionTile(
             showTrailingIcon: false,
-            shape: RoundedRectangleBorder(
+            shape: const RoundedRectangleBorder(
               side: BorderSide(color: Colors.transparent),
             ),
             backgroundColor: Colors.white,

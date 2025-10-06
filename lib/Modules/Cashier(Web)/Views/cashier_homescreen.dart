@@ -1537,12 +1537,12 @@ class CashierHomeScreen extends StatelessWidget {
                                               Consumer<CashierProvider>(
                                                 builder: (context25,cashierPro,child) {
                                                   // reportPro.totalReturnSalesAmount+reportPro.totalCancelledSalesAmount
-                                                  // print("💰 Total Sales by Cash: ${cashierPro.totalSalesByCashAmount}");
-                                                  // print("↩️ Deposit Returned Amount: ${cashierPro.depositReturnedAmount.abs()}");
-                                                  // print("📉 Shortage Amount: ${cashierPro.shortageAmount}");
-                                                  // print("➕ Excess Amount: ${cashierPro.excessAmount}");
+                                                  // print("Total Sales by Cash: ${cashierPro.totalSalesByCashAmount}");
+                                                  // print(" Deposit Returned Amount: ${cashierPro.depositReturnedAmount.abs()}");
+                                                  // print("Shortage Amount: ${cashierPro.shortageAmount}");
+                                                  // print(" Excess Amount: ${cashierPro.excessAmount}");
                                                     return Text_Widget(
-                                                      text: "${cashierPro.totalSalesByCashAmount + (cashierPro.shortageAmount - cashierPro.depositReturnedAmount.abs())} AED",
+                                                      text: "${(cashierPro.totalSalesByCashAmount + cashierPro.shortageAmount) - cashierPro.depositReturnedAmount.abs()} AED",
                                                       fontSize: 20,
                                                       fontweight: wt600,
                                                       color: whiteFFFF,

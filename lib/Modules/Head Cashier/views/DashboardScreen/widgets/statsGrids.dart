@@ -65,7 +65,6 @@ class StatsGridForHeadCashier extends StatelessWidget {
             final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
             DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
             DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
-            ;
 
             mainprovider.fetchCustomersByPaymentTypeForHeadCashier('CASH',adminRegionId,firstDate,endDate);
             // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);

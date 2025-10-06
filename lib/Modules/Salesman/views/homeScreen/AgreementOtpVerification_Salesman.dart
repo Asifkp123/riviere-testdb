@@ -140,7 +140,7 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                           salesmanPro.setReturnProductTotal();
                           final billId = DateTime.now().microsecondsSinceEpoch.toString();
                           final userData = await salesmanPro.getUserData();
-                          salesmanPro.productReturnAgreement(customerDetailsModel,billId,phoneOrderId,"RETURN_PRODUCT",ServiceProductModel.empty());
+                          salesmanPro.productReturnAgreement(customerDetailsModel,billId,phoneOrderId,"RETURN_PRODUCT","RETURN",ServiceProductModel.empty());
                           salesmanPro.notifyAgreementPdf(true);
                           salesmanPro.productReturnSuccessAlert(context,customerDetailsModel,billId,userData["phoneNumber"]??"",userData["job_role"]??"");
 

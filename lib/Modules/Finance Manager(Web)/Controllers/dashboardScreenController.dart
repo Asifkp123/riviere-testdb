@@ -62,7 +62,7 @@ class DashboardScreenProvider with ChangeNotifier {
   bool? showHeadCashierTotalSalesScreen;
   bool? showHeadCashierTotalReceivedScreen;
 
-  void showSalesByCardScreen() {
+  void showBottleLoseScreen() {
     showSalesByCard = true;
     notifyListeners();
   }
@@ -72,22 +72,22 @@ class DashboardScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void showPenaltyScreen() {
+  void showShortageScreen() {
     showPenaltyDetailScreen = true;
     notifyListeners();
   }
 
-  void showOfflineCouponScreen() {
+  void showCardScreen() {
     showSalesByOfflineCouponDetailScreen = true;
     notifyListeners();
   }
 
-  void showOnlineCouponScreen() {
+  void showCorporateCutomerScreen() {
     showSalesByOnlineCouponDetailScreen = true;
     notifyListeners();
   }
 
-  void showCompanyAdjustmentScreen() {
+  void showCouponSale() {
     showCompanyAdjustmentDetailScreen = true;
     notifyListeners();
   }
@@ -97,7 +97,7 @@ class DashboardScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void showCorporateCustomersScreen() {
+  void showDepositReturnScreen() {
     showCorporateCustomersDetailScreen = true;
     notifyListeners();
   }
@@ -253,6 +253,22 @@ class DashboardScreenProvider with ChangeNotifier {
     showPaymentHistoryScreen = false;
     showCorporateCustomer2DetailScreen = false;
 
+    notifyListeners();
+  }
+
+
+  void backSale(){
+    showTotalSalesAmountDetailScreen = false;
+    showTotalReceivedDetailScreen = false;
+    showSalesByCashHC = false;
+    showSalesByCard = false;
+    showSalesByCash = false;
+    showSalesByOfflineCouponDetailScreen = false;
+    showSalesByOnlineCouponDetailScreen = false;
+    showPenaltyDetailScreen = false;
+    showCompanyAdjustmentDetailScreen = false;
+    showCorporateCustomersDetailScreen = false;
+    showSalesByCreditDetailScreen = false;
     notifyListeners();
   }
 

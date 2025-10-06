@@ -397,6 +397,7 @@ for(var element in filterSalesByCardList){
 
   Future<void> fetchProductCounts({
     required String userId,
+    required String routeId,
     required DateTime startDate,
     required DateTime endDate,
   })
@@ -410,7 +411,7 @@ for(var element in filterSalesByCardList){
       notifyListeners();
 
 
-      final fiveGallonQuery = await db.collection("BILLS")
+      final fiveGallonQuery = await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -439,6 +440,7 @@ for(var element in filterSalesByCardList){
 
       // Populate products with initial count of 0
       for (var doc in productCategories.docs) {
+
         String categoryName = doc['PRODUCT_CATEGORY_NAME'];
         var productDetail = ProductDetail(
           productName: doc['PRODUCT_NAME'],
@@ -465,8 +467,7 @@ for(var element in filterSalesByCardList){
       }
 
       // Fetch bills
-      QuerySnapshot billSnapshot = await db
-          .collection("BILLS")
+      QuerySnapshot billSnapshot = await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -477,12 +478,10 @@ for(var element in filterSalesByCardList){
       if (billSnapshot.docs.isNotEmpty) {
         for (var billDoc in billSnapshot.docs) {
           Map<String, dynamic> billData = billDoc.data() as Map<String, dynamic>;
-
           if (billData.containsKey("PRODUCTS")) {
             Map<String, dynamic> productsData = billData["PRODUCTS"];
-            Map<String, dynamic> couponData = billData["COUPON_DATA"];
-
-            for (var product in productsByCategory['Pet Bottles']!) {
+            Map<String, dynamic>? couponData = billData["COUPON_DATA"];
+            for (var product in productsByCategory['Pet Bottles']??[]) {
               final productName = product['productName'];
               final productId = product['productId'];
               final imageUrl = product['imageUrl'];
@@ -491,6 +490,7 @@ for(var element in filterSalesByCardList){
               double totalProductAmount = 0.0;
 
               for (var entry in productsData.entries) {
+                print("eentered tooooooooooooooooooo petbottles");
                 final productInfo = entry.value;
 
                 if (productInfo['PRODUCT_ID'] == productId) {
@@ -550,7 +550,7 @@ for(var element in filterSalesByCardList){
             // }
 
 
-            for (var product in productsByCategory['Accessories']!) {
+            for (var product in productsByCategory['Accessories']??[]) {
               final productName = product['productName'];
               final productId = product['productId'];
               final imageUrl = product['imageUrl'];
@@ -567,6 +567,7 @@ for(var element in filterSalesByCardList){
                   final String agreementType = productInfo['AGREEMENT_TYPE'] ?? '';
                   final double unitPrice = (productInfo['PRICE'] ?? 0).toDouble();
                   if(agreementType=="NEW"||agreementType=="EXTRA"||agreementType=="NIL"){
+                  // if(agreementType=="NEW"||agreementType=="EXTRA"){
                     totalProductCount += productCount;
                   }
                   if (productSaleType == "Sale") {
@@ -580,13 +581,15 @@ for(var element in filterSalesByCardList){
               const String targetProductId = "1747819277742";
 
               if (productId == targetProductId) {
-                couponData.forEach((key, couponInfo) {
-                  if (couponInfo['COUPON_ID'] == targetCouponId) {
-                    final int couponQuantity = (couponInfo['QUANTITY'] ?? 0).toInt();
-                    totalProductCount += couponQuantity;
-                    print("Coupon applied: +$couponQuantity for $productId");
-                  }
-                });
+                if(couponData!=null){
+                  couponData.forEach((key, couponInfo) {
+                    if (couponInfo['COUPON_ID'] == targetCouponId) {
+                      final int couponQuantity = (couponInfo['QUANTITY'] ?? 0).toInt();
+                      totalProductCount += couponQuantity;
+                      print("Coupon applied: +$couponQuantity for $productId");
+                    }
+                  });
+                }
               }
 
               if (totalProductCount > 0) {
@@ -603,7 +606,7 @@ for(var element in filterSalesByCardList){
 
 
 
-            for (var product in productsByCategory['Others']!) {
+            for (var product in productsByCategory['Others']??[]) {
               final productName = product['productName'];
               final productId = product['productId'];
               final imageUrl = product['imageUrl'];

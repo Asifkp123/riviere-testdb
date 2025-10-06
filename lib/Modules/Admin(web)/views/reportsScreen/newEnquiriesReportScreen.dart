@@ -10,13 +10,14 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart' hide DropdownButtonReportExample;
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 
 import '../../controllers/admin_controllers.dart';
 import '../../models/new_enquiry_report_model.dart';
+import 'allCustomersScreen.dart';
 
 class NewEnquiriesReportScreen extends StatelessWidget {
   NewEnquiriesReportScreen({super.key});
@@ -27,8 +28,8 @@ class NewEnquiriesReportScreen extends StatelessWidget {
     'Region',
     'Route',
     'Date&Time',
-    'Staff',
-    'Sales Executive',
+    'Staff Type',
+    'Staff Name',
     'Customer Type',
     'Customer Name',
     'Customer ID',
@@ -140,7 +141,6 @@ class NewEnquiriesReportScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(context);
-    final homeProvider = Provider.of<AdminProviderTwo>(context);
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
       body: SingleChildScrollView(
@@ -153,7 +153,7 @@ class NewEnquiriesReportScreen extends StatelessWidget {
             ),
           ),
           child: Consumer<AdminProvider>(
-            builder: (context, adminPro, child) {
+            builder: (context1, adminPro, child) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -167,7 +167,7 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                           spreadRadius: 1,
                           blurRadius: 2,
                           offset:
-                              const Offset(0, 4), // changes position of shadow
+                              const Offset(0, 4),
                         ),
                       ],
                     ),
@@ -272,7 +272,7 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                 flex: 1,
                                 child: InkWell(
                                   onTap: () {
-                                    homeProvider.selectFromDate(context);
+                                    adminPro.selectFromDateEnquiryReport(context);
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
@@ -292,18 +292,19 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                     ),
                                     child: Row(
                                       mainAxisAlignment:
-                                          MainAxisAlignment.spaceAround,
+                                      MainAxisAlignment.spaceAround,
                                       children: [
                                         Text(
-                                          homeProvider
-                                              .formattedSelectedFromDate,
-                                          style: TextStyle(
+                                          adminPro.fromEnquiryReportDate != null
+                                              ? DateFormat('dd-MM-yyyy').format(adminPro.fromEnquiryReportDate!)
+                                              : 'From Date',
+                                          style: const TextStyle(
                                             fontSize: 15,
                                           ),
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                         SizedBox(width: 5),
-                                        Icon(
+                                        const Icon(
                                           Icons.calendar_month,
                                           color: grey5454,
                                           size: 24,
@@ -313,12 +314,12 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              SizedBox(width: 16.0),
+                              const SizedBox(width: 16.0),
                               Expanded(
                                 flex: 1,
                                 child: InkWell(
                                   onTap: () {
-                                    homeProvider.selectToDate(context);
+                                    adminPro.selectToDateEnquiryReport(context);
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
@@ -338,17 +339,19 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                     ),
                                     child: Row(
                                       mainAxisAlignment:
-                                          MainAxisAlignment.spaceAround,
+                                      MainAxisAlignment.spaceAround,
                                       children: [
                                         Text(
-                                          homeProvider.formattedSelectedToDate,
-                                          style: TextStyle(
+                                          adminPro.toEnquiryReportDate != null
+                                              ? DateFormat('dd-MM-yyyy').format(adminPro.toEnquiryReportDate!)
+                                              : 'To Date',
+                                          style: const TextStyle(
                                             fontSize: 15,
                                           ),
                                           overflow: TextOverflow.ellipsis,
                                         ),
-                                        SizedBox(width: 5),
-                                        Icon(
+                                        const SizedBox(width: 5),
+                                        const Icon(
                                           Icons.calendar_month,
                                           color: grey5454,
                                           size: 24,
@@ -358,7 +361,7 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              SizedBox(width: 16.0),
+                              const SizedBox(width: 16.0),
                               Expanded(
                                   flex: 1,
                                   child: Container(
@@ -374,49 +377,55 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                       ],
                                     ),
                                     child: DropdownButtonExample(
-                                      options: [
-                                        'Selected Region',
-                                        'All',
-                                        'Dubai',
-                                        'Sharjah',
-                                        'Al Ain',
-                                        'Ajman',
-                                        'Abu Dhabi'
-                                      ],
-                                      initialValue: 'Selected Region',
+                                      options: adminPro.regionListForRepost,
+                                      initialValue: adminPro.selectedRegionForCustomerReport,
+                                      onChanged: (region) => adminPro.onRegionNewEnquiryChanged(region),
                                     ),
                                   )),
                               SizedBox(width: 16.0),
                               Expanded(
                                   flex: 1,
                                   child: Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: CustomAutocomplete(
-                                      showTitle: false,
-                                      title: "",
-                                      hintText: "Select Route",
-                                      options: const [
-                                        '101',
-                                        '102',
-                                        '103',
-                                        '104',
-                                        '105',
-                                        '106'
-                                      ],
-                                      onSelected: (String selection) {},
-                                      borderRadius: 30,
-                                      borderColor: grey,
-                                    ),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(30),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.grey.withOpacity(0.5),
+                                            spreadRadius: 1,
+                                            blurRadius: 2,
+                                            offset: const Offset(0, 1),
+                                          ),
+                                        ],
+                                      ),
+                                      child: CustomAutocomplete(
+                                        key: ValueKey(
+                                            adminPro.selectedRegionForCustomerReport),
+                                        showTitle: false,
+                                        onChanged: (v){
+                                          if(v!=null||v.isNotEmpty){
+                                            adminPro. setSelectedRouteForCustomerReport(v);
+                                          }else{
+
+                                            adminPro. setSelectedRouteForCustomerReport('Route');
+                                          }
+                                        },
+                                        title: "",
+                                        hintText: "Routes",
+                                        hintTextSize: 16,
+                                        options: adminPro.getRoutesByRegion(
+                                            context,
+                                            adminPro.selectedRegionForCustomerReport),
+                                        onSelected: (String? selection) {
+                                          if (selection != null) {
+                                            adminPro.setSelectedRouteForCustomerReport(
+                                                selection);
+                                            print('Selected Route: $selection');
+                                          }
+                                        },
+                                        borderRadius: 30,
+                                        borderColor: grey9B9B,
+                                        showShadow: true,
+                                      )
                                   )),
                             ],
                           ),
@@ -425,12 +434,21 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                         SizedBox(width: 10.0),
                         // Expanded(flex: 2, child: SizedBox()),
                         Consumer<AdminProvider>(
-                          builder: (context,v,child) {
+                          builder: (context1,v,child) {
                             return Row(
                               children: [
                                 InkWell(
                                   onTap: (){
-                                    v.fetchInitialNewEnquiryReport(queryText: adminPro.enquirySearchController.text);
+                                    v.fetchInitialNewEnquiryReport(
+                                      salesExecutiveQuery: v.selectedValueforreport,
+                                      fromDate: v.fromEnquiryReportDate,
+                                      toDate: v.toEnquiryReportDate,
+                                      queryText: adminPro.enquirySearchController.text,
+                                      regionQuery:v.selectedRegionForCustomerReport,
+                                      routeNumber: v.selectedRouteNoForReport,
+                                      customerTypeQuery:v.selectedCustomerTypeForReport,
+
+                                    );
                                   },
                                   child: Container(
                                     padding: EdgeInsets.symmetric(
@@ -457,42 +475,50 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(width: 10.0),
-                                Container(
-                                    height: 50,
-                                    width: 50,
-                                    padding: EdgeInsets.all(10),
-                                    decoration: BoxDecoration(
-                                      border: Border.all(color: grey),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Center(
-                                      child: Icon(
-                                        Icons.replay,
-                                        size: 30,
-                                        color: black0000,
+                                InkWell(
+                                  onTap: () => adminPro.refreshNewEnquiryReport(context),
+                                  child: Container(
+                                      height: 50,
+                                      width: 50,
+                                      padding: EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        border: Border.all(color: grey),
+                                        shape: BoxShape.circle,
                                       ),
-                                    )),
+                                      child: Center(
+                                        child: Icon(
+                                          Icons.replay,
+                                          size: 30,
+                                          color: black0000,
+                                        ),
+                                      )),
+                                ),
                               ],
                             );
                           }
                         ),
                         sizedBoxWT10,
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 12),
-                          decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(30),
-                              border: Border.all(color: blue3F9D)),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                'assets/icons/excel.png',
-                                scale: 4,
-                                color: blue3F9D,
-                              ),
-                            ],
+                        InkWell(
+                          onTap: (){
+                            adminPro.downloadFilteredNewEnquiryAsExcelWeb(adminPro.filterNewEnquiryReportList,adminPro.fromEnquiryReportDate,adminPro.toEnquiryReportDate);
+                          },
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                                vertical: 12, horizontal: 12),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(30),
+                                border: Border.all(color: blue3F9D)),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/icons/excel.png',
+                                  scale: 4,
+                                  color: blue3F9D,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -518,8 +544,8 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          child: DropdownButtonExample(
-                            options: [
+                          child: DropdownNewButtonExample(
+                            options: const [
                               'Customer Type',
                               'Residence Customer',
                               'Corporate customer',
@@ -527,71 +553,39 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                               'Shop',
                             ],
                             initialValue: 'Customer Type',
+
+                              onChanged: (String? selection) {
+                                if (selection != null) {
+                                  adminPro.setSelecteedCustomerTypeForCustomerReport(
+                                      selection);
+                                  print('Selected type: $selection');
+                                }}
                           ),
                         ),
                         sizedBoxWT10,
-                        Container(
-                          width: 200,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: DropdownButtonExample(
-                            options: [
-                              'Sales Executive',
-                              'John Doe',
-                              'Jane Smith',
-                              'Michael Brown',
-                              'Emily Davis',
-                              'Chris Green',
-                              'David Wilson',
-                              'Patricia White',
-                              'Daniel Martinez',
-                              'Linda Lewis',
-                              'Paul Walker',
-                            ],
-                            initialValue: 'Sales Executive',
-                          ),
+                        Consumer<AdminProvider>(
+                            builder: (context, adminPro, _) {
+                              return Container(
+                                width: 200,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(30),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.grey.withOpacity(0.5),
+                                      spreadRadius: 1,
+                                      blurRadius: 2,
+                                      offset: const Offset(0, 1),
+                                    ),
+                                  ],
+                                ),
+                                child: DropdownButtonReportExample(
+
+                                  initialValue: 'Staff Name',
+                                ),
+                              );
+                            }
                         ),
-                        sizedBoxWT10,
-                        Container(
-                          width: 200,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: DropdownButtonExample(
-                            options: [
-                              'Salesman',
-                              'George King',
-                              'Sarah Hall',
-                              'Henry Scott',
-                              'Laura Young',
-                              'Irene Baker',
-                              'Kevin Nelson',
-                              'Jackie Perez',
-                              'Louis Turner',
-                              'Karen Roberts',
-                              'Mark Phillips',
-                              'Jackie Evans'
-                            ],
-                            initialValue: 'Salesman',
-                          ),
-                        ),
+
                       ],
                     ),
                   ),
@@ -617,7 +611,7 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                 // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
                               ),
                             )
-                                :PaginationCustomerWidget()
+                                :PaginationEnquiryWidget()
                         );
                       }
                   ),
@@ -632,8 +626,8 @@ class NewEnquiriesReportScreen extends StatelessWidget {
 
 
 }
-class PaginationCustomerWidget extends StatelessWidget {
-  const PaginationCustomerWidget({Key? key}) : super(key: key);
+class PaginationEnquiryWidget extends StatelessWidget {
+  const PaginationEnquiryWidget({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -648,39 +642,41 @@ class PaginationCustomerWidget extends StatelessWidget {
           onPageSelected: (pageIndex, callType) {
             provider.fetchNewEnquiryReportAtPage(
               pageIndex,
-              // routeNumber: provider.selectedRouteNoForReport,
-              // serviceDayQuery: provider.selectedServiceDayForReport,
-              // regionQuery: provider.selectedRegionForCustomerReport,
-              // dsrBottlesQuery: provider.dsrbottlecontroller.text,
+              salesExecutiveQuery: provider.selectedValueforreport,
+              fromDate: provider.fromEnquiryReportDate,
+              toDate: provider.toEnquiryReportDate,
               queryText: provider.enquirySearchController.text,
-              fromDate: provider.fromCustomerReportDate,
-              toDate: provider.toCustomerReportDate,
+              regionQuery:provider.selectedRegionForCustomerReport,
+              routeNumber: provider.selectedRouteNoForReport,
+              customerTypeQuery:provider.selectedCustomerTypeForReport,
+
+
             );
           },
           onPreviousPage: () {
             provider.fetchNewEnquiryReportAtPage(
               provider.newEnquiryCurrentPageIndex - 1,
-              // routeNumber: provider.selectedRouteNoForReport,
-              //
-              // serviceDayQuery: provider.selectedServiceDayForReport,
-              // regionQuery: provider.selectedRegionForCustomerReport,
-              // dsrBottlesQuery: provider.dsrbottlecontroller.text,
+              salesExecutiveQuery: provider.selectedValueforreport,
+              fromDate: provider.fromEnquiryReportDate,
+              toDate: provider.toEnquiryReportDate,
               queryText: provider.enquirySearchController.text,
-              // fromDate: provider.fromCustomerReportDate,
-              // toDate: provider.toCustomerReportDate,
+              regionQuery:provider.selectedRegionForCustomerReport,
+              routeNumber: provider.selectedRouteNoForReport,
+              customerTypeQuery:provider.selectedCustomerTypeForReport,
+
             );
           },
           onNextPage: (callType) {
             provider.fetchNewEnquiryReportAtPage(
               provider.newEnquiryCurrentPageIndex + 1,
-              // routeNumber: provider.selectedRouteNoForReport,
-              //
-              // serviceDayQuery: provider.selectedServiceDayForReport,
-              // regionQuery: provider.selectedRegionForCustomerReport,
-              // dsrBottlesQuery: provider.dsrbottlecontroller.text,
+              salesExecutiveQuery: provider.selectedValueforreport,
+              fromDate: provider.fromEnquiryReportDate,
+              toDate: provider.toEnquiryReportDate,
               queryText: provider.enquirySearchController.text,
-              // fromDate: provider.fromCustomerReportDate,
-              // toDate: provider.toCustomerReportDate,
+              regionQuery:provider.selectedRegionForCustomerReport,
+              routeNumber: provider.selectedRouteNoForReport,
+              customerTypeQuery:provider.selectedCustomerTypeForReport,
+
             );
           },
           // Optional: Customize colors
@@ -689,6 +685,94 @@ class PaginationCustomerWidget extends StatelessWidget {
           borderColor: const Color(0xFF9B9B9B),
           textColor: const Color(0xFF111111),
           selectedTextColor: Colors.white,
+        );
+      },
+    );
+  }
+}
+class AutocompleteReportExample extends StatelessWidget {
+  final String initialValue;
+  final ValueChanged<String>? onChanged;
+
+  const AutocompleteReportExample({
+    Key? key,
+    required this.initialValue,
+    this.onChanged,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AdminProvider>(
+      builder: (context, dropdownProvider, child) {
+        final List<String> items = dropdownProvider.salesExecutiveNames.toSet().toList();
+
+        return Container(
+          decoration: BoxDecoration(
+            color: whiteFFFF,
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: grey9B9B),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Autocomplete<String>(
+            initialValue: TextEditingValue(
+              text: dropdownProvider.selectedValueforreport.isEmpty
+                  ? initialValue
+                  : dropdownProvider.selectedValueforreport,
+            ),
+            optionsBuilder: (TextEditingValue textEditingValue) {
+              if (textEditingValue.text.isEmpty) {
+                return items;
+              }
+              return items.where((String option) {
+                return option.toLowerCase().contains(textEditingValue.text.toLowerCase());
+              });
+            },
+            onSelected: (String value) {
+              dropdownProvider.updateSelectedValue(value);
+              if (onChanged != null) {
+                onChanged!(value);
+              }
+            },
+            fieldViewBuilder: (BuildContext context,
+                TextEditingController textEditingController,
+                FocusNode focusNode,
+                VoidCallback onFieldSubmitted) {
+              return TextField(
+                controller: textEditingController,
+                focusNode: focusNode,
+                style: const TextStyle(color: Colors.black),
+                decoration: const InputDecoration(
+                  border: InputBorder.none,
+                  suffixIcon: Icon(Icons.keyboard_arrow_down, color: Colors.black),
+                ),
+              );
+            },
+            optionsViewBuilder: (BuildContext context,
+                AutocompleteOnSelected<String> onSelected,
+                Iterable<String> options) {
+              return Align(
+                alignment: Alignment.topLeft,
+                child: Material(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(10),
+                  child: ListView.builder(
+                    padding: EdgeInsets.zero,
+                    itemCount: options.length,
+                    shrinkWrap: true,
+                    itemBuilder: (BuildContext context, int index) {
+                      final String option = options.elementAt(index);
+                      return ListTile(
+                        title: Text(option),
+                        onTap: () {
+                          onSelected(option);
+                        },
+                      );
+                    },
+                  ),
+                ),
+              );
+            },
+          ),
         );
       },
     );

@@ -595,7 +595,7 @@ class AllCustomersScreen extends StatelessWidget {
                               ],
                             ),
                             child: DropdownNewButtonExample(
-                              options: [
+                              options: const [
                                 'Service Day',
                                 'Monday',
                                 'Tuesday',
@@ -716,8 +716,7 @@ class AllCustomersScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Column(
                       children: [
-                        _buildDataTable(headingsForCustomerConsumption,
-                            convertCustomerReportToRows(adminPro.filterCustomersReportList), context),
+                        _buildDataTable(headingsForCustomerConsumption, convertCustomerReportToRows(adminPro.filterCustomersReportList), context),
               Consumer<AdminProvider>(
                 builder: (context,va,child) {
                   return Padding(
@@ -1377,6 +1376,7 @@ class DropdownButtonReportExample extends StatelessWidget {
                 }
               }
             },
+
             underline: const SizedBox(),
             isExpanded: true,
             style: const TextStyle(color: Colors.black),
@@ -1394,18 +1394,31 @@ class DropdownButtonReportExample extends StatelessWidget {
               }).toList();
             },
             items: dropdownProvider.salesExecutiveNames
+                .toSet() // removes duplicates
                 .map<DropdownMenuItem<String>>((String value) {
               return DropdownMenuItem<String>(
                 value: value,
                 child: Text(value),
               );
             }).toList(),
+
           ),
         );
       },
     );
   }
 }
-String getValidDropdownValue(List<String> list, String value, String fallback) {
-  return list.contains(value) ? value : fallback;
+// String getValidDropdownValue(List<String> list, String value, String fallback) {
+//   return list.contains(value) ? value : fallback;
+// }
+String getValidDropdownValue(
+    List<String> items, String selectedValue, String fallback) {
+  if (items.contains(selectedValue)) {
+    return selectedValue;
+  }
+  // If fallback not in list, return first item or empty string
+  if (items.contains(fallback)) {
+    return fallback;
+  }
+  return items.isNotEmpty ? items.first : '';
 }

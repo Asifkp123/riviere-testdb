@@ -14,6 +14,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../SalesManager/Widgets/showBottomSheet/showBottomSheetSalesManager.dart';
 import '../../controllers/customerStatusScreenController.dart';
@@ -258,14 +259,16 @@ class CurrentStatusScreen extends StatelessWidget {
                           Consumer2<SaleReportScreenProvider,SalesManProvider>(
                               builder: (context13,salesReportPro,salesmanPro,child) {
                                 return InkWell(
-                                  onTap: () {
+                                  onTap: () async {
                                     DateTime day = DateTime.now();
                                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                     String formattedDate = DateFormat('dd-MM-yyyy').format(day);
                                     salesmanPro.updateHomeDate(formattedDate,day);
-                                    salesReportPro.fetchProductCounts(userId: userId,startDate:firstDate ,endDate: endDate);
-                                    callNext(ProductWiseSaleScreen(userId: userId,), context);
+                                    SharedPreferences prefs = await SharedPreferences.getInstance();
+                                    List<String>? routeId = prefs.getStringList('routeId')??[];
+                                    salesReportPro.fetchProductCounts(userId: userId,startDate:firstDate ,endDate: endDate, routeId:routeId.first );
+                                    callNext(ProductWiseSaleScreen(userId: userId, routeId:routeId.first ,), context);
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.only(left: 15,top: 5,bottom: 5),

@@ -7,6 +7,8 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Finance Manager(Web)/Controllers/dashboardScreenController.dart';
+import '../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 import '../Controllers/casher_controller.dart';
@@ -27,8 +29,8 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Consumer<HeadCashierDashboardScreenProvider>(
-                          builder: (context21,hcDPro,child) {
+                        Consumer2<HeadCashierDashboardScreenProvider,DashboardScreenProvider>(
+                          builder: (context21,hcDPro,dashPro,child) {
                             print("frome............"+fromWhere);
                             return InkWell(
                               onTap: () {
@@ -39,6 +41,8 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                                   hcDPro.backToPreviousScreen();
                                   }else if(fromWhere=="HC"){
                                   hcDPro.showBackHeadCashierInfoRc();
+                                }else if(fromWhere=="FINANCE"){
+                                  dashPro.backSale();
                                 }
                                 else{
                                   hcDPro.backToPreviousScreen();
@@ -215,6 +219,18 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                 color: greenCB00,
               );
             },
+          ): fromWhere == "FINANCE"
+              ? Consumer<FinanaceManagerMainProvider>(
+            builder: (context, hcProvider, child) {
+              return Text_Widget(
+                text: "${amountFormat(
+                    (hcProvider.totalSalesByCashAmount + hcProvider.totalSalesByCardAmount+ hcProvider.shortageAmount) - hcProvider.depositReturnedAmount.abs()
+                )} AED",
+                fontSize: 32,
+                fontweight: wt800,
+                color: greenCB00,
+              );
+            },
           ): fromWhere == "HC"?
           Consumer<HeadCashierMainProvider>(
             builder: (context32,cashier,child) {
@@ -272,6 +288,28 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
     return Column(
       children: [
         _buildTableHeader(),
+        fromWhere == "FINANCE"?
+        Expanded(
+          child: Consumer<FinanaceManagerMainProvider>(
+              builder: (context34,cashierPro,child) {
+                return cashierPro.customersByCashReceivedList.isNotEmpty?
+                ListView.separated(
+                  itemCount: cashierPro.customersByCashReceivedList.length,
+                  separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
+                  itemBuilder: (context, index) => _buildPaymentRow(cashierPro.customersByCashReceivedList[index],index),
+                ):Container(
+                  height: height/2,
+                  alignment:Alignment.center,
+                  child:  Text_Widget(
+                    text: "No Data found",
+                    fontSize: font14,
+                    fontweight: wt500,
+                    color: Colors.black,
+                  ),
+                );
+              }
+          ),
+        ):
         Expanded(
           child: Consumer<CashierProvider>(
               builder: (context34,cashierPro,child) {
