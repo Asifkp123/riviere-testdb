@@ -957,7 +957,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
         cashierSalesReportAmountList = [
           totalSalesAmount, // index 0 totel sale amount
           // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
-          (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs(),
+          (totalSalesByCashAmount + totalSalesByCardAmount) - depositReturnedAmount.abs(),
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
@@ -984,7 +984,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
       } else {
         cashierSalesReportAmountList = [
           totalSalesAmount, // index 0
-          (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs(),  // index 1 total received amount
+          (totalSalesByCashAmount + totalSalesByCardAmount) - depositReturnedAmount.abs(),  // index 1 total received amount
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
