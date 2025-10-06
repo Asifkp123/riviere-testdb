@@ -175,7 +175,7 @@ class CashierSettlementProvider with ChangeNotifier {
   //     notifyListeners();
   //   }
   // }
-  Future<void> fetchSettlements({bool isRefresh = false, int? pageNumber}) async {
+  Future<void> fetchSettlements({bool isRefresh = false, int? pageNumber,String? from}) async {
     if (_isLoading && !isRefresh) return;
     print("Fetching settlements, isRefresh: $isRefresh, pageNumber: $pageNumber");
 
@@ -206,9 +206,20 @@ class CashierSettlementProvider with ChangeNotifier {
 
     try {
       Query query = _settlementReports;
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? userRegionId = prefs.getString('regionId');
-      print("Region ID: $userRegionId");
+
+      // SharedPreferences prefs = await SharedPreferences.getInstance();
+      // String? userRegionId = prefs.getString('regionId');
+      // print("Region ID: $userRegionId");
+      String? userRegionId;
+
+      if (from == "head") {
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        userRegionId = prefs.getString('staffRegionId');
+      }
+      else {
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        userRegionId = prefs.getString('regionId');
+      }
 
       // 1. Region Filter
       if (userRegionId != null && userRegionId.isNotEmpty) {
