@@ -7,38 +7,36 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 
+import '../../models/shifted_customers_model.dart';
+
 class ShiftedCustomersReportScreen extends StatelessWidget {
   ShiftedCustomersReportScreen({super.key});
 
-  List<String> generateRoutes() {
-    return List.generate(
-      55,
-      (index) => 'Route-${101 + index}',
-    );
-  }
+
 
   List<String> headingsForShiftCustomer = [
+    'SL',
     'Region',
     'Route',
     'Date&Time',
-    'Staff',
-    'Sales Executive',
+    'Staff Type',
+    'Staff Name',
     'Customer Type',
     'Customer Name',
     'Customer ID',
     'Phone Number',
     'Service Day',
     'DSR Bottles',
-    'Address',
     'Building Name',
-    'Building Number',
     'Floor',
     'Room Number',
     'Shifted Region',
@@ -49,216 +47,39 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
     'Shifted Floor',
     'Shifted Room Number',
   ];
-  List<List<String>> rowDataForShiftCustomer = [
-    [
-      'Dubai',
-      'Route-101',
-      '30/09/2024 10:30 AM',
-      'Salesman',
-      'Jane Smith',
-      'Residential',
-      'Alice Johnson',
-      'CUST001',
-      '0501234567',
-      'Monday',
-      '5',
-      '123 Main St',
-      'Building A',
-      '12',
-      '10',
-      '101',
-      'Sharjah',
-      'Route-101',
-      'Sheikh Zayed Road, Sharjah',
-      'SkyView Tower',
-      '83',
-      '2',
-      '123',
-    ],
-    [
-      'Abu Dhabi',
-      'Route-102',
-      '02/01/2023 10:30 AM',
-      'Salesman',
-      'John Doe',
-      'Commercial',
-      'Grace Adams',
-      'CUST002',
-      '0502345678',
-      'Tuesday',
-      '6',
-      '456 Elm St',
-      'Building B',
-      '10',
-      '5',
-      '202',
-      'Dubai',
-      'Route-102',
-      'Sheikh Zayed Road, Dubai',
-      'SkyView Tower',
-      '83',
-      '2',
-      '123',
-    ],
-    [
-      'Al Ain',
-      'Route-103',
-      '03/01/2023 10:30 AM',
-      'Salesman',
-      'Charlie Harris',
-      'Residential',
-      'Hannah Carter',
-      'CUST003',
-      '0503456789',
-      'Wednesday',
-      '7',
-      '789 Pine St',
-      'Building C',
-      '10',
-      '8',
-      '303',
-      'Sharjah',
-      'Route-103',
-      'Sheikh Zayed Road, Sharjah',
-      'SkyView Tower',
-      '83',
-      '2',
-      '123',
-    ],
-    [
-      'Ajman',
-      'Route-104',
-      '04/01/2023 10:30 AM',
-      'Salesman',
-      'Diana Clark',
-      'Commercial',
-      'Frank Wright',
-      'CUST004',
-      '0504567890',
-      'Thursday',
-      '8',
-      '101 Maple St',
-      'Building D',
-      '10',
-      '12',
-      '404',
-      'Al Ain',
-      'Route-104',
-      'Sheikh Zayed Road, Al Ain',
-      'SkyView Tower',
-      '83',
-      '2',
-      '123',
-    ],
-    [
-      'Sharjah',
-      'Route-105',
-      '05/01/2023 10:30 AM',
-      'Salesman',
-      'Eve Robinson',
-      'Residential',
-      'Grace Adams',
-      'CUST005',
-      '0505678901',
-      'Friday',
-      '9',
-      '202 Oak St',
-      'Building E',
-      '10',
-      '6',
-      '505',
-      'Ajman',
-      'Route-105',
-      'Sheikh Zayed Road, Ajman',
-      'SkyView Tower',
-      '83',
-      '2',
-      '123',
-    ],
-    [
-      'Dubai',
-      'Route-106',
-      '06/01/2023 10:30 AM',
-      'Salesman',
-      'Frank Wright',
-      'Commercial',
-      'Hannah Carter',
-      'CUST006',
-      '0506789012',
-      'Saturday',
-      '10',
-      '303 Birch St',
-      'Building F',
-      '10',
-      '7',
-      '606',
-      'Abu Dhabi',
-      'Route-106',
-      'Sheikh Zayed Road, Abu Dhabi',
-      'SkyView Tower',
-      '83',
-      '2',
-      '123',
-    ],
-    [
-      'Abu Dhabi',
-      'Route-107',
-      '07/01/2023 10:30 AM',
-      'Salesman',
-      'Grace Adams',
-      'Residential',
-      'Jane Smith',
-      'CUST007',
-      '0507890123',
-      'Sunday',
-      '11',
-      '404 Cedar St',
-      'Building G',
-      '10',
-      '9',
-      '707',
-      'Dubai',
-      'Route-107',
-      'Sheikh Zayed Road, Dubai',
-      'SkyView Tower',
-      '83',
-      '2',
-      '123',
-    ],
-    [
-      'Al Ain',
-      'Route-108',
-      '08/01/2023 10:30 AM',
-      'Salesman',
-      'Hannah Carter',
-      'Commercial',
-      'John Doe',
-      'CUST008',
-      '0508901234',
-      'Monday',
-      '12',
-      '505 Spruce St',
-      'Building H',
-      '10',
-      '11',
-      '808',
-      'Sharjah',
-      'Route-108',
-      'Sheikh Zayed Road, Sharjah',
-      'SkyView Tower',
-      '83',
-      '2',
-      '123',
-    ],
-  ];
 
+  List<List<String>> convertShiftedCustomerReportToRows(List<ShiftedCustomerReportModel> reports,) {
+
+    return reports.map((report) {
+      return [
+        report.serialNo?.toString() ?? '-',
+        report.region,
+        report.route,
+        report.dateTime != null ? DateFormat('dd-MM-yyyy hh:mm a').format(report.dateTime!) : '-',
+        report.staff,
+        report.salesExecutive,
+        report.customerType,
+        report.customerName,
+        report.customerId,
+        report.phoneNumber,
+        report.serviceDay,
+        report.dsrBottles.toString(),
+        report.buildingName,
+        report.floor,
+        report.roomNumber,
+        report.shiftedRegion,
+        report.shiftedRoute,
+        report.shiftedAddress,
+        report.shiftedBuildingName,
+        report.shiftedBuildingNumber,
+        report.shiftedFloor,
+        report.shiftedRoomNumber,
+
+      ];
+    }).toList();
+  }
   Widget _buildDataTable(
       List<String> columns, List<List<String>> rows, BuildContext context) {
-    final paginationProvider = Provider.of<PaginationProvider>(context);
-    final paginatedRows = paginationProvider.getPaginatedData(rows);
-
-    final startIndex =
-        (paginationProvider.currentPage - 1) * paginationProvider.itemsPerPage;
 
     return SizedBox(
       width: double.infinity,
@@ -291,15 +112,7 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                 color: Colors.white,
               ),
               columns: [
-                const DataColumn(
-                  label: Text(
-                    'SL',
-                    style: TextStyle(
-                        color: black1111,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600),
-                  ),
-                ),
+
                 ...columns.map((column) => DataColumn(
                       label: Text(
                         column,
@@ -311,20 +124,13 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                     )),
               ],
               rows: List.generate(
-                paginatedRows.length,
+                rows.length,
                 (index) => DataRow(
                   color: MaterialStateProperty.all(
                     index.isEven ? Colors.white : whiteF5F5,
                   ),
                   cells: [
-                    DataCell(Text(
-                      '${startIndex + index + 1}',
-                      style: const TextStyle(
-                          color: Color(0xFF545454),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600),
-                    )),
-                    ...paginatedRows[index].map((cell) => DataCell(Text(
+                    ...rows[index].map((cell) => DataCell(Text(
                           cell,
                           style: const TextStyle(
                               color: Color(0xFF545454),
@@ -341,102 +147,7 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPagination(List<List<String>> currentRows) {
-    return Consumer<PaginationProvider>(
-      builder: (context, paginationProvider, child) {
-        int totalItems = currentRows.length;
-        int itemsPerPage = paginationProvider.itemsPerPage;
-        int totalPages = (totalItems / itemsPerPage).ceil();
-        int currentPage = paginationProvider.currentPage;
 
-        // Don't show pagination if there's only one page
-        if (totalPages <= 1) return const SizedBox();
-
-        if (totalPages <= 1) return const SizedBox();
-
-        return Container(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: const BoxDecoration(
-            color: whiteFFFF,
-            boxShadow: [
-              BoxShadow(
-                color: Color(0x1F000000),
-                offset: Offset(0, -1),
-                blurRadius: 16.6,
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Previous page button
-              IconButton(
-                icon: const Icon(Icons.chevron_left),
-                onPressed: currentPage > 1
-                    ? () => paginationProvider.previousPage()
-                    : null,
-                color: currentPage > 1 ? const Color(0xFF3F9DE0) : Colors.grey,
-              ),
-
-              // First page
-              if (totalPages > 0)
-                _buildPageButton(1, currentPage, paginationProvider),
-
-              // Ellipsis if needed
-              if (currentPage > 3)
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8),
-                  child: Text('...', style: TextStyle(color: Colors.grey)),
-                ),
-
-              // Current page and surrounding pages
-              for (int i = math.max(2, currentPage - 1);
-                  i <= math.min(totalPages - 1, currentPage + 1);
-                  i++)
-                _buildPageButton(i, currentPage, paginationProvider),
-
-              // Ellipsis if needed
-              if (currentPage < totalPages - 2)
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8),
-                  child: Text('...', style: TextStyle(color: Colors.grey)),
-                ),
-
-              // Last page
-              if (totalPages > 1)
-                _buildPageButton(totalPages, currentPage, paginationProvider),
-
-              // Next page button
-              IconButton(
-                icon: const Icon(Icons.chevron_right),
-                onPressed: currentPage < totalPages
-                    ? () => paginationProvider.nextPage(totalPages)
-                    : null,
-                color: currentPage < totalPages
-                    ? const Color(0xFF3F9DE0)
-                    : Colors.grey,
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildPageButton(
-      int pageNum, int currentPage, PaginationProvider provider) {
-    return TextButton(
-      onPressed: () => provider.setPage(pageNum),
-      child: Text(
-        '$pageNum',
-        style: TextStyle(
-          color: currentPage == pageNum ? const Color(0xFF3F9DE0) : Colors.grey,
-          fontWeight:
-              currentPage == pageNum ? FontWeight.bold : FontWeight.normal,
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -454,8 +165,8 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
               topRight: Radius.circular(12),
             ),
           ),
-          child: Consumer<AdminWebProvider>(
-            builder: (context, filterProvider, child) {
+          child: Consumer<AdminProvider>(
+            builder: (context, adminPro, child) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -530,7 +241,8 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          child: const TextField(
+                          child:  TextField(
+                            controller: adminPro.shiftedCustomerSearchController,
                             decoration: InputDecoration(
                               fillColor: whiteFFFF,
                               filled: true,
@@ -675,16 +387,9 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                                       ],
                                     ),
                                     child: DropdownButtonExample(
-                                      options: [
-                                        'Selected Region',
-                                        'All',
-                                        'Dubai',
-                                        'Sharjah',
-                                        'Al Ain',
-                                        'Ajman',
-                                        'Abu Dhabi'
-                                      ],
-                                      initialValue: 'Selected Region',
+                                      options: adminPro.regionListForRepost,
+                                      initialValue: adminPro.selectedRegionForCustomerReport,
+                                      onChanged: (region) => adminPro.onRegionNewEnquiryChanged(region),
                                     ),
                                   )),
                               SizedBox(width: 16.0),
@@ -727,27 +432,35 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                         // Expanded(flex: 2, child: SizedBox()),
                         Row(
                           children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                  vertical: 12, horizontal: 15),
-                              decoration: BoxDecoration(
-                                  color: blue3F9D,
-                                  borderRadius: BorderRadius.circular(27)),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.search,
-                                    color: whiteFFFF,
-                                  ),
-                                  sizedBoxWT5,
-                                  Text_Widget(
-                                    text: 'Search',
-                                    fontSize: 15,
-                                    fontweight: FontWeight.w500,
-                                    color: whiteF4F4,
-                                  )
-                                ],
+                            InkWell(
+                              onTap: (){
+                                adminPro.fetchInitialShiftedCustomerReport(
+                                  regionQuery: adminPro.selectedRegionForCustomerReport,
+                                  queryText: adminPro.shiftedCustomerSearchController.text
+                                );
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                    vertical: 12, horizontal: 15),
+                                decoration: BoxDecoration(
+                                    color: blue3F9D,
+                                    borderRadius: BorderRadius.circular(27)),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.search,
+                                      color: whiteFFFF,
+                                    ),
+                                    sizedBoxWT5,
+                                    Text_Widget(
+                                      text: 'Search',
+                                      fontSize: 15,
+                                      fontweight: FontWeight.w500,
+                                      color: whiteF4F4,
+                                    )
+                                  ],
+                                ),
                               ),
                             ),
                             const SizedBox(width: 10.0),
@@ -829,12 +542,23 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: _buildDataTable(headingsForShiftCustomer,
-                        rowDataForShiftCustomer, context),
+                        convertShiftedCustomerReportToRows(adminPro.filterShiftedCustomerReportList),  context),
                   ),
 
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: _buildPagination(rowDataForShiftCustomer),
+                  Consumer<AdminProvider>(
+                      builder: (context,va,child) {
+                        return Padding(
+                            padding: const EdgeInsets.all(16),
+                            child:  va.isLoadingShiftedCustomer?const SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(color: blue0DED,
+                                // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
+                              ),
+                            )
+                                :PaginationShiftedWidget()
+                        );
+                      }
                   ),
                 ],
               );
@@ -845,126 +569,60 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildDateField(String label, bool isFromDate, BuildContext context) {
-    return GestureDetector(
-      onTap: () async {
-        DateTime? selectedDate = await showDatePicker(
-          context: context,
-          initialDate: DateTime.now(),
-          firstDate: DateTime(2000),
-          lastDate: DateTime(2100),
+
+}
+class PaginationShiftedWidget extends StatelessWidget {
+  const PaginationShiftedWidget({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AdminProvider>(
+      builder: (context, provider, child) {
+        return FirestorePaginationWidget(
+          totalDocCount: provider.shiftedCustomerDocCount,
+          pageSize: provider.shiftedCustomerPageSize,
+          currentPageIndex: provider.shiftedCustomerCurrentPageIndex,
+          isLoading: provider.isLoadingShiftedCustomer,
+          callType: '',
+          onPageSelected: (pageIndex, callType) {
+            provider.fetchShiftedCustomerReportAtPage(
+              pageIndex,
+              // routeNumber: provider.selectedRouteNoForReport,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              queryText: provider.shiftedCustomerSearchController.text,
+              // fromDate: provider.fromCustomerReportDate,
+              // toDate: provider.toCustomerReportDate,
+            );
+          },
+          onPreviousPage: () {
+            provider.fetchShiftedCustomerReportAtPage(
+              provider.customersCurrentPageIndex + 1,
+
+              // routeNumber: provider.selectedRouteNoForReport,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              queryText: provider.shiftedCustomerSearchController.text,
+              // fromDate: provider.fromCustomerReportDate,
+              // toDate: provider.toCustomerReportDate,
+            );
+          },
+          onNextPage: (callType) {
+            provider.fetchShiftedCustomerReportAtPage(
+              provider.customersCurrentPageIndex + 1,
+              // routeNumber: provider.selectedRouteNoForReport,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              queryText: provider.shiftedCustomerSearchController.text,
+              // fromDate: provider.fromCustomerReportDate,
+              // toDate: provider.toCustomerReportDate,
+            );
+          },
+          // Optional: Customize colors
+          selectedColor: const Color(0xFF3F9DFF),
+          unselectedColor: Colors.white,
+          borderColor: const Color(0xFF9B9B9B),
+          textColor: const Color(0xFF111111),
+          selectedTextColor: Colors.white,
         );
-
-        if (selectedDate != null) {
-          final dateProvider =
-              Provider.of<AdminWebProvider>(context, listen: false);
-          if (isFromDate) {
-            dateProvider.setFromDate(selectedDate);
-          } else {
-            dateProvider.setToDate(selectedDate);
-          }
-        }
       },
-      child: Consumer<AdminWebProvider>(
-        builder: (context, dateProvider, child) {
-          String displayText = label;
-          final dateFormatter = DateFormat('MM/dd/yyyy');
-          if (isFromDate && dateProvider.fromDate != null) {
-            displayText = dateFormatter.format(dateProvider.fromDate!);
-          } else if (!isFromDate && dateProvider.toDate != null) {
-            displayText = dateFormatter.format(dateProvider.toDate!);
-          }
-
-          return Container(
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade300),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Stack(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(40, 12, 12, 12),
-                  child: Text(
-                    displayText,
-                    style: TextStyle(
-                      color: Colors.grey.shade600,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
-                const Positioned(
-                  left: 12,
-                  top: 12,
-                  child: Icon(Icons.calendar_month_outlined,
-                      size: 20, color: Colors.black),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildDropdown(String hint) {
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade300),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          hint: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text(
-              hint,
-              style: TextStyle(
-                color: Colors.grey.shade600,
-                fontSize: 14,
-              ),
-            ),
-          ),
-          items: [],
-          onChanged: (value) {},
-          isExpanded: true,
-          icon: const Padding(
-            padding: EdgeInsets.only(right: 12),
-            child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBalanceCard(String title, String value) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: blueEDFF,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title,
-              style: GoogleFonts.poppins(
-                textStyle: TextStyle(
-                  fontSize: 14,
-                  fontWeight: wt600,
-                  color: black1111,
-                ),
-              )),
-          sizedBoxHT3,
-          Text(value,
-              style: GoogleFonts.poppins(
-                textStyle: TextStyle(
-                  fontSize: 16,
-                  fontWeight: wt600,
-                  color: black2129,
-                ),
-              )),
-        ],
-      ),
     );
   }
 }
