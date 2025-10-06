@@ -124,12 +124,18 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       case 10:
         branchProvider.clearDate('PHONEORDER');
         branchProvider.fetchAllActivitiesPhoneOrderCount();
-        branchProvider.fetchBranchInitalActivities('PHONEORDER');
+        branchProvider.fetchBranchInitalActivities('PHONEORDER')  ;
         break;
       case 12:
         branchProvider.clearDate('SHIFT_LOCATION');
         branchProvider.fetchAllActivitiesLocationShiftedCount();
         branchProvider.fetchBranchInitalActivities('SHIFT_LOCATION');
+        break;
+      case 13:
+        print(' FRUIFRFRFR  RKFRF ');
+        branchProvider.clearDate('NEW CUSTOMER');
+        branchProvider.fetchAllActivitiesNewCustomerCount();
+        branchProvider.fetchBranchInitalActivities('NEW CUSTOMER');
         break;
       case 20:
 
