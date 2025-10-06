@@ -364,7 +364,7 @@ class SalesManProvider extends ChangeNotifier{
       cancelMap["ORDER_TYPE"]='DSR';
       await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(cancelMap);
       db.collection("BILLS").doc("${customerData.route}_$key").set(cancelMap);
-      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(DateTime.now().microsecondsSinceEpoch.toString()).set(cancelMapForCustomerCare,SetOptions(merge: true));
+      // db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(DateTime.now().microsecondsSinceEpoch.toString()).set(cancelMapForCustomerCare,SetOptions(merge: true));
       db.collection("CUSTOMER_LOGS").doc(DateTime.now().microsecondsSinceEpoch.toString()).set(cancelMapForCustomerCare,SetOptions(merge: true));
       if(customerData.lastServiceDate!=null){
         bool inactive = isCustomerInactive(customerData.lastServiceDate!);
@@ -2824,6 +2824,54 @@ notifyAgreementPdf(bool value){
     }
   }
 
+/// sale again
+
+  Future<int> todayBalanceDsrBottles(String routeId, String customerId) async {
+    final now = DateTime.now();
+    final firstDate = DateTime(now.year, now.month, now.day);
+    final endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+    int dsrBottlesTotal = 0;
+    int agreementTotal = 0;
+
+    // Fetch STOCK_TRANSFER bottles
+    final querySnapshot = await db
+        .collection("STOCKS")
+        .doc(routeId)
+        .collection("STOCK_TRANSFER")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      for (var item in querySnapshot.docs) {
+        final map = item.data();
+        int dsrBottles = int.tryParse(map["FILLED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
+        dsrBottlesTotal += dsrBottles;
+      }
+    }
+
+    // Fetch AGREEMENT bottles
+    final agreementQuery = await db
+        .collection("SERVICE_AGREEMENTS")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("AGREEMENT_TYPE", whereIn: ["RETURN", "LOST"])
+        .get();
+
+    if (agreementQuery.docs.isNotEmpty) {
+      for (var element in agreementQuery.docs) {
+        final map1 = element.data();
+        int count = map1["FIVE_GALLON_BOTTLE.TOTAL_COUNT"] ?? 0;
+        agreementTotal += count;
+      }
+    }
+    // Return total (dsrBottles + agreement bottles)
+    return dsrBottlesTotal + agreementTotal;
+  }
+
 
   Map<String, dynamic> productsMapToBills = {};
    Future<void> addDailySales(CustomerDetailsModel customerData, String key,String fromWhere,
@@ -3054,7 +3102,6 @@ notifyAgreementPdf(bool value){
    }
 
 
-
    Future<void> populateBaseSalesData(Map<String, dynamic> salesMap, Map<String, dynamic> userData,
        CustomerDetailsModel customerData, String key) async {
 
@@ -3262,7 +3309,7 @@ notifyAgreementPdf(bool value){
 
      cancelAgreementMap.addAll({
      "PRODUCTS": cancelProductsMap,
-       "PRODUCTS_IDS": cancelProductsMap['PRODUCT_ID'],
+       "PRODUCT_IDS": cancelProductsMap['PRODUCT_ID'],
      "FIVE_GALLON_BOTTLE": fiveGallonData,
      "BILL_ID": "${customerData.route}_$key",
      "AGREEMENT_TYPE": "CANCEL",
@@ -3372,7 +3419,7 @@ notifyAgreementPdf(bool value){
 
        cancelAgreementMap.addAll({
          "PRODUCTS": activeProductsMap,
-         "PRODUCTS_IDS": activeProductsMap['PRODUCT_ID'],
+         "PRODUCT_IDS": activeProductsMap['PRODUCT_ID'],
          "FIVE_GALLON_BOTTLE": fiveGallonData,
          "BILL_ID": "${customerData.route}_$key",
          "AGREEMENT_TYPE": "CANCEL",
@@ -3852,7 +3899,7 @@ print("entered to cancelAgreementGrandTotal $cancelAgreementLostGrandTotal");
      agreementMap.addAll({
        "BILL_ID": "${customerData.route}_$key",
        "PRODUCTS": productsMap,
-       "PRODUCTS_IDS": productsMap['PRODUCT_ID'],
+       "PRODUCT_IDS": productsMap['PRODUCT_ID'],
        "FIVE_GALLON_BOTTLE": fiveGallonData,
        "AGREEMENT_TYPE": agreementType=="LOST_AND_CANCEL"?"LOST":agreementType,
        "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,

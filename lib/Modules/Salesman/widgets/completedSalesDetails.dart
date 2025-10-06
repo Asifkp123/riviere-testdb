@@ -1072,9 +1072,11 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                 var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId);
                 if (customerDetailsModel != null) {
                   final prefs = await SharedPreferences.getInstance();
-                  List<String>? staffRouteId = prefs.getStringList('routeId');
+                  List<String>? staffRouteId = prefs.getStringList('routeId')??[];
+                int totalDsrBottle= await salesmanPro.todayBalanceDsrBottles(staffRouteId.first,customerDetailsModel.customerId);
+                print("ffffffffffffffffffff $totalDsrBottle");
                   salesExecutivePro.clearQrControllers();
-                  salesExecutivePro.checkStockAvailable(staffRouteId!.first);
+                  salesExecutivePro.checkStockAvailable(staffRouteId.first);
                   salesmanPro.showOtherProducts(customerDetailsModel);
                   salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                   salesmanPro.notifySalesShowCount(customerDetailsModel);
