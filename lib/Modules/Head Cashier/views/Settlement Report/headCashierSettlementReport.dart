@@ -22,7 +22,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<CashierSettlementProvider>(context, listen: false);
 
-      provider.fetchSettlements(isRefresh: true);
+      provider.fetchSettlements(isRefresh: true,from: 'head');
       provider.fetchTotalDocCount();
     });
 

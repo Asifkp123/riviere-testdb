@@ -1423,8 +1423,9 @@ String searchFieldName(String fieldName){
           .doc(settlement.id)
           .set({
         ...settlement.toJson(),
-        "ROUTE_NUMBER": salesmanList.firstWhere((element) => element['id'] == selectedSalesmanId,)['route'],
+        "ROUTE_NUMllBER": salesmanList.firstWhere((element) => element['id'] == selectedSalesmanId,)['route'],
         "STAFF_JOB_ROLE": staffJobRole,
+        'CASH_RECEIVED':double.parse(recivedAmountController.text),
       });
 
       // Update credit settlement status in bills
