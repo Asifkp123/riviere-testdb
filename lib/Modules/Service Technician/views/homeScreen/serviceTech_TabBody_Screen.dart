@@ -19,6 +19,7 @@ import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTec
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/comingSoon_view.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
@@ -1465,15 +1466,16 @@ String userDesignation,
           userPhoto: userPhoto,
       );
     case "Sale":
-      return SalesIssueListScreen(userId: userId,
-        userName: userName,
-        userPhone: userPhone,
-        userRouteNumber: userRouteNumber,
-        userRegionId: userRegionId,
-        userRegion: userRegion,
-        userDesignation: userDesignation,
-          userPhoto: userPhoto,
-      );
+      return ComingSoonScreen();
+      // return SalesIssueListScreen(userId: userId,
+      //   userName: userName,
+      //   userPhone: userPhone,
+      //   userRouteNumber: userRouteNumber,
+      //   userRegionId: userRegionId,
+      //   userRegion: userRegion,
+      //   userDesignation: userDesignation,
+      //     userPhoto: userPhoto,
+      // );
     default:
       return Padding(
         padding: const EdgeInsets.only(top: 80),

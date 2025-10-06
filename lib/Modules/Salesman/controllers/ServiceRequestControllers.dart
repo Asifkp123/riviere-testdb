@@ -684,6 +684,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       // Base query for the region
       var baseQuery = FirebaseFirestore.instance
           .collection('SERVICE_REQUEST')
+          .where("REQUEST_STATUS", whereIn: ['IN_PROGRESS', 'SERVICE_PENDING', 'POSTPONED','SERVICED','RETURNED_FROM_STORE'])
           .where('REGION_ID', isEqualTo: regionId);
 
       // Subscribe to pending requests - real-time
@@ -1342,6 +1343,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
             if (isaPickedup && !isbPickedup) return -1;
             if (!isaPickedup && isbPickedup) return 1;
             return b.createdDate.compareTo(a.createdDate);
+          });
+        }else{
+          allServiceRequests.sort((a, b) {
+            return b.statusDate.compareTo(a.statusDate);
           });
         }
 

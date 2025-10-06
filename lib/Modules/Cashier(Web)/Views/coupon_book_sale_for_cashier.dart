@@ -9,6 +9,8 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Finance Manager(Web)/Controllers/dashboardScreenController.dart';
+import '../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../Sales Executive/models/salesReportModelForSe.dart';
 
@@ -19,82 +21,89 @@ class CouponBookSaleForCashier extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context,BoxConstraints constraints) {
-        print("fromeeeeeeeeee"+fromWhere);
-        return Scaffold(
-          backgroundColor: whiteFFFF,
-          body: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-              child:Column(
-                children: [
-
-                  Row(
+    return Consumer<DashboardScreenProvider>(
+      builder: (context33,dashPro,child) {
+        return LayoutBuilder(
+          builder: (context,BoxConstraints constraints) {
+            print("fromeeeeeeeeee"+fromWhere);
+            return Scaffold(
+              backgroundColor: whiteFFFF,
+              body: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  child:Column(
                     children: [
-                      InkWell(
-                        onTap: () {
-                          if(fromWhere=="CASHIER"){
-                            back(context);
-                          }else if(fromWhere=="HC"){
-                            back(context);
-                          }else{
-                            // hcDPro.backToPreviousScreen();
-                          }
 
-                        },
-                        child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                      Row(
+                        children: [
+                          InkWell(
+                            onTap: () {
+                              if(fromWhere=="CASHIER"){
+                                back(context);
+                              }else if(fromWhere=="HC"){
+                                back(context);
+                              }else if(fromWhere=="FINANCE"){
+                                dashPro.backSale();
+                              }
+                              else{
+                                // hcDPro.backToPreviousScreen();
+                              }
+
+                            },
+                            child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                          ),
+                          sizedBoxWT10,
+                          Text_Widget(
+                            text: 'Sale by Coupon',
+                            fontSize: 16,
+                            fontweight: wt600,
+                            color: black1111,
+                          ),
+                        ],
                       ),
-                      sizedBoxWT10,
-                      Text_Widget(
-                        text: 'Sale by Coupon',
-                        fontSize: 16,
-                        fontweight: wt600,
-                        color: black1111,
+                      sizedBoxHT20,
+
+
+                      Expanded(
+                        child: Row(
+                          children: [
+
+                            constraints.maxWidth>1000? Expanded(
+                              flex: 1,
+                              child: _buildSummarySection(),
+                            ):_buildSummarySection(),
+
+                            sizedBoxWT10,
+
+                            Expanded(
+                              flex: 3,
+                              child: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      offset: const Offset(0, 4),
+                                      blurRadius: 10,
+                                      spreadRadius: -2,
+                                      color: Colors.black.withOpacity(0.1),
+                                    ),
+                                  ],
+                                ),
+                                child: Column(
+                                  children: [
+                                    Expanded(child: _buildMainTableSection(context))
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
-                  ),
-                  sizedBoxHT20,
-
-
-                  Expanded(
-                    child: Row(
-                      children: [
-
-                        constraints.maxWidth>1000? Expanded(
-                          flex: 1,
-                          child: _buildSummarySection(),
-                        ):_buildSummarySection(),
-
-                        sizedBoxWT10,
-
-                        Expanded(
-                          flex: 3,
-                          child: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              boxShadow: [
-                                BoxShadow(
-                                  offset: const Offset(0, 4),
-                                  blurRadius: 10,
-                                  spreadRadius: -2,
-                                  color: Colors.black.withOpacity(0.1),
-                                ),
-                              ],
-                            ),
-                            child: Column(
-                              children: [
-                                Expanded(child: _buildMainTableSection(context))
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              )
-          ),
+                  )
+              ),
+            );
+          }
         );
       }
     );
@@ -261,6 +270,19 @@ class CouponBookSaleForCashier extends StatelessWidget {
                 ],
               );
             },
+          ):  fromWhere == "FINANCE"
+              ? Consumer<FinanaceManagerMainProvider>(
+            builder: (context21, cashierPro, child) {
+              print("count......."+cashierPro.totalSalesCouponCount.toString());
+              print("amount......."+cashierPro.totalSalesCouponAmount.toString());
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildSummaryColumn('${cashierPro.totalSalesCouponCount}', 'Count'),
+                  _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} AED', 'Payments'),
+                ],
+              );
+            },
           ):
           Consumer<CashierProvider>(
               builder: (context21,cashierPro,child) {
@@ -355,6 +377,28 @@ class CouponBookSaleForCashier extends StatelessWidget {
     return Column(
       children: [
         _buildTableHeader(),
+        fromWhere=="FINANCE"?
+        Expanded(
+          child:Consumer<FinanaceManagerMainProvider>(
+              builder: (context34,cashierPro,child) {
+                return  cashierPro.couponReportList.isNotEmpty? ListView.separated(
+                  itemCount: cashierPro.couponReportList.length,
+                  separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
+                  itemBuilder: (context, index) => _buildPaymentRow(cashierPro.couponReportList[index],index),
+                ):
+                Container(
+                  height: height/2,
+                  alignment:Alignment.center,
+                  child:  Text_Widget(
+                    text: "No Data found",
+                    fontSize: font14,
+                    fontweight: wt500,
+                    color: Colors.black,
+                  ),
+                );
+              }
+          ),
+        ):
         Expanded(
           child:Consumer<CashierProvider>(
               builder: (context34,cashierPro,child) {

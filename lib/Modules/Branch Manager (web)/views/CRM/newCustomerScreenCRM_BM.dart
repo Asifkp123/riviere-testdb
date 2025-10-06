@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -12,127 +13,11 @@ import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import 'branchManagerPagination.dart';
 
 class NewCustomerScreencrmBm extends StatelessWidget {
   NewCustomerScreencrmBm({super.key});
 
-  List<String> allColumns = [
-    'Region',
-    'Route',
-    'Agent Name',
-    'Customer Name ',
-    'Customer ID',
-    'Mobile Number',
-    'Service Day',
-    'DSR Bottles',
-    'Address',
-    'Building Name',
-    'Floor Number',
-    'Room Number ',
-    'Date Of Enquiry',
-    'Follow Up date',
-    '5 Gallon Water',
-    'Mini Dispenser',
-    'Customer Status',
-  ];
-
-  List<List<String>> allRows = [
-    [
-      'Aflah Shadil',
-      'Residence Customer',
-      'Aflah Shadil',
-      '10265',
-      '',
-      '1485',
-      '30/09/2024',
-      '10:30 AM',
-      'Production Unit DXB',
-      '100',
-      '',
-      '1485',
-      '',
-      '30/09/2024',
-      '10:30 AM',
-      'Production Unit DXB',
-      "Pending",
-    ],
-    [
-      'Aflah Shadil',
-      'Residence Customer',
-      'Aflah Shadil',
-      '10265',
-      '',
-      '1485',
-      '30/09/2024',
-      '10:30 AM',
-      'Production Unit DXB',
-      '100',
-      '',
-      '1485',
-      '',
-      '30/09/2024',
-      '10:30 AM',
-      'Production Unit DXB',
-      'Pending',
-    ],
-    [
-      'Aflah Shadil',
-      'Residence Customer',
-      'Aflah Shadil',
-      '10265',
-      '',
-      '1485',
-      '30/09/2024',
-      '10:30 AM',
-      'Production Unit DXB',
-      '100',
-      '',
-      '1485',
-      '',
-      '30/09/2024',
-      '10:30 AM',
-      'Production Unit DXB',
-      'Active',
-    ],
-    [
-      'Aflah Shadil',
-      'Residence Customer',
-      'Aflah Shadil',
-      '10265',
-      '',
-      '1485',
-      '30/09/2024',
-      '10:30 AM',
-      'Production Unit DXB',
-      '100',
-      '',
-      '1485',
-      '',
-      '30/09/2024',
-      '10:30 AM',
-      'Production Unit DXB',
-      'Active',
-    ],
-    [
-      'Aflah Shadil',
-      'Residence Customer',
-      'Aflah Shadil',
-      '10265',
-      '',
-      '1485',
-      '30/09/2024',
-      '10:30 AM',
-      'Production Unit DXB',
-      '100',
-      '',
-      '1485',
-      '',
-      '30/09/2024',
-      '10:30 AM',
-      'Production Unit DXB',
-      'Not Active',
-    ],
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -416,164 +301,168 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          padding:
-                              EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                          decoration: BoxDecoration(
-                              color: blueDAEE,
-                              borderRadius: BorderRadius.circular(8)),
-                          child: Flexible(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text_Widget(
-                                  text: 'Total Enquiries',
-                                  fontSize: 10,
-                                  color: grey5454,
-                                  textOverflow: TextOverflow.ellipsis,
+                  Consumer<BranchManagerProvider>(
+                    builder: (context,value,child) {
+                      return Row(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              padding:
+                                  EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                              decoration: BoxDecoration(
+                                  color: blueDAEE,
+                                  borderRadius: BorderRadius.circular(8)),
+                              child: Flexible(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Total Enquiries',
+                                      fontSize: 10,
+                                      color: grey5454,
+                                      textOverflow: TextOverflow.ellipsis,
+                                    ),
+                                    Text_Widget(
+                                      text: "${value.totalBracnhWiseNewCustomer}",
+                                      textOverflow: TextOverflow.ellipsis,
+                                      fontSize: font16,
+                                      color: blue3F9D,
+                                      fontweight: wt700,
+                                    ),
+                                  ],
                                 ),
+                              ),
+                            ),
+                          ),
+                          sizedBoxWT16,
+                          Expanded(
+                            child: Container(
+                              padding:
+                                  EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                              decoration: BoxDecoration(
+                                  color: blueDAEE,
+                                  borderRadius: BorderRadius.circular(8)),
+                              child: Flexible(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Active ',
+                                      fontSize: 10,
+                                      color: grey5454,
+                                      textOverflow: TextOverflow.ellipsis,
+                                    ),
+                                    Text_Widget(
+                                      text: "${value.newCustomerBranchActiveCount}",
+                                      textOverflow: TextOverflow.ellipsis,
+                                      fontSize: font16,
+                                      color: blue3F9D,
+                                      fontweight: wt700,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          sizedBoxWT16,
+                          Expanded(
+                            child: Container(
+                              padding:
+                                  EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                              decoration: BoxDecoration(
+                                  color: blueDAEE,
+                                  borderRadius: BorderRadius.circular(8)),
+                              child: Flexible(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Pending',
+                                      fontSize: 10,
+                                      color: grey5454,
+                                      textOverflow: TextOverflow.ellipsis,
+                                    ),
+                                    Text_Widget(
+                                      text: "${value.newCustomerBranchPendingCount}",
+                                      textOverflow: TextOverflow.ellipsis,
+                                      fontSize: font16,
+                                      color: blue3F9D,
+                                      fontweight: wt700,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          sizedBoxWT16,
+                          // Expanded(
+                          //   child: Container(
+                          //     padding:
+                          //         EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                          //     decoration: BoxDecoration(
+                          //         color: blueDAEE,
+                          //         borderRadius: BorderRadius.circular(8)),
+                          //     child: Flexible(
+                          //       child: Column(
+                          //         crossAxisAlignment: CrossAxisAlignment.start,
+                          //         children: [
+                          //           Text_Widget(
+                          //             text: 'Not Active',
+                          //             fontSize: 10,
+                          //             color: grey5454,
+                          //             textOverflow: TextOverflow.ellipsis,
+                          //           ),
+                          //           Text_Widget(
+                          //             text: "10",
+                          //             textOverflow: TextOverflow.ellipsis,
+                          //             fontSize: font16,
+                          //             color: blue3F9D,
+                          //             fontweight: wt700,
+                          //           ),
+                          //         ],
+                          //       ),
+                          //     ),
+                          //   ),
+                          // ),
+                          // sizedBoxWT16,
+                          ElevatedButton(
+                            onPressed: () {},
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: blue3F9D,
+                              fixedSize: Size(200, 57),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/icons/downloadicon.png',
+                                  width: 24.0,
+                                  height: 24.0,
+                                ),
+                                sizedBoxWT8,
                                 Text_Widget(
-                                  text: "200",
-                                  textOverflow: TextOverflow.ellipsis,
+                                  text: 'Download',
                                   fontSize: font16,
-                                  color: blue3F9D,
-                                  fontweight: wt700,
+                                  fontweight: wt500,
+                                  color: whiteFFFF,
                                 ),
                               ],
                             ),
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT16,
-                      Expanded(
-                        child: Container(
-                          padding:
-                              EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                          decoration: BoxDecoration(
-                              color: blueDAEE,
-                              borderRadius: BorderRadius.circular(8)),
-                          child: Flexible(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text_Widget(
-                                  text: 'Active ',
-                                  fontSize: 10,
-                                  color: grey5454,
-                                  textOverflow: TextOverflow.ellipsis,
-                                ),
-                                Text_Widget(
-                                  text: "150",
-                                  textOverflow: TextOverflow.ellipsis,
-                                  fontSize: font16,
-                                  color: blue3F9D,
-                                  fontweight: wt700,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT16,
-                      Expanded(
-                        child: Container(
-                          padding:
-                              EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                          decoration: BoxDecoration(
-                              color: blueDAEE,
-                              borderRadius: BorderRadius.circular(8)),
-                          child: Flexible(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text_Widget(
-                                  text: 'Pending',
-                                  fontSize: 10,
-                                  color: grey5454,
-                                  textOverflow: TextOverflow.ellipsis,
-                                ),
-                                Text_Widget(
-                                  text: "40",
-                                  textOverflow: TextOverflow.ellipsis,
-                                  fontSize: font16,
-                                  color: blue3F9D,
-                                  fontweight: wt700,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT16,
-                      Expanded(
-                        child: Container(
-                          padding:
-                              EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                          decoration: BoxDecoration(
-                              color: blueDAEE,
-                              borderRadius: BorderRadius.circular(8)),
-                          child: Flexible(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text_Widget(
-                                  text: 'Not Active',
-                                  fontSize: 10,
-                                  color: grey5454,
-                                  textOverflow: TextOverflow.ellipsis,
-                                ),
-                                Text_Widget(
-                                  text: "10",
-                                  textOverflow: TextOverflow.ellipsis,
-                                  fontSize: font16,
-                                  color: blue3F9D,
-                                  fontweight: wt700,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT16,
-                      ElevatedButton(
-                        onPressed: () {},
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: blue3F9D,
-                          fixedSize: Size(200, 57),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              'assets/icons/downloadicon.png',
-                              width: 24.0,
-                              height: 24.0,
-                            ),
-                            sizedBoxWT8,
-                            Text_Widget(
-                              text: 'Download',
-                              fontSize: font16,
-                              fontweight: wt500,
-                              color: whiteFFFF,
-                            ),
-                          ],
-                        ),
-                      )
-                    ],
+                          )
+                        ],
+                      );
+                    }
                   ),
 
                   Padding(
                     padding: const EdgeInsets.only(top: 16),
-                    child: _buildDataTable(allColumns, allRows, context),
+                    child: _buildDataTable(context),
                   ),
                   // Pagination
                   Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: _buildPagination(),
-                  ),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: BranchManagerPaginationWidget(callType: "NEW CUSTOMER"),
+                  )
                 ],
               ),
             ),
@@ -583,183 +472,523 @@ class NewCustomerScreencrmBm extends StatelessWidget {
     );
   }
 
-  Widget _buildDataTable(
-      List<String> columns, List<List<String>> rows, BuildContext context) {
-    final double tableWidth = MediaQuery.of(context).size.width * 2;
-
-    return SizedBox(
-      width: double.infinity,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minWidth: tableWidth),
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              dataTableTheme: DataTableThemeData(
-                headingTextStyle: GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: black0000,
-                  ),
-                ),
-                dataTextStyle: const TextStyle(fontSize: 14),
-                horizontalMargin: 12,
-                columnSpacing: 20,
-                dividerThickness: 0.5,
-                headingRowColor: MaterialStateProperty.all(blueF3FF),
-              ),
-            ),
-            child: DataTable(
-              border: TableBorder.all(
-                color: Colors.white,
-                width: 1.5,
-              ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-              ),
-              columns: [
-                const DataColumn(
-                  label: Text(
-                    'SL',
-                    style: TextStyle(
-                        color: black0000,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500),
-                  ),
-                ),
-                ...columns.map((column) {
-                  Widget label;
-                  if (column == '5 Gallon Water' ||
-                      column == 'Mini Dispenser' ||
-                      column == 'Customer Status') {
-                    label = Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(column,
-                            style: GoogleFonts.poppins(
-                              textStyle: TextStyle(
-                                  color: black0000,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500),
-                            )),
-                        sizedBoxWT8,
-                        Icon(
-                          Icons.filter_list,
-                          color: black0000,
-                          size: 20,
-                        )
-                        // Image.asset(
-                        //   'assets/icons/sortIcon.png',
-                        //   height: 16,
-                        //   width: 16,
-                        // ),
-                      ],
-                    );
-                  } else {
-                    label = Text(
-                      column,
-                      style: const TextStyle(
-                          color: black0000,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500),
-                    );
-                  }
-                  return DataColumn(label: label);
-                }),
-              ],
-              rows: List.generate(
-                rows.length,
-                (index) {
-                  return DataRow(
-                    color: MaterialStateProperty.all(
-                      index.isEven ? Colors.white : whiteF5F5,
-                    ),
-                    cells: [
-                      DataCell(Text('${index + 1}',
-                          style: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                                color: Color(0xFF545454),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600),
-                          ))),
-                      ...rows[index].asMap().entries.map((entry) {
-                        int colIndex = entry.key;
-                        String cell = entry.value;
-
-                        // Conditional rendering for "Edit" and "Status" columns
-                        if (columns[colIndex] == "Edit") {
-                          return DataCell(
-                            Center(
-                              child: InkWell(
-                                onTap: () {
-                                  // Add your edit logic here
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 20, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: blue8ED0,
-                                    borderRadius: BorderRadius.circular(5),
-                                  ),
-                                  child: Text_Widget(
-                                    text: 'Edit',
-                                    fontSize: font12,
-                                    fontweight: wt600,
-                                    color: whiteFFFF,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        } else if (columns[colIndex] == 'Customer Status') {
-                          Color containerColor;
-                          String statusText = cell;
-                          Color textColor = black0000;
-
-                          if (statusText == "Not Active") {
-                            containerColor = redCBC8;
-                            textColor = black1111;
-                          } else if (statusText == "Active") {
-                            containerColor = greenFFC7;
-                          } else if (statusText == "Pending") {
-                            containerColor = blueEDFF;
-                          } else {
-                            containerColor = Colors.grey;
-                          }
-                          return DataCell(
-                            Center(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 20, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: containerColor,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Text_Widget(
-                                  text: statusText,
-                                  fontSize: font12,
-                                  fontweight: wt600,
-                                  color: textColor,
-                                ),
-                              ),
-                            ),
-                          );
-                        } else {
-                          return DataCell(Text(cell,
+  Widget _buildDataTable(BuildContext context) {
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+    return
+      Flexible(
+      fit: FlexFit.tight,
+      child: Container(
+        height: height / 1.2,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          color: Colors.white,
+        ),
+        child: Flexible(
+          fit: FlexFit.tight,
+          child: Consumer<BranchManagerProvider>(
+            builder: (context, val, child) {
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        color: tableblue,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      height: 54,
+                      child: Row(
+                        mainAxisAlignment:
+                        MainAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            width: width / 19,
+                            child: Text(
+                              "  SL.No",
                               style: GoogleFonts.poppins(
-                                textStyle: TextStyle(
-                                    color: Color(0xFF545454),
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600),
-                              )));
-                        }
-                      }),
-                    ],
-                  );
-                },
-              ),
-            ),
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500,
+                                fontSize: width / 120,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: width / 8,
+                            child: Text(
+                              "Agent",
+                              style: GoogleFonts.poppins(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500,
+                                fontSize: width / 120,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: width / 9,
+                            child: Text(
+                              "Region",
+                              style: GoogleFonts.poppins(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500,
+                                fontSize: width / 120,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: width / 9,
+                            child: Text(
+                              "Route",
+                              style: GoogleFonts.poppins(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500,
+                                fontSize: width / 120,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: width / 7,
+                            child: Text(
+                              "Customer Name",
+                              style: GoogleFonts.poppins(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500,
+                                fontSize: width / 120,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: width / 10,
+                            child: Text(
+                              "Customer ID",
+                              style: GoogleFonts.poppins(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500,
+                                fontSize: width / 120,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: width / 9,
+                            child: Text(
+                              "Mobile Number",
+                              style: GoogleFonts.poppins(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500,
+                                fontSize: width / 120,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: width / 9,
+                            child: Text(
+                              "Service Day",
+                              style: GoogleFonts.poppins(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500,
+                                fontSize: width / 120,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: width / 9.5,
+                            child: Text(
+                              "DSR Bottles",
+                              style: GoogleFonts.poppins(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500,
+                                fontSize: width / 120,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: width / 9.5,
+                            child: Text(
+                              "Address",
+                              style: GoogleFonts.poppins(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500,
+                                fontSize: width / 120,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: width / 9,
+                            child: Text(
+                              "Building Name",
+                              style: GoogleFonts.poppins(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500,
+                                fontSize: width / 120,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: width / 8,
+                            child: Text(
+                              "Floor Number",
+                              style: GoogleFonts.poppins(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500,
+                                fontSize: width / 120,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: width / 9,
+                            child: Text(
+                              "Room Number",
+                              style: GoogleFonts.poppins(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500,
+                                fontSize: width / 120,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: width / 7,
+                            child: Text(
+                              "Date Of Enquiry",
+                              style: GoogleFonts.poppins(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500,
+                                fontSize: width / 120,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: width / 9,
+                            child: Text(
+                              "Follow Up Date",
+                              style: GoogleFonts.poppins(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500,
+                                fontSize: width / 120,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: width / 8.5,
+                            child: Row(
+                              mainAxisAlignment:
+                              MainAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "5 Gallon Water",
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: width / 120,
+                                  ),
+                                ),
+                                SizedBox(width: 8),
+                                Image.asset(
+                                    "assets/images/sort icon.png",
+                                    scale: height / 125),
+                              ],
+                            ),
+                          ),
+                          SizedBox(
+                            width: width / 9,
+                            child: Row(
+                              mainAxisAlignment:
+                              MainAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "Mini Dispenser",
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: width / 120,
+                                  ),
+                                ),
+                                SizedBox(width: 8),
+                                Image.asset(
+                                    "assets/images/sort icon.png",
+                                    scale: height / 125),
+                              ],
+                            ),
+                          ),
+                          SizedBox(
+                            width: width / 10,
+                            child: Row(
+                              mainAxisAlignment:
+                              MainAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "Assigned to",
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: width / 120,
+                                  ),
+                                ),
+                                SizedBox(width: 8),
+                                Image.asset(
+                                    "assets/images/sort icon.png",
+                                    scale: height / 125),
+                              ],
+                            ),
+                          ),
+                          SizedBox(
+                            width: width / 10,
+                            child: Row(
+                              mainAxisAlignment:
+                              MainAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "Customer Status",
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: width / 120,
+                                  ),
+                                ),
+                                SizedBox(width: 8),
+                                Image.asset(
+                                    "assets/images/sort icon.png",
+                                    scale: height / 125),
+                              ],
+                            ),
+                          ),
+                          // SizedBox(
+                          //   width: width / 10,
+                          //   child: Text(
+                          //     "Call",
+                          //     style: GoogleFonts.poppins(
+                          //       color: Colors.black,
+                          //       fontWeight: FontWeight.w500,
+                          //       fontSize: width / 120,
+                          //     ),
+                          //   ),
+                          // ),
+                        ],
+                      ),
+                    ),
+                    Flexible(
+                      fit: FlexFit.tight,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.vertical,
+                        child:
+                        Consumer<BranchManagerProvider>(
+                          builder: (context, tVal, _) {
+                            if (tVal.isLoadingBranchFetchActivity) {
+                              return Container(
+                                height: height / 2,
+                                width: width,
+                                alignment: Alignment.center,
+                                child: const Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Center(
+                                      child: CircularProgressIndicator(color: Colors.blue,),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }
+                            else if (tVal.activityBranchList.isEmpty) {
+                              return Container(
+                                height: height / 2,
+                                width: width,
+                                alignment: Alignment.center,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      "No records found",
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.black54,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: width / 80,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            } else {
+                              return Table(
+                                columnWidths: {
+                                  0: FixedColumnWidth(width / 19),
+                                  1: FixedColumnWidth(width / 8),
+                                  2: FixedColumnWidth(width / 9),
+                                  3: FixedColumnWidth(width / 9),
+                                  4: FixedColumnWidth(width / 7),
+                                  5: FixedColumnWidth(width / 10),
+                                  6: FixedColumnWidth(width / 9),
+                                  7: FixedColumnWidth(width / 9),
+                                  8: FixedColumnWidth(width / 9.5),
+                                  9: FixedColumnWidth(width / 9.5),
+                                  10: FixedColumnWidth(width / 9),
+                                  11: FixedColumnWidth(width / 8),
+                                  12: FixedColumnWidth(width / 9),
+                                  13: FixedColumnWidth(width / 7),
+                                  14: FixedColumnWidth(width / 9),
+                                  15: FixedColumnWidth(width / 8.5),
+                                  16: FixedColumnWidth(width / 9),
+                                  17: FixedColumnWidth(width / 10),
+                                  18: FixedColumnWidth(width / 10),
+                                  19: FixedColumnWidth(width / 10),
+                                },
+                                children: List.generate(
+                                    tVal.filterBranchActivityList.length,
+                                        (index) {
+                                      var activity =
+                                      tVal.filterBranchActivityList[index];
+                                      Color colorRow = index.isEven
+                                          ? Colors.white
+                                          : whiteF4F4;
+                                      return TableRow(
+                                        decoration: BoxDecoration(
+                                          color: colorRow,
+                                        ),
+                                        children: [
+                                          tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 20),
+
+                                          tableCellText(
+                                              activity.agentName,
+                                              width,
+                                              height),
+                                          tableCellText(
+                                              activity.customerRegion,
+                                              width,
+                                              height),
+                                          tableCellText(
+                                              activity.customerRoute,
+                                              width,
+                                              height),
+                                          tableCellText(
+                                              activity.customerName,
+                                              width,
+                                              height),
+                                          tableCellText(
+                                              activity.customerId,
+                                              width,
+                                              height),
+                                          // tableCellText(
+                                          //     "+ ${activity.customerPhoneNumber}",
+                                          //     width,
+                                          //     height),
+                                          tableCellText("${activity.customerPhoneNumber[0]}", width, height),
+
+                                          tableCellText(
+                                              activity.deliveryDay,
+                                              width,
+                                              height),
+                                          tableCellText(
+                                              activity.dsrBottles,
+                                              width,
+                                              height),
+                                          tableCellText(
+                                              "${activity.streetName},${activity.mainRoad},${activity.landMark}",
+                                              width,
+                                              height),
+                                          tableCellText(
+                                              activity
+                                                  .customerBuildingName,
+                                              width,
+                                              height),
+                                          tableCellText(
+                                              activity.customerFloorNo,
+                                              width,
+                                              height),
+                                          tableCellText(
+                                              activity.customerRoomNo,
+                                              width,
+                                              height),
+                                          tableCellText(activity.date,
+                                              width, height),
+                                          tableCellText(
+                                              activity.deliveryDate,
+                                              width,
+                                              height),
+                                          tableCellText(
+                                              activity.fiveGallon,
+                                              width,
+                                              height),
+                                          tableCellText(
+                                              activity.minidispenser,
+                                              width,
+                                              height),
+                                          tableCellText(
+                                              activity.assignedTo,
+                                              width,
+                                              height),
+                                          TableCell(
+                                            child: Container(
+                                              alignment:
+                                              Alignment.centerLeft,
+                                              height: height / 15,
+                                              child: Container(
+                                                width: width / 18,
+                                                height: height / 26,
+                                                decoration:
+                                                BoxDecoration(
+                                                  color: activity
+                                                      .customerStatus
+                                                      .toLowerCase() ==
+                                                      "active"
+                                                      ? webFC7
+                                                      : webBC8,
+                                                  borderRadius:
+                                                  BorderRadius
+                                                      .circular(12),
+                                                ),
+                                                child: Center(
+                                                  child: Text_Widget(
+                                                    text: activity
+                                                        .customerStatus,
+                                                    fontSize:
+                                                    width / 135,
+                                                    color: Colors.black,
+                                                    fontweight:
+                                                    FontWeight.w500,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          // TableCell(
+                                          //   child: Container(
+                                          //     alignment: Alignment.centerLeft,
+                                          //     height: height / 15,
+                                          //     child: Container(
+                                          //       width: width / 18,
+                                          //       height: height / 26,
+                                          //       decoration:
+                                          //       BoxDecoration(
+                                          //         color:
+                                          //         Colors.blueAccent,
+                                          //         borderRadius:
+                                          //         BorderRadius
+                                          //             .circular(8),
+                                          //       ),
+                                          //       child: Center(
+                                          //         child: Text_Widget(
+                                          //           text: "Call",
+                                          //           fontSize:
+                                          //           width / 135,
+                                          //           color: Colors.white,
+                                          //         ),
+                                          //       ),
+                                          //     ),
+                                          //   ),
+                                          // ),
+                                        ],
+                                      );
+                                    }),
+                              );
+                            }
+
+                          },
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
         ),
       ),
@@ -813,4 +1042,21 @@ class NewCustomerScreencrmBm extends StatelessWidget {
       ),
     );
   }
+}
+Widget tableCellText(String text, double width, double height,
+    {double? customHeight}) {
+  return TableCell(
+    child: Container(
+      alignment: Alignment.centerLeft,
+      height: customHeight ?? height / 15,
+      child: Text(
+        text,
+        style: GoogleFonts.poppins(
+          color: Colors.black,
+          fontWeight: FontWeight.w500,
+          fontSize: width / 135,
+        ),
+      ),
+    ),
+  );
 }

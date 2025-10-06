@@ -5,9 +5,12 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:http/http.dart' as http;
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../Providers/branch_manager_provider.dart';
 
 class AuthProviderForBM with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -291,6 +294,8 @@ class AuthProviderForBM with ChangeNotifier {
   }
 
   Future<void> userAuthorizedForBM(String? phoneNumber, BuildContext context) async {
+    BranchManagerProvider bmProvider = Provider.of<BranchManagerProvider>(
+        context, listen: false);
     final QuerySnapshot staffSnapshot = await db
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
@@ -315,8 +320,9 @@ class AuthProviderForBM with ChangeNotifier {
       prefs.setString('regionId', staffRegionId);
       prefs.setString('job_role', staffJobRole);
       prefs.setString('phoneNumber', phoneNumber!);
+      bmProvider.fetchRoutesByRegion(staffRegion);
+      bmProvider.fetchRegions();
       callNextReplacement(DashboardScreenForBM(), context);
-
 
     }
 

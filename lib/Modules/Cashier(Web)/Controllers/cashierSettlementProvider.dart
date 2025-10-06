@@ -82,6 +82,99 @@ class CashierSettlementProvider with ChangeNotifier {
     }).toList());
   }
 
+  // Future<void> fetchSettlements({bool isRefresh = false, int? pageNumber}) async {
+  //   if (_isLoading && !isRefresh) return;
+  //   print("Fetching settlements, isRefresh: $isRefresh, pageNumber: $pageNumber");
+  //
+  //   _isLoading = true;
+  //   notifyListeners();
+  //
+  //   if (isRefresh) {
+  //     print("Refreshing: Clearing settlements and resetting pagination");
+  //     _settlements.clear();
+  //     _settlementPages.clear();
+  //     _lastDocument = null;
+  //     _hasMoreData = true;
+  //     _currentPageIndex = 1;
+  //   }
+  //
+  //   if (pageNumber != null && pageNumber <= _settlementPages.length) {
+  //     print("Using cached page: pageNumber=$pageNumber, _currentPageIndex=$_currentPageIndex");
+  //     _currentPageIndex = pageNumber;
+  //     _lastDocument = _settlementPages[pageNumber - 1].isNotEmpty ? _settlementPages[pageNumber - 1].last : null;
+  //     _hasMoreData = pageNumber < (totalDocs / pageSize).ceil();
+  //     _processFetchedSettlements(_settlementPages[pageNumber - 1]);
+  //     _isLoading = false;
+  //     notifyListeners();
+  //     return;
+  //   }
+  //
+  //
+  //   try {
+  //     Query query = _settlementReports;
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     String? userRegionId = prefs.getString('regionId');
+  //     print("region id............" + userRegionId!);
+  //
+  //     if (userRegionId != null && userRegionId.isNotEmpty) {
+  //       query = query.where('REGION_ID', isEqualTo: userRegionId);
+  //     }
+  //     if (_filterDate != null && _filterDate!.isNotEmpty) {
+  //       try {
+  //         List<String> dateParts = _filterDate!.split('/');
+  //         if (dateParts.length == 3) {
+  //           int day = int.parse(dateParts[0]);
+  //           int month = int.parse(dateParts[1]);
+  //           int year = int.parse(dateParts[2]);
+  //           DateTime startDate = DateTime(year, month, day);
+  //           DateTime endDate = DateTime(year, month, day, 23, 59, 59, 999);
+  //           Timestamp startTimestamp = Timestamp.fromDate(startDate);
+  //           Timestamp endTimestamp = Timestamp.fromDate(endDate);
+  //           query = query.orderBy('ADDED_DATE');
+  //           query = query
+  //               .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+  //               .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
+  //         }
+  //       } catch (e) {
+  //         print("Error parsing filterDate: $e");
+  //       }
+  //     }
+  //
+  //     if (_searchQuery.isNotEmpty) {
+  //       query = query.orderBy('CASHIER');
+  //       query = query
+  //           .where('CASHIER', isGreaterThanOrEqualTo: _searchQuery)
+  //           .where('CASHIER', isLessThanOrEqualTo: '$_searchQuery\uf8ff');
+  //     } else if (_filterDate == null || _filterDate!.isEmpty) {
+  //       query = query.orderBy(FieldPath.documentId, descending: true);
+  //     }
+  //     if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
+  //       query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
+  //     }
+  //     query = query.limit(_pageSize);
+  //     if (_lastDocument != null && pageNumber == null) {
+  //       query = query.startAfterDocument(_lastDocument!);
+  //     }
+  //
+  //     QuerySnapshot snapshot = await query.get();
+  //     if (snapshot.docs.isEmpty) {
+  //       _hasMoreData = false;
+  //     } else {
+  //       _lastDocument = snapshot.docs.last;
+  //       if (pageNumber == null || pageNumber > _settlementPages.length) {
+  //         _settlementPages.add(snapshot.docs);
+  //         _currentPageIndex = pageNumber ?? 1;
+  //       }
+  //       _processFetchedSettlements(snapshot.docs);
+  //       _hasMoreData = snapshot.docs.length == _pageSize && _currentPageIndex < (totalDocs / pageSize).ceil();
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching settlements: $e");
+  //   } finally {
+  //     _isLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
   Future<void> fetchSettlements({bool isRefresh = false, int? pageNumber}) async {
     if (_isLoading && !isRefresh) return;
     print("Fetching settlements, isRefresh: $isRefresh, pageNumber: $pageNumber");
@@ -99,9 +192,11 @@ class CashierSettlementProvider with ChangeNotifier {
     }
 
     if (pageNumber != null && pageNumber <= _settlementPages.length) {
-      print("Using cached page: pageNumber=$pageNumber, _currentPageIndex=$_currentPageIndex");
+      print("Using cached page: $pageNumber");
       _currentPageIndex = pageNumber;
-      _lastDocument = _settlementPages[pageNumber - 1].isNotEmpty ? _settlementPages[pageNumber - 1].last : null;
+      _lastDocument = _settlementPages[pageNumber - 1].isNotEmpty
+          ? _settlementPages[pageNumber - 1].last
+          : null;
       _hasMoreData = pageNumber < (totalDocs / pageSize).ceil();
       _processFetchedSettlements(_settlementPages[pageNumber - 1]);
       _isLoading = false;
@@ -109,73 +204,95 @@ class CashierSettlementProvider with ChangeNotifier {
       return;
     }
 
-
     try {
       Query query = _settlementReports;
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userRegionId = prefs.getString('regionId');
-      print("region id............" + userRegionId!);
+      print("Region ID: $userRegionId");
 
+      // 1. Region Filter
       if (userRegionId != null && userRegionId.isNotEmpty) {
         query = query.where('REGION_ID', isEqualTo: userRegionId);
       }
-      if (_filterDate != null && _filterDate!.isNotEmpty) {
+
+      // 2. Route Filter
+      if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
+        query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
+      }
+
+      bool hasDateFilter = _filterDate != null && _filterDate!.isNotEmpty;
+      if (hasDateFilter) {
         try {
           List<String> dateParts = _filterDate!.split('/');
           if (dateParts.length == 3) {
             int day = int.parse(dateParts[0]);
             int month = int.parse(dateParts[1]);
             int year = int.parse(dateParts[2]);
-            DateTime startDate = DateTime(year, month, day);
+
+            DateTime startDate = DateTime(year, month, day, 0, 0, 0);
             DateTime endDate = DateTime(year, month, day, 23, 59, 59, 999);
+
             Timestamp startTimestamp = Timestamp.fromDate(startDate);
             Timestamp endTimestamp = Timestamp.fromDate(endDate);
-            query = query.orderBy('ADDED_DATE');
+
+            print("Date filter: $startDate to $endDate");
+
             query = query
                 .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-                .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
+                .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+                .orderBy('ADDED_DATE', descending: true);
           }
         } catch (e) {
           print("Error parsing filterDate: $e");
+          hasDateFilter = false;
         }
       }
 
-      if (_searchQuery.isNotEmpty) {
-        query = query.orderBy('CASHIER');
+      bool hasSearchQuery = _searchQuery.isNotEmpty;
+      if (hasSearchQuery && !hasDateFilter) {
         query = query
+            .orderBy('CASHIER')
             .where('CASHIER', isGreaterThanOrEqualTo: _searchQuery)
             .where('CASHIER', isLessThanOrEqualTo: '$_searchQuery\uf8ff');
-      } else if (_filterDate == null || _filterDate!.isEmpty) {
+      } else if (!hasDateFilter && !hasSearchQuery) {
         query = query.orderBy(FieldPath.documentId, descending: true);
       }
-      if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
-        query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
-      }
+
+      // 5. Pagination
       query = query.limit(_pageSize);
       if (_lastDocument != null && pageNumber == null) {
         query = query.startAfterDocument(_lastDocument!);
       }
 
+      print("Executing query...");
       QuerySnapshot snapshot = await query.get();
+      print("Documents fetched: ${snapshot.docs.length}");
+
       if (snapshot.docs.isEmpty) {
+        print("No documents found");
         _hasMoreData = false;
       } else {
         _lastDocument = snapshot.docs.last;
+
         if (pageNumber == null || pageNumber > _settlementPages.length) {
           _settlementPages.add(snapshot.docs);
-          _currentPageIndex = pageNumber ?? 1;
+          _currentPageIndex = _settlementPages.length;
         }
+
         _processFetchedSettlements(snapshot.docs);
-        _hasMoreData = snapshot.docs.length == _pageSize && _currentPageIndex < (totalDocs / pageSize).ceil();
+        _hasMoreData = snapshot.docs.length == _pageSize &&
+            _currentPageIndex < (totalDocs / pageSize).ceil();
+
+        print("Current page: $_currentPageIndex, Has more: $_hasMoreData");
       }
     } catch (e) {
       print("Error fetching settlements: $e");
+      print("Error details: ${e.toString()}");
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
-
   Future<void> fetchNextPage() async {
     if (_isLoading || !_hasMoreData) return;
     print("Next page fetch started");
