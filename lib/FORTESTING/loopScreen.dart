@@ -725,7 +725,7 @@ class _LoopScreenState extends State<LoopScreen> {
             final provider = Provider.of<AdminProvider>(context, listen: false);
             // provider.uploadBase64Images();
             // updateCouponId();
-            // addCouponsToDb();
+            addCouponsToDb();
             // newRegion();
           },
             child: Container(height:
@@ -1295,6 +1295,108 @@ addCouponsToDb(){
   }
 
 }
+
+addCouponsToDbLatest() async {
+  final db = FirebaseFirestore.instance;
+
+  // Data from your Excel
+  List<Map<String, dynamic>> coupons = [
+    {
+      "ITEM": "A Coupon 10+1",
+      "PRICE": {"AUH": 65, "DXB": 70, "SHJ": 70, "AIN": 60, "FUJ": 65}
+    },
+    {
+      "ITEM": "B Coupon 25+3",
+      "PRICE": {"AUH": 160, "DXB": 175, "SHJ": 175, "AIN": 150, "FUJ": 155}
+    },
+    {
+      "ITEM": "C Coupon 50+8",
+      "PRICE": {"AUH": 320, "DXB": 350, "SHJ": 350, "AIN": 300}
+    },
+    {
+      "ITEM": "J Coupon- 28+Cooler (AED 425)",
+      "PRICE": {"AUH": 425, "DXB": 425, "SHJ": 425, "AIN": 425, "FUJ": 425}
+    },
+    {
+      "ITEM": "J Coupon- 28+Cooler (AED 375)",
+      "PRICE": {"AUH": 375, "DXB": 375, "SHJ": 375, "AIN": 375}
+    },
+    {
+      "ITEM": "K Coupon 10+2",
+      "PRICE": {"AUH": 60, "DXB": 60, "SHJ": 60}
+    },
+    {
+      "ITEM": "L Coupon 25+6",
+      "PRICE": {"AUH": 150, "DXB": 150, "SHJ": 150}
+    },
+    {
+      "ITEM": "M Coupon 50+15",
+      "PRICE": {"AUH": 320, "DXB": 320, "SHJ": 320}
+    },
+    {
+      "ITEM": "R Coupon 10+2",
+      "PRICE": {"AUH": 70, "DXB": 70, "SHJ": 70}
+    },
+    {
+      "ITEM": "S Coupon 25+6",
+      "PRICE": {"AUH": 175, "DXB": 175, "SHJ": 175}
+    },
+    {
+      "ITEM": "T Coupon 50+15",
+      "PRICE": {"AUH": 350, "DXB": 350, "SHJ": 350}
+    },
+    {
+      "ITEM": "N Coupon 50 leafs",
+      "PRICE": {"AUH": 250, "DXB": 250, "SHJ": 250, "AIN": 250, "FUJ": 250}
+    },
+    {
+      "ITEM": "P Coupon 100 leafs",
+      "PRICE": {"AUH": 500, "DXB": 500, "SHJ": 500, "AIN": 500, "FUJ": 500}
+    },
+    {
+      "ITEM": "U Coupon Cooler - 11",
+      "PRICE": {"AUH": 290, "DXB": 290, "SHJ": 290}
+    },
+    {
+      "ITEM": "20 Leafs Coupon V",
+      "PRICE": {"AUH": 100, "DXB": 100, "SHJ": 100, "AIN": 100, "FUJ": 100}
+    },
+    {
+      "ITEM": "W Coupon 25+5",
+      "PRICE": {"AUH": 160, "DXB": 160, "SHJ": 160}
+    },
+    {
+      "ITEM": "G Coupon 10 Leafs",
+      "PRICE": {"AUH": 50, "DXB": 50, "SHJ": 50}
+    },
+    {
+      "ITEM": "20 Leafs Coupon Q",
+      "PRICE": {"AUH": 100}
+    },
+    {
+      "ITEM": "X Coupon 25+13",
+      "PRICE": {"AUH": 175, "DXB": 175, "SHJ": 175}
+    },
+    {
+      "ITEM": "Y Coupon 50+25",
+      "PRICE": {"AUH": 350, "DXB": 350, "SHJ": 350}
+    },
+  ];
+
+  for (var coupon in coupons) {
+    Map<String, dynamic> couponData = {
+      "COUPON_IMAGE":
+      "https://firebasestorage.googleapis.com/v0/b/riviere-a1ff4.firebasestorage.app/o/coupen_Img.png?alt=media&token=d793df20-4c5a-4ef4-9a39-9e959b398575",
+      "NAME": coupon["ITEM"],
+      "ITEM_DESCRIPTION": coupon["ITEM"],
+      "REGIONAL_PRICE": coupon["PRICE"],
+      "SYMBOL": "AED",
+    };
+
+    await db.collection("test_coupons").add(couponData);
+  }
+}
+
 
 newRegion() async {
   final db = FirebaseFirestore.instance;
