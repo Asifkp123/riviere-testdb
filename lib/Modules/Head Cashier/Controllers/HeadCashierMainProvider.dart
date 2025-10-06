@@ -25,7 +25,7 @@ import '../model/CorpurateCustomerListModel.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:path_provider/path_provider.dart';
 import 'dart:typed_data';
-// import 'package:universal_html/html.dart' as html;
+import 'package:universal_html/html.dart' as html;
 
 import '../model/modelClass.dart';
 
@@ -189,23 +189,28 @@ class HeadCashierMainProvider with ChangeNotifier {
   double totalCashAmount = 0.0;
 
 
-  Future<void> fetchSettlementForCashier(String cashierId,) async {
+  Future<void> fetchSettlementForCashier(String cashierId) async {
     try {
-
       DateTime now = DateTime.now();
       DateTime firstDate = DateTime(now.year, now.month, now.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-      final QuerySnapshot settlementDocs = await FirebaseFirestore.instance
-          .collection('CREDIT_SETTLEMENT')
+      // -----------------------------
+      // 1️⃣ Fetch CASHIER_SETTLEMENT
+      // -----------------------------
+      final QuerySnapshot cashierSettlementDocs = await FirebaseFirestore.instance
+          .collection('CASHIER_SETTLEMENT')
           .where('CASHIER_ID', isEqualTo: cashierId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
+      print("💡 Cashier $cashierId: CASHIER_SETTLEMENT docs fetched = ${cashierSettlementDocs.docs.length}");
+
       double totalCashForCashier = 0.0;
       List<Map<String, dynamic>> transactions = [];
-      for (var doc in settlementDocs.docs) {
+
+      for (var doc in cashierSettlementDocs.docs) {
         Map<String, dynamic> settlementData = doc.data() as Map<String, dynamic>;
         double cashReceived = 0.0;
         if (settlementData['CASH_RECEIVED'] != null) {
@@ -223,9 +228,48 @@ class HeadCashierMainProvider with ChangeNotifier {
           'CASHIER': settlementData['CASHIER'] ?? '',
           'TOTAL_SALES_AMOUNT': settlementData['TOTAL_SALES_AMOUNT'] ?? 0.0,
         });
+
+        print("💰 CASHIER_SETTLEMENT Doc ${settlementData['DOC_ID'] ?? 'unknown'}: CASH_RECEIVED = $cashReceived");
       }
 
+      // -----------------------------
+      // 2️⃣ Fetch CREDIT_SETTLEMENT for same staff
+      // -----------------------------
+      final QuerySnapshot creditSettlementDocs = await FirebaseFirestore.instance
+          .collection('CREDIT_SETTLEMENT')
+          .where('CASHIER_ID', isEqualTo: cashierId)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+
+      print("💡 Cashier $cashierId: CREDIT_SETTLEMENT docs fetched = ${creditSettlementDocs.docs.length}");
+
+      for (var doc in creditSettlementDocs.docs) {
+        Map<String, dynamic> creditData = doc.data() as Map<String, dynamic>;
+        double receivedAmount = 0.0;
+        if (creditData['RECEIVED_AMOUNT'] != null) {
+          receivedAmount = (creditData['RECEIVED_AMOUNT'] is int)
+              ? (creditData['RECEIVED_AMOUNT'] as int).toDouble()
+              : (creditData['RECEIVED_AMOUNT'] as double);
+        }
+
+        totalCashForCashier += receivedAmount;
+
+        transactions.add({
+          'DOC_ID': creditData['DOC_ID'] ?? '',
+          'DATE': creditData['SETTLEMENT_DATE'] ?? '',
+          'CASH_RECEIVED': receivedAmount,
+          'CASHIER': creditData['STAFF_NAME'] ?? '',
+          'TOTAL_SALES_AMOUNT': creditData['TOTAL_CREDIT'] ?? 0.0,
+        });
+
+        print("💰 CREDIT_SETTLEMENT Doc ${creditData['DOC_ID'] ?? 'unknown'}: RECEIVED_AMOUNT = $receivedAmount");
+      }
+
+      print("🧾 Cashier $cashierId: Total Cash Today = $totalCashForCashier");
+
       totalCashAmount += totalCashForCashier;
+
       CashierData cashier = CashierData(
         cashierId: cashierId,
         cashierName: "cashierName",
@@ -237,9 +281,10 @@ class HeadCashierMainProvider with ChangeNotifier {
       cashierDataList.add(cashier);
 
     } catch (e) {
-      print("Error fetching settlement data for cashier $cashierId: $e");
+      print("❌ Error fetching settlement data for cashier $cashierId: $e");
     }
   }
+
 
 
 
@@ -1376,21 +1421,21 @@ DateTime selectedDateForCashier=DateTime.now();
 
     try {
       final bytes = excel.save();
-      // if (bytes != null) {
-      //   final blob = html.Blob(
-      //       [bytes],
-      //       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-      //   );
-      //   final url = html.Url.createObjectUrlFromBlob(blob);
-      //   final anchor = html.AnchorElement(href: url)
-      //     ..setAttribute("download",
-      //         "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.xlsx")
-      //     ..style.display = 'none';
-      //   html.document.body?.children.add(anchor);
-      //   anchor.click();
-      //   html.document.body?.children.remove(anchor);
-      //   html.Url.revokeObjectUrl(url);
-      // }
+      if (bytes != null) {
+        final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download",
+              "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.xlsx")
+          ..style.display = 'none';
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        html.document.body?.children.remove(anchor);
+        html.Url.revokeObjectUrl(url);
+      }
     } catch (e) {
       print('Error downloading Excel: $e');
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1825,40 +1870,39 @@ DateTime selectedDateForCashier=DateTime.now();
 
     try {
       final bytes = await pdf.save();
-      // if (kIsWeb) {
-      //   final blob = html.Blob([bytes], 'application/pdf');
-      //   final url = html.Url.createObjectUrlFromBlob(blob);
-      //
-      //   try {
-      //     final anchor = html.document.createElement('a') as html.AnchorElement
-      //       ..href = url
-      //       ..style.display = 'none'
-      //       ..download = "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.pdf";
-      //
-      //     html.document.body?.append(anchor);
-      //     anchor.click();
-      //     anchor.remove();
-      //   } catch (e) {
-      //     print('Download approach 1 failed: $e');
-      //
-      //     html.window.open(url, "_blank");
-      //
-      //     ScaffoldMessenger.of(context).showSnackBar(
-      //       SnackBar(
-      //         content: Text("PDF opened in new tab. Please save it manually."),
-      //         duration: Duration(seconds: 5),
-      //       ),
-      //     );
-      //   }
-      //
-      //   Future.delayed(Duration(seconds: 5), () {
-      //     // html.Url.revokeObjectUrl(url);
-      //   });
-      // }
-      // else {
-      //   // Handle non-web platforms if needed
-      //   // (Not implementing here as your issue is web-specific)
-      // }
+      if (kIsWeb) {
+        final blob = html.Blob([bytes], 'application/pdf');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        try {
+          final anchor = html.document.createElement('a') as html.AnchorElement
+            ..href = url
+            ..style.display = 'none'
+            ..download = "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.pdf";
+
+          html.document.body?.append(anchor);
+          anchor.click();
+          anchor.remove();
+        } catch (e) {
+          print('Download approach 1 failed: $e');
+
+          html.window.open(url, "_blank");
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("PDF opened in new tab. Please save it manually."),
+              duration: Duration(seconds: 5),
+            ),
+          );
+        }
+
+        Future.delayed(Duration(seconds: 5), () {
+          html.Url.revokeObjectUrl(url);
+        });
+      } else {
+        // Handle non-web platforms if needed
+        // (Not implementing here as your issue is web-specific)
+      }
     } catch (e) {
       print('Error generating PDF: $e');
       ScaffoldMessenger.of(context).showSnackBar(
@@ -2350,14 +2394,14 @@ DateTime selectedDateForCashier=DateTime.now();
       },
     ));
 
-    // final bytes = await pdf.save();
-    // final blob = html.Blob([bytes], 'application/pdf');
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    // final anchor = html.AnchorElement(href: url)
-    //   ..setAttribute("download",
-    //       "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf")
-    //   ..click();
-    // html.Url.revokeObjectUrl(url);
+    final bytes = await pdf.save();
+    final blob = html.Blob([bytes], 'application/pdf');
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute("download",
+          "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf")
+      ..click();
+    html.Url.revokeObjectUrl(url);
   }
 
   /// excel  corporate customers
@@ -2421,20 +2465,20 @@ DateTime selectedDateForCashier=DateTime.now();
 
     try {
       final bytes = excel.save();
-      // if (bytes != null) {
-      //   final blob = html.Blob(
-      //       [bytes],
-      //       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      //   final url = html.Url.createObjectUrlFromBlob(blob);
-      //   final anchor = html.AnchorElement(href: url)
-      //     ..setAttribute("download",
-      //         "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-      //     ..style.display = 'none';
-      //   html.document.body?.children.add(anchor);
-      //   anchor.click();
-      //   html.document.body?.children.remove(anchor);
-      //   html.Url.revokeObjectUrl(url);
-      // }
+      if (bytes != null) {
+        final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download",
+              "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
+          ..style.display = 'none';
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        html.document.body?.children.remove(anchor);
+        html.Url.revokeObjectUrl(url);
+      }
     } catch (e) {
       print('Error downloading Excel: $e');
     }
@@ -2579,14 +2623,14 @@ DateTime selectedDateForCashier=DateTime.now();
       },
     ));
     //
-    // final bytes = await pdf.save();
-    // final blob = html.Blob([bytes], 'application/pdf');
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    // final anchor = html.AnchorElement(href: url)
-    //   ..setAttribute("download",
-    //       "corporate_customers_Request${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf")
-    //   ..click();
-    // html.Url.revokeObjectUrl(url);
+    final bytes = await pdf.save();
+    final blob = html.Blob([bytes], 'application/pdf');
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute("download",
+          "corporate_customers_Request${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf")
+      ..click();
+    html.Url.revokeObjectUrl(url);
   }
 
   /// excel  corporate customers request
@@ -2648,20 +2692,20 @@ DateTime selectedDateForCashier=DateTime.now();
 
     try {
       final bytes = excel.save();
-      // if (bytes != null) {
-      //   final blob = html.Blob(
-      //       [bytes],
-      //       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      //   final url = html.Url.createObjectUrlFromBlob(blob);
-      //   final anchor = html.AnchorElement(href: url)
-      //     ..setAttribute("download",
-      //         "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-      //     ..style.display = 'none';
-      //   html.document.body?.children.add(anchor);
-      //   anchor.click();
-      //   html.document.body?.children.remove(anchor);
-      //   html.Url.revokeObjectUrl(url);
-      // }
+      if (bytes != null) {
+        final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download",
+              "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
+          ..style.display = 'none';
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        html.document.body?.children.remove(anchor);
+        html.Url.revokeObjectUrl(url);
+      }
     } catch (e) {
       print('Error downloading Excel:$e');
     }
@@ -2927,12 +2971,12 @@ DateTime selectedDateForCashier=DateTime.now();
       }
 
       final bytes = Uint8List.fromList(excel.encode()!);
-      // final blob = html.Blob([bytes]);
-      // final url = html.Url.createObjectUrlFromBlob(blob);
-      // final anchor = html.AnchorElement(href: url)
-      //   ..setAttribute('download', 'customer_payments.xlsx')
-      //   ..click();
-      // html.Url.revokeObjectUrl(url);
+      final blob = html.Blob([bytes]);
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute('download', 'customer_payments.xlsx')
+        ..click();
+      html.Url.revokeObjectUrl(url);
     } catch (e) {
       print("Error exporting to Excel (Web): $e");
     }
