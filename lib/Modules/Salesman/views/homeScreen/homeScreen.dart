@@ -275,7 +275,6 @@ class HomeScreenForSalesMan extends StatelessWidget {
       ),
     );
   }
-
   Widget getContentForSelectedCategory(SalesmenHomescreenProvider provider,SalesManProvider salesmanPro,String addedById,String addedByName,String addedByPhone) {
     switch (provider.selectedStatusCategory) {
       case "Pending":
