@@ -979,6 +979,7 @@ selectedRouteForVacationCustomer(String route){
             }
           }
         }
+        print(map["CUSTOMER_ID"].toString()+' KMFRFMRFNRF ');
         // Add to activity list
         activityBranchList.add(ActivityModel(
           startSerialNumber + i,
@@ -1473,19 +1474,11 @@ selectedRouteForVacationCustomer(String route){
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
           'native');
 
-      String fileName='Excel';
-      if(from=='TICKET'){
-        fileName='BranchRaisedTickets';
-      }else if(from=='SHIFT_LOCATION'){
-        fileName='ShiftLocationBranchExcel';
-      }else{
-        fileName='PhoneOrderBranchExcel';
-      }
 
       var anchorElement = web_file.AnchorElement(
         href: web_file.Url.createObjectUrlFromBlob(blob).toString(),
       )
-        ..setAttribute("download", "${fileName}.xlsx")
+        ..setAttribute("download", "Branch_${from}.xlsx")
         ..click();
 
       /// comment end
