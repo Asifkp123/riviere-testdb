@@ -614,7 +614,7 @@ DateTime selectedDateForCashier=DateTime.now();
         totalSaleAmount = (data['TOTAL_SALES_AMOUNT'] as num?)?.toDouble();
         salesByOnlineCouponCount = (data['SALES_BY_ONLINE_COUPON_COUNT'] as num?)?.toInt();
         penalty = (data['PENALTYy'] as num?)?.toDouble();
-        penaltyCount = (data['PENALTY_COUNT'] as num?)?.toInt();
+        penaltyCount = (data['PENALTY_COUNTe'] as num?)?.toInt();
         companyAdjustment = (data['COMPANY_ADJUSTMENT'] as num?)?.toDouble();
         companyAdjustmentCount = (data['COMPANY_ADJUSTMENT_COUNT'] as num?)?.toInt();
         corporateCustomerAmount = (data['CORPORATE_CUSTOMER_AMOUNT'] as num?)?.toDouble();
@@ -623,7 +623,7 @@ DateTime selectedDateForCashier=DateTime.now();
         maintenanceChargeCount = (data['MAINTENANCE_CHARGE_COUNT'] as num?)?.toInt();
         couponBookSaleAmount = (data['COUPON_BOOK_SALE_AMOUNT'] as num?)?.toDouble();
         couponBookSaleCount = (data['COUPON_BOOK_SALE_COUNT'] as num?)?.toInt();
-        cashReceived = (data['CASH_RECEIVED'] as num?)?.toDouble();
+        // cashReceived = (data['CASH_RECEIVED'] as num?)?.toDouble();
         pendingAmount = (data['PENDING_AMOUNT'] as num?)?.toDouble();
         cashierId = data['CASHIER_ID']!.toString();
         cashier = data['CASHIER']?.toString();
@@ -631,8 +631,30 @@ DateTime selectedDateForCashier=DateTime.now();
         date = data['DATE']?.toString();
       }
 
-      final billSnapshot = await FirebaseFirestore.instance
+      // ================= FETCH CASH & CARD FROM BILLS ===================
+      final cashAggregation = await FirebaseFirestore.instance
           .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .aggregate(sum('CASH'))
+          .get();
+
+      final cardAggregation = await FirebaseFirestore.instance
+          .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .aggregate(sum('CARD'))
+          .get();
+
+      double totalCashFromBills = cashAggregation.getSum('CASH')?.toDouble() ?? 0.0;
+      double totalCardFromBills = cardAggregation.getSum('CARD')?.toDouble() ?? 0.0;
+
+
+
+      final billSnapshot = await FirebaseFirestore.instance
+          .collection("SERVICE_AGREEMENTS")
           .where("ADDED_BY_ID", isEqualTo: staffId)
           .where("AGREEMENT_TYPE", isEqualTo: "LOST")
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
@@ -743,6 +765,8 @@ DateTime selectedDateForCashier=DateTime.now();
 
       totalSalesCouponCount = couponCountSnap.count!;
 
+      // ================= CALCULATE CASH RECEIVED ===================
+      cashReceived = (totalCashFromBills + totalCardFromBills) - depositReturnedAmount.abs();
 
 
       // print("=============== CASHIER SETTLEMENT DATA ===============");
@@ -1893,31 +1917,31 @@ DateTime selectedDateForCashier=DateTime.now();
           .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
           .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
           .where('REGION_ID', isEqualTo: savedRegionId)
-          // .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
-          // .where('ADDED_BY_DATE', isLessThan:  end)
+      // .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
+      // .where('ADDED_BY_DATE', isLessThan:  end)
           .orderBy('HEAD_CASHIER_APPROVAL_DATE', descending: true)
           .get();
 
       if (snapshot.docs.isNotEmpty) {
+        List<String> customerIds = [];
+        for (var element in snapshot.docs) {
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          String customerId = map["CUSTOMER_ID"]?.toString() ?? '';
+          if (customerId.isNotEmpty) {
+            customerIds.add(customerId);
+          }
+        }
+        Map<String, Map<String, dynamic>> allBillsData = await fetchAmountDsrDate(customerIds);
         for (var element in snapshot.docs) {
           Map<String, dynamic> map = element.data();
-          List<String> customerIds = [];
-          for (var element in snapshot.docs) {
-            Map<String, dynamic> map = element.data() as Map<String, dynamic>;
-            String customerId = map["CUSTOMER_ID"]?.toString() ?? '';
-            if (customerId.isNotEmpty) {
-              customerIds.add(customerId);
-            }
-          }
-          Map<String, Map<String, dynamic>> allBillsData = await fetchAmountDsrDate(customerIds);
-            String customerId = map["CUSTOMER_ID"]?.toString() ?? '';
+          String customerId = map["CUSTOMER_ID"]?.toString() ?? '';
 
-            Map<String, dynamic> billsData = allBillsData[customerId] ?? {
-              'grandTotal': 0.0,
-              'dsrBottles': 0,
-              'lastServiceDate': null,
-              'dueDate': 'No Due Date',
-            };
+          Map<String, dynamic> billsData = allBillsData[customerId] ?? {
+            'grandTotal': 0.0,
+            'dsrBottles': 0,
+            'lastServiceDate': null,
+            'dueDate': 'No Due Date',
+          };
 
           List<FiveGallonBottleModel> bottleList = [];
           if (map["FIVE_GALLON_BOTTLE"] is Map) {
@@ -1942,6 +1966,7 @@ DateTime selectedDateForCashier=DateTime.now();
               ),
             );
           }
+
           DateTime timestamp = DateTime.now();
           if (map["timestamp"] != null && map["timestamp"] is Timestamp) {
             timestamp = (map["timestamp"] as Timestamp).toDate();
@@ -1955,20 +1980,24 @@ DateTime selectedDateForCashier=DateTime.now();
           } else {
             // print("Warning: 'FOLLOW_UP_DATE' field is missing or invalid for document ${element.id}");
           }
+
           // double totalAmount = 0.0;
           // if (map["TOTAL_AMOUNT"] != null) {
           //   totalAmount = double.parse(map["TOTAL_AMOUNT"].toString());
           // }
+
           DateTime? paymentUpdatedDate;
           if (map["PAYMENT_UPDATED_DATE"] != null && map["PAYMENT_UPDATED_DATE"] is Timestamp) {
             paymentUpdatedDate = (map["PAYMENT_UPDATED_DATE"] as Timestamp).toDate();
           } else {
             // print("Warning: 'PAYMENT_UPDATED_DATE' field is missing or invalid for document ${element.id}");
           }
+
           DateTime? lastServiceDate;
           if (map["LAST_SERVICE_DATE"] != null && map["LAST_SERVICE_DATE"] is Timestamp) {
             lastServiceDate = (map["LAST_SERVICE_DATE"] as Timestamp).toDate();
           }
+
           double safeParseDouble(dynamic value) {
             if (value == null) return 0.0;
             if (value is double) return value;
@@ -1977,7 +2006,6 @@ DateTime selectedDateForCashier=DateTime.now();
             return 0.0;
           }
 
-
           int safeParseInt(dynamic value) {
             if (value == null) return 0;
             if (value is int) return value;
@@ -1985,13 +2013,13 @@ DateTime selectedDateForCashier=DateTime.now();
             if (value is String) return int.tryParse(value) ?? 0;
             return 0;
           }
+
           double totalAmount = 0.0;
           if (bottleList.isNotEmpty) {
             totalAmount = bottleList[0].totalPrice;
           } else {
             totalAmount = billsData['grandTotal'];
           }
-
 
           corporatesCustomerModelList.add(
             CorporateCustomerModel(
@@ -2048,7 +2076,6 @@ DateTime selectedDateForCashier=DateTime.now();
               billsData['lastServiceDate'],
               billsData['dueDate'],
               map["REGION_ID"]?.toString() ?? '',
-
             ),
           );
         }
@@ -2060,7 +2087,7 @@ DateTime selectedDateForCashier=DateTime.now();
     } catch (e) {
       print("Error fetching data: $e");
     }
-    corporatesCustomerLoader=false;
+    corporatesCustomerLoader = false;
     notifyListeners();
   }
 
@@ -2284,9 +2311,6 @@ DateTime selectedDateForCashier=DateTime.now();
                       padding: const pw.EdgeInsets.all(4),
                       child: pw.Text('Building Name', style:
                       pw.TextStyle(fontSize: 10))),
-                  pw.Padding(
-                      padding: const pw.EdgeInsets.all(4),
-                      child: pw.Text('Building No', style: pw.TextStyle(fontSize: 10))),
                   pw.Padding(
                       padding: const pw.EdgeInsets.all(4),
                       child: pw.Text('Bottle Count', style: pw.TextStyle(fontSize: 10))),

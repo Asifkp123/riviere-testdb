@@ -814,7 +814,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                               text: TextSpan(
                                                                 children: [
                                                                   TextSpan(
-                                                                    text: settlement.salesByCash.toString(),
+                                                                    text: settlement.cashReceived.toString(),
                                                                     style: TextStyle(
                                                                       fontSize: 12,
                                                                       fontWeight: wt500,
@@ -845,7 +845,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                               text: TextSpan(
                                                                 children: [
                                                                   TextSpan(
-                                                                    text: settlement.cashReceived.toString(),
+                                                                    text: settlement.receivableAmount.toString(),
                                                                     style: TextStyle(
                                                                       fontSize: 12,
                                                                       fontWeight: wt500,

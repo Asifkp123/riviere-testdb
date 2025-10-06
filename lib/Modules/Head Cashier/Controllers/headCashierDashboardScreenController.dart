@@ -16,6 +16,7 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
   int get selectedIndex => _selectedIndex;
   final FirebaseFirestore db = FirebaseFirestore.instance;
   void setSelectedIndex(int index) {
+    showCorporateCustomer2DetailScreen = false;
     _selectedIndex = index;
     notifyListeners();
   }
