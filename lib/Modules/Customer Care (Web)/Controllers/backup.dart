@@ -648,6 +648,7 @@ class CustomerCareWebProvider with ChangeNotifier {
         addedByPhone: data['ADDED_BY_PHONE']as String? ?? "",
         serviceDay: data['DELIVERY_DAY']as String? ?? "",
         streetName: data['STREET']as String? ?? "",
+        addedByType: data['ADDED_ADMIN_TYPE']as String? ?? "",
       ));
     }
 
@@ -1717,7 +1718,7 @@ class CustomerCareWebProvider with ChangeNotifier {
           addedByPhone: data['ADDED_BY_PHONE']as String? ?? "",
           serviceDay: data['DELIVERY_DAY']as String? ?? "",
           streetName: data['STREET']as String? ?? "",
-
+          addedByType: data['ADDED_ADMIN_TYPE']as String? ?? "",
         );
 
         if (agreements.containsKey(agreement.agreementType)) {
