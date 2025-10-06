@@ -2007,7 +2007,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                 }
 
                                 print("vdbiufnbunfubnfyubuyfu");
-                                if (salesManProvider.itemSelectedOrNot()||salesManProvider.selectedSaleAgreements.isEmpty) {
+                                if (salesManProvider.itemSelectedOrNot()&&salesManProvider.selectedSaleAgreements.isEmpty) {
 
                                   showSnackbar(context, "Please select a product or agreement");
                                   return;

@@ -2810,19 +2810,35 @@ notifyAgreementPdf(bool value){
    }
 
   bool itemSelectedOrNot() {
-    if (dsrSaleCount == 0 &&
-        !petBottlesWithTissueList.any((element) => element.isSelected) &&
-        !couponsDataList.any((element) => element.isSelected) &&
-        !getSelectedExtraAgreementItems().any((element) => element.isSelected) &&
-        extraFiveGallonFacilityQty == 0 &&
-        extraFiveGallonDepositQty == 0) {
-      print("fkkkkkkkkkkkk");
-      return true; // Nothing selected
+    final bool hasPetBottle = petBottlesWithTissueList.any((e) => e.isSelected);
+    final bool hasCoupon = couponsDataList.any((e) => e.isSelected);
+    final bool hasExtraAgreement = getSelectedExtraAgreementItems().isNotEmpty;
+    final bool hasFiveGallon = extraFiveGallonFacilityQty > 0 || extraFiveGallonDepositQty > 0;
+
+    if (dsrSaleCount == 0 && !hasPetBottle && !hasCoupon && !hasExtraAgreement && !hasFiveGallon) {
+      print("Nothing selected");
+      return true;
     } else {
-      print("rrrrrrrrrrrrrr");
-      return false; // Something selected
+      print("Something selected");
+      return false;
     }
   }
+
+  // bool itemSelectedOrNot() {
+  //    print("dddddddddddddddd $dsrSaleCount");
+  //   if (dsrSaleCount == 0 &&
+  //       !petBottlesWithTissueList.any((element) => element.isSelected) &&
+  //       !couponsDataList.any((element) => element.isSelected) &&
+  //       !getSelectedExtraAgreementItems().any((element) => element.isSelected) &&
+  //       extraFiveGallonFacilityQty == 0 &&
+  //       extraFiveGallonDepositQty == 0) {
+  //     print("fkkkkkkkkkkkk");
+  //     return false; // Nothing selected
+  //   } else {
+  //     print("rrrrrrrrrrrrrr");
+  //     return true; // Something selected
+  //   }
+  // }
 
 /// sale again
 
@@ -2831,11 +2847,8 @@ notifyAgreementPdf(bool value){
     final firstDate = DateTime(now.year, now.month, now.day);
     final endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-    int dsrBottlesTotal = 0;
-    int agreementTotal = 0;
-
-    // Fetch STOCK_TRANSFER bottles
-    final querySnapshot = await db
+    // --- STOCK_TRANSFER ---
+    final stockSnapshot = await db
         .collection("STOCKS")
         .doc(routeId)
         .collection("STOCK_TRANSFER")
@@ -2844,16 +2857,16 @@ notifyAgreementPdf(bool value){
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
         .get();
 
-    if (querySnapshot.docs.isNotEmpty) {
-      for (var item in querySnapshot.docs) {
-        final map = item.data();
-        int dsrBottles = int.tryParse(map["FILLED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
-        dsrBottlesTotal += dsrBottles;
-      }
-    }
+    int dsrBottlesTotal = stockSnapshot.docs.fold(0, (sum, doc) {
+      final map = doc.data();
+      // Handle both int and String values safely
+      final value = map["FILLED_FIVE_GALLON_BOTTLE"];
+      int bottles = (value is int) ? value : int.tryParse(value.toString()) ?? 0;
+      return sum + bottles;
+    });
 
-    // Fetch AGREEMENT bottles
-    final agreementQuery = await db
+    // --- SERVICE_AGREEMENTS ---
+    final agreementSnapshot = await db
         .collection("SERVICE_AGREEMENTS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
@@ -2861,16 +2874,21 @@ notifyAgreementPdf(bool value){
         .where("AGREEMENT_TYPE", whereIn: ["RETURN", "LOST"])
         .get();
 
-    if (agreementQuery.docs.isNotEmpty) {
-      for (var element in agreementQuery.docs) {
-        final map1 = element.data();
-        int count = map1["FIVE_GALLON_BOTTLE.TOTAL_COUNT"] ?? 0;
-        agreementTotal += count;
+    int agreementTotal = agreementSnapshot.docs.fold(0, (sum, doc) {
+      final map1 = doc.data();
+      // If your field is nested like FIVE_GALLON_BOTTLE: { TOTAL_COUNT: 3 }
+      int count = 0;
+      if (map1["FIVE_GALLON_BOTTLE"] is Map) {
+        count = map1["FIVE_GALLON_BOTTLE"]["TOTAL_COUNT"] ?? 0;
+      } else {
+        count = map1["FIVE_GALLON_BOTTLE.TOTAL_COUNT"] ?? 0; // if flat
       }
-    }
-    // Return total (dsrBottles + agreement bottles)
+      return sum + count;
+    });
+
     return dsrBottlesTotal + agreementTotal;
   }
+
 
 
   Map<String, dynamic> productsMapToBills = {};
