@@ -1179,7 +1179,7 @@ class MainProvider with ChangeNotifier {
       context: context,
       initialDate: selectedFromDate1 ?? DateTime.now(),
       firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
+      lastDate: DateTime.now(),
     );
     if (pickedDate != null) {
       selectedFromDate1 = pickedDate;
@@ -1189,6 +1189,11 @@ class MainProvider with ChangeNotifier {
 
   DateTime? selectedToDate1;
 
+  clearOnVacationDates(){
+    selectedToDate1=null;
+    selectedFromDate1=null;
+    notifyListeners();
+  }
   void toDateOnVacation(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,

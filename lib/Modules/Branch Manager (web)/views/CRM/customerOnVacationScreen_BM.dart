@@ -13,6 +13,7 @@ import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
 import '../../Providers/branch_manager_provider.dart';
 import 'Model/vacationCustomer_model.dart';
 
@@ -37,6 +38,7 @@ class CustomerOnVacationScreenBm extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenProviderForBM>(context);
+
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(
@@ -98,42 +100,48 @@ class CustomerOnVacationScreenBm extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Consumer<MainProvider>(builder: (context, value, child) {
+                      Consumer<MainProvider>(builder: (context5, value, child) {
                         return Expanded(
-                          child: Container(
-                            height: 37.8,
-                            decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(25),
-                                border: Border.all(color: grey9B9B),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: grey9B9B.withOpacity(0.3),
-                                    spreadRadius: 0,
-                                    blurRadius: 1,
-                                    offset: const Offset(
-                                        1, 3), // Changes position of shadow
-                                  ),
-                                ]),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                IconButton(
-                                    onPressed: () {
-                                      value.fromDateOnVacation(context);
-                                    },
-                                    icon: Icon(Icons.calendar_month,
-                                        color: grey5454, size: 20.6)),
-                                SizedBox(width: 8),
-                                Text_Widget(
-                                  text: value.selectedFromDate1 != null
-                                      ? "${value.selectedFromDate1!.day} - ${value.selectedFromDate1!.month} - ${value.selectedFromDate1!.year}"
-                                      : "From date",
-                                  color: grey5454,
-                                  fontSize: 14,
-                                  fontweight: FontWeight.w500,
-                                )
-                              ],
+                          child: InkWell(
+                            onTap: (){
+                              value.fromDateOnVacation(context);
+                            },
+                            child: Container(
+                              height: 37.8,
+                              decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(25),
+                                  border: Border.all(color: grey9B9B),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: grey9B9B.withOpacity(0.3),
+                                      spreadRadius: 0,
+                                      blurRadius: 1,
+                                      offset: const Offset(
+                                          1, 3), // Changes position of shadow
+                                    ),
+                                  ]),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  IconButton(
+                                      onPressed: () {
+                                        value.fromDateOnVacation(context);
+                                      },
+                                      icon: const Icon(Icons.calendar_month,
+                                          color: grey5454, size: 20.6)),
+                                  const SizedBox(width: 8),
+                                  Text_Widget(
+                                    text: value.selectedFromDate1 != null
+                                        ? DateFormat('dd-MM-yyyy').format(value.selectedFromDate1!)
+                                        // ? "${value.selectedFromDate1!.day} - ${value.selectedFromDate1!.month} - ${value.selectedFromDate1!.year}"
+                                        : "From date",
+                                    color: grey5454,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                  )
+                                ],
+                              ),
                             ),
                           ),
                         );
@@ -141,40 +149,46 @@ class CustomerOnVacationScreenBm extends StatelessWidget {
                       sizedBoxWT12,
                       Consumer<MainProvider>(builder: (context, value, child) {
                         return Expanded(
-                          child: Container(
-                            height: 37.8,
-                            decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(25),
-                                border: Border.all(color: grey9B9B),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: grey9B9B.withOpacity(0.3),
-                                    spreadRadius: 0,
-                                    blurRadius: 1,
-                                    offset: const Offset(
-                                        1, 3), // Changes position of shadow
-                                  ),
-                                ]),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                IconButton(
-                                    onPressed: () {
-                                      value.toDateOnVacation(context);
-                                    },
-                                    icon: const Icon(Icons.calendar_month,
-                                        color: grey5454, size: 20.6)),
-                                SizedBox(width: 8),
-                                Text_Widget(
-                                  text: value.selectedToDate1 != null
-                                      ? "${value.selectedToDate1!.day} - ${value.selectedToDate1!.month} - ${value.selectedToDate1!.year}"
-                                      : "To date",
-                                  color: grey5454,
-                                  fontSize: 14,
-                                  fontweight: FontWeight.w500,
-                                )
-                              ],
+                          child: InkWell(
+                            onTap: (){
+                              value.toDateOnVacation(context);
+                            },
+                            child: Container(
+                              height: 37.8,
+                              decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(25),
+                                  border: Border.all(color: grey9B9B),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: grey9B9B.withOpacity(0.3),
+                                      spreadRadius: 0,
+                                      blurRadius: 1,
+                                      offset: const Offset(
+                                          1, 3), // Changes position of shadow
+                                    ),
+                                  ]),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  IconButton(
+                                      onPressed: () {
+
+                                      },
+                                      icon: const Icon(Icons.calendar_month,
+                                          color: grey5454, size: 20.6)),
+                                  const SizedBox(width: 8),
+                                  Text_Widget(
+                                    text: value.selectedToDate1 != null
+                                        // ? "${value.selectedToDate1!.day} - ${value.selectedToDate1!.month} - ${value.selectedToDate1!.year}"
+                                        ? DateFormat('dd-MM-yyyy').format(value.selectedToDate1!)
+                                        : "To date",
+                                    color: grey5454,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                  )
+                                ],
+                              ),
                             ),
                           ),
                         );
@@ -301,15 +315,23 @@ class CustomerOnVacationScreenBm extends StatelessWidget {
                         ),
                       ),
                       sizedBoxWT12,
-                      CircleAvatar(
-                        backgroundColor: blue3F9D,
-                        radius: 22,
-                        child: IconButton(
-                            onPressed: () {},
-                            icon: Icon(
-                              CupertinoIcons.restart,
-                              color: whiteFFFF,
-                            )),
+                      Consumer<BranchManagerProvider>(
+                          builder: (context32,bmPro,child) {
+                          return CircleAvatar(
+                            backgroundColor: blue3F9D,
+                            radius: 22,
+                            child: IconButton(
+                                onPressed: () {
+                                  print("restart ssssssssssssssss ");
+                                  final mainProvider = context.read<MainProvider>();
+                                  bmPro.refreshVacationCustomerReport(mainProvider);
+                                },
+                                icon: const Icon(
+                                  CupertinoIcons.restart,
+                                  color: whiteFFFF,
+                                )),
+                          );
+                        }
                       )
                     ],
                   ),
@@ -338,7 +360,7 @@ class CustomerOnVacationScreenBm extends StatelessWidget {
                                   controller: bmPro.vacationCustomerSearchCt,
                                   borderColor: grey9B9B,
                                   borderRadius: 25,
-                                  label: 'Search Customer Name , Id',
+                                  label: 'Search ',
                                   length: 524,
                                 ),
                               );
@@ -412,14 +434,26 @@ class CustomerOnVacationScreenBm extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 16),
                     child: Consumer<BranchManagerProvider>(
                       builder: (context21,bmPro,child) {
-                        return _buildDataTable(allColumns, convertCustomerReportToRows(bmPro.filterVacationCustomersReportList), context);
+                        return bmPro.filterVacationCustomersReportList.isNotEmpty?
+                          _buildDataTable(allColumns, convertCustomerReportToRows(bmPro.filterVacationCustomersReportList), context):const SizedBox();
                       }
                     ),
                   ),
                   // Pagination
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: _buildPagination(),
+                  Consumer<BranchManagerProvider>(
+                      builder: (context,bmPro,child) {
+                      return Padding(
+                        padding: const EdgeInsets.all(16),
+                        child:  bmPro.isLoadingVacationCustomers?const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(color: blue0DED,
+                            // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
+                          ),
+                        ):
+                        const PaginationVacationCustomerWidget(),
+                      );
+                    }
                   ),
                 ],
               ),
@@ -624,6 +658,68 @@ class CustomerOnVacationScreenBm extends StatelessWidget {
     );
   }
 }
+class PaginationVacationCustomerWidget extends StatelessWidget {
+  const PaginationVacationCustomerWidget({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final mainPro = Provider.of<MainProvider>(context,listen: false);
+    return Consumer<BranchManagerProvider>(
+      builder: (context, provider, child) {
+        return FirestorePaginationWidget(
+          totalDocCount: provider.vacationCustomersDocCount,
+          pageSize: provider.vacationCustomersPageSize,
+          currentPageIndex: provider.vacationCustomersCurrentPageIndex,
+          isLoading: provider.isLoadingVacationCustomers,
+          callType: '',
+          onPageSelected: (pageIndex, callType) {
+            provider.fetchVacationCustomersReportAtPage(
+              pageIndex,
+              routeNumber: provider.vacationCustomerRoute,
+              serviceDayQuery: '',
+              regionQuery: provider.vacationCustomerRegion,
+              dsrBottlesQuery:'',
+              queryText: provider.vacationCustomerSearchCt.text,
+              fromDate: mainPro.selectedFromDate1,
+              toDate: mainPro.selectedToDate1,
+            );
+          },
+          onPreviousPage: () {
+            provider.fetchVacationCustomersReportAtPage(
+              provider.vacationCustomersCurrentPageIndex - 1,
+              routeNumber: provider.vacationCustomerRoute,
+              serviceDayQuery: '',
+              regionQuery: provider.vacationCustomerRegion,
+              dsrBottlesQuery:'',
+              queryText: provider.vacationCustomerSearchCt.text,
+              fromDate: mainPro.selectedFromDate1,
+              toDate: mainPro.selectedToDate1,
+            );
+          },
+          onNextPage: (callType) {
+            provider.fetchVacationCustomersReportAtPage(
+              provider.vacationCustomersCurrentPageIndex +1,
+              routeNumber: provider.vacationCustomerRoute,
+              serviceDayQuery: '',
+              regionQuery: provider.vacationCustomerRegion,
+              dsrBottlesQuery:'',
+              queryText: provider.vacationCustomerSearchCt.text,
+              fromDate: mainPro.selectedFromDate1,
+              toDate: mainPro.selectedToDate1,
+            );
+          },
+          // Optional: Customize colors
+          selectedColor: const Color(0xFF3F9DFF),
+          unselectedColor: Colors.white,
+          borderColor: const Color(0xFF9B9B9B),
+          textColor: const Color(0xFF111111),
+          selectedTextColor: Colors.white,
+        );
+      },
+    );
+  }
+}
+
 
 List<List<String>> convertCustomerReportToRows(List<VacationCustomerReportModel> reports) {
   return reports.map((report) {

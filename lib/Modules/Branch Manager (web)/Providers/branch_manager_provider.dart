@@ -7,6 +7,8 @@ import 'package:intl/intl.dart';
 import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
 import 'package:month_picker_dialog/month_picker_dialog.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Providers/MainProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Models/newProductModel.dart';
 import '../../Admin(web)/models/adminModels.dart';
@@ -50,12 +52,13 @@ class BranchManagerProvider extends ChangeNotifier{
   int vacationCustomersTotalPages = 0;
   int vacationCustomersDocCount = 0;
   bool isUsingAlgolia = false;
-String vacationCustomerRegion="";
-String vacationCustomerRoute="";
+String vacationCustomerRegion="Region";
+String vacationCustomerRoute="Route";
   TextEditingController vacationCustomerSearchCt = TextEditingController();
   List<VacationCustomerReportModel> vacationCustomersReportList = [];
   List<VacationCustomerReportModel> filterVacationCustomersReportList = [];
 selectedRegionForVacationCustomer(String region){
+  vacationCustomerRoute='Route';
   vacationCustomerRegion=region;
   notifyListeners();
 }
@@ -119,8 +122,8 @@ selectedRouteForVacationCustomer(String route){
 
       if (!hasFilters) {
         isUsingAlgolia = false;
-        // customersReportList.clear();
-        // filterCustomersReportList.clear();
+        vacationCustomersReportList.clear();
+        filterVacationCustomersReportList.clear();
         vacationCustomersCurrentPageIndex = 0;
         vacationCustomersTotalPages = 0;
         vacationCustomersDocCount = 0;
@@ -151,6 +154,7 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   void  assignSerialNumbers(List<VacationCustomerReportModel> list, {int start = 1}) {
     for (int i = 0; i < list.length; i++) {
       list[i].serialNo = start + i;
@@ -167,6 +171,22 @@ selectedRouteForVacationCustomer(String route){
       list[i].serialNumber = start + i;
     }
   }
+
+  void refreshVacationCustomerReport(MainProvider provider) {
+    vacationCustomerRoute = 'Route';
+    vacationCustomerRegion = 'Region';
+    filterVacationCustomersReportList.clear();
+    vacationCustomersReportList.clear();
+    vacationCustomerSearchCt.clear();
+    vacationCustomersCurrentPageIndex = 0;
+    vacationCustomersTotalPages = 0;
+    vacationCustomersDocCount = 0;
+    isUsingAlgolia = false;
+    provider.selectedToDate1 = null;
+    provider.selectedFromDate1 = null;
+    notifyListeners();
+  }
+
 
   Future<List<VacationCustomerReportModel>> searchAllCustomers({
     String? queryText,
@@ -280,11 +300,10 @@ selectedRouteForVacationCustomer(String route){
         toDate: toDate,
       );
 
-      // assignSerialNumbers(results, start: pageIndex * vacationCustomersPageSize + 1,);
-
+      assignSerialNumbers(results, start: pageIndex * vacationCustomersPageSize + 1,);
       vacationCustomersCurrentPageIndex = pageIndex;
+      _processFetchedDataForCustomers(results);
 
-      // _processFetchedDataForCustomers(results);
     } catch (e) {
       print("Error fetching Algolia page $pageIndex: $e");
     } finally {
@@ -293,12 +312,12 @@ selectedRouteForVacationCustomer(String route){
     }
   }
 
-  List<String> regionListForRepost = ['Region'];
+  List<String> regionListForRepost = [];
 
   Future<void> fetchRegions() async {
     try {
       final snapshot = await db.collection('REGIONS').get();
-      regionListForRepost = ['Region'];
+      regionListForRepost = [];
       if(snapshot.docs.isNotEmpty){
         for (var doc in snapshot.docs) {
           final name = doc.data()['REGION_NAME'] as String?;
@@ -312,11 +331,11 @@ selectedRouteForVacationCustomer(String route){
       regionListForRepost = ['Region']; // Keep default on error
     }
   }
-  List<String> routesListForRepost = ['Route'];
+  List<String> routesListForRepost = [];
   void fetchRoutes(String regionName) async {
     try {
       final snapshot = await db.collection('ROUTES').where("REGION_NAME",isEqualTo:regionName).get();
-      routesListForRepost = ['Route'];
+      routesListForRepost = [];
       if(snapshot.docs.isNotEmpty){
         for (var doc in snapshot.docs) {
           final name = doc.data()['ROUTE_NO'] as String?;
@@ -1816,6 +1835,48 @@ selectedRouteForVacationCustomer(String route){
 
     notifyListeners();
   }
+
+
+  ///Branch activities new customer counts
+  int newCustomerBranchActiveCount = 0;
+  int newCustomerBranchPendingCount = 0;
+  int totalBracnhWiseNewCustomer = 0;
+  Future<void> fetchAllActivitiesNewCustomerCount() async {
+    newCustomerBranchActiveCount = 0;
+    newCustomerBranchPendingCount = 0;
+    totalBracnhWiseNewCustomer = 0;
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String regionID = prefs.getString('regionId').toString();
+
+    final collection =
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS")
+        .where('REGION_ID', isEqualTo: regionID);
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+          .where("CUSTOMER_STATUS", isEqualTo: 'ACTIVE')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER').count()
+          .get(),
+    ]);
+
+    newCustomerBranchActiveCount = results[0].count ?? 0;
+    newCustomerBranchPendingCount = results[1].count ?? 0;
+    totalBracnhWiseNewCustomer = results[2].count ?? 0;
+
+    notifyListeners();
+  }
+
+
 
 
 }

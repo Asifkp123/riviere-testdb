@@ -182,6 +182,9 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                     children: provider.regionList.asMap().entries.map((entry) {
                                       final index = entry.key;
                                       final region = entry.value;
+                                      print(region.regionName);
+                                      print("regionregion");
+
                                       return GestureDetector(
                                         onTap: () {
                                           provider.selectRegion(index);
@@ -912,7 +915,11 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                               return;
                                             }
                                             final selectedRegion = provider.regionList.any((region) => region.isSelected);
-
+print("asfsdsadsssxsasdad");
+print(selectedRegion);
+print(provider.regionList.any((region) => region.isSelected));
+print(provider.regionList.map((e) => e.regionName,));
+print("11111122222222221111111111112222");
                                             if (!selectedRegion) {
                                               ScaffoldMessenger.of(context).showSnackBar(
                                                 const SnackBar(

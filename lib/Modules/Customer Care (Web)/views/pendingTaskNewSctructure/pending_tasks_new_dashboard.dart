@@ -1205,6 +1205,7 @@ class TasksListPanel extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final task = pendingTasksProvider.pendingTaskList[index];
                   final taskProvider = Provider.of<PendingTaskProviderNew>(context, listen: false);
+                  print("Building task item: id=${task.id}, status=${task.calledStatus}, callType=${task.callType}");
                   return InkWell(
                     onTap: (){
                       // Get the PendingTaskProviderNew to update selection
@@ -1359,13 +1360,21 @@ class TasksListPanel extends StatelessWidget {
                           
                           const SizedBox(width: 12),
                           
-                          // Status Button
-                          taskProvider.buildStatusChip("Pending"),
+                          // Status Button - wrapped to prevent InkWell interference
+                          GestureDetector(
+                            onTap: () {
+                              print("Status button tapped for task: ${task.id}, status: ${task.calledStatus}, callType: ${task.callType}");
+                            },
+                            child: taskProvider.buildStatusChangeDialog(task.calledStatus, task.id, task.callType, context),
+                          ),
                           
                           const SizedBox(width: 12),
                           
-                          // Edit Button
-                          taskProvider.buildEditButton(task, context),
+                          // Edit Button - wrapped to prevent InkWell interference
+                          GestureDetector(
+                            onTap: () {}, // Empty onTap to prevent parent InkWell from handling
+                            child: taskProvider.buildEditButton(task, context),
+                          ),
                         ],
                       ),
                     ),
@@ -1474,7 +1483,7 @@ class TaskListItem extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     const Spacer(),
-                    _buildStatusButton(task.status),
+                    _buildStatusChangeDialog(task.status, task.id, task.type, context),
                     const SizedBox(width: 20),
                     _buildEditButton(context),
                   ],
@@ -1560,73 +1569,37 @@ class TaskListItem extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusButton(String status) {
-    Color backgroundColor;
-    Color textColor;
-    IconData icon;
-
-    switch (status) {
-      case 'Pending':
-        backgroundColor = Colors.orange[100]!;
-        textColor = Colors.orange[800]!;
-        icon = Icons.warning;
-        break;
-      case 'Attending':
-        backgroundColor = Colors.purple[100]!;
-        textColor = Colors.purple[800]!;
-        icon = Icons.person;
-        break;
-      case 'Completed':
-        backgroundColor = Colors.green[100]!;
-        textColor = Colors.green[800]!;
-        icon = Icons.check;
-        break;
-      default:
-        backgroundColor = Colors.grey[100]!;
-        textColor = Colors.grey[800]!;
-        icon = Icons.info;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 16,
-            height: 16,
-            decoration: BoxDecoration(
-              color: textColor,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              icon,
-              size: 10,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            status,
-            style: GoogleFonts.poppins(
-              color: textColor,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(width: 4),
-          Icon(
-            Icons.keyboard_arrow_down,
-            size: 14,
-            color: textColor,
-          ),
-        ],
-      ),
+  Widget _buildStatusChangeDialog(String currentStatus, String docId, String callType, BuildContext context) {
+    return Consumer<PendingTaskProviderNew>(
+      builder: (context, provider, child) {
+        // Map PendingTask type to call type format
+        String mappedCallType = _mapPendingTaskTypeToCallType(callType);
+        return provider.buildStatusChangeDialog(currentStatus, docId, mappedCallType, context);
+      },
     );
+  }
+
+  String _mapPendingTaskTypeToCallType(String type) {
+    switch (type) {
+      case 'Phone Orders':
+        return 'PHONEORDER';
+      case 'Tickets Raised':
+        return 'TICKET';
+      case 'Service Request':
+        return 'SERVICE_REQUEST';
+      case 'New Customer':
+        return 'NEW_CUSTOMER';
+      case 'Location Shifted':
+        return 'SHIFT_LOCATION';
+      case 'Return Product':
+        return 'PRODUCT_RETURN';
+      case 'New Connection':
+        return 'NEW_CONNECTION';
+      case 'Other':
+        return 'OTHERCALL';
+      default:
+        return 'OTHERCALL';
+    }
   }
 
   Widget _buildEditButton(BuildContext context) {

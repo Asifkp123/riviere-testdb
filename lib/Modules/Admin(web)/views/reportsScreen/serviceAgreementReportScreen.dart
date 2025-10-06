@@ -14,7 +14,9 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'dart:math';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 
+import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../Customer Care (Web)/modalClass/modals.dart';
+import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../controllers/admin_controllers.dart';
 import 'allCustomersScreen.dart';
 
@@ -336,35 +338,42 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                   }
                                 ),
                                 const SizedBox(width: 16.0),
-                                Expanded(
-                                    flex: 1,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(30),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.grey.withOpacity(0.5),
-                                            spreadRadius: 1,
-                                            blurRadius: 2,
-                                            offset: const Offset(0, 1),
-                                          ),
-                                        ],
-                                      ),
-                                      child: const DropdownButtonExample(
-                                        options: [
-                                          'Product',
-                                          'All',
-                                          'Pet Bottles',
-                                          'Five Gallon',
-                                          'Hot & Cool Dispenser',
-                                          'Bottle Rack',
-                                          'Manual Pump',
-                                          'Tissue',
-                                          'Mini Water Dispenser'
-                                        ],
-                                        initialValue: 'Product',
-                                      ),
-                                    )),
+                                Consumer<AdminProvider>(
+                                  builder: (context,adPro,_) {
+                                    return Consumer<CustomerCareWebMainProvider>(
+                                      builder: (context,custCare,_) {
+                                        return Expanded(
+                                            flex: 1,
+                                            child: Container(
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(30),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: Colors.grey.withOpacity(0.5),
+                                                    spreadRadius: 1,
+                                                    blurRadius: 2,
+                                                    offset: const Offset(0, 1),
+                                                  ),
+                                                ],
+                                              ),
+                                              child: buildProductDropdownField(
+                                                'Products',
+                                                custCare.allProductNames, // List of categories
+                                                custCare.selectedProductName, // ValueNotifier for selected category
+                                                    (value) {
+                                                  // val4.selectedProductName.value = value; // Update selected category
+                                                      custCare.selectedProductName.value = value; // Update selected category
+                                                },
+                                                110, // Width
+                                                40, // Height
+                                                14, // Font size
+                                                16, // Icon size
+                                              ),
+                                            ));
+                                      }
+                                    );
+                                  }
+                                ),
                               ],
                             ),
                           ),
@@ -373,17 +382,19 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                           // Expanded(flex: 2, child: SizedBox()),
                           Row(
                             children: [
-                              Consumer<AdminProvider>(
-                                  builder: (context1,adPro,_) {
+                              Consumer2<AdminProvider,CustomerCareWebMainProvider>(
+                                  builder: (context1,adPro,cust,_) {
                                     return InkWell(
                                       onTap: (){
                                         // adPro.applyInitialPendingFilter(adPro.selectedServiceAgreementFilter,context);
                                         adPro.fetchInitialServiceAgreements(
-                                          customerTypeQuery:adPro.selectedCustomerType,
+                                          customerTypeQuery:adPro.selectedCustomerTypeForReport,
                                           queryText: adPro.agreementSearchController.text,
                                           regionQuery: adPro.selectedRegionForCustomerReport,
                                           routeNumber: adPro.selectedRouteNoForReport,
                                           serviceDayQuery: adPro.selectedServiceDayForReport,
+                                          staffType: adPro.selectedStaffTypeReport,
+                                          productName: cust.selectedProductName.value?.productId
                                         );
                                       },
                                       child: Container(
@@ -544,7 +555,7 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                         ),
                                       ],
                                     ),
-                                    child: DropdownButtonExample(
+                                    child: DropdownNewButtonExample(
                                       options: [
                                         'Customer Type',
                                         'Residence Customer',
@@ -603,24 +614,41 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                 }
                               )),
                           sizedBoxWT10,
-                          Expanded(
-                              flex: 1,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(30),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.grey.withOpacity(0.5),
-                                      spreadRadius: 1,
-                                      blurRadius: 2,
-                                      offset: const Offset(0, 1),
+                          Consumer<AdminProvider>(
+                            builder: (context,adPro,_) {
+                              return Expanded(
+                                  flex: 1,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.5),
+                                          spreadRadius: 1,
+                                          blurRadius: 2,
+                                          offset: const Offset(0, 1),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                                child:  DropdownButtonReportSalesMan(
-                                  initialValue: 'Salesman',
-                                ),
-                              )),
+                                    child:  DropdownNewButtonExample(
+                                        options: [
+                                          'Staff Type',
+                                          'Salesman',
+                                          'SalesExecutive',
+                                          'Driver',
+                                        ],
+                                        initialValue: 'Staff Type',
+                                        onChanged: (String? selection) {
+                                          if (selection != null) {
+                                            adPro.setSelectedStaffTypeReport(
+                                                selection);
+                                            print('Selected Route: $selection');
+                                          }
+                                        }
+                                    ),
+                                  ));
+                            }
+                          ),
                         ],
                       ),
                     ),
@@ -849,36 +877,79 @@ class NewAgreementTable extends StatelessWidget {
 
 }
 
+// Widget _buildProductAndQuantityCell(ServiceAgreementModel model) {
+//   final List<String> productNames = [];
+//   final List<String> productQuantities = [];
+//
+//   /// Five Gallon (Deposit / Facility / Sales)
+//   if ((model.fiveGallonBottle?['DEPOSIT'] ?? 0) > 0) {
+//     productNames.add("Five Gallon - Deposit");
+//     productQuantities.add(model.fiveGallonBottle?['DEPOSIT'].toString() ?? "0");
+//   }
+//   if ((model.fiveGallonBottle?['FACILITY'] ?? 0) > 0) {
+//     productNames.add("Five Gallon - Facility");
+//     productQuantities.add(model.fiveGallonBottle?['FACILITY'].toString() ?? "0");
+//   }
+//   // if ((model.fiveGallonBottle?['TOTAL_COUNT'] ?? 0) > 0) {
+//   //   productNames.add("Five Gallon - Sales");
+//   //   productQuantities.add(model.fiveGallonBottle?['TOTAL_COUNT'].toString() ?? "0");
+//   // }
+//
+//   /// Other Products
+//   if ((model.products?['HOT_COOL_DISPENSER'] ?? 0) > 0) {
+//     productNames.add("Hot & Cool Dispenser");
+//     productQuantities.add(model.products?['HOT_COOL_DISPENSER'].toString() ?? "0");
+//   }
+//   if ((model.products?['BOTTLE_RACK'] ?? 0) > 0) {
+//     productNames.add("Bottle Rack");
+//     productQuantities.add(model.products?['BOTTLE_RACK'].toString() ?? "0");
+//   }
+//   if ((model.products?['MINI_DISPENSER'] ?? 0) > 0) {
+//     productNames.add("Mini Dispenser");
+//     productQuantities.add(model.products?['MINI_DISPENSER'].toString() ?? "0");
+//   }
+//
+//   return Padding(
+//     padding: const EdgeInsets.symmetric(vertical: 5),
+//     child: Column(
+//       crossAxisAlignment: CrossAxisAlignment.start,
+//       children: productNames.isEmpty
+//           ? [const Text("")]
+//           : List.generate(productNames.length, (i) {
+//         return Text("${productNames[i]} (${productQuantities[i]})",
+//           style: const TextStyle(
+//             color: Color(0xFF545454),
+//             fontSize: 14,
+//             fontWeight: FontWeight.w600),);
+//       }),
+//     ),
+//   );
+// }
 Widget _buildProductAndQuantityCell(ServiceAgreementModel model) {
   final List<String> productNames = [];
-  final List<String> productQuantities = [];
 
-  /// Five Gallon (Deposit / Facility / Sales)
+  // Five Gallon (Deposit / Facility / Sales)
   if ((model.fiveGallonBottle?['DEPOSIT'] ?? 0) > 0) {
-    productNames.add("Five Gallon - Deposit");
-    productQuantities.add(model.fiveGallonBottle?['DEPOSIT'].toString() ?? "0");
+    productNames.add("Five Gallon - Deposit (${model.fiveGallonBottle?['DEPOSIT']})");
   }
   if ((model.fiveGallonBottle?['FACILITY'] ?? 0) > 0) {
-    productNames.add("Five Gallon - Facility");
-    productQuantities.add(model.fiveGallonBottle?['FACILITY'].toString() ?? "0");
+    productNames.add("Five Gallon - Facility (${model.fiveGallonBottle?['FACILITY']})");
   }
-  // if ((model.fiveGallonBottle?['TOTAL_COUNT'] ?? 0) > 0) {
-  //   productNames.add("Five Gallon - Sales");
-  //   productQuantities.add(model.fiveGallonBottle?['TOTAL_COUNT'].toString() ?? "0");
-  // }
+  if ((model.fiveGallonBottle?['TOTAL_COUNT'] ?? 0) > 0) {
+    productNames.add("Five Gallon - Sales (${model.fiveGallonBottle?['TOTAL_COUNT']})");
+  }
 
-  /// Other Products
-  if ((model.products?['HOT_COOL_DISPENSER'] ?? 0) > 0) {
-    productNames.add("Hot & Cool Dispenser");
-    productQuantities.add(model.products?['HOT_COOL_DISPENSER'].toString() ?? "0");
-  }
-  if ((model.products?['BOTTLE_RACK'] ?? 0) > 0) {
-    productNames.add("Bottle Rack");
-    productQuantities.add(model.products?['BOTTLE_RACK'].toString() ?? "0");
-  }
-  if ((model.products?['MINI_DISPENSER'] ?? 0) > 0) {
-    productNames.add("Mini Dispenser");
-    productQuantities.add(model.products?['MINI_DISPENSER'].toString() ?? "0");
+  /// Products
+  if (model.products != null) {
+    model.products!.forEach((key, value) {
+      if (value is Map<String, dynamic>) {
+        final String name = value['NAME']?.toString() ?? key;
+        final int quantity = value['QUANTITY'] ?? 0;
+        if (quantity > 0) {
+          productNames.add("$name ($quantity)");
+        }
+      }
+    });
   }
 
   return Padding(
@@ -887,13 +958,14 @@ Widget _buildProductAndQuantityCell(ServiceAgreementModel model) {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: productNames.isEmpty
           ? [const Text("")]
-          : List.generate(productNames.length, (i) {
-        return Text("${productNames[i]} (${productQuantities[i]})",
-          style: const TextStyle(
-            color: Color(0xFF545454),
-            fontSize: 14,
-            fontWeight: FontWeight.w600),);
-      }),
+          : productNames.map((e) => Text(
+        e,
+        style: const TextStyle(
+          color: Color(0xFF545454),
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+        ),
+      )).toList(),
     ),
   );
 }
@@ -1627,31 +1699,34 @@ class paginationWidget extends StatelessWidget {
           onPageSelected: (pageIndex, callType) {
             provider.fetchServiceAgreementsAtPage(
                 pageIndex,
-                customerTypeQuery:provider.selectedCustomerType,
+                customerTypeQuery:provider.selectedCustomerTypeForReport,
                 queryText: provider.agreementSearchController.text,
                 regionQuery: provider.selectedRegionForCustomerReport,
                 routeNumber: provider.selectedRouteNoForReport,
               serviceDayQuery: provider.selectedServiceDayForReport,
+              staffType: provider.selectedStaffTypeReport,
             );
           },
           onPreviousPage: () {
             provider.fetchServiceAgreementsAtPage(
               provider.serviceAgreementCurrentPageIndex - 1,
-              customerTypeQuery:provider.selectedCustomerType,
+              customerTypeQuery:provider.selectedCustomerTypeForReport,
               queryText: provider.agreementSearchController.text,
               regionQuery: provider.selectedRegionForCustomerReport,
               routeNumber: provider.selectedRouteNoForReport,
               serviceDayQuery: provider.selectedServiceDayForReport,
+              staffType: provider.selectedStaffTypeReport,
             );
           },
           onNextPage: (callType) {
             provider.fetchServiceAgreementsAtPage(
               provider.serviceAgreementCurrentPageIndex + 1,
-              customerTypeQuery:provider.selectedCustomerType,
+              customerTypeQuery:provider.selectedCustomerTypeForReport,
               queryText: provider.agreementSearchController.text,
               regionQuery: provider.selectedRegionForCustomerReport,
               routeNumber: provider.selectedRouteNoForReport,
               serviceDayQuery: provider.selectedServiceDayForReport,
+              staffType: provider.selectedStaffTypeReport,
                 );
           },
           // Optional: Customize colors
