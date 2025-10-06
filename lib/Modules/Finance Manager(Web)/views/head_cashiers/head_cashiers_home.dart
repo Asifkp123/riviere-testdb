@@ -144,158 +144,160 @@ class HeadCashiersTabsubpage extends StatelessWidget {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          sizedBoxHT20,
-          value.filteredHeadCashiersList.isEmpty?
-          Text("No Head cashier"):
-          GridView.builder(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              childAspectRatio: 5, // Increased height
-              crossAxisSpacing: 14,
-              crossAxisCount: 2,
-              mainAxisSpacing: 14,
-            ),
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: value.filteredHeadCashiersList.length,
-            shrinkWrap: true,
-            itemBuilder: (BuildContext context, int index) {
-              final StaffDetailsClass staff = value.filteredHeadCashiersList[index];
-              String staffId = staff.staffId ?? staff.staffEmployeeId ?? '';
-              String regionId = staff.staffRegionId ?? '';
-              double totalAmount = 0.0;
-              for (var cashier in value.cashierDataList) {
-                if (cashier.cashierId == regionId) {
-                  totalAmount = cashier.totalCashReceived;
-                  break;
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            sizedBoxHT20,
+            value.filteredHeadCashiersList.isEmpty?
+            Text("No Head cashier"):
+            GridView.builder(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                childAspectRatio: 5, // Increased height
+                crossAxisSpacing: 14,
+                crossAxisCount: 2,
+                mainAxisSpacing: 14,
+              ),
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: value.filteredHeadCashiersList.length,
+              shrinkWrap: true,
+              itemBuilder: (BuildContext context, int index) {
+                final StaffDetailsClass staff = value.filteredHeadCashiersList[index];
+                String staffId = staff.staffId ?? staff.staffEmployeeId ?? '';
+                String regionId = staff.staffRegionId ?? '';
+                double totalAmount = 0.0;
+                for (var cashier in value.cashierDataList) {
+                  if (cashier.cashierId == regionId) {
+                    totalAmount = cashier.totalCashReceived;
+                    break;
+                  }
                 }
-              }
-
-              String formattedAmount = "AED ${totalAmount.toStringAsFixed(2)}";
-
-              return InkWell(
-                onTap: ()async {
-                  value.getSettlementDataForHeadCash(regionId);
-                 await value.getStaffNamesFromSettlement(staff.staffRegionId);
-                  provider.showHeadCashierInfo(staff);
-
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.2),
-                        spreadRadius: 2,
-                        blurRadius: 13.5,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Flexible(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            staff.staffImage != null && staff.staffImage.isNotEmpty
-                                ? Image.network(
-                              "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${staff.staffImage}",
-                              width: 50,
-                              height: 50,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Image.asset(
-                                  "assets/person.png",
-                                  width: 60,
-                                  height: 60,
-                                  fit: BoxFit.cover,
-                                );
-                              },
-                              loadingBuilder: (context, child, loadingProgress) {
-                                if (loadingProgress == null) return child;
-                                return Center(
-                                  child: CircularProgressIndicator(
-                                    value: loadingProgress.expectedTotalBytes != null
-                                        ? loadingProgress.cumulativeBytesLoaded /
-                                        loadingProgress.expectedTotalBytes!
-                                        : null,
-                                  ),
-                                );
-                              },
-                            )
-                                : Image.asset(
-                              "assets/person.png",
-                              width: 50,
-                              height: 50,
-                              fit: BoxFit.cover,
-                            ),
-                            SizedBox(width: 8), // Assuming sizedBoxWT8 is SizedBox(width: 8)
-                            Flexible(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text_Widget(
-                                    text: staff.staffName,
-                                    fontSize: 14, // Reduced for consistency
-                                    fontweight: FontWeight.w500,
-                                    color: Colors.black,
-                                  ),
-                                  sizedBoxHT5,
-                                  Text_Widget(
-                                    text: "EMP ID : ${staff.staffEmployeeId}",
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w400,
-                                    color: grey5454,
-                                  ),
-                                  sizedBoxHT5,
-                                  Text_Widget(
-                                    text: "Today Closed Amount",
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w400,
-                                    color: grey5454,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+        
+                String formattedAmount = "AED ${totalAmount.toStringAsFixed(2)}";
+        
+                return InkWell(
+                  onTap: ()async {
+                    value.getSettlementDataForHeadCash(regionId);
+                   await value.getStaffNamesFromSettlement(staff.staffRegionId);
+                    provider.showHeadCashierInfo(staff);
+        
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.2),
+                          spreadRadius: 2,
+                          blurRadius: 13.5,
+                          offset: const Offset(0, 3),
                         ),
-                      ),
-                      Flexible(
-                        child: Align(
-                          alignment: Alignment.topRight,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            mainAxisSize: MainAxisSize.min,
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Flexible(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text_Widget(
-                                text: staff.vacationCustomer,
-                                fontSize: 15,
-                                fontweight: FontWeight.w500,
-                                color: Colors.red,
+                              staff.staffImage != null && staff.staffImage.isNotEmpty
+                                  ? Image.network(
+                                "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${staff.staffImage}",
+                                width: 50,
+                                height: 50,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Image.asset(
+                                    "assets/person.png",
+                                    width: 60,
+                                    height: 60,
+                                    fit: BoxFit.cover,
+                                  );
+                                },
+                                loadingBuilder: (context, child, loadingProgress) {
+                                  if (loadingProgress == null) return child;
+                                  return Center(
+                                    child: CircularProgressIndicator(
+                                      value: loadingProgress.expectedTotalBytes != null
+                                          ? loadingProgress.cumulativeBytesLoaded /
+                                          loadingProgress.expectedTotalBytes!
+                                          : null,
+                                    ),
+                                  );
+                                },
+                              )
+                                  : Image.asset(
+                                "assets/person.png",
+                                width: 50,
+                                height: 50,
+                                fit: BoxFit.cover,
                               ),
-                              SizedBox(height: 20), // Reduced from sizedBoxHT8
-                              Text_Widget(
-                                text: formattedAmount,
-                                fontSize: 16,
-                                fontweight: FontWeight.w500,
-                                color: blue3F9D,
+                              SizedBox(width: 8), // Assuming sizedBoxWT8 is SizedBox(width: 8)
+                              Flexible(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                      text: staff.staffName,
+                                      fontSize: 14, // Reduced for consistency
+                                      fontweight: FontWeight.w500,
+                                      color: Colors.black,
+                                    ),
+                                    sizedBoxHT5,
+                                    Text_Widget(
+                                      text: "EMP ID : ${staff.staffEmployeeId}",
+                                      fontSize: 12,
+                                      fontweight: FontWeight.w400,
+                                      color: grey5454,
+                                    ),
+                                    sizedBoxHT5,
+                                    Text_Widget(
+                                      text: "Today Closed Amount",
+                                      fontSize: 12,
+                                      fontweight: FontWeight.w400,
+                                      color: grey5454,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
                         ),
-                      ),
-                    ],
+                        Flexible(
+                          child: Align(
+                            alignment: Alignment.topRight,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text_Widget(
+                                  text: staff.vacationCustomer,
+                                  fontSize: 15,
+                                  fontweight: FontWeight.w500,
+                                  color: Colors.red,
+                                ),
+                                SizedBox(height: 20), // Reduced from sizedBoxHT8
+                                Text_Widget(
+                                  text: formattedAmount,
+                                  fontSize: 16,
+                                  fontweight: FontWeight.w500,
+                                  color: blue3F9D,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              );
-            },
-          ),
-        ],
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

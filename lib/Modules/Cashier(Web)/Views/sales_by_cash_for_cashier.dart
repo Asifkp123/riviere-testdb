@@ -643,6 +643,9 @@ class DepositReturn extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
+
+          fromWhere=="DASHBOARD" ?
+          SizedBox():
           fromWhere=="HC"?
           Consumer<HeadCashierMainProvider>(
               builder: (context32,cashierPro,child) {
