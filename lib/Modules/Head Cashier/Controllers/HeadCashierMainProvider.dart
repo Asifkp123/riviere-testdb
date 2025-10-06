@@ -652,6 +652,7 @@ DateTime selectedDateForCashier=DateTime.now();
           .collection("SHORTAGE_OR_EXCESS")
           .where("ADDED_BY", isEqualTo: staffId)
           .where("TYPE", isEqualTo: "Shortage")
+          .where("APPROVAL_STATUS", isEqualTo:"PENDING")
           .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
@@ -3085,6 +3086,7 @@ DateTime selectedDateForCashier=DateTime.now();
           .collection("SHORTAGE_OR_EXCESS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("TYPE", isEqualTo: "Shortage")
+          .where("APPROVAL_STATUS", isEqualTo:"PENDING")
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
