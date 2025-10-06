@@ -3262,6 +3262,7 @@ notifyAgreementPdf(bool value){
 
      cancelAgreementMap.addAll({
      "PRODUCTS": cancelProductsMap,
+       "PRODUCTS_IDS": cancelProductsMap['PRODUCT_ID'],
      "FIVE_GALLON_BOTTLE": fiveGallonData,
      "BILL_ID": "${customerData.route}_$key",
      "AGREEMENT_TYPE": "CANCEL",
@@ -3371,6 +3372,7 @@ notifyAgreementPdf(bool value){
 
        cancelAgreementMap.addAll({
          "PRODUCTS": activeProductsMap,
+         "PRODUCTS_IDS": activeProductsMap['PRODUCT_ID'],
          "FIVE_GALLON_BOTTLE": fiveGallonData,
          "BILL_ID": "${customerData.route}_$key",
          "AGREEMENT_TYPE": "CANCEL",
@@ -3557,7 +3559,6 @@ notifyAgreementPdf(bool value){
             errors.add("Failed to add product ${accessory.productId}: $e");
           }
         }
-
         // Process Returns
         for (var returnItem in getSelectedReturnAgreementItems().where((item) => item.salesCount > 0)) {
           try {
@@ -3851,6 +3852,7 @@ print("entered to cancelAgreementGrandTotal $cancelAgreementLostGrandTotal");
      agreementMap.addAll({
        "BILL_ID": "${customerData.route}_$key",
        "PRODUCTS": productsMap,
+       "PRODUCTS_IDS": productsMap['PRODUCT_ID'],
        "FIVE_GALLON_BOTTLE": fiveGallonData,
        "AGREEMENT_TYPE": agreementType=="LOST_AND_CANCEL"?"LOST":agreementType,
        "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
