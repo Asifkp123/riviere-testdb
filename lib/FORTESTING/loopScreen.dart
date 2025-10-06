@@ -844,6 +844,26 @@ class _LoopScreenState extends State<LoopScreen> {
                 );
               }
           ),
+          SizedBox(height: 20,),
+          Consumer<MainProvider>(
+              builder: (context15,testPro,child) {
+                return Center(
+                  child: ElevatedButton(
+                    style: const ButtonStyle(
+                        backgroundColor:WidgetStatePropertyAll(Colors.purple)
+                    ),
+                    onPressed: (){
+                      print("cliked...............");
+                      // addCouponsToDbLatest();
+
+                    },
+                    child: const Text(' Import Coupons ',style: TextStyle(
+                        color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
+                    ),),
+                  ),
+                );
+              }
+          ),
 
         ],
       ),
