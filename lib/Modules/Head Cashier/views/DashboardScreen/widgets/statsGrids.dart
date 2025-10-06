@@ -46,8 +46,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
         ),
         Consumer2<HeadCashierMainProvider,CashierProvider>(
             builder: (context58,mainPro,cashierPro,child) {
-              double totalReceivedAmount = (mainPro.totalSalesByCashAmount + mainPro.totalSalesByCardAmount +
-                  mainPro.shortageAmount) - mainPro.depositReturnedAmount.abs();
+              double totalReceivedAmount = (mainPro.totalSalesByCashAmount + mainPro.totalSalesByCardAmount) - mainPro.depositReturnedAmount.abs();
             return InkWell(
               onTap: () async{
                 await cashierPro.fetchCustomersByCashReceivedForHC(adminRegionId,context);
