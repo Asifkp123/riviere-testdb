@@ -37,12 +37,12 @@ class Sidebar extends StatelessWidget {
             selected: sidebarProvider.selectedIndex == 1,
             onTap: () => sidebarProvider.setSelectedIndex(1,context),
           ),
-          SidebarItem(
-            icon: "assets/finantialManager/routs.png",
-            label: 'Routs',
-            selected: sidebarProvider.selectedIndex == 2,
-            onTap: () => sidebarProvider.setSelectedIndex(2,context),
-          ),
+          // SidebarItem(
+          //   icon: "assets/finantialManager/routs.png",
+          //   label: 'Routs',
+          //   selected: sidebarProvider.selectedIndex == 2,
+          //   onTap: () => sidebarProvider.setSelectedIndex(2,context),
+          // ),
           SidebarItem(
             icon: "assets/finantialManager/settlementreport.png",
             label: 'Settlement Report',

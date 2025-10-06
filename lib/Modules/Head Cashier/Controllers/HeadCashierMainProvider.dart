@@ -189,23 +189,28 @@ class HeadCashierMainProvider with ChangeNotifier {
   double totalCashAmount = 0.0;
 
 
-  Future<void> fetchSettlementForCashier(String cashierId,) async {
+  Future<void> fetchSettlementForCashier(String cashierId) async {
     try {
-
       DateTime now = DateTime.now();
       DateTime firstDate = DateTime(now.year, now.month, now.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-      final QuerySnapshot settlementDocs = await FirebaseFirestore.instance
+      // -----------------------------
+      // 1️⃣ Fetch CASHIER_SETTLEMENT
+      // -----------------------------
+      final QuerySnapshot cashierSettlementDocs = await FirebaseFirestore.instance
           .collection('CASHIER_SETTLEMENT')
           .where('CASHIER_ID', isEqualTo: cashierId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
+      print("💡 Cashier $cashierId: CASHIER_SETTLEMENT docs fetched = ${cashierSettlementDocs.docs.length}");
+
       double totalCashForCashier = 0.0;
       List<Map<String, dynamic>> transactions = [];
-      for (var doc in settlementDocs.docs) {
+
+      for (var doc in cashierSettlementDocs.docs) {
         Map<String, dynamic> settlementData = doc.data() as Map<String, dynamic>;
         double cashReceived = 0.0;
         if (settlementData['CASH_RECEIVED'] != null) {
@@ -223,9 +228,48 @@ class HeadCashierMainProvider with ChangeNotifier {
           'CASHIER': settlementData['CASHIER'] ?? '',
           'TOTAL_SALES_AMOUNT': settlementData['TOTAL_SALES_AMOUNT'] ?? 0.0,
         });
+
+        print("💰 CASHIER_SETTLEMENT Doc ${settlementData['DOC_ID'] ?? 'unknown'}: CASH_RECEIVED = $cashReceived");
       }
 
+      // -----------------------------
+      // 2️⃣ Fetch CREDIT_SETTLEMENT for same staff
+      // -----------------------------
+      final QuerySnapshot creditSettlementDocs = await FirebaseFirestore.instance
+          .collection('CREDIT_SETTLEMENT')
+          .where('CASHIER_ID', isEqualTo: cashierId)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+
+      print("💡 Cashier $cashierId: CREDIT_SETTLEMENT docs fetched = ${creditSettlementDocs.docs.length}");
+
+      for (var doc in creditSettlementDocs.docs) {
+        Map<String, dynamic> creditData = doc.data() as Map<String, dynamic>;
+        double receivedAmount = 0.0;
+        if (creditData['RECEIVED_AMOUNT'] != null) {
+          receivedAmount = (creditData['RECEIVED_AMOUNT'] is int)
+              ? (creditData['RECEIVED_AMOUNT'] as int).toDouble()
+              : (creditData['RECEIVED_AMOUNT'] as double);
+        }
+
+        totalCashForCashier += receivedAmount;
+
+        transactions.add({
+          'DOC_ID': creditData['DOC_ID'] ?? '',
+          'DATE': creditData['SETTLEMENT_DATE'] ?? '',
+          'CASH_RECEIVED': receivedAmount,
+          'CASHIER': creditData['STAFF_NAME'] ?? '',
+          'TOTAL_SALES_AMOUNT': creditData['TOTAL_CREDIT'] ?? 0.0,
+        });
+
+        print("💰 CREDIT_SETTLEMENT Doc ${creditData['DOC_ID'] ?? 'unknown'}: RECEIVED_AMOUNT = $receivedAmount");
+      }
+
+      print("🧾 Cashier $cashierId: Total Cash Today = $totalCashForCashier");
+
       totalCashAmount += totalCashForCashier;
+
       CashierData cashier = CashierData(
         cashierId: cashierId,
         cashierName: "cashierName",
@@ -237,9 +281,10 @@ class HeadCashierMainProvider with ChangeNotifier {
       cashierDataList.add(cashier);
 
     } catch (e) {
-      print("Error fetching settlement data for cashier $cashierId: $e");
+      print("❌ Error fetching settlement data for cashier $cashierId: $e");
     }
   }
+
 
 
 
@@ -614,7 +659,7 @@ DateTime selectedDateForCashier=DateTime.now();
         totalSaleAmount = (data['TOTAL_SALES_AMOUNT'] as num?)?.toDouble();
         salesByOnlineCouponCount = (data['SALES_BY_ONLINE_COUPON_COUNT'] as num?)?.toInt();
         penalty = (data['PENALTYy'] as num?)?.toDouble();
-        penaltyCount = (data['PENALTY_COUNT'] as num?)?.toInt();
+        penaltyCount = (data['PENALTY_COUNTe'] as num?)?.toInt();
         companyAdjustment = (data['COMPANY_ADJUSTMENT'] as num?)?.toDouble();
         companyAdjustmentCount = (data['COMPANY_ADJUSTMENT_COUNT'] as num?)?.toInt();
         corporateCustomerAmount = (data['CORPORATE_CUSTOMER_AMOUNT'] as num?)?.toDouble();
@@ -623,7 +668,7 @@ DateTime selectedDateForCashier=DateTime.now();
         maintenanceChargeCount = (data['MAINTENANCE_CHARGE_COUNT'] as num?)?.toInt();
         couponBookSaleAmount = (data['COUPON_BOOK_SALE_AMOUNT'] as num?)?.toDouble();
         couponBookSaleCount = (data['COUPON_BOOK_SALE_COUNT'] as num?)?.toInt();
-        cashReceived = (data['CASH_RECEIVED'] as num?)?.toDouble();
+        // cashReceived = (data['CASH_RECEIVED'] as num?)?.toDouble();
         pendingAmount = (data['PENDING_AMOUNT'] as num?)?.toDouble();
         cashierId = data['CASHIER_ID']!.toString();
         cashier = data['CASHIER']?.toString();
@@ -631,8 +676,30 @@ DateTime selectedDateForCashier=DateTime.now();
         date = data['DATE']?.toString();
       }
 
-      final billSnapshot = await FirebaseFirestore.instance
+      // ================= FETCH CASH & CARD FROM BILLS ===================
+      final cashAggregation = await FirebaseFirestore.instance
           .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .aggregate(sum('CASH'))
+          .get();
+
+      final cardAggregation = await FirebaseFirestore.instance
+          .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .aggregate(sum('CARD'))
+          .get();
+
+      double totalCashFromBills = cashAggregation.getSum('CASH')?.toDouble() ?? 0.0;
+      double totalCardFromBills = cardAggregation.getSum('CARD')?.toDouble() ?? 0.0;
+
+
+
+      final billSnapshot = await FirebaseFirestore.instance
+          .collection("SERVICE_AGREEMENTS")
           .where("ADDED_BY_ID", isEqualTo: staffId)
           .where("AGREEMENT_TYPE", isEqualTo: "LOST")
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
@@ -652,6 +719,7 @@ DateTime selectedDateForCashier=DateTime.now();
           .collection("SHORTAGE_OR_EXCESS")
           .where("ADDED_BY", isEqualTo: staffId)
           .where("TYPE", isEqualTo: "Shortage")
+          .where("APPROVAL_STATUS", isEqualTo:"PENDING")
           .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
@@ -742,6 +810,8 @@ DateTime selectedDateForCashier=DateTime.now();
 
       totalSalesCouponCount = couponCountSnap.count!;
 
+      // ================= CALCULATE CASH RECEIVED ===================
+      cashReceived = (totalCashFromBills + totalCardFromBills) - depositReturnedAmount.abs();
 
 
       // print("=============== CASHIER SETTLEMENT DATA ===============");
@@ -1351,21 +1421,21 @@ DateTime selectedDateForCashier=DateTime.now();
 
     try {
       final bytes = excel.save();
-      // if (bytes != null) {
-      //   final blob = html.Blob(
-      //       [bytes],
-      //       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-      //   );
-      //   final url = html.Url.createObjectUrlFromBlob(blob);
-      //   final anchor = html.AnchorElement(href: url)
-      //     ..setAttribute("download",
-      //         "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.xlsx")
-      //     ..style.display = 'none';
-      //   html.document.body?.children.add(anchor);
-      //   anchor.click();
-      //   html.document.body?.children.remove(anchor);
-      //   html.Url.revokeObjectUrl(url);
-      // }
+      if (bytes != null) {
+        final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download",
+              "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.xlsx")
+          ..style.display = 'none';
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        html.document.body?.children.remove(anchor);
+        html.Url.revokeObjectUrl(url);
+      }
     } catch (e) {
       print('Error downloading Excel: $e');
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1800,39 +1870,39 @@ DateTime selectedDateForCashier=DateTime.now();
 
     try {
       final bytes = await pdf.save();
-      // if (kIsWeb) {
-      //   final blob = html.Blob([bytes], 'application/pdf');
-      //   final url = html.Url.createObjectUrlFromBlob(blob);
-      //
-      //   try {
-      //     final anchor = html.document.createElement('a') as html.AnchorElement
-      //       ..href = url
-      //       ..style.display = 'none'
-      //       ..download = "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.pdf";
-      //
-      //     html.document.body?.append(anchor);
-      //     anchor.click();
-      //     anchor.remove();
-      //   } catch (e) {
-      //     print('Download approach 1 failed: $e');
-      //
-      //     html.window.open(url, "_blank");
-      //
-      //     ScaffoldMessenger.of(context).showSnackBar(
-      //       SnackBar(
-      //         content: Text("PDF opened in new tab. Please save it manually."),
-      //         duration: Duration(seconds: 5),
-      //       ),
-      //     );
-      //   }
-      //
-      //   Future.delayed(Duration(seconds: 5), () {
-      //     html.Url.revokeObjectUrl(url);
-      //   });
-      // } else {
-      //   // Handle non-web platforms if needed
-      //   // (Not implementing here as your issue is web-specific)
-      // }
+      if (kIsWeb) {
+        final blob = html.Blob([bytes], 'application/pdf');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        try {
+          final anchor = html.document.createElement('a') as html.AnchorElement
+            ..href = url
+            ..style.display = 'none'
+            ..download = "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.pdf";
+
+          html.document.body?.append(anchor);
+          anchor.click();
+          anchor.remove();
+        } catch (e) {
+          print('Download approach 1 failed: $e');
+
+          html.window.open(url, "_blank");
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("PDF opened in new tab. Please save it manually."),
+              duration: Duration(seconds: 5),
+            ),
+          );
+        }
+
+        Future.delayed(Duration(seconds: 5), () {
+          html.Url.revokeObjectUrl(url);
+        });
+      } else {
+        // Handle non-web platforms if needed
+        // (Not implementing here as your issue is web-specific)
+      }
     } catch (e) {
       print('Error generating PDF: $e');
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1892,31 +1962,31 @@ DateTime selectedDateForCashier=DateTime.now();
           .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
           .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
           .where('REGION_ID', isEqualTo: savedRegionId)
-          // .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
-          // .where('ADDED_BY_DATE', isLessThan:  end)
+      // .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
+      // .where('ADDED_BY_DATE', isLessThan:  end)
           .orderBy('HEAD_CASHIER_APPROVAL_DATE', descending: true)
           .get();
 
       if (snapshot.docs.isNotEmpty) {
+        List<String> customerIds = [];
+        for (var element in snapshot.docs) {
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          String customerId = map["CUSTOMER_ID"]?.toString() ?? '';
+          if (customerId.isNotEmpty) {
+            customerIds.add(customerId);
+          }
+        }
+        Map<String, Map<String, dynamic>> allBillsData = await fetchAmountDsrDate(customerIds);
         for (var element in snapshot.docs) {
           Map<String, dynamic> map = element.data();
-          List<String> customerIds = [];
-          for (var element in snapshot.docs) {
-            Map<String, dynamic> map = element.data() as Map<String, dynamic>;
-            String customerId = map["CUSTOMER_ID"]?.toString() ?? '';
-            if (customerId.isNotEmpty) {
-              customerIds.add(customerId);
-            }
-          }
-          Map<String, Map<String, dynamic>> allBillsData = await fetchAmountDsrDate(customerIds);
-            String customerId = map["CUSTOMER_ID"]?.toString() ?? '';
+          String customerId = map["CUSTOMER_ID"]?.toString() ?? '';
 
-            Map<String, dynamic> billsData = allBillsData[customerId] ?? {
-              'grandTotal': 0.0,
-              'dsrBottles': 0,
-              'lastServiceDate': null,
-              'dueDate': 'No Due Date',
-            };
+          Map<String, dynamic> billsData = allBillsData[customerId] ?? {
+            'grandTotal': 0.0,
+            'dsrBottles': 0,
+            'lastServiceDate': null,
+            'dueDate': 'No Due Date',
+          };
 
           List<FiveGallonBottleModel> bottleList = [];
           if (map["FIVE_GALLON_BOTTLE"] is Map) {
@@ -1941,6 +2011,7 @@ DateTime selectedDateForCashier=DateTime.now();
               ),
             );
           }
+
           DateTime timestamp = DateTime.now();
           if (map["timestamp"] != null && map["timestamp"] is Timestamp) {
             timestamp = (map["timestamp"] as Timestamp).toDate();
@@ -1954,20 +2025,24 @@ DateTime selectedDateForCashier=DateTime.now();
           } else {
             // print("Warning: 'FOLLOW_UP_DATE' field is missing or invalid for document ${element.id}");
           }
+
           // double totalAmount = 0.0;
           // if (map["TOTAL_AMOUNT"] != null) {
           //   totalAmount = double.parse(map["TOTAL_AMOUNT"].toString());
           // }
+
           DateTime? paymentUpdatedDate;
           if (map["PAYMENT_UPDATED_DATE"] != null && map["PAYMENT_UPDATED_DATE"] is Timestamp) {
             paymentUpdatedDate = (map["PAYMENT_UPDATED_DATE"] as Timestamp).toDate();
           } else {
             // print("Warning: 'PAYMENT_UPDATED_DATE' field is missing or invalid for document ${element.id}");
           }
+
           DateTime? lastServiceDate;
           if (map["LAST_SERVICE_DATE"] != null && map["LAST_SERVICE_DATE"] is Timestamp) {
             lastServiceDate = (map["LAST_SERVICE_DATE"] as Timestamp).toDate();
           }
+
           double safeParseDouble(dynamic value) {
             if (value == null) return 0.0;
             if (value is double) return value;
@@ -1976,7 +2051,6 @@ DateTime selectedDateForCashier=DateTime.now();
             return 0.0;
           }
 
-
           int safeParseInt(dynamic value) {
             if (value == null) return 0;
             if (value is int) return value;
@@ -1984,13 +2058,13 @@ DateTime selectedDateForCashier=DateTime.now();
             if (value is String) return int.tryParse(value) ?? 0;
             return 0;
           }
+
           double totalAmount = 0.0;
           if (bottleList.isNotEmpty) {
             totalAmount = bottleList[0].totalPrice;
           } else {
             totalAmount = billsData['grandTotal'];
           }
-
 
           corporatesCustomerModelList.add(
             CorporateCustomerModel(
@@ -2047,7 +2121,6 @@ DateTime selectedDateForCashier=DateTime.now();
               billsData['lastServiceDate'],
               billsData['dueDate'],
               map["REGION_ID"]?.toString() ?? '',
-
             ),
           );
         }
@@ -2059,7 +2132,7 @@ DateTime selectedDateForCashier=DateTime.now();
     } catch (e) {
       print("Error fetching data: $e");
     }
-    corporatesCustomerLoader=false;
+    corporatesCustomerLoader = false;
     notifyListeners();
   }
 
@@ -2283,9 +2356,6 @@ DateTime selectedDateForCashier=DateTime.now();
                       padding: const pw.EdgeInsets.all(4),
                       child: pw.Text('Building Name', style:
                       pw.TextStyle(fontSize: 10))),
-                  pw.Padding(
-                      padding: const pw.EdgeInsets.all(4),
-                      child: pw.Text('Building No', style: pw.TextStyle(fontSize: 10))),
                   pw.Padding(
                       padding: const pw.EdgeInsets.all(4),
                       child: pw.Text('Bottle Count', style: pw.TextStyle(fontSize: 10))),
@@ -3085,6 +3155,7 @@ DateTime selectedDateForCashier=DateTime.now();
           .collection("SHORTAGE_OR_EXCESS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("TYPE", isEqualTo: "Shortage")
+          .where("APPROVAL_STATUS", isEqualTo:"PENDING")
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();

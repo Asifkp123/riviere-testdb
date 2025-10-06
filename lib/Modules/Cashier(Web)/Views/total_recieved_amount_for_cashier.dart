@@ -138,7 +138,8 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
-
+          fromWhere=="DASHBOARD" ?
+              SizedBox():
           Consumer<CashierProvider>(
               builder: (context32,cashierPro,child) {
                 print("object "+ cashierPro.searchStaffName,);
