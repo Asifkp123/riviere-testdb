@@ -1042,85 +1042,85 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
 /// commented yasar
-//       floatingActionButton: Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
-//           builder: (context12,salesmanPro,salesmanHomePro,child) {
-//               return from!="Sales Manager"?
-//                 Container(
-//             height: 45,
-//             width: width,
-//             margin: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
-//             decoration: BoxDecoration(
-//               borderRadius:BorderRadius.circular(25),
-//               boxShadow: [
-//                 BoxShadow(
-//                   color: Colors.black.withOpacity(0.2),
-//                   spreadRadius: 1,
-//                   blurRadius: 3,
-//                   offset: const Offset(0, 1),
-//                 ),
-//               ],
-//             ),
-//             child: ElevatedButton(
-//               onPressed: () async {
-//                 salesmanPro.toggleDismiss();
-//                 salesmanPro.clearExtraAgreementControllers();
-//                 salesmanPro.clearReturnControllers();
-//                 salesmanPro.clearLostControllers();
-//                 salesmanPro.clearCancelAgreement();
-//                 salesmanPro.clearSaleDetailsControllers();
-//                 salesmanPro.notifyAgreementPdf(false);
-//                 var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId);
-//                 if (customerDetailsModel != null) {
-//                   final prefs = await SharedPreferences.getInstance();
-//                   List<String>? staffRouteId = prefs.getStringList('routeId');
-//                   salesExecutivePro.clearQrControllers();
-//                   salesExecutivePro.checkStockAvailable(staffRouteId!.first);
-//                   salesmanPro.showOtherProducts(customerDetailsModel);
-//                   salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
-//                   salesmanPro.notifySalesShowCount(customerDetailsModel);
-//                   // print("pssssssssssssssssss : "+from);
-//                   if(from!='salesman'&&from!='driver')  {
-//
-//                     callNext(
-//                       SalesDetailsScreen(
-//                         customerData: customerDetailsModel,
-//                         addedByPhone: addedByPhone,
-//                         addedById: addedById,
-//                         addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: '',
-//                       ),
-//                       context,
-//                     );
-//                   }}
-//                 else {
-//                   ScaffoldMessenger.of(context).showSnackBar(
-//                     const SnackBar(content: Text('Customer details not found')),
-//                   );
-//                 }
-//
-//               },
-//               style: ElevatedButton.styleFrom(
-//                   side: BorderSide(color: violet3F9D),
-//                 backgroundColor: Colors.white,
-//                 foregroundColor: Colors.white,
-//                 padding: const EdgeInsets.symmetric(vertical: 8),
-//                 shape: RoundedRectangleBorder(
-//                   borderRadius: BorderRadius.circular(20),
-//                 ),
-//                 elevation: 0,
-//               ),
-//               child: const Text(
-//                 'Sale Again',
-//                 style: TextStyle(
-//                   fontSize: 16,
-//                    color: violet3F9D,
-//                   fontFamily: "Poppins",
-//                   fontWeight: FontWeight.w600,
-//                 ),
-//               ),
-//             ),
-//           ):const SizedBox.shrink();
-//         }
-//       ) ,
+      floatingActionButton: Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+          builder: (context12,salesmanPro,salesmanHomePro,child) {
+              return from!="Sales Manager"?
+                Container(
+            height: 45,
+            width: width,
+            margin: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius:BorderRadius.circular(25),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  spreadRadius: 1,
+                  blurRadius: 3,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+            ),
+            child: ElevatedButton(
+              onPressed: () async {
+                salesmanPro.toggleDismiss();
+                salesmanPro.clearExtraAgreementControllers();
+                salesmanPro.clearReturnControllers();
+                salesmanPro.clearLostControllers();
+                salesmanPro.clearCancelAgreement();
+                salesmanPro.clearSaleDetailsControllers();
+                salesmanPro.notifyAgreementPdf(false);
+                var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId);
+                if (customerDetailsModel != null) {
+                  final prefs = await SharedPreferences.getInstance();
+                  List<String>? staffRouteId = prefs.getStringList('routeId');
+                  salesExecutivePro.clearQrControllers();
+                  salesExecutivePro.checkStockAvailable(staffRouteId!.first);
+                  salesmanPro.showOtherProducts(customerDetailsModel);
+                  salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+                  salesmanPro.notifySalesShowCount(customerDetailsModel);
+                  // print("pssssssssssssssssss : "+from);
+                  if(from!='salesman'&&from!='driver')  {
+
+                    callNext(
+                      SalesDetailsScreen(
+                        customerData: customerDetailsModel,
+                        addedByPhone: addedByPhone,
+                        addedById: addedById,
+                        addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: '', fromShiftLocation: 'No',
+                      ),
+                      context,
+                    );
+                  }}
+                else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Customer details not found')),
+                  );
+                }
+
+              },
+              style: ElevatedButton.styleFrom(
+                  side: const BorderSide(color: violet3F9D),
+                backgroundColor: Colors.white,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                elevation: 0,
+              ),
+              child: const Text(
+                'Sale Again',
+                style: TextStyle(
+                  fontSize: 16,
+                   color: violet3F9D,
+                  fontFamily: "Poppins",
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ):const SizedBox.shrink();
+        }
+      ) ,
     );
   }
 
