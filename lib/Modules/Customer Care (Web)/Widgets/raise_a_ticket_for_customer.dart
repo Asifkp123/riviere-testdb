@@ -7,6 +7,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/AssignCheckBoxForCustomer.dart';
 import '../Controllers/pendingTasksProvider.dart';
+import '../modalClass/jobRoles.dart';
 import '../utils/ComplaintForm.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 
@@ -282,9 +283,26 @@ class RaiseATicketForCustomer extends StatelessWidget {
                       builder: (context1, value10, child) {
                         return  value10.addTicketToloader?CircularProgressIndicator(color: Colors.blue,):GestureDetector(
                           onTap: () async {
-                            final jobRoleError = value10.jobRollValidation(selectedAgents: value10.selectedAgents);
+                            // final jobRoleError = value10.jobRollValidation(selectedAgents: value10.selectedAgents);
 
-                            if (jobRoleError == null) {
+print(value10.selectedAgents.map((e) => e.agentName,));
+print("value10.selectedAgents");
+
+                            final jobRoleError = value10.jobRollValidation(
+                                selectedAgents: value10.selectedAgents,
+                                rolesList: value10.fetchRaiseTicketJobRolesList);
+
+                            if (jobRoleError != null) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(jobRoleError),
+                                  backgroundColor: Colors.red,
+                                  duration: const Duration(seconds: 2),
+                                ),
+                              );
+                              return;
+                            }
+
                               if (value10.validateForm()) {
                                 final result = await value10.addTicketToFirestore(
                                   customerId: cusId,
@@ -315,16 +333,6 @@ class RaiseATicketForCustomer extends StatelessWidget {
                                   ),
                                 );
                               }
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(jobRoleError),
-                                  backgroundColor: Colors.red,
-                                  duration: const Duration(seconds: 2),
-                                ),
-                              );
-                            }
-
                           },
                           child: Container(
                             height:48,

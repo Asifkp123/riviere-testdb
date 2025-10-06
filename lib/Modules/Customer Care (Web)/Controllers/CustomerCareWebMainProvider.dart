@@ -473,6 +473,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     String routeId,
     int cusDsrBottles,
   ) async {
+    print(routeId);
+    print("routeIdrouteId");
     if (!context.mounted) return;
 
     addCustomerPhoneOrderLoading = true;
@@ -3271,7 +3273,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ASSIGNED_TO"] = selectedJobRoll.jobRollName;
       // map["ASSIGNED_STAFF_ID"] =selectedAgents.map((a) => a.agentID ?? "").toList();
 
-      map["ASSIGNED_STAFF_ID"] =selectedExecutive.map((a) => a.agentID ?? "").toList();
+      // map["ASSIGNED_STAFF_ID"] =selectedExecutive.map((a) => a.agentID ?? "").toList();
+    map["ASSIGNED_STAFF_ID"] = selectedAgents.isNotEmpty ? selectedAgents.map((a) => a.agentID).toList()
+        : selectedExecutive.map((a) => a.agentID).toList();
+
       map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy')
           .format(selectedDeliveryDate ?? DateTime.now());
       map["DELIVERY_DAY"] = selectedDeliveryDay ?? "";
@@ -14132,6 +14137,9 @@ print("data['DSR_BOTTLES']");
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     final mapPro = Provider.of<MapProvider>(context, listen: false);
 
+    print(regionsList.map((e) => e.regionName,));
+    print(regionsList.map((e) => e.isSelected,));
+    print("regionsList.map((e) => e.regionName,)");
     final selectedJobRoll = fetchShiftLocationJobRolesList.firstWhere(
           (role) => role.isJobRollSelected,
       orElse: () =>
@@ -14258,9 +14266,10 @@ print("data['DSR_BOTTLES']");
       int.tryParse(bottlesNeededShiftCustomerController.text);
       ticketData['REQUIRED_BOTTLES'] = parsedBottles;
     }
-    if (regionsList.any((r) => r.isSelected)) {
-      ticketData['SHIFTED_REGION'] =
-          regionsList.firstWhere((r) => r.isSelected).regionName;
+    if (regionList.any((r) => r.isSelected)) {
+      ticketData['SHIFTED_REGION'] = regionList.firstWhere((r) => r.isSelected).regionName;
+      ticketData['SHIFTED_REGION_ID'] = regionList.firstWhere((r) => r.isSelected).regionId;
+
     }
     if (routeNo != null) {
       ticketData['SHIFTED_ROUTE'] = routeNo;
@@ -14306,6 +14315,8 @@ print("data['DSR_BOTTLES']");
     context,
     String routeId,
   ) async {
+    print("regionsList.map((e) => e.regionName,111111111)");
+
     final mapPro = Provider.of<MapProvider>(context, listen: false);
 
     try {
@@ -14754,9 +14765,22 @@ print("data['DSR_BOTTLES']");
   //   return hasSelection;
   // }
 
-  String? jobRollValidation({required List<Callbackmodel> selectedAgents}) {
-    for (var role in jobRollsList) {
+  String? jobRollValidation({
+    required List<Callbackmodel> selectedAgents,
+    List<JobRolls>? rolesList
+  }) {
+    print(selectedAgents);
+    print("selectedAgents");
+    
+    // Use provided rolesList or default to jobRollsList
+    List<JobRolls> rolesToCheck = rolesList ?? jobRollsList;
+    
+    print(rolesToCheck.map((e) => e.jobRollName));
+    print(rolesToCheck.map((e) => e.isJobRollSelected));
+    
+    for (var role in rolesToCheck) {
       if (role.isJobRollSelected) {
+        print(role.jobRollName);
         if (role.jobRollName == 'Sales Manager' && selectedAgents.isEmpty) {
           return "Please assign to at least one staff for Sales Manager.";
         }
@@ -15367,6 +15391,7 @@ print("data['DSR_BOTTLES']");
   List<Callbackmodel> selectedAgents = [];
 
   void toggleAgentSelection(Callbackmodel agent) {
+    print("this workds agent selectecton");
     if (selectedAgents.contains(agent)) {
       selectedAgents.remove(agent);
     } else {

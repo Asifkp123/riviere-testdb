@@ -1837,4 +1837,46 @@ selectedRouteForVacationCustomer(String route){
   }
 
 
+  ///Branch activities new customer counts
+  int newCustomerBranchActiveCount = 0;
+  int newCustomerBranchPendingCount = 0;
+  int totalBracnhWiseNewCustomer = 0;
+  Future<void> fetchAllActivitiesNewCustomerCount() async {
+    newCustomerBranchActiveCount = 0;
+    newCustomerBranchPendingCount = 0;
+    totalBracnhWiseNewCustomer = 0;
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String regionID = prefs.getString('regionId').toString();
+
+    final collection =
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS")
+        .where('REGION_ID', isEqualTo: regionID);
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+          .where("CUSTOMER_STATUS", isEqualTo: 'ACTIVE')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER').count()
+          .get(),
+    ]);
+
+    newCustomerBranchActiveCount = results[0].count ?? 0;
+    newCustomerBranchPendingCount = results[1].count ?? 0;
+    totalBracnhWiseNewCustomer = results[2].count ?? 0;
+
+    notifyListeners();
+  }
+
+
+
+
 }

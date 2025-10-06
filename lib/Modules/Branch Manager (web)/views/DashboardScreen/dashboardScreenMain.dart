@@ -126,7 +126,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       case 10:
         branchProvider.clearDate('PHONEORDER');
         branchProvider.fetchAllActivitiesPhoneOrderCount();
-        branchProvider.fetchBranchInitalActivities('PHONEORDER');
+        branchProvider.fetchBranchInitalActivities('PHONEORDER')  ;
         break;
       case 12:
         branchProvider.clearDate('SHIFT_LOCATION');
@@ -137,6 +137,12 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         print("entered to 14 index");
         final mainProvider = Provider.of<MainProvider>(context, listen: false);
         branchProvider.refreshVacationCustomerReport(mainProvider);
+        break;
+      case 13:
+        print(' FRUIFRFRFR  RKFRF ');
+        branchProvider.clearDate('NEW CUSTOMER');
+        branchProvider.fetchAllActivitiesNewCustomerCount();
+        branchProvider.fetchBranchInitalActivities('NEW CUSTOMER');
         break;
       case 20:
         break;

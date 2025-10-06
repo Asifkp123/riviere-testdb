@@ -1019,10 +1019,10 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                                 '-';
                                             String? customerStatus = customers.first['CUSTOMER_STATUS']?.toString() ?? '-';
 
-                                            String? routID = customers
-                                                    .first['ROUTE_ID']
-                                                    ?.toString() ??
-                                                '-';
+                                            String? routeID = (customers.first['ROUTE_ID'] != null &&
+                                                customers.first['ROUTE_ID'].toString().isNotEmpty)
+                                                ? customers.first['ROUTE_ID'].toString()
+                                                : customers.first['ROUTE_NUMBER']?.toString() ?? '-';
                                             String? routNumber = customers
                                                     .first['ROUTE_NUMBER']
                                                     ?.toString() ??
@@ -1042,7 +1042,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                               cusID,
                                               context,
                                               region.isNotEmpty ? region : '-',
-                                              routID.isNotEmpty ? routID : '-',
+                                              routeID.isNotEmpty ? routeID : '-',
                                               routNumber.isNotEmpty
                                                   ? routNumber
                                                   : '-',

@@ -1224,7 +1224,10 @@ Future<void> handleSearch(
         String? customerStatus = customers.first['CUSTOMER_STATUS']?.toString() ?? '-';
         String? region = customers.first['REGION']?.toString() ?? '-';
         String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
-        String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
+        String? routeID = (customers.first['ROUTE_ID'] != null &&
+            customers.first['ROUTE_ID'].toString().isNotEmpty)
+            ? customers.first['ROUTE_ID'].toString()
+            : customers.first['ROUTE_NUMBER']?.toString() ?? '-';
         String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
         String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '-';
 
@@ -1238,7 +1241,7 @@ Future<void> handleSearch(
           cusID,
           context,
           region.isNotEmpty ? region : '-', // Simplified ternary
-          routID.isNotEmpty ? routID : '-', // Simplified ternary
+          routeID.isNotEmpty ? routeID : '-', // Simplified ternary
           routNumber.isNotEmpty ? routNumber : '-', // Simplified ternary
           customerPrice.isNotEmpty ? customerPrice : '0', // Simplified ternary
           (customerDsrBottles != null ?customerDsrBottles ?? 0 : 0),
