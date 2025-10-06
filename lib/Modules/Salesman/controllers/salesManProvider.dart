@@ -1720,6 +1720,7 @@ bool customerDetailsLoading=false;
     required DateTime endDate,
   }) async {
     try {
+      print("customerId $customerId");
       final snapshot = await db
           .collection("BILLS")
           .where('CUSTOMER_ID', isEqualTo: customerId)
@@ -1736,8 +1737,10 @@ bool customerDetailsLoading=false;
 
       for (var doc in snapshot.docs) {
         final billData = doc.data();
-        final billId = doc.id;
+        print("kssssssssssssssssss $billData");
 
+        final billId = doc.id;
+        print("tttttttttttttttttttt $billId");
         // Ensure agreements is a List<String>
         final agreements = List<String>.from(billData["AGREEMENTS"] ?? []);
         if (agreements.contains("CANCELLED")) {
@@ -1757,12 +1760,14 @@ bool customerDetailsLoading=false;
             }
           }
         } else {
+          print("dkkkkkkkkkkkkk : ${billData['FILLED_FIVE_GALLON_BOTTLE']}");
           print("kmdvdmvdm ");
           bills.add(SummaryDetailsModel.fromMap(billData, billId));
         }
       }
 
       bills.sort((b, a) => a.addedDate.compareTo(b.addedDate));
+      notifyListeners();
       return bills;
     } catch (e) {
       print("Error: $e");

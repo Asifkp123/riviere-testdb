@@ -35,6 +35,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
   final ValueNotifier<CustomerDetailsModel?> customerNotifier = ValueNotifier(null);
   @override
   Widget build(BuildContext context) {
+    print("dddddddddddddddd ${summaryData.first.filledfivegallonbottle}");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
