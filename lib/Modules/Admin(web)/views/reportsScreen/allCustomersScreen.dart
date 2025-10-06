@@ -716,8 +716,7 @@ class AllCustomersScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Column(
                       children: [
-                        _buildDataTable(headingsForCustomerConsumption,
-                            convertCustomerReportToRows(adminPro.filterCustomersReportList), context),
+                        _buildDataTable(headingsForCustomerConsumption, convertCustomerReportToRows(adminPro.filterCustomersReportList), context),
               Consumer<AdminProvider>(
                 builder: (context,va,child) {
                   return Padding(

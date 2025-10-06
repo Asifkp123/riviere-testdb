@@ -11,6 +11,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/Admin(web)/widgets/sideBarItem.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../controllers/admin_controllers.dart';
 import '../views/LoginScreen/loginScreen.dart';
 
@@ -425,6 +426,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
   Widget build(BuildContext context) {
     final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(context);
     final adminPro = Provider.of<AdminProvider>(context,listen: false);
+    final custCare = Provider.of<CustomerCareWebMainProvider>(context,listen: false);
 
     return Container(
       height: double.infinity,
@@ -496,6 +498,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedReportIndex == 1,
               onTap: () { sidebarProvider.setSelectedReportIndex(1);
                 adminPro.setSelectedServiceAgreementFilter("NEW",context);
+                custCare.getAllProducts('','');
               },
             ),
             ReportSidebarItemForAdmin(

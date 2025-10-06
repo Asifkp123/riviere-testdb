@@ -5554,7 +5554,7 @@ class AdminProvider with ChangeNotifier {
   List<ProductClass> accessoriesList = [];
   List<String> accessoriesNames = [];
   List<String> petBottlesNames = [];
-  List<ProductClass> allProductsList = [];
+  List<String> allProductsList = [];
 
   Future<void> getAllProducts() async {
     try {
@@ -5564,6 +5564,7 @@ class AdminProvider with ChangeNotifier {
       accessoriesList.clear();
       accessoriesNames.clear();
       petBottlesNames.clear();
+      allProductsList.clear();
 
       // Fetch products from Firestore
       QuerySnapshot querySnapshot = await db.collection("PRODUCTS").get();
@@ -5578,12 +5579,11 @@ class AdminProvider with ChangeNotifier {
         if (data['PRODUCT_CATEGORY_NAME'] == 'Pet Bottles') {
           petBottlesNames.add(data['PRODUCT_NAME'] ?? '');
         }
+        allProductsList.add(data['PRODUCT_ID'] ?? '');
 
         // Create ProductClass object using factory constructor
         ProductClass product = ProductClass.fromFirestore(data);
 
-        allProductsList.add(product);
-        // Add product to appropriate category list
         if (product.productCategoryName == "Five Gallon Bottle") {
           fiveGallonList.add(product);
         } else if (product.productCategoryName == "Pet Bottles") {
@@ -12417,6 +12417,13 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String selectedProductForReport = 'Product';
+
+  void setSelectedProductForReport(String type) {
+    selectedProductForReport = type;
+    notifyListeners();
+  }
+
   String selectedServiceDayForReport = 'Service Day';
 
   void setSelectedServiceDayForCustomerReport(String type) {
@@ -12424,10 +12431,17 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  String selectedProductForReport = 'Products';
+  String selectedProductForServiceAgreementReport = 'Products';
 
-  void setSelectedProductReport(String type) {
-    selectedProductForReport = type;
+  void setSelectedProductServiceAgreementReport(String type) {
+    selectedProductForServiceAgreementReport = type;
+    notifyListeners();
+  }
+
+  String selectedStaffTypeReport = 'Staff Type';
+
+  void setSelectedStaffTypeReport(String type) {
+    selectedStaffTypeReport = type;
     notifyListeners();
   }
 
@@ -14742,7 +14756,9 @@ class AdminProvider with ChangeNotifier {
     String? salesManQuery,
     String? customerTypeQuery,
     String? serviceDayQuery,
+    String? productName,
     String? routeNumber,
+    String? staffType,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -14776,9 +14792,11 @@ class AdminProvider with ChangeNotifier {
           queryText: queryText,
           regionQuery: regionQuery,
           // salesManQuery: salesManQuery,
-          // customerTypeQuery: customerTypeQuery,
-          // serviceDayQuery: serviceDayQuery,
-          // routeNumber: routeNumber,
+          customerTypeQuery: customerTypeQuery,
+          serviceDayQuery: serviceDayQuery,
+          routeNumber: routeNumber,
+          productName: productName,
+          staffType: staffType,
           // fromDate: fromDate,
           // toDate: toDate,
           page: 0,
@@ -14804,7 +14822,9 @@ class AdminProvider with ChangeNotifier {
         String? salesManQuery,
         String? customerTypeQuery,
         String? serviceDayQuery,
+        String? productName,
         String? routeNumber,
+        String? staffType,
         DateTime? fromDate,
         DateTime? toDate,
       }) async {
@@ -14820,9 +14840,11 @@ class AdminProvider with ChangeNotifier {
         queryText: queryText,
         regionQuery: regionQuery,
         // salesManQuery: salesManQuery,
-        // customerTypeQuery: customerTypeQuery,
-        // serviceDayQuery: serviceDayQuery,
-        // routeNumber: routeNumber,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        routeNumber: routeNumber,
+        productName:productName,
+        staffType:staffType,
         // fromDate: fromDate,
         // toDate: toDate,
       );
@@ -14850,7 +14872,9 @@ class AdminProvider with ChangeNotifier {
     String? salesManQuery,
     String? customerTypeQuery,
     String? serviceDayQuery,
+    String? productName,
     String? routeNumber,
+    String? staffType,
     DateTime? fromDate,
     DateTime? toDate,
     int page = 0,
@@ -14859,11 +14883,13 @@ class AdminProvider with ChangeNotifier {
     print("regionQueryregionQueryregionQuery");
     try {
       final filterableFields = {
-        // 'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
+        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
         'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
-        // 'ADDED_BY_NAME': (salesManQuery == null || salesManQuery == "Salesman") ? null : salesManQuery,
-        // 'CUSTOMER_CATEGORY': (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
-        // 'DELIVERY_DAY': (serviceDayQuery == null || serviceDayQuery == "Service Day") ? null : serviceDayQuery,
+        'ADDED_BY_NAME': (salesManQuery == null || salesManQuery == "Salesman") ? null : salesManQuery,
+        'CUSTOMER_CATEGORY': (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
+        'DELIVERY_DAY': (serviceDayQuery == null || serviceDayQuery == "Service Day") ? null : serviceDayQuery,
+        'ADDED_ADMIN_TYPE': (staffType == null || staffType == "Staff Type") ? null : staffType,
+
       };
 
       List<String> filtersList = [];
@@ -14875,10 +14901,12 @@ class AdminProvider with ChangeNotifier {
       //
       // if (fromDate != null && toDate != null) {
       //   filtersList.add(
-      //     'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
+      //     'ADDED_BY_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_BY_DATE <= ${toDate.millisecondsSinceEpoch}',
       //   );
       // }
-
+      if (productName != null && productName.trim().isNotEmpty && productName != "Product") {
+        filtersList.add('PRODUCT_IDS:"$productName"');
+      }
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
       if (
       filters == null &&
@@ -14908,7 +14936,8 @@ print("queryTextqueryTextqueryTextqueryText");
       serviceAgreementDocCount = result['nbHits'] ?? hits.length;
       serviceAgreementTotalPages = result['nbPages'] ?? 1;
       serviceAgreementCurrentPageIndex = result['page'] ?? 0;
-
+      print(hits.first);
+      print("xjkbhbfg");
       // Map safely
       return hits.asMap().entries.map((entry) {
         final index = entry.key;
