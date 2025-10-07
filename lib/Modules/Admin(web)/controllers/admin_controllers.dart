@@ -11751,7 +11751,7 @@ class AdminProvider with ChangeNotifier {
         query: queryText?.trim() ?? "",
         hitsPerPage: newEnquiryPageSize,
         page: page,
-        filters: filters,
+        // filters: filters,
       );
 
       final response = await _enquiry.search(
@@ -11760,7 +11760,8 @@ class AdminProvider with ChangeNotifier {
 
       final result = response.results.first;
       final hits = result['hits'] as List;
-
+print(hits);
+print("sssssssssssssssssssssss");
       //  Step 4: Pagination meta
       newEnquiryDocCount = result['nbHits'] ?? hits.length;
       newEnquiryTotalPages = result['nbPages'] ?? 1;
@@ -11768,8 +11769,7 @@ class AdminProvider with ChangeNotifier {
 
       //  Step 5: Map results safely
       return hits.map((hit) =>
-          NewEnquiryReportModel.fromMap(Map<String, dynamic>.from(hit as Map))
-      ).toList();
+          NewEnquiryReportModel.fromMap(Map<String, dynamic>.from(hit as Map))).toList();
 
     } catch (e, st) {
       print("Algolia Enquiry search error: $e\n$st");
@@ -11913,6 +11913,7 @@ class AdminProvider with ChangeNotifier {
   bool hasShiftedCustomerActiveFilters({
     String? queryText,
     String? regionQuery,
+    String? callType,
     String? customerTypeQuery,
     String? routeNumber,
     DateTime? fromDate,
@@ -11921,6 +11922,7 @@ class AdminProvider with ChangeNotifier {
     return [
       queryText,
       regionQuery,
+      callType,
       customerTypeQuery,
       routeNumber,
       fromDate,
@@ -11959,7 +11961,8 @@ class AdminProvider with ChangeNotifier {
       final hasFilters = hasShiftedCustomerActiveFilters(
         queryText: queryText,
         regionQuery: regionQuery,
-        // customerTypeQuery: customerTypeQuery,
+        customerTypeQuery: customerTypeQuery,
+        callType: "SHIFT_LOCATION"
         // routeNumber: routeNumber,
         // fromDate: fromDate,
         // toDate: toDate,
@@ -11979,12 +11982,15 @@ class AdminProvider with ChangeNotifier {
         final results = await searchShiftedCustomer(
           queryText: queryText,
           regionQuery: regionQuery,
-          // customerTypeQuery: customerTypeQuery,
+          customerTypeQuery: customerTypeQuery,
+          callType: "SHIFT_LOCATION",
           // routeNumber: routeNumber,
           // fromDate: fromDate,
           // toDate: toDate,
           page: 0,
         );
+        print(results);
+        print("results");
         assignShiftedCustomerSerialNumbers(results,
             start: shiftedCustomerCurrentPageIndex * shiftedCustomerPageSize + 1);
         _processFetchedDataForShiftedCustomer(results);
@@ -12012,6 +12018,7 @@ class AdminProvider with ChangeNotifier {
 
     try {
       final results = await searchShiftedCustomer(
+        callType: "SHIFT_LOCATION",
         page: pageIndex,
         queryText: queryText,
         routeNumber: routeNumber,
@@ -12029,7 +12036,9 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   Future<List<ShiftedCustomerReportModel>> searchShiftedCustomer({
+    String? callType,
     String? queryText,
     String? regionQuery,
     String? customerTypeQuery,
@@ -12039,36 +12048,38 @@ class AdminProvider with ChangeNotifier {
     int page = 0,
   }) async {
     try {
+      // Build a map of filters with non-null values
+      final filterableFields = <String, String?>{
+        'CALL_TYPE': callType !,
+        'REGION': (regionQuery != null && regionQuery != "Region") ? regionQuery : null,
+        'CUSTOMER_CATEGORY': (customerTypeQuery != null && customerTypeQuery != "Customer Type") ? customerTypeQuery : null,
+        // 'ROUTE': (routeNumber != null && routeNumber.trim().isNotEmpty) ? routeNumber : null,
+      };
 
+      // Convert filters map to a list of strings
       List<String> filtersList = [];
-      //
-      // // fixed filters
-      filtersList.add('CALL_TYPE:"SHIFT_LOCATION"');
-      filtersList.add('CALLED_STATUS:"Completed"');
-
-      // // dynamic filters
-      // if (routeNumber != null && routeNumber != "Route") {filtersList.add('ROUTE_NUMBER:"$routeNumber"');}
-      if (regionQuery != null && regionQuery != "Region") {filtersList.add('REGION:"$regionQuery"');}
-      // if (customerTypeQuery != null && customerTypeQuery != "Customer Type") {filtersList.add('CUSTOMER_CATEGORY:"$customerTypeQuery"');}
-      // if (fromDate != null && toDate != null) {
-      //   filtersList.add(
-      //       'SHIFT_DATE >= ${fromDate.millisecondsSinceEpoch} AND SHIFT_DATE <= ${toDate.millisecondsSinceEpoch}');
-      // }
+      filterableFields.forEach((key, value) {
+        if (value != null && value.trim().isNotEmpty) {
+          filtersList.add('$key:"$value"');
+        }
+      });
 
       final filters = filtersList.join(' AND ');
+
       if (filters.isEmpty && (queryText == null || queryText.trim().isEmpty)) {
         print("⚠️ No filters and no queryText — skipping Algolia shifted customers request.");
-
         return [];
       }
+
       print("📌 Final Filters sent to shifted customers Algolia: $filters");
 
+      // Send filters in searchParams
       final searchParams = SearchForHits(
         indexName: 'shifted customer report search',
         query: queryText?.trim() ?? "",
         hitsPerPage: shiftedCustomerPageSize,
         page: page,
-        filters: filters,
+        filters: filters, // ✅ filters enabled
       );
 
       final response = await _shifted.search(
@@ -12077,17 +12088,19 @@ class AdminProvider with ChangeNotifier {
 
       final result = response.results.first;
       final hits = result['hits'] as List;
-
+print(hits);
+print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
+      // Update pagination variables
       shiftedCustomerDocCount = result['nbHits'] ?? hits.length;
       shiftedCustomerTotalPages = result['nbPages'] ?? 1;
       shiftedCustomerCurrentPageIndex = result['page'] ?? 0;
 
+      // Map hits to models
       return hits
-          .map((hit) =>
-          ShiftedCustomerReportModel.fromMap(Map<String, dynamic>.from(hit)))
+          .map((hit) => ShiftedCustomerReportModel.fromMap(Map<String, dynamic>.from(hit as Map)))
           .toList();
     } catch (e, st) {
-      print("Algolia ShiftedCustomer search error: $e\n$st");
+      print("❌ Algolia ShiftedCustomer search error: $e\n$st");
       return [];
     }
   }

@@ -1,3 +1,4 @@
+import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class ShiftedCustomerReportModel {
@@ -52,29 +53,47 @@ class ShiftedCustomerReportModel {
   });
 
   factory ShiftedCustomerReportModel.fromMap(Map<String, dynamic> map) {
-    return ShiftedCustomerReportModel(
-      region: _parseString(map["REGION"]),
-      route: _parseString(map["ROUTE"]),
-      dateTime: _parseDate(map["CREATED_AT"]),
-      staff: _parseString(map["ADDED_ADMIN_TYPE"]),
-      salesExecutive: _parseString(map["ADDED_BY_NAME"]),
-      customerType: _parseString(map["CUSTOMER_CATEGORY"]),
-      customerName: _parseString(map["CUSTOMER_NAME"]),
-      customerId: _parseString(map["CUSTOMER_ID"]),
-      phoneNumber: _parseString(map["CUSTOMER_PHONE"]),
-      serviceDay: _parseString(map["DELIVERY_DAY"]),
-      dsrBottles: _parseInt(map["DSR_BOTTLES"]),
-      buildingName: _parseString(map["BUILDING_NAME"]),
-      floor: _parseString(map["FLOOR"]),
-      roomNumber: _parseString(map["ROOM_NUMBER"]),
-      shiftedRegion: _parseString(map["SHIFTED_REGION"]),
-      shiftedRoute: _parseString(map["SHIFTED_ROUTE"]),
-      shiftedAddress: _parseString(map["SHIFTING_LOCATION"]),
-      shiftedBuildingName: _parseString(map["SHIFTED_BUILDING_NAME"]),
-      shiftedBuildingNumber: _parseString(map["SHIFTED_BUILDING_NUMBER"]),
-      shiftedFloor: _parseString(map["SHIFTED_FLOOR"]),
-      shiftedRoomNumber: _parseString(map["SHIFTED_ROOM_NUMBER"]),
-    );
+    // Print the entire map for debugging
+    print('ShiftedCustomerReportModel Map: $map');
+    try {
+      return ShiftedCustomerReportModel(
+        region: _parseString(map["REGION"]),
+        route: _parseString(map["ROUTE"]),
+        dateTime: _parseDate(map["CREATED_AT"]),
+        staff: _parseString(map["ADDED_ADMIN_TYPE"]),
+        salesExecutive: _parseString(map["ADDED_BY_NAME"]),
+        customerType: _parseString(map["CUSTOMER_CATEGORY"]),
+        customerName: _parseString(map["CUSTOMER_NAME"]),
+        customerId: _parseString(map["CUSTOMER_ID"]),
+        phoneNumber: _parseString(map["CUSTOMER_PHONE"]),
+        serviceDay: _parseString(map["DELIVERY_DAY"]),
+        dsrBottles: _parseInt(map["DSR_BOTTLES"]),
+        buildingName: _parseString(map["BUILDING_NAME"]),
+        floor: _parseString(map["FLOOR"]),
+        roomNumber: _parseString(map["ROOM_NUMBER"]),
+        shiftedRegion: _parseString(map["SHIFTED_REGION"]),
+        shiftedRoute: _parseString(map["SHIFTED_ROUTE"]),
+        shiftedAddress: _parseString(map["SHIFTING_LOCATION"]),
+        shiftedBuildingName: _parseString(map["SHIFTED_BUILDING_NAME"]),
+        shiftedBuildingNumber: _parseString(map["SHIFTED_BUILDING_NUMBER"]),
+        shiftedFloor: _parseString(map["SHIFTED_FLOOR"]),
+        shiftedRoomNumber: _parseString(map["SHIFTED_ROOM_NUMBER"]),
+      );
+    } catch (e, st) {
+      debugPrint('e.fromMap error: $e\n$st');
+      return ShiftedCustomerReportModel(
+        dateTime: DateTime.now(),
+          region: '', route: "", staff: '', salesExecutive: '', customerType: '',
+          customerName: '', customerId: '', phoneNumber:'',
+          serviceDay: '', dsrBottles:0, buildingName: '',
+          floor: '', roomNumber: '', shiftedRegion: '',
+          shiftedRoute:'', shiftedAddress: '',
+          shiftedBuildingName: '',
+          shiftedBuildingNumber:'',
+          shiftedFloor: '',
+          shiftedRoomNumber:'',
+      );
+    }
   }
 
   Map<String, dynamic> toMap() {
@@ -103,8 +122,11 @@ class ShiftedCustomerReportModel {
     };
   }
 
-  static String _parseString(dynamic value) =>
-      value == null ? '-' : value.toString();
+  static String _parseString(dynamic value) {
+    if (value == null) return '-';
+    if (value is String) return value;
+    return value.toString();
+  }
 
   static int _parseInt(dynamic value) {
     if (value == null) return 0;
@@ -114,22 +136,15 @@ class ShiftedCustomerReportModel {
     return 0;
   }
 
-  static dynamic _parseDate(dynamic value) {
-    if (value == null || (value is String && value.isEmpty)) return "-";
-
+  static DateTime _parseDate(dynamic value) {
+    if (value == null) return DateTime.now();
     if (value is Timestamp) return value.toDate();
-
     if (value is int) return DateTime.fromMillisecondsSinceEpoch(value);
-
     if (value is String) {
-      final parsedInt = int.tryParse(value);
-      final parsedDate = DateTime.tryParse(value);
-      if (parsedDate != null) return parsedDate;
-      if (parsedInt != null) return DateTime.fromMillisecondsSinceEpoch(parsedInt);
-      return "-";
+      return DateTime.tryParse(value) ??
+          DateTime.fromMillisecondsSinceEpoch(int.tryParse(value) ?? 0);
     }
-
-    return "-";
+    return DateTime.now();
   }
 
 }
