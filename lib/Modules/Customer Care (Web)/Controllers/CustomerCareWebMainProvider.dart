@@ -18784,6 +18784,7 @@ List<PreviousRouteModel> previousRouteList = [];
   bool get isCollapsed => _isCollapsed;
 
   int selectedTaskIndex = 0;
+  int selectedActivityIndex = 0;
 
   ValueNotifier<String> thisPage = ValueNotifier("listing");
 
@@ -18792,6 +18793,11 @@ List<PreviousRouteModel> previousRouteList = [];
     if(page == 'description' ){
       _isCollapsed = true;
     }
+    notifyListeners();
+  }
+
+  void selectActivityIndex(int index) {
+    selectedActivityIndex = index;
     notifyListeners();
   }
 
