@@ -452,6 +452,8 @@ notifyListeners();
 
      filterSalesBuildingsData = salesBuildingsData;
 
+     print(filterSalesBuildingsData?.buildings.toString());
+     print(' JNDJENFRJFRNJRF ');
      int count = filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
        return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
          return floorTotal + floor.enquiries.length;
