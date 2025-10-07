@@ -2,11 +2,9 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:math';
-import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -36,6 +34,9 @@ import '../views/homeScreen/widgets/sale Cancel Page.dart';
 import '../views/serviceAgreementScreen/views/otpPageStandBySecond.dart';
 import '../widgets/completedSalesDetails.dart';
 import 'authProviderForSalesMan.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_database/firebase_database.dart' hide Transaction;
+
 enum AgreementType { extra, returnAgreement, lost }
 class SalesManProvider extends ChangeNotifier{
 
@@ -363,7 +364,7 @@ class SalesManProvider extends ChangeNotifier{
       cancelMap["ORDER_TYPE"]='DSR';
       await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(cancelMap);
       db.collection("BILLS").doc("${customerData.route}_$key").set(cancelMap);
-      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(DateTime.now().microsecondsSinceEpoch.toString()).set(cancelMapForCustomerCare,SetOptions(merge: true));
+      // db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(DateTime.now().microsecondsSinceEpoch.toString()).set(cancelMapForCustomerCare,SetOptions(merge: true));
       db.collection("CUSTOMER_LOGS").doc(DateTime.now().microsecondsSinceEpoch.toString()).set(cancelMapForCustomerCare,SetOptions(merge: true));
       if(customerData.lastServiceDate!=null){
         bool inactive = isCustomerInactive(customerData.lastServiceDate!);
@@ -1720,6 +1721,7 @@ bool customerDetailsLoading=false;
     required DateTime endDate,
   }) async {
     try {
+      print("customerId $customerId");
       final snapshot = await db
           .collection("BILLS")
           .where('CUSTOMER_ID', isEqualTo: customerId)
@@ -1736,8 +1738,10 @@ bool customerDetailsLoading=false;
 
       for (var doc in snapshot.docs) {
         final billData = doc.data();
-        final billId = doc.id;
+        print("kssssssssssssssssss $billData");
 
+        final billId = doc.id;
+        print("tttttttttttttttttttt $billId");
         // Ensure agreements is a List<String>
         final agreements = List<String>.from(billData["AGREEMENTS"] ?? []);
         if (agreements.contains("CANCELLED")) {
@@ -1757,12 +1761,14 @@ bool customerDetailsLoading=false;
             }
           }
         } else {
+          print("dkkkkkkkkkkkkk : ${billData['FILLED_FIVE_GALLON_BOTTLE']}");
           print("kmdvdmvdm ");
           bills.add(SummaryDetailsModel.fromMap(billData, billId));
         }
       }
 
       bills.sort((b, a) => a.addedDate.compareTo(b.addedDate));
+      notifyListeners();
       return bills;
     } catch (e) {
       print("Error: $e");
@@ -2810,19 +2816,85 @@ notifyAgreementPdf(bool value){
    }
 
   bool itemSelectedOrNot() {
-    if (dsrSaleCount == 0 &&
-        !petBottlesWithTissueList.any((element) => element.isSelected) &&
-        !couponsDataList.any((element) => element.isSelected) &&
-        !getSelectedExtraAgreementItems().any((element) => element.isSelected) &&
-        extraFiveGallonFacilityQty == 0 &&
-        extraFiveGallonDepositQty == 0) {
-      print("fkkkkkkkkkkkk");
-      return true; // Nothing selected
+    final bool hasPetBottle = petBottlesWithTissueList.any((e) => e.isSelected);
+    final bool hasCoupon = couponsDataList.any((e) => e.isSelected);
+    final bool hasExtraAgreement = getSelectedExtraAgreementItems().isNotEmpty;
+    final bool hasFiveGallon = extraFiveGallonFacilityQty > 0 || extraFiveGallonDepositQty > 0;
+
+    if (dsrSaleCount == 0 && !hasPetBottle && !hasCoupon && !hasExtraAgreement && !hasFiveGallon) {
+      print("Nothing selected");
+      return true;
     } else {
-      print("rrrrrrrrrrrrrr");
-      return false; // Something selected
+      print("Something selected");
+      return false;
     }
   }
+
+  // bool itemSelectedOrNot() {
+  //    print("dddddddddddddddd $dsrSaleCount");
+  //   if (dsrSaleCount == 0 &&
+  //       !petBottlesWithTissueList.any((element) => element.isSelected) &&
+  //       !couponsDataList.any((element) => element.isSelected) &&
+  //       !getSelectedExtraAgreementItems().any((element) => element.isSelected) &&
+  //       extraFiveGallonFacilityQty == 0 &&
+  //       extraFiveGallonDepositQty == 0) {
+  //     print("fkkkkkkkkkkkk");
+  //     return false; // Nothing selected
+  //   } else {
+  //     print("rrrrrrrrrrrrrr");
+  //     return true; // Something selected
+  //   }
+  // }
+
+/// sale again
+
+  Future<int> todayBalanceDsrBottles(String routeId, String customerId) async {
+    final now = DateTime.now();
+    final firstDate = DateTime(now.year, now.month, now.day);
+    final endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+    // --- STOCK_TRANSFER ---
+    final stockSnapshot = await db
+        .collection("STOCKS")
+        .doc(routeId)
+        .collection("STOCK_TRANSFER")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .get();
+
+    int dsrBottlesTotal = stockSnapshot.docs.fold(0, (sum, doc) {
+      final map = doc.data();
+      // Handle both int and String values safely
+      final value = map["FILLED_FIVE_GALLON_BOTTLE"];
+      int bottles = (value is int) ? value : int.tryParse(value.toString()) ?? 0;
+      return sum + bottles;
+    });
+
+    // --- SERVICE_AGREEMENTS ---
+    final agreementSnapshot = await db
+        .collection("SERVICE_AGREEMENTS")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("AGREEMENT_TYPE", whereIn: ["RETURN", "LOST"])
+        .get();
+
+    int agreementTotal = agreementSnapshot.docs.fold(0, (sum, doc) {
+      final map1 = doc.data();
+      // If your field is nested like FIVE_GALLON_BOTTLE: { TOTAL_COUNT: 3 }
+      int count = 0;
+      if (map1["FIVE_GALLON_BOTTLE"] is Map) {
+        count = map1["FIVE_GALLON_BOTTLE"]["TOTAL_COUNT"] ?? 0;
+      } else {
+        count = map1["FIVE_GALLON_BOTTLE.TOTAL_COUNT"] ?? 0; // if flat
+      }
+      return sum + count;
+    });
+
+    return dsrBottlesTotal + agreementTotal;
+  }
+
 
 
   Map<String, dynamic> productsMapToBills = {};
@@ -3020,6 +3092,7 @@ notifyAgreementPdf(bool value){
          'LAST_SERVICE_DATE': DateTime.now(),
          "LAST_SERVICE_QUANTITY": customerData.dsrBottles+extraFiveGallonFacilityQty+extraFiveGallonDepositQty-(totalReturnBottles+totalLostBottles),
        });
+       updateCustomerProducts(customerData,key,);
        buildingSearchClear();
 
        DateTime day = DateTime.now();
@@ -3051,7 +3124,6 @@ notifyAgreementPdf(bool value){
        rethrow;
      }
    }
-
 
 
    Future<void> populateBaseSalesData(Map<String, dynamic> salesMap, Map<String, dynamic> userData,
@@ -3261,6 +3333,7 @@ notifyAgreementPdf(bool value){
 
      cancelAgreementMap.addAll({
      "PRODUCTS": cancelProductsMap,
+       "PRODUCT_IDS": cancelProductsMap['PRODUCT_ID'],
      "FIVE_GALLON_BOTTLE": fiveGallonData,
      "BILL_ID": "${customerData.route}_$key",
      "AGREEMENT_TYPE": "CANCEL",
@@ -3370,6 +3443,7 @@ notifyAgreementPdf(bool value){
 
        cancelAgreementMap.addAll({
          "PRODUCTS": activeProductsMap,
+         "PRODUCT_IDS": activeProductsMap['PRODUCT_ID'],
          "FIVE_GALLON_BOTTLE": fiveGallonData,
          "BILL_ID": "${customerData.route}_$key",
          "AGREEMENT_TYPE": "CANCEL",
@@ -3481,8 +3555,6 @@ notifyAgreementPdf(bool value){
        'RETURN_PRODUCT_ID': item.returnProductId,
      };
    }
-
-
    Map<String, dynamic> createCouponMap(dynamic item, String route, String key,) {
      return {
        'BILL_ID': "${route}_$key",
@@ -3519,6 +3591,214 @@ notifyAgreementPdf(bool value){
            FieldValue.increment((deposit + facility) * incrementValue);
      }
    }
+
+
+  Future<void> updateCustomerProducts(
+      CustomerDetailsModel customerData,
+      String key,
+      ) async {
+    try {
+      // Use Firestore transaction for atomicity
+      await db.runTransaction((transaction) async {
+        DocumentReference customerRef = db.collection("CUSTOMERS").doc(customerData.customerId);
+        DocumentSnapshot snapshot = await transaction.get(customerRef);
+
+        if (!snapshot.exists) {
+          throw Exception("Customer not found");
+        }
+
+        Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
+        Map<String, dynamic> productMap = Map<String, dynamic>.from(data['PRODUCTS'] ?? {});
+
+        // Validate and process extra items
+        List<String> errors = [];
+        int index = 0;
+        int baseTime = DateTime.now().millisecondsSinceEpoch;
+
+        // Add Extra Products
+        for (var accessory in getSelectedExtraAgreementItems().where((item) => item.isSelected)) {
+          try {
+            _addOrUpdateProduct(
+                productMap,
+                accessory,
+                customerData,
+                key,
+                baseTime,
+                index++
+            );
+          } catch (e) {
+            errors.add("Failed to add product ${accessory.productId}: $e");
+          }
+        }
+        // Process Returns
+        for (var returnItem in getSelectedReturnAgreementItems().where((item) => item.salesCount > 0)) {
+          try {
+            bool success = _reduceOrRemoveProduct(
+                productMap,
+                returnItem.productId,
+                returnItem.salesCount,
+                "RETURN"
+            );
+            if (!success) {
+              errors.add("Return failed: Product ${returnItem.productId} not found or insufficient quantity");
+            }
+          } catch (e) {
+            errors.add("Failed to process return ${returnItem.productId}: $e");
+          }
+        }
+
+        // Process Lost Items
+        for (var lostItem in getSelectedLostAgreementItems().where((item) => item.salesCount > 0)) {
+          try {
+            bool success = _reduceOrRemoveProduct(
+                productMap,
+                lostItem.productId,
+                lostItem.salesCount,
+                "LOST"
+            );
+            if (!success) {
+              errors.add("Lost item failed: Product ${lostItem.productId} not found or insufficient quantity");
+            }
+          } catch (e) {
+            errors.add("Failed to process lost item ${lostItem.productId}: $e");
+          }
+        }
+
+        // If there are critical errors, log them
+        if (errors.isNotEmpty) {
+          debugPrint("Errors during processing: ${errors.join(', ')}");
+        }
+
+        // Update with transaction
+        Map<String, dynamic> updateData = {
+          "PRODUCTS": productMap,
+          "LAST_UPDATED": FieldValue.serverTimestamp(),
+          "UPDATED_BY": key,
+        };
+
+        transaction.update(customerRef, updateData);
+
+        // Log the agreement history
+        await _logAgreementHistory(
+            transaction,
+            customerData.customerId,
+            key,
+            errors
+        );
+      });
+
+      debugPrint("Customer products updated successfully");
+    } catch (e) {
+      debugPrint("Critical error updating customer products: $e");
+      rethrow;
+    }
+  }
+
+// Helper method to add or update product
+  void _addOrUpdateProduct(
+      Map<String, dynamic> productMap,
+      dynamic accessory,
+      CustomerDetailsModel customerData,
+      String key,
+      int baseTime,
+      int index,
+      ) {
+    // Find existing product by PRODUCT_ID using try-catch
+    MapEntry<String, dynamic>? existingEntry;
+    try {
+      existingEntry = productMap.entries.firstWhere(
+            (e) => e.value['PRODUCT_ID'] == accessory.productId,
+      );
+    } catch (e) {
+      existingEntry = null;
+    }
+
+    if (existingEntry != null) {
+      // Update existing
+      int currentQty = existingEntry.value['QUANTITY'] ?? 0;
+      productMap[existingEntry.key]['QUANTITY'] = currentQty + accessory.salesCount;
+      productMap[existingEntry.key]['LAST_MODIFIED'] = FieldValue.serverTimestamp();
+    } else {
+      // Add new
+      String productKey = "${baseTime}_$index";
+      productMap[productKey] = createProductMap(
+        "EXTRA",
+        accessory,
+        customerData.route,
+        key,
+      );
+    }
+  }
+
+// Helper method to reduce or remove product
+  bool _reduceOrRemoveProduct(
+      Map<String, dynamic> productMap,
+      String productId,
+      int reduceCount,
+      String reason,
+      ) {
+    // Find product using try-catch
+    MapEntry<String, dynamic>? entry;
+    try {
+      entry = productMap.entries.firstWhere(
+            (e) => e.value['PRODUCT_ID'] == productId,
+      );
+    } catch (e) {
+      entry = null;
+    }
+
+    if (entry == null) {
+      debugPrint("Warning: Product $productId not found for $reason");
+      return false;
+    }
+
+    int currentQty = entry.value['QUANTITY'] ?? 0;
+
+    // Validate sufficient quantity
+    if (currentQty < reduceCount) {
+      debugPrint("Warning: Insufficient quantity for $productId. Has: $currentQty, Requested: $reduceCount");
+      // Reduce to zero
+      productMap.remove(entry.key);
+      return false;
+    }
+
+    int newQty = currentQty - reduceCount;
+
+    if (newQty > 0) {
+      productMap[entry.key]['QUANTITY'] = newQty;
+      productMap[entry.key]['LAST_MODIFIED'] = FieldValue.serverTimestamp();
+    } else {
+      productMap.remove(entry.key);
+    }
+
+    return true;
+  }
+
+// Log agreement history for audit trail
+  Future<void> _logAgreementHistory(
+      Transaction transaction,
+      String customerId,
+      String agreementKey,
+      List<String> errors,
+      ) async {
+    DocumentReference historyRef = db
+        .collection("CUSTOMERS")
+        .doc(customerId)
+        .collection("AGREEMENT_HISTORY")
+        .doc();
+
+    transaction.set(historyRef, {
+      "AGREEMENT_KEY": agreementKey,
+      "TIMESTAMP": FieldValue.serverTimestamp(),
+      "EXTRAS_COUNT": getSelectedExtraAgreementItems().where((item) => item.isSelected).length,
+      "RETURNS_COUNT": getSelectedReturnAgreementItems().where((item) => item.salesCount > 0).length,
+      "LOST_COUNT": getSelectedLostAgreementItems().where((item) => item.salesCount > 0).length,
+      "ERRORS": errors,
+      "STATUS": errors.isEmpty ? "SUCCESS" : "PARTIAL_SUCCESS",
+    });
+  }
+
+
 
    Future<void> createAgreement(Map<String, dynamic> salesMap,
        Map<String, dynamic> agreementMap, Map<String, dynamic> updateFiveGallonMap,
@@ -3643,6 +3923,7 @@ print("entered to cancelAgreementGrandTotal $cancelAgreementLostGrandTotal");
      agreementMap.addAll({
        "BILL_ID": "${customerData.route}_$key",
        "PRODUCTS": productsMap,
+       "PRODUCT_IDS": productsMap['PRODUCT_ID'],
        "FIVE_GALLON_BOTTLE": fiveGallonData,
        "AGREEMENT_TYPE": agreementType=="LOST_AND_CANCEL"?"LOST":agreementType,
        "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,

@@ -175,7 +175,7 @@ class CashierSettlementProvider with ChangeNotifier {
   //     notifyListeners();
   //   }
   // }
-  Future<void> fetchSettlements({bool isRefresh = false, int? pageNumber}) async {
+  Future<void> fetchSettlements({bool isRefresh = false, int? pageNumber,String? from}) async {
     if (_isLoading && !isRefresh) return;
     print("Fetching settlements, isRefresh: $isRefresh, pageNumber: $pageNumber");
 
@@ -206,9 +206,20 @@ class CashierSettlementProvider with ChangeNotifier {
 
     try {
       Query query = _settlementReports;
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? userRegionId = prefs.getString('regionId');
-      print("Region ID: $userRegionId");
+
+      // SharedPreferences prefs = await SharedPreferences.getInstance();
+      // String? userRegionId = prefs.getString('regionId');
+      // print("Region ID: $userRegionId");
+      String? userRegionId;
+
+      if (from == "head") {
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        userRegionId = prefs.getString('staffRegionId');
+      }
+      else {
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        userRegionId = prefs.getString('regionId');
+      }
 
       // 1. Region Filter
       if (userRegionId != null && userRegionId.isNotEmpty) {
@@ -249,11 +260,16 @@ class CashierSettlementProvider with ChangeNotifier {
       }
 
       bool hasSearchQuery = _searchQuery.isNotEmpty;
+      String searchQuery = _searchQuery.trim();
+      if (searchQuery.isNotEmpty) {
+        searchQuery = searchQuery[0].toUpperCase() + searchQuery.substring(1).toLowerCase();
+      }
+
       if (hasSearchQuery && !hasDateFilter) {
         query = query
             .orderBy('CASHIER')
-            .where('CASHIER', isGreaterThanOrEqualTo: _searchQuery)
-            .where('CASHIER', isLessThanOrEqualTo: '$_searchQuery\uf8ff');
+            .where('CASHIER', isGreaterThanOrEqualTo: searchQuery)
+            .where('CASHIER', isLessThanOrEqualTo: '$searchQuery\uf8ff');
       } else if (!hasDateFilter && !hasSearchQuery) {
         query = query.orderBy(FieldPath.documentId, descending: true);
       }
@@ -538,6 +554,19 @@ class CashierSettlementProvider with ChangeNotifier {
     try {
       Query query = _settlementReports;
 
+      // 1. Region Filter
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? userRegionId = prefs.getString('regionId');
+      print("Export - Region ID: $userRegionId");
+
+      if (userRegionId != null && userRegionId.isNotEmpty) {
+        query = query.where('REGION_ID', isEqualTo: userRegionId);
+      }
+
+      if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
+        query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
+      }
+
       if (_filterDate != null && _filterDate!.isNotEmpty) {
         try {
           List<String> dateParts = _filterDate!.split('/');
@@ -559,6 +588,7 @@ class CashierSettlementProvider with ChangeNotifier {
         }
       }
 
+      // 4. Search Filter
       if (_searchQuery.isNotEmpty) {
         query = query.orderBy('CASHIER');
         query = query
@@ -568,9 +598,7 @@ class CashierSettlementProvider with ChangeNotifier {
         query = query.orderBy(FieldPath.documentId, descending: true);
       }
 
-      if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
-        query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
-      }
+      // Execute Query
       QuerySnapshot snapshot = await query.get();
 
       _settlements.clear();

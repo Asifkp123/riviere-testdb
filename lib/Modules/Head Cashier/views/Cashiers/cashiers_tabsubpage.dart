@@ -63,7 +63,7 @@ class CashiersTabsubpage extends StatelessWidget {
                   double totalAmount = 0.0;
                   for (var cashier in value1.cashierDataList) {
                     if (cashier.cashierId == staffId) {
-                      totalAmount = cashier.totalCashReceived;
+                      totalAmount  += cashier.totalCashReceived;
                       break;
                     }
                   }

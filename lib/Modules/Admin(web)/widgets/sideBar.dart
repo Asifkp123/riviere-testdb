@@ -496,8 +496,14 @@ class ReportSidebarForAdmin extends StatelessWidget {
             ReportSidebarItemForAdmin(
               label: 'Service Agreements Report',
               selected: sidebarProvider.selectedReportIndex == 1,
-              onTap: () { sidebarProvider.setSelectedReportIndex(1);
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(1);
                 adminPro.setSelectedServiceAgreementFilter("NEW",context);
+                adminPro.clearServiceAgreementReports();
+                context.read<CustomerCareWebMainProvider>().selectedProductName.value = null;
+                adminPro.fetchInitialServiceAgreements(
+                  serviceAgreementType:adminPro.selectedServiceAgreementFilter,
+                );
                 custCare.getAllProducts('','');
               },
             ),
@@ -542,7 +548,10 @@ class ReportSidebarForAdmin extends StatelessWidget {
             ReportSidebarItemForAdmin(
               label: 'Service Report',
               selected: sidebarProvider.selectedReportIndex == 9,
-              onTap: () => sidebarProvider.setSelectedReportIndex(9),
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(9);
+                adminPro.fetchInitialServiceRequests();
+                },
             ),
             ReportSidebarItemForAdmin(
               label: 'Complaints Report',
