@@ -59,37 +59,6 @@ class SettlementreportBranch extends StatelessWidget {
                 decoration: const BoxDecoration(color: whiteFFFF),
                 child: Row(
                   children: [
-                    // Consumer<CashierSettlementProvider>(
-                    //   builder: (context,value,child) {
-                    //     return Container(
-                    //       height: 60,
-                    //       width: width / 7.8,
-                    //       decoration: BoxDecoration(
-                    //           color: blueF3FF,
-                    //           borderRadius: BorderRadius.circular(4)),
-                    //       child: Column(
-                    //         mainAxisAlignment: MainAxisAlignment.center,
-                    //         crossAxisAlignment: CrossAxisAlignment.center,
-                    //         children: [
-                    //           Text_Widget(
-                    //             text: " Settled Total (AED)",
-                    //             fontSize: 10,
-                    //             fontweight: wt400,
-                    //             color: grey5454,
-                    //           ),
-                    //           sizedBoxHT8,
-                    //           Text_Widget(
-                    //             text: '${value.settlements.fold(0.0, (sum, item) => sum + item.salesByCash)}',
-                    //             fontSize: 14,
-                    //             fontweight: wt700,
-                    //             color: blue3F9D,
-                    //           ),
-                    //         ],
-                    //       ),
-                    //     );
-                    //   }
-                    // ),
-                    // SizedBox(width: width/160,),
                     Consumer<BranchManagerProvider>(
                         builder: (context,value,child) {
                           return Container(
@@ -191,137 +160,106 @@ class SettlementreportBranch extends StatelessWidget {
                           );
                         }
                     ),
-
                     const Spacer(),
-
-                    Consumer<BranchManagerProvider>(
-                      builder: (context, value10, child) {
-                        return Container(
-                          height: 40,
-                          width: width / 4,
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(30),
-                            border: Border.all(color: grey9B9B.withOpacity(0.5)),
-                          ),
-                          child: TextField(
-                            controller: value10.searchController,
-                            decoration: InputDecoration(
-                              contentPadding: const EdgeInsets.only(left: 10, bottom: 8),
-                              border: InputBorder.none,
-                              hintText: "Search Name",
-                              hintStyle: GoogleFonts.poppins(
-                                color: grey5454,
-                                fontWeight: FontWeight.w400,
-                                fontSize: 14,
-                              ),
-                            ),
-                            onChanged: (value) {
-                              Provider.of<BranchManagerProvider>(context, listen: false)
-                                  .setSearchQuery(value);
-
-                            },
-                          ),
-                        );
-                      },
-                    ),
-                    // SizedBox(width: width / 80),
-                    // Consumer<CashierSettlementProvider>(
-                    //   builder: (context, provider, child) => GestureDetector(
-                    //     onTap: () {
-                    //       provider.setSearchQuery(provider.searchController.text);
-                    //     },
-                    //     child: Container(
-                    //       padding: const EdgeInsets.symmetric(horizontal: 15),
-                    //       height: 40,
-                    //       decoration: BoxDecoration(
-                    //         borderRadius: BorderRadius.circular(30),
-                    //         color: blue2C3F,
-                    //       ),
-                    //       child: Row(
-                    //         mainAxisAlignment: MainAxisAlignment.center,
-                    //         children: [
-                    //           Text(
-                    //             "Search",
-                    //             style: GoogleFonts.poppins(
-                    //               fontWeight: FontWeight.w500,
-                    //               fontSize: 14,
-                    //               color: whiteFFFF,
-                    //             ),
-                    //           ),
-                    //           const SizedBox(width: 5),
-                    //           const Icon(
-                    //             Icons.search_rounded,
-                    //             color: whiteFFFF,
-                    //             size: 18,
-                    //           ),
-                    //         ],
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ),
-                    SizedBox(width: width / 80),
-                    const DatePickersettlement(),
-                    SizedBox(width: width / 80),
-                    Consumer<BranchManagerProvider>(
-                      builder: (context, value10, child) {
-                        return ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            fixedSize: Size(width / 40, width / 40,),
-                            maximumSize: Size(width / 40, width / 40,),
-                            minimumSize: Size(width / 40, width / 40,),
-                            elevation: 0,
-                            padding: EdgeInsets.zero,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                          ),
-                          onPressed: () {
-                            value10.resetAndFetchPendingTaskProvider();
-                          },
-                          child: Container(
-                            width: width / 17,
-                            height: height / 17,
+                    Expanded(
+                      child: Consumer<BranchManagerProvider>(
+                        builder: (context, value10, child) {
+                          return Container(
+                            height: 40,
+                            width: width / 6,
                             decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.blue,
-                              boxShadow: [
-                                BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                              ],
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(30),
+                              border: Border.all(color: grey9B9B.withOpacity(0.5)),
                             ),
-                            child: Icon(Icons.replay, color: Colors.white, size: width / 50),
-                          ),
-                        );
-                      },
+                            child: TextField(
+                              controller: value10.searchController,
+                              decoration: InputDecoration(
+                                contentPadding: const EdgeInsets.only(left: 10, bottom: 8),
+                                border: InputBorder.none,
+                                hintText: "Search Name",
+                                hintStyle: GoogleFonts.poppins(
+                                  color: grey5454,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              onChanged: (value) {
+                                Provider.of<BranchManagerProvider>(context, listen: false)
+                                    .setSearchQuery(value);
+
+                              },
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    SizedBox(width: width / 80),
+        Expanded(child: const DatePickersettlement()),
+                    SizedBox(width: width / 80),
+                    Expanded(
+                      child: Consumer<BranchManagerProvider>(
+                        builder: (context, value10, child) {
+                          return ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              fixedSize: Size(width / 40, width / 40,),
+                              maximumSize: Size(width / 40, width / 40,),
+                              minimumSize: Size(width / 40, width / 40,),
+                              elevation: 0,
+                              padding: EdgeInsets.zero,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                            ),
+                            onPressed: () {
+                              value10.resetAndFetchPendingTaskProvider();
+                            },
+                            child: Container(
+                              width: width / 17,
+                              height: height / 17,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.blue,
+                                boxShadow: [
+                                  BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                                  BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                                ],
+                              ),
+                              child: Icon(Icons.replay, color: Colors.white, size: width / 50),
+                            ),
+                          );
+                        },
+                      ),
                     ),
                     SizedBox(width: width / 160),
-                    Consumer<BranchManagerProvider>(
-                      builder: (context83, value10200, child) {
-                        return InkWell(
-                          onTap: () {
-                            value10200.generateExcel();
-                          },
-                          child: Container(
-                            height: 40,
-                            width: 40,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
-                              color: whiteFFFF,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFF000000).withOpacity(0.2),
-                                  offset: const Offset(0, 4),
-                                  blurRadius: 4,
-                                  spreadRadius: -1,
-                                ),
-                              ],
+                    Expanded(
+                      child: Consumer<BranchManagerProvider>(
+                        builder: (context83, value10200, child) {
+                          return InkWell(
+                            onTap: () {
+                              value10200.generateExcel();
+                            },
+                            child: Container(
+                              height: 40,
+                              width: 40,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8),
+                                color: whiteFFFF,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0xFF000000).withOpacity(0.2),
+                                    offset: const Offset(0, 4),
+                                    blurRadius: 4,
+                                    spreadRadius: -1,
+                                  ),
+                                ],
+                              ),
+                              child: Image.asset(
+                                "assets/icons/excel.png",
+                                scale: 5,
+                              ),
                             ),
-                            child: Image.asset(
-                              "assets/icons/excel.png",
-                              scale: 5,
-                            ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
 
 
