@@ -399,6 +399,7 @@ class EnquiryModel {
     );
   }
   factory EnquiryModel.fromMap(Map<String, dynamic> map) {
+
     try {
       return EnquiryModel(
         _parseString(map["ENQUIRY_ID"]),

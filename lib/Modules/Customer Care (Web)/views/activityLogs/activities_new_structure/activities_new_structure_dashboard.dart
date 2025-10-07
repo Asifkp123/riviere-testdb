@@ -15,256 +15,23 @@ import '../../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../../Controllers/pendingTasksProvider.dart';
 import '../../../modalClass/activityModel.dart';
 
-///********************************///
-// // Data model for pending tasks
-// class PendingTask {
-//   final String id;
-//   final String type;
-//   final String title;
-//   final String assignee;
-//   final String date;
-//   final String time;
-//   final String status;
-//   final String description;
-//   final Map<String, String> details;
-//
-//   PendingTask({
-//     required this.id,
-//     required this.type,
-//     required this.title,
-//     required this.assignee,
-//     required this.date,
-//     required this.time,
-//     required this.status,
-//     required this.description,
-//     required this.details,
-//   });
-// }
-//
-// // Provider for state management
-// class PendingTaskProviderss extends ChangeNotifier {
-//   String _selectedCategory = 'All';
-//   int _currentPage = 1;
-//   int _totalPages = 10;
-//   String _searchQuery = '';
-//   bool _isCollapsed = false;
-//
-//   String get selectedCategory => _selectedCategory;
-//   int get currentPage => _currentPage;
-//   int get totalPages => _totalPages;
-//   String get searchQuery => _searchQuery;
-//   bool get isCollapsed => _isCollapsed;
-//
-//   int selectedTaskIndex = 0;
-//
-//   ValueNotifier<String> thisPage = ValueNotifier("listing");
-//
-//   changeThisPageValue(String page){
-//     thisPage.value = page.toLowerCase();
-//     if(page == 'description' ){
-//       _isCollapsed = true;
-//     }
-//     notifyListeners();
-//   }
-//
-//   void selectCategory(String category) {
-//     thisPage.value = 'listing';
-//     _selectedCategory = category;
-//     _currentPage = 1;
-//     notifyListeners();
-//   }
-//
-//   void setCurrentPage(int page) {
-//     _currentPage = page;
-//     notifyListeners();
-//   }
-//
-//   void setSearchQuery(String query) {
-//     _searchQuery = query;
-//     notifyListeners();
-//   }
-//
-//   void toggleCollapse() {
-//     _isCollapsed = !_isCollapsed;
-//     notifyListeners();
-//   }
-//
-//   List<PendingTask> get filteredTasks {
-//     List<PendingTask> tasks = _demoTasks;
-//
-//     if (_selectedCategory != 'All') {
-//       tasks = tasks.where((task) => task.type == _selectedCategory).toList();
-//     }
-//
-//     if (_searchQuery.isNotEmpty) {
-//       tasks = tasks.where((task) =>
-//       task.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-//           task.assignee.toLowerCase().contains(_searchQuery.toLowerCase())
-//       ).toList();
-//     }
-//
-//     return tasks;
-//   }
-//
-//   Map<String, int> get categoryCounts {
-//     Map<String, int> counts = {};
-//     for (var task in _demoTasks) {
-//       counts[task.type] = (counts[task.type] ?? 0) + 1;
-//     }
-//     counts['All'] = _demoTasks.length;
-//     return counts;
-//   }
-// }
-//
-// // Demo data
-// final List<PendingTask> _demoTasks = [
-//   PendingTask(
-//     id: '1',
-//     type: 'Phone Order',
-//     title: 'Demo customer message',
-//     assignee: 'Ali Khan',
-//     date: '21 September 25',
-//     time: '10:00 PM',
-//     status: 'Pending',
-//     description: 'Customer needs assistance with phone order',
-//     details: {
-//       'Customer ID': 'J257486',
-//       'Mobile Number': '59874562',
-//       'Region': 'Dubai',
-//       'Route': '102',
-//     },
-//   ),
-//   PendingTask(
-//     id: '2',
-//     type: 'Tickets Raised',
-//     title: 'Demo customer message',
-//     assignee: 'Maria Gomez',
-//     date: '22 September 25',
-//     time: '11:15 AM',
-//     status: 'Pending',
-//     description: 'Customer has raised a ticket for service issue',
-//     details: {
-//       'Customer ID': 'J257487',
-//       'Mobile Number': '59874563',
-//       'Region': 'Abu Dhabi',
-//       'Route': '105',
-//     },
-//   ),
-//   PendingTask(
-//     id: '3',
-//     type: 'Service Request',
-//     title: 'Demo customer message',
-//     assignee: 'Shabeeb',
-//     date: '23 September 25',
-//     time: '1:30 PM',
-//     status: 'Attending',
-//     description: 'Customer requesting new service connection',
-//     details: {
-//       'Customer ID': 'J257488',
-//       'Mobile Number': '59874564',
-//       'Region': 'Sharjah',
-//       'Route': '108',
-//     },
-//   ),
-//   PendingTask(
-//     id: '4',
-//     type: 'New Customer',
-//     title: 'Demo customer message',
-//     assignee: 'Shabeeb',
-//     date: '24 September 25',
-//     time: '3:45 PM',
-//     status: 'Attending',
-//     description: 'Customer needs assistance with phone order',
-//     details: {
-//       'Customer ID': 'J257489',
-//       'Mobile Number': '59874565',
-//       'Region': 'Ajman',
-//       'Route': '110',
-//     },
-//   ),
-//   PendingTask(
-//     id: '5',
-//     type: 'Location Shifted',
-//     title: 'Demo customer message',
-//     assignee: 'Asif',
-//     date: '25 September 25',
-//     time: '9:00 AM',
-//     status: 'Attending',
-//     description: 'Customer location has been shifted',
-//     details: {
-//       'Customer ID': 'J257490',
-//       'Mobile Number': '59874566',
-//       'Region': 'Ras Al Khaimah',
-//       'Route': '115',
-//     },
-//   ),
-//   PendingTask(
-//     id: '6',
-//     type: 'Return Product',
-//     title: 'Demo customer message',
-//     assignee: 'Febil',
-//     date: '26 September 25',
-//     time: '2:20 PM',
-//     status: 'Attending',
-//     description: 'Customer wants to return product',
-//     details: {
-//       'Customer ID': 'J257491',
-//       'Mobile Number': '59874567',
-//       'Region': 'Fujairah',
-//       'Route': '120',
-//     },
-//   ),
-//   PendingTask(
-//     id: '7',
-//     type: 'New Connection',
-//     title: 'Demo customer message',
-//     assignee: 'Rhman',
-//     date: '27 September 25',
-//     time: '12:00 PM',
-//     status: 'Attending',
-//     description: 'Customer requesting new connection',
-//     details: {
-//       'Customer ID': 'J257492',
-//       'Mobile Number': '59874568',
-//       'Region': 'Umm Al Quwain',
-//       'Route': '125',
-//     },
-//   ),
-//   PendingTask(
-//     id: '8',
-//     type: 'Other',
-//     title: 'Demo customer message',
-//     assignee: 'Ashik KK',
-//     date: '28 September 25',
-//     time: '4:50 PM',
-//     status: 'Attending',
-//     description: 'Other customer request',
-//     details: {
-//       'Customer ID': 'J257493',
-//       'Mobile Number': '59874569',
-//       'Region': 'Dubai',
-//       'Route': '130',
-//     },
-//   ),
-// ];
-
-///********************************///
 
 // Main Pending Tasks Dashboard
 class ActivitiesNewStructure extends StatelessWidget {
   const   ActivitiesNewStructure({super.key});
 
-  // @override
-  // Widget build(BuildContext context) {
-  //   return ChangeNotifierProvider(
-  //     create: (_) => PendingTaskProvider(),
-  //     child: const ActivitiesNewStructureDashboard(),
-  //   );
-  // }
 
   @override
   Widget build(BuildContext context) {
-    return const ActivitiesNewStructureDashboard();
+    return MultiProvider(
+      providers: [
+        // Use existing providers from parent context
+        ChangeNotifierProvider.value(value: Provider.of<CustomerCareWebMainProvider>(context, listen: false)),
+        ChangeNotifierProvider.value(value: Provider.of<PendingTasksProvider>(context, listen: false)),
+        ChangeNotifierProvider.value(value: Provider.of<MainProvider>(context, listen: false)),
+      ],
+      child: const ActivitiesNewStructureDashboard(),
+    );
   }
 }
 
@@ -312,7 +79,7 @@ class ActivitiesNewStructureDashboard extends StatelessWidget {
                   ],
                 ),
               )
-                  : const ActivitiesCallTypeDescription();
+                  : const Expanded(child: ActivitiesCallTypeDescription());
             }
           ),
         ],
@@ -353,7 +120,17 @@ class LeftSidebar extends StatelessWidget {
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 300),
                         // width: provider.isCollapsed ? 0 : 20,
-                        child: Icon(Icons.arrow_back, color: Colors.grey[700], size: 20),
+                        child: InkWell(
+                            onTap: () {
+                              if(provider.thisPage.value == 'listing'){
+                                Navigator.pop(context);
+                              }
+                              else{
+                                provider.changeThisPageValue('listing');
+
+                              }
+                            },
+                            child: Icon(Icons.arrow_back, color: Colors.grey[700], size: 20)),
                       ),
                     ),
 
@@ -1097,9 +874,20 @@ class TasksListPanel extends StatelessWidget {
                   final task = tasks[index];
                   return InkWell(
                     onTap: (){
+                      provider.selectActivityIndex(index);
                       provider.changeThisPageValue('description');
                     },
-                      child: TaskListItem(task: task));
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.grey.shade200),
+                      ),
+                      padding: const EdgeInsets.all(16),
+                      margin: const EdgeInsets.only(bottom: 8, left: 16, right: 16, top: 8),
+                      child: TaskListItem(task: task),
+                    ),
+                  );
                 },
               ),
             ),
@@ -1115,7 +903,6 @@ class TasksListPanel extends StatelessWidget {
 // Task List Item
 class TaskListItem extends StatelessWidget {
   final ActivityModel task;
-  // final PendingTask task;
 
   const TaskListItem({super.key, required this.task});
 
@@ -1159,156 +946,239 @@ class TaskListItem extends StatelessWidget {
     return activityType;
   }
 
+  Color getColorForCallType(String callType) {
+    switch (callType.toUpperCase()) {
+      case 'PHONEORDER':
+        return Colors.blue[700]!;
+      case 'TICKET':
+        return Colors.orange[700]!;
+      case 'SERVICE_REQUEST':
+        return Colors.orange[700]!;
+      case 'NEW CUSTOMER':
+      case 'EXISTING CUSTOMER':
+        return Colors.blue[700]!;
+      case 'SHIFT_LOCATION':
+        return Colors.green[700]!;
+      case 'PRODUCT RETURN':
+        return Colors.green[700]!;
+      case 'NEW_CONNECTION':
+        return Colors.purple[700]!;
+      case 'OTHERCALL':
+        return Colors.grey[700]!;
+      case 'MARK VACATION':
+        return Colors.teal[700]!;
+      default:
+        return Colors.grey[700]!;
+    }
+  }
+
+  String getIconForCallType(String callType) {
+    switch (callType.toUpperCase()) {
+      case 'PHONEORDER':
+        return 'assets/icons/phoneoRDERbLACKcOLOR.png';
+      case 'TICKET':
+        return 'assets/icons/ticketRaisedWhite.png';
+      case 'SERVICE_REQUEST':
+        return 'assets/icons/serviceBlKcOLORIcons.jpg';
+      case 'NEW CUSTOMER':
+        return 'assets/icons/newCusBlkColor.jpg';
+      case 'SHIFT_LOCATION':
+        return 'assets/icons/locationShiftedBlbColor.jpg';
+      case 'PRODUCT RETURN':
+        return 'assets/icons/return_product_white.png';
+      case 'NEW_CONNECTION':
+        return 'assets/icons/newCustomerBlkColor.png';
+      case 'OTHERCALL':
+        return 'assets/icons/otherIconBlkColor.png';
+      case 'MARK VACATION':
+        return 'assets/icons/vacation_white.png';
+      default:
+        return 'assets/icons/all.png';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.all(16),
+    return Row(
+      children: [
+        // Task Icon
+        Container(
+          width: 40,
+          height: 40,
       decoration: BoxDecoration(
-        color: Colors.white,
+            color: getColorForCallType(task.callType).withOpacity(0.1),
         borderRadius: BorderRadius.circular(8),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            spreadRadius: 1,
-            blurRadius: 4,
-            offset: const Offset(0, 2),
           ),
-        ],
-      ),
-      child: Row(
-        children: [
-          _buildTaskIcon(getActivityType(task.callType)),
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: ColorFiltered(
+              colorFilter: ColorFilter.mode(
+                getColorForCallType(task.callType),
+                BlendMode.srcIn,
+              ),
+              child: Image.asset(
+                getIconForCallType(task.callType),
+                width: 24,
+                height: 24,
+                errorBuilder: (context, error, stackTrace) {
+                  return Icon(
+                    Icons.help_outline,
+                    size: 24,
+                    color: getColorForCallType(task.callType),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
 
-          // Icon and Serial
-
-          const SizedBox(width: 16),
-          // Content
+        // Task Content
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+              // Customer Message
                 Text(
-                  task.customerMessage,
+                task.customerMessage.isNotEmpty ? task.customerMessage : "No message",
                   style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w400,
-                    fontSize: 16,
                     color: Colors.black87,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 15,
                   ),
                 ),
-                const SizedBox(height: 4),
+              const SizedBox(height: 8),
 
+              // Task Details Row
                 Row(
                   children: [
+                  // Task ID
                     Text(
-                      '#${task.sl} ${getActivityType(task.callType)}',
+                    "#${task.sl}",
                       style: GoogleFonts.poppins(
                         color: Colors.grey[600],
-                        fontSize: 12,
-                      ),
+                      fontWeight: FontWeight.w500,
+                      fontSize: 13,
                     ),
-                    // const SizedBox(height: 8),
-                    const SizedBox(width: 16),
+                  ),
+                  const SizedBox(width: 24),
 
-                    Icon(Icons.person, size: 14, color: Colors.grey[600]),
+                  // Call Type
+                  Text(
+                    getActivityType(task.callType),
+                    style: GoogleFonts.poppins(
+                      color: Colors.grey[600],
+                      fontWeight: FontWeight.w400,
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(width: 24),
+
+                  // Call Icon
+                  Icon(Icons.call, size: 16, color: Colors.grey[600]),
                     const SizedBox(width: 4),
                     Text(
-                      task.assignedTo,
+                    "Call",
                       style: GoogleFonts.poppins(
-
-                          color: Colors.grey[600], fontSize: 12),
+                      color: Colors.grey[600],
+                      fontWeight: FontWeight.w400,
+                      fontSize: 13,
                     ),
-                    const SizedBox(width: 16),
-                    Icon(Icons.calendar_today, size: 14, color: Colors.grey[600]),
+                  ),
+                  const SizedBox(width: 24),
+
+                  // Customer Name
+                  Icon(Icons.person, size: 16, color: Colors.grey[600]),
+                  const SizedBox(width: 4),
+                  Text(
+                    task.customerName.isNotEmpty ? task.customerName : "N/A",
+                    style: GoogleFonts.poppins(
+                      color: Colors.grey[600],
+                      fontWeight: FontWeight.w400,
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(width: 24),
+
+                  // Date
+                  Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
                     const SizedBox(width: 4),
                     Text(
                       task.date,
                       style: GoogleFonts.poppins(
-                          color: Colors.grey[600], fontSize: 12),
+                      color: Colors.grey[600],
+                      fontWeight: FontWeight.w400,
+                      fontSize: 13,
                     ),
-                    const SizedBox(width: 16),
-                    Icon(Icons.access_time, size: 14, color: Colors.grey[600]),
+                  ),
+                  const SizedBox(width: 24),
+
+                  // Time
+                  Icon(Icons.access_time, size: 16, color: Colors.grey[600]),
                     const SizedBox(width: 4),
                     Text(
                       task.time,
                       style: GoogleFonts.poppins(
-                          color: Colors.grey[600], fontSize: 12),
+                      color: Colors.grey[600],
+                      fontWeight: FontWeight.w400,
+                      fontSize: 13,
                     ),
-                    const SizedBox(width: 4),
-                    const Spacer(),
-                    _buildStatusButton(task ),
-                    const SizedBox(width: 20),
+                  ),
                   ],
                 ),
               ],
             ),
           ),
-          // Status and Edit Button
 
+        const SizedBox(width: 16),
+
+        // Assignee Chip
+        _buildAssigneeChip(task.agentName.isNotEmpty ? task.agentName : task.assignedTo),
+
+        const SizedBox(width: 12),
+
+        // Status Display (not changeable)
+        _buildStatusDisplay(task),
+      ],
+    );
+  }
+
+  Widget _buildAssigneeChip(String assignee) {
+    if (assignee.isEmpty || assignee == '-') {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.blue[50],
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.blue[200]!),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.person_outline, size: 14, color: Colors.blue[700]),
+          const SizedBox(width: 4),
+          Text(
+            assignee,
+            style: GoogleFonts.poppins(
+              color: Colors.blue[700],
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildTaskIcon(String type) {
-    IconData icon;
-    Color color;
-
-    switch (type) {
-      case 'Phone Orders':
-        icon = Icons.shopping_cart;
-        color = Colors.blue[700]!;
-        break;
-      case 'Tickets Raised':
-        icon = Icons.shield_outlined;
-        color = Colors.orange[700]!;
-        break;
-      case 'Service Request':
-        icon = Icons.settings_outlined;
-        color = Colors.orange[700]!;
-        break;
-      case 'New Customer':
-        icon = Icons.person_add_alt_1;
-        color = Colors.blue[700]!;
-        break;
-      case 'Location Shifted':
-        icon = Icons.swap_horiz;
-        color = Colors.green[700]!;
-        break;
-      case 'Return Product':
-        icon = Icons.inventory_2_outlined;
-        color = Colors.green[700]!;
-        break;
-      case 'New Connection':
-        icon = Icons.people_outline;
-        color = Colors.purple[700]!;
-        break;
-      case 'Other':
-        icon = Icons.more_horiz;
-        color = Colors.grey[700]!;
-        break;
-      default:
-        icon = Icons.help;
-        color = Colors.grey[700]!;
-    }
-
-    return Container(
-      width: 51,
-      height: 51,
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        shape: BoxShape.circle ,
-      ),
-      child: Icon(icon, color: color, size: 20),
-    );
-  }
-
-  Widget _buildStatusButton(ActivityModel task) {
+  Widget _buildStatusDisplay(ActivityModel task) {
     Color backgroundColor;
     Color textColor;
     IconData icon;
     String status = "";
-print("task.vacationStatus... ${task.vacationStatus}");
+
     switch (getActivityType(task.callType)) {
       case 'Phone Orders':
         status = task.phoneOrderDeliveryStatus;
@@ -1341,30 +1211,29 @@ print("task.vacationStatus... ${task.vacationStatus}");
         status = task.customerStatus;
     }
 
-    switch (status) {
+    switch (status.toUpperCase()) {
       case 'PENDING':
-        backgroundColor = Color(0xffFFF5CC);
-        textColor = Color(0xffE5B800);
+        backgroundColor = const Color(0xffFFF5CC);
+        textColor = const Color(0xffE5B800);
         icon = Icons.warning;
         break;
-      case 'Pending':
-        backgroundColor = Color(0xffFFF5CC);
-        textColor = Color(0xffE5B800);
-        icon = Icons.warning;
-        break;
-      case 'Attending':
+      case 'ATTENDING':
         backgroundColor = Colors.purple[100]!;
         textColor = Colors.purple[800]!;
         icon = Icons.person;
         break;
-      case 'Completed':
+      case 'COMPLETED':
+      case 'DELIVERED':
+      case 'RESOLVED':
+      case 'VERIFIED':
+      case 'ACTIVE':
         backgroundColor = Colors.green[100]!;
         textColor = Colors.green[800]!;
         icon = Icons.check;
         break;
       default:
         backgroundColor = Colors.grey[100]!;
-        textColor = Colors.grey[800]!;  
+        textColor = Colors.grey[800]!;
         icon = Icons.info;
     }
 
@@ -1399,45 +1268,11 @@ print("task.vacationStatus... ${task.vacationStatus}");
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(width: 4),
-          Icon(
-            Icons.keyboard_arrow_down,
-            size: 14,
-            color: textColor,
-          ),
         ],
       ),
     );
   }
 
-  Widget _buildEditButton(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.blue[600],
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.edit,
-            size: 14,
-            color: Colors.white,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            'Edit',
-            style: GoogleFonts.poppins(
-              color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 // Pagination Widget
@@ -1510,13 +1345,52 @@ class PaginationWidget extends StatelessWidget {
   }
 }
 
-//description widget
+//description widget for Activities
 class ActivitiesCallTypeDescription extends StatelessWidget {
 
   const ActivitiesCallTypeDescription({
     super.key,
-
   });
+
+  String getActivityType(String type){
+    String activityType = '';
+    switch(type){
+      case 'TICKET':
+        activityType = 'Tickets Raised';
+        break;
+      case 'PHONEORDER':
+        activityType = 'Phone Orders';
+        break;
+      case 'SHIFT_LOCATION':
+        activityType = 'Location Shifted';
+        break;
+      case 'MARK VACATION':
+        activityType = 'On Vacation';
+        break;
+      case 'PRODUCT RETURN':
+        activityType = 'Return Product';
+        break;
+      case 'OTHERCALL':
+        activityType = 'Other';
+        break;
+      case 'NEW_CONNECTION':
+        activityType = 'New Connection';
+        break;
+      case 'SERVICE_REQUEST':
+        activityType = 'Service Request';
+        break;
+      case 'NEW CUSTOMER':
+        activityType = 'New Customer';
+        break;
+      case 'EXISTING CUSTOMER':
+        activityType = 'Existing Customer';
+        break;
+      default:
+        activityType = 'New Connection';
+        break;
+    }
+    return activityType;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1524,7 +1398,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
     final double screenHeight = MediaQuery.of(context).size.height;
 
     return Container(
-      width: screenWidth/1.08,
+      width: screenWidth,
       height: screenHeight,
       color: clF2F2F2,
       child: Padding(
@@ -1536,104 +1410,122 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             Expanded(
               flex: 1,
               child: Consumer<CustomerCareWebMainProvider>(
-                  builder: (context1,val,child) {
+                  builder: (context1,provider,child) {
+                    final tasks = provider.filterActivityList;
+                    
                     return ListView.builder(
-                      itemCount: 3,
+                      itemCount: tasks.length,
                       itemBuilder: (context, index) {
-                        // final task = val.pendingTaskList[index];
-                        final isSelected = index == val.selectedTaskIndex;
+                        final task = tasks[index];
+                        final isSelected = index == provider.selectedActivityIndex;
 
-                        return Container(
-                          height: 140,
-                          decoration: BoxDecoration(
-                              color: isSelected?stockblue:clFFFFFF,
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: isSelected?blue008E:clFFFFFF)
-                          ),
-                          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
-                          margin: const EdgeInsets.only(bottom: 10,),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text("Demo customer message customer message cuss",overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.poppins(
-                                  color:Colors.black,
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 15,
-
-                                ),),
-                              const SizedBox(height: 15),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    child: Column(
+                        return InkWell(
+                          onTap: () {
+                            provider.selectActivityIndex(index);
+                          },
+                          child: Container(
+                            height: 140,
+                            decoration: BoxDecoration(
+                                color: isSelected?stockblue:clFFFFFF,
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(color: isSelected?blue008E:clFFFFFF)
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+                            margin: const EdgeInsets.only(bottom: 10,),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  task.customerMessage.isNotEmpty ? task.customerMessage : "No message",
+                                  overflow: TextOverflow.ellipsis,
+                                  maxLines: 2,
+                                  style: GoogleFonts.poppins(
+                                    color:Colors.black,
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: 15,
+                                  ),
+                                ),
+                                const SizedBox(height: 15),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Row(
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
-                                            Text("#1",
+                                            Text(
+                                              "#${task.sl}",
                                               style: GoogleFonts.poppins(
                                                 color:black5454,
                                                 fontWeight: FontWeight.w400,
-                                                fontSize: 13,
-                                              ),),
+                                                fontSize: 12,
+                                              ),
+                                            ),
                                             const SizedBox(width: 30),
-                                            Text("Phone Order",
+                                            Text(
+                                              getActivityType(task.callType),
                                               style: GoogleFonts.poppins(
                                                 color:black5454,
                                                 fontWeight: FontWeight.w400,
-                                                fontSize: 13,
-                                              ),),
+                                                fontSize: 12,
+                                              ),
+                                            ),
                                           ],
                                         ),
                                         Row(
                                           children: [
                                             const Icon(Icons.calendar_month, color: black5454,size: 14,),
-                                            Text("22 September 25 ",
+                                            Text(
+                                              task.date,
                                               style: GoogleFonts.poppins(
                                                 color:black5454,
                                                 fontWeight: FontWeight.w400,
-                                                fontSize: 13,
-                                              ),),
+                                                fontSize: 12,
+                                              ),
+                                            ),
                                           ],
                                         ),
                                       ],
                                     ),
-                                  ),
-                                  const SizedBox(width: 50,),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          const Icon(Icons.person_outline,color: black5454,size: 14,),
-                                          Text("Maria Gomez",
-                                            style: GoogleFonts.poppins(
-                                              color:black5454,
-                                              fontWeight: FontWeight.w400,
-                                              fontSize: 13,
-                                            ),),
-                                        ],
-                                      ),
-                                      Row(
-                                        children: [
-                                          const Icon(Icons.access_time_rounded,color: black5454,size: 14,),
-                                          Text("10:00 PM",
-                                            style: GoogleFonts.poppins(
-                                              color:black5454,
-                                              fontWeight: FontWeight.w400,
-                                              fontSize: 13,
-                                            ),),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              )
-                            ],
+                                    const SizedBox(width: 50,),
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            const Icon(Icons.person_outline,color: black5454,size: 14,),
+                                            Text(
+                                              task.customerName.isNotEmpty ? task.customerName : "N/A",
+                                              style: GoogleFonts.poppins(
+                                                color:black5454,
+                                                fontWeight: FontWeight.w400,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        Row(
+                                          children: [
+                                            const Icon(Icons.access_time_rounded,color: black5454,size: 14,),
+                                            Text(
+                                              task.time,
+                                              style: GoogleFonts.poppins(
+                                                color:black5454,
+                                                fontWeight: FontWeight.w400,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                )
+                              ],
+                            ),
                           ),
                         );
                       },
@@ -1646,36 +1538,43 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             Expanded(
               flex: 3,
               child: Consumer<CustomerCareWebMainProvider>(
-                  builder: (context11,val,child) {
+                  builder: (context11,provider,child) {
+                    if (provider.selectedActivityIndex < 0 || 
+                        provider.selectedActivityIndex >= provider.filterActivityList.length) {
+                      return Center(
+                        child: Text(
+                          "Select an activity to view details",
+                          style: GoogleFonts.poppins(
+                            color: Colors.grey,
+                            fontSize: 16,
+                          ),
+                        ),
+                      );
+                    }
+
+                    final selectedActivity = provider.filterActivityList[provider.selectedActivityIndex];
+                    
                     return Container(
                       color: clFFFFFF,
-                      padding: const EdgeInsets.only(top: 10, left:12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Customer Message Section
-                          _buildCustomerMessageCard(),
-                          const SizedBox(height: 10),
+                      padding: const EdgeInsets.all(16),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Customer Message Section
+                            _buildCustomerMessageCard(selectedActivity),
+                            const SizedBox(height: 16),
 
+                            // Call Type Specific Details Section
+                            _buildCallTypeDetailsCard(selectedActivity),
+                            const SizedBox(height: 16),
 
-
-                          // Phone Order Details Section
-                          _buildPhoneOrderDetailsCard(),
-                          const SizedBox(height: 16),
-
-                          // Customer Details Section
-                          _buildCustomerDetailsCard(),
-                        ],
+                            // Customer Details Section
+                            _buildCustomerDetailsCard(selectedActivity),
+                          ],
+                        ),
                       ),
                     );
-                    // return val.selectedTaskIndex >= 0 && val.selectedTaskIndex < val.pendingTaskList.length
-                    //     ? _buildDetailsCard(val.pendingTaskList[val.selectedTaskIndex])
-                    //     : const Center(
-                    //   child: Text(
-                    //     "Select a task to view details",
-                    //     style: TextStyle(color: Colors.grey),
-                    //   ),
-                    // );
                   }
               ),
             ),
@@ -1685,8 +1584,111 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
     );
   }
 
-  Widget _buildCustomerMessageCard() {
+  Widget _buildCustomerMessageCard(ActivityModel activity) {
+    IconData icon;
+    Color iconColor;
+    
+    switch (getActivityType(activity.callType)) {
+      case 'Phone Orders':
+        icon = Icons.shopping_cart;
+        iconColor = Colors.blue[600]!;
+        break;
+      case 'Tickets Raised':
+        icon = Icons.shield_outlined;
+        iconColor = Colors.orange[700]!;
+        break;
+      case 'Service Request':
+        icon = Icons.settings_outlined;
+        iconColor = Colors.orange[700]!;
+        break;
+      case 'Location Shifted':
+        icon = Icons.swap_horiz;
+        iconColor = Colors.green[700]!;
+        break;
+      case 'Return Product':
+        icon = Icons.inventory_2_outlined;
+        iconColor = Colors.green[700]!;
+        break;
+      default:
+        icon = Icons.info_outline;
+        iconColor = Colors.blue[600]!;
+    }
+
     return Container(
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Colors.grey, width: 0.2),
+        ),
+      ),
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: iconColor.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(
+              icon,
+              color: iconColor,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Customer Message',
+                  style: GoogleFonts.poppins(
+                    color:black5454,
+                    fontWeight: FontWeight.w400,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  activity.customerMessage.isNotEmpty ? activity.customerMessage : "No message provided",
+                  style: GoogleFonts.poppins(
+                    color:black1111,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCallTypeDetailsCard(ActivityModel activity) {
+    String callType = getActivityType(activity.callType);
+    
+    // Return different detail cards based on call type
+    switch (callType) {
+      case 'Phone Orders':
+        return _buildPhoneOrderDetailsCard(activity);
+      case 'Tickets Raised':
+        return _buildTicketDetailsCard(activity);
+      case 'Location Shifted':
+        return _buildLocationShiftedDetailsCard(activity);
+      case 'Return Product':
+        return _buildReturnProductDetailsCard(activity);
+      case 'Service Request':
+        return _buildServiceRequestDetailsCard(activity);
+      default:
+        return _buildGenericDetailsCard(activity);
+    }
+  }
+
+  Widget _buildPhoneOrderDetailsCard(ActivityModel activity) {
+    return Container(
+      padding: const EdgeInsets.only(bottom: 16),
       decoration: const BoxDecoration(
         border: Border(
           bottom: BorderSide(color: Colors.grey, width: 0.2),
@@ -1695,55 +1697,88 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.blue[100],
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(
-                  Icons.shopping_cart,
-                  color: Colors.blue[600],
-                  size: 20,
-                ),
+          Text(
+            'Phone Order Details',
+            style: GoogleFonts.poppins(
+              color:black1111,
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Products Section
+          if (activity.productModel.isNotEmpty) ...[
+            Text(
+              'Products',
+              style: GoogleFonts.poppins(
+                color:black5454,
+                fontWeight: FontWeight.w500,
+                fontSize: 14,
               ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            ),
+            const SizedBox(height: 8),
+            ...activity.productModel.map((product) => Container(
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+              margin: const EdgeInsets.only(bottom: 8),
+              decoration: BoxDecoration(
+                color: Colors.grey[50],
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Customer Message',
+                    product.productName,
                     style: GoogleFonts.poppins(
-                      color:black5454,
+                      color:black1111,
                       fontWeight: FontWeight.w400,
                       fontSize: 14,
                     ),
                   ),
-                  const SizedBox(height: 8),
                   Text(
-                    'Demo customer message',
+                    'Qty: ${product.quantity}',
                     style: GoogleFonts.poppins(
-                      color:black1111,
+                      color:black5454,
                       fontWeight: FontWeight.w500,
                       fontSize: 14,
                     ),
                   ),
                 ],
               ),
+            )).toList(),
+            const SizedBox(height: 16),
+          ],
+
+          // Order Details Row
+          Row(
+            children: [
+              Expanded(child: _buildDetailItem('Delivery Date', activity.phoneOrderDeliveryDate)),
+              Expanded(child: _buildDetailItem('Payment Type', activity.paymentType)),
             ],
           ),
-
           const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: _buildDetailItem('Urgent Order', activity.urgentOrder ? 'Yes' : 'No')),
+              Expanded(child: _buildDetailItem('Added By', activity.agentName)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: _buildDetailItem('Status', activity.phoneOrderDeliveryStatus)),
+              Expanded(child: _buildDetailItem('Payment Status', activity.phoneOrderTransactionStatus)),
+            ],
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildPhoneOrderDetailsCard() {
+  Widget _buildTicketDetailsCard(ActivityModel activity) {
     return Container(
-      padding: EdgeInsets.only(bottom: 15),
+      padding: const EdgeInsets.only(bottom: 16),
       decoration: const BoxDecoration(
         border: Border(
           bottom: BorderSide(color: Colors.grey, width: 0.2),
@@ -1753,145 +1788,236 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Phone order Details',
+            'Ticket Details',
             style: GoogleFonts.poppins(
               color:black1111,
-              fontWeight: FontWeight.w400,
-              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
             ),
           ),
           const SizedBox(height: 16),
-
-          // Table Header
           Row(
             children: [
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric( horizontal: 15),
-                  decoration: const BoxDecoration(
-                    border: Border(
-                      right: BorderSide(color: Colors.grey, width: 0.2),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Products',
-                            style: GoogleFonts.poppins(
-                              color:black5454,
-                              fontWeight: FontWeight.w500,
-                              fontSize: 14,
-                            ),
-                          ),
-                          Text(
-                            'Quantity',
-                            style: GoogleFonts.poppins(
-                              color:black5454,
-                              fontWeight: FontWeight.w500,
-                              fontSize: 14,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          // Expanded(
-                          //   flex: 2,
-                          //   child: Text(
-                          //     'Delivery Date',
-                          //     style: TextStyle(fontWeight: FontWeight.w600),
-                          //     textAlign: TextAlign.center,
-                          //   ),
-                          // ),
-                          // Expanded(
-                          //   flex: 2,
-                          //   child: Text(
-                          //     'Payment Type',
-                          //     style: TextStyle(fontWeight: FontWeight.w600),
-                          //     textAlign: TextAlign.center,
-                          //   ),
-                          // ),
-                        ],
-                      ),
-                      _buildOrderRow('Five Gallon Bottle', '2'),
-                      _buildOrderRow('220 ml (1 Carton)', '1'),
-                      _buildOrderRow('330 ml (1 Carton)', '1'),
-                    ],
-                  ),
-                ),
-              ),
-              Expanded(
-                child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 15),
-
-                    child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children :[
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              _buildDetailItem('Delivery Date', '24 December 2025'),
-                              SizedBox(height: 30,),
-                              _buildDetailItem('Urgent Order', 'No'),
-                            ],
-                          ),
-                          Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children:[
-                                _buildDetailItem('Payment Type', 'Cash'),
-                                SizedBox(height: 30,),
-                                _buildDetailItem('Added Agent', 'Rashid Ali'),
-                              ]
-                          )
-                        ]
-                    )
-
-                ),
-              )
+              Expanded(child: _buildDetailItem('Main Issue', activity.mainIssue)),
+              Expanded(child: _buildDetailItem('Sub Issue', activity.subIssue)),
             ],
           ),
-
-          // Table Rows
-
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: _buildDetailItem('Complaint Brief', activity.complaintBrief)),
+              Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: _buildDetailItem('Assigned To', activity.assignedTo)),
+              Expanded(child: _buildDetailItem('Complaint Status', activity.complaintStatus)),
+            ],
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildOrderRow(String product, String quantity,) {
+  Widget _buildLocationShiftedDetailsCard(ActivityModel activity) {
     return Container(
-      padding: const EdgeInsets.only(top: 12, bottom : 12, right: 25),
-
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      padding: const EdgeInsets.only(bottom: 16),
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Colors.grey, width: 0.2),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            product,
+            'Location Shift Details',
             style: GoogleFonts.poppins(
               color:black1111,
-              fontWeight: FontWeight.w500,
-              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
             ),
           ),
+          const SizedBox(height: 16),
           Text(
-            quantity,
+            'New Location',
             style: GoogleFonts.poppins(
-              color:black1111,
+              color:black5454,
               fontWeight: FontWeight.w500,
               fontSize: 14,
             ),
-            textAlign: TextAlign.center,
           ),
-
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: _buildDetailItem('Region', activity.shiftedRegion)),
+              Expanded(child: _buildDetailItem('Route', activity.shiftedRoute)),
+              Expanded(child: _buildDetailItem('Building', activity.shiftedBuildingName)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: _buildDetailItem('Floor', activity.shiftedFloor)),
+              Expanded(child: _buildDetailItem('Room', activity.shiftedRoomNo)),
+              Expanded(child: _buildDetailItem('Shifted Date', activity.shiftedDate)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: _buildDetailItem('Status', activity.shiftedStatus)),
+              Expanded(child: _buildDetailItem('Shifting Location', activity.shiftingLocation)),
+              const Expanded(child: SizedBox()),
+            ],
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildCustomerDetailsCard() {
+  Widget _buildReturnProductDetailsCard(ActivityModel activity) {
+    return Container(
+      padding: const EdgeInsets.only(bottom: 16),
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Colors.grey, width: 0.2),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Return Product Details',
+            style: GoogleFonts.poppins(
+              color:black1111,
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+            ),
+          ),
+          const SizedBox(height: 16),
+          
+          // Return Products
+          if (activity.productReturnData != null) ...[
+            Text(
+              'Products to Return',
+              style: GoogleFonts.poppins(
+                color:black5454,
+                fontWeight: FontWeight.w500,
+                fontSize: 14,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.grey[50],
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                activity.productReturnData.toString(),
+                style: GoogleFonts.poppins(
+                  color:black1111,
+                  fontWeight: FontWeight.w400,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+          
+          Row(
+            children: [
+              Expanded(child: _buildDetailItem('Return Status', activity.returnStatus)),
+              Expanded(child: _buildDetailItem('Return Date', activity.returnDate?.toString() ?? '-')),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _buildDetailItem('Remarks', activity.remarks),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildServiceRequestDetailsCard(ActivityModel activity) {
+    return Container(
+      padding: const EdgeInsets.only(bottom: 16),
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Colors.grey, width: 0.2),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Service Request Details',
+            style: GoogleFonts.poppins(
+              color:black1111,
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(child: _buildDetailItem('Issue', activity.issue)),
+              Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: _buildDetailItem('Assigned To', activity.assignedTo)),
+              Expanded(child: _buildDetailItem('Attending By', activity.attentingBy)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGenericDetailsCard(ActivityModel activity) {
+    return Container(
+      padding: const EdgeInsets.only(bottom: 16),
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Colors.grey, width: 0.2),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Activity Details',
+            style: GoogleFonts.poppins(
+              color:black1111,
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(child: _buildDetailItem('Call Type', getActivityType(activity.callType))),
+              Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: _buildDetailItem('Assigned To', activity.assignedTo)),
+              Expanded(child: _buildDetailItem('Added By', activity.agentName)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCustomerDetailsCard(ActivityModel activity) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1899,8 +2025,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           'Customer Details',
           style: GoogleFonts.poppins(
             color:black1111,
-            fontWeight: FontWeight.w400,
-            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
           ),
         ),
         const SizedBox(height: 16),
@@ -1908,35 +2034,39 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         // First Row
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Region', 'Dubai')),
-            Expanded(child: _buildDetailItem('Route', '102')),
-            Expanded(child: _buildDetailItem('Location', 'Demo Location')),
-            Expanded(child: _buildDetailItem('Customer Type', 'Residence')),
-            Expanded(child: _buildDetailItem('Customer Name', 'Ali Khan')),
+            Expanded(child: _buildDetailItem('Region', activity.customerRegion)),
+            Expanded(child: _buildDetailItem('Route', activity.customerRoute)),
+            Expanded(child: _buildDetailItem('Customer Type', activity.customerCategory)),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
 
         // Second Row
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Customer ID', 'J257486')),
-            Expanded(child: _buildDetailItem('Mobile Number', '59874562')),
-            Expanded(child: _buildDetailItem('Service Day', 'Monday')),
-            Expanded(child: _buildDetailItem('DSR Bottles', '5')),
-            Expanded(child: _buildDetailItem('Building Name', 'Ak Residence')),
+            Expanded(child: _buildDetailItem('Customer Name', activity.customerName)),
+            Expanded(child: _buildDetailItem('Customer ID', activity.customerId)),
+            Expanded(child: _buildDetailItem('Mobile Number', activity.customerMainPhoneNumber)),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
 
         // Third Row
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Floor Number', '2')),
-            Expanded(child: _buildDetailItem('Room Number', '204')),
-            const Expanded(child: SizedBox()), // Empty space
-            const Expanded(child: SizedBox()), // Empty space
-            const Expanded(child: SizedBox()), // Empty space
+            Expanded(child: _buildDetailItem('Building Name', activity.customerBuildingName)),
+            Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        // Fourth Row
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Delivery Day', activity.customerDeliveryDay)),
+            Expanded(child: _buildDetailItem('DSR Bottles', activity.dsrBottles)),
+            const Expanded(child: SizedBox()),
           ],
         ),
       ],
@@ -1954,12 +2084,12 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             style: GoogleFonts.poppins(
               color:black5454,
               fontWeight: FontWeight.w400,
-              fontSize: 14,
+              fontSize: 12,
             ),
           ),
           const SizedBox(height: 4),
           Text(
-            value,
+            value.isNotEmpty ? value : '-',
             style: GoogleFonts.poppins(
               color:black1111,
               fontWeight: FontWeight.w500,

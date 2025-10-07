@@ -492,6 +492,55 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                         carePro.fetchAgentsData("",context);
                                         carePro. selectedTabIndex = 0;
                                         carePro.isActivityFilterActive = false;
+                                        callNext(const ActivitiesCustomTabCareWeb(), context);
+                                        // callNext(const ActivitiesNewStructure(), context);
+                                      },
+                                      child: Container(
+                                        width: width / 6.8,
+                                        height: height / 16,
+                                        decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius:
+                                            BorderRadius.circular(8),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.grey.withOpacity(0.5),
+                                                spreadRadius: -4,
+                                                blurRadius: 13,
+                                                offset: const Offset(0, 5),
+                                              ),
+                                            ]),
+                                        // color: whiteFFFF,
+                                        child: Row(
+                                          mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                          children: [
+                                            Image.asset(
+                                              "assets/icons/activities.png",
+                                              scale: 5.5,
+                                            ),
+                                            sizedBoxWT5,
+                                            Text_Widget(
+                                              text: "Activities",
+                                              fontSize: font14,
+                                              fontweight: wt700,
+                                              color: black0000,
+                                            )
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    sizedBoxWT10,
+                                    InkWell(
+                                      onTap: () async {
+                                        carePro.fetchActivityRegions();
+                                        // carePro.fetchInitalActivities("TICKET");
+                                        carePro.fetchInitalActivities("PHONEORDER");
+                                        carePro.fetchTicketCounts();
+                                        carePro.fetchAllActivitiesTicketRaisedCount();
+                                        carePro.fetchAgentsData("",context);
+                                        carePro. selectedTabIndex = 0;
+                                        carePro.isActivityFilterActive = false;
                                         // callNext(const ActivitiesCustomTabCareWeb(), context);
                                         callNext(const ActivitiesNewStructure(), context);
                                       },
@@ -521,7 +570,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                             ),
                                             sizedBoxWT5,
                                             Text_Widget(
-                                              text: "Activities",
+                                              text: "Activities Demo",
                                               fontSize: font14,
                                               fontweight: wt700,
                                               color: black0000,
@@ -1224,7 +1273,10 @@ Future<void> handleSearch(
         String? customerStatus = customers.first['CUSTOMER_STATUS']?.toString() ?? '-';
         String? region = customers.first['REGION']?.toString() ?? '-';
         String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
-        String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
+        String? routeID = (customers.first['ROUTE_ID'] != null &&
+            customers.first['ROUTE_ID'].toString().isNotEmpty)
+            ? customers.first['ROUTE_ID'].toString()
+            : customers.first['ROUTE_NUMBER']?.toString() ?? '-';
         String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
         String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '-';
 
@@ -1238,7 +1290,7 @@ Future<void> handleSearch(
           cusID,
           context,
           region.isNotEmpty ? region : '-', // Simplified ternary
-          routID.isNotEmpty ? routID : '-', // Simplified ternary
+          routeID.isNotEmpty ? routeID : '-', // Simplified ternary
           routNumber.isNotEmpty ? routNumber : '-', // Simplified ternary
           customerPrice.isNotEmpty ? customerPrice : '0', // Simplified ternary
           (customerDsrBottles != null ?customerDsrBottles ?? 0 : 0),

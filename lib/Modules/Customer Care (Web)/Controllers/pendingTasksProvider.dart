@@ -723,7 +723,7 @@ print("hrer reachedddddd calltype= $type");
       // Set combined count
       callTypeCounts['Cancelled & Rescheduled Phone Orders'] = cancelledSnapshot.docs.length+recheduleSnapshot.docs.length;
       print("Cancelled & Rescheduled Phone Orders Count: ${callTypeCounts['Cancelled & Rescheduled Phone Orders']}");
-      
+
       // Set individual counts for dashboard
       callTypeCounts['Cancelled'] = cancelledSnapshot.docs.length;
       callTypeCounts['Rescheduled'] = recheduleSnapshot.docs.length;
@@ -737,6 +737,8 @@ print("hrer reachedddddd calltype= $type");
           e.key != 'Cancelled & Rescheduled Phone Orders')
           .map((e) => e.value)
           .fold(0, (a, b) => a + b);
+      print(callTypeCounts['OTHERCALL']);
+      print("callTypeCounts['Cancelled']");
 
       totalallCount = callTypeCounts.values.fold(0, (a, b) => a + b);
 
@@ -2781,6 +2783,9 @@ print("pro.selectedComplaintType");
 
     if(currentStatus == "PENDING"){
       currentStatus = 'Pending';
+    }else if(currentStatus == "Attending"){
+      currentStatus = 'ATTENDING';
+
     }
 
     String newStatus = currentStatus ;
@@ -2793,7 +2798,7 @@ print("pro.selectedComplaintType");
       "CALLED_STATUS": newStatus,
     };
 
-    if (newStatus == "ATTENDING") {
+    if (newStatus == "Attending") {
       ticketData.addAll({
         "ATTENDED_BY": userName,
         "ATTENDED_BY_ID": userID,
@@ -3780,6 +3785,7 @@ finish(context);
 
     String newStatus = currentStatus ;
 
+    print(newStatus);
     final taskIndex = pendingTaskList.indexWhere((task) => task.id == docId);
     if (taskIndex == -1) return;
     final task = pendingTaskList[taskIndex];
@@ -4136,6 +4142,8 @@ finish(context);
 
     // Update local task immediately for UI responsiveness
     task.calledStatus = newStatus;
+    print(newStatus);
+    print("newStatusnewStatusnewStatus");
     if (newStatus == "Attending") {
       task.attentingBy = userName;
       // task.attendedById = userID;

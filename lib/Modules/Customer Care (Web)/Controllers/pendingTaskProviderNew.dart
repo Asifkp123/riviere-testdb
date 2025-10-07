@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTasksProvider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Salesman/controllers/customerDetailScreenController.dart';
 import '../Widgets/serviceRequestForCustomerCare.dart';
@@ -379,8 +381,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
     );
   }
 
-  // Build status chip
-  Widget buildStatusChip(String status) {
+  // Build status chip with optional onTap callback
+  Widget buildStatusChip(String status, {VoidCallback? onTap}) {
     Color backgroundColor;
     Color textColor;
     Color borderColor;
@@ -412,7 +414,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
         icon = Icons.info;
     }
 
-    return Container(
+    Widget statusWidget = Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: backgroundColor,
@@ -432,10 +434,340 @@ class PendingTaskProviderNew extends ChangeNotifier {
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(width: 4),
-          Icon(Icons.keyboard_arrow_down, size: 14, color: textColor),
+          if (onTap != null) ...[
+            const SizedBox(width: 4),
+            Icon(Icons.keyboard_arrow_down, size: 14, color: textColor),
+          ],
         ],
       ),
+    );
+
+    // Wrap with GestureDetector if onTap is provided
+    if (onTap != null) {
+      return GestureDetector(
+        onTap: onTap,
+        child: statusWidget,
+      );
+    }
+    
+    return statusWidget;
+  }
+
+  // Change status for a task based on call type with optimistic UI updates
+  Future<void> changeStatus(String docId, String newStatus, String callType, BuildContext context) async {
+    print("changeStatus called: docId=$docId, newStatus=$newStatus, callType=$callType");
+    
+    final pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
+    
+    // Store original status for rollback in case of failure
+    String? originalStatus;
+    String? originalAttendingBy;
+    String? originalCalledBy;
+    String? originalCalledDate;
+    String? originalCalledTime;
+    
+    try {
+      // Find the task and store original values
+      final taskIndex = pendingTasksProvider.pendingTaskList.indexWhere((task) => task.id == docId);
+      if (taskIndex == -1) {
+        print("Task not found: $docId");
+        return;
+      }
+
+      ActivityModel task = pendingTasksProvider.pendingTaskList[taskIndex];
+      originalStatus = task.calledStatus;
+      originalAttendingBy = task.attentingBy;
+      originalCalledBy = task.calledBy;
+      originalCalledDate = task.calledDate;
+      originalCalledTime = task.calledTime;
+      
+      // Update local state immediately for optimistic UI
+      await _updateLocalTaskState(task, newStatus, callType,context);
+      
+      // Show success message immediately
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Status updated to $newStatus'),
+            backgroundColor: Colors.green,
+            duration: const Duration(seconds: 2),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+
+      print(newStatus);
+      print("newStatusnewStatus");
+      // Then update server in background
+      await _updateServerStatus(docId, newStatus, callType, pendingTasksProvider, context);
+      
+      // Refresh counts in background without showing loading
+      _refreshCountsInBackground(pendingTasksProvider, callType);
+      
+    } catch (e) {
+      print("Error changing status: $e");
+      
+      // Rollback local changes on failure
+      if (originalStatus != null) {
+        final taskIndex = pendingTasksProvider.pendingTaskList.indexWhere((task) => task.id == docId);
+        if (taskIndex != -1) {
+          final task = pendingTasksProvider.pendingTaskList[taskIndex];
+          task.calledStatus = originalStatus;
+          task.attentingBy = originalAttendingBy ?? "";
+          task.calledBy = originalCalledBy ?? "";
+          task.calledDate = originalCalledDate ?? "";
+          task.calledTime = originalCalledTime ?? "";
+          pendingTasksProvider.notifyListeners();
+        }
+      }
+      
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Failed to update status: $e"),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    }
+  }
+
+  // Update local task state immediately for optimistic UI
+  Future<void> _updateLocalTaskState(ActivityModel task, String newStatus, String callType,BuildContext context) async {
+    // Get user info for local updates
+    final prefs = await SharedPreferences.getInstance();
+    String userName = prefs.getString('user_name') ?? 'Unknown';
+    String userID = prefs.getString('id') ?? 'Unknown';
+    
+    final now = DateTime.now().toLocal();
+    final dateFormatter = DateFormat('yyyy-MM-dd');
+    final timeFormatter = DateFormat('HH:mm:ss');
+    
+    // Update task properties based on new status
+    if (newStatus == "Attending") {
+      task.calledStatus = "ATTENDING";
+      task.attentingBy = userName;
+      task.calledBy = "";
+      // task.attentingDate = dateFormatter.format(now);
+      // task.attentingTime = timeFormatter.format(now);
+    } else if (newStatus == "Pending") {
+      task.calledStatus = "Pending";
+      task.calledBy = "";
+      task.attentingBy = "";
+      task.calledDate = "";
+      task.calledTime = "";
+      // task.attentingDate = "";
+      // task.attentingTime = "";
+    } else if (newStatus == "Completed" && 
+               callType.toUpperCase() != 'PHONEORDER' && 
+               callType.toUpperCase() != 'SHIFT_LOCATION' && 
+               callType.toUpperCase() != 'PRODUCT_RETURN' &&
+               callType.toUpperCase() != 'OTHERCALL' &&
+               callType.toUpperCase() != 'NEW_CUSTOMER' &&
+               callType.toUpperCase() != 'SERVICE_REQUEST' &&
+               callType.toUpperCase() != 'NEW_CONNECTION') {
+      // Only allow Completed status for TICKET and CALL_BACK
+      task.calledStatus = "Completed";
+      task.calledBy = userName;
+      task.calledDate = dateFormatter.format(now);
+      task.calledTime = timeFormatter.format(now);
+    }
+    
+    // Notify listeners to update UI immediately
+    final pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
+    pendingTasksProvider.notifyListeners();
+  }
+
+  // Update server status in background
+  Future<void> _updateServerStatus(String docId, String newStatus, String callType, 
+      PendingTasksProvider pendingTasksProvider, BuildContext context) async {
+    
+    switch (callType.toUpperCase()) {
+      case 'TICKET':
+        await pendingTasksProvider.changeCallingStatus(newStatus, docId);
+        break;
+      case 'CALL_BACK':
+        await pendingTasksProvider.changeCallingStatus(newStatus, docId);
+        break;
+      case 'PHONEORDER':
+        await pendingTasksProvider.changeCallingStatusForPhoneorder(newStatus, docId);
+        break;
+      case 'SERVICE_REQUEST':
+        await pendingTasksProvider.changeCallingStatusForServiceRequest(newStatus, docId, context);
+        break;
+      case 'OTHERCALL':
+        await pendingTasksProvider.changeCallingStatusForOtherCall(newStatus, docId, context);
+        break;
+      case 'NEW_CUSTOMER':
+        await pendingTasksProvider.changeCallingStatusForNewCustomer(newStatus, docId, context);
+        break;
+      case 'SHIFT_LOCATION':
+        await pendingTasksProvider.changeCallingStatusForShiftLocation(newStatus, docId, context);
+        break;
+      case 'PRODUCT_RETURN':
+        await pendingTasksProvider.changeCallingStatusForOtherCall(newStatus, docId, context);
+        break;
+      case 'NEW_CONNECTION':
+        await pendingTasksProvider.changeCallingStatus(newStatus, docId);
+        break;
+      case 'EXISTING CUSTOMER':
+        await pendingTasksProvider.changeCallingStatus(newStatus, docId);
+        break;
+      case 'CANCELLED_ORDER':
+        await pendingTasksProvider.changeCallingStatusCancelledOrder(newStatus, docId);
+        break;
+      case 'MARK VACATION':
+        await pendingTasksProvider.changeCallingStatus(newStatus, docId);
+        break;
+      default:
+        print("Unknown call type: $callType");
+        return;
+    }
+  }
+
+  // Refresh counts in background without showing loading
+  void _refreshCountsInBackground(PendingTasksProvider pendingTasksProvider, String callType) {
+    Future.microtask(() async {
+      try {
+        switch (callType.toUpperCase()) {
+          case 'PHONEORDER':
+            await pendingTasksProvider.fetchAllPendingTaskPhoneOrderCount();
+            await pendingTasksProvider.fetchAllPendingCallBackCount();
+            break;
+          case 'CALL_BACK':
+            await pendingTasksProvider.fetchAllPendingCallBackCount();
+            break;
+          case 'TICKET':
+            await pendingTasksProvider.fetchAllPendingTaskTicketRaisedCount();
+            break;
+          case 'SERVICE_REQUEST':
+            await pendingTasksProvider.fetchAllPendingServiceRequestCount();
+            break;
+          case 'OTHERCALL':
+            await pendingTasksProvider.fetchAllPendingOtherCallCount();
+            break;
+          case 'NEW_CUSTOMER':
+            await pendingTasksProvider.fetchAllPendingTaskNewCustomerCount();
+            break;
+          case 'SHIFT_LOCATION':
+            await pendingTasksProvider.fetchAllPendingTaskLocationShiftedCount();
+            break;
+          case 'PRODUCT_RETURN':
+            await pendingTasksProvider.fetchAllPendingReturnProductCount();
+            break;
+          case 'NEW_CONNECTION':
+            await pendingTasksProvider.fetchAllPendingNewConnectionCount();
+            break;
+        }
+        await pendingTasksProvider.getPendingTasksHeaderCount();
+      } catch (e) {
+        print("Error refreshing counts: $e");
+      }
+    });
+  }
+
+  // Build status change dialog
+  Widget buildStatusChangeDialog(String currentStatus, String docId, String callType, BuildContext context) {
+    print("buildStatusChangeDialog called with: status=$currentStatus, docId=$docId, callType=$callType");
+    return PopupMenuButton<String>(
+      onSelected: (newStatus) async {
+        print("Status change selected: $newStatus");
+        if (newStatus != currentStatus) {
+          await changeStatus(docId, newStatus, callType, context);
+        }
+      },
+      itemBuilder: (context) {
+        List<PopupMenuEntry<String>> items = [];
+        
+        // For most call types, only show Pending and Attending options
+        if (callType.toUpperCase() == 'PHONEORDER' || 
+            callType.toUpperCase() == 'SHIFT_LOCATION' || 
+            callType.toUpperCase() == 'PRODUCT_RETURN' ||
+            callType.toUpperCase() == 'OTHERCALL' ||
+            callType.toUpperCase() == 'NEW_CUSTOMER' ||
+            callType.toUpperCase() == 'SERVICE_REQUEST' ||
+            callType.toUpperCase() == 'NEW_CONNECTION') {
+          if (currentStatus.toLowerCase() != 'pending') {
+            items.add(
+              PopupMenuItem(
+                value: 'Pending',
+                child: Row(
+                  children: [
+                    Icon(Icons.pending, size: 16, color: Colors.orange[700]),
+                    const SizedBox(width: 8),
+                    Text('Mark as Pending'),
+                  ],
+                ),
+              ),
+            );
+          }
+          
+          if (currentStatus.toLowerCase() != 'attending') {
+            items.add(
+              PopupMenuItem(
+                value: 'Attending',
+                child: Row(
+                  children: [
+                    Icon(Icons.person, size: 16, color: Colors.purple[700]),
+                    const SizedBox(width: 8),
+                    Text('Mark as Attending'),
+                  ],
+                ),
+              ),
+            );
+          }
+        } else {
+          // For other call types, show all three options
+          if (currentStatus.toLowerCase() != 'pending') {
+            items.add(
+              PopupMenuItem(
+                value: 'Pending',
+                child: Row(
+                  children: [
+                    Icon(Icons.pending, size: 16, color: Colors.orange[700]),
+                    const SizedBox(width: 8),
+                    Text('Mark as Pending'),
+                  ],
+                ),
+              ),
+            );
+          }
+          
+          if (currentStatus.toLowerCase() != 'attending') {
+            items.add(
+              PopupMenuItem(
+                value: 'Attending',
+                child: Row(
+                  children: [
+                    Icon(Icons.person, size: 16, color: Colors.purple[700]),
+                    const SizedBox(width: 8),
+                    Text('Mark as Attending'),
+                  ],
+                ),
+              ),
+            );
+          }
+          
+          if (currentStatus.toLowerCase() != 'completed') {
+            items.add(
+              PopupMenuItem(
+                value: 'Completed',
+                child: Row(
+                  children: [
+                    Icon(Icons.check_circle, size: 16, color: Colors.green[700]),
+                    const SizedBox(width: 8),
+                    Text('Mark as Completed'),
+                  ],
+                ),
+              ),
+            );
+          }
+        }
+        
+        return items;
+      },
+      child: buildStatusChip(currentStatus),
     );
   }
 

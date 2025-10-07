@@ -46,8 +46,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
         ),
         Consumer2<HeadCashierMainProvider,CashierProvider>(
             builder: (context58,mainPro,cashierPro,child) {
-              double totalReceivedAmount = (mainPro.totalSalesByCashAmount + mainPro.totalSalesByCardAmount +
-                  mainPro.shortageAmount) - mainPro.depositReturnedAmount.abs();
+              double totalReceivedAmount = (mainPro.totalSalesByCashAmount + mainPro.totalSalesByCardAmount) - mainPro.depositReturnedAmount.abs();
             return InkWell(
               onTap: () async{
                 await cashierPro.fetchCustomersByCashReceivedForHC(adminRegionId,context);
@@ -65,7 +64,6 @@ class StatsGridForHeadCashier extends StatelessWidget {
             final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
             DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
             DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
-            ;
 
             mainprovider.fetchCustomersByPaymentTypeForHeadCashier('CASH',adminRegionId,firstDate,endDate);
             // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);

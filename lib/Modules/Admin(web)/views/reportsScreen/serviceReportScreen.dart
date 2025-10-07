@@ -7,12 +7,15 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
+
+import '../../../Customer Care (Web)/modalClass/modals.dart';
 
 class ServiceReportScreen extends StatelessWidget {
   ServiceReportScreen({super.key});
@@ -459,56 +462,61 @@ class ServiceReportScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     child: Row(
                       children: [
-                        Container(
-                          width: 250,
-                          decoration: BoxDecoration(
-                            borderRadius: const BorderRadius.all(
-                              Radius.circular(30.0),
-                            ),
-                            // color: whiteFFFF,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(
-                                    0, 1), // changes position of shadow
-                              ),
-                            ],
-                          ),
-                          child: const TextField(
-                            decoration: InputDecoration(
-                              fillColor: whiteFFFF,
-                              filled: true,
-                              hintText: 'Search Name,ID,Building Name',
-                              prefixIcon: Padding(
-                                padding: EdgeInsets.only(left: 10.0),
-                                child: Icon(Icons.search),
-                              ),
-                              border: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey),
-                                borderRadius: BorderRadius.all(
+                        Consumer<AdminProvider>(
+                          builder: (context,adPro,_) {
+                            return Container(
+                              width: 250,
+                              decoration: BoxDecoration(
+                                borderRadius: const BorderRadius.all(
                                   Radius.circular(30.0),
                                 ),
+                                // color: whiteFFFF,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.withOpacity(0.5),
+                                    spreadRadius: 1,
+                                    blurRadius: 2,
+                                    offset: const Offset(
+                                        0, 1), // changes position of shadow
+                                  ),
+                                ],
                               ),
-                              enabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
+                              child:  TextField(
+                                controller: adPro.serviceRequestSearchQuery,
+                                decoration: InputDecoration(
+                                  fillColor: whiteFFFF,
+                                  filled: true,
+                                  hintText: 'Search Name,ID,Building Name',
+                                  prefixIcon: Padding(
+                                    padding: EdgeInsets.only(left: 10.0),
+                                    child: Icon(Icons.search),
+                                  ),
+                                  border: OutlineInputBorder(
+                                    borderSide: BorderSide(color: grey),
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(30.0),
+                                    ),
+                                  ),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(color: grey),
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(30.0),
+                                    ),
+                                  ),
+                                  disabledBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(color: grey),
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(30.0),
+                                    ),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius:
+                                        BorderRadius.all(Radius.circular(30.0)),
+                                  ),
                                 ),
                               ),
-                              disabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(30.0)),
-                              ),
-                            ),
-                          ),
+                            );
+                          }
                         ),
                         sizedBoxWT10,
                         Expanded(
@@ -673,28 +681,39 @@ class ServiceReportScreen extends StatelessWidget {
                         // Expanded(flex: 2, child: SizedBox()),
                         Row(
                           children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                  vertical: 12, horizontal: 15),
-                              decoration: BoxDecoration(
-                                  color: blue3F9D,
-                                  borderRadius: BorderRadius.circular(27)),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.search,
-                                    color: whiteFFFF,
+                            Consumer<AdminProvider>(
+                              builder: (context,adPro,_) {
+                                return InkWell(
+                                  onTap: (){
+                                    adPro.fetchInitialServiceRequests(
+                                      queryText: adPro.serviceRequestSearchQuery.text,
+                                    );
+                                  },
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(
+                                        vertical: 12, horizontal: 15),
+                                    decoration: BoxDecoration(
+                                        color: blue3F9D,
+                                        borderRadius: BorderRadius.circular(27)),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.search,
+                                          color: whiteFFFF,
+                                        ),
+                                        sizedBoxWT5,
+                                        Text_Widget(
+                                          text: 'Search',
+                                          fontSize: 15,
+                                          fontweight: FontWeight.w500,
+                                          color: whiteF4F4,
+                                        )
+                                      ],
+                                    ),
                                   ),
-                                  sizedBoxWT5,
-                                  Text_Widget(
-                                    text: 'Search',
-                                    fontSize: 15,
-                                    fontweight: FontWeight.w500,
-                                    color: whiteF4F4,
-                                  )
-                                ],
-                              ),
+                                );
+                              }
                             ),
                             const SizedBox(width: 10.0),
                             Container(
@@ -801,10 +820,16 @@ class ServiceReportScreen extends StatelessWidget {
                   ),
 
                   // Data Table
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: _buildDataTable(headingsForCustomerConsumption,
-                        rowDataForCustomerConsumption, context),
+                  Consumer<AdminProvider>(
+                    builder: (context,adPro,_) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child:
+                        // _buildDataTable(headingsForCustomerConsumption,
+                        //     rowDataForCustomerConsumption, context),
+                        ServiceRequestReportTable(requests:adPro.filterServiceRequestReportList,),
+                      );
+                    }
                   ),
 
                   Padding(
@@ -939,6 +964,105 @@ class ServiceReportScreen extends StatelessWidget {
                 ),
               )),
         ],
+      ),
+    );
+  }
+}
+class ServiceRequestReportTable extends StatelessWidget {
+  final List<ServiceRequestModel> requests;
+
+  const ServiceRequestReportTable({super.key, required this.requests});
+
+  @override
+  Widget build(BuildContext context) {
+    final DateFormat fmt = DateFormat('dd/MM/yyyy');
+
+    final rowDataForCustomerConsumption = requests.expand((req) {
+      final productsList = (req.products['items'] as List<dynamic>? ?? [])
+          .map((prod) => [
+        prod['PRODUCT_NAME'] ?? "",
+        prod['SALE_TYPE'] ?? "",
+        req.complaint,
+        req.complaintBrief,
+        req.customerName,
+        req.customerId,
+        req.region,
+        req.route,
+        req.salesMan,
+        req.pickupDate != DateTime(0) ? fmt.format(req.pickupDate) : "",
+        req.pendingDate != DateTime(0) ? fmt.format(req.pendingDate) : "",
+        req.postponedDate != DateTime(0) ? fmt.format(req.postponedDate) : "",
+        req.returnedDate != DateTime(0) ? fmt.format(req.returnedDate) : "",
+        req.servicedDate != DateTime(0) ? fmt.format(req.servicedDate) : "",
+      ])
+          .toList();
+
+      if (productsList.isEmpty) {
+        productsList.add([
+          "",
+          "",
+          req.complaint,
+          req.complaintBrief,
+          req.customerName,
+          req.customerId,
+          req.region,
+          req.route,
+          req.salesMan,
+          req.pickupDate != DateTime(0) ? fmt.format(req.pickupDate) : "",
+          req.pendingDate != DateTime(0) ? fmt.format(req.pendingDate) : "",
+          req.postponedDate != DateTime(0) ? fmt.format(req.postponedDate) : "",
+          req.returnedDate != DateTime(0) ? fmt.format(req.returnedDate) : "",
+          req.servicedDate != DateTime(0) ? fmt.format(req.servicedDate) : "",
+        ]);
+      }
+
+      return productsList;
+    }).toList();
+
+    final headingsForCustomerConsumption = [
+      'Product',
+      'Product Type',
+      'Complaint',
+      'Complaint Brief',
+      'Customer Name',
+      'Customer ID',
+      'Region',
+      'Route',
+      'Salesman',
+      'Pickup Date',
+      'Pending Date',
+      'Postponed Date',
+      'Returned Date',
+      'Serviced Date',
+    ];
+
+    return _buildDataTable(headingsForCustomerConsumption, rowDataForCustomerConsumption, context);
+  }
+
+  Widget _buildDataTable(List<String> columns, List<List<dynamic>> rows, BuildContext context) {
+    final paginationProvider = Provider.of<PaginationProvider>(context);
+    final paginatedRows = paginationProvider.getPaginatedData(rows);
+
+    final startIndex = (paginationProvider.currentPage - 1) * paginationProvider.itemsPerPage;
+
+    return SizedBox(
+      width: double.infinity,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
+          border: TableBorder.all(color: Colors.grey.shade300),
+          columns: [
+            const DataColumn(label: Text('SL')),
+            ...columns.map((col) => DataColumn(label: Text(col))),
+          ],
+          rows: List.generate(
+            paginatedRows.length,
+                (index) => DataRow(cells: [
+              DataCell(Text('${startIndex + index + 1}')),
+              ...paginatedRows[index].map((cell) => DataCell(Text(cell))),
+            ]),
+          ),
+        ),
       ),
     );
   }

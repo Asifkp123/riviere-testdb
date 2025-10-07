@@ -9,6 +9,8 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Finance Manager(Web)/Controllers/dashboardScreenController.dart';
+import '../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 
@@ -29,15 +31,18 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Consumer<HeadCashierDashboardScreenProvider>(
-                            builder: (context21,hcDPro,child) {
+                        Consumer2<HeadCashierDashboardScreenProvider,DashboardScreenProvider>(
+                            builder: (context21,hcDPro,dashPro,child) {
                               return InkWell(
                                 onTap: () {
                                   if(fromWhere=="CASHIER"){
                                     back(context);
                                   }else if(fromWhere=="HC"){
                                     back(context);
-                                  }else{
+                                  }else if(fromWhere=="FINANCE"){
+                                    dashPro.backSale();
+                                  }
+                                  else{
                                     hcDPro.backToPreviousScreen();
                                   }
 
@@ -135,6 +140,10 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
           fromWhere=="HC"?
           Consumer<HeadCashierMainProvider>(
               builder: (context32,cashierPro,child) {
+                if (cashierPro.selectedStaffName == null ||
+                    cashierPro.selectedStaffName!.isEmpty) {
+                  return const SizedBox();
+                }
                 return _buildSalesmanCard(
                   cashierPro.isSearchingExecutive
                       ? 'Sales Executive'
@@ -249,6 +258,17 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
                 children: [
                   _buildSummaryColumn('${hcProvider.salesByCreditCountInfo}', 'Count'),
                   _buildSummaryColumn('${hcProvider.salesByCreditInfo} AED', 'Payments'),
+                ],
+              );
+            },
+          ): fromWhere=="FINANCE"
+              ? Consumer<FinanaceManagerMainProvider>(
+            builder: (context, hcProvider, child) {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildSummaryColumn('${hcProvider.totalCreditCount}', 'Count'),
+                  _buildSummaryColumn('${amountFormat(hcProvider.totalSalesByCreditAmount)} AED', 'Payments'),
                 ],
               );
             },

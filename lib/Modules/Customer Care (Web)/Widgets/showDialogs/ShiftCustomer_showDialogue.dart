@@ -100,7 +100,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                           onTap: () {
                             finish(context);
                           },
-                          child: Icon(
+                          child: const Icon(
                             Icons.cancel,
                             color: Colors.black,
                             size: 25,
@@ -182,6 +182,9 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                     children: provider.regionList.asMap().entries.map((entry) {
                                       final index = entry.key;
                                       final region = entry.value;
+                                      print(region.regionName);
+                                      print("regionregion");
+
                                       return GestureDetector(
                                         onTap: () {
                                           provider.selectRegion(index);
@@ -268,7 +271,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                               onLocationPicked: (LatLng location, String address) {
                                                 print('Picked location: $location, Address: $address');
                                                 // Optionally, you can update your UI or state here with the picked location
-                                                Future.delayed(Duration(seconds: 1),(){
+                                                Future.delayed(const Duration(seconds: 1),(){
                                                   mapPro.setSelectedAddress(address);
                                                 });
 
@@ -801,7 +804,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                   color: black1111,
                                                 ),
                                               ),
-                                              Icon(Icons.add_photo_alternate_outlined, color: violet3F9D,)
+                                              const Icon(Icons.add_photo_alternate_outlined, color: violet3F9D,)
                                             ],
                                           ),
                                         ),
@@ -860,7 +863,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                    SizedBox(width: 15,),
+                                    const SizedBox(width: 15,),
                                     Consumer<CustomerCareWebMainProvider>(
                                       builder: (context1, value10, child) {
                                         return InkWell(
@@ -912,7 +915,11 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                               return;
                                             }
                                             final selectedRegion = provider.regionList.any((region) => region.isSelected);
-
+print("asfsdsadsssxsasdad");
+print(selectedRegion);
+print(provider.regionList.any((region) => region.isSelected));
+print(provider.regionList.map((e) => e.regionName,));
+print("11111122222222221111111111112222");
                                             if (!selectedRegion) {
                                               ScaffoldMessenger.of(context).showSnackBar(
                                                 const SnackBar(
@@ -1213,10 +1220,10 @@ void selectStaffListShiftLocation(BuildContext context, String customer) {
 
                           // Send selected agents logic
                         },
-                        child: CircleAvatar(
+                        child: const CircleAvatar(
                           backgroundColor: Colors.indigo,
                           radius: 22,
-                          child: const Icon(Icons.send, color: Colors.white),
+                          child: Icon(Icons.send, color: Colors.white),
                         ),
                       ),
                     ],
@@ -1473,10 +1480,10 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
 
                           // Send selected agents logic
                         },
-                        child: CircleAvatar(
+                        child: const CircleAvatar(
                           backgroundColor: Colors.indigo,
                           radius: 22,
-                          child: const Icon(Icons.send, color: Colors.white),
+                          child: Icon(Icons.send, color: Colors.white),
                         ),
                       ),
                     ],

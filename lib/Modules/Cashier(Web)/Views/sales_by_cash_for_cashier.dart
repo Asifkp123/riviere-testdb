@@ -9,6 +9,8 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Finance Manager(Web)/Controllers/dashboardScreenController.dart';
+import '../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 
@@ -29,8 +31,8 @@ class SalesByCashForCashier extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Consumer<HeadCashierDashboardScreenProvider>(
-                          builder: (context21,hcDPro,child) {
+                      Consumer2<HeadCashierDashboardScreenProvider,DashboardScreenProvider>(
+                          builder: (context21,hcDPro,dashPro,child) {
                             print("frome............"+fromWhere);
                             return InkWell(
                               onTap: () {
@@ -39,6 +41,8 @@ class SalesByCashForCashier extends StatelessWidget {
                                 }
                                 else if(fromWhere=="HC"){
                                   hcDPro.showSalesByCashScreenHCBck();
+                                }else if(fromWhere=="FINANCE"){
+                                  dashPro.backSale();
                                 }else{
                                   hcDPro.backToPreviousScreen();
                                 }
@@ -254,6 +258,17 @@ class SalesByCashForCashier extends StatelessWidget {
                 ],
               );
             },
+          ): fromWhere == "FINANCE"
+              ? Consumer<FinanaceManagerMainProvider>(
+            builder: (context, hcProvider, child) {
+               return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildSummaryColumn('${hcProvider.totalSalesByCashAmountCount}', 'Count'),
+                  _buildSummaryColumn('${hcProvider.totalSalesByCashAmount} AED', 'Payments'),
+                ],
+              );
+            },
           ):
           Consumer<CashierProvider>(
             builder: (context21,cashierPro,child) {
@@ -338,6 +353,27 @@ class SalesByCashForCashier extends StatelessWidget {
     return Column(
       children: [
         _buildTableHeader(),
+        fromWhere == "FINANCE"?
+        Expanded(
+          child: Consumer<FinanaceManagerMainProvider>(
+              builder: (context34,cashierPro,child) {
+                return  cashierPro.customersByPaymentTypeList.isNotEmpty? ListView.separated(
+                  itemCount: cashierPro.customersByPaymentTypeList.length,
+                  separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
+                  itemBuilder: (context, index) => _buildPaymentRow(cashierPro.customersByPaymentTypeList[index],index),
+                ):Container(
+                  height: height/2,
+                  alignment:Alignment.center,
+                  child:  Text_Widget(
+                    text: "No Data found",
+                    fontSize: font14,
+                    fontweight: wt500,
+                    color: Colors.black,
+                  ),
+                );
+              }
+          ),
+        ):
         Expanded(
           child: Consumer<CashierProvider>(
               builder: (context34,cashierPro,child) {
@@ -501,15 +537,18 @@ class DepositReturn extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Consumer<HeadCashierDashboardScreenProvider>(
-                            builder: (context21,hcDPro,child) {
+                        Consumer2<HeadCashierDashboardScreenProvider,DashboardScreenProvider>(
+                            builder: (context21,hcDPro,dashPro,child) {
                               return InkWell(
                                 onTap: () {
                                   if(fromWhere=="CASHIER"){
                                     back(context);
                                   }else if(fromWhere=="HC"){
                                     back(context);
-                                  }else{
+                                  }else if(fromWhere=="FINANCE"){
+                                    dashPro.backSale();
+                                  }
+                                  else{
                                     hcDPro.backToPreviousScreen();
                                   }
 
@@ -604,9 +643,14 @@ class DepositReturn extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
+
           fromWhere=="HC"?
           Consumer<HeadCashierMainProvider>(
               builder: (context32,cashierPro,child) {
+                if (cashierPro.selectedStaffName == null ||
+                    cashierPro.selectedStaffName!.isEmpty) {
+                  return const SizedBox();
+                }
                 return _buildSalesmanCard(
                   cashierPro.isSearchingExecutive
                       ? 'Sales Executive'
@@ -724,6 +768,17 @@ class DepositReturn extends StatelessWidget {
                 ],
               );
             },
+          ):  fromWhere=="FINANCE"
+              ? Consumer<FinanaceManagerMainProvider>(
+            builder: (context21, cashierPro, child) {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildSummaryColumn('${cashierPro.totalDepositReturnCount}', 'Count'),
+                  _buildSummaryColumn('${amountFormat(cashierPro.totalDepositReturnAmount)} AED', 'Payments'),
+                ],
+              );
+            },
           ):
 
           Consumer<CashierProvider>(
@@ -809,6 +864,30 @@ class DepositReturn extends StatelessWidget {
     return Column(
       children: [
         _buildTableHeader(),
+        fromWhere=="FINANCE"?
+        Expanded(
+          child: Consumer<FinanaceManagerMainProvider>(
+            builder: (context34, cashierPro, child) {
+              return cashierPro.depositReturnList.isNotEmpty
+                  ? ListView.separated(
+                itemCount: cashierPro.depositReturnList.length,
+                separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
+                itemBuilder: (context, index) =>
+                    _buildPaymentRow(cashierPro.depositReturnList[index], index),
+              )
+                  : Container(
+                height: height / 2,
+                alignment: Alignment.center,
+                child: Text_Widget(
+                  text: "No Data found",
+                  fontSize: font14,
+                  fontweight: wt500,
+                  color: Colors.black,
+                ),
+              );
+            },
+          ),
+        ):
         Expanded(
           child: Consumer<CashierProvider>(
             builder: (context34, cashierPro, child) {

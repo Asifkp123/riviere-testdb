@@ -473,6 +473,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     String routeId,
     int cusDsrBottles,
   ) async {
+    print(routeId);
+    print("routeIdrouteId");
     if (!context.mounted) return;
 
     addCustomerPhoneOrderLoading = true;
@@ -613,11 +615,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
 
         'ADDED_BY_NAME': forwardedByName,
-        'DATE': now.toLocal().toString().split(' ')[0],
-        'TIME': now.toLocal().toString().split(' ')[1],
-        'ADDED_DATE': now,
+
         'FORWARDED_BY_ID': forwardedById,
-        'CREATED_AT': FieldValue.serverTimestamp(),
         'ID': phoneOrderId,
         'PHONE_ORDER_ID': phoneOrderId,
         'CUSTOMER_STATUS': 'PENDING',
@@ -639,7 +638,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
 
       if (isEdit == false) {
-        phoneOrderData['CALLED_STATUS'] = "Pending";
+        phoneOrderData['CREATED_AT']= FieldValue.serverTimestamp();
+        phoneOrderData['DATE']= now.toLocal().toString().split(' ')[0];
+        phoneOrderData['TIME']= now.toLocal().toString().split(' ')[1];
+        phoneOrderData['ADDED_DATE']= now;
+    phoneOrderData['CALLED_STATUS'] = "Pending";
       }
 
       if (compressedImage != null) {
@@ -3271,7 +3274,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ASSIGNED_TO"] = selectedJobRoll.jobRollName;
       // map["ASSIGNED_STAFF_ID"] =selectedAgents.map((a) => a.agentID ?? "").toList();
 
-      map["ASSIGNED_STAFF_ID"] =selectedExecutive.map((a) => a.agentID ?? "").toList();
+      // map["ASSIGNED_STAFF_ID"] =selectedExecutive.map((a) => a.agentID ?? "").toList();
+    map["ASSIGNED_STAFF_ID"] = selectedAgents.isNotEmpty ? selectedAgents.map((a) => a.agentID).toList()
+        : selectedExecutive.map((a) => a.agentID).toList();
+
       map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy')
           .format(selectedDeliveryDate ?? DateTime.now());
       map["DELIVERY_DAY"] = selectedDeliveryDay ?? "";
@@ -3620,7 +3626,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         } else {
           print("Added to CUSTOMER_CARE_LOGS.............");
           print("Added to CUSTOMER_CARE_LOGS");
-          map["CUSTOMER_ID"] = connectionAddedBy;
+          // map["CUSTOMER_ID"] = connectionAddedBy;
           map["ROUTE"] = _selectedRoutes ?? "";
           await db
               .collection("CUSTOMER_CARE_LOGS")
@@ -14107,7 +14113,7 @@ print("data['DSR_BOTTLES']");
             'ROUTE': r['ROUTE'],
             'REGION': r['REGION'],
             'STATUS': 'PREVIOUS',
-            'ADDED_AT': r['ADDED_AT'], // keep old timestamp if any
+            // 'ADDED_AT': r['ADDED_AT'], // keep old timestamp if any
           });
         }
       }
@@ -14118,7 +14124,7 @@ print("data['DSR_BOTTLES']");
       'ROUTE': newRoute,
       'REGION': newRegion,
       'STATUS': 'CURRENT',
-      'ADDED_AT': FieldValue.serverTimestamp(),
+      // 'ADDED_AT': FieldValue.serverTimestamp(),
     });
 
     // Merge into the document
@@ -14132,6 +14138,9 @@ print("data['DSR_BOTTLES']");
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     final mapPro = Provider.of<MapProvider>(context, listen: false);
 
+    print(regionsList.map((e) => e.regionName,));
+    print(regionsList.map((e) => e.isSelected,));
+    print("regionsList.map((e) => e.regionName,)");
     final selectedJobRoll = fetchShiftLocationJobRolesList.firstWhere(
           (role) => role.isJobRollSelected,
       orElse: () =>
@@ -14258,9 +14267,10 @@ print("data['DSR_BOTTLES']");
       int.tryParse(bottlesNeededShiftCustomerController.text);
       ticketData['REQUIRED_BOTTLES'] = parsedBottles;
     }
-    if (regionsList.any((r) => r.isSelected)) {
-      ticketData['SHIFTED_REGION'] =
-          regionsList.firstWhere((r) => r.isSelected).regionName;
+    if (regionList.any((r) => r.isSelected)) {
+      ticketData['SHIFTED_REGION'] = regionList.firstWhere((r) => r.isSelected).regionName;
+      ticketData['SHIFTED_REGION_ID'] = regionList.firstWhere((r) => r.isSelected).regionId;
+
     }
     if (routeNo != null) {
       ticketData['SHIFTED_ROUTE'] = routeNo;
@@ -14306,6 +14316,8 @@ print("data['DSR_BOTTLES']");
     context,
     String routeId,
   ) async {
+    print("regionsList.map((e) => e.regionName,111111111)");
+
     final mapPro = Provider.of<MapProvider>(context, listen: false);
 
     try {
@@ -14754,9 +14766,22 @@ print("data['DSR_BOTTLES']");
   //   return hasSelection;
   // }
 
-  String? jobRollValidation({required List<Callbackmodel> selectedAgents}) {
-    for (var role in jobRollsList) {
+  String? jobRollValidation({
+    required List<Callbackmodel> selectedAgents,
+    List<JobRolls>? rolesList
+  }) {
+    print(selectedAgents);
+    print("selectedAgents");
+    
+    // Use provided rolesList or default to jobRollsList
+    List<JobRolls> rolesToCheck = rolesList ?? jobRollsList;
+    
+    print(rolesToCheck.map((e) => e.jobRollName));
+    print(rolesToCheck.map((e) => e.isJobRollSelected));
+    
+    for (var role in rolesToCheck) {
       if (role.isJobRollSelected) {
+        print(role.jobRollName);
         if (role.jobRollName == 'Sales Manager' && selectedAgents.isEmpty) {
           return "Please assign to at least one staff for Sales Manager.";
         }
@@ -15367,6 +15392,7 @@ print("data['DSR_BOTTLES']");
   List<Callbackmodel> selectedAgents = [];
 
   void toggleAgentSelection(Callbackmodel agent) {
+    print("this workds agent selectecton");
     if (selectedAgents.contains(agent)) {
       selectedAgents.remove(agent);
     } else {
@@ -18758,6 +18784,7 @@ List<PreviousRouteModel> previousRouteList = [];
   bool get isCollapsed => _isCollapsed;
 
   int selectedTaskIndex = 0;
+  int selectedActivityIndex = 0;
 
   ValueNotifier<String> thisPage = ValueNotifier("listing");
 
@@ -18766,6 +18793,11 @@ List<PreviousRouteModel> previousRouteList = [];
     if(page == 'description' ){
       _isCollapsed = true;
     }
+    notifyListeners();
+  }
+
+  void selectActivityIndex(int index) {
+    selectedActivityIndex = index;
     notifyListeners();
   }
 

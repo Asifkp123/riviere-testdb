@@ -44,7 +44,8 @@ class ServiceAgreementSubscreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
         return Scaffold(
           backgroundColor: whiteF7F7,
-          appBar: Appbar_Widget(title: "Service Agreement", height: height / 15,onBackPressed: (){
+          appBar: Appbar_Widget(
+            title: "Service Agreement", height: height / 15,onBackPressed: (){
             salesmanPro.clearLostControllers();
             salesmanPro.clearReturnControllers();
             salesmanPro.clearExtraAgreementControllers();
@@ -219,7 +220,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
       case "Extra":
         return SubserviceAgreementExtra(customerData: customerData,);
       case "Return":
-        return SubServiceAgreementReturn(customerData: customerData,);
+        return SubServiceAgreementReturn(customerData: customerData, fromShiftLocation: fromShiftLocation,);
       case "Lost":
         return SubserviceAgreementLost(customerData: customerData,);
       case "Cancel":

@@ -18,7 +18,7 @@ import '../../../../../models/customerDetailsModel.dart';
 
 class SubserviceAgreementExtra extends StatelessWidget {
   final CustomerDetailsModel customerData;
-  SubserviceAgreementExtra({super.key,required this.customerData});
+  const SubserviceAgreementExtra({super.key,required this.customerData});
 
   @override
   Widget build(BuildContext context) {

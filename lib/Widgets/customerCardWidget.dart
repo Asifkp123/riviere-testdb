@@ -60,6 +60,8 @@ class CustomerCardWidget extends StatelessWidget {
                             text: enquiry.roomNumber.isNotEmpty
                                 ? 'Room'
                                 : 'Floor',
+                            maxLine: 1,
+                            textOverflow: TextOverflow.ellipsis,
                             fontSize: font14,
                             color: whiteFFFF,
                             fontweight: wt500,
@@ -69,7 +71,7 @@ class CustomerCardWidget extends StatelessWidget {
                                 ? enquiry.roomNumber.toString()
                                 : enquiry.floor.toString();
                             final shortText = displayText.substring(
-                                0, displayText.length.clamp(0, 6));
+                                0, displayText.length.clamp(0, 5));
                             return  Text_Widget(
                               text: shortText,
                               fontSize: 20,

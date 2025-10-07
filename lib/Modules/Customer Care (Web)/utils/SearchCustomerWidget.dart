@@ -74,13 +74,14 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
 
           String? region = customers.first['REGION']?.toString() ?? '-';
           String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
-          String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
-          String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
+          String? routeID = (customers.first['ROUTE_ID'] != null &&
+              customers.first['ROUTE_ID'].toString().isNotEmpty)
+              ? customers.first['ROUTE_ID'].toString()
+              : customers.first['ROUTE_NUMBER']?.toString() ?? '-';          String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
           String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '-';
           int? dstBottles = customers.first['DSR_BOTTLES'] ?? 0;
           // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
-          print("Regionsss: $routID, Customer ID: $cusID");
-          print("ROUTE_NUMBEReeeeeeeeeeeeeeee: $routID, Customer ID: $routNumber");
+
           print(dstBottles);
 
         await  carePro.setCustomerID(
@@ -88,7 +89,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
             cusID,
             context,
             (region.isNotEmpty ? region : '-'),
-            (routID.isNotEmpty ? routID : '-'),
+            (routeID.isNotEmpty ? routeID : '-'),
             (routNumber.isNotEmpty ?routNumber  : '-'),
             (customerPrice.isNotEmpty ?customerPrice : '-'),
             (dstBottles != null ?dstBottles ?? 0 : 0),

@@ -15,9 +15,8 @@ final String regionId;
   @override
   Widget build(BuildContext context) {
     final sidebarProvider = Provider.of<HeadCashierDashboardScreenProvider>(context);
-    final cash = Provider.of<HeadCashierMainProvider>(context);
-    final provider =
-        Provider.of<HeadCashierMainProvider>(context);
+    final cash = Provider.of<HeadCashierDashboardScreenProvider>(context);
+    final provider = Provider.of<HeadCashierMainProvider>(context);
         final headCashierProvider=Provider.of<HeadCashierProvider>(context);
 
     return Container(
@@ -97,6 +96,7 @@ final String regionId;
               provider.fetchCorporateCustomerHead(firstDate,endDate);
               provider.clearFiltersForPaymentStatus();
               provider.clearSearchForCop();
+
               sidebarProvider.setSelectedIndex(5);
             },
 
