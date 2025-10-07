@@ -1,11 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../../../Salesman/controllers/salesManProvider.dart';
 import '../../Provider/branchManager_sales_provider.dart';
 
@@ -32,6 +34,10 @@ Widget SalesMenBuildActiveGrid(BuildContext context) {
           var salesman = value.filterBranchWiseSalesManList[index];
           return InkWell(
             onTap: () async {
+              final managerProvider =
+              Provider.of<SalesManagerMainProvider>(context, listen: false);
+              value.setSalesManDetails(salesman);
+
               final now = DateTime.now();
               final firstDate = DateTime(now.year, now.month, now.day);
               final endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
@@ -40,7 +46,8 @@ Widget SalesMenBuildActiveGrid(BuildContext context) {
               SharedPreferences prefs = await SharedPreferences.getInstance();
               String regionID = prefs.getString('regionId').toString();
 
-              value.setSalesManDetails(salesman);
+              final today = DateFormat('EEEE').format(now);
+              managerProvider.getBuildingsAndFloorsByRoute(value.salesmanDetails.routeNumber.first,today);
               salesManProvider.fetchSaleBuildings(
                 'pending',
                 firstDate,
