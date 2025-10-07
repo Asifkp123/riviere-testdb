@@ -675,7 +675,8 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
               print(' SECTION ${value.salesmanDetails.section}');
 
 
-              salesManProvider.fetchPendingSaleCustomers(
+              salesManProvider.fetchSaleBuildings(
+                text.toLowerCase(),
                 firstDate,
                 endDate,
                 value.salesmanDetails.routeIds.first,
@@ -710,21 +711,25 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
                 // Display count only if it's selected
                 if (isSelected && count != null) ...[
                   const SizedBox(width: 8),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      count.toString(),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
+                  Consumer<SalesManProvider>(
+                    builder: (context,value,child) {
+                      return Container(
+                        padding:
+                            const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          value.getCount(text),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      );
+                    }
                   ),
                 ],
               ],

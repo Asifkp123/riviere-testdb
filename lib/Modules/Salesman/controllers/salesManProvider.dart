@@ -455,7 +455,6 @@ notifyListeners();
      filterSalesBuildingsData = salesBuildingsData;
 
      print(filterSalesBuildingsData?.buildings.toString());
-     print(' JNDJENFRJFRNJRF ');
      int count = filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
        return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
          return floorTotal + floor.enquiries.length;
@@ -469,6 +468,8 @@ notifyListeners();
      } else if (type == "pending") {
        pendingBuildingCustomersCount = count;
      }
+     print(' JNDJENFRJFRNJRF '+pendingBuildingCustomersCount.toString());
+
      isBuildingLoad=false;
      notifyListeners();
    }
@@ -498,6 +499,15 @@ notifyListeners();
      }
    }
 
+   String getCount(String from){
+     if(from.toLowerCase()=='pending'){
+      return pendingBuildingCustomersCount.toString();
+     }else if(from.toLowerCase()=='completed'){
+       return completedBuildingCustomersCount.toString();
+     }else{
+       return cancelledBuildingCustomersCount.toString();
+     }
+   }
 
    Future<BuildingsData> fetchPendingSaleCustomers(
        var startDate,

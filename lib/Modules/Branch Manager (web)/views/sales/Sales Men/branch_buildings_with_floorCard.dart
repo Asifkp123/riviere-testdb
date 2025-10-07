@@ -88,6 +88,7 @@ class _BranchBuildingsWithFloorCardState extends State<BranchBuildingsWithFloorC
                 mainAxisCellCount: isExpanded ? 2.2 : 0.2,  // Adjust as needed
                 child: GestureDetector(
                   onTap: () {
+                    print(' FIRNFKRFKFNRFNRJFR ');
                     setState(() {
                       expandedMap[index] = !isExpanded;
                     });
@@ -255,13 +256,16 @@ class FloorListWidget extends StatelessWidget {
     return Column(
       children: [
         for (var floor in building.floorsList)
-          FloorTile(
-            building: building,
-            floor: floor,
-            provider: provider,
-            addedByPhone: addedByPhone,
-            addedById: addedById,
-            addedByName: addedByName,
+          Padding(
+            padding: const EdgeInsets.only(bottom: 5.0,right: 2,left: 2),
+            child: FloorTile(
+              building: building,
+              floor: floor,
+              provider: provider,
+              addedByPhone: addedByPhone,
+              addedById: addedById,
+              addedByName: addedByName,
+            ),
           ),
       ],
     );
