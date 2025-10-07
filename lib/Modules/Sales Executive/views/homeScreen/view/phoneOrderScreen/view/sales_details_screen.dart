@@ -2006,12 +2006,12 @@ class SalesDetailsScreen extends StatelessWidget {
                                   }
                                 }
 
-                                // print("vdbiufnbunfubnfyubuyfu");
-                                // if (salesManProvider.itemSelectedOrNot()) {
-                                //
-                                //   showSnackbar(context, "Please select a product");
-                                //   return;
-                                // }
+                                print("vdbiufnbunfubnfyubuyfu");
+                                if (salesManProvider.itemSelectedOrNot()&&salesManProvider.selectedSaleAgreements.isEmpty) {
+
+                                  showSnackbar(context, "Please select a product or agreement");
+                                  return;
+                                }
 
                                 if (customerData.customerStatus == "VACATION") {
                                   showSnackbar(context, "The customer is on vacation");

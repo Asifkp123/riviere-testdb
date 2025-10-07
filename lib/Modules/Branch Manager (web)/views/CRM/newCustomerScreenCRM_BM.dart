@@ -275,26 +275,33 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Container(
-                            height: 40,
-                            decoration: BoxDecoration(
-                                color: transparent,
-                                borderRadius: BorderRadius.circular(25),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: grey9B9B.withOpacity(0.3),
-                                    spreadRadius: 0,
-                                    blurRadius: 1,
-                                    offset: const Offset(
-                                        1, 3), // Changes position of shadow
-                                  ),
-                                ]),
-                            child: SearchBar_Widget(
-                              borderColor: grey9B9B,
-                              borderRadius: 25,
-                              label: 'Search Customer Name , Id',
-                              length: 524,
-                            ),
+                          child: Consumer<BranchManagerProvider>(
+                            builder: (context,value,child) {
+                              return Container(
+                                height: 40,
+                                decoration: BoxDecoration(
+                                    color: transparent,
+                                    borderRadius: BorderRadius.circular(25),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: grey9B9B.withOpacity(0.3),
+                                        spreadRadius: 0,
+                                        blurRadius: 1,
+                                        offset: const Offset(
+                                            1, 3), // Changes position of shadow
+                                      ),
+                                    ]),
+                                child: SearchBar_Widget(
+                                  onChanged: (data){
+                                    value.searchBranchActivities(data);
+                                  },
+                                  borderColor: grey9B9B,
+                                  borderRadius: 25,
+                                  label: 'Search Customer Name , Id',
+                                  length: 524,
+                                ),
+                              );
+                            }
                           ),
                         ),
                         Expanded(child: sizedBoxWT10)
@@ -426,7 +433,9 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                           // ),
                           // sizedBoxWT16,
                           ElevatedButton(
-                            onPressed: () {},
+                            onPressed: () {
+                              value.generateTicketExcel(value.filterBranchActivityList,'NEW_CUSTOMER');
+                            },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: blue3F9D,
                               fixedSize: Size(200, 57),

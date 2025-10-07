@@ -16,6 +16,7 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
   int get selectedIndex => _selectedIndex;
   final FirebaseFirestore db = FirebaseFirestore.instance;
   void setSelectedIndex(int index) {
+    showCorporateCustomer2DetailScreen = false;
     _selectedIndex = index;
     notifyListeners();
   }
@@ -528,7 +529,8 @@ String regionId="";
   int settlementCount=0;
   Future<void> fetchSettlementCountForDate(
       DateTime startDate,
-      DateTime endDate, ) async {
+      DateTime endDate, )
+  async {
     try {
       final result = await fetchSettlementCountsByRegionAndDate(
         startDate: startDate,
@@ -554,13 +556,10 @@ String regionId="";
   Future<Map<String, int>> fetchSettlementCountsByRegionAndDate({
     required DateTime startDate,
     required DateTime endDate,
-
   }) async {
     final prefs = await SharedPreferences.getInstance();
     String? region = prefs.getString('staffRegion');
-
     if (region == null || region.isEmpty) {
-      print("No region selected, no settlements to count");
       return {'settlementCount': 0, 'pendingSettlementCount': 0};
     }
 
@@ -571,13 +570,22 @@ String regionId="";
           .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
           .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDate))
           .get();
+      final uniqueRouteNumbers = <dynamic>{};
 
-      int settlementCount = querySnapshot.docs.length;
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data();
+        final routeField = data['ROUTE_NUMBER'];
+        if (routeField != null) {
+          if (routeField is List) {
+            uniqueRouteNumbers.addAll(routeField);
+          } else {
+            uniqueRouteNumbers.add(routeField);
+          }
+        }
+      }
+
+      int settlementCount = uniqueRouteNumbers.length;
       int pendingSettlementCount = totalRouteCount - settlementCount;
-
-      print("Settlement count for region $region from $startDate to $endDate: $settlementCount");
-      print("Pending settlement count: $pendingSettlementCount");
-
       return {
         'settlementCount': settlementCount,
         'pendingSettlementCount': pendingSettlementCount,
@@ -587,6 +595,8 @@ String regionId="";
       return {'settlementCount': 0, 'pendingSettlementCount': 0};
     }
   }
+
+
 
 
   TextEditingController searchRouteCT = TextEditingController();
@@ -751,13 +761,13 @@ String regionId="";
     final bytes = await pdf.save();
 
     // Fixed download for web
-  //   final blob = html.Blob([bytes], 'application/pdf');
-  //   final url = html.Url.createObjectUrlFromBlob(blob);
-  //   final anchor = html.AnchorElement(href: url)
-  //     ..setAttribute("download",
-  //         "routeReport_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf")
-  //     ..click();
-  //   html.Url.revokeObjectUrl(url);
+    // final blob = html.Blob([bytes], 'application/pdf');
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    // final anchor = html.AnchorElement(href: url)
+    //   ..setAttribute("download",
+    //       "routeReport_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf")
+    //   ..click();
+    // html.Url.revokeObjectUrl(url);
   }
 
 
@@ -815,20 +825,20 @@ String regionId="";
 
     try {
       final bytes = excel.save();
-      if (bytes != null) {
-        // final blob = html.Blob(
-        //     [bytes],
-        //     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        // final url = html.Url.createObjectUrlFromBlob(blob);
-        // final anchor = html.AnchorElement(href: url)
-        //   ..setAttribute("download",
-        //       "route_report${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-        //   ..style.display = 'none';
-        // html.document.body?.children.add(anchor);
-        // anchor.click();
-        // html.document.body?.children.remove(anchor);
-        // html.Url.revokeObjectUrl(url);
-      }
+      // if (bytes != null) {
+      //   final blob = html.Blob(
+      //       [bytes],
+      //       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //   final anchor = html.AnchorElement(href: url)
+      //     ..setAttribute("download",
+      //         "route_report${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
+      //     ..style.display = 'none';
+      //   html.document.body?.children.add(anchor);
+      //   anchor.click();
+      //   html.document.body?.children.remove(anchor);
+      //   html.Url.revokeObjectUrl(url);
+      // }
     } catch (e) {
       print('Error downloading Excel: $e');
     }

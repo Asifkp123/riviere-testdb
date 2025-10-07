@@ -1397,6 +1397,7 @@ class ServiceAgreementProvider with ChangeNotifier {
         addedByPhone: map['ADDED_BY_PHONE']as String? ?? "",
         serviceDay: map['DELIVERY_DAY']as String? ?? "",
         streetName: map['STREET']as String? ?? "",
+        addedByType: map['ADDED_ADMIN_TYPE']as String? ?? "",
       );
 
       pendingTaskList.add(model);

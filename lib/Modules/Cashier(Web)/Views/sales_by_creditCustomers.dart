@@ -140,6 +140,10 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
           fromWhere=="HC"?
           Consumer<HeadCashierMainProvider>(
               builder: (context32,cashierPro,child) {
+                if (cashierPro.selectedStaffName == null ||
+                    cashierPro.selectedStaffName!.isEmpty) {
+                  return const SizedBox();
+                }
                 return _buildSalesmanCard(
                   cashierPro.isSearchingExecutive
                       ? 'Sales Executive'

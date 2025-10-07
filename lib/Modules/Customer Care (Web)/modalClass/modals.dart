@@ -1,5 +1,7 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 
 // Updated SelectedProduct class
 class SelectedProduct {
@@ -157,6 +159,7 @@ class ServiceAgreementModel {
   final String addedById;
   final String addedByName;
   final String addedByPhone;
+  final String addedByType;
   final double totalPrice;
   final int dsrBottle;
   final int requiredBottle;
@@ -204,6 +207,7 @@ class ServiceAgreementModel {
     required this.addedById,
     required this.addedByName,
     required this.addedByPhone,
+    required this.addedByType,
     required this.totalPrice,
     required this.dsrBottle,
     required this.requiredBottle,
@@ -283,6 +287,7 @@ class ServiceAgreementModel {
       remark: map['remark']?.toString() ?? map['CANCELLED_REMARKS']?.toString() ??'',
       serviceDay: map['DELIVERY_DAY']?.toString() ?? '',
       streetName: map['STREET']?.toString() ?? '',
+      addedByType: map["ADDED_ADMIN_TYPE"]??'',
 
     );
   }
@@ -428,3 +433,57 @@ class ServiceAgreementModel {
 //         'totalAmountOFFiveGallonFacility: $totalAmountOFFiveGallonFacility)';
 //   }
 // }
+
+class ServiceRequestModel{
+  int? serialNumber;
+ final Map<String,dynamic> products;
+ final String complaint;
+ final String complaintBrief;
+ final String customerName;
+ final String customerId;
+ final String region;
+ final String route;
+ final String salesMan;
+ final DateTime pickupDate;
+ final DateTime pendingDate;
+ final DateTime postponedDate;
+ final DateTime servicedDate;
+ final DateTime returnedDate;
+
+  ServiceRequestModel({
+    this.serialNumber,
+    required this.products,
+    required this.complaint,
+    required this.complaintBrief,
+    required this.customerName,
+    required this.customerId,
+    required this.region,
+    required this.route,
+    required this.salesMan,
+    required this.pickupDate,
+    required this.pendingDate,
+    required this.postponedDate,
+    required this.servicedDate,
+    required this.returnedDate,
+  } );
+
+  factory ServiceRequestModel.fromMap(Map<String,dynamic>map){
+
+    return ServiceRequestModel(
+      complaint: map["COMPLAINT_TITLE"]??"",
+      complaintBrief: map["COMPLAINT_DETAILS"]??"",
+      customerName: map["CUSTOMER_NAME"]??"",
+      customerId: map["CUSTOMER_ID"]??"",
+      region: map["REGION"]??"",
+      route: map["ROUTE"]??"",
+      salesMan: map["PICKED_UP_BY"]??"",
+      pickupDate:(map['PICKED_UP_TIMESTAMP'] as Timestamp).toDate(),
+      pendingDate: (map['PENDING_TIMESTAMP'] as Timestamp).toDate(),
+      postponedDate: (map['POSTPONED_DATE_TIME'] as Timestamp).toDate(),
+      servicedDate: (map['SERVICE_TIME'] as Timestamp).toDate(),
+      returnedDate: (map['RETURNED_TIME'] as Timestamp).toDate(),
+      products: Map<String, dynamic>.from(map["PRODUCTS"] ?? {}),
+    );
+  }
+
+}
