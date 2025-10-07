@@ -388,7 +388,9 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
                                                     crossAxisCount: 2,
                                                     mainAxisExtent: 80,
                                                     crossAxisSpacing: 10,
-                                                    mainAxisSpacing: 10),
+                                                    mainAxisSpacing: 10,
+
+                                                ),
                                             children: [
                                               buildColumn(
                                                   "Sales Report",
@@ -558,43 +560,40 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
                                     ),
                                     Expanded(
                                       child: Consumer<SalesManProvider>(
-                                        builder: (context,salesmanPro,child) {
-                                          return Container(
-                                            height: height / 12.88,
-                                            decoration: BoxDecoration(
-                                              color: Colors.transparent,
-                                              borderRadius: BorderRadius.circular(15),
-                                              border: Border.all(
-                                                  color: Color(0xFF9B9B9B)
-                                                      .withOpacity(0.20)),
-                                            ),
-                                            child: Center(
-                                              child: TextField(
-                                                onChanged: (value) {
-                                                  salesmanPro.searchCustomerOrBuildings(value);
-                                                },
-                                                decoration: InputDecoration(
-                                                  prefixIcon: Icon(Icons.search,
-                                                      color: grey9B9B, size: 20),
-                                                  hintText:
-                                                      "Search Name, Phone Number , ID, Building Name ",
-                                                  hintStyle: TextStyle(
-                                                      color: grey9B9B, fontSize: 14),
-                                                  // filled: true,
-                                                  contentPadding:
-                                                      const EdgeInsets.symmetric(
-                                                          vertical: 0, horizontal: 16),
-                                                  alignLabelWithHint: true,
-                                                  border: OutlineInputBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(2),
-                                                    borderSide: BorderSide.none,
+                                        builder: (context32, salesmanPro, child) {
+                                          return Selector<SalesManProvider, String?>(
+                                              selector: (_, provider) => provider.searchQuery,
+                                              builder: (context, searchQuery, child) {
+                                                final controller = context.read<SalesManProvider>().searchController;
+                                                if (searchQuery != null && controller.text != searchQuery) {
+                                                  controller.text = searchQuery; // Sync controller with provider
+                                                }
+
+                                                return TextFormField(
+                                                  controller: controller,
+                                                  decoration: InputDecoration(
+                                                    border: OutlineInputBorder(
+                                                      borderSide: BorderSide.none,
+                                                      borderRadius: BorderRadius.circular(12),
+                                                    ),
+                                                    hintText: "Search Customer or Buildings",
+                                                    contentPadding: const EdgeInsets.only(top: 5),
+                                                    hintStyle: const TextStyle(
+                                                      fontSize: 11,
+                                                      color: grey5454,
+                                                      fontWeight: FontWeight.w400,
+                                                    ),
+                                                    fillColor: whiteFFFF,
+                                                    filled: true,
+                                                    prefixIcon: const Icon(Icons.search),
                                                   ),
-                                                ),
-                                              ),
-                                            ),
+                                                  onChanged: (value) {
+                                                    salesmanPro.searchCustomerOrBuildings(value);
+                                                  },
+                                                );
+                                              }
                                           );
-                                        }
+                                        },
                                       ),
                                     ),
                                   ],
@@ -630,8 +629,7 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
                                 ),
                             
                                 sizedBoxHT18,
-                                BranchBuildingsWithFloorCard(addedById: addedById.toString(),addedByName:addedByName.toString() ,addedByPhone: addedByPhone.toString(),
-                                  region:region.toString() ,regionId:regionId.toString() ,),
+                                BranchBuildingsWithFloorCard(addedById: addedById.toString(),addedByName:addedByName.toString() ,addedByPhone: addedByPhone.toString(),),
                                 // BuildingContainersSalesMen_BM(context),
                               ],
                             ),
@@ -676,8 +674,8 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
               print(' REGION ${regionID}');
               print(' SECTION ${value.salesmanDetails.section}');
 
-              salesManProvider.fetchSaleBuildings(
-                'pending',
+
+              salesManProvider.fetchPendingSaleCustomers(
                 firstDate,
                 endDate,
                 value.salesmanDetails.routeIds.first,

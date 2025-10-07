@@ -96,8 +96,10 @@ class SalesManProvider extends ChangeNotifier{
 
    TextEditingController  searchPhoneOrderCt = TextEditingController();
    void searchCustomerOrBuildings(String searchQuery) {
+     print(searchQuery+' FKJNRFRF ');
      _debounce?.cancel();
      _debounce = Timer(const Duration(milliseconds: 200), () {
+       print(' RFJRIF ');
        final newQuery = searchQuery.toLowerCase().trim();
        if (this.searchQuery == newQuery) return; // Skip redundant updates
        this.searchQuery = newQuery;
