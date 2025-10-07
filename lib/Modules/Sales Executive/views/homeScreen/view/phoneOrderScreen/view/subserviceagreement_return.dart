@@ -240,185 +240,278 @@ class SubServiceAgreementReturn extends StatelessWidget {
                 //   ],
                 // ),
 
-                Column(
+
+                if(customerData.fiveGallonBottle.deposit>0)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    /// ---------- DEPOSIT RETURN ----------
-                   if(customerData.fiveGallonBottle.deposit>0)
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        SizedBox(
-                          width: width / 3.7,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              Image.asset(
-                                "assets/images/water_bottle.png",
-                                scale: 4,
-                              ),
-                              sizedBoxWT15,
-                              Text_Widget(
-                                text: 'Deposit ',
-                                fontSize: font14,
-                                fontweight: wt600,
-                              ),
-                            ],
+                    Expanded(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Image.asset("assets/images/water_bottle.png", scale: 4),
+                          sizedBoxWT15,
+                          Text_Widget(
+                            text: 'Deposit ',
+                            fontSize: font14,
+                            fontweight: wt600,
                           ),
-                        ),
-                        SizedBox(
-                          width: width / 3.4,
-                          child: Consumer<SalesManProvider>(
-                            builder: (context86, salesmanPro, child) {
-
-                              return Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  InkWell(
-                                    onTap: () {
-                                      salesmanPro.decrementDepositReturnQuantity(
-                                          customerData.fiveGallonBottle.depositPrice);
-                                    },
-                                    child: const CircleAvatar(
-                                      radius: 15,
-                                      backgroundColor: blueF3FF,
-                                      child: Icon(
-                                        CupertinoIcons.minus,
-                                        color: blue3F9D,
-                                        size: 18,
-                                      ),
-                                    ),
-                                  ),
-                                  Text_Widget(
-                                    text:
-                                    salesmanPro.fiveGallonReturnDeposit.toString(),
-                                    fontSize: font22,
-                                    fontweight: wt500,
-                                  ),
-                                  InkWell(
-                                    onTap: () {
-                                      if(fromShiftLocation!="YES"){
-                                        int totalBottles = customerData.fiveGallonBottle.facility+
-                                            customerData.approvedFocBottles+customerData.fiveGallonBottle.deposit;
-                                        if (salesmanPro.fiveGallonReturnQuantity >= totalBottles - 1) {
-                                          showSnackbar(
-                                            context,
-                                            'You must keep at least one bottle unreturned.',
-                                          );
-                                          return;
-                                        }
-                                      }
-                                      salesmanPro.incrementDepositReturnQuantity(
-                                          customerData.fiveGallonBottle.depositPrice);
-                                    },
-                                    child: const CircleAvatar(
-                                      radius: 15,
-                                      backgroundColor: blueF3FF,
-                                      child: Icon(
-                                        CupertinoIcons.plus,
-                                        color: blue3F9D,
-                                        size: 18,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              );
-                            },
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                    if(customerData.fiveGallonBottle.deposit>0)
-                    sizedBoxHT20, // spacing between sections
-
-                    /// ---------- FACILITY RETURN ----------
-                    if(customerData.fiveGallonBottle.facility>0)
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        SizedBox(
-                          width: width / 3.7,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
+                    Expanded(
+                      child: Consumer<SalesManProvider>(
+                        builder: (context86, salesmanPro, child) {
+                          return Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Image.asset(
-                                "assets/images/water_bottle.png",
-                                scale: 4,
+                              /// --- Decrement Button ---
+                              InkWell(
+                                onTap: () {
+                                  salesmanPro.decrementDepositReturnQuantity(
+                                      customerData.fiveGallonBottle.depositPrice);
+                                },
+                                child: const CircleAvatar(
+                                  radius: 15,
+                                  backgroundColor: blueF3FF,
+                                  child: Icon(
+                                    CupertinoIcons.minus,
+                                    color: blue3F9D,
+                                    size: 18,
+                                  ),
+                                ),
                               ),
-                              sizedBoxWT15,
-                              Text_Widget(
-                                text: 'Facility ',
-                                fontSize: font14,
-                                fontweight: wt600,
+                              /// --- Editable Quantity Field ---
+                              Container(
+                                width: 80,
+                                height: 30,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  border: Border.all(color: Colors.grey.shade300),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: TextFormField(
+                                  controller: salesmanPro.returnDepositController,
+                                  textAlign: TextAlign.center,
+                                  keyboardType: TextInputType.number,
+                                  decoration: const InputDecoration(
+                                    isDense: true,
+                                    contentPadding: EdgeInsets.zero,
+                                    border: InputBorder.none,
+                                  ),
+                                  onChanged: (value) {
+                                    int? newValue = int.tryParse(value);
+                                    if (newValue != null) {
+                                      int totalBottles = customerData.fiveGallonBottle.facility +
+                                          customerData.approvedFocBottles + customerData.fiveGallonBottle.deposit;
+                                      if(newValue<=customerData.fiveGallonBottle.deposit){
+                                        final maxDepositLimit = customerData.fiveGallonBottle.deposit;
+                                        if (fromShiftLocation != "YES") {
+                                          if (newValue > maxDepositLimit) {
+                                            return;
+                                          }
+                                          if (salesmanPro.fiveGallonReturnQuantity >= totalBottles - 1) {
+                                            showSnackbar(
+                                              context,
+                                              'You must keep at least one bottle unreturned.',
+                                            );
+                                            return;
+                                          }
+                                        }
+                                        salesmanPro.updateDepositReturnQuantity(
+                                            newQuantity: newValue, depositPrice:  customerData.fiveGallonBottle.depositPrice,
+                                            deposit: customerData.fiveGallonBottle.deposit, isShiftLocation: fromShiftLocation
+                                        );
+                                      }else{
+                                        salesmanPro.resetDeposit();
+                                      }
+
+                                    }
+                                  },
+                                ),
+                              ),
+
+                              /// --- Increment Button ---
+                              InkWell(
+                                onTap: () {
+                                  int totalBottles = customerData.fiveGallonBottle.facility +
+                                      customerData.approvedFocBottles + customerData.fiveGallonBottle.deposit;
+                                  final maxDepositLimit = customerData.fiveGallonBottle.deposit;
+                                  if (fromShiftLocation != "YES") {
+                                    if (salesmanPro.fiveGallonReturnDeposit >= maxDepositLimit) {
+                                      return;
+                                    }
+                                    if (salesmanPro.fiveGallonReturnQuantity >= totalBottles - 1) {
+                                      showSnackbar(
+                                        context,
+                                        'You must keep at least one bottle unreturned.',
+                                      );
+                                      return;
+                                    }
+                                  }
+                                  salesmanPro.incrementDepositReturnQuantity(
+                                      customerData.fiveGallonBottle.depositPrice);
+                                },
+                                child: const CircleAvatar(
+                                  radius: 15,
+                                  backgroundColor: blueF3FF,
+                                  child: Icon(
+                                    CupertinoIcons.plus,
+                                    color: blue3F9D,
+                                    size: 18,
+                                  ),
+                                ),
                               ),
                             ],
-                          ),
-                        ),
-                        SizedBox(
-                          width: width / 3.4,
-                          child: Consumer<SalesManProvider>(
-                            builder: (context, salesmanPro, child) {
-                              return Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  InkWell(
-                                    onTap: () {
-                                      salesmanPro.decrementFacilityReturnQuantity(
-                                          customerData.fiveGallonBottle.facility,customerData.approvedFocBottles);
-                                    },
-                                    child: const CircleAvatar(
-                                      radius: 15,
-                                      backgroundColor: blueF3FF,
-                                      child: Icon(
-                                        CupertinoIcons.minus,
-                                        color: blue3F9D,
-                                        size: 18,
-                                      ),
-                                    ),
-                                  ),
-                                  Text_Widget(
-                                    text:
-                                    salesmanPro.fiveGallonReturnFacility.toString(),
-                                    fontSize: font22,
-                                    fontweight: wt500,
-                                  ),
-                                  InkWell(
-                                    onTap: () {
-                                      if(fromShiftLocation!="YES"){
-                                        int totalBottles = customerData.fiveGallonBottle.facility+
-                                            customerData.approvedFocBottles+customerData.fiveGallonBottle.deposit;
-                                        if (salesmanPro.fiveGallonReturnQuantity >= totalBottles - 1) {
-                                          showSnackbar(
-                                            context,
-                                            'You must keep at least one bottle unreturned.',
-                                          );
-                                          return;
-                                        }
-                                      }
-                                      salesmanPro.incrementFacilityReturnQuantity(
-                                        customerData.fiveGallonBottle.facility,
-                                        customerData.approvedFocBottles,
-                                      );
-                                    },
-
-                                    child: const CircleAvatar(
-                                      radius: 15,
-                                      backgroundColor: blueF3FF,
-                                      child: Icon(
-                                        CupertinoIcons.plus,
-                                        color: blue3F9D,
-                                        size: 18,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              );
-                            },
-                          ),
-                        ),
-                      ],
+                          );
+                        },
+                      ),
                     ),
                   ],
                 ),
+                if(customerData.fiveGallonBottle.deposit>0)
+                  sizedBoxHT20,
+                if (customerData.fiveGallonBottle.facility > 0)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Image.asset(
+                              "assets/images/water_bottle.png",
+                              scale: 4,
+                            ),
+                            sizedBoxWT15,
+                            Text_Widget(
+                              text: 'Facility ',
+                              fontSize: font14,
+                              fontweight: wt600,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: Consumer<SalesManProvider>(
+                          builder: (context, salesmanPro, child) {
+                            return Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                /// --- Decrement Button ---
+                                InkWell(
+                                  onTap: () {
+                                    salesmanPro.decrementFacilityReturnQuantity(
+                                      customerData.fiveGallonBottle.facility,
+                                      customerData.approvedFocBottles,
+                                    );
+                                  },
+                                  child: const CircleAvatar(
+                                    radius: 15,
+                                    backgroundColor: blueF3FF,
+                                    child: Icon(
+                                      CupertinoIcons.minus,
+                                      color: blue3F9D,
+                                      size: 18,
+                                    ),
+                                  ),
+                                ),
+
+                                /// --- Editable Quantity Field ---
+                                Container(
+                                  width: 80,
+                                  height: 30,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    border: Border.all(color: Colors.grey.shade300),
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  child: TextFormField(
+                                    controller: salesmanPro.returnFacilityController,
+                                    textAlign: TextAlign.center,
+                                    keyboardType: TextInputType.number,
+                                    decoration: const InputDecoration(
+                                      isDense: true,
+                                      contentPadding: EdgeInsets.zero,
+                                      border: InputBorder.none,
+                                    ),
+                                    onChanged: (value) {
+                                      int? newValue = int.tryParse(value);
+                                      if (newValue != null) {
+                                        int totalBottles =
+                                            customerData.fiveGallonBottle.facility +
+                                                customerData.approvedFocBottles + customerData.fiveGallonBottle.deposit;
+                                        final maxDepositLimit =   customerData.fiveGallonBottle.facility +customerData.approvedFocBottles;
+                            if(newValue<=customerData.fiveGallonBottle.facility){
+                              if (fromShiftLocation != "YES") {
+                                if (salesmanPro.fiveGallonReturnFacility > maxDepositLimit) {
+                                  return;
+                                }
+                                if (salesmanPro.fiveGallonReturnQuantity >= totalBottles - 1) {
+                                  showSnackbar(
+                                    context,
+                                    'You must keep at least one bottle unreturned.',
+                                  );
+                                  return;
+                                }
+                              }
+                              salesmanPro.updateFacilityReturnQuantity(
+                                  newValue,
+                                  customerData.fiveGallonBottle.facility,
+                                  customerData.approvedFocBottles,fromShiftLocation
+                              );
+                                }else{
+                               salesmanPro.resetFacility();
+                                   }
+
+                                      }
+                                    },
+                                  ),
+                                ),
+
+                                /// --- Increment Button ---
+                                InkWell(
+                                  onTap: () {
+                                    int totalBottles =
+                                        customerData.fiveGallonBottle.facility +
+                                            customerData.approvedFocBottles + customerData.fiveGallonBottle.deposit;
+                                    final maxDepositLimit =   customerData.fiveGallonBottle.facility +
+                                        customerData.approvedFocBottles;
+                                    if (fromShiftLocation != "YES") {
+                                      if (salesmanPro.fiveGallonReturnFacility > maxDepositLimit) {
+                                        return;
+                                      }
+                                      if (salesmanPro.fiveGallonReturnQuantity >=
+                                          totalBottles - 1) {
+                                        showSnackbar(
+                                          context,
+                                          'You must keep at least one bottle unreturned.',
+                                        );
+                                        return;
+                                      }
+                                    }
+                                    salesmanPro.incrementFacilityReturnQuantity(
+                                      customerData.fiveGallonBottle.facility,
+                                      customerData.approvedFocBottles,
+                                    );
+                                  },
+                                  child: const CircleAvatar(
+                                    radius: 15,
+                                    backgroundColor: blueF3FF,
+                                    child: Icon(
+                                      CupertinoIcons.plus,
+                                      color: blue3F9D,
+                                      size: 18,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
 
 
                 sizedBoxHT20,

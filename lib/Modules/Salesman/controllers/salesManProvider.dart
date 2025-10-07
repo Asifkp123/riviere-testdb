@@ -4207,6 +4207,7 @@ List<ProductsModel>returnAccessoriesList=[];
     fiveGallonReturnDeposit++;
     fiveGallonReturnQuantity++;
     returnFiveGallonTotalPrice=fiveGallonReturnDeposit*depositPrice;
+    returnDepositController.text=fiveGallonReturnDeposit.toString();
     returnGrandTotal();
     notifyListeners();
   }
@@ -4216,16 +4217,39 @@ List<ProductsModel>returnAccessoriesList=[];
       fiveGallonReturnDeposit--;
       fiveGallonReturnQuantity--;
       returnFiveGallonTotalPrice=fiveGallonReturnDeposit*depositPrice;
+      returnDepositController.text=fiveGallonReturnDeposit.toString();
       returnGrandTotal();
       notifyListeners();
     }
   }
+
+  void updateDepositReturnQuantity({
+    required int newQuantity,
+    required double depositPrice,
+    required int deposit,
+    required String isShiftLocation,
+  }) {
+    if (newQuantity < 0) return;
+
+    fiveGallonReturnDeposit = newQuantity;
+    // fiveGallonReturnQuantity = newQuantity;
+    fiveGallonReturnQuantity=fiveGallonReturnDeposit+fiveGallonReturnFacility;
+    returnFiveGallonTotalPrice = fiveGallonReturnDeposit * depositPrice;
+    returnDepositController.text = newQuantity.toString();
+
+    // Update totals
+    returnGrandTotal();
+    notifyListeners();
+  }
+
+
 
   void incrementFacilityReturnQuantity(int facility,int focBottle) {
      int total=facility+focBottle;
      if(fiveGallonReturnFacility<total){
        fiveGallonReturnFacility++;
        fiveGallonReturnQuantity++;
+       returnFacilityController.text=fiveGallonReturnFacility.toString();
      }
     notifyListeners();
   }
@@ -4234,12 +4258,42 @@ List<ProductsModel>returnAccessoriesList=[];
     if (fiveGallonReturnFacility > 0) {
       fiveGallonReturnFacility--;
       fiveGallonReturnQuantity--;
+      returnFacilityController.text=fiveGallonReturnFacility.toString();
       notifyListeners();
     }
   }
+  final returnDepositController = TextEditingController(text: '0');
+  final returnFacilityController = TextEditingController(text: '0');
+
+  void resetDeposit() {
+    returnDepositController.text = '0';
+    fiveGallonReturnDeposit=0;
+    notifyListeners(); // ✅ This is valid now
+  }
+
+  void resetFacility() {
+    returnFacilityController.text = '0';
+    fiveGallonReturnFacility=0;
+    notifyListeners(); // ✅ This is valid now
+  }
+  void updateFacilityReturnQuantity(
+      int newQuantity,
+      int facility,
+      int focBottle,
+      String isShiftLocation,
+      ) {
+
+    if (newQuantity < 0) return;
+
+    fiveGallonReturnFacility = newQuantity;
+    fiveGallonReturnQuantity = fiveGallonReturnDeposit + newQuantity;
+    returnFacilityController.text=newQuantity.toString();
+    notifyListeners();
+  }
+
+
 
   /// cancel agreement
-
 
   int fiveGallonCancelQuantity=0;
   double cancelFiveGallonTotalPrice=0;
@@ -4718,6 +4772,8 @@ print("sjncsuncusbuvbeubvu ");
       fiveGallonReturnFacility=0;
        returnAgreementGrandTotal=0;
        returnFiveGallonTotalPrice=0;
+      returnFacilityController.text='0';
+      returnDepositController.text='0';
       for(var element in returnAccessoriesList){
         element.salesCount=0;
       }
