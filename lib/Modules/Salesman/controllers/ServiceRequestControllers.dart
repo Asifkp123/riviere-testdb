@@ -790,6 +790,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
       notifyListeners();
     }
 
+    final prefs = await SharedPreferences.getInstance();
+    final userId = prefs.getString('userId') ?? "Unknown";
+    final userName = prefs.getString('userName') ?? "Unknown";
+    final userPhone = prefs.getString('phoneNumber') ?? "Unknown";
     // Update SERVICE_REQUEST document
     await db.collection('SERVICE_REQUEST').doc(requestId).set({
       'SALE_TYPE': products.plans,
@@ -797,6 +801,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
       'SERIAL_NUMBER': serialNumber,
       'PRODUCTS': products.toMap(),
       'PICKED_UP_TIMESTAMP': FieldValue.serverTimestamp(),
+      'PICKED_UP_ID': userId,
+      'PICKED_UP_BY': userName,
+      'PICKED_UP_PHONE': userPhone,
       'STATUS_DATE': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
 
@@ -813,6 +820,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "STATUS": "PICKED_UP",
         "STATUS_DATE": FieldValue.serverTimestamp(),
         "PICKED_UP_TIMESTAMP": FieldValue.serverTimestamp(),
+        'PICKED_UP_ID': userId,
+        'PICKED_UP_BY': userName,
+        'PICKED_UP_PHONE': userPhone,
       }, SetOptions(merge: true));
     }
   }
@@ -1023,8 +1033,15 @@ class Servicerequestcontrollers extends ChangeNotifier {
       allServiceRequests.removeAt(index); // faster than removeWhere since index known
       notifyListeners();
     }
+    final prefs = await SharedPreferences.getInstance();
+    final userId = prefs.getString('userId') ?? "Unknown";
+    final userName = prefs.getString('userName') ?? "Unknown";
+    final userPhone = prefs.getString('phoneNumber') ?? "Unknown";
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'SERVICE_PENDING',
+      'PENDING_USER_ID': userId,
+      'PENDING_USER_NAME': userName,
+      'PENDING_USER_PHONE': userPhone,
       'PENDING_TIMESTAMP': FieldValue.serverTimestamp(),
       'STATUS_DATE': FieldValue.serverTimestamp(),
     });
@@ -1056,9 +1073,16 @@ class Servicerequestcontrollers extends ChangeNotifier {
       notifyListeners();
     }
 
+    final prefs = await SharedPreferences.getInstance();
+    final userId = prefs.getString('userId') ?? "Unknown";
+    final userName = prefs.getString('userName') ?? "Unknown";
+    final userPhone = prefs.getString('phoneNumber') ?? "Unknown";
     // Update SERVICE_REQUEST document
     await db.collection('SERVICE_REQUEST').doc(requestId).set({
       'REQUEST_STATUS': 'IN_PROGRESS',
+      'IN_PROGRESS_USER_ID': userId,
+      'IN_PROGRESS_USER_NAME': userName,
+      'IN_PROGRESS_USER_PHONE': userPhone,
       'INPROGRESS_TIMESTAMP': FieldValue.serverTimestamp(),   // when status changed
       'ESTIMATED_SERVICE_DATE_TIME': Timestamp.fromDate(eta), // target ETA
       'STATUS_DATE': Timestamp.fromDate(eta), // target ETA
@@ -1111,11 +1135,17 @@ class Servicerequestcontrollers extends ChangeNotifier {
       allServiceRequests.removeWhere((r) => r.serviceRequestId == requestId);
       notifyListeners();
     }
-
+    final prefs = await SharedPreferences.getInstance();
+    final userId = prefs.getString('userId') ?? "Unknown";
+    final userName = prefs.getString('userName') ?? "Unknown";
+    final userPhone = prefs.getString('phoneNumber') ?? "Unknown";
     // Update SERVICE_REQUEST document
     await db.collection('SERVICE_REQUEST').doc(requestId).set({
       'REQUEST_STATUS': 'POSTPONED',
       'POSTPONED_REASON': reason,
+      'POSTPONED_USER_ID': userId,
+      'POSTPONED_USER_NAME': userName,
+      'POSTPONED_USER_PHONE': userPhone,
       'POSTPONED_DATE_TIME': FieldValue.serverTimestamp(), // record when it was postponed
       'POSTPONED_TIME': Timestamp.fromDate(eta),           // actual postponed ETA
       'STATUS_DATE': Timestamp.fromDate(eta),           // actual postponed ETA
@@ -1149,8 +1179,15 @@ class Servicerequestcontrollers extends ChangeNotifier {
       allServiceRequests.removeWhere((r) => r.serviceRequestId == requestId);
       notifyListeners();
     }
+    final prefs = await SharedPreferences.getInstance();
+    final userId = prefs.getString('userId') ?? "Unknown";
+    final userName = prefs.getString('userName') ?? "Unknown";
+    final userPhone = prefs.getString('phoneNumber') ?? "Unknown";
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'SERVICED',
+      'SERVICED_USER_ID': userId,
+      'SERVICED_USER_NAME': userName,
+      'SERVICED_USER_PHONE': userPhone,
       'SERVICE_TIME': FieldValue.serverTimestamp(),
       'STATUS_DATE': FieldValue.serverTimestamp(),
     });
@@ -1174,8 +1211,15 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
   Future<void> returnedFromStore(String requestId,String serialNo) async {
+    final prefs = await SharedPreferences.getInstance();
+    final userId = prefs.getString('userId') ?? "Unknown";
+    final userName = prefs.getString('userName') ?? "Unknown";
+    final userPhone = prefs.getString('phoneNumber') ?? "Unknown";
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'RETURNED_FROM_STORE',
+      'RETURNED_USER_ID': userId,
+      'RETURNED_USER_NAME': userName,
+      'RETURNED_USER_PHONE': userPhone,
       'RETURNED_TIME':FieldValue.serverTimestamp(),
       'STATUS_DATE': FieldValue.serverTimestamp(),
     });

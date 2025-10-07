@@ -1253,7 +1253,7 @@ class TasksListPanel extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 12),
-                          
+
                           // Task Content
                           Expanded(
                       child: Column(
@@ -1261,8 +1261,8 @@ class TasksListPanel extends StatelessWidget {
                         children: [
                                 // Customer Message and ID
                           Text(
-                                  (task.customerMessage?.isNotEmpty == true) 
-                                    ? task.customerMessage! 
+                                  (task.customerMessage?.isNotEmpty == true)
+                                    ? task.customerMessage!
                                     : "customer message",
                             style: GoogleFonts.poppins(
                                     color: Colors.black87,
@@ -1271,7 +1271,7 @@ class TasksListPanel extends StatelessWidget {
                             ),
                           ),
                                 const SizedBox(height: 8),
-                                
+
                                 // Task Details Row
                           Row(
                             children: [
@@ -1285,7 +1285,7 @@ class TasksListPanel extends StatelessWidget {
                                       ),
                                     ),
                                     const SizedBox(width: 24),
-                                    
+
                                     // Call Type
                                     Text(
                                       taskProvider.getDisplayCallType(task.callType),
@@ -1296,7 +1296,7 @@ class TasksListPanel extends StatelessWidget {
                                       ),
                                     ),
                                     const SizedBox(width: 24),
-                                    
+
                                     // Call Icon
                                     Icon(Icons.call, size: 16, color: Colors.grey[600]),
                                     const SizedBox(width: 4),
@@ -1309,7 +1309,7 @@ class TasksListPanel extends StatelessWidget {
                                       ),
                                     ),
                                     const SizedBox(width: 24),
-                                    
+
                                     // Agent Name
                                     Icon(Icons.person, size: 16, color: Colors.grey[600]),
                                     const SizedBox(width: 4),
@@ -1322,7 +1322,7 @@ class TasksListPanel extends StatelessWidget {
                                       ),
                                     ),
                                     const SizedBox(width: 24),
-                                    
+
                                     // Date
                                     Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
                                     const SizedBox(width: 4),
@@ -1335,7 +1335,7 @@ class TasksListPanel extends StatelessWidget {
                                       ),
                                     ),
                                     const SizedBox(width: 24),
-                                    
+
                                     // Time
                                     Icon(Icons.access_time, size: 16, color: Colors.grey[600]),
                                     const SizedBox(width: 4),
@@ -1352,14 +1352,14 @@ class TasksListPanel extends StatelessWidget {
                               ],
                             ),
                           ),
-                          
+
                           const SizedBox(width: 16),
-                          
+
                           // Assignee
                           taskProvider.buildAssigneeChip((task.agentName?.isNotEmpty == true) ? task.agentName! : ""),
-                          
+
                           const SizedBox(width: 12),
-                          
+
                           // Status Button - wrapped to prevent InkWell interference
                           GestureDetector(
                             onTap: () {
@@ -1367,9 +1367,9 @@ class TasksListPanel extends StatelessWidget {
                             },
                             child: taskProvider.buildStatusChangeDialog(task.calledStatus, task.id, task.callType, context),
                           ),
-                          
+
                           const SizedBox(width: 12),
-                          
+
                           // Edit Button - wrapped to prevent InkWell interference
                           GestureDetector(
                             onTap: () {}, // Empty onTap to prevent parent InkWell from handling
@@ -1399,238 +1399,238 @@ class TasksListPanel extends StatelessWidget {
     );
   }
 }
-
-// Task List Item
-class TaskListItem extends StatelessWidget {
-  final PendingTask task;
-
-  const TaskListItem({super.key, required this.task});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            spreadRadius: 1,
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          _buildTaskIcon(task.type),
-
-          // Icon and Serial
-
-          const SizedBox(width: 16),
-          // Content
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  task.title,
-                  style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w400,
-                    fontSize: 16,
-                    color: Colors.black87,
-                  ),
-                ),
-                const SizedBox(height: 4),
-
-                Row(
-                  children: [
-                    Text(
-                      '#${task.id} ${task.type}',
-                      style: GoogleFonts.poppins(
-                        color: Colors.grey[600],
-                        fontSize: 12,
-                      ),
-                    ),
-                    // const SizedBox(height: 8),
-                    const SizedBox(width: 4),
-
-                    Icon(Icons.person, size: 14, color: Colors.grey[600]),
-                    const SizedBox(width: 4),
-                    Text(
-                      task.assignee,
-                      style: GoogleFonts.poppins(
-
-                          color: Colors.grey[600], fontSize: 12),
-                    ),
-                    const SizedBox(width: 16),
-                    Icon(Icons.calendar_today, size: 14, color: Colors.grey[600]),
-                    const SizedBox(width: 4),
-                    Text(
-                      task.date,
-                      style: GoogleFonts.poppins(
-                          color: Colors.grey[600], fontSize: 12),
-                    ),
-                    const SizedBox(width: 16),
-                    Icon(Icons.access_time, size: 14, color: Colors.grey[600]),
-                    const SizedBox(width: 4),
-                    Text(
-                      task.time,
-                      style: GoogleFonts.poppins(
-                          color: Colors.grey[600], fontSize: 12),
-                    ),
-                    const SizedBox(width: 4),
-                    const Spacer(),
-                    _buildStatusChangeDialog(task.status, task.id, task.type, context),
-                    const SizedBox(width: 20),
-                    _buildEditButton(context),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          // Status and Edit Button
-
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTaskIcon(String type) {
-    String iconPath;
-    Color color;
-
-    // Map the type to call type format and get the appropriate icon
-    String callType;
-    switch (type) {
-      case 'Phone Orders':
-        callType = 'PHONEORDER';
-        break;
-      case 'Tickets Raised':
-        callType = 'TICKET';
-        break;
-      case 'Service Request':
-        callType = 'SERVICE_REQUEST';
-        break;
-      case 'New Customer':
-        callType = 'NEW CUSTOMER';
-        break;
-      case 'Location Shifted':
-        callType = 'SHIFT_LOCATION';
-        break;
-      case 'Return Product':
-        callType = 'PRODUCT RETURN';
-        break;
-      case 'New Connection':
-        callType = 'NEW_CONNECTION';
-        break;
-      case 'Other':
-        callType = 'OTHERCALL';
-        break;
-      default:
-        callType = 'OTHERCALL';
-    }
-
-    // Get the icon path and color using the existing methods
-    final provider = PendingTaskProviderNew();
-    iconPath = provider.getIconForCallType(callType);
-    color = provider.getColorForCallType(callType);
-
-    return Container(
-      width: 51,
-      height: 51,
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        shape: BoxShape.circle,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12.0),
-        child: ColorFiltered(
-          colorFilter: ColorFilter.mode(
-            color,
-            BlendMode.srcIn,
-          ),
-          child: Image.asset(
-            iconPath,
-            width: 27,
-            height: 27,
-            errorBuilder: (context, error, stackTrace) {
-              return Icon(
-                Icons.help_outline,
-                color: color,
-                size: 27,
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStatusChangeDialog(String currentStatus, String docId, String callType, BuildContext context) {
-    return Consumer<PendingTaskProviderNew>(
-      builder: (context, provider, child) {
-        // Map PendingTask type to call type format
-        String mappedCallType = _mapPendingTaskTypeToCallType(callType);
-        return provider.buildStatusChangeDialog(currentStatus, docId, mappedCallType, context);
-      },
-    );
-  }
-
-  String _mapPendingTaskTypeToCallType(String type) {
-    switch (type) {
-      case 'Phone Orders':
-        return 'PHONEORDER';
-      case 'Tickets Raised':
-        return 'TICKET';
-      case 'Service Request':
-        return 'SERVICE_REQUEST';
-      case 'New Customer':
-        return 'NEW_CUSTOMER';
-      case 'Location Shifted':
-        return 'SHIFT_LOCATION';
-      case 'Return Product':
-        return 'PRODUCT_RETURN';
-      case 'New Connection':
-        return 'NEW_CONNECTION';
-      case 'Other':
-        return 'OTHERCALL';
-      default:
-        return 'OTHERCALL';
-    }
-  }
-
-  Widget _buildEditButton(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.blue[600],
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.edit,
-            size: 14,
-            color: Colors.white,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            'Edit',
-            style: GoogleFonts.poppins(
-              color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+//
+// // Task List Item
+// class TaskListItem extends StatelessWidget {
+//   final PendingTask task;
+//
+//   const TaskListItem({super.key, required this.task});
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Container(
+//       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+//       padding: const EdgeInsets.all(16),
+//       decoration: BoxDecoration(
+//         color: Colors.white,
+//         borderRadius: BorderRadius.circular(8),
+//         boxShadow: [
+//           BoxShadow(
+//             color: Colors.grey.withOpacity(0.1),
+//             spreadRadius: 1,
+//             blurRadius: 4,
+//             offset: const Offset(0, 2),
+//           ),
+//         ],
+//       ),
+//       child: Row(
+//         children: [
+//           _buildTaskIcon(task.type),
+//
+//           // Icon and Serial
+//
+//           const SizedBox(width: 16),
+//           // Content
+//           Expanded(
+//             child: Column(
+//               crossAxisAlignment: CrossAxisAlignment.start,
+//               children: [
+//                 Text(
+//                   task.title,
+//                   style: GoogleFonts.poppins(
+//                     fontWeight: FontWeight.w400,
+//                     fontSize: 16,
+//                     color: Colors.black87,
+//                   ),
+//                 ),
+//                 const SizedBox(height: 4),
+//
+//                 Row(
+//                   children: [
+//                     Text(
+//                       '#${task.id} ${task.type}',
+//                       style: GoogleFonts.poppins(
+//                         color: Colors.grey[600],
+//                         fontSize: 12,
+//                       ),
+//                     ),
+//                     // const SizedBox(height: 8),
+//                     const SizedBox(width: 4),
+//
+//                     Icon(Icons.person, size: 14, color: Colors.grey[600]),
+//                     const SizedBox(width: 4),
+//                     Text(
+//                       task.assignee,
+//                       style: GoogleFonts.poppins(
+//
+//                           color: Colors.grey[600], fontSize: 12),
+//                     ),
+//                     const SizedBox(width: 16),
+//                     Icon(Icons.calendar_today, size: 14, color: Colors.grey[600]),
+//                     const SizedBox(width: 4),
+//                     Text(
+//                       task.date,
+//                       style: GoogleFonts.poppins(
+//                           color: Colors.grey[600], fontSize: 12),
+//                     ),
+//                     const SizedBox(width: 16),
+//                     Icon(Icons.access_time, size: 14, color: Colors.grey[600]),
+//                     const SizedBox(width: 4),
+//                     Text(
+//                       task.time,
+//                       style: GoogleFonts.poppins(
+//                           color: Colors.grey[600], fontSize: 12),
+//                     ),
+//                     const SizedBox(width: 4),
+//                     const Spacer(),
+//                     _buildStatusChangeDialog(task., task.id, task.type, context),
+//                     const SizedBox(width: 20),
+//                     _buildEditButton(context),
+//                   ],
+//                 ),
+//               ],
+//             ),
+//           ),
+//           // Status and Edit Button
+//
+//         ],
+//       ),
+//     );
+//   }
+//
+//   Widget _buildTaskIcon(String type) {
+//     String iconPath;
+//     Color color;
+//
+//     // Map the type to call type format and get the appropriate icon
+//     String callType;
+//     switch (type) {
+//       case 'Phone Orders':
+//         callType = 'PHONEORDER';
+//         break;
+//       case 'Tickets Raised':
+//         callType = 'TICKET';
+//         break;
+//       case 'Service Request':
+//         callType = 'SERVICE_REQUEST';
+//         break;
+//       case 'New Customer':
+//         callType = 'NEW CUSTOMER';
+//         break;
+//       case 'Location Shifted':
+//         callType = 'SHIFT_LOCATION';
+//         break;
+//       case 'Return Product':
+//         callType = 'PRODUCT RETURN';
+//         break;
+//       case 'New Connection':
+//         callType = 'NEW_CONNECTION';
+//         break;
+//       case 'Other':
+//         callType = 'OTHERCALL';
+//         break;
+//       default:
+//         callType = 'OTHERCALL';
+//     }
+//
+//     // Get the icon path and color using the existing methods
+//     final provider = PendingTaskProviderNew();
+//     iconPath = provider.getIconForCallType(callType);
+//     color = provider.getColorForCallType(callType);
+//
+//     return Container(
+//       width: 51,
+//       height: 51,
+//       decoration: BoxDecoration(
+//         color: color.withOpacity(0.1),
+//         shape: BoxShape.circle,
+//       ),
+//       child: Padding(
+//         padding: const EdgeInsets.all(12.0),
+//         child: ColorFiltered(
+//           colorFilter: ColorFilter.mode(
+//             color,
+//             BlendMode.srcIn,
+//           ),
+//           child: Image.asset(
+//             iconPath,
+//             width: 27,
+//             height: 27,
+//             errorBuilder: (context, error, stackTrace) {
+//               return Icon(
+//                 Icons.help_outline,
+//                 color: color,
+//                 size: 27,
+//               );
+//             },
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+//
+//   Widget _buildStatusChangeDialog(String currentStatus, String docId, String callType, BuildContext context) {
+//     return Consumer<PendingTaskProviderNew>(
+//       builder: (context, provider, child) {
+//         // Map PendingTask type to call type format
+//         String mappedCallType = _mapPendingTaskTypeToCallType(callType);
+//         return provider.buildStatusChangeDialog(currentStatus, docId, mappedCallType, context);
+//       },
+//     );
+//   }
+//
+//   String _mapPendingTaskTypeToCallType(String type) {
+//     switch (type) {
+//       case 'Phone Orders':
+//         return 'PHONEORDER';
+//       case 'Tickets Raised':
+//         return 'TICKET';
+//       case 'Service Request':
+//         return 'SERVICE_REQUEST';
+//       case 'New Customer':
+//         return 'NEW_CUSTOMER';
+//       case 'Location Shifted':
+//         return 'SHIFT_LOCATION';
+//       case 'Return Product':
+//         return 'PRODUCT_RETURN';
+//       case 'New Connection':
+//         return 'NEW_CONNECTION';
+//       case 'Other':
+//         return 'OTHERCALL';
+//       default:
+//         return 'OTHERCALL';
+//     }
+//   }
+//
+//   Widget _buildEditButton(BuildContext context) {
+//     return Container(
+//       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+//       decoration: BoxDecoration(
+//         color: Colors.blue[600],
+//         borderRadius: BorderRadius.circular(6),
+//       ),
+//       child: Row(
+//         mainAxisSize: MainAxisSize.min,
+//         children: [
+//           const Icon(
+//             Icons.edit,
+//             size: 14,
+//             color: Colors.white,
+//           ),
+//           const SizedBox(width: 4),
+//           Text(
+//             'Edit',
+//             style: GoogleFonts.poppins(
+//               color: Colors.white,
+//               fontSize: 12,
+//               fontWeight: FontWeight.w500,
+//             ),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }
 
 
 
