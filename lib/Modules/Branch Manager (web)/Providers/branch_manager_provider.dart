@@ -1977,12 +1977,10 @@ selectedRouteForVacationCustomer(String route){
         userRegionId = prefs.getString('regionId');
       }
 
-      // 1. Region Filter
       if (userRegionId != null && userRegionId.isNotEmpty) {
         query = query.where('REGION_ID', isEqualTo: userRegionId);
       }
 
-      // 2. Route Filter
       if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
         query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
       }
@@ -2030,7 +2028,6 @@ selectedRouteForVacationCustomer(String route){
         query = query.orderBy(FieldPath.documentId, descending: true);
       }
 
-      // 5. Pagination
       query = query.limit(_pageSize);
       if (_lastDocument != null && pageNumber == null) {
         query = query.startAfterDocument(_lastDocument!);
@@ -2309,8 +2306,6 @@ selectedRouteForVacationCustomer(String route){
     try {
       final bytes = excel.save();
       if (bytes != null) {
-
-        // File saving logic (commented out as in original)
       }
     } catch (e) {
       print('Error downloading Excel: $e');
@@ -2321,8 +2316,6 @@ selectedRouteForVacationCustomer(String route){
 
     try {
       Query query = _settlementReports;
-
-      // 1. Region Filter
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userRegionId = prefs.getString('regionId');
       print("Export - Region ID: $userRegionId");
@@ -2356,7 +2349,6 @@ selectedRouteForVacationCustomer(String route){
         }
       }
 
-      // 4. Search Filter
       if (_searchQuery.isNotEmpty) {
         query = query.orderBy('CASHIER');
         query = query
@@ -2366,7 +2358,6 @@ selectedRouteForVacationCustomer(String route){
         query = query.orderBy(FieldPath.documentId, descending: true);
       }
 
-      // Execute Query
       QuerySnapshot snapshot = await query.get();
 
       _settlements.clear();
