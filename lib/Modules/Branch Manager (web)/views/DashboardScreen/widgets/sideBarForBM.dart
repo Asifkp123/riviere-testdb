@@ -4,10 +4,16 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/authProviderForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class SidebarForBM extends StatelessWidget {
+class SidebarForBM extends StatefulWidget {
+  @override
+  State<SidebarForBM> createState() => _SidebarForBMState();
+}
+
+class _SidebarForBMState extends State<SidebarForBM> {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context);
@@ -494,31 +500,39 @@ class SidebarForBM extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.only(left: 15.0),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 20,
-                  backgroundColor: Colors.white,
-                  backgroundImage: AssetImage('assets/person.png'),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text_Widget(
-                      text: 'Muhammed Haneen',
-                      fontSize: font14,
-                      color: blue3F9D,
-                      fontweight: wt600,
-                    ),
-                    Text_Widget(
-                      text: 'Branch Manager',
-                      fontSize: font14,
-                      color: grey5454,
-                      fontweight: wt600,
-                    ),
-                  ],
-                ),
-              ],
+            child: Consumer<AuthProviderForBM>(
+              builder: (context55,value,child) {
+                return InkWell(onTap: (){
+                  value.logOutAlert(context);
+                },
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 20,
+                        backgroundColor: Colors.white,
+                        backgroundImage: AssetImage('assets/person.png'),
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text_Widget(
+                            text: '${value.bmDetails.name}',
+                            fontSize: font14,
+                            color: blue3F9D,
+                            fontweight: wt600,
+                          ),
+                          Text_Widget(
+                            text: 'Branch Manager',
+                            fontSize: font14,
+                            color: grey5454,
+                            fontweight: wt600,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                );
+              }
             ),
           ),
         ],

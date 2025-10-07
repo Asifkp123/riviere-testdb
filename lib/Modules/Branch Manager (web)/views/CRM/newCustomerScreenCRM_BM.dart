@@ -84,7 +84,8 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                   Row(
                     children: [
                       Consumer<MainProvider>(builder: (context, value, child) {
-                        return Expanded(
+                        return
+                          Expanded(
                           child: Container(
                             height: 40,
                             decoration: BoxDecoration(
