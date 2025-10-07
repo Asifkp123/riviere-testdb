@@ -160,8 +160,9 @@ class SettlementreportBranch extends StatelessWidget {
                           );
                         }
                     ),
-                    const Spacer(),
+                    sizedBoxWT10,
                     Expanded(
+                      flex:2,
                       child: Consumer<BranchManagerProvider>(
                         builder: (context, value10, child) {
                           return Container(
@@ -195,7 +196,7 @@ class SettlementreportBranch extends StatelessWidget {
                       ),
                     ),
                     SizedBox(width: width / 80),
-        Expanded(child: const DatePickersettlement()),
+        Expanded(flex:2,child: const DatePickersettlement()),
                     SizedBox(width: width / 80),
                     Expanded(
                       child: Consumer<BranchManagerProvider>(
@@ -1159,16 +1160,19 @@ class DatePickersettlement extends StatelessWidget {
             ],
           ),
           child: Row(
-            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                dateProvider.selectedsettlementdate.isEmpty
-                    ? 'Today'
-                    : dateProvider.selectedsettlementdate,
-                style: const TextStyle(fontSize: 14),
+              Expanded(
+                child: Text(
+                  dateProvider.selectedsettlementdate.isEmpty
+                      ? 'Today'
+                      : dateProvider.selectedsettlementdate,
+                  style: const TextStyle(fontSize: 14),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-              const SizedBox(width: 25),
-              const Icon(Icons.calendar_month),
+              const SizedBox(width: 8),
+              const Icon(Icons.calendar_month, size: 20),
             ],
           ),
         ),

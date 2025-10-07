@@ -2015,9 +2015,6 @@ selectedRouteForVacationCustomer(String route){
 
       bool hasSearchQuery = _searchQuery.isNotEmpty;
       String searchQuery = _searchQuery.trim();
-      if (searchQuery.isNotEmpty) {
-        searchQuery = searchQuery[0].toUpperCase() + searchQuery.substring(1).toLowerCase();
-      }
 
       if (hasSearchQuery && !hasDateFilter) {
         query = query
