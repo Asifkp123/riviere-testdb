@@ -4234,8 +4234,7 @@ List<ProductsModel>returnAccessoriesList=[];
     if (newQuantity < 0) return;
 
     fiveGallonReturnDeposit = newQuantity;
-    // fiveGallonReturnQuantity = newQuantity;
-    fiveGallonReturnQuantity=fiveGallonReturnDeposit+fiveGallonReturnFacility;
+    fiveGallonReturnQuantity = newQuantity + fiveGallonReturnFacility;
     returnFiveGallonTotalPrice = fiveGallonReturnDeposit * depositPrice;
     returnDepositController.text = newQuantity.toString();
 
@@ -4243,7 +4242,6 @@ List<ProductsModel>returnAccessoriesList=[];
     returnGrandTotal();
     notifyListeners();
   }
-
 
 
   void incrementFacilityReturnQuantity(int facility,int focBottle) {
@@ -4270,28 +4268,38 @@ List<ProductsModel>returnAccessoriesList=[];
   void resetDeposit() {
     returnDepositController.text = '0';
     fiveGallonReturnDeposit=0;
+    fiveGallonReturnQuantity = fiveGallonReturnFacility+fiveGallonReturnDeposit;
     notifyListeners(); // ✅ This is valid now
   }
 
   void resetFacility() {
     returnFacilityController.text = '0';
     fiveGallonReturnFacility=0;
+    fiveGallonReturnQuantity = fiveGallonReturnFacility+fiveGallonReturnDeposit;
     notifyListeners(); // ✅ This is valid now
   }
+
+
   void updateFacilityReturnQuantity(
       int newQuantity,
       int facility,
       int focBottle,
       String isShiftLocation,
       ) {
-
     if (newQuantity < 0) return;
 
     fiveGallonReturnFacility = newQuantity;
     fiveGallonReturnQuantity = fiveGallonReturnDeposit + newQuantity;
-    returnFacilityController.text=newQuantity.toString();
+
+    // Optional but recommended if you track total value for return
+    returnFacilityController.text = newQuantity.toString();
+
+    // ✅ Call total recalculation (same as deposit)
+    returnGrandTotal();
+
     notifyListeners();
   }
+
 
 
 
