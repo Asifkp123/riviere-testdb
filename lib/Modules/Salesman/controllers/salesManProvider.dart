@@ -4199,7 +4199,45 @@ List<ProductsModel>returnAccessoriesList=[];
      }
      notifyListeners();
    }
-   /// cancel agreement
+
+   /// return agreement latest
+
+  void incrementDepositReturnQuantity(double depositPrice) {
+    fiveGallonReturnDeposit++;
+    fiveGallonReturnQuantity++;
+    returnFiveGallonTotalPrice=fiveGallonReturnDeposit*depositPrice;
+    returnGrandTotal();
+    notifyListeners();
+  }
+
+  void decrementDepositReturnQuantity(double depositPrice) {
+    if (fiveGallonReturnDeposit > 0) {
+      fiveGallonReturnDeposit--;
+      fiveGallonReturnQuantity--;
+      returnFiveGallonTotalPrice=fiveGallonReturnDeposit*depositPrice;
+      returnGrandTotal();
+      notifyListeners();
+    }
+  }
+
+  void incrementFacilityReturnQuantity(int facility,int focBottle) {
+     int total=facility+focBottle;
+     if(fiveGallonReturnFacility<total){
+       fiveGallonReturnFacility++;
+       fiveGallonReturnQuantity++;
+     }
+    notifyListeners();
+  }
+
+  void decrementFacilityReturnQuantity(int facility,int focBottle) {
+    if (fiveGallonReturnFacility > 0) {
+      fiveGallonReturnFacility--;
+      fiveGallonReturnQuantity--;
+      notifyListeners();
+    }
+  }
+
+  /// cancel agreement
 
 
   int fiveGallonCancelQuantity=0;
