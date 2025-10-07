@@ -190,9 +190,6 @@ class BMPendingOrderDetailCard extends StatelessWidget {
                     ],
                   ),
 
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
                       Row(
                         children: [
                           const Icon(
@@ -203,7 +200,7 @@ class BMPendingOrderDetailCard extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.only(left: 8),
                             child: SizedBox(
-                              width: width*.74,
+                              width: width*.28,
                               child: Text_Widget(
                                 text: items.buildingName,
                                 fontSize: font14,
@@ -214,8 +211,6 @@ class BMPendingOrderDetailCard extends StatelessWidget {
                         ],
                       ),
 
-                    ],
-                  ),
                   BMCustomerCardWidget(items: items,)
                 ],
               ),

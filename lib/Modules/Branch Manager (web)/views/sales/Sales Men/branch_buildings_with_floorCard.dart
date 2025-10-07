@@ -5,7 +5,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
-
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
@@ -18,17 +18,29 @@ import 'bmPendingOrderDetailCard.dart';
 import 'branch_building_wise_customers.dart';
 // BranchBuildingsWithFloorCard
 
-class BranchBuildingsWithFloorCard extends StatelessWidget {
-  String addedById;
-  String addedByName;
-  String addedByPhone;
+import 'package:flutter/material.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+import 'package:provider/provider.dart';
 
-  BranchBuildingsWithFloorCard({
+class BranchBuildingsWithFloorCard extends StatefulWidget {
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+
+  const BranchBuildingsWithFloorCard({
     super.key,
     required this.addedById,
     required this.addedByName,
     required this.addedByPhone,
   });
+
+  @override
+  State<BranchBuildingsWithFloorCard> createState() => _BranchBuildingsWithFloorCardState();
+}
+
+class _BranchBuildingsWithFloorCardState extends State<BranchBuildingsWithFloorCard> {
+  // Track expanded status per building index
+  final Map<int, bool> expandedMap = {};
 
   @override
   Widget build(BuildContext context) {
@@ -37,127 +49,78 @@ class BranchBuildingsWithFloorCard extends StatelessWidget {
     return Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
       builder: (context, provider, salesHomePro, child) {
         final buildingsData = provider.filterSalesBuildingsData;
+
         if (provider.isBuildingLoad) {
-          return  Center(
+          return Center(
             child: SizedBox(
-                width: 40,
-                height: 40,
-                child: CircularProgressIndicator(color: blue0DED,)),
+              width: 40,
+              height: 40,
+              child: CircularProgressIndicator(color: blue0DED),
+            ),
           );
         }
 
-        if (buildingsData == null || buildingsData.buildings.isEmpty) {
+        if (buildingsData == null || buildingsData.buildingsList.isEmpty) {
           return SizedBox(
-            height: height / 2,
-            child: salesHomePro.selectedStatusCategory == "Pending"
-                ? Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                CircleAvatar(
-                  backgroundColor: Colors.white,
-                  radius: 32,
-                  child: Image.asset(
-                    "assets/images/Vector (5).png",
-                    scale: 4,
-                  ),
-                ),
-                sizedBoxHT10,
-                const Text_Widget(
-                  text: "No Orders Pending!",
-                  fontSize: 13,
-                  fontweight: FontWeight.w500,
-                ),
-                sizedBoxHT5,
-                const Text_Widget(
-                  text: "All orders have been successfully completed",
-                  fontSize: 11,
-                  fontweight: FontWeight.w400,
-                  color: grey5454,
-                ),
-                sizedBoxHT15,
-              ],
-            )
-                : salesHomePro.selectedStatusCategory == "Completed"
-                ? Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                sizedBoxHT10,
-                const Text_Widget(
-                  text: "No Orders Completed!",
-                  fontSize: 13,
-                  fontweight: FontWeight.w500,
-                ),
-                sizedBoxHT5,
-                const Text_Widget(
-                  text: "You haven't completed any orders yet.",
-                  fontSize: 11,
-                  fontweight: FontWeight.w400,
-                  color: grey5454,
-                ),
-                sizedBoxHT15,
-              ],
-            )
-                : Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                sizedBoxHT10,
-                const Text_Widget(
-                  text: "No Orders Cancelled!",
-                  fontSize: 13,
-                  fontweight: FontWeight.w500,
-                ),
-                sizedBoxHT5,
-                sizedBoxHT15,
-              ],
-            ),
+              height: height / 2,
+              child: salesHomePro.selectedStatusCategory == "Pending"
+                  ? Center(child: Text("No Orders Pending!"))
+                  : salesHomePro.selectedStatusCategory == "Completed"
+                  ? Center(child: Text("No Orders Completed!"))
+                  : Center(child: Text("No Orders Cancelled!"))
           );
         }
 
         final buildingsList = buildingsData.buildingsList;
 
-        // ✅ Convert to GridView
-        return GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2, // Number of columns
-            crossAxisSpacing: 10, // Horizontal spacing between tiles
-            mainAxisSpacing: 10, // Vertical spacing between tiles
-            childAspectRatio: 6, // Adjust the height/width ratio of each tile
+        return Padding(
+          padding: const EdgeInsets.all(10.0),
+          child: StaggeredGrid.count(
+            crossAxisCount: 2,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            children: List.generate(buildingsList.length, (index) {
+              final building = buildingsList[index];
+              final isExpanded = expandedMap[index] ?? false;
+
+              return StaggeredGridTile.count(
+                crossAxisCellCount: 1,
+                mainAxisCellCount: isExpanded ? 2.2 : 0.2,  // Adjust as needed
+                child: GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      expandedMap[index] = !isExpanded;
+                    });
+                  },
+                  child: BuildingTile(
+                    fromWhere: "BUILDINGS",
+                    building: building,
+                    provider: provider,
+                    addedByPhone: widget.addedByPhone,
+                    addedById: widget.addedById,
+                    addedByName: widget.addedByName,
+                    isExpanded: isExpanded,
+                  ),
+                ),
+              );
+            }),
           ),
-          itemCount: buildingsList.length,
-          itemBuilder: (context, index) {
-            final building = buildingsList[index];
-            return BuildingTile(
-              fromWhere: "BUILDINGS",
-              building: building,
-              provider: provider,
-              addedByPhone: addedByPhone,
-              addedById: addedById,
-              addedByName: addedByName,
-            );
-          },
         );
       },
     );
   }
 }
 
-
-
-
 class BuildingTile extends StatelessWidget {
   final dynamic building;
   final SalesManProvider provider;
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-  String fromWhere;
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+  final String fromWhere;
+  final bool isExpanded;
 
-  BuildingTile({
+  const BuildingTile({
     super.key,
     required this.building,
     required this.provider,
@@ -165,12 +128,11 @@ class BuildingTile extends StatelessWidget {
     required this.addedByName,
     required this.addedByPhone,
     required this.fromWhere,
+    required this.isExpanded,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isExpanded = provider.isBuildingExpanded(building.name);
-
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 7),
       width: double.infinity,
@@ -184,21 +146,16 @@ class BuildingTile extends StatelessWidget {
       ),
       child: Column(
         children: [
-          // Building header (always visible)
           InkWell(
-            onTap: () => _showFloorsDialog(context),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
                 children: [
-                  // Building icon
                   const CircleAvatar(
                     backgroundImage: AssetImage('assets/icons/buildingIcon.png'),
                     radius: 15.64,
                   ),
                   const SizedBox(width: 12),
-
-                  // Building details
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -260,79 +217,57 @@ class BuildingTile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 5),
-          // Floor list (visible when expanded)
-          if (isExpanded) _buildFloorsList(context),
+          if (isExpanded)
+            FloorListWidget(
+              building: building,
+              provider: provider,
+              addedByPhone: addedByPhone,
+              addedById: addedById,
+              addedByName: addedByName,
+            ),
         ],
       ),
     );
   }
+}
 
-  void _showFloorsDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      barrierDismissible: true,
-      builder: (BuildContext context) {
-        final isWideScreen = MediaQuery.of(context).size.width > 800;
+class FloorListWidget extends StatelessWidget {
+  final dynamic building;
+  final SalesManProvider provider;
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
 
-        return Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: isWideScreen ? 600 : MediaQuery.of(context).size.width * 0.9,
-              maxHeight: MediaQuery.of(context).size.height * 0.8,
-            ),
-            child: StatefulBuilder(
-              builder: (context, setState) {
-                return AlertDialog(
-                  backgroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  title: Text(
-                    "Floors in ${building.name}",
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  content: SizedBox(
-                    width: double.maxFinite,
-                    height: MediaQuery.of(context).size.height * 0.6,
-                    child: Scrollbar(
-                      thumbVisibility: true,
-                      radius: const Radius.circular(10),
-                      child: _buildFloorsList(context),
-                    ),
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text("Close"),
-                    ),
-                  ],
-                );
-              },
-            ),
+  const FloorListWidget({
+    super.key,
+    required this.building,
+    required this.provider,
+    required this.addedByPhone,
+    required this.addedById,
+    required this.addedByName,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (building.floorsList == null || building.floorsList.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      children: [
+        for (var floor in building.floorsList)
+          FloorTile(
+            building: building,
+            floor: floor,
+            provider: provider,
+            addedByPhone: addedByPhone,
+            addedById: addedById,
+            addedByName: addedByName,
           ),
-        );
-      },
-    );
-  }
-
-  Widget _buildFloorsList(BuildContext context) {
-    return ListView.builder(
-      shrinkWrap: true,
-      physics: const AlwaysScrollableScrollPhysics(),
-      itemCount: building.floorsList.length,
-      itemBuilder: (context, index) {
-        return FloorTile(
-          building: building,
-          floor: building.floorsList[index],
-          provider: provider,
-          addedByPhone: addedByPhone,
-          addedById: addedById,
-          addedByName: addedByName,
-        );
-      },
+      ],
     );
   }
 }
+
 
 
 class FloorTile extends StatefulWidget {
@@ -438,7 +373,7 @@ class _FloorTileState extends State<FloorTile> {
       itemBuilder: (context, index) {
         final enquiry = widget.floor.enquiries[index];
         return Padding(
-          padding: const EdgeInsets.only(top: 8.0),
+          padding: const EdgeInsets.only(top: 8.0,left: 3,right: 3),
           child: BMPendingOrderDetailCard(
             items: enquiry,
             addedByPhone: widget.addedByPhone,
