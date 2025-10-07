@@ -34,6 +34,7 @@ class BuildingWithFloorsCardList extends StatelessWidget {
         // if (provider.isBuildingLoad) {
         //   return Image.asset('assets/loading.gif', scale: 4.5,);
         // }
+        print( provider.buildingNames.length.toString()+' JKRRKFRF ');
         return ListView.builder(
           cacheExtent: 500,
           shrinkWrap: true,

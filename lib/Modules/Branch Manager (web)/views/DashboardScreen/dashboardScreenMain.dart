@@ -150,7 +150,8 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         branchProvider.fetchAllActivitiesNewCustomerCount();
         branchProvider.fetchBranchInitalActivities('NEW CUSTOMER');
         break;
-      case 20:
+      case 22:
+        branchProvider.resetAndFetchPendingTaskProvider();
         break;
     // add other cases if needed
     }
@@ -179,7 +180,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     AgentScreen(),
     DashboardScreenForAccInBM(),
     HeadCashierScreenBM(),
-    SettlementreportBranch(),
+    SettlementreportBranch(),/// settlement report
     CreditsettlementBranch(),
     CorporateCustomersScreen(),
     BranchRouteScreenBm(),
