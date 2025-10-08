@@ -468,7 +468,6 @@ notifyListeners();
      } else if (type == "pending") {
        pendingBuildingCustomersCount = count;
      }
-     print(' JNDJENFRJFRNJRF '+pendingBuildingCustomersCount.toString());
 
      isBuildingLoad=false;
      notifyListeners();
@@ -529,13 +528,13 @@ notifyListeners();
        // Execute all three queries in parallel instead of sequentially
        final results = await Future.wait([
          // Query 1: Get customers
-         db.collection('CUSTOMERS')
-             .where("DELIVERY_DAY", isEqualTo: today)
-             .where("SECTION", isEqualTo: section)
-             .where("REGION_ID", isEqualTo: regionId)
-             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-             .get(),
+           db.collection('CUSTOMERS')
+                 .where("DELIVERY_DAY", isEqualTo: today)
+               .where("SECTION", isEqualTo: section)
+               .where("REGION_ID", isEqualTo: regionId)
+               .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+             .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+               .get(),
 
          // Query 2: Get bills
          db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
@@ -714,7 +713,6 @@ notifyListeners();
      pendingBuildingCustomersCount=0;
      notifyListeners();
    }
-
 
    // Future<BuildingsData> fetchCancelledSaleCustomers(
    //     DateTime startDate,
@@ -7802,6 +7800,541 @@ bool servicePickUpLoader=false;
       return null;
     }
   }
+
+  DateTime selectedDate = DateTime.now();
+  DateTime currentMonth = DateTime(DateTime.now().year, DateTime.now().month);
+
+    void setDateBmSalesFilter(DateTime date){
+      selectedDate=date;
+    notifyListeners();
+  }
+
+  void setCurrentMonthBmSalesFilter(DateTime date){
+    selectedDate=date;
+    notifyListeners();
+  }
+
+  DateTime? selectedFromDateSalesMenBM;
+  DateTime? selectedToDateSalesMenBM;
+
+  void clearFilterDates(){
+    selectedFromDateSalesMenBM=null;
+    selectedToDateSalesMenBM=null;
+    notifyListeners();
+  }
+
+  Future<void> fromDatePickerSalesMenBM(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateSalesMenBM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedFromDateSalesMenBM) {
+      selectedFromDateSalesMenBM = picked;
+      // Reset to-date if it’s before from-date
+      if (selectedToDateSalesMenBM != null &&
+          selectedToDateSalesMenBM!.isBefore(picked)) {
+        selectedToDateSalesMenBM = null;
+      }
+      notifyListeners();
+    }
+  }
+
+  Future<void> toDatePickerSalesMenBM(BuildContext context,String selectedType,String routeID
+      ,String regionID,String routeNo,String section) async {
+    // ✅ Step 1: Validate if from-date is selected first
+    if (selectedFromDateSalesMenBM == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          backgroundColor: Colors.red,
+          content: Center(child: Text("Please select 'From Date' first.")),
+          duration: Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+
+    // ✅ Step 2: Pick To-Date after From-Date
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateSalesMenBM ?? selectedFromDateSalesMenBM!,
+      firstDate: selectedFromDateSalesMenBM!,
+      lastDate: DateTime(2050),
+    );
+
+    // ✅ Step 3: Validate selection
+    if (picked != null && picked != selectedToDateSalesMenBM) {
+      if (picked.isBefore(selectedFromDateSalesMenBM!)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            backgroundColor: Colors.red,
+            content: Center(child: Text("To Date must be after From Date.")),
+            duration: Duration(seconds: 2),
+          ),
+        );
+        return;
+      }
+
+      selectedToDateSalesMenBM = picked;
+
+      DateTime firstDate = DateTime(selectedToDateSalesMenBM!.year, selectedToDateSalesMenBM!.month, selectedToDateSalesMenBM!.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+      print(selectedFromDateSalesMenBM.toString()+' START DATE ');
+      print(endDate.toString()+' END DATE '+selectedType.toLowerCase());
+
+      fetchSaleBuildingsFromToDatesFilter(
+        context,
+        selectedType.toLowerCase(),
+        selectedFromDateSalesMenBM,
+          endDate,
+        routeID,
+        routeNo,
+        regionID,
+          section);
+      notifyListeners();
+    }
+  }
+
+  /// For Branch manager date wise filter code is below
+
+  Future<void> fetchSaleBuildingsFromToDatesFilter(
+      BuildContext context,
+      String type, // "cancelled", "completed", "pending"
+      DateTime? startDate,
+      DateTime? endDate,
+      String routeId,
+      String routeNumber,
+      String regionId,
+      String section,
+      ) async {
+    // 🔹 Step 1: Validate dates before calling Firestore
+    if (startDate == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please select 'From Date' first."),
+          duration: Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+
+    if (endDate == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please select 'To Date' first."),
+          duration: Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+
+    if (endDate.isBefore(startDate)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("'To Date' must be after 'From Date'."),
+          duration: Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+
+    // 🔹 Step 2: Start loading
+    isBuildingLoad = true;
+    clearHomeCts();
+    notifyListeners();
+
+    try {
+      // 🔹 Step 3: Fetch based on type
+      if (type == "cancelled") {
+        salesBuildingsData = await fetchCancelledSaleCustomersBMFilter(
+          startDate,
+          endDate,
+          routeId,
+          routeNumber,
+          regionId,
+          section,
+        );
+      } else if (type == "completed") {
+        salesBuildingsData = await fetchCompletedSaleCustomersForBMReport(
+          startDate,
+          endDate,
+          routeId,
+          routeNumber,
+          regionId,
+          section,
+        );
+      } else if (type == "pending") {
+        salesBuildingsData = await fetchPendingSaleCustomersBMfilter(
+          startDate,
+          endDate,
+          routeId,
+          routeNumber,
+          regionId,
+          section,
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Invalid type: $type")),
+        );
+        return;
+      }
+
+      // 🔹 Step 4: Filter & count total enquiries
+      filterSalesBuildingsData = salesBuildingsData;
+
+      int count = filterSalesBuildingsData?.buildings.values.fold<int>(
+        0,
+            (total, building) => total +
+            building.floors.values.fold<int>(
+              0,
+                  (floorTotal, floor) => floorTotal + floor.enquiries.length,
+            ),
+      ) ??
+          0;
+
+      if (type == "cancelled") {
+        cancelledBuildingCustomersCount = count;
+      } else if (type == "completed") {
+        completedBuildingCustomersCount = count;
+      } else if (type == "pending") {
+        pendingBuildingCustomersCount = count;
+      }
+
+      print('✅ $type customers count: $count');
+    } catch (e) {
+      print("❌ Error fetching sale buildings ($type): $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Error loading $type buildings: $e")),
+      );
+    } finally {
+      isBuildingLoad = false;
+      notifyListeners();
+    }
+  }
+
+  Future<BuildingsData> fetchCompletedSaleCustomersForBMReport(
+      DateTime startDate,
+      DateTime endDate,
+      String routeId,
+      String routeNumber,
+      String regionId,
+      String section,
+      ) async {
+    isBuildingLoad = true;
+    filterSalesBuildingsData = null;
+    salesBuildingsData = null;
+    notifyListeners();
+
+    try {
+      // 🗓️ Step 1: Generate list of weekdays between startDate and endDate
+      List<String> deliveryDays = [];
+      DateTime current = startDate;
+      while (current.isBefore(endDate.add(const Duration(days: 1)))) {
+        deliveryDays.add(DateFormat('EEEE').format(current));
+        current = current.add(const Duration(days: 1));
+      }
+      deliveryDays = deliveryDays.toSet().toList(); // remove duplicates
+
+      // 🗂️ Step 2: Run queries in parallel
+      final results = await Future.wait([
+        // Query 1: Customers matching ANY weekday in the range
+        db
+            .collection('CUSTOMERS')
+            .where("SECTION", isEqualTo: section)
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("DELIVERY_DAY", whereIn: deliveryDays)
+            .get(),
+
+        // Query 2: Completed bills in the date range
+        db
+            .collection("STOCKS")
+            .doc(routeId)
+            .collection("STOCK_TRANSFER")
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("ADDED_TYPE", isEqualTo: "DSR")
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .orderBy('ADDED_BY_DATE', descending: true)
+            .get(),
+
+        // Query 3: Driver sales in the range
+        db
+            .collection("DRIVER_SALES")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+      ]);
+
+      final customersSnapshot = results[0];
+      final billQuerySnapshot = results[1];
+      final driverSalesSnapshot = results[2];
+
+      // 🧭 Step 3: Build fast lookup maps
+      Map<String, Map<String, dynamic>> customerMap = {};
+      for (var doc in customersSnapshot.docs) {
+        Map<String, dynamic> data = doc.data();
+        data['id'] = doc.id;
+        String customerId = (data["CUSTOMER_ID"] ?? "").toString();
+        if (customerId.isNotEmpty) {
+          customerMap[customerId] = data;
+        }
+      }
+
+      // 🧾 Step 4: Link customers with their latest bill date
+      Map<String, Timestamp> customerBillDates = {};
+      for (var doc in billQuerySnapshot.docs) {
+        String customerId = (doc.data()["CUSTOMER_ID"] ?? "").toString();
+        if (customerId.isNotEmpty && customerMap.containsKey(customerId)) {
+          customerBillDates.putIfAbsent(
+              customerId, () => doc.data()["ADDED_BY_DATE"] as Timestamp);
+        }
+      }
+
+      // 🧩 Step 5: Build sorted customer list
+      List<Map<String, dynamic>> filteredCustomers = customerBillDates.keys.map((customerId) {
+        Map<String, dynamic> customerData = Map.from(customerMap[customerId]!);
+        customerData['BILL_DATE'] = customerBillDates[customerId];
+        return customerData;
+      }).toList();
+
+      filteredCustomers.sort((a, b) {
+        final dateA = a['BILL_DATE'] as Timestamp? ?? Timestamp(0, 0);
+        final dateB = b['BILL_DATE'] as Timestamp? ?? Timestamp(0, 0);
+        return dateB.compareTo(dateA);
+      });
+
+      // 🏢 Step 6: Get building IDs from driver sales
+      Set<String> buildingIdsSet = driverSalesSnapshot.docs
+          .map((doc) => (doc.data()["BUILDING_ID"] ?? "").toString())
+          .where((id) => id.isNotEmpty)
+          .toSet();
+
+      List<String> buildingIds = buildingIdsSet.toList();
+
+      return BuildingsData.fromEnquiries(filteredCustomers, buildingIds);
+    } catch (e) {
+      print('Error fetching completed sale customers: $e');
+      rethrow;
+    } finally {
+      isBuildingLoad = false;
+      notifyListeners();
+    }
+  }
+
+  Future<BuildingsData> fetchCancelledSaleCustomersBMFilter(
+      DateTime startDate,
+      DateTime endDate,
+      String routeId,
+      String routeNumber,
+      String regionId,
+      String section,
+      ) async {
+    isBuildingLoad = true;
+    filterSalesBuildingsData = null;
+    salesBuildingsData = null;
+    notifyListeners();
+
+    try {
+      // 🗓️ Step 1: Generate all weekdays between startDate and endDate
+      List<String> deliveryDays = [];
+      DateTime current = startDate;
+      while (current.isBefore(endDate.add(const Duration(days: 1)))) {
+        deliveryDays.add(DateFormat('EEEE').format(current));
+        current = current.add(const Duration(days: 1));
+      }
+      deliveryDays = deliveryDays.toSet().toList(); // remove duplicates
+
+      // 🗂️ Step 2: Fetch data in parallel for speed
+      final results = await Future.wait([
+        // Query 1: Cancelled bills in the date range
+        db
+            .collection('BILLS')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("SECTION", isEqualTo: section)
+            .where("STATUS", isEqualTo: "CANCELLED")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("ADDED_BY_DATE", descending: true)
+            .get(),
+
+        // Query 2: Completed bills in the same date range
+        db
+            .collection("STOCKS")
+            .doc(routeId)
+            .collection("STOCK_TRANSFER")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("SECTION", isEqualTo: section)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // Query 3: Fetch customers by delivery day (to match actual customers for the date range)
+        db
+            .collection('CUSTOMERS')
+            .where("SECTION", isEqualTo: section)
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("DELIVERY_DAY", whereIn: deliveryDays)
+            .get(),
+      ]);
+
+      final cancelledSnapshot = results[0];
+      final completedSnapshot = results[1];
+      final customersSnapshot = results[2];
+
+      // 🧭 Step 3: Build customer lookup for fast mapping
+      Map<String, Map<String, dynamic>> customerMap = {};
+      for (var doc in customersSnapshot.docs) {
+        Map<String, dynamic> data = doc.data();
+        data['id'] = doc.id;
+        String customerId = (data["CUSTOMER_ID"] ?? "").toString();
+        if (customerId.isNotEmpty) {
+          customerMap[customerId] = data;
+        }
+      }
+
+      // 🧾 Step 4: Process cancelled bills
+      List<Map<String, dynamic>> cancelledData = [];
+      Set<String> cancelledCustomerIds = {};
+
+      for (var doc in cancelledSnapshot.docs) {
+        final data = doc.data();
+        data['id'] = doc.id;
+
+        String customerId = (data["CUSTOMER_ID"] ?? "").toString();
+        if (customerId.isNotEmpty && customerMap.containsKey(customerId)) {
+          cancelledData.add(data);
+          cancelledCustomerIds.add(customerId);
+        }
+      }
+
+      // 🧩 Step 5: Exclude customers who have completed bills
+      Set<String> completedCustomerIds = completedSnapshot.docs
+          .map((doc) => (doc.data()["CUSTOMER_ID"] ?? "").toString())
+          .where((id) => id.isNotEmpty)
+          .toSet();
+
+      final filteredData = cancelledData
+          .where((data) => !completedCustomerIds.contains(data["CUSTOMER_ID"]))
+          .toList();
+
+      // ✅ Step 6: Return final mapped structure
+      return BuildingsData.fromEnquiries(filteredData, []);
+    } catch (e) {
+      print('Error fetching cancelled sale customers: $e');
+      rethrow;
+    } finally {
+      isBuildingLoad = false;
+      notifyListeners();
+    }
+  }
+
+  Future<BuildingsData> fetchPendingSaleCustomersBMfilter(
+      DateTime startDate,
+      DateTime endDate,
+      String routeId,
+      String routeNumber,
+      String regionId,
+      String section,
+      ) async {
+    isBuildingLoad = true;
+    filterSalesBuildingsData = null;
+    salesBuildingsData = null;
+    notifyListeners();
+
+    try {
+      // Step 1: Generate all weekdays between startDate and endDate
+      List<String> deliveryDays = [];
+      DateTime current = startDate;
+      while (current.isBefore(endDate.add(const Duration(days: 1)))) {
+        deliveryDays.add(DateFormat('EEEE').format(current));
+        current = current.add(const Duration(days: 1));
+      }
+      deliveryDays = deliveryDays.toSet().toList(); // remove duplicates
+
+      // Step 2: Fetch data in parallel
+      final results = await Future.wait([
+        // Customers with delivery day in range
+        db.collection('CUSTOMERS')
+            .where("SECTION", isEqualTo: section)
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+            .where("DELIVERY_DAY", whereIn: deliveryDays)
+            .get(),
+
+        // Stock transfer/bills in date range
+        db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .get(),
+
+        // Driver sales in date range
+        db.collection("DRIVER_SALES")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+      ]);
+
+      final customersSnapshot = results[0];
+      final billQuerySnapshot = results[1];
+      final driverSalesSnapshot = results[2];
+
+      // Step 3: Map customer data
+      Map<String, Map<String, dynamic>> customerMap = {};
+      for (var doc in customersSnapshot.docs) {
+        Map<String, dynamic> data = doc.data();
+        data['id'] = doc.id;
+        String customerId = (data["CUSTOMER_ID"] ?? "").toString();
+        if (customerId.isNotEmpty) customerMap[customerId] = data;
+      }
+
+      // Step 4: Collect billed customer IDs
+      Set<String> billedCustomerIds = billQuerySnapshot.docs
+          .map((doc) => (doc.data()["CUSTOMER_ID"] ?? "").toString())
+          .where((id) => id.isNotEmpty)
+          .toSet();
+
+      // Step 5: Filter pending customers
+      List<Map<String, dynamic>> filteredCustomers = customerMap.values
+          .where((cust) => !billedCustomerIds.contains(cust["CUSTOMER_ID"]))
+          .toList();
+
+      // Step 6: Get building IDs from driver sales
+      Set<String> buildingIdsSet = driverSalesSnapshot.docs
+          .map((doc) => (doc.data()["BUILDING_ID"] ?? "").toString())
+          .where((id) => id.isNotEmpty)
+          .toSet();
+
+      List<String> buildingIds = buildingIdsSet.toList();
+
+      return BuildingsData.fromEnquiries(filteredCustomers, buildingIds);
+    } catch (e) {
+      print('Error fetching pending sale customers: $e');
+      rethrow;
+    } finally {
+      isBuildingLoad = false;
+      notifyListeners();
+    }
+  }
+
+
+
 
 
 }
