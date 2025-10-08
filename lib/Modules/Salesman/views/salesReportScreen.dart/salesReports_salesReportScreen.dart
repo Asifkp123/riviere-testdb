@@ -456,7 +456,10 @@ class SalesReportForSalesMan extends StatelessWidget {
                                                   text: '${items.name}',
                                                   fontSize: font11,
                                                 ),
-
+                                                Text_Widget(
+                                                  text: '${items.price} AED',
+                                                  fontSize: font11,
+                                                ),
                                               ],
                                             ),
                                           );

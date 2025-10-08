@@ -161,6 +161,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
+
+  Future<void> selectCategoryListing() async {
+    // thisPage.value = 'listing';
+    _selectedCategory = 'Phone Orders';
+    // _currentPage = 1;
+
+    // Execute fetch action for the selected category
+    // await executeFetchAction(category, context);
+
+    // Only notify listeners for ChangeNotifier properties, not ValueNotifier
+    notifyListeners();
+  }
+
   // Assign to check Box.......
 
   bool isSalesmanSelected = false;
@@ -6589,6 +6602,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<ActivityModel> filterActivityList = [];
 
   TextEditingController activitySearchController = TextEditingController();
+  TextEditingController activitySearchNewController = TextEditingController();
+  void clearActivityController(){
+     activitySearchNewController.clear();
+     notifyListeners();
+  }
+
 
   int pendingCount = 0;
   int resolvedCount = 0;
@@ -6720,6 +6739,39 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   void fetchInitalActivitySearch(String type) {
+
+
+    if(type=="Phone Orders"){
+      type="PHONEORDER";
+    }
+    else if( type=="Tickets Raised"){
+      type="TICKET";
+    }
+    else if( type=="Location Shifted"){
+      type="SHIFT_LOCATION";
+    }
+    else if( type=="Return Product"){
+      type="PRODUCT RETURN";
+    }
+    else if( type=="Service Request"){
+      type="SERVICE_REQUEST";
+    }
+    else if( type=="New Customer"){
+      type="NEW_CUSTOMER";
+    }
+    else if( type=="New Connection"){
+      type="NEW_CONNECTION";
+    }
+    else if( type=="Other"){
+      type="OTHERCALL";
+    }
+    else if( type=="On Vacation"){
+      type="MARK VACATION";
+    }
+
+
+
+
     // Set some initial filter values
 
     // Apply the filter and fetch data
@@ -6919,10 +6971,38 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
 // You might want to add a function to re-fetch initial data after resetting
-  void resetAndFetchActivities(String callType) {
-    print(callType + "asdasdasdads");
+  void resetAndFetchActivities(String type) {
+    if(type=="Phone Orders"){
+      type="PHONEORDER";
+    }
+    else if( type=="Tickets Raised"){
+      type="TICKET";
+    }
+    else if( type=="Location Shifted"){
+      type="SHIFT_LOCATION";
+    }
+    else if( type=="Return Product"){
+      type="PRODUCT RETURN";
+    }
+    else if( type=="Service Request"){
+      type="SERVICE_REQUEST";
+    }
+    else if( type=="New Customer"){
+      type="NEW_CUSTOMER";
+    }
+    else if( type=="New Connection"){
+      type="NEW_CONNECTION";
+    }
+    else if( type=="Other"){
+      type="OTHERCALL";
+    }
+    else if( type=="On Vacation"){
+      type="MARK VACATION";
+    }
+
+
     resetActivityFilters();
-    fetchInitalActivities(callType);
+    fetchInitalActivities(type);
     isActivityFilterActive = false;
     notifyListeners();
   }
@@ -11226,7 +11306,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'SUB_DETAILS_ISSUE': _subDetailComplaint,
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
-        'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
+        // 'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
+      'ASSIGNED_STAFF_ID' : selectedAgents.isNotEmpty ? selectedAgents.map((a) => a.agentID).toList()
+          : selectedExecutive.map((a) => a.agentID).toList(),
         'COMPLAINT_BRIEF': complaintBrief ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': FieldValue.serverTimestamp(),
@@ -14130,6 +14212,9 @@ print("data['DSR_BOTTLES']");
     // Merge into the document
     await custRef.set({'previousRoutes': routes}, SetOptions(merge: true));
   }
+
+
+
   Future<TicketResult> addShiftLocation(
       String customerId,
       BuildContext context,

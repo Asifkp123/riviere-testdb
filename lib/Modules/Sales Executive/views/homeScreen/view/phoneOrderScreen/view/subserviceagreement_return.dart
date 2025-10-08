@@ -331,7 +331,6 @@ class SubServiceAgreementReturn extends StatelessWidget {
                   // ✅ Enforce “keep at least one bottle unreturned” rule
                   if (fromShiftLocation == "NO" && totalReturnIfApplied > totalBottles - 1) {
                     showSnackbar(context, 'You must keep at least one bottle unreturned.');
-
                     // revert to old valid value
                     salesmanPro.returnDepositController.text =
                         salesmanPro.fiveGallonReturnDeposit.toString();

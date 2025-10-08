@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -19,8 +20,6 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<CreatephoneorderscreenProvider>(context, listen: false);
-
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Stack(
@@ -49,6 +48,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                     ),
                   ),
                 ),
+
                 Consumer<SalesManProvider>(
                     builder: (context3,salesmanPro,child) {
                       return ListView.builder(
@@ -57,12 +57,14 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context59, int index) {
                             var item =salesmanPro.petBottlesWithTissueList[index];
+
                             return InkWell(
                               onTap: () {
                                 if(item.isSelected){
                                   salesmanPro.unselectPetBottlesAndTissue(item.productId);
                                 }else{
                                   salesmanPro.selectPetBottlesAndTissue(item.productId);
+                                  // salesmanPro.saveEditedPrices();
                                   Navigator.pop(context);
                                 }
                                 salesmanPro.salesDetailsGrandTotalSum(customerData);
@@ -88,7 +90,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                           height: height / 19,
                                           width: width / 8,
                                           margin: const EdgeInsets.only(right: 10),
-                                          padding: EdgeInsets.all(6),
+                                          padding: const EdgeInsets.all(6),
                                           decoration: BoxDecoration(
                                             borderRadius: BorderRadius.circular(10),
                                             boxShadow: const [
@@ -105,11 +107,66 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                         text:item.productName,
                                         fontSize: font12,
                                       ),
-                                      Spacer(),
-                                      Text_Widget(
-                                        text: '${item.price} AED',
-                                        fontSize: font12,
-                                      )
+                                      const Spacer(),
+                                      // Text_Widget(
+                                      //   text: '${item.price} AED',
+                                      //   fontSize: font12,
+                                      // )
+
+                                  SizedBox(
+                                    width: 88,
+                                    height: 40,
+                                    child: TextFormField(
+                                      controller: item.priceController,
+                                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                      textAlign: TextAlign.right,
+                                      style:  GoogleFonts.poppins(
+                                          fontSize: 13
+                                      ),
+                                      decoration: InputDecoration(
+                                        suffixText: 'AED',
+                                        suffixStyle: GoogleFonts.poppins(
+                                          fontSize: 12
+                                        ),
+                                        contentPadding: const EdgeInsets.symmetric(
+                                            vertical: 0, horizontal: 10),
+                                        border: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                      ),
+                                      onChanged: (value) {
+                                        // If the field is empty, set it to 10
+                                        if (value.isEmpty) {
+                                          item.priceController.text = '10';
+                                          item.priceController.selection = TextSelection.fromPosition(
+                                              const TextPosition(offset: 2)); // cursor at end
+                                          salesmanPro.setEditedPrice(item.productId, 10, updateController: false);
+                                          return;
+                                        }
+
+                                        // Parse the number
+                                        double? newPrice = double.tryParse(value);
+                                        if (newPrice == null) return; // invalid input, ignore
+                                        if (newPrice < 8) {
+                                          item.priceController.text = '8.0';
+                                          item.priceController.selection = TextSelection.fromPosition(
+                                              const TextPosition(offset: 1));
+                                          salesmanPro.setEditedPrice(item.productId, 8, updateController: false);
+                                        } else if (newPrice > 10) {
+                                          item.priceController.text = '10.0';
+                                          item.priceController.selection = TextSelection.fromPosition(
+                                              const TextPosition(offset: 2));
+                                          salesmanPro.setEditedPrice(item.productId, 10, updateController: false);
+                                        } else {
+                                          // Valid input within 8-10
+                                          salesmanPro.setEditedPrice(item.productId, newPrice, updateController: false);
+                                        }
+                                      },
+
+
+                                    ),
+                                    ),
+
                                     ],
                                   )),
                             );
