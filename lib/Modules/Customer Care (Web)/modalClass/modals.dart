@@ -436,7 +436,7 @@ class ServiceAgreementModel {
 
 class ServiceRequestModel{
   int? serialNumber;
- final Map<String,dynamic> products;
+  final Map<String, dynamic> products;
  final String complaint;
  final String complaintBrief;
  final String customerName;
@@ -477,14 +477,14 @@ class ServiceRequestModel{
     }
 
     return ServiceRequestModel(
-      complaint: map["COMPLAINT"] ?? map["COMPLAINT_TITLE"] ?? "",
-      complaintBrief: map["COMPLAINT_BRIEF"] ?? map["COMPLAINT_DETAILS"] ?? "",
+      complaint: map["MAIN_ISSUE"] ?? "",
+      complaintBrief: map["COMPLAINT_BRIEF"] ?? "",
       customerName: map["CUSTOMER_NAME"] ?? "",
       customerId: map["CUSTOMER_ID"] ?? "",
       region: map["REGION"] ?? "",
-      route: map["ROUTE"] ?? map["ROUTE_NUMBER"] ?? "",
+      route: map["ROUTE_NUMBER"] ?? "",
       salesMan: map["PICKED_UP_BY"] ?? "",
-      pickupDate: getDate(map['PICKED_UP_TIMESTAMP'] ?? map['CREATED_AT']),
+      pickupDate: getDate(map['PICKED_UP_TIMESTAMP']),
       pendingDate: getDate(map['PENDING_TIMESTAMP']),
       postponedDate: getDate(map['POSTPONED_DATE_TIME']),
       servicedDate: getDate(map['SERVICE_TIME']),
