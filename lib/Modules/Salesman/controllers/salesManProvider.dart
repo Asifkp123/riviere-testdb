@@ -3088,7 +3088,9 @@ notifyAgreementPdf(bool value){
        for (var coupon in couponsDataList.where((item) => item.isSelected)) {
          couponMap[coupon.couponName] = createCouponMap(coupon, customerData.route, key);
        }
+
        salesMap["COUPON_DATA"] = couponMap;
+       salesMap["COUPON_AMOUNT"] = couponsDataList.where((item) => item.isSelected).fold(0.0, (total, product) => total + (product.couponPrice));
        if (isCancelAgreement == "YES") {
          // Check if there are any lost items
          bool hasLostItems = getSelectedLostAgreementItems().any((item) => item.salesCount > 0) || lostDepositQuantity != 0;

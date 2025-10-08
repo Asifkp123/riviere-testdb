@@ -123,7 +123,8 @@ for(var element in filterSalesByCardList){
       totalCancelledSalesAmount = 0;
       creditCustomerCountNew = 0;
       creditAmount = 0;
-
+      totalCouponBookSaleAmount = 0;
+      totalCouponBookSaleCount = 0;
       print("user id $userId");
 
       // Base queries
@@ -178,6 +179,10 @@ for(var element in filterSalesByCardList){
         // Negative return amounts
         serviceAgreementsBaseQuery.where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
             .where("RETURN_AMOUNT", isLessThan: 0).count().get(),
+
+        billsBaseQuery.aggregate(sum('COUPON_AMOUNT')).get(),
+        billsBaseQuery.where("COUPON_AMOUNT", isGreaterThan: 0).count().get(),
+
       ]);
 
       // Assign values
@@ -204,6 +209,10 @@ for(var element in filterSalesByCardList){
       creditCustomerCountNew = results[15].count ?? 0;
       // creditAmount already assigned above
       depositReturnedCount = results[17].count ?? 0;
+
+
+      totalCouponBookSaleAmount = results[18].getSum('COUPON_AMOUNT') ?? 0;
+      totalCouponBookSaleCount = results[19].count ?? 0;
 
       print("✅ totalSalesByCashAmount $totalSalesByCashAmount"); // should now match real value
 
@@ -577,7 +586,7 @@ for(var element in filterSalesByCardList){
               }
 
               // 🔥 Add coupon data once per bill for this product
-              const String targetCouponId = "jlF5yY9fDIyZsLNW7yPA";
+              const String targetCouponId = "1759827285509";
               const String targetProductId = "1747819277742";
 
               if (productId == targetProductId) {
@@ -1065,7 +1074,8 @@ for(var item in filterCorporateReportList){
       String userId,
       DateTime startDate,
       DateTime endDate,
-      ) async {
+      )
+  async {
     try {
       final results = await Future.wait([
       db.collection("BILLS")
@@ -1295,6 +1305,154 @@ for(var item in filterCorporateReportList){
         element.roomNumber.toString().contains(query) ||
         element.floorNumber.toString().contains(query)).toList();
     notifyListeners();
+  }
+
+
+  /// fetch coupon book sale ...........
+  double totalCouponBookSaleDetails = 0;
+  int totalCouponBookSaleCountDetails = 0;
+  List<SalesReportModelForSe> couponBookSaleReportList = [];
+  List<SalesReportModelForSe> filterCouponBookSaleReportList = [];
+  TextEditingController couponBookSaleDateCt = TextEditingController();
+  void setCouponBookSaleDefault(DateTime date) {
+    selectedDashboardDate = date;
+    couponBookSaleDateCt.text = DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+
+  void searchCouponBookSaleReport(String query) {
+    if (query.isEmpty) {
+      filterCouponBookSaleReportList.clear();
+      filterCouponBookSaleReportList.addAll(couponBookSaleReportList);
+    } else {
+      filterCouponBookSaleReportList = couponBookSaleReportList.where((item) {
+        return item.customerName.toLowerCase().contains(query.toLowerCase()) ||
+            item.buildingName.toLowerCase().contains(query.toLowerCase()) ||
+            item.phone.contains(query);
+      }).toList();
+    }
+    notifyListeners();
+  }
+
+
+  void couponBookSaleExpand(int index) {
+    filterCouponBookSaleReportList[index].isExpandedList =
+    !filterCouponBookSaleReportList[index].isExpandedList;
+    notifyListeners();
+  }
+
+
+  Map<String, int> couponSalesQuantityMap = {};
+  Future<void> fetchCouponBookSalesData(
+      String userId, DateTime startDate, DateTime endDate)
+  async {
+    try {
+      final results = await Future.wait([
+        db
+            .collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("COUPON_AMOUNT", isGreaterThan: 0)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .count()
+            .get(),
+        db
+            .collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('COUPON_AMOUNT'))
+            .get(),
+      ]);
+
+      totalCouponBookSaleCountDetails = results[0].count ?? 0;
+      totalCouponBookSaleDetails = results[1].getSum('COUPON_AMOUNT') ?? 0;
+
+      final snapshot = await db
+          .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON_AMOUNT", isGreaterThan: 0)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      couponBookSaleReportList.clear();
+      filterCouponBookSaleReportList.clear();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var element in snapshot.docs) {
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          couponBookSaleReportList.add(SalesReportModelForSe.fromMap(map));
+        }
+
+        filterCouponBookSaleReportList.addAll(couponBookSaleReportList);
+        print("Coupon Book Sale List Length: ${filterCouponBookSaleReportList.length}");
+      } else {
+        print("No coupon book sales found in this range.");
+      }
+    } catch (e) {
+      print("Error fetching coupon book sale data: $e");
+    } finally {
+      notifyListeners();
+    }
+  }
+
+
+  Future<void> fetchCouponBookSalesDataForCurrent(
+      String userId, DateTime startDate, DateTime endDate) async {
+    try {
+      final snapshot = await db
+          .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON_AMOUNT", isGreaterThan: 0)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      couponSalesQuantityMap.clear();
+      totalCouponBookSaleCountDetails = 0;
+      totalCouponBookSaleDetails = 0;
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+          couponBookSaleReportList.add(SalesReportModelForSe.fromMap(map));
+          totalCouponBookSaleCountDetails++;
+          totalCouponBookSaleDetails += (map["COUPON_AMOUNT"] ?? 0);
+          if (map["COUPON_DATA"] != null) {
+            Map<String, dynamic> couponData = map["COUPON_DATA"];
+
+            couponData.forEach((key, value) {
+              if (value is Map) {
+                String couponId = value["COUPON_ID"] ?? "";
+                int quantity = value["QUANTITY"] ?? 0;
+
+                if (couponId.isNotEmpty) {
+                  couponSalesQuantityMap[couponId] =
+                      (couponSalesQuantityMap[couponId] ?? 0) + quantity;
+                }
+              }
+            });
+          }
+        }
+
+        filterCouponBookSaleReportList.addAll(couponBookSaleReportList);
+      } else {
+        print("No coupon book sales found");
+      }
+    } catch (e) {
+      print(" Error: $e");
+    } finally {
+      notifyListeners();
+    }
+  }
+
+  int getCouponSoldQuantity(String couponId) {
+    return couponSalesQuantityMap[couponId] ?? 0;
   }
 
 }

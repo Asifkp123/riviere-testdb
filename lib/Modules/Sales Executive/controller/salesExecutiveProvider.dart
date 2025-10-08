@@ -2463,6 +2463,7 @@ if(fromWhere == "NEW"){
     // Add product and payment defaults
     salesMap["PRODUCTS"] = productsMap;
     salesMap["COUPON_DATA"] = couponMap;
+    salesMap["COUPON_AMOUNT"] = salesManProvider.getSelectedCouponItems().fold(0.0, (total, product) => total + (product.couponPrice));
     salesMap["CASH"] = 0.0;
     salesMap["CREDIT"] = 0.0;
     salesMap["CARD"] = 0.0;

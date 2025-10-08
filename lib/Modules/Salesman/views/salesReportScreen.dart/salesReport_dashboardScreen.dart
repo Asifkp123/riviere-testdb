@@ -416,6 +416,27 @@ class salesReport_dashboardScreen extends StatelessWidget {
             );
           }
         ),
+        Consumer<SaleReportScreenProvider>(
+          builder: (context22, reportPro, child) {
+            return InkWell(
+              onTap: () {
+                DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
+                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                reportPro.setCouponBookSaleDefault(day);
+                reportPro.fetchCouponBookSalesData(userId, firstDate, endDate);
+                callNext(CouponBookSaleScreen(userId: userId), context);
+              },
+              child: Container_Widget(
+                backgroundColor: Colors.blue[100]!,
+                title: 'Coupon Book Sale',
+                paymentData: "${reportPro.amountFormat(reportPro.totalCouponBookSaleAmount)}AED",
+                countData: reportPro.totalCouponBookSaleCount.toString(),
+                textColor: Colors.blue[900]!
+              ),
+            );
+          },
+        ),
         // InkWell(
         //   onTap:(){
         //     Navigator.push(

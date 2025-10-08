@@ -810,7 +810,8 @@ class _LoopScreenState extends State<LoopScreen> {
                       // clearStockById("1749710106477");
                       // clearStockById("1749710106477");
                       // deleteProduct("1752650742112");
-                      testPro.addProductsToStocksSubcollection();
+                      // testPro.addProductsToStocksSubcollection();
+                      onAlbarshaButtonClick();
                       // deleteBillsByRoute("8181");
                       // addRegionForAllProducts("Test Region");
 
@@ -1316,106 +1317,248 @@ addCouponsToDb(){
 
 }
 
-addCouponsToDbLatest() async {
+// Function with region parameters
+addCouponsToDbLatest({
+  required String regionName,
+  required String regionId,
+}) async {
   final db = FirebaseFirestore.instance;
 
-  // Data from your Excel
+  Map<String, Map<String, int>> regionalPrices = {
+    "Abu Dhabi": {
+      "A": 65, "B": 160, "C": 320, "J": 425, "J": 375,
+      "K": 60, "L": 150, "M": 320, "R": 70, "S": 175,
+      "T": 350, "N": 250, "P": 500, "U": 290, "V": 100,
+      "W": 160, "G": 50, "Q": 100, "X": 175, "Y": 350
+    },
+    "Dubai": {
+      "A": 70, "B": 175, "C": 350, "J": 425, "J": 375,
+      "K": 60, "L": 150, "M": 320, "R": 70, "S": 175,
+      "T": 350, "N": 250, "P": 500, "U": 290, "V": 100,
+      "W": 160, "G": 50, "Q": 0, "X": 175, "Y": 350
+    },
+    "Sharjah": {
+      "A": 70, "B": 175, "C": 350, "J": 425, "J": 375,
+      "K": 60, "L": 150, "M": 320, "R": 70, "S": 175,
+      "T": 350, "N": 250, "P": 500, "U": 290, "V": 100,
+      "W": 160, "G": 50, "Q": 0, "X": 175, "Y": 350
+    },
+    "Al Ain": {
+      "A": 60, "B": 150, "C": 300, "J": 425, "J": 375,
+      "K": 0, "L": 0, "M": 0, "R": 0, "S": 0,
+      "T": 0, "N": 250, "P": 500, "U": 0, "V": 100,
+      "W": 0, "G": 0, "Q": 0, "X": 0, "Y": 0
+    },
+    "Ajman": {
+      "A": 65, "B": 155, "C": 0, "J": 425, "J": 0,
+      "K": 0, "L": 0, "M": 0, "R": 0, "S": 0,
+      "T": 0, "N": 250, "P": 500, "U": 0, "V": 100,
+      "W": 0, "G": 0, "Q": 0, "X": 0, "Y": 0
+    },
+  "Al Barsha": {
+      "A": 65, "B": 155, "C": 0, "J": 425, "J": 0,
+      "K": 54, "L": 76, "M": 0, "R": 3, "S": 0,
+      "T": 0, "N": 250, "P": 500, "U": 0, "V": 100,
+      "W": 7, "G": 4, "Q": 89, "X": 9, "Y": 0
+    },
+  };
+
   List<Map<String, dynamic>> coupons = [
     {
-      "ITEM": "A Coupon 10+1",
-      "PRICE": {"AUH": 65, "DXB": 70, "SHJ": 70, "AIN": 60, "FUJ": 65}
+      "SERIAL_NUMBER": 'A',
+      "NAME": "A Coupon 10+1",
+      "DESCRIPTION": "A Coupon 10+1",
+      "BOTTLE_COUNT": 0,
     },
     {
-      "ITEM": "B Coupon 25+3",
-      "PRICE": {"AUH": 160, "DXB": 175, "SHJ": 175, "AIN": 150, "FUJ": 155}
+      "SERIAL_NUMBER": 'B',
+      "NAME": "B Coupon 25+3",
+      "DESCRIPTION": "B Coupon 25+3",
+      "BOTTLE_COUNT": 0,
     },
     {
-      "ITEM": "C Coupon 50+8",
-      "PRICE": {"AUH": 320, "DXB": 350, "SHJ": 350, "AIN": 300}
+      "SERIAL_NUMBER": 'C',
+      "NAME": "C Coupon 50+8",
+      "DESCRIPTION": "C Coupon 50+8",
+      "BOTTLE_COUNT": 0,
     },
     {
-      "ITEM": "J Coupon- 28+Cooler (AED 425)",
-      "PRICE": {"AUH": 425, "DXB": 425, "SHJ": 425, "AIN": 425, "FUJ": 425}
+      "SERIAL_NUMBER": 'J',
+      "NAME": "J Coupon- 28+Cooler (AED 425)",
+      "DESCRIPTION": "28 Bottles + Cooler",
+      "BOTTLE_COUNT": 0,
     },
     {
-      "ITEM": "J Coupon- 28+Cooler (AED 375)",
-      "PRICE": {"AUH": 375, "DXB": 375, "SHJ": 375, "AIN": 375}
+      "SERIAL_NUMBER": 'J',
+      "NAME": "J Coupon- 28+Cooler (AED 375)",
+      "DESCRIPTION": "28 Bottles + Cooler",
+      "BOTTLE_COUNT": 0,
     },
     {
-      "ITEM": "K Coupon 10+2",
-      "PRICE": {"AUH": 60, "DXB": 60, "SHJ": 60}
+      "SERIAL_NUMBER": 'K',
+      "NAME": "K Coupon 10+2",
+      "DESCRIPTION": "K Coupon 10+2",
+      "BOTTLE_COUNT": 0,
     },
     {
-      "ITEM": "L Coupon 25+6",
-      "PRICE": {"AUH": 150, "DXB": 150, "SHJ": 150}
+      "SERIAL_NUMBER": 'L',
+      "NAME": "L Coupon 25+6",
+      "DESCRIPTION": "L Coupon 25+6",
+      "BOTTLE_COUNT": 0,
     },
     {
-      "ITEM": "M Coupon 50+15",
-      "PRICE": {"AUH": 320, "DXB": 320, "SHJ": 320}
+      "SERIAL_NUMBER": 'M',
+      "NAME": "M Coupon 50+15",
+      "DESCRIPTION": "M Coupon 50+15",
+      "BOTTLE_COUNT": 0,
     },
     {
-      "ITEM": "R Coupon 10+2",
-      "PRICE": {"AUH": 70, "DXB": 70, "SHJ": 70}
+      "SERIAL_NUMBER": 'R',
+      "NAME": "R Coupon 10+2",
+      "DESCRIPTION": "R Coupon 10+2",
+      "BOTTLE_COUNT": 0,
     },
     {
-      "ITEM": "S Coupon 25+6",
-      "PRICE": {"AUH": 175, "DXB": 175, "SHJ": 175}
+      "SERIAL_NUMBER": 'S',
+      "NAME": "S Coupon 25+6",
+      "DESCRIPTION": "S Coupon 25+6",
+      "BOTTLE_COUNT": 31,
     },
     {
-      "ITEM": "T Coupon 50+15",
-      "PRICE": {"AUH": 350, "DXB": 350, "SHJ": 350}
+      "SERIAL_NUMBER": 'T',
+      "NAME": "T Coupon 50+15",
+      "DESCRIPTION": "T Coupon 50+15",
+      "BOTTLE_COUNT": 0,
     },
     {
-      "ITEM": "N Coupon 50 leafs",
-      "PRICE": {"AUH": 250, "DXB": 250, "SHJ": 250, "AIN": 250, "FUJ": 250}
+      "SERIAL_NUMBER": 'N',
+      "NAME": "N Coupon 50 leafs",
+      "DESCRIPTION": "N Coupon 50 leafs",
+      "BOTTLE_COUNT": 0,
     },
     {
-      "ITEM": "P Coupon 100 leafs",
-      "PRICE": {"AUH": 500, "DXB": 500, "SHJ": 500, "AIN": 500, "FUJ": 500}
+      "SERIAL_NUMBER": 'P',
+      "NAME": "P Coupon 100 leafs",
+      "DESCRIPTION": "P Coupon 100 leafs",
+      "BOTTLE_COUNT": 0,
     },
     {
-      "ITEM": "U Coupon Cooler - 11",
-      "PRICE": {"AUH": 290, "DXB": 290, "SHJ": 290}
+      "SERIAL_NUMBER": 'U',
+      "NAME": "U Coupon Cooler - 11",
+      "DESCRIPTION": "11 Bottles + Cooler",
+      "BOTTLE_COUNT": 0,
     },
     {
-      "ITEM": "20 Leafs Coupon V",
-      "PRICE": {"AUH": 100, "DXB": 100, "SHJ": 100, "AIN": 100, "FUJ": 100}
+      "SERIAL_NUMBER": 'V',
+      "NAME": "20 Leafs Coupon V",
+      "DESCRIPTION": "20 Leafs Coupon V",
+      "BOTTLE_COUNT": 0,
     },
     {
-      "ITEM": "W Coupon 25+5",
-      "PRICE": {"AUH": 160, "DXB": 160, "SHJ": 160}
+      "SERIAL_NUMBER": 'W',
+      "NAME": "W Coupon 25+5",
+      "DESCRIPTION": "W Coupon 25+5",
+      "BOTTLE_COUNT": 0,
     },
     {
-      "ITEM": "G Coupon 10 Leafs",
-      "PRICE": {"AUH": 50, "DXB": 50, "SHJ": 50}
+      "SERIAL_NUMBER": 'G',
+      "NAME": "G Coupon 10 Leafs",
+      "DESCRIPTION": "G Coupon 10 Leafs",
+      "BOTTLE_COUNT": 0,
     },
     {
-      "ITEM": "20 Leafs Coupon Q",
-      "PRICE": {"AUH": 100}
+      "SERIAL_NUMBER": 'Q',
+      "NAME": "20 Leafs Coupon Q",
+      "DESCRIPTION": "20 Leafs Coupon Q",
+      "BOTTLE_COUNT": 0,
     },
     {
-      "ITEM": "X Coupon 25+13",
-      "PRICE": {"AUH": 175, "DXB": 175, "SHJ": 175}
+      "SERIAL_NUMBER": 'X',
+      "NAME": "X Coupon 25+10",
+      "DESCRIPTION": "X Coupon 25+10",
+      "BOTTLE_COUNT": 0,
     },
     {
-      "ITEM": "Y Coupon 50+25",
-      "PRICE": {"AUH": 350, "DXB": 350, "SHJ": 350}
+      "SERIAL_NUMBER": 'Y',
+      "NAME": "Y Coupon 50+25",
+      "DESCRIPTION": "Y Coupon 50+25",
+      "BOTTLE_COUNT": 0,
     },
   ];
 
+  Map<String, int> pricesForRegion = regionalPrices[regionName] ?? {};
   for (var coupon in coupons) {
+    String serialNumber = coupon["SERIAL_NUMBER"];
+    int price = pricesForRegion[serialNumber] ?? 0;
+
+    String docId = DateTime.now().millisecondsSinceEpoch.toString();
+
+    await Future.delayed(Duration(milliseconds: 2));
     Map<String, dynamic> couponData = {
-      "COUPON_IMAGE":
-      "https://firebasestorage.googleapis.com/v0/b/riviere-a1ff4.firebasestorage.app/o/coupen_Img.png?alt=media&token=d793df20-4c5a-4ef4-9a39-9e959b398575",
-      "NAME": coupon["ITEM"],
-      "ITEM_DESCRIPTION": coupon["ITEM"],
-      "REGIONAL_PRICE": coupon["PRICE"],
+      "BOTTLE_COUNT": coupon["BOTTLE_COUNT"],
+      "COUPON_ID": docId,
+      "COUPON_IMAGE": "https://firebasestorage.googleapis.com/v0/b/riviere-a1ff4.firebasestorage.app/o/coupen_Img.png?alt=media&token=d793df20-4c5a-4ef4-9a39-9e959b398575",
+      "COUPON_PRICE": price,
+      "DESCRIPTION": coupon["DESCRIPTION"],
+      "NAME": coupon["NAME"],
+      "REGION": regionName,
+      "REGION_ID": regionId,
+      "SERIAL_NUMBER": serialNumber,
       "SYMBOL": "AED",
     };
 
-    await db.collection("test_coupons").add(couponData);
+    await db.collection("COUPONS").doc(docId).set(couponData);
+
+    print("✅ Added: ${coupon["NAME"]} | Region: $regionName | Price: $price AED");
   }
+
+  print("🎉 All coupons added successfully to $regionName!");
 }
+
+
+void onAbuDhabiButtonClick() {
+  addCouponsToDbLatest(
+    regionName: "Abu Dhabi",
+    regionId: "1739871723728000",
+  );
+}
+
+void onDubaiButtonClick() {
+  addCouponsToDbLatest(
+    regionName: "Dubai",
+    regionId: "1739871714485000",
+  );
+}
+
+void onSharjahButtonClick() {
+  addCouponsToDbLatest(
+    regionName: "Sharjah",
+    regionId: "1739871741817000",
+  );
+}
+
+void onAlAinButtonClick() {
+  addCouponsToDbLatest(
+    regionName: "Al Ain",
+    regionId: "1739871736669000",
+  );
+}
+
+void onAjmanButtonClick() {
+  addCouponsToDbLatest(
+    regionName: "Ajman",
+    regionId: "1743741803209000",
+  );
+}
+
+void onAlbarshaButtonClick() {
+  addCouponsToDbLatest(
+    regionName: "Al Barsha",
+    regionId: "1757318619480000",
+  );
+}
+
+
 
 
 newRegion() async {
